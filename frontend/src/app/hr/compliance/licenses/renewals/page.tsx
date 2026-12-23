@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { Calendar, CheckCircle, AlertCircle, Clock, FileText, Upload, RefreshCw } from 'lucide-react';
@@ -170,83 +171,81 @@ export default function Page() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3 flex items-start justify-between">
+    <div className="p-3">
+      <div className="mb-2 flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Calendar className="h-6 w-6 text-blue-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             License Renewal Tracking
           </h1>
           <p className="text-sm text-gray-600 mt-1">Track and manage license renewal timelines and submissions</p>
         </div>
-        <button
+        <Button
           onClick={() => setShowAdd(true)}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium"
         >
           Add Renewal
-        </button>
+        </Button>
       </div>
 
       {loading && (
-        <div className="mb-3 text-sm text-gray-500">Loading renewals…</div>
+        <div className="mb-2 text-sm text-gray-500">Loading renewals…</div>
       )}
       {error && (
-        <div className="mb-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+        <div className="mb-2 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
           {error} — showing sample data.
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg shadow-sm border border-blue-200 p-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-blue-600 uppercase tracking-wide">Upcoming</p>
-              <p className="text-3xl font-bold text-blue-900 mt-1">{stats.upcoming}</p>
-              <p className="text-xs text-blue-700 mt-1">Due soon</p>
+              <p className="text-xs font-semibold text-gray-600">Upcoming</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.upcoming}</p>
+              <p className="text-xs text-gray-600 mt-1">Due soon</p>
             </div>
-            <Clock className="h-10 w-10 text-blue-600 opacity-60" />
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg shadow-sm border border-yellow-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-yellow-600 uppercase tracking-wide">In Progress</p>
-              <p className="text-3xl font-bold text-yellow-900 mt-1">{stats.inProgress}</p>
-              <p className="text-xs text-yellow-700 mt-1">Being processed</p>
+              <p className="text-xs font-semibold text-gray-600">In Progress</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.inProgress}</p>
+              <p className="text-xs text-gray-600 mt-1">Being processed</p>
             </div>
-            <RefreshCw className="h-10 w-10 text-yellow-600 opacity-60" />
+            <RefreshCw className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg shadow-sm border border-purple-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-purple-600 uppercase tracking-wide">Submitted</p>
-              <p className="text-3xl font-bold text-purple-900 mt-1">{stats.submitted}</p>
-              <p className="text-xs text-purple-700 mt-1">Awaiting approval</p>
+              <p className="text-xs font-semibold text-gray-600">Submitted</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.submitted}</p>
+              <p className="text-xs text-gray-600 mt-1">Awaiting approval</p>
             </div>
-            <Upload className="h-10 w-10 text-purple-600 opacity-60" />
+            <Upload className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg shadow-sm border border-red-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-red-600 uppercase tracking-wide">Overdue</p>
-              <p className="text-3xl font-bold text-red-900 mt-1">{stats.overdue}</p>
-              <p className="text-xs text-red-700 mt-1">Past deadline</p>
+              <p className="text-xs font-semibold text-gray-600">Overdue</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.overdue}</p>
+              <p className="text-xs text-gray-600 mt-1">Past deadline</p>
             </div>
-            <AlertCircle className="h-10 w-10 text-red-600 opacity-60" />
+            <AlertCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-            <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Status</option>
               <option value="upcoming">Upcoming</option>
               <option value="in_progress">In Progress</option>
@@ -258,7 +257,7 @@ export default function Page() {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-            <select value={selectedPriority} onChange={(e) => setSelectedPriority(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select value={selectedPriority} onChange={(e) => setSelectedPriority(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Priorities</option>
               <option value="high">High</option>
               <option value="medium">Medium</option>
@@ -268,7 +267,7 @@ export default function Page() {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Renewal Month</label>
-            <select value={selectedMonth} onChange={(e) => setSelectedMonth(parseInt(e.target.value))} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select value={selectedMonth} onChange={(e) => setSelectedMonth(parseInt(e.target.value))} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               {months.map((month, index) => (
                 <option key={index} value={index - 1}>{month}</option>
               ))}
@@ -284,12 +283,12 @@ export default function Page() {
             const daysUntilDue = getDaysUntilDue(renewal.renewalDueDate);
 
             return (
-              <div key={renewal.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+              <div key={renewal.id} className="bg-white rounded-lg border border-gray-200 p-3">
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
-                      <h3 className="text-lg font-bold text-gray-900">{renewal.licenseName}</h3>
-                      <span className={`px-3 py-1 text-xs font-semibold rounded-full border-2 flex items-center gap-1 ${statusColors[renewal.renewalStatus]}`}>
+                      <h3 className="text-sm font-semibold text-gray-900">{renewal.licenseName}</h3>
+                      <span className={`px-1.5 py-0.5 text-xs font-semibold rounded border-2 flex items-center gap-1 ${statusColors[renewal.renewalStatus]}`}>
                         <StatusIcon className="h-3 w-3" />
                         {(renewal.renewalStatus ?? '').replace('_', ' ').toUpperCase()}
                       </span>
@@ -304,38 +303,38 @@ export default function Page() {
 
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
                   <div className="bg-gray-50 rounded-lg p-3">
-                    <p className="text-xs text-gray-600 uppercase font-medium mb-1">Current Expiry</p>
-                    <p className="text-sm font-bold text-gray-900">
+                    <p className="text-xs text-gray-600 font-medium mb-1">Current Expiry</p>
+                    <p className="text-sm font-semibold text-gray-900">
                       {dateText(renewal.currentExpiryDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                   </div>
                   <div className="bg-gray-50 rounded-lg p-3">
-                    <p className="text-xs text-gray-600 uppercase font-medium mb-1">Renewal Due Date</p>
-                    <p className="text-sm font-bold text-gray-900">
+                    <p className="text-xs text-gray-600 font-medium mb-1">Renewal Due Date</p>
+                    <p className="text-sm font-semibold text-gray-900">
                       {dateText(renewal.renewalDueDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                   </div>
                   <div className="bg-gray-50 rounded-lg p-3">
-                    <p className="text-xs text-gray-600 uppercase font-medium mb-1">Days Until Due</p>
-                    <p className={`text-sm font-bold ${daysUntilDue < 30 ? 'text-red-600' : 'text-green-600'}`}>
+                    <p className="text-xs text-gray-600 font-medium mb-1">Days Until Due</p>
+                    <p className={`text-sm font-semibold ${daysUntilDue < 30 ? 'text-red-600' : 'text-green-600'}`}>
                       {daysUntilDue} days
                     </p>
                   </div>
                   <div className="bg-gray-50 rounded-lg p-3">
-                    <p className="text-xs text-gray-600 uppercase font-medium mb-1">Assigned To</p>
-                    <p className="text-sm font-bold text-gray-900">{renewal.assignedTo}</p>
+                    <p className="text-xs text-gray-600 font-medium mb-1">Assigned To</p>
+                    <p className="text-sm font-semibold text-gray-900">{renewal.assignedTo}</p>
                   </div>
                 </div>
 
                 {renewal.renewalCost && (
                   <div className="bg-green-50 rounded-lg p-3 border border-green-200 mb-2">
-                    <p className="text-xs text-green-600 uppercase font-medium mb-1">Renewal Cost</p>
-                    <p className="text-lg font-bold text-green-900">{formatCurrency(renewal.renewalCost)}</p>
+                    <p className="text-xs text-green-600 font-medium mb-1">Renewal Cost</p>
+                    <p className="text-base font-semibold text-green-900">{formatCurrency(renewal.renewalCost)}</p>
                   </div>
                 )}
 
                 <div className="bg-blue-50 rounded-lg p-3 border border-blue-200 mb-2">
-                  <h4 className="text-sm font-bold text-blue-900 mb-3">Required Documents</h4>
+                  <h4 className="text-sm font-semibold text-blue-900 mb-2">Required Documents</h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     {(renewal.documentsRequired ?? []).map((doc, idx) => (
                       <div key={idx} className="flex items-center gap-2 bg-white rounded p-2 border border-blue-100">
@@ -347,71 +346,69 @@ export default function Page() {
                 </div>
 
                 <div className="bg-gray-50 rounded-lg p-3 mb-2">
-                  <p className="text-xs text-gray-600 uppercase font-medium mb-1">Submission Deadline</p>
-                  <p className="text-sm font-bold text-gray-900">
+                  <p className="text-xs text-gray-600 font-medium mb-1">Submission Deadline</p>
+                  <p className="text-sm font-semibold text-gray-900">
                     {dateText(renewal.submissionDeadline, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </p>
                 </div>
 
                 {renewal.applicationNumber && (
                   <div className="bg-purple-50 rounded-lg p-3 border border-purple-200 mb-2">
-                    <p className="text-xs text-purple-600 uppercase font-medium mb-1">Application Number</p>
-                    <p className="text-sm font-bold text-purple-900">{renewal.applicationNumber}</p>
+                    <p className="text-xs text-purple-600 font-medium mb-1">Application Number</p>
+                    <p className="text-sm font-semibold text-purple-900">{renewal.applicationNumber}</p>
                   </div>
                 )}
 
                 {renewal.remarks && (
                   <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-2">
-                    <p className="text-xs text-yellow-600 uppercase font-medium mb-1">Remarks</p>
+                    <p className="text-xs text-yellow-600 font-medium mb-1">Remarks</p>
                     <p className="text-sm text-yellow-900">{renewal.remarks}</p>
                   </div>
                 )}
 
                 <div className="flex gap-2">
-                  <button onClick={() => setDetailRenewal(renewal)} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium flex items-center gap-2">
-                    <FileText className="h-4 w-4" />
+                  <Button onClick={() => setDetailRenewal(renewal)}>
+                    <FileText />
                     View Details
-                  </button>
+                  </Button>
                   {renewal.renewalStatus === 'upcoming' && (
-                    <button
+                    <Button
                       onClick={() => handleRenewalStatus(renewal.id, 'in_progress')}
                       disabled={updatingId === renewal.id}
-                      className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm font-medium disabled:opacity-50"
                     >
                       {updatingId === renewal.id ? 'Starting...' : 'Start Renewal Process'}
-                    </button>
+                    </Button>
                   )}
                   {renewal.renewalStatus === 'in_progress' && (
-                    <button
+                    <Button
                       onClick={() => handleRenewalStatus(renewal.id, 'submitted')}
                       disabled={updatingId === renewal.id}
-                      className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-sm font-medium flex items-center gap-2 disabled:opacity-50"
                     >
-                      <Upload className="h-4 w-4" />
+                      <Upload />
                       {updatingId === renewal.id ? 'Submitting...' : 'Submit Application'}
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>
             );
           })
         ) : (
-          <div className="text-center py-12 bg-white rounded-lg shadow-sm border border-gray-200">
-            <Calendar className="h-12 w-12 text-gray-400 mb-2" />
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">No renewals found</h3>
+          <div className="text-center py-6 bg-white rounded-lg border border-gray-200">
+            <Calendar className="h-5 w-5 text-gray-400 mb-2" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">No renewals found</h3>
             <p className="text-gray-600">No license renewals match the selected filters</p>
           </div>
         )}
       </div>
 
       {detailRenewal && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg shadow-lg w-full max-w-lg max-h-[90vh] overflow-y-auto p-5">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-lg font-bold text-gray-900">Renewal Details — {detailRenewal.licenseNumber}</h2>
-              <button onClick={() => setDetailRenewal(null)} className="text-gray-500 hover:text-gray-700 text-xl font-bold">&times;</button>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-w-lg max-h-[90vh] overflow-y-auto p-3">
+            <div className="flex items-center justify-between mb-2">
+              <h2 className="text-base font-semibold text-gray-900">Renewal Details — {detailRenewal.licenseNumber}</h2>
+              <button onClick={() => setDetailRenewal(null)} className="text-gray-500 hover:text-gray-700 text-xl font-semibold">&times;</button>
             </div>
-            <div className="grid grid-cols-2 gap-3 text-sm mb-3">
+            <div className="grid grid-cols-2 gap-2 text-sm mb-2">
               <div className="col-span-2"><span className="text-gray-500">License Name:</span> <span className="font-medium text-gray-900">{detailRenewal.licenseName}</span></div>
               <div><span className="text-gray-500">Authority:</span> <span className="font-medium text-gray-900">{detailRenewal.authority}</span></div>
               <div><span className="text-gray-500">Current Expiry:</span> <span className="font-medium text-gray-900">{detailRenewal.currentExpiryDate}</span></div>
@@ -425,8 +422,8 @@ export default function Page() {
               {detailRenewal.newExpiryDate && <div><span className="text-gray-500">New Expiry Date:</span> <span className="font-medium text-gray-900">{detailRenewal.newExpiryDate}</span></div>}
             </div>
             {detailRenewal.documentsRequired && (detailRenewal.documentsRequired ?? []).length > 0 && (
-              <div className="bg-blue-50 rounded-lg p-3 border border-blue-200 mb-3">
-                <p className="text-xs text-blue-600 uppercase font-medium mb-1">Documents Required</p>
+              <div className="bg-blue-50 rounded-lg p-3 border border-blue-200 mb-2">
+                <p className="text-xs text-blue-600 font-medium mb-1">Documents Required</p>
                 <ul className="list-disc list-inside space-y-1">
                   {(detailRenewal.documentsRequired ?? []).map((doc, i) => (
                     <li key={i} className="text-sm text-blue-900">{doc}</li>
@@ -435,42 +432,42 @@ export default function Page() {
               </div>
             )}
             {detailRenewal.remarks && (
-              <div className="bg-yellow-50 rounded-lg p-3 border border-yellow-200 mb-3">
-                <p className="text-xs text-yellow-600 uppercase font-medium mb-1">Remarks</p>
+              <div className="bg-yellow-50 rounded-lg p-3 border border-yellow-200 mb-2">
+                <p className="text-xs text-yellow-600 font-medium mb-1">Remarks</p>
                 <p className="text-sm text-yellow-900">{detailRenewal.remarks}</p>
               </div>
             )}
-            <div className="flex justify-end mt-4">
-              <button onClick={() => setDetailRenewal(null)} className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 text-sm font-medium">Close</button>
+            <div className="flex justify-end mt-3">
+              <Button variant="outline" onClick={() => setDetailRenewal(null)}>Close</Button>
             </div>
           </div>
         </div>
       )}
 
       {showAdd && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg shadow-lg w-full max-w-lg max-h-[90vh] overflow-y-auto p-5">
-            <h2 className="text-lg font-bold text-gray-900 mb-3">Add Renewal</h2>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-w-lg max-h-[90vh] overflow-y-auto p-3">
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Add Renewal</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">License Name</label>
-                <input type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <input type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Application Number</label>
-                <input type="text" value={form.applicationNumber} onChange={(e) => setForm({ ...form, applicationNumber: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <input type="text" value={form.applicationNumber} onChange={(e) => setForm({ ...form, applicationNumber: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Renewal Due Date</label>
-                <input type="date" value={form.renewalDueDate} onChange={(e) => setForm({ ...form, renewalDueDate: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <input type="date" value={form.renewalDueDate} onChange={(e) => setForm({ ...form, renewalDueDate: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Submission Deadline</label>
-                <input type="date" value={form.submissionDeadline} onChange={(e) => setForm({ ...form, submissionDeadline: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <input type="date" value={form.submissionDeadline} onChange={(e) => setForm({ ...form, submissionDeadline: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-                <select value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <select value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                   <option value="low">Low</option>
                   <option value="medium">Medium</option>
                   <option value="high">High</option>
@@ -478,15 +475,15 @@ export default function Page() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Assigned To</label>
-                <input type="text" value={form.assignedTo} onChange={(e) => setForm({ ...form, assignedTo: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <input type="text" value={form.assignedTo} onChange={(e) => setForm({ ...form, assignedTo: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Renewal Cost</label>
-                <input type="number" value={form.renewalCost} onChange={(e) => setForm({ ...form, renewalCost: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <input type="number" value={form.renewalCost} onChange={(e) => setForm({ ...form, renewalCost: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-                <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                   <option value="upcoming">Upcoming</option>
                   <option value="in_progress">In Progress</option>
                   <option value="submitted">Submitted</option>
@@ -495,9 +492,9 @@ export default function Page() {
                 </select>
               </div>
             </div>
-            <div className="flex justify-end gap-2 mt-4">
-              <button onClick={() => setShowAdd(false)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm font-medium text-gray-700">Cancel</button>
-              <button onClick={handleSave} disabled={saving} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium disabled:opacity-50">{saving ? 'Saving...' : 'Save'}</button>
+            <div className="flex justify-end gap-2 mt-3">
+              <Button variant="outline" onClick={() => setShowAdd(false)}>Cancel</Button>
+              <Button onClick={handleSave} disabled={saving}>{saving ? 'Saving...' : 'Save'}</Button>
             </div>
           </div>
         </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Loader2, MessageSquareWarning, ShieldAlert } from 'lucide-react';
 import { ModalWrapper } from '@/components/ui/ModalWrapper';
@@ -102,19 +103,19 @@ export default function MyConcerns() {
   const input = 'mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg';
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Raise a concern</h2>
+          <h1 className="text-xl font-semibold text-gray-900">Raise a concern</h1>
           <p className="text-sm text-gray-600">Only HR officers handling your case can read it.</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={() => setGrievance(emptyGrievance())} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
-            <MessageSquareWarning className="w-4 h-4" /> File a grievance
-          </button>
-          <button onClick={() => setPosh(emptyPosh())} className="px-4 py-2 bg-rose-600 text-white rounded-lg hover:bg-rose-700 flex items-center gap-2">
-            <ShieldAlert className="w-4 h-4" /> Report sexual harassment
-          </button>
+          <Button onClick={() => setGrievance(emptyGrievance())}>
+            <MessageSquareWarning /> File a grievance
+          </Button>
+          <Button variant="destructive" onClick={() => setPosh(emptyPosh())}>
+            <ShieldAlert /> Report sexual harassment
+          </Button>
         </div>
       </div>
 
@@ -126,7 +127,7 @@ export default function MyConcerns() {
       )}
 
       {!data && !error ? (
-        <Loader2 className="w-5 h-5 animate-spin text-gray-400" />
+        <Loader2 className="w-4 h-4 animate-spin text-gray-400" />
       ) : data && (data.grievances ?? []).length + (data.poshComplaints ?? []).length === 0 ? (
         <p className="text-sm text-gray-500">You have not raised any concerns.</p>
       ) : data ? (
@@ -143,7 +144,7 @@ export default function MyConcerns() {
                 </p>
                 {g.resolutionDetails && <p className="text-sm text-gray-800 mt-1">{g.resolutionDetails}</p>}
               </div>
-              <span className={`px-3 py-1 rounded-full text-sm font-medium capitalize ${tone(g.status)}`}>{label(g.status)}</span>
+              <span className={`px-1.5 py-0.5 rounded text-xs font-medium capitalize ${tone(g.status)}`}>{label(g.status)}</span>
             </div>
           ))}
           {(data.poshComplaints ?? []).map((p) => (
@@ -156,7 +157,7 @@ export default function MyConcerns() {
                   {p.inquiryCompletionDate ? ` · inquiry completed ${p.inquiryCompletionDate}` : ''}
                 </p>
               </div>
-              <span className={`px-3 py-1 rounded-full text-sm font-medium capitalize ${tone(p.status)}`}>{label(p.status)}</span>
+              <span className={`px-1.5 py-0.5 rounded text-xs font-medium capitalize ${tone(p.status)}`}>{label(p.status)}</span>
             </div>
           ))}
         </div>
@@ -186,10 +187,10 @@ export default function MyConcerns() {
               Show my name only to the HR officers handling it
             </label>
             <div className="flex justify-end gap-2 pt-2">
-              <button onClick={() => setGrievance(null)} className="px-4 py-2 border border-gray-300 rounded-lg">Cancel</button>
-              <button onClick={submitGrievance} disabled={saving || (grievance.description ?? '').trim().length < 10} className="px-4 py-2 bg-blue-600 text-white rounded-lg disabled:opacity-50">
+              <Button variant="outline" onClick={() => setGrievance(null)}>Cancel</Button>
+              <Button onClick={submitGrievance} disabled={saving || (grievance.description ?? '').trim().length < 10}>
                 {saving ? 'Filing…' : 'File grievance'}
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -224,10 +225,10 @@ export default function MyConcerns() {
               <input type="date" className={input} max={new Date().toISOString().slice(0, 10)} value={posh.incidentDate ?? ''} onChange={(e) => setPosh({ ...posh, incidentDate: e.target.value })} />
             </label>
             <div className="flex justify-end gap-2 pt-2">
-              <button onClick={() => setPosh(null)} className="px-4 py-2 border border-gray-300 rounded-lg">Cancel</button>
-              <button onClick={submitPosh} disabled={saving || (posh.subject ?? '').trim().length < 3 || (posh.description ?? '').trim().length < 10} className="px-4 py-2 bg-rose-600 text-white rounded-lg disabled:opacity-50">
+              <Button variant="outline" onClick={() => setPosh(null)}>Cancel</Button>
+              <Button variant="destructive" onClick={submitPosh} disabled={saving || (posh.subject ?? '').trim().length < 3 || (posh.description ?? '').trim().length < 10}>
                 {saving ? 'Registering…' : 'Register complaint'}
-              </button>
+              </Button>
             </div>
           </div>
         )}

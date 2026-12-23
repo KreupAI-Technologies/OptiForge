@@ -135,20 +135,20 @@ export default function TeamAnalyticsPage() {
   });
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
+    <div className="p-3">
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
           Loading analytics…
         </div>
       )}
       {loadError && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
-      <div className="mb-8">
-        <div className="flex gap-2 mb-3">
+      <div className="mb-2">
+        <div className="flex gap-2 mb-2">
           {(['week', 'month', 'quarter', 'year'] as const).map((range) => (
             <button
               key={range}
@@ -165,46 +165,46 @@ export default function TeamAnalyticsPage() {
         </div>
 
         {/* Team Overview Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-8">
-          <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
-            <Users className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{teamStats.teamSize}</div>
-            <div className="text-green-100">Team Members</div>
-            <div className="text-sm mt-2 opacity-90">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <Users className="w-5 h-5 mb-2" />
+            <div className="text-xl font-semibold mb-1">{teamStats.teamSize}</div>
+            <div className="text-gray-600">Team Members</div>
+            <div className="text-sm mt-2">
               ${((Number(teamStats.totalRevenue) || 0) / 1000000).toFixed(2)}M total won value
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-3 text-white">
-            <Target className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{teamStats.totalLeads}</div>
-            <div className="text-blue-100">Total Leads</div>
-            <div className="text-sm mt-2 opacity-90">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <Target className="w-5 h-5 mb-2" />
+            <div className="text-xl font-semibold mb-1">{teamStats.totalLeads}</div>
+            <div className="text-gray-600">Total Leads</div>
+            <div className="text-sm mt-2">
               {teamStats.totalDealsWon} won
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
-            <Award className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{teamStats.avgWinRate}%</div>
-            <div className="text-purple-100">Avg Win Rate</div>
-            <div className="text-sm mt-2 opacity-90">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <Award className="w-5 h-5 mb-2" />
+            <div className="text-xl font-semibold mb-1">{teamStats.avgWinRate}%</div>
+            <div className="text-gray-600">Avg Win Rate</div>
+            <div className="text-sm mt-2">
               {teamStats.totalDealsWon} deals won
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg p-3 text-white">
-            <TrendingUp className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">${((Number(teamStats.pipelineValue) || 0) / 1000000).toFixed(2)}M</div>
-            <div className="text-orange-100">Active Pipeline</div>
-            <div className="text-sm mt-2 opacity-90">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <TrendingUp className="w-5 h-5 mb-2" />
+            <div className="text-xl font-semibold mb-1">${((Number(teamStats.pipelineValue) || 0) / 1000000).toFixed(2)}M</div>
+            <div className="text-gray-600">Active Pipeline</div>
+            <div className="text-sm mt-2">
               {teamStats.activePipeline} deals in pipeline
             </div>
           </div>
         </div>
 
         {/* Sort Controls */}
-        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
           <div className="flex items-center gap-2">
             <span className="text-sm font-medium text-gray-700">Sort by:</span>
             <div className="flex gap-2">
@@ -238,106 +238,106 @@ export default function TeamAnalyticsPage() {
       </div>
 
       {/* Team Members Performance */}
-      <div className="space-y-3">
+      <div className="space-y-2">
         {!isLoading && !loadError && sortedMembers.length === 0 && (
-          <div className="bg-white rounded-lg border border-gray-200 p-6 text-center text-sm text-gray-500">
+          <div className="bg-white rounded-lg border border-gray-200 p-3 text-center text-sm text-gray-500">
             No team members found.
           </div>
         )}
         {sortedMembers.map((member, index) => (
           <div key={member.id} className="bg-white rounded-lg border border-gray-200 p-3">
-            <div className="flex items-start justify-between mb-3">
+            <div className="flex items-start justify-between mb-2">
               <div className="flex items-center gap-2">
-                <div className={`w-16 h-16 rounded-full flex items-center justify-center text-white font-bold text-xl ${
-                  index === 0 ? 'bg-gradient-to-br from-yellow-400 to-yellow-600' :
-                  index === 1 ? 'bg-gradient-to-br from-gray-400 to-gray-600' :
-                  index === 2 ? 'bg-gradient-to-br from-orange-400 to-orange-600' :
-                  'bg-gradient-to-br from-blue-500 to-blue-700'
+                <div className={`w-16 h-16 rounded-full flex items-center justify-center text-white font-semibold text-xl ${
+                  index === 0 ? 'bg-amber-600' :
+                  index === 1 ? 'bg-gray-600' :
+                  index === 2 ? 'bg-orange-600' :
+                  'bg-primary-600'
                 }`}>
                   {member.avatar}
                 </div>
                 <div>
                   <div className="flex items-center gap-3">
-                    <h3 className="text-xl font-semibold text-gray-900">{member.name}</h3>
-                    {index < 3 && <Award className="w-5 h-5 text-yellow-500" />}
+                    <h3 className="text-sm font-semibold text-gray-900">{member.name}</h3>
+                    {index < 3 && <Award className="w-4 h-4 text-yellow-500" />}
                   </div>
                   <div className="text-sm text-gray-600">{member.role}</div>
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-2xl font-bold text-gray-900">${((Number(member.revenue) || 0) / 1000).toFixed(0)}K</div>
+                <div className="text-xl font-semibold text-gray-900">${((Number(member.revenue) || 0) / 1000).toFixed(0)}K</div>
                 <div className="text-sm text-gray-600">{member.dealsWon} deals won</div>
               </div>
             </div>
 
             {/* Key Metrics Grid */}
-            <div className="grid grid-cols-6 gap-2 mb-3">
-              <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3">
-                <div className="flex items-center gap-1 text-green-700 mb-1">
-                  <Users className="w-3 h-3" />
+            <div className="grid grid-cols-6 gap-2 mb-2">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <div className="flex items-center gap-1 text-gray-600 mb-1">
+                  <Users className="h-4 w-4 text-gray-400" />
                   <span className="text-xs font-medium">Total Leads</span>
                 </div>
-                <div className="text-xl font-bold text-green-900">
+                <div className="text-xl font-semibold text-gray-900">
                   {member.totalLeads}
                 </div>
               </div>
 
-              <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3">
-                <div className="flex items-center gap-1 text-blue-700 mb-1">
-                  <TrendingUp className="w-3 h-3" />
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <div className="flex items-center gap-1 text-gray-600 mb-1">
+                  <TrendingUp className="h-4 w-4 text-gray-400" />
                   <span className="text-xs font-medium">Pipeline</span>
                 </div>
-                <div className="text-xl font-bold text-blue-900">
+                <div className="text-xl font-semibold text-gray-900">
                   {member.activePipeline}
                 </div>
-                <div className="text-xs text-blue-700 mt-1">
+                <div className="text-xs text-gray-600 mt-1">
                   ${((Number(member.pipelineValue) || 0) / 1000).toFixed(0)}K value
                 </div>
               </div>
 
-              <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3">
-                <div className="flex items-center gap-1 text-purple-700 mb-1">
-                  <BarChart3 className="w-3 h-3" />
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <div className="flex items-center gap-1 text-gray-600 mb-1">
+                  <BarChart3 className="h-4 w-4 text-gray-400" />
                   <span className="text-xs font-medium">Avg Deal</span>
                 </div>
-                <div className="text-xl font-bold text-purple-900">
+                <div className="text-xl font-semibold text-gray-900">
                   ${((Number(member.avgDealSize) || 0) / 1000).toFixed(0)}K
                 </div>
               </div>
 
-              <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3">
-                <div className="flex items-center gap-1 text-yellow-700 mb-1">
-                  <Award className="w-3 h-3" />
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <div className="flex items-center gap-1 text-gray-600 mb-1">
+                  <Award className="h-4 w-4 text-gray-400" />
                   <span className="text-xs font-medium">Win Rate</span>
                 </div>
-                <div className="text-xl font-bold text-yellow-900">
+                <div className="text-xl font-semibold text-gray-900">
                   {Number(member.winRate ?? 0).toFixed(1)}%
                 </div>
               </div>
 
-              <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3">
-                <div className="flex items-center gap-1 text-orange-700 mb-1">
-                  <Clock className="w-3 h-3" />
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <div className="flex items-center gap-1 text-gray-600 mb-1">
+                  <Clock className="h-4 w-4 text-gray-400" />
                   <span className="text-xs font-medium">Lost</span>
                 </div>
-                <div className="text-xl font-bold text-orange-900">
+                <div className="text-xl font-semibold text-gray-900">
                   {member.lost}
                 </div>
               </div>
 
-              <div className="bg-gradient-to-br from-teal-50 to-teal-100 rounded-lg p-3">
-                <div className="flex items-center gap-1 text-teal-700 mb-1">
-                  <CheckCircle className="w-3 h-3" />
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <div className="flex items-center gap-1 text-gray-600 mb-1">
+                  <CheckCircle className="h-4 w-4 text-gray-400" />
                   <span className="text-xs font-medium">Deals Won</span>
                 </div>
-                <div className="text-xl font-bold text-teal-900">
+                <div className="text-xl font-semibold text-gray-900">
                   {member.dealsWon}
                 </div>
               </div>
             </div>
 
             {/* Win Rate Progress Bar */}
-            <div className="mt-6 pt-6 border-t border-gray-200">
+            <div className="mt-3 pt-3 border-t border-gray-200">
               <div className="flex justify-between text-sm mb-2">
                 <span className="text-gray-600">Win Rate</span>
                 <span className="font-semibold text-gray-900">{Number(member.winRate ?? 0).toFixed(1)}%</span>

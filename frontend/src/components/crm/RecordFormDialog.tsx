@@ -142,7 +142,7 @@ export function RecordFormDialog({
           const cls = f.wide || f.type === 'textarea' ? 'col-span-2 text-sm' : 'text-sm';
           if (f.type === 'checkbox') {
             return (
-              <label key={f.key} htmlFor={id} className={`${cls} flex items-center gap-2 pt-5`}>
+              <label key={f.key} htmlFor={id} className={`${cls} flex items-center gap-2 pt-3`}>
                 <input id={id} type="checkbox" checked={Boolean(values[f.key])} onChange={(e) => set(f.key, e.target.checked)} />
                 {f.label}
               </label>

@@ -1,12 +1,13 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { inventoryService } from '@/services/InventoryService';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Package, BarChart3, History, Layers } from 'lucide-react';
+import { ArrowLeft, Package, BarChart3, History } from 'lucide-react';
 
 /** Opens a one-label print view (item code, name, location) and prints it. */
 function printItemLabel(item: any) {
@@ -53,7 +54,7 @@ export default function ItemDetailPage() {
     if (loading) {
         return (
             <div className="w-full p-3">
-                <div className="text-center py-16 text-gray-500">Loading item…</div>
+                <div className="text-center py-6 text-gray-500">Loading item…</div>
             </div>
         );
     }
@@ -65,8 +66,8 @@ export default function ItemDetailPage() {
                     <ArrowLeft className="mr-2 h-4 w-4" />
                     Back
                 </Button>
-                <div className="text-center py-16">
-                    <Package className="w-12 h-12 text-gray-400 mb-2 mx-auto" />
+                <div className="text-center py-6">
+                    <Package className="w-5 h-5 text-gray-400 mb-2 mx-auto" />
                     <p className="text-gray-500">Item not found</p>
                 </div>
             </div>
@@ -88,9 +89,9 @@ export default function ItemDetailPage() {
     ];
 
     return (
-        <div className="w-full p-3">
+        <div className="p-3">
             {/* Header */}
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between mb-2">
                 <div>
                     <Button
                         variant="ghost"
@@ -101,7 +102,7 @@ export default function ItemDetailPage() {
                         Back
                     </Button>
                     <div className="flex items-center gap-3">
-                        <h1 className="text-3xl font-bold">{item?.itemName ?? 'Item'}</h1>
+                        <h1 className="text-xl font-semibold">{item?.itemName ?? 'Item'}</h1>
                         <Badge className="bg-green-600">{item?.belowReorderLevel ? 'Low Stock' : 'Active'}</Badge>
                     </div>
                     <p className="text-gray-600 mt-1">
@@ -122,7 +123,7 @@ export default function ItemDetailPage() {
             </div>
 
             {/* Item Content */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
                 {/* Main Details */}
                 <div className="lg:col-span-2">
                     <Card className="mb-3">
@@ -130,7 +131,7 @@ export default function ItemDetailPage() {
                             <CardTitle>Item Details</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <div className="grid grid-cols-2 gap-3 mb-3">
+                            <div className="grid grid-cols-2 gap-2 mb-2">
                                 <div>
                                     <p className="text-sm text-gray-500">Warehouse</p>
                                     <p className="font-medium">{item?.warehouseName ?? '—'}</p>
@@ -149,7 +150,7 @@ export default function ItemDetailPage() {
                                 </div>
                             </div>
 
-                            <h3 className="font-semibold mb-3">Specifications</h3>
+                            <h3 className="font-semibold mb-2">Specifications</h3>
                             <div className="bg-gray-50 rounded-lg p-3">
                                 <div className="grid grid-cols-2 gap-2">
                                     {specifications.map((spec, idx) => (
@@ -168,54 +169,54 @@ export default function ItemDetailPage() {
                             <CardTitle>Recent Transactions</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <table className="w-full">
-                                <thead className="bg-gray-50">
+                            <DataGrid>
+                                <thead>
                                     <tr>
-                                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Date</th>
-                                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Type</th>
-                                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Reference</th>
-                                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Qty</th>
+                                        <th>Date</th>
+                                        <th>Type</th>
+                                        <th>Reference</th>
+                                        <th className="text-right">Qty</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y">
+                                <tbody>
                                     <tr>
-                                        <td className="px-4 py-3 text-sm">2025-01-20</td>
-                                        <td className="px-4 py-3 text-sm">Issue</td>
-                                        <td className="px-4 py-3 text-sm text-blue-600">WO-2025-001</td>
-                                        <td className="px-4 py-3 text-sm text-right text-red-600">-25</td>
+                                        <td>2025-01-20</td>
+                                        <td>Issue</td>
+                                        <td className="text-blue-600">WO-2025-001</td>
+                                        <td className="text-right text-red-600">-25</td>
                                     </tr>
                                     <tr>
-                                        <td className="px-4 py-3 text-sm">2025-01-15</td>
-                                        <td className="px-4 py-3 text-sm">Receipt</td>
-                                        <td className="px-4 py-3 text-sm text-blue-600">GRN-2025-089</td>
-                                        <td className="px-4 py-3 text-sm text-right text-green-600">+100</td>
+                                        <td>2025-01-15</td>
+                                        <td>Receipt</td>
+                                        <td className="text-blue-600">GRN-2025-089</td>
+                                        <td className="text-right text-green-600">+100</td>
                                     </tr>
                                 </tbody>
-                            </table>
+                            </DataGrid>
                         </CardContent>
                     </Card>
                 </div>
 
                 {/* Sidebar */}
-                <div className="space-y-3">
+                <div className="space-y-2">
                     <Card>
                         <CardHeader>
                             <CardTitle>Stock Status</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <div className="text-center py-4">
-                                <Package className="w-12 h-12 text-blue-600 mb-2" />
-                                <p className="text-3xl font-bold text-gray-900">{availableQuantity}</p>
+                            <div className="text-center py-3">
+                                <Package className="w-5 h-5 text-blue-600 mb-2" />
+                                <p className="text-xl font-semibold text-gray-900">{availableQuantity}</p>
                                 <p className="text-sm text-gray-500">{uom} Available</p>
                             </div>
-                            <div className="border-t pt-4 mt-4">
+                            <div className="border-t pt-3 mt-3">
                                 <div className="flex justify-between mb-2">
                                     <span className="text-gray-600">Valuation Rate</span>
                                     <span className="font-medium">₹{Number(valuationRate).toLocaleString()}</span>
                                 </div>
                                 <div className="flex justify-between">
                                     <span className="text-gray-600">Total Value</span>
-                                    <span className="font-bold text-green-600">₹{Number(stockValue).toLocaleString()}</span>
+                                    <span className="font-semibold text-green-600">₹{Number(stockValue).toLocaleString()}</span>
                                 </div>
                             </div>
                         </CardContent>

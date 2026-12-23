@@ -1,22 +1,21 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import React, { useState } from 'react';
 import {
   X,
   DollarSign,
   TrendingUp,
-  TrendingDown,
   PieChart,
   FileText,
   Download,
   AlertTriangle,
-  Calendar,
   Users,
   Target,
   BarChart3,
   Calculator,
-  Eye,
   History,
   Lock,
 } from 'lucide-react';
@@ -62,21 +61,21 @@ export function CostBreakdownModal({ isOpen, onClose, project }: CostBreakdownMo
   if (!isOpen || !project) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl  w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-blue-700 text-white p-3 rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 p-3 rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <PieChart className="w-6 h-6" />
-              <h2 className="text-xl font-semibold">Cost Breakdown</h2>
+              <PieChart className="w-4 h-4" />
+              <h2 className="text-base font-semibold">Cost Breakdown</h2>
             </div>
-            <button onClick={onClose} className="text-white hover:bg-white/20 rounded-lg p-1">
-              <X className="w-5 h-5" />
+            <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 rounded-lg p-1">
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        <div className="p-6 space-y-2">
+        <div className="p-3 space-y-2">
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
             <h3 className="font-semibold text-blue-900">{project.projectName}</h3>
             <p className="text-sm text-blue-700">{project.projectId} - {project.customer}</p>
@@ -85,49 +84,49 @@ export function CostBreakdownModal({ isOpen, onClose, project }: CostBreakdownMo
           <div className="grid grid-cols-4 gap-2">
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
               <p className="text-xs text-gray-600 mb-1">Total Budget</p>
-              <p className="text-lg font-bold text-gray-900">₹{(project.totalBudget ?? 0).toLocaleString('en-IN')}</p>
+              <p className="text-base font-semibold text-gray-900">₹{(project.totalBudget ?? 0).toLocaleString('en-IN')}</p>
             </div>
             <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
               <p className="text-xs text-purple-600 mb-1">Actual Cost</p>
-              <p className="text-lg font-bold text-purple-900">₹{(project.actualCost ?? 0).toLocaleString('en-IN')}</p>
+              <p className="text-base font-semibold text-purple-900">₹{(project.actualCost ?? 0).toLocaleString('en-IN')}</p>
             </div>
             <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
               <p className="text-xs text-orange-600 mb-1">Committed</p>
-              <p className="text-lg font-bold text-orange-900">₹{(project.committedCost ?? 0).toLocaleString('en-IN')}</p>
+              <p className="text-base font-semibold text-orange-900">₹{(project.committedCost ?? 0).toLocaleString('en-IN')}</p>
             </div>
             <div className={`border rounded-lg p-3 ${project.variance >= 0 ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
               <p className={`text-xs mb-1 ${project.variance >= 0 ? 'text-green-600' : 'text-red-600'}`}>Variance</p>
-              <p className={`text-lg font-bold ${project.variance >= 0 ? 'text-green-900' : 'text-red-900'}`}>
+              <p className={`text-base font-semibold ${project.variance >= 0 ? 'text-green-900' : 'text-red-900'}`}>
                 ₹{Math.abs(project.variance).toLocaleString('en-IN')}
               </p>
             </div>
           </div>
 
           <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-            <table className="w-full">
-              <thead className="bg-gray-50">
+            <DataGrid emptyText={null}>
+              <thead>
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Category</th>
-                  <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Budgeted</th>
-                  <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actual</th>
-                  <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Variance</th>
-                  <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">%</th>
-                  <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Status</th>
+                  <th>Category</th>
+                  <th className="text-right">Budgeted</th>
+                  <th className="text-right">Actual</th>
+                  <th className="text-right">Variance</th>
+                  <th className="text-right">%</th>
+                  <th className="text-center">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody>
                 {(project.costBreakdown ?? []).map((item, index) => (
-                  <tr key={index} className="hover:bg-gray-50">
-                    <td className="px-4 py-3 text-sm font-medium text-gray-900">{item.category}</td>
-                    <td className="px-4 py-3 text-sm text-gray-900 text-right">₹{(item.budgeted ?? 0).toLocaleString('en-IN')}</td>
-                    <td className="px-4 py-3 text-sm text-gray-900 text-right">₹{(item.actual ?? 0).toLocaleString('en-IN')}</td>
-                    <td className={`px-4 py-3 text-sm font-medium text-right ${item.variance >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                  <tr key={index}>
+                    <td className="font-medium text-gray-900">{item.category}</td>
+                    <td className="text-gray-900 text-right">₹{(item.budgeted ?? 0).toLocaleString('en-IN')}</td>
+                    <td className="text-gray-900 text-right">₹{(item.actual ?? 0).toLocaleString('en-IN')}</td>
+                    <td className={`px-4 py-3 font-medium text-right ${item.variance >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                       {item.variance >= 0 ? '+' : ''}₹{(item.variance ?? 0).toLocaleString('en-IN')}
                     </td>
-                    <td className={`px-4 py-3 text-sm font-medium text-right ${item.variancePercent >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                    <td className={`px-4 py-3 font-medium text-right ${item.variancePercent >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                       {item.variancePercent >= 0 ? '+' : ''}{Number(item.variancePercent ?? 0).toFixed(1)}%
                     </td>
-                    <td className="px-4 py-3 text-center">
+                    <td className="text-center">
                       <span className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium ${
                         item.status === 'Under Budget' ? 'bg-green-100 text-green-700' :
                         item.status === 'On Budget' ? 'bg-blue-100 text-blue-700' :
@@ -139,17 +138,16 @@ export function CostBreakdownModal({ isOpen, onClose, project }: CostBreakdownMo
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         </div>
 
         <div className="bg-gray-50 px-3 py-2 rounded-b-lg flex justify-end">
-          <button
+          <Button
             onClick={onClose}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -189,21 +187,21 @@ export function AddCostEntryModal({ isOpen, onClose, project, onAdd }: AddCostEn
   if (!isOpen || !project) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-green-600 to-green-700 text-white p-3 rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 p-3 rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <DollarSign className="w-6 h-6" />
-              <h2 className="text-xl font-semibold">Add Cost Entry</h2>
+              <DollarSign className="w-4 h-4" />
+              <h2 className="text-base font-semibold">Add Cost Entry</h2>
             </div>
-            <button onClick={onClose} className="text-white hover:bg-white/20 rounded-lg p-1">
-              <X className="w-5 h-5" />
+            <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 rounded-lg p-1">
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        <div className="p-6 space-y-2">
+        <div className="p-3 space-y-2">
           <div className="bg-green-50 border border-green-200 rounded-lg p-3">
             <p className="text-sm font-medium text-green-900">{project.projectName}</p>
             <p className="text-xs text-green-700">{project.projectId}</p>
@@ -215,7 +213,7 @@ export function AddCostEntryModal({ isOpen, onClose, project, onAdd }: AddCostEn
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select category</option>
                 <option value="Materials">Materials</option>
@@ -231,7 +229,7 @@ export function AddCostEntryModal({ isOpen, onClose, project, onAdd }: AddCostEn
                 type="number"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="0.00"
               />
             </div>
@@ -243,7 +241,7 @@ export function AddCostEntryModal({ isOpen, onClose, project, onAdd }: AddCostEn
               type="text"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="Brief description"
             />
           </div>
@@ -255,7 +253,7 @@ export function AddCostEntryModal({ isOpen, onClose, project, onAdd }: AddCostEn
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -264,7 +262,7 @@ export function AddCostEntryModal({ isOpen, onClose, project, onAdd }: AddCostEn
                 type="text"
                 value={invoiceNumber}
                 onChange={(e) => setInvoiceNumber(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="INV-001"
               />
             </div>
@@ -276,7 +274,7 @@ export function AddCostEntryModal({ isOpen, onClose, project, onAdd }: AddCostEn
               type="text"
               value={vendor}
               onChange={(e) => setVendor(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="Vendor name"
             />
           </div>
@@ -287,26 +285,25 @@ export function AddCostEntryModal({ isOpen, onClose, project, onAdd }: AddCostEn
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="Additional notes"
             />
           </div>
         </div>
 
         <div className="bg-gray-50 px-3 py-2 rounded-b-lg flex justify-end gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-100"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
             disabled={!category || !description || !amount || !date}
-            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
           >
             Add Cost Entry
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -326,47 +323,47 @@ export function CostVarianceModal({ isOpen, onClose, project }: CostVarianceModa
   const isOverBudget = project.variance < 0;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-orange-600 to-orange-700 text-white p-3 rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 p-3 rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <TrendingUp className="w-6 h-6" />
-              <h2 className="text-xl font-semibold">Cost Variance Analysis</h2>
+              <TrendingUp className="w-4 h-4" />
+              <h2 className="text-base font-semibold">Cost Variance Analysis</h2>
             </div>
-            <button onClick={onClose} className="text-white hover:bg-white/20 rounded-lg p-1">
-              <X className="w-5 h-5" />
+            <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 rounded-lg p-1">
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        <div className="p-6 space-y-2">
+        <div className="p-3 space-y-2">
           <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
             <h3 className="font-semibold text-orange-900">{project.projectName}</h3>
             <p className="text-sm text-orange-700">{project.projectId}</p>
           </div>
 
           <div className="grid grid-cols-3 gap-2">
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-              <p className="text-xs text-blue-600 mb-1">Budget</p>
-              <p className="text-2xl font-bold text-blue-900">₹{(project.totalBudget ?? 0).toLocaleString('en-IN')}</p>
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <p className="text-xs text-gray-600 mb-1">Budget</p>
+              <p className="text-xl font-semibold text-gray-900">₹{(project.totalBudget ?? 0).toLocaleString('en-IN')}</p>
             </div>
-            <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
-              <p className="text-xs text-purple-600 mb-1">Actual + Committed</p>
-              <p className="text-2xl font-bold text-purple-900">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <p className="text-xs text-gray-600 mb-1">Actual + Committed</p>
+              <p className="text-xl font-semibold text-gray-900">
                 ₹{(project.actualCost + project.committedCost).toLocaleString('en-IN')}
               </p>
             </div>
             <div className={`border rounded-lg p-3 ${isOverBudget ? 'bg-red-50 border-red-200' : 'bg-green-50 border-green-200'}`}>
               <p className={`text-xs mb-1 ${isOverBudget ? 'text-red-600' : 'text-green-600'}`}>Variance</p>
-              <p className={`text-2xl font-bold ${isOverBudget ? 'text-red-900' : 'text-green-900'}`}>
+              <p className={`text-xl font-semibold ${isOverBudget ? 'text-red-900' : 'text-green-900'}`}>
                 {isOverBudget ? '-' : '+'}₹{Math.abs(project.variance).toLocaleString('en-IN')}
               </p>
             </div>
           </div>
 
           <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
-            <h4 className="font-semibold text-gray-900 mb-3">Variance Analysis</h4>
+            <h4 className="font-semibold text-gray-900 mb-2">Variance Analysis</h4>
             <div className="space-y-2">
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600">Budget Utilization:</span>
@@ -393,7 +390,7 @@ export function CostVarianceModal({ isOpen, onClose, project }: CostVarianceModa
 
           <div className={`border rounded-lg p-3 ${isOverBudget ? 'bg-yellow-50 border-yellow-200' : 'bg-green-50 border-green-200'}`}>
             <div className="flex items-start gap-2">
-              {isOverBudget && <AlertTriangle className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />}
+              {isOverBudget && <AlertTriangle className="w-4 h-4 text-yellow-600 flex-shrink-0 mt-0.5" />}
               <div>
                 <h4 className={`font-semibold ${isOverBudget ? 'text-yellow-900' : 'text-green-900'}`}>
                   {isOverBudget ? 'Cost Overrun Alert' : 'Within Budget'}
@@ -409,7 +406,7 @@ export function CostVarianceModal({ isOpen, onClose, project }: CostVarianceModa
           </div>
 
           <div className="bg-white border border-gray-200 rounded-lg p-3">
-            <h4 className="font-semibold text-gray-900 mb-3">Category Variances</h4>
+            <h4 className="font-semibold text-gray-900 mb-2">Category Variances</h4>
             <div className="space-y-2">
               {(project.costBreakdown ?? []).map((item, index) => (
                 <div key={index} className="flex justify-between items-center">
@@ -424,12 +421,11 @@ export function CostVarianceModal({ isOpen, onClose, project }: CostVarianceModa
         </div>
 
         <div className="bg-gray-50 px-3 py-2 rounded-b-lg flex justify-end">
-          <button
+          <Button
             onClick={onClose}
-            className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700"
           >
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -452,31 +448,31 @@ export function ProfitMarginModal({ isOpen, onClose, project }: ProfitMarginModa
   const projectedMargin = (projectedProfit / projectedRevenue) * 100;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-indigo-600 to-indigo-700 text-white p-3 rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 p-3 rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <Target className="w-6 h-6" />
-              <h2 className="text-xl font-semibold">Profit Margin Analysis</h2>
+              <Target className="w-4 h-4" />
+              <h2 className="text-base font-semibold">Profit Margin Analysis</h2>
             </div>
-            <button onClick={onClose} className="text-white hover:bg-white/20 rounded-lg p-1">
-              <X className="w-5 h-5" />
+            <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 rounded-lg p-1">
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        <div className="p-6 space-y-2">
+        <div className="p-3 space-y-2">
           <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-3">
             <h3 className="font-semibold text-indigo-900">{project.projectName}</h3>
             <p className="text-sm text-indigo-700">{project.projectId}</p>
           </div>
 
           <div className="grid grid-cols-2 gap-2">
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-              <p className="text-sm text-blue-600 mb-2">Target Profit Margin</p>
-              <p className="text-3xl font-bold text-blue-900">{project.profitMargin}%</p>
-              <p className="text-xs text-blue-700 mt-1">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <p className="text-sm text-gray-600 mb-2">Target Profit Margin</p>
+              <p className="text-xl font-semibold text-gray-900">{project.profitMargin}%</p>
+              <p className="text-xs text-gray-600 mt-1">
                 ₹{(project.totalBudget * project.profitMargin / 100).toLocaleString('en-IN')}
               </p>
             </div>
@@ -484,7 +480,7 @@ export function ProfitMarginModal({ isOpen, onClose, project }: ProfitMarginModa
               <p className={`text-sm mb-2 ${projectedMargin >= project.profitMargin ? 'text-green-600' : 'text-red-600'}`}>
                 Projected Margin
               </p>
-              <p className={`text-3xl font-bold ${projectedMargin >= project.profitMargin ? 'text-green-900' : 'text-red-900'}`}>
+              <p className={`text-xl font-semibold ${projectedMargin >= project.profitMargin ? 'text-green-900' : 'text-red-900'}`}>
                 {projectedMargin.toFixed(1)}%
               </p>
               <p className={`text-xs mt-1 ${projectedMargin >= project.profitMargin ? 'text-green-700' : 'text-red-700'}`}>
@@ -494,7 +490,7 @@ export function ProfitMarginModal({ isOpen, onClose, project }: ProfitMarginModa
           </div>
 
           <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
-            <h4 className="font-semibold text-gray-900 mb-3">Financial Summary</h4>
+            <h4 className="font-semibold text-gray-900 mb-2">Financial Summary</h4>
             <div className="grid grid-cols-2 gap-2">
               <div className="space-y-2">
                 <div className="flex justify-between">
@@ -546,7 +542,7 @@ export function ProfitMarginModal({ isOpen, onClose, project }: ProfitMarginModa
           }`}>
             <div className="flex items-start gap-2">
               {projectedMargin < project.profitMargin && (
-                <AlertTriangle className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
+                <AlertTriangle className="w-4 h-4 text-yellow-600 flex-shrink-0 mt-0.5" />
               )}
               <div>
                 <h4 className={`font-semibold ${
@@ -568,12 +564,11 @@ export function ProfitMarginModal({ isOpen, onClose, project }: ProfitMarginModa
         </div>
 
         <div className="bg-gray-50 px-3 py-2 rounded-b-lg flex justify-end">
-          <button
+          <Button
             onClick={onClose}
-            className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
           >
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -593,21 +588,21 @@ export function CostForecastModal({ isOpen, onClose, project }: CostForecastModa
   if (!isOpen || !project) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-purple-600 to-purple-700 text-white p-3 rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 p-3 rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <Calculator className="w-6 h-6" />
-              <h2 className="text-xl font-semibold">Cost Forecast</h2>
+              <Calculator className="w-4 h-4" />
+              <h2 className="text-base font-semibold">Cost Forecast</h2>
             </div>
-            <button onClick={onClose} className="text-white hover:bg-white/20 rounded-lg p-1">
-              <X className="w-5 h-5" />
+            <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 rounded-lg p-1">
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        <div className="p-6 space-y-2">
+        <div className="p-3 space-y-2">
           <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
             <h3 className="font-semibold text-purple-900">{project.projectName}</h3>
             <p className="text-sm text-purple-700">Progress: {project.progress}%</p>
@@ -618,7 +613,7 @@ export function CostForecastModal({ isOpen, onClose, project }: CostForecastModa
             <select
               value={forecastMethod}
               onChange={(e) => setForecastMethod(e.target.value)}
-              className="w-full max-w-xs px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+              className="h-8 w-full max-w-xs rounded border border-gray-300 px-2 text-sm"
             >
               <option>Earned Value</option>
               <option>Linear Projection</option>
@@ -627,22 +622,22 @@ export function CostForecastModal({ isOpen, onClose, project }: CostForecastModa
           </div>
 
           <div className="grid grid-cols-3 gap-2">
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-              <p className="text-xs text-blue-600 mb-1">Budget (BAC)</p>
-              <p className="text-xl font-bold text-blue-900">₹{(project.totalBudget ?? 0).toLocaleString('en-IN')}</p>
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <p className="text-xs text-gray-600 mb-1">Budget (BAC)</p>
+              <p className="text-xl font-semibold text-gray-900">₹{(project.totalBudget ?? 0).toLocaleString('en-IN')}</p>
             </div>
-            <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-              <p className="text-xs text-green-600 mb-1">Actual Cost (AC)</p>
-              <p className="text-xl font-bold text-green-900">₹{(project.actualCost ?? 0).toLocaleString('en-IN')}</p>
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <p className="text-xs text-gray-600 mb-1">Actual Cost (AC)</p>
+              <p className="text-xl font-semibold text-gray-900">₹{(project.actualCost ?? 0).toLocaleString('en-IN')}</p>
             </div>
-            <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
-              <p className="text-xs text-orange-600 mb-1">Estimate at Completion</p>
-              <p className="text-xl font-bold text-orange-900">₹{(project.forecastedCost ?? 0).toLocaleString('en-IN')}</p>
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <p className="text-xs text-gray-600 mb-1">Estimate at Completion</p>
+              <p className="text-xl font-semibold text-gray-900">₹{(project.forecastedCost ?? 0).toLocaleString('en-IN')}</p>
             </div>
           </div>
 
           <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
-            <h4 className="font-semibold text-gray-900 mb-3">Forecast Metrics</h4>
+            <h4 className="font-semibold text-gray-900 mb-2">Forecast Metrics</h4>
             <div className="space-y-2">
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600">Cost Performance Index (CPI):</span>
@@ -673,12 +668,11 @@ export function CostForecastModal({ isOpen, onClose, project }: CostForecastModa
         </div>
 
         <div className="bg-gray-50 px-3 py-2 rounded-b-lg flex justify-end">
-          <button
+          <Button
             onClick={onClose}
-            className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
           >
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -696,21 +690,21 @@ export function ResourceCostModal({ isOpen, onClose, project }: ResourceCostModa
   if (!isOpen || !project) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-teal-600 to-teal-700 text-white p-3 rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 p-3 rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <Users className="w-6 h-6" />
-              <h2 className="text-xl font-semibold">Resource Cost Analysis</h2>
+              <Users className="w-4 h-4" />
+              <h2 className="text-base font-semibold">Resource Cost Analysis</h2>
             </div>
-            <button onClick={onClose} className="text-white hover:bg-white/20 rounded-lg p-1">
-              <X className="w-5 h-5" />
+            <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 rounded-lg p-1">
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        <div className="p-6 space-y-2">
+        <div className="p-3 space-y-2">
           <div className="bg-teal-50 border border-teal-200 rounded-lg p-3">
             <h3 className="font-semibold text-teal-900">{project.projectName}</h3>
             <p className="text-sm text-teal-700">Resource cost distribution and utilization</p>
@@ -739,7 +733,7 @@ export function ResourceCostModal({ isOpen, onClose, project }: ResourceCostModa
           </div>
 
           <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
-            <h4 className="font-semibold text-gray-900 mb-3">Total Resource Costs</h4>
+            <h4 className="font-semibold text-gray-900 mb-2">Total Resource Costs</h4>
             <div className="space-y-2">
               <div className="flex justify-between">
                 <span className="text-sm text-gray-600">Total Resource Budget:</span>
@@ -767,12 +761,11 @@ export function ResourceCostModal({ isOpen, onClose, project }: ResourceCostModa
         </div>
 
         <div className="bg-gray-50 px-3 py-2 rounded-b-lg flex justify-end">
-          <button
+          <Button
             onClick={onClose}
-            className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700"
           >
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -794,21 +787,21 @@ export function CostComparisonModal({ isOpen, onClose, projects }: CostCompariso
   const compareProjects = projects.filter(p => selectedProjects.includes(p.id));
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl  w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-pink-600 to-pink-700 text-white p-3 rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 p-3 rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <BarChart3 className="w-6 h-6" />
-              <h2 className="text-xl font-semibold">Project Cost Comparison</h2>
+              <BarChart3 className="w-4 h-4" />
+              <h2 className="text-base font-semibold">Project Cost Comparison</h2>
             </div>
-            <button onClick={onClose} className="text-white hover:bg-white/20 rounded-lg p-1">
-              <X className="w-5 h-5" />
+            <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 rounded-lg p-1">
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        <div className="p-6 space-y-2">
+        <div className="p-3 space-y-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Select Projects to Compare</label>
             <div className="grid grid-cols-2 gap-2">
@@ -824,7 +817,7 @@ export function CostComparisonModal({ isOpen, onClose, projects }: CostCompariso
                         setSelectedProjects(selectedProjects.filter(id => id !== project.id));
                       }
                     }}
-                    className="w-4 h-4 text-pink-600 border-gray-300 rounded focus:ring-pink-500"
+                    className="w-4 h-4 text-pink-600 border-gray-300 rounded"
                   />
                   <span className="text-sm text-gray-700">{project.projectName}</span>
                 </label>
@@ -834,71 +827,70 @@ export function CostComparisonModal({ isOpen, onClose, projects }: CostCompariso
 
           {compareProjects.length > 0 && (
             <div className="bg-white border border-gray-200 rounded-lg overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50">
+              <DataGrid emptyText={null}>
+                <thead>
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Metric</th>
+                    <th>Metric</th>
                     {compareProjects.map((project) => (
-                      <th key={project.id} className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">
+                      <th key={project.id} className="text-right">
                         {project.projectId}
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody>
                   <tr>
-                    <td className="px-4 py-3 text-sm font-medium text-gray-900">Budget</td>
+                    <td className="font-medium text-gray-900">Budget</td>
                     {compareProjects.map((p) => (
-                      <td key={p.id} className="px-4 py-3 text-sm text-gray-900 text-right">
+                      <td key={p.id} className="text-gray-900 text-right">
                         ₹{(p.totalBudget ?? 0).toLocaleString('en-IN')}
                       </td>
                     ))}
                   </tr>
                   <tr>
-                    <td className="px-4 py-3 text-sm font-medium text-gray-900">Actual Cost</td>
+                    <td className="font-medium text-gray-900">Actual Cost</td>
                     {compareProjects.map((p) => (
-                      <td key={p.id} className="px-4 py-3 text-sm text-gray-900 text-right">
+                      <td key={p.id} className="text-gray-900 text-right">
                         ₹{(p.actualCost ?? 0).toLocaleString('en-IN')}
                       </td>
                     ))}
                   </tr>
                   <tr>
-                    <td className="px-4 py-3 text-sm font-medium text-gray-900">Variance</td>
+                    <td className="font-medium text-gray-900">Variance</td>
                     {compareProjects.map((p) => (
-                      <td key={p.id} className={`px-4 py-3 text-sm font-medium text-right ${p.variance >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                      <td key={p.id} className={`px-4 py-3 font-medium text-right ${p.variance >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                         {p.variance >= 0 ? '+' : ''}₹{(p.variance ?? 0).toLocaleString('en-IN')}
                       </td>
                     ))}
                   </tr>
                   <tr>
-                    <td className="px-4 py-3 text-sm font-medium text-gray-900">Progress</td>
+                    <td className="font-medium text-gray-900">Progress</td>
                     {compareProjects.map((p) => (
-                      <td key={p.id} className="px-4 py-3 text-sm text-gray-900 text-right">
+                      <td key={p.id} className="text-gray-900 text-right">
                         {p.progress}%
                       </td>
                     ))}
                   </tr>
                   <tr>
-                    <td className="px-4 py-3 text-sm font-medium text-gray-900">Profit Margin</td>
+                    <td className="font-medium text-gray-900">Profit Margin</td>
                     {compareProjects.map((p) => (
-                      <td key={p.id} className="px-4 py-3 text-sm text-gray-900 text-right">
+                      <td key={p.id} className="text-gray-900 text-right">
                         {p.profitMargin}%
                       </td>
                     ))}
                   </tr>
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           )}
         </div>
 
         <div className="bg-gray-50 px-3 py-2 rounded-b-lg flex justify-end">
-          <button
+          <Button
             onClick={onClose}
-            className="px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700"
           >
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -910,26 +902,26 @@ export function CostComparisonModal({ isOpen, onClose, projects }: CostCompariso
 export function CostReportModal({ isOpen, onClose, project }: { isOpen: boolean; onClose: () => void; project: ProjectCost | null }) {
   if (!isOpen || !project) return null;
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl  w-full">
-        <div className="bg-gradient-to-r from-gray-600 to-gray-700 text-white p-3 rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full">
+        <div className="p-3 rounded-t-lg border-b border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <FileText className="w-6 h-6" />
-              <h2 className="text-xl font-semibold">Cost Report</h2>
+              <FileText className="w-4 h-4" />
+              <h2 className="text-base font-semibold">Cost Report</h2>
             </div>
-            <button onClick={onClose} className="text-white hover:bg-white/20 rounded-lg p-1">
-              <X className="w-5 h-5" />
+            <button onClick={onClose} className="text-gray-600 hover:bg-gray-100 rounded-lg p-1">
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
-        <div className="p-6">
-          <p className="text-gray-600">Comprehensive cost report for {project.projectName}</p>
+        <div className="p-3">
+          <p className="text-gray-600">Cost report for {project.projectName}</p>
         </div>
         <div className="bg-gray-50 px-3 py-2 rounded-b-lg flex justify-end">
-          <button onClick={onClose} className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700">
+          <Button variant="outline" onClick={onClose}>
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -940,26 +932,26 @@ export function ExportCostDataModal({ isOpen, onClose, onExport }: { isOpen: boo
   const [format, setFormat] = useState('Excel');
   if (!isOpen) return null;
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-md w-full">
-        <div className="bg-gradient-to-r from-green-600 to-green-700 text-white p-3 rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-md w-full">
+        <div className="p-3 rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <Download className="w-6 h-6" />
-              <h2 className="text-xl font-semibold">Export Cost Data</h2>
+              <Download className="w-4 h-4" />
+              <h2 className="text-base font-semibold">Export Cost Data</h2>
             </div>
-            <button onClick={onClose} className="text-white hover:bg-white/20 rounded-lg p-1">
-              <X className="w-5 h-5" />
+            <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 rounded-lg p-1">
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
-        <div className="p-6 space-y-2">
+        <div className="p-3 space-y-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Export Format</label>
             <select
               value={format}
               onChange={(e) => setFormat(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option>Excel</option>
               <option>PDF</option>
@@ -968,12 +960,12 @@ export function ExportCostDataModal({ isOpen, onClose, onExport }: { isOpen: boo
           </div>
         </div>
         <div className="bg-gray-50 px-3 py-2 rounded-b-lg flex justify-end gap-3">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-100">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button onClick={() => onExport(format)} className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+          </Button>
+          <Button onClick={() => onExport(format)}>
             Export
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -983,20 +975,20 @@ export function ExportCostDataModal({ isOpen, onClose, onExport }: { isOpen: boo
 export function CostHistoryModal({ isOpen, onClose, project }: { isOpen: boolean; onClose: () => void; project: ProjectCost | null }) {
   if (!isOpen || !project) return null;
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full">
-        <div className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white p-3 rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full">
+        <div className="p-3 rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <History className="w-6 h-6" />
-              <h2 className="text-xl font-semibold">Cost History</h2>
+              <History className="w-4 h-4" />
+              <h2 className="text-base font-semibold">Cost History</h2>
             </div>
-            <button onClick={onClose} className="text-white hover:bg-white/20 rounded-lg p-1">
-              <X className="w-5 h-5" />
+            <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 rounded-lg p-1">
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
-        <div className="p-6 space-y-2 max-h-[60vh] overflow-y-auto">
+        <div className="p-3 space-y-2 max-h-[60vh] overflow-y-auto">
           <p className="text-gray-600">Cost entries posted for {project.projectName}</p>
           {(!(project as any).entries || (project as any).entries.length === 0) && (
             <p className="text-sm text-gray-500">No cost entries yet. Use Add Cost to post one.</p>
@@ -1022,9 +1014,9 @@ export function CostHistoryModal({ isOpen, onClose, project }: { isOpen: boolean
           )}
         </div>
         <div className="bg-gray-50 px-3 py-2 rounded-b-lg flex justify-end">
-          <button onClick={onClose} className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">
+          <Button onClick={onClose}>
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1036,23 +1028,23 @@ export function CostApprovalModal({ isOpen, onClose, onSubmit }: { isOpen: boole
   const [comments, setComments] = useState('');
   if (!isOpen) return null;
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full">
-        <div className="bg-gradient-to-r from-purple-600 to-purple-700 text-white p-3 rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
+        <div className="p-3 rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <Lock className="w-6 h-6" />
-              <h2 className="text-xl font-semibold">Submit for Approval</h2>
+              <Lock className="w-4 h-4" />
+              <h2 className="text-base font-semibold">Submit for Approval</h2>
             </div>
-            <button onClick={onClose} className="text-white hover:bg-white/20 rounded-lg p-1">
-              <X className="w-5 h-5" />
+            <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 rounded-lg p-1">
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
-        <div className="p-6 space-y-2">
+        <div className="p-3 space-y-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Approver</label>
-            <select value={approver} onChange={(e) => setApprover(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg">
+            <select value={approver} onChange={(e) => setApprover(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="">Select approver</option>
               <option value="manager">Project Manager</option>
               <option value="director">Finance Director</option>
@@ -1060,14 +1052,14 @@ export function CostApprovalModal({ isOpen, onClose, onSubmit }: { isOpen: boole
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Comments</label>
-            <textarea value={comments} onChange={(e) => setComments(e.target.value)} rows={4} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+            <textarea value={comments} onChange={(e) => setComments(e.target.value)} rows={4} className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" />
           </div>
         </div>
         <div className="bg-gray-50 px-3 py-2 rounded-b-lg flex justify-end gap-3">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-100">Cancel</button>
-          <button onClick={() => onSubmit({ approver, comments })} disabled={!approver} className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50">
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button onClick={() => onSubmit({ approver, comments })} disabled={!approver}>
             Submit
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1078,26 +1070,26 @@ export function CostAlertModal({ isOpen, onClose, onSave }: { isOpen: boolean; o
   const [threshold, setThreshold] = useState('90');
   if (!isOpen) return null;
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-md w-full">
-        <div className="bg-gradient-to-r from-yellow-600 to-yellow-700 text-white p-3 rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-md w-full">
+        <div className="p-3 rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <AlertTriangle className="w-6 h-6" />
-              <h2 className="text-xl font-semibold">Cost Alert Settings</h2>
+              <AlertTriangle className="w-4 h-4" />
+              <h2 className="text-base font-semibold">Cost Alert Settings</h2>
             </div>
-            <button onClick={onClose} className="text-white hover:bg-white/20 rounded-lg p-1">
-              <X className="w-5 h-5" />
+            <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 rounded-lg p-1">
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
-        <div className="p-6">
+        <div className="p-3">
           <label className="block text-sm font-medium text-gray-700 mb-1">Alert Threshold (%)</label>
-          <input type="number" value={threshold} onChange={(e) => setThreshold(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+          <input type="number" value={threshold} onChange={(e) => setThreshold(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
         </div>
         <div className="bg-gray-50 px-3 py-2 rounded-b-lg flex justify-end gap-3">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-100">Cancel</button>
-          <button onClick={() => onSave({ threshold })} className="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700">Save</button>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button onClick={() => onSave({ threshold })}>Save</Button>
         </div>
       </div>
     </div>

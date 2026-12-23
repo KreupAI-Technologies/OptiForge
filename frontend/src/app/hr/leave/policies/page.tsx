@@ -1,7 +1,19 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useEffect, useMemo, useState } from 'react';
-import { FileText, Book, Scale, Calendar, AlertCircle, Download, ChevronDown, ChevronUp, Loader2, CheckCircle2, XCircle } from 'lucide-react';
+import {
+  FileText,
+  Scale,
+  AlertCircle,
+  Download,
+  ChevronDown,
+  ChevronUp,
+  Loader2,
+  CheckCircle2,
+  XCircle,
+} from 'lucide-react';
 import { HrPagesService } from '@/services/hr-pages.service';
 
 interface LeavePolicyRow {
@@ -89,30 +101,28 @@ export default function LeavePoliciesPage() {
   }, [policies]);
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Book className="w-7 h-7 text-blue-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             Leave Policies & Guidelines
           </h1>
           <p className="text-gray-600 mt-1">Company leave policies and regulations for all employees</p>
         </div>
-        <button
+        <Button
+          variant="outline"
           onClick={() => { if (typeof window !== 'undefined') window.print(); }}
-          className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
         >
-          <Download className="w-4 h-4" />
+          <Download />
           <span>Download PDF</span>
-        </button>
+        </Button>
       </div>
 
       {/* Configured Leave Policies (live data) */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="p-3 border-b border-gray-100 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-            <Calendar className="w-5 h-5 text-blue-600" />
+          <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
             Configured Leave Policies
           </h2>
           {!isLoading && !loadError && (
@@ -124,63 +134,63 @@ export default function LeavePoliciesPage() {
           )}
         </div>
         {isLoading ? (
-          <div className="flex items-center justify-center py-12 text-gray-500">
-            <Loader2 className="w-5 h-5 animate-spin mr-2" />
+          <div className="flex items-center justify-center py-6 text-gray-500">
+            <Loader2 className="w-4 h-4 animate-spin mr-2" />
             Loading leave policies…
           </div>
         ) : loadError ? (
-          <div className="flex items-center gap-2 py-10 justify-center text-red-600">
-            <AlertCircle className="w-5 h-5" />
+          <div className="flex items-center gap-2 py-6 justify-center text-red-600">
+            <AlertCircle className="w-4 h-4" />
             <span>{loadError}</span>
           </div>
         ) : policies.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-12 text-gray-500">
-            <FileText className="w-9 h-9 mb-2 text-gray-300" />
+          <div className="flex flex-col items-center justify-center py-6 text-gray-500">
+            <FileText className="w-5 h-5 mb-2 text-gray-300" />
             <p>No leave policies configured yet.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <DataGrid emptyText={null}>
               <thead>
-                <tr className="text-left text-xs text-gray-500 border-b border-gray-100 bg-gray-50">
-                  <th className="px-4 py-2.5">Leave Type</th>
-                  <th className="px-4 py-2.5">Days / Year</th>
-                  <th className="px-4 py-2.5">Accrual</th>
-                  <th className="px-4 py-2.5">Paid</th>
-                  <th className="px-4 py-2.5">Carry Fwd</th>
-                  <th className="px-4 py-2.5">Encashable</th>
-                  <th className="px-4 py-2.5">Doc Required</th>
-                  <th className="px-4 py-2.5">Status</th>
+                <tr className="text-gray-500 bg-gray-50">
+                  <th>Leave Type</th>
+                  <th>Days / Year</th>
+                  <th>Accrual</th>
+                  <th>Paid</th>
+                  <th>Carry Fwd</th>
+                  <th>Encashable</th>
+                  <th>Doc Required</th>
+                  <th>Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-50">
+              <tbody>
                 {policies.map((p) => (
-                  <tr key={p.id} className="hover:bg-gray-50">
-                    <td className="px-4 py-3">
+                  <tr key={p.id}>
+                    <td>
                       <p className="font-medium text-gray-900">{p.name}</p>
                       {p.code && <p className="text-xs text-gray-500">{p.code}</p>}
                     </td>
-                    <td className="px-4 py-3 text-gray-700">{p.maxDaysPerYear || '—'}</td>
-                    <td className="px-4 py-3 text-gray-600">{p.accrualType}</td>
-                    <td className="px-4 py-3"><YesNo value={p.isPaid} /></td>
-                    <td className="px-4 py-3">
+                    <td className="text-gray-700">{p.maxDaysPerYear || '—'}</td>
+                    <td className="text-gray-600">{p.accrualType}</td>
+                    <td><YesNo value={p.isPaid} /></td>
+                    <td>
                       {p.allowCarryForward ? (
                         <span className="text-xs text-gray-700">Up to {p.maxCarryForward || '—'}</span>
                       ) : (
                         <YesNo value={false} />
                       )}
                     </td>
-                    <td className="px-4 py-3"><YesNo value={p.allowEncashment} /></td>
-                    <td className="px-4 py-3"><YesNo value={p.requiresDocument} /></td>
-                    <td className="px-4 py-3">
-                      <span className={`text-xs px-2 py-1 rounded-full ${(p.status ?? '').toLowerCase() === 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
+                    <td><YesNo value={p.allowEncashment} /></td>
+                    <td><YesNo value={p.requiresDocument} /></td>
+                    <td>
+                      <span className={`text-xs px-1.5 py-0.5 rounded ${(p.status ?? '').toLowerCase() === 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
                         {p.status}
                       </span>
                     </td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         )}
       </div>
@@ -188,7 +198,7 @@ export default function LeavePoliciesPage() {
       {/* Compliance Banner */}
       <div className="bg-green-50 border-2 border-green-200 rounded-lg p-3">
         <div className="flex items-start gap-3">
-          <Scale className="w-6 h-6 text-green-600 mt-0.5" />
+          <Scale className="w-4 h-4 text-green-600 mt-0.5" />
           <div>
             <h3 className="font-semibold text-green-900 mb-2">Legal Compliance</h3>
             <p className="text-sm text-green-800">
@@ -204,22 +214,23 @@ export default function LeavePoliciesPage() {
 
         {/* General Leave Policy */}
         <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-          <button
+          <Button
+            variant="ghost"
             onClick={() => toggleSection('general')}
-            className="w-full p-3 flex items-center justify-between hover:bg-gray-50 transition-colors"
+            className="w-full justify-between h-auto py-2 whitespace-normal text-left"
           >
             <div className="flex items-center gap-3">
-              <FileText className="w-5 h-5 text-blue-600" />
-              <h2 className="text-lg font-semibold text-gray-900">General Leave Policy</h2>
+              <FileText className="w-4 h-4 text-blue-600" />
+              <h2 className="text-base font-semibold text-gray-900">General Leave Policy</h2>
             </div>
             {expandedSection === 'general' ? (
-              <ChevronUp className="w-5 h-5 text-gray-500" />
+              <ChevronUp className="w-4 h-4 text-gray-500" />
             ) : (
-              <ChevronDown className="w-5 h-5 text-gray-500" />
+              <ChevronDown className="w-4 h-4 text-gray-500" />
             )}
-          </button>
+          </Button>
           {expandedSection === 'general' && (
-            <div className="p-6 border-t border-gray-200 space-y-2">
+            <div className="p-3 border-t border-gray-200 space-y-2">
               <div>
                 <h3 className="font-semibold text-gray-900 mb-2">Eligibility</h3>
                 <ul className="text-sm text-gray-700 space-y-1 ml-4">
@@ -253,22 +264,23 @@ export default function LeavePoliciesPage() {
 
         {/* Earned Leave */}
         <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-          <button
+          <Button
+            variant="ghost"
             onClick={() => toggleSection('earned')}
-            className="w-full p-3 flex items-center justify-between hover:bg-gray-50 transition-colors"
+            className="w-full justify-between h-auto py-2 whitespace-normal text-left"
           >
             <div className="flex items-center gap-3">
-              <span className="text-2xl">🌴</span>
-              <h2 className="text-lg font-semibold text-gray-900">Earned Leave (EL)</h2>
+              <span className="text-xl"></span>
+              <h2 className="text-base font-semibold text-gray-900">Earned Leave (EL)</h2>
             </div>
             {expandedSection === 'earned' ? (
-              <ChevronUp className="w-5 h-5 text-gray-500" />
+              <ChevronUp className="w-4 h-4 text-gray-500" />
             ) : (
-              <ChevronDown className="w-5 h-5 text-gray-500" />
+              <ChevronDown className="w-4 h-4 text-gray-500" />
             )}
-          </button>
+          </Button>
           {expandedSection === 'earned' && (
-            <div className="p-6 border-t border-gray-200 space-y-2">
+            <div className="p-3 border-t border-gray-200 space-y-2">
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
                 <p className="text-sm text-blue-800"><strong>Legal Basis:</strong> Factories Act 1948 - Section 79</p>
               </div>
@@ -303,22 +315,23 @@ export default function LeavePoliciesPage() {
 
         {/* Casual Leave */}
         <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-          <button
+          <Button
+            variant="ghost"
             onClick={() => toggleSection('casual')}
-            className="w-full p-3 flex items-center justify-between hover:bg-gray-50 transition-colors"
+            className="w-full justify-between h-auto py-2 whitespace-normal text-left"
           >
             <div className="flex items-center gap-3">
-              <span className="text-2xl">📅</span>
-              <h2 className="text-lg font-semibold text-gray-900">Casual Leave (CL)</h2>
+              <span className="text-xl"></span>
+              <h2 className="text-base font-semibold text-gray-900">Casual Leave (CL)</h2>
             </div>
             {expandedSection === 'casual' ? (
-              <ChevronUp className="w-5 h-5 text-gray-500" />
+              <ChevronUp className="w-4 h-4 text-gray-500" />
             ) : (
-              <ChevronDown className="w-5 h-5 text-gray-500" />
+              <ChevronDown className="w-4 h-4 text-gray-500" />
             )}
-          </button>
+          </Button>
           {expandedSection === 'casual' && (
-            <div className="p-6 border-t border-gray-200 space-y-2">
+            <div className="p-3 border-t border-gray-200 space-y-2">
               <div>
                 <h3 className="font-semibold text-gray-900 mb-2">Entitlement</h3>
                 <ul className="text-sm text-gray-700 space-y-1 ml-4">
@@ -351,22 +364,23 @@ export default function LeavePoliciesPage() {
 
         {/* Sick Leave */}
         <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-          <button
+          <Button
+            variant="ghost"
             onClick={() => toggleSection('sick')}
-            className="w-full p-3 flex items-center justify-between hover:bg-gray-50 transition-colors"
+            className="w-full justify-between h-auto py-2 whitespace-normal text-left"
           >
             <div className="flex items-center gap-3">
-              <span className="text-2xl">🏥</span>
-              <h2 className="text-lg font-semibold text-gray-900">Sick Leave (SL)</h2>
+              <span className="text-xl"></span>
+              <h2 className="text-base font-semibold text-gray-900">Sick Leave (SL)</h2>
             </div>
             {expandedSection === 'sick' ? (
-              <ChevronUp className="w-5 h-5 text-gray-500" />
+              <ChevronUp className="w-4 h-4 text-gray-500" />
             ) : (
-              <ChevronDown className="w-5 h-5 text-gray-500" />
+              <ChevronDown className="w-4 h-4 text-gray-500" />
             )}
-          </button>
+          </Button>
           {expandedSection === 'sick' && (
-            <div className="p-6 border-t border-gray-200 space-y-2">
+            <div className="p-3 border-t border-gray-200 space-y-2">
               <div>
                 <h3 className="font-semibold text-gray-900 mb-2">Entitlement</h3>
                 <ul className="text-sm text-gray-700 space-y-1 ml-4">
@@ -399,22 +413,23 @@ export default function LeavePoliciesPage() {
 
         {/* Maternity Leave */}
         <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-          <button
+          <Button
+            variant="ghost"
             onClick={() => toggleSection('maternity')}
-            className="w-full p-3 flex items-center justify-between hover:bg-gray-50 transition-colors"
+            className="w-full justify-between h-auto py-2 whitespace-normal text-left"
           >
             <div className="flex items-center gap-3">
-              <span className="text-2xl">👶</span>
-              <h2 className="text-lg font-semibold text-gray-900">Maternity Leave (ML)</h2>
+              <span className="text-xl"></span>
+              <h2 className="text-base font-semibold text-gray-900">Maternity Leave (ML)</h2>
             </div>
             {expandedSection === 'maternity' ? (
-              <ChevronUp className="w-5 h-5 text-gray-500" />
+              <ChevronUp className="w-4 h-4 text-gray-500" />
             ) : (
-              <ChevronDown className="w-5 h-5 text-gray-500" />
+              <ChevronDown className="w-4 h-4 text-gray-500" />
             )}
-          </button>
+          </Button>
           {expandedSection === 'maternity' && (
-            <div className="p-6 border-t border-gray-200 space-y-2">
+            <div className="p-3 border-t border-gray-200 space-y-2">
               <div className="bg-pink-50 border border-pink-200 rounded-lg p-3">
                 <p className="text-sm text-pink-800"><strong>Legal Basis:</strong> Maternity Benefit Act 1961 (Amended 2017)</p>
               </div>
@@ -457,22 +472,23 @@ export default function LeavePoliciesPage() {
 
         {/* Compensatory Off */}
         <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-          <button
+          <Button
+            variant="ghost"
             onClick={() => toggleSection('comp')}
-            className="w-full p-3 flex items-center justify-between hover:bg-gray-50 transition-colors"
+            className="w-full justify-between h-auto py-2 whitespace-normal text-left"
           >
             <div className="flex items-center gap-3">
-              <span className="text-2xl">⏰</span>
-              <h2 className="text-lg font-semibold text-gray-900">Compensatory Off (CH)</h2>
+              
+              <h2 className="text-base font-semibold text-gray-900">Compensatory Off (CH)</h2>
             </div>
             {expandedSection === 'comp' ? (
-              <ChevronUp className="w-5 h-5 text-gray-500" />
+              <ChevronUp className="w-4 h-4 text-gray-500" />
             ) : (
-              <ChevronDown className="w-5 h-5 text-gray-500" />
+              <ChevronDown className="w-4 h-4 text-gray-500" />
             )}
-          </button>
+          </Button>
           {expandedSection === 'comp' && (
-            <div className="p-6 border-t border-gray-200 space-y-2">
+            <div className="p-3 border-t border-gray-200 space-y-2">
               <div>
                 <h3 className="font-semibold text-gray-900 mb-2">When Granted</h3>
                 <ul className="text-sm text-gray-700 space-y-1 ml-4">
@@ -505,22 +521,23 @@ export default function LeavePoliciesPage() {
 
         {/* Festival Leave */}
         <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-          <button
+          <Button
+            variant="ghost"
             onClick={() => toggleSection('festival')}
-            className="w-full p-3 flex items-center justify-between hover:bg-gray-50 transition-colors"
+            className="w-full justify-between h-auto py-2 whitespace-normal text-left"
           >
             <div className="flex items-center gap-3">
-              <span className="text-2xl">🎉</span>
-              <h2 className="text-lg font-semibold text-gray-900">Festival Leave (FL)</h2>
+              <span className="text-xl"></span>
+              <h2 className="text-base font-semibold text-gray-900">Festival Leave (FL)</h2>
             </div>
             {expandedSection === 'festival' ? (
-              <ChevronUp className="w-5 h-5 text-gray-500" />
+              <ChevronUp className="w-4 h-4 text-gray-500" />
             ) : (
-              <ChevronDown className="w-5 h-5 text-gray-500" />
+              <ChevronDown className="w-4 h-4 text-gray-500" />
             )}
-          </button>
+          </Button>
           {expandedSection === 'festival' && (
-            <div className="p-6 border-t border-gray-200 space-y-2">
+            <div className="p-3 border-t border-gray-200 space-y-2">
               <div>
                 <h3 className="font-semibold text-gray-900 mb-2">Entitlement</h3>
                 <ul className="text-sm text-gray-700 space-y-1 ml-4">
@@ -553,8 +570,8 @@ export default function LeavePoliciesPage() {
 
       {/* FAQs */}
       <div className="bg-white rounded-lg border border-gray-200 p-3">
-        <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-          <AlertCircle className="w-5 h-5 text-blue-600" />
+        <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 text-blue-600" />
           Frequently Asked Questions
         </h2>
         <div className="space-y-2">
@@ -587,11 +604,11 @@ export default function LeavePoliciesPage() {
         <p className="text-sm text-blue-800">
           For any queries regarding leave policies, contact HR Department:
           <br />
-          📧 Email: <strong>hr@company.com</strong>
+          Email: <strong>hr@company.com</strong>
           <br />
-          📞 Phone: <strong>+91 80 1234 5678</strong> (Ext: 234)
+          Phone: <strong>+91 80 1234 5678</strong> (Ext: 234)
           <br />
-          🕐 HR Helpdesk Hours: Monday - Saturday, 9:00 AM - 6:00 PM
+          HR Helpdesk Hours: Monday - Saturday, 9:00 AM - 6:00 PM
         </p>
       </div>
     </div>

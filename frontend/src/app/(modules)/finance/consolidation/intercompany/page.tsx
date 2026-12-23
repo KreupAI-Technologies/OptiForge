@@ -1,5 +1,7 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
@@ -9,17 +11,14 @@ import {
   Building2,
   ArrowLeftRight,
   DollarSign,
-  TrendingUp,
-  CheckCircle,
   AlertTriangle,
   Clock,
   Search,
-  Filter,
   Download,
   Eye,
   Edit,
   Plus,
-  X
+  X,
 } from 'lucide-react'
 
 interface IntercompanyTransaction {
@@ -296,87 +295,86 @@ export default function IntercompanyTransactionsPage() {
   const totalValue = transactions.reduce((sum, t) => sum + (Number(t.amount) || 0), 0)
 
   return (
-    <div className="w-full min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50 to-purple-50 px-3 py-2">
-      <div className="w-full space-y-3">
+    <div className="p-3">
+      <div className="w-full space-y-2">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Inter-company Transactions</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Inter-company Transactions</h1>
             <p className="text-gray-600 mt-1">Manage transactions between group companies</p>
             {loading && <p className="text-sm text-gray-500 mt-1">Loading…</p>}
             {error && <p className="text-sm text-red-600 mt-1">{error}</p>}
           </div>
-          <button
+          <Button
             onClick={openCreate}
-            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg hover:from-indigo-700 hover:to-purple-700 transition-all shadow-md"
           >
-            <Plus className="h-5 w-5" />
+            <Plus />
             New Transaction
-          </button>
+          </Button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200 shadow-sm">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-blue-600">Total Transactions</p>
-                <p className="text-2xl font-bold text-blue-900 mt-1">{totalTransactions}</p>
-                <p className="text-xs text-blue-700 mt-1">This period</p>
+                <p className="text-sm font-medium text-gray-600">Total Transactions</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{totalTransactions}</p>
+                <p className="text-xs text-gray-600 mt-1">This period</p>
               </div>
-              <ArrowLeftRight className="h-10 w-10 text-blue-600" />
+              <ArrowLeftRight className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-5 border border-green-200 shadow-sm">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-green-600">Total Value</p>
-                <p className="text-2xl font-bold text-green-900 mt-1">{formatCurrency(totalValue)}</p>
-                <p className="text-xs text-green-700 mt-1">Aggregate amount</p>
+                <p className="text-sm font-medium text-gray-600">Total Value</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{formatCurrency(totalValue)}</p>
+                <p className="text-xs text-gray-600 mt-1">Aggregate amount</p>
               </div>
-              <DollarSign className="h-10 w-10 text-green-600" />
+              <DollarSign className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-5 border border-orange-200 shadow-sm">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-orange-600">Pending Elimination</p>
-                <p className="text-2xl font-bold text-orange-900 mt-1">{pendingElimination}</p>
-                <p className="text-xs text-orange-700 mt-1">Requires action</p>
+                <p className="text-sm font-medium text-gray-600">Pending Elimination</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{pendingElimination}</p>
+                <p className="text-xs text-gray-600 mt-1">Requires action</p>
               </div>
-              <AlertTriangle className="h-10 w-10 text-orange-600" />
+              <AlertTriangle className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-5 border border-purple-200 shadow-sm">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-purple-600">Companies</p>
-                <p className="text-2xl font-bold text-purple-900 mt-1">6</p>
-                <p className="text-xs text-purple-700 mt-1">Active entities</p>
+                <p className="text-sm font-medium text-gray-600">Companies</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">6</p>
+                <p className="text-xs text-gray-600 mt-1">Active entities</p>
               </div>
-              <Building2 className="h-10 w-10 text-purple-600" />
+              <Building2 className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex-1 min-w-[300px]">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                 <input
                   type="text"
                   placeholder="Search transactions..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
 
             <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              className="h-8 rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Types</option>
               <option value="sale">Sale</option>
               <option value="purchase">Purchase</option>
@@ -386,7 +384,7 @@ export default function IntercompanyTransactionsPage() {
             </select>
 
             <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              className="h-8 rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Status</option>
               <option value="pending">Pending</option>
               <option value="approved">Approved</option>
@@ -394,33 +392,33 @@ export default function IntercompanyTransactionsPage() {
               <option value="reconciled">Reconciled</option>
             </select>
 
-            <button
+            <Button
+              variant="outline"
               onClick={() => exportToCsv('intercompany-transactions', filteredTransactions as unknown as Record<string, unknown>[])}
               disabled={filteredTransactions.length === 0}
-              className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <Download className="h-4 w-4" />
+              <Download />
               Export
-            </button>
+            </Button>
           </div>
         </div>
 
         <div className="space-y-2">
           {filteredTransactions.map((txn) => (
-            <div key={txn.id} className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+            <div key={txn.id} className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-start gap-2">
-                  <div className="p-3 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg">
-                    <ArrowLeftRight className="h-6 w-6 text-white" />
+                  <div className="flex-shrink-0 text-gray-400">
+                    <ArrowLeftRight className="h-4 w-4" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-semibold text-gray-900">{txn.transactionNumber}</h3>
+                    <h3 className="text-sm font-semibold text-gray-900">{txn.transactionNumber}</h3>
                     <p className="text-sm text-gray-600">{txn.description}</p>
                     <div className="flex items-center gap-2 mt-2">
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(txn.status)}`}>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(txn.status)}`}>
                         {(txn.status ?? '').toUpperCase()}
                       </span>
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${getTypeBadge(txn.transactionType)}`}>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getTypeBadge(txn.transactionType)}`}>
                         {(txn.transactionType ?? '').toUpperCase()}
                       </span>
                     </div>
@@ -428,7 +426,7 @@ export default function IntercompanyTransactionsPage() {
                 </div>
                 <div className="text-right">
                   <p className="text-sm text-gray-600">Amount</p>
-                  <p className="text-2xl font-bold text-gray-900">{formatCurrency(txn.amount)}</p>
+                  <p className="text-xl font-semibold text-gray-900">{formatCurrency(txn.amount)}</p>
                 </div>
               </div>
 
@@ -437,8 +435,8 @@ export default function IntercompanyTransactionsPage() {
                   <p className="text-xs text-blue-600 mb-1">From Company</p>
                   <p className="font-semibold text-blue-900">{txn.fromCompany}</p>
                 </div>
-                <div className="bg-purple-50 rounded-lg p-3 flex items-center justify-center">
-                  <ArrowLeftRight className="h-6 w-6 text-purple-600" />
+                <div className="flex-shrink-0 text-gray-400">
+                  <ArrowLeftRight className="h-4 w-4" />
                 </div>
                 <div className="bg-green-50 rounded-lg p-3">
                   <p className="text-xs text-green-600 mb-1">To Company</p>
@@ -446,7 +444,7 @@ export default function IntercompanyTransactionsPage() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-4 border-t border-gray-200">
+              <div className="flex items-center justify-between pt-3 border-t border-gray-200">
                 <div className="flex items-center gap-2 text-sm text-gray-600">
                   <span className="flex items-center gap-1">
                     <Clock className="h-4 w-4" />
@@ -456,12 +454,12 @@ export default function IntercompanyTransactionsPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   {/* These positions are open invoices: open the invoice itself. */}
-                  <Link href={`/finance/invoices/view/${txn.id}`} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                    <Eye className="h-4 w-4 text-gray-600" />
+                  <Link href={`/finance/invoices/view/${txn.id}`} className={buttonVariants({ variant: 'outline' })}>
+                    <Eye />
                     <span className="text-gray-700">View</span>
                   </Link>
-                  <Link href={`/finance/invoices/edit/${txn.id}`} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                    <Edit className="h-4 w-4 text-gray-600" />
+                  <Link href={`/finance/invoices/edit/${txn.id}`} className={buttonVariants({ variant: 'outline' })}>
+                    <Edit />
                     <span className="text-gray-700">Edit</span>
                   </Link>
                 </div>
@@ -471,76 +469,77 @@ export default function IntercompanyTransactionsPage() {
         </div>
 
         {/* Intercompany Transactions Ledger (managed) */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-          <div className="flex items-center justify-between mb-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <div className="flex items-center justify-between mb-2">
             <div>
-              <h2 className="text-lg font-semibold text-gray-900">Recorded Intercompany Transactions</h2>
+              <h2 className="text-base font-semibold text-gray-900">Recorded Intercompany Transactions</h2>
               <p className="text-sm text-gray-600">Create, view and edit intercompany entries</p>
               {ledgerLoading && <p className="text-sm text-gray-500 mt-1">Loading…</p>}
               {ledgerError && <p className="text-sm text-red-600 mt-1">{ledgerError}</p>}
             </div>
-            <button
+            <Button
               onClick={openCreate}
-              className="flex items-center gap-2 px-3 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 text-sm"
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               New Transaction
-            </button>
+            </Button>
           </div>
 
           {ledger.length === 0 && !ledgerLoading ? (
-            <p className="text-sm text-gray-500 py-4 text-center">No intercompany transactions recorded yet.</p>
+            <p className="text-sm text-gray-500 py-3 text-center">No intercompany transactions recorded yet.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <DataGrid search={false} emptyText={null}>
                 <thead>
-                  <tr className="text-left text-gray-600 border-b border-gray-200">
-                    <th className="py-2 pr-3 font-medium">Reference</th>
-                    <th className="py-2 pr-3 font-medium">From</th>
-                    <th className="py-2 pr-3 font-medium">To</th>
-                    <th className="py-2 pr-3 font-medium">Type</th>
-                    <th className="py-2 pr-3 font-medium">Date</th>
-                    <th className="py-2 pr-3 font-medium text-right">Amount</th>
-                    <th className="py-2 pr-3 font-medium">Status</th>
-                    <th className="py-2 pr-3 font-medium text-right">Actions</th>
+                  <tr className="text-gray-600">
+                    <th className="pr-3">Reference</th>
+                    <th className="pr-3">From</th>
+                    <th className="pr-3">To</th>
+                    <th className="pr-3">Type</th>
+                    <th className="pr-3">Date</th>
+                    <th className="pr-3 text-right">Amount</th>
+                    <th className="pr-3">Status</th>
+                    <th className="pr-3 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {ledger.map((row) => (
-                    <tr key={row.id} className="border-b border-gray-100 hover:bg-gray-50">
-                      <td className="py-2 pr-3 font-medium text-gray-900">{row.reference || '—'}</td>
-                      <td className="py-2 pr-3 text-gray-700">{row.entityFrom}</td>
-                      <td className="py-2 pr-3 text-gray-700">{row.entityTo}</td>
-                      <td className="py-2 pr-3 text-gray-700">{row.transactionType}</td>
-                      <td className="py-2 pr-3 text-gray-700">{row.date ? dateText(row.date, 'en-IN') : '—'}</td>
-                      <td className="py-2 pr-3 text-right font-semibold text-gray-900">{formatCurrency(row.amount)}</td>
-                      <td className="py-2 pr-3">
-                        <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(row.status)}`}>
+                    <tr key={row.id}>
+                      <td className="pr-3 font-medium text-gray-900">{row.reference || '—'}</td>
+                      <td className="pr-3 text-gray-700">{row.entityFrom}</td>
+                      <td className="pr-3 text-gray-700">{row.entityTo}</td>
+                      <td className="pr-3 text-gray-700">{row.transactionType}</td>
+                      <td className="pr-3 text-gray-700">{row.date ? dateText(row.date, 'en-IN') : '—'}</td>
+                      <td className="pr-3 text-right font-semibold text-gray-900">{formatCurrency(row.amount)}</td>
+                      <td className="pr-3">
+                        <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(row.status)}`}>
                           {(row.status || '').toUpperCase()}
                         </span>
                       </td>
-                      <td className="py-2 pr-3">
+                      <td className="pr-3">
                         <div className="flex items-center justify-end gap-2">
-                          <button
+                          <Button
+                            variant="outline"
+                            size="sm"
                             onClick={() => openView(row.id)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 text-xs"
                           >
-                            <Eye className="h-4 w-4 text-gray-600" />
+                            <Eye />
                             <span className="text-gray-700">View</span>
-                          </button>
-                          <button
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
                             onClick={() => openEdit(row.id)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 text-xs"
                           >
-                            <Edit className="h-4 w-4 text-gray-600" />
+                            <Edit />
                             <span className="text-gray-700">Edit</span>
-                          </button>
+                          </Button>
                         </div>
                       </td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           )}
         </div>
@@ -548,20 +547,20 @@ export default function IntercompanyTransactionsPage() {
 
       {/* Create / Edit / View Modal */}
       {modalMode && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="bg-white rounded-lg w-full max-w-lg max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between px-3 py-3 border-b border-gray-200">
+              <h3 className="text-sm font-semibold text-gray-900">
                 {modalMode === 'create' && 'New Intercompany Transaction'}
                 {modalMode === 'edit' && 'Edit Intercompany Transaction'}
                 {modalMode === 'view' && 'Intercompany Transaction'}
               </h3>
-              <button onClick={closeModal} className="p-1 rounded hover:bg-gray-100">
-                <X className="h-5 w-5 text-gray-500" />
-              </button>
+              <Button variant="ghost" size="icon" onClick={closeModal}>
+                <X />
+              </Button>
             </div>
 
-            <div className="px-5 py-4 space-y-3">
+            <div className="px-3 py-3 space-y-3">
               {saveError && (
                 <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{saveError}</div>
               )}
@@ -574,7 +573,7 @@ export default function IntercompanyTransactionsPage() {
                     value={form.entityFrom}
                     disabled={modalMode === 'view'}
                     onChange={(e) => setForm({ ...form, entityFrom: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-gray-100"
+                    className="h-8 w-full disabled:bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -584,7 +583,7 @@ export default function IntercompanyTransactionsPage() {
                     value={form.entityTo}
                     disabled={modalMode === 'view'}
                     onChange={(e) => setForm({ ...form, entityTo: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-gray-100"
+                    className="h-8 w-full disabled:bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -593,7 +592,7 @@ export default function IntercompanyTransactionsPage() {
                     value={form.transactionType}
                     disabled={modalMode === 'view'}
                     onChange={(e) => setForm({ ...form, transactionType: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-gray-100"
+                    className="h-8 w-full disabled:bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="sale">Sale</option>
                     <option value="purchase">Purchase</option>
@@ -608,7 +607,7 @@ export default function IntercompanyTransactionsPage() {
                     value={form.status}
                     disabled={modalMode === 'view'}
                     onChange={(e) => setForm({ ...form, status: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-gray-100"
+                    className="h-8 w-full disabled:bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="pending">Pending</option>
                     <option value="approved">Approved</option>
@@ -624,7 +623,7 @@ export default function IntercompanyTransactionsPage() {
                     value={form.amount}
                     disabled={modalMode === 'view'}
                     onChange={(e) => setForm({ ...form, amount: Number(e.target.value) })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-gray-100"
+                    className="h-8 w-full disabled:bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -634,7 +633,7 @@ export default function IntercompanyTransactionsPage() {
                     value={form.currency}
                     disabled={modalMode === 'view'}
                     onChange={(e) => setForm({ ...form, currency: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-gray-100"
+                    className="h-8 w-full disabled:bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -644,7 +643,7 @@ export default function IntercompanyTransactionsPage() {
                     value={form.date}
                     disabled={modalMode === 'view'}
                     onChange={(e) => setForm({ ...form, date: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-gray-100"
+                    className="h-8 w-full disabled:bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -654,7 +653,7 @@ export default function IntercompanyTransactionsPage() {
                     value={form.reference}
                     disabled={modalMode === 'view'}
                     onChange={(e) => setForm({ ...form, reference: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-gray-100"
+                    className="h-8 w-full disabled:bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -666,26 +665,25 @@ export default function IntercompanyTransactionsPage() {
                   disabled={modalMode === 'view'}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                   rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-gray-100"
+                  className="py-1.5 w-full disabled:bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 px-5 py-4 border-t border-gray-200">
-              <button
+            <div className="flex items-center justify-end gap-2 px-3 py-3 border-t border-gray-200">
+              <Button
+                variant="outline"
                 onClick={closeModal}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
               >
                 {modalMode === 'view' ? 'Close' : 'Cancel'}
-              </button>
+              </Button>
               {modalMode !== 'view' && (
-                <button
+                <Button
                   onClick={handleSave}
                   disabled={saving}
-                  className="px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg hover:from-indigo-700 hover:to-purple-700 text-sm disabled:opacity-50"
                 >
                   {saving ? 'Saving…' : modalMode === 'edit' ? 'Update' : 'Create'}
-                </button>
+                </Button>
               )}
             </div>
           </div>

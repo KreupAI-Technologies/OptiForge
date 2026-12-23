@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Wrench, Clock, AlertTriangle, CheckCircle, TrendingUp, Calendar, Package } from 'lucide-react';
@@ -159,121 +160,121 @@ export default function MaintenanceDashboardPage() {
 
   const getAlertIcon = (type: string) => {
     switch (type) {
-      case 'breakdown': return <AlertTriangle className="w-5 h-5 text-red-600" />;
-      case 'overdue': return <Clock className="w-5 h-5 text-orange-600" />;
-      case 'due-soon': return <Calendar className="w-5 h-5 text-blue-600" />;
-      case 'spare-shortage': return <Package className="w-5 h-5 text-yellow-600" />;
-      default: return <Wrench className="w-5 h-5 text-gray-600" />;
+      case 'breakdown': return <AlertTriangle className="w-4 h-4 text-red-600" />;
+      case 'overdue': return <Clock className="w-4 h-4 text-orange-600" />;
+      case 'due-soon': return <Calendar className="w-4 h-4 text-blue-600" />;
+      case 'spare-shortage': return <Package className="w-4 h-4 text-yellow-600" />;
+      default: return <Wrench className="w-4 h-4 text-gray-600" />;
     }
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2">
-      {isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
-      {loadError && !isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</div>)}
+    <div className="p-3">
+      {isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
+      {loadError && !isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
       {/* Inline Header */}
-      <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div className="mb-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Maintenance Dashboard</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Maintenance Dashboard</h1>
             <p className="text-sm text-gray-500 mt-1">Equipment status and maintenance overview</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button
+          <Button
             onClick={() => router.push('/production/maintenance/preventive')}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
           >
             Preventive Schedule
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={() => router.push('/production/maintenance/requests')}
-            className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
           >
             New Request
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-3 border border-green-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Operational</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{operational}/{totalEquipment}</p>
-              <p className="text-xs text-green-600 mt-1">{((operational/totalEquipment)*100).toFixed(0)}% uptime</p>
+              <p className="text-sm font-medium text-gray-600">Operational</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{operational}/{totalEquipment}</p>
+              <p className="text-xs text-gray-600 mt-1">{((operational/(totalEquipment || 1))*100).toFixed(0)}% uptime</p>
             </div>
-            <div className="p-3 bg-green-200 rounded-lg">
-              <CheckCircle className="w-6 h-6 text-green-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <CheckCircle className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-xl p-3 border border-red-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-red-600">Breakdown</p>
-              <p className="text-2xl font-bold text-red-900 mt-1">{breakdown}</p>
-              <p className="text-xs text-red-600 mt-1">Requires immediate attention</p>
+              <p className="text-sm font-medium text-gray-600">Breakdown</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{breakdown}</p>
+              <p className="text-xs text-gray-600 mt-1">Requires immediate attention</p>
             </div>
-            <div className="p-3 bg-red-200 rounded-lg">
-              <AlertTriangle className="w-6 h-6 text-red-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <AlertTriangle className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Avg Utilization</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{avgUtilization.toFixed(0)}%</p>
-              <p className="text-xs text-blue-600 mt-1">Across all equipment</p>
+              <p className="text-sm font-medium text-gray-600">Avg Utilization</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{avgUtilization.toFixed(0)}%</p>
+              <p className="text-xs text-gray-600 mt-1">Across all equipment</p>
             </div>
-            <div className="p-3 bg-blue-200 rounded-lg">
-              <TrendingUp className="w-6 h-6 text-blue-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <TrendingUp className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Overdue Maintenance</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">{overdueMaintenance}</p>
-              <p className="text-xs text-orange-600 mt-1">Action required</p>
+              <p className="text-sm font-medium text-gray-600">Overdue Maintenance</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{overdueMaintenance}</p>
+              <p className="text-xs text-gray-600 mt-1">Action required</p>
             </div>
-            <div className="p-3 bg-orange-200 rounded-lg">
-              <Clock className="w-6 h-6 text-orange-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Clock className="h-4 w-4" />
             </div>
           </div>
         </div>
       </div>
 
       {/* Maintenance Alerts */}
-      <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3">
-        <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
-          <AlertTriangle className="w-5 h-5 text-orange-600" />
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 text-orange-600" />
           Active Maintenance Alerts ({maintenanceAlerts.length})
         </h3>
-        <div className="space-y-3">
+        <div className="space-y-2">
           {maintenanceAlerts.map((alert) => (
-            <div key={alert.id} className={`p-4 border-2 rounded-lg ${getAlertSeverityColor(alert.severity)}`}>
+            <div key={alert.id} className={`p-3 border-2 rounded-lg ${getAlertSeverityColor(alert.severity)}`}>
               <div className="flex items-start gap-3">
                 <div>{getAlertIcon(alert.alertType)}</div>
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-sm font-bold text-gray-900">{alert.equipmentCode}</span>
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${getCriticalityColor(alert.severity)}`}>
+                    <span className="text-sm font-semibold text-gray-900">{alert.equipmentCode}</span>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getCriticalityColor(alert.severity)}`}>
                       {alert.severity}
                     </span>
-                    <span className="px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
+                    <span className="px-1.5 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-700">
                       {alert.alertType}
                     </span>
                   </div>
@@ -291,13 +292,13 @@ export default function MaintenanceDashboardPage() {
       </div>
 
       {/* Equipment Status Filter */}
-      <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex items-center gap-2">
-          <Wrench className="w-5 h-5 text-gray-400" />
+          <Wrench className="w-4 h-4 text-gray-400" />
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Equipment</option>
             <option value="operational">Operational</option>
@@ -311,15 +312,15 @@ export default function MaintenanceDashboardPage() {
       {/* Equipment Status Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         {filteredEquipment.map((equipment) => (
-          <div key={equipment.id} className={`bg-white rounded-xl border-2 p-3 ${getStatusColor(equipment.status)}`}>
+          <div key={equipment.id} className={`bg-white rounded-lg border-2 p-3 ${getStatusColor(equipment.status)}`}>
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
-                  <h3 className="text-lg font-bold text-gray-900">{equipment.equipmentCode}</h3>
-                  <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(equipment.status)}`}>
+                  <h3 className="text-sm font-semibold text-gray-900">{equipment.equipmentCode}</h3>
+                  <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(equipment.status)}`}>
                     {equipment.status}
                   </span>
-                  <span className={`px-3 py-1 rounded-full text-xs font-medium ${getCriticalityColor(equipment.criticalityLevel)}`}>
+                  <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getCriticalityColor(equipment.criticalityLevel)}`}>
                     {equipment.criticalityLevel}
                   </span>
                 </div>
@@ -328,11 +329,11 @@ export default function MaintenanceDashboardPage() {
               </div>
               <div className="text-right">
                 <p className="text-sm text-gray-500">Utilization</p>
-                <p className="text-2xl font-bold text-gray-900">{equipment.utilization}%</p>
+                <p className="text-xl font-semibold text-gray-900">{equipment.utilization}%</p>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-2">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2">
               <div className="p-3 bg-gray-50 rounded-lg">
                 <p className="text-xs text-gray-500">Last Maintenance</p>
                 <p className="text-sm font-semibold text-gray-900">{equipment.lastMaintenance}</p>
@@ -369,36 +370,36 @@ export default function MaintenanceDashboardPage() {
       </div>
 
       {/* Quick Links */}
-      <div className="mt-6 grid grid-cols-1 md:grid-cols-4 gap-2">
+      <div className="mt-3 grid grid-cols-1 md:grid-cols-4 gap-2">
         <button
           onClick={() => router.push('/production/maintenance/preventive')}
-          className="p-4 bg-white border-2 border-blue-200 rounded-xl hover:bg-blue-50 transition-colors text-left"
+          className="p-4 bg-white border-2 border-gray-200 rounded-lg hover:bg-blue-50 transition-colors text-left"
         >
-          <Calendar className="w-6 h-6 text-blue-600 mb-2" />
+          <Calendar className="w-4 h-4 text-blue-600 mb-2" />
           <p className="font-semibold text-gray-900">Preventive Schedule</p>
           <p className="text-sm text-gray-500">View maintenance calendar</p>
         </button>
         <button
           onClick={() => router.push('/production/maintenance/requests')}
-          className="p-4 bg-white border-2 border-orange-200 rounded-xl hover:bg-orange-50 transition-colors text-left"
+          className="p-4 bg-white border-2 border-gray-200 rounded-lg hover:bg-orange-50 transition-colors text-left"
         >
-          <Wrench className="w-6 h-6 text-orange-600 mb-2" />
+          <Wrench className="w-4 h-4 text-orange-600 mb-2" />
           <p className="font-semibold text-gray-900">Maintenance Requests</p>
           <p className="text-sm text-gray-500">Create or view requests</p>
         </button>
         <button
           onClick={() => router.push('/production/maintenance/history')}
-          className="p-4 bg-white border-2 border-green-200 rounded-xl hover:bg-green-50 transition-colors text-left"
+          className="p-4 bg-white border-2 border-gray-200 rounded-lg hover:bg-green-50 transition-colors text-left"
         >
-          <Clock className="w-6 h-6 text-green-600 mb-2" />
+          <Clock className="w-4 h-4 text-green-600 mb-2" />
           <p className="font-semibold text-gray-900">Maintenance History</p>
           <p className="text-sm text-gray-500">View past maintenance</p>
         </button>
         <button
           onClick={() => router.push('/production/maintenance/spares')}
-          className="p-4 bg-white border-2 border-purple-200 rounded-xl hover:bg-purple-50 transition-colors text-left"
+          className="p-4 bg-white border-2 border-gray-200 rounded-lg hover:bg-purple-50 transition-colors text-left"
         >
-          <Package className="w-6 h-6 text-purple-600 mb-2" />
+          <Package className="w-4 h-4 text-purple-600 mb-2" />
           <p className="font-semibold text-gray-900">Spare Parts</p>
           <p className="text-sm text-gray-500">Manage inventory</p>
         </button>

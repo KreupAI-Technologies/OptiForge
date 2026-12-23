@@ -1,7 +1,8 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
-import { X, Save, Plus, Trash2, CheckCircle, AlertTriangle, FileText, Calendar, Clipboard } from 'lucide-react';
+import { X, Save, Plus, Trash2, CheckCircle, AlertTriangle, FileText, Clipboard } from 'lucide-react';
 
 export interface QualityPlan {
   id: string;
@@ -159,20 +160,20 @@ export const CreateQualityPlanModal: React.FC<CreateQualityPlanModalProps> = ({ 
   ];
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full  max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-green-600 to-emerald-600 text-white px-3 py-2 flex items-center justify-between">
-          <h2 className="text-xl font-bold">Create New Quality Plan</h2>
-          <button onClick={onClose} className="text-white hover:bg-white/20 rounded p-1">
-            <X className="h-5 w-5" />
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
+          <h2 className="text-base font-semibold">Create New Quality Plan</h2>
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 rounded p-1">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
           {/* Basic Information */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Basic Information</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Basic Information</h3>
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Plan Number (Auto-generated)</label>
@@ -180,7 +181,7 @@ export const CreateQualityPlanModal: React.FC<CreateQualityPlanModalProps> = ({ 
                   type="text"
                   value={`QP-${Date.now()}`}
                   disabled
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-500"
+                  className="h-8 w-full bg-gray-100 text-gray-500 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -190,7 +191,7 @@ export const CreateQualityPlanModal: React.FC<CreateQualityPlanModalProps> = ({ 
                   type="text"
                   value={formData.planName}
                   onChange={(e) => setFormData({ ...formData, planName: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Premium Kitchen Cabinet Quality Plan"
                   required
                 />
@@ -202,7 +203,7 @@ export const CreateQualityPlanModal: React.FC<CreateQualityPlanModalProps> = ({ 
                   type="text"
                   value={formData.productCode}
                   onChange={(e) => setFormData({ ...formData, productCode: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="PROD-001"
                   required
                 />
@@ -214,7 +215,7 @@ export const CreateQualityPlanModal: React.FC<CreateQualityPlanModalProps> = ({ 
                   type="text"
                   value={formData.productName}
                   onChange={(e) => setFormData({ ...formData, productName: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Premium Modular Kitchen Cabinet"
                   required
                 />
@@ -225,7 +226,7 @@ export const CreateQualityPlanModal: React.FC<CreateQualityPlanModalProps> = ({ 
                 <select
                   value={formData.category}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 >
                   {categories.map((cat) => (
@@ -240,7 +241,7 @@ export const CreateQualityPlanModal: React.FC<CreateQualityPlanModalProps> = ({ 
                   type="text"
                   value={formData.version}
                   onChange={(e) => setFormData({ ...formData, version: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="1.0"
                 />
               </div>
@@ -250,7 +251,7 @@ export const CreateQualityPlanModal: React.FC<CreateQualityPlanModalProps> = ({ 
                 <select
                   value={formData.qualityStandard}
                   onChange={(e) => setFormData({ ...formData, qualityStandard: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 >
                   {qualityStandards.map((std) => (
@@ -265,7 +266,7 @@ export const CreateQualityPlanModal: React.FC<CreateQualityPlanModalProps> = ({ 
                   type="text"
                   value={formData.testingFrequency}
                   onChange={(e) => setFormData({ ...formData, testingFrequency: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Every Batch / Daily / Weekly"
                   required
                 />
@@ -277,7 +278,7 @@ export const CreateQualityPlanModal: React.FC<CreateQualityPlanModalProps> = ({ 
                   type="number"
                   value={formData.samplingSize}
                   onChange={(e) => setFormData({ ...formData, samplingSize: parseInt(e.target.value) })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="10"
                   min="1"
                   required
@@ -289,30 +290,32 @@ export const CreateQualityPlanModal: React.FC<CreateQualityPlanModalProps> = ({ 
           {/* Inspection Points Section */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-lg font-semibold text-gray-900">Inspection Points</h3>
-              <button
+              <h3 className="text-sm font-semibold text-gray-900">Inspection Points</h3>
+              <Button
+                size="sm"
                 type="button"
                 onClick={handleAddInspectionPoint}
-                className="px-3 py-1 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm flex items-center space-x-1"
               >
-                <Plus className="h-4 w-4" />
+                <Plus />
                 <span>Add Inspection Point</span>
-              </button>
+              </Button>
             </div>
 
             <div className="space-y-2">
               {inspectionPoints.map((point, index) => (
-                <div key={point.id} className="p-4 bg-gray-50 rounded-lg border border-gray-200">
-                  <div className="flex items-start justify-between mb-3">
+                <div key={point.id} className="p-3 bg-gray-50 rounded-lg border border-gray-200">
+                  <div className="flex items-start justify-between mb-2">
                     <h4 className="text-sm font-semibold text-gray-700">Inspection Point {index + 1}</h4>
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       type="button"
                       onClick={() => handleRemoveInspectionPoint(index)}
                       disabled={inspectionPoints.length === 1}
-                      className="p-1 text-red-600 hover:bg-red-50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="text-red-700"
                     >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                      <Trash2 />
+                    </Button>
                   </div>
 
                   <div className="grid grid-cols-3 gap-3">
@@ -322,7 +325,7 @@ export const CreateQualityPlanModal: React.FC<CreateQualityPlanModalProps> = ({ 
                         type="text"
                         value={point.stage}
                         onChange={(e) => handleInspectionPointChange(index, 'stage', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Incoming / In-Process / Final"
                       />
                     </div>
@@ -333,7 +336,7 @@ export const CreateQualityPlanModal: React.FC<CreateQualityPlanModalProps> = ({ 
                         type="text"
                         value={point.parameter}
                         onChange={(e) => handleInspectionPointChange(index, 'parameter', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Dimension / Weight / Color"
                       />
                     </div>
@@ -344,7 +347,7 @@ export const CreateQualityPlanModal: React.FC<CreateQualityPlanModalProps> = ({ 
                         type="text"
                         value={point.specification}
                         onChange={(e) => handleInspectionPointChange(index, 'specification', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="600mm x 400mm"
                       />
                     </div>
@@ -355,7 +358,7 @@ export const CreateQualityPlanModal: React.FC<CreateQualityPlanModalProps> = ({ 
                         type="text"
                         value={point.measuringTool}
                         onChange={(e) => handleInspectionPointChange(index, 'measuringTool', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Vernier Caliper / Scale"
                       />
                     </div>
@@ -366,7 +369,7 @@ export const CreateQualityPlanModal: React.FC<CreateQualityPlanModalProps> = ({ 
                         type="text"
                         value={point.tolerance}
                         onChange={(e) => handleInspectionPointChange(index, 'tolerance', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="±2mm"
                       />
                     </div>
@@ -377,7 +380,7 @@ export const CreateQualityPlanModal: React.FC<CreateQualityPlanModalProps> = ({ 
                           type="checkbox"
                           checked={point.critical}
                           onChange={(e) => handleInspectionPointChange(index, 'critical', e.target.checked)}
-                          className="rounded border-gray-300 text-green-600 focus:ring-green-500"
+                          className="rounded border-gray-300 text-green-600"
                         />
                         <span className="text-sm font-medium text-gray-700">Critical Point</span>
                       </label>
@@ -391,15 +394,15 @@ export const CreateQualityPlanModal: React.FC<CreateQualityPlanModalProps> = ({ 
           {/* Acceptance Criteria Section */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-lg font-semibold text-gray-900">Acceptance Criteria</h3>
-              <button
+              <h3 className="text-sm font-semibold text-gray-900">Acceptance Criteria</h3>
+              <Button
+                size="sm"
                 type="button"
                 onClick={handleAddCriteria}
-                className="px-3 py-1 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm flex items-center space-x-1"
               >
-                <Plus className="h-4 w-4" />
+                <Plus />
                 <span>Add Criteria</span>
-              </button>
+              </Button>
             </div>
 
             <div className="space-y-3">
@@ -409,49 +412,50 @@ export const CreateQualityPlanModal: React.FC<CreateQualityPlanModalProps> = ({ 
                     <textarea
                       value={criteria}
                       onChange={(e) => handleCriteriaChange(index, e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm"
+                      className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                       rows={2}
                       placeholder="Enter acceptance criterion (e.g., All dimensions must be within ±2mm tolerance)"
                     />
                   </div>
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     type="button"
                     onClick={() => handleRemoveCriteria(index)}
                     disabled={acceptanceCriteria.length === 1}
-                    className="p-2 text-red-600 hover:bg-red-50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="text-red-700"
                   >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                    <Trash2 />
+                  </Button>
                 </div>
               ))}
             </div>
           </div>
 
           {/* Footer */}
-          <div className="flex items-center justify-end space-x-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex items-center justify-end space-x-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               type="button"
               onClick={() => handleSubmit('draft')}
-              className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors flex items-center space-x-2"
             >
-              <Save className="h-4 w-4" />
+              <Save />
               <span>Save as Draft</span>
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               onClick={() => handleSubmit('review')}
-              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center space-x-2"
             >
-              <FileText className="h-4 w-4" />
+              <FileText />
               <span>Submit for Review</span>
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -592,30 +596,30 @@ export const EditQualityPlanModal: React.FC<EditQualityPlanModalProps> = ({ isOp
   ];
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full  max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-3 py-2 flex items-center justify-between">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div>
-            <h2 className="text-xl font-bold">Edit Quality Plan</h2>
+            <h2 className="text-base font-semibold">Edit Quality Plan</h2>
             <p className="text-sm opacity-90">{plan.planNumber} - Current Version: {plan.version}</p>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 rounded p-1">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 rounded p-1">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
           {/* Version Control */}
           <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
-            <h3 className="text-sm font-semibold text-blue-900 mb-3">Version Control</h3>
-            <div className="flex items-center space-x-4">
+            <h3 className="text-sm font-semibold text-blue-900 mb-2">Version Control</h3>
+            <div className="flex items-center space-x-3">
               <label className="flex items-center space-x-2 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={createNewVersion}
                   onChange={(e) => setCreateNewVersion(e.target.checked)}
-                  className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                  className="rounded border-gray-300 text-blue-600"
                 />
                 <span className="text-sm font-medium text-blue-900">
                   Create New Version (Current: {plan.version} → New: {createNewVersion ? `${parseFloat(formData.version) + 0.1}`.slice(0, 3) : formData.version})
@@ -626,7 +630,7 @@ export const EditQualityPlanModal: React.FC<EditQualityPlanModalProps> = ({ isOp
 
           {/* Basic Information */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Basic Information</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Basic Information</h3>
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Plan Number</label>
@@ -634,7 +638,7 @@ export const EditQualityPlanModal: React.FC<EditQualityPlanModalProps> = ({ isOp
                   type="text"
                   value={plan.planNumber}
                   disabled
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-500"
+                  className="h-8 w-full bg-gray-100 text-gray-500 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -644,7 +648,7 @@ export const EditQualityPlanModal: React.FC<EditQualityPlanModalProps> = ({ isOp
                   type="text"
                   value={formData.planName}
                   onChange={(e) => setFormData({ ...formData, planName: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Premium Kitchen Cabinet Quality Plan"
                   required
                 />
@@ -656,7 +660,7 @@ export const EditQualityPlanModal: React.FC<EditQualityPlanModalProps> = ({ isOp
                   type="text"
                   value={formData.productCode}
                   onChange={(e) => setFormData({ ...formData, productCode: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="PROD-001"
                   required
                 />
@@ -668,7 +672,7 @@ export const EditQualityPlanModal: React.FC<EditQualityPlanModalProps> = ({ isOp
                   type="text"
                   value={formData.productName}
                   onChange={(e) => setFormData({ ...formData, productName: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Premium Modular Kitchen Cabinet"
                   required
                 />
@@ -679,7 +683,7 @@ export const EditQualityPlanModal: React.FC<EditQualityPlanModalProps> = ({ isOp
                 <select
                   value={formData.category}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 >
                   {categories.map((cat) => (
@@ -694,7 +698,7 @@ export const EditQualityPlanModal: React.FC<EditQualityPlanModalProps> = ({ isOp
                   type="text"
                   value={createNewVersion ? `${parseFloat(formData.version) + 0.1}`.slice(0, 3) : formData.version}
                   disabled
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-500"
+                  className="h-8 w-full bg-gray-100 text-gray-500 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -703,7 +707,7 @@ export const EditQualityPlanModal: React.FC<EditQualityPlanModalProps> = ({ isOp
                 <select
                   value={formData.qualityStandard}
                   onChange={(e) => setFormData({ ...formData, qualityStandard: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 >
                   {qualityStandards.map((std) => (
@@ -718,7 +722,7 @@ export const EditQualityPlanModal: React.FC<EditQualityPlanModalProps> = ({ isOp
                   type="text"
                   value={formData.testingFrequency}
                   onChange={(e) => setFormData({ ...formData, testingFrequency: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Every Batch / Daily / Weekly"
                   required
                 />
@@ -730,7 +734,7 @@ export const EditQualityPlanModal: React.FC<EditQualityPlanModalProps> = ({ isOp
                   type="number"
                   value={formData.samplingSize}
                   onChange={(e) => setFormData({ ...formData, samplingSize: parseInt(e.target.value) })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="10"
                   min="1"
                   required
@@ -742,30 +746,32 @@ export const EditQualityPlanModal: React.FC<EditQualityPlanModalProps> = ({ isOp
           {/* Inspection Points Section */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-lg font-semibold text-gray-900">Inspection Points</h3>
-              <button
+              <h3 className="text-sm font-semibold text-gray-900">Inspection Points</h3>
+              <Button
+                size="sm"
                 type="button"
                 onClick={handleAddInspectionPoint}
-                className="px-3 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm flex items-center space-x-1"
               >
-                <Plus className="h-4 w-4" />
+                <Plus />
                 <span>Add Inspection Point</span>
-              </button>
+              </Button>
             </div>
 
             <div className="space-y-2">
               {inspectionPoints.map((point, index) => (
-                <div key={point.id} className="p-4 bg-gray-50 rounded-lg border border-gray-200">
-                  <div className="flex items-start justify-between mb-3">
+                <div key={point.id} className="p-3 bg-gray-50 rounded-lg border border-gray-200">
+                  <div className="flex items-start justify-between mb-2">
                     <h4 className="text-sm font-semibold text-gray-700">Inspection Point {index + 1}</h4>
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       type="button"
                       onClick={() => handleRemoveInspectionPoint(index)}
                       disabled={inspectionPoints.length === 1}
-                      className="p-1 text-red-600 hover:bg-red-50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="text-red-700"
                     >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                      <Trash2 />
+                    </Button>
                   </div>
 
                   <div className="grid grid-cols-3 gap-3">
@@ -775,7 +781,7 @@ export const EditQualityPlanModal: React.FC<EditQualityPlanModalProps> = ({ isOp
                         type="text"
                         value={point.stage}
                         onChange={(e) => handleInspectionPointChange(index, 'stage', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Incoming / In-Process / Final"
                       />
                     </div>
@@ -786,7 +792,7 @@ export const EditQualityPlanModal: React.FC<EditQualityPlanModalProps> = ({ isOp
                         type="text"
                         value={point.parameter}
                         onChange={(e) => handleInspectionPointChange(index, 'parameter', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Dimension / Weight / Color"
                       />
                     </div>
@@ -797,7 +803,7 @@ export const EditQualityPlanModal: React.FC<EditQualityPlanModalProps> = ({ isOp
                         type="text"
                         value={point.specification}
                         onChange={(e) => handleInspectionPointChange(index, 'specification', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="600mm x 400mm"
                       />
                     </div>
@@ -808,7 +814,7 @@ export const EditQualityPlanModal: React.FC<EditQualityPlanModalProps> = ({ isOp
                         type="text"
                         value={point.measuringTool}
                         onChange={(e) => handleInspectionPointChange(index, 'measuringTool', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Vernier Caliper / Scale"
                       />
                     </div>
@@ -819,7 +825,7 @@ export const EditQualityPlanModal: React.FC<EditQualityPlanModalProps> = ({ isOp
                         type="text"
                         value={point.tolerance}
                         onChange={(e) => handleInspectionPointChange(index, 'tolerance', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="±2mm"
                       />
                     </div>
@@ -830,7 +836,7 @@ export const EditQualityPlanModal: React.FC<EditQualityPlanModalProps> = ({ isOp
                           type="checkbox"
                           checked={point.critical}
                           onChange={(e) => handleInspectionPointChange(index, 'critical', e.target.checked)}
-                          className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                          className="rounded border-gray-300 text-blue-600"
                         />
                         <span className="text-sm font-medium text-gray-700">Critical Point</span>
                       </label>
@@ -844,15 +850,15 @@ export const EditQualityPlanModal: React.FC<EditQualityPlanModalProps> = ({ isOp
           {/* Acceptance Criteria Section */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-lg font-semibold text-gray-900">Acceptance Criteria</h3>
-              <button
+              <h3 className="text-sm font-semibold text-gray-900">Acceptance Criteria</h3>
+              <Button
+                size="sm"
                 type="button"
                 onClick={handleAddCriteria}
-                className="px-3 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm flex items-center space-x-1"
               >
-                <Plus className="h-4 w-4" />
+                <Plus />
                 <span>Add Criteria</span>
-              </button>
+              </Button>
             </div>
 
             <div className="space-y-3">
@@ -862,19 +868,21 @@ export const EditQualityPlanModal: React.FC<EditQualityPlanModalProps> = ({ isOp
                     <textarea
                       value={criteria}
                       onChange={(e) => handleCriteriaChange(index, e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                      className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                       rows={2}
                       placeholder="Enter acceptance criterion (e.g., All dimensions must be within ±2mm tolerance)"
                     />
                   </div>
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     type="button"
                     onClick={() => handleRemoveCriteria(index)}
                     disabled={acceptanceCriteria.length === 1}
-                    className="p-2 text-red-600 hover:bg-red-50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="text-red-700"
                   >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                    <Trash2 />
+                  </Button>
                 </div>
               ))}
             </div>
@@ -882,49 +890,47 @@ export const EditQualityPlanModal: React.FC<EditQualityPlanModalProps> = ({ isOp
 
           {/* Change History Note */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Change History Note</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Change History Note</h3>
             <textarea
               value={changeNote}
               onChange={(e) => setChangeNote(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               rows={3}
               placeholder="Describe the reason for this update..."
             />
           </div>
 
           {/* Footer */}
-          <div className="flex items-center justify-end space-x-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex items-center justify-end space-x-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               type="button"
               onClick={() => handleSubmit('draft')}
-              className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors flex items-center space-x-2"
             >
-              <Save className="h-4 w-4" />
+              <Save />
               <span>Save as Draft</span>
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               onClick={() => handleSubmit('review')}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
             >
-              <FileText className="h-4 w-4" />
+              <FileText />
               <span>Submit for Review</span>
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               onClick={() => handleSubmit('activate')}
-              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center space-x-2"
             >
-              <CheckCircle className="h-4 w-4" />
+              <CheckCircle />
               <span>Activate Plan</span>
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -947,24 +953,24 @@ export const ApproveQualityPlanModal: React.FC<ApproveQualityPlanModalProps> = (
   if (!isOpen || !plan) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full  max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-green-600 to-emerald-600 text-white px-3 py-2 flex items-center justify-between">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div>
-            <h2 className="text-xl font-bold">Approve Quality Plan</h2>
+            <h2 className="text-base font-semibold">Approve Quality Plan</h2>
             <p className="text-sm opacity-90">{plan.planNumber} - {plan.planName}</p>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 rounded p-1">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 rounded p-1">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
           {/* Plan Summary */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Plan Summary (Read-Only)</h3>
-            <div className="bg-gray-50 rounded-lg p-3 border border-gray-200 space-y-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Plan Summary (Read-Only)</h3>
+            <div className="bg-gray-50 rounded-lg p-3 border border-gray-200 space-y-2">
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <p className="text-xs font-medium text-gray-600">Plan Number</p>
@@ -1001,13 +1007,13 @@ export const ApproveQualityPlanModal: React.FC<ApproveQualityPlanModalProps> = (
               </div>
 
               <div className="grid grid-cols-2 gap-2 pt-3 border-t border-gray-300">
-                <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
-                  <p className="text-xs font-medium text-blue-600">Inspection Points</p>
-                  <p className="text-2xl font-bold text-blue-900">{(plan.inspectionPoints ?? []).length}</p>
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <p className="text-xs font-medium text-gray-600">Inspection Points</p>
+                  <p className="text-xl font-semibold text-gray-900">{(plan.inspectionPoints ?? []).length}</p>
                 </div>
-                <div className="bg-green-50 rounded-lg p-3 border border-green-200">
-                  <p className="text-xs font-medium text-green-600">Acceptance Criteria</p>
-                  <p className="text-2xl font-bold text-green-900">{(plan.acceptanceCriteria ?? []).length}</p>
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <p className="text-xs font-medium text-gray-600">Acceptance Criteria</p>
+                  <p className="text-xl font-semibold text-gray-900">{(plan.acceptanceCriteria ?? []).length}</p>
                 </div>
               </div>
             </div>
@@ -1015,7 +1021,7 @@ export const ApproveQualityPlanModal: React.FC<ApproveQualityPlanModalProps> = (
 
           {/* Approval Decision */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Approval Decision *</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Approval Decision *</h3>
             <div className="space-y-2">
               <label className="flex items-center p-3 border-2 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors border-gray-300 has-[:checked]:border-green-500 has-[:checked]:bg-green-50">
                 <input
@@ -1024,11 +1030,11 @@ export const ApproveQualityPlanModal: React.FC<ApproveQualityPlanModalProps> = (
                   value="approve"
                   checked={decision === 'approve'}
                   onChange={(e) => setDecision(e.target.value as 'approve')}
-                  className="text-green-600 focus:ring-green-500"
+                  className="text-green-600"
                 />
                 <div className="ml-3">
                   <p className="font-semibold text-gray-900 flex items-center space-x-2">
-                    <CheckCircle className="h-5 w-5 text-green-600" />
+                    <CheckCircle className="h-4 w-4 text-green-600" />
                     <span>Approve</span>
                   </p>
                   <p className="text-sm text-gray-600">Approve and activate this quality plan</p>
@@ -1042,11 +1048,11 @@ export const ApproveQualityPlanModal: React.FC<ApproveQualityPlanModalProps> = (
                   value="reject"
                   checked={decision === 'reject'}
                   onChange={(e) => setDecision(e.target.value as 'reject')}
-                  className="text-red-600 focus:ring-red-500"
+                  className="text-red-600"
                 />
                 <div className="ml-3">
                   <p className="font-semibold text-gray-900 flex items-center space-x-2">
-                    <X className="h-5 w-5 text-red-600" />
+                    <X className="h-4 w-4 text-red-600" />
                     <span>Reject</span>
                   </p>
                   <p className="text-sm text-gray-600">Reject this quality plan</p>
@@ -1060,11 +1066,11 @@ export const ApproveQualityPlanModal: React.FC<ApproveQualityPlanModalProps> = (
                   value="request_changes"
                   checked={decision === 'request_changes'}
                   onChange={(e) => setDecision(e.target.value as 'request_changes')}
-                  className="text-orange-600 focus:ring-orange-500"
+                  className="text-orange-600"
                 />
                 <div className="ml-3">
                   <p className="font-semibold text-gray-900 flex items-center space-x-2">
-                    <AlertTriangle className="h-5 w-5 text-orange-600" />
+                    <AlertTriangle className="h-4 w-4 text-orange-600" />
                     <span>Request Changes</span>
                   </p>
                   <p className="text-sm text-gray-600">Request modifications before approval</p>
@@ -1079,7 +1085,7 @@ export const ApproveQualityPlanModal: React.FC<ApproveQualityPlanModalProps> = (
             <textarea
               value={comments}
               onChange={(e) => setComments(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               rows={4}
               placeholder="Provide feedback, comments, or required changes..."
               required
@@ -1095,7 +1101,7 @@ export const ApproveQualityPlanModal: React.FC<ApproveQualityPlanModalProps> = (
                   type="date"
                   value={effectiveDate}
                   onChange={(e) => setEffectiveDate(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 />
               </div>
@@ -1103,12 +1109,12 @@ export const ApproveQualityPlanModal: React.FC<ApproveQualityPlanModalProps> = (
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Approval Signature *</label>
                 <div className="flex items-center space-x-2">
-                  <Clipboard className="h-5 w-5 text-gray-400" />
+                  <Clipboard className="h-4 w-4 text-gray-400" />
                   <input
                     type="text"
                     value={signature}
                     onChange={(e) => setSignature(e.target.value)}
-                    className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                    className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                     placeholder="Type your full name as digital signature"
                     required
                   />
@@ -1119,14 +1125,14 @@ export const ApproveQualityPlanModal: React.FC<ApproveQualityPlanModalProps> = (
           )}
 
           {/* Footer */}
-          <div className="flex items-center justify-end space-x-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex items-center justify-end space-x-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Cancel
-            </button>
+            </Button>
             <button
               type="button"
               onClick={handleSubmit}

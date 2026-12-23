@@ -1,8 +1,9 @@
 'use client';
 
 import { dateText } from '@/lib/date-text';
+import { loadNames } from '@/lib/names';
 import { useEffect, useState, useMemo } from 'react';
-import { DollarSign, Search, Filter, PlusCircle, Download, TrendingUp, TrendingDown, AlertCircle, CheckCircle, Package, Users, Clock, Wrench } from 'lucide-react';
+import { DollarSign, TrendingUp, TrendingDown, AlertCircle, CheckCircle, Package, Users, Clock, Wrench } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 
 interface BudgetItem {
@@ -47,6 +48,7 @@ export default function ProjectBudgetPage() {
         const data = await projectManagementService.listProjectBudgets();
         if (cancelled) return;
         const list = Array.isArray(data) ? data : [];
+        const nameOf = await loadNames();
         const mapped: BudgetItem[] = list.map((r: Record<string, unknown>) => {
           const budgetAmount = Number(r.budgetAllocated ?? r.budgetAmount ?? 0);
           const committedAmount = Number(r.committedAmount ?? 0);
@@ -55,7 +57,7 @@ export default function ProjectBudgetPage() {
           const variance = Number(r.variance ?? 0);
           return {
             id: String(r.id ?? ''),
-            projectCode: String(r.projectCode ?? r.projectId ?? ''),
+            projectCode: nameOf(r.projectCode ?? r.projectId),
             projectName: String(r.projectName ?? ''),
             category: BUDGET_CATEGORIES.includes(r.category as BudgetItem['category'])
               ? (r.category as BudgetItem['category'])
@@ -191,90 +193,89 @@ export default function ProjectBudgetPage() {
   };
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <DollarSign className="h-8 w-8 text-teal-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Project Budget Management
         </h1>
         <p className="text-gray-600 mt-2">Budget planning, allocation, and variance tracking by project and work package • FY 2025-26</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-700">
+        <div className="mb-2 p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-700">
           Loading budget data...
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700 flex items-center gap-2">
+        <div className="mb-2 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700 flex items-center gap-2">
           <AlertCircle className="h-4 w-4 flex-shrink-0" />
           {loadError}
         </div>
       )}
 
       {/* Summary Cards - 6 columns */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-blue-700 text-sm font-medium">Total Budget</p>
-            <DollarSign className="h-5 w-5 text-blue-600" />
+            <p className="text-gray-600 text-sm font-medium">Total Budget</p>
+            <DollarSign className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-blue-900">₹{((Number(stats.totalBudget) || 0) / 10000000).toFixed(2)}Cr</p>
-          <p className="text-xs text-blue-600 mt-1">{rows.length} items</p>
+          <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalBudget) || 0) / 10000000).toFixed(2)}Cr</p>
+          <p className="text-xs text-gray-600 mt-1">{rows.length} items</p>
         </div>
 
-        <div className="bg-gradient-to-br from-teal-50 to-teal-100 rounded-lg p-3 border border-teal-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-teal-700 text-sm font-medium">Committed</p>
-            <Package className="h-5 w-5 text-teal-600" />
+            <p className="text-gray-600 text-sm font-medium">Committed</p>
+            <Package className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-teal-900">₹{((Number(stats.totalCommitted) || 0) / 10000000).toFixed(2)}Cr</p>
-          <p className="text-xs text-teal-600 mt-1">{Number(stats.utilizationPercent ?? 0).toFixed(1)}% utilized</p>
+          <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalCommitted) || 0) / 10000000).toFixed(2)}Cr</p>
+          <p className="text-xs text-gray-600 mt-1">{Number(stats.utilizationPercent ?? 0).toFixed(1)}% utilized</p>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-purple-700 text-sm font-medium">Actual Spent</p>
-            <TrendingDown className="h-5 w-5 text-purple-600" />
+            <p className="text-gray-600 text-sm font-medium">Actual Spent</p>
+            <TrendingDown className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-purple-900">₹{((Number(stats.totalSpent) || 0) / 10000000).toFixed(2)}Cr</p>
-          <p className="text-xs text-purple-600 mt-1">{(stats.totalBudget > 0 ? (stats.totalSpent / stats.totalBudget) * 100 : 0).toFixed(1)}% of budget</p>
+          <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalSpent) || 0) / 10000000).toFixed(2)}Cr</p>
+          <p className="text-xs text-gray-600 mt-1">{(stats.totalBudget > 0 ? (stats.totalSpent / stats.totalBudget) * 100 : 0).toFixed(1)}% of budget</p>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-green-700 text-sm font-medium">Available</p>
-            <CheckCircle className="h-5 w-5 text-green-600" />
+            <p className="text-gray-600 text-sm font-medium">Available</p>
+            <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-green-900">₹{((Number(stats.available) || 0) / 100000).toFixed(0)}L</p>
-          <p className="text-xs text-green-600 mt-1">Unallocated funds</p>
+          <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.available) || 0) / 100000).toFixed(0)}L</p>
+          <p className="text-xs text-gray-600 mt-1">Unallocated funds</p>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-orange-700 text-sm font-medium">Forecast EAC</p>
-            <Clock className="h-5 w-5 text-orange-600" />
+            <p className="text-gray-600 text-sm font-medium">Forecast EAC</p>
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-orange-900">₹{((Number(stats.estimateAtCompletion) || 0) / 10000000).toFixed(2)}Cr</p>
-          <p className="text-xs text-orange-600 mt-1">Est. at completion</p>
+          <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.estimateAtCompletion) || 0) / 10000000).toFixed(2)}Cr</p>
+          <p className="text-xs text-gray-600 mt-1">Est. at completion</p>
         </div>
 
         <div className={`rounded-lg p-3 border ${
           stats.totalVariance >= 0
-            ? 'bg-gradient-to-br from-green-50 to-green-100 border-green-200'
-            : 'bg-gradient-to-br from-red-50 to-red-100 border-red-200'
+            ? 'bg-green-50 border-green-200'
+            : 'bg-red-50 border-red-200'
         }`}>
           <div className="flex items-center justify-between mb-2">
             <p className={`text-sm font-medium ${stats.totalVariance >= 0 ? 'text-green-700' : 'text-red-700'}`}>
               Net Variance
             </p>
             {stats.totalVariance >= 0 ? (
-              <TrendingUp className="h-5 w-5 text-green-600" />
+              <TrendingUp className="h-4 w-4 text-green-600" />
             ) : (
-              <TrendingDown className="h-5 w-5 text-red-600" />
+              <TrendingDown className="h-4 w-4 text-red-600" />
             )}
           </div>
-          <p className={`text-2xl font-bold ${stats.totalVariance >= 0 ? 'text-green-900' : 'text-red-900'}`}>
+          <p className={`text-xl font-semibold ${stats.totalVariance >= 0 ? 'text-green-900' : 'text-red-900'}`}>
             {stats.totalVariance >= 0 ? '+' : ''}₹{(Math.abs(stats.totalVariance) / 100000).toFixed(0)}L
           </p>
           <p className={`text-xs mt-1 ${stats.totalVariance >= 0 ? 'text-green-600' : 'text-red-600'}`}>
@@ -284,7 +285,7 @@ export default function ProjectBudgetPage() {
       </div>
 
       {/* Search and Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
           <div>
             <input
@@ -292,14 +293,14 @@ export default function ProjectBudgetPage() {
               placeholder="Search project, WP, phase..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <div>
             <select
               value={selectedProject}
               onChange={(e) => setSelectedProject(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Projects</option>
               {projects.map(project => (
@@ -311,7 +312,7 @@ export default function ProjectBudgetPage() {
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Categories</option>
               <option value="labor">Labor</option>
@@ -326,7 +327,7 @@ export default function ProjectBudgetPage() {
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Status</option>
               <option value="on-budget">On Budget</option>
@@ -339,9 +340,9 @@ export default function ProjectBudgetPage() {
       </div>
 
       {/* Budget Items List */}
-      <div className="space-y-2 mb-3">
+      <div className="space-y-2 mb-2">
         {filteredBudgetItems.map((item) => (
-          <div key={item.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div key={item.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-start justify-between mb-2">
               <div className="flex items-start gap-3">
                 <div className="mt-1">
@@ -350,10 +351,10 @@ export default function ProjectBudgetPage() {
                 <div>
                   <div className="flex items-center gap-2 mb-1">
                     <h3 className="font-semibold text-gray-900">{item.projectName}</h3>
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${getCategoryBadge(item.category)}`}>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getCategoryBadge(item.category)}`}>
                       {(item.category ?? '').toUpperCase()}
                     </span>
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusBadge(item.status)}`}>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getStatusBadge(item.status)}`}>
                       {(item.status ?? '').replace('-', ' ').toUpperCase()}
                     </span>
                   </div>
@@ -386,7 +387,7 @@ export default function ProjectBudgetPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2 mb-2">
               <div className="bg-blue-50 rounded-lg p-3 border border-blue-100">
                 <p className="text-xs text-blue-600 font-medium mb-1">Budget Amount</p>
-                <p className="text-lg font-bold text-blue-900">
+                <p className="text-base font-semibold text-blue-900">
                   ₹{((Number(item.budgetAmount) || 0) / 100000).toFixed(2)}L
                 </p>
                 <p className="text-xs text-blue-700 mt-1">Approved budget</p>
@@ -394,7 +395,7 @@ export default function ProjectBudgetPage() {
 
               <div className="bg-teal-50 rounded-lg p-3 border border-teal-100">
                 <p className="text-xs text-teal-600 font-medium mb-1">Committed</p>
-                <p className="text-lg font-bold text-teal-900">
+                <p className="text-base font-semibold text-teal-900">
                   ₹{((Number(item.committedAmount) || 0) / 100000).toFixed(2)}L
                 </p>
                 <p className="text-xs text-teal-700 mt-1">
@@ -404,7 +405,7 @@ export default function ProjectBudgetPage() {
 
               <div className="bg-purple-50 rounded-lg p-3 border border-purple-100">
                 <p className="text-xs text-purple-600 font-medium mb-1">Actual Spent</p>
-                <p className="text-lg font-bold text-purple-900">
+                <p className="text-base font-semibold text-purple-900">
                   ₹{((Number(item.actualSpent) || 0) / 100000).toFixed(2)}L
                 </p>
                 <p className="text-xs text-purple-700 mt-1">
@@ -414,7 +415,7 @@ export default function ProjectBudgetPage() {
 
               <div className="bg-orange-50 rounded-lg p-3 border border-orange-100">
                 <p className="text-xs text-orange-600 font-medium mb-1">Forecast to Complete</p>
-                <p className="text-lg font-bold text-orange-900">
+                <p className="text-base font-semibold text-orange-900">
                   ₹{((Number(item.forecastToComplete) || 0) / 100000).toFixed(2)}L
                 </p>
                 <p className="text-xs text-orange-700 mt-1">Remaining cost</p>
@@ -430,7 +431,7 @@ export default function ProjectBudgetPage() {
                 }`}>
                   EAC (Est. at Completion)
                 </p>
-                <p className={`text-lg font-bold ${
+                <p className={`text-base font-semibold ${
                   item.variance >= 0 ? 'text-green-900' : 'text-red-900'
                 }`}>
                   ₹{((item.actualSpent + item.forecastToComplete) / 100000).toFixed(2)}L
@@ -444,7 +445,7 @@ export default function ProjectBudgetPage() {
             </div>
 
             {/* Additional Info */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pt-4 border-t border-gray-100">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pt-3 border-t border-gray-100">
               <div className="flex items-center justify-between text-sm">
                 <span className="text-gray-600">Duration:</span>
                 <span className="font-medium text-gray-900">
@@ -458,7 +459,7 @@ export default function ProjectBudgetPage() {
             </div>
 
             {item.notes && (
-              <div className="mt-4 bg-gray-50 rounded-lg p-3 border border-gray-100">
+              <div className="mt-3 bg-gray-50 rounded-lg p-3 border border-gray-100">
                 <p className="text-xs text-gray-600">{item.notes}</p>
               </div>
             )}
@@ -467,120 +468,61 @@ export default function ProjectBudgetPage() {
       </div>
 
       {/* Guidelines Section */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-        <h2 className="text-xl font-bold text-gray-800 mb-2 flex items-center gap-2">
-          <AlertCircle className="h-6 w-6 text-teal-600" />
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
+        <h2 className="text-base font-semibold text-gray-800 mb-2 flex items-center gap-2">
+          <AlertCircle className="h-4 w-4 text-teal-600" />
           Budget Management Guidelines
         </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div>
-            <h3 className="font-semibold text-gray-800 mb-3">Budget Categories</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li className="flex items-start gap-2">
-                <span className="text-blue-600 font-bold">•</span>
-                <span><strong>Labor:</strong> Direct labor costs including project team salaries, wages, and benefits</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-green-600 font-bold">•</span>
-                <span><strong>Materials:</strong> Raw materials, supplies, and consumables required for project execution</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-purple-600 font-bold">•</span>
-                <span><strong>Equipment:</strong> Machinery, tools, and equipment purchases or rentals</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-orange-600 font-bold">•</span>
-                <span><strong>Subcontractor:</strong> Third-party services and contractor costs</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-gray-600 font-bold">•</span>
-                <span><strong>Overhead:</strong> Indirect costs including project management, admin, utilities</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-yellow-600 font-bold">•</span>
-                <span><strong>Contingency:</strong> Risk reserve for unforeseen events and changes (typically 10-20% of budget)</span>
-              </li>
-            </ul>
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
 
           <div>
-            <h3 className="font-semibold text-gray-800 mb-3">Budget Status Indicators</h3>
+            <h3 className="font-semibold text-gray-800 mb-2">Budget Status Indicators</h3>
             <ul className="space-y-2 text-sm text-gray-600">
               <li className="flex items-start gap-2">
-                <span className="text-green-600 font-bold">•</span>
+                <span className="text-green-600 font-semibold">•</span>
                 <span><strong>On Budget:</strong> Within ±5% variance of approved budget, project on track</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-red-600 font-bold">•</span>
+                <span className="text-red-600 font-semibold">•</span>
                 <span><strong>Over Budget:</strong> Exceeding approved budget by {'>'}5%, requires corrective action</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-blue-600 font-bold">•</span>
+                <span className="text-blue-600 font-semibold">•</span>
                 <span><strong>Under Budget:</strong> Spending less than approved budget by {'>'}5%, may indicate scope reduction or savings</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-yellow-600 font-bold">•</span>
+                <span className="text-yellow-600 font-semibold">•</span>
                 <span><strong>At Risk:</strong> Trending toward over-budget, requires monitoring and potential intervention</span>
               </li>
             </ul>
           </div>
 
           <div>
-            <h3 className="font-semibold text-gray-800 mb-3">Key Budget Metrics</h3>
+            <h3 className="font-semibold text-gray-800 mb-2">Best Practices</h3>
             <ul className="space-y-2 text-sm text-gray-600">
               <li className="flex items-start gap-2">
-                <span className="text-teal-600 font-bold">•</span>
-                <span><strong>Budget Amount:</strong> Original approved budget for the work package</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-teal-600 font-bold">•</span>
-                <span><strong>Committed:</strong> Budget allocated to purchase orders, contracts, and commitments</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-teal-600 font-bold">•</span>
-                <span><strong>Actual Spent:</strong> Funds actually expended to date</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-teal-600 font-bold">•</span>
-                <span><strong>Forecast to Complete:</strong> Estimated remaining cost to finish the work</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-teal-600 font-bold">•</span>
-                <span><strong>EAC (Estimate at Completion):</strong> Actual Spent + Forecast to Complete</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-teal-600 font-bold">•</span>
-                <span><strong>Variance:</strong> Budget Amount - EAC (positive = under budget, negative = over budget)</span>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-semibold text-gray-800 mb-3">Best Practices</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li className="flex items-start gap-2">
-                <span className="text-indigo-600 font-bold">•</span>
+                <span className="text-indigo-600 font-semibold">•</span>
                 <span><strong>Regular Reviews:</strong> Review budget vs. actuals weekly, update forecasts monthly</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-indigo-600 font-bold">•</span>
+                <span className="text-indigo-600 font-semibold">•</span>
                 <span><strong>Early Warning:</strong> Flag variances {'>'}5% immediately for corrective action</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-indigo-600 font-bold">•</span>
+                <span className="text-indigo-600 font-semibold">•</span>
                 <span><strong>Change Control:</strong> Document all budget changes through formal change request process</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-indigo-600 font-bold">•</span>
+                <span className="text-indigo-600 font-semibold">•</span>
                 <span><strong>Contingency Management:</strong> Release contingency only after formal approval</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-indigo-600 font-bold">•</span>
+                <span className="text-indigo-600 font-semibold">•</span>
                 <span><strong>Cost Tracking:</strong> Track costs at work package level for granular visibility</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-indigo-600 font-bold">•</span>
+                <span className="text-indigo-600 font-semibold">•</span>
                 <span><strong>Forecasting:</strong> Update forecasts based on actual performance trends and remaining work</span>
               </li>
             </ul>

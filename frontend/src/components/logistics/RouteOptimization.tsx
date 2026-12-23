@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Navigation, TrendingDown, MapPin, RefreshCw } from 'lucide-react';
@@ -68,44 +69,44 @@ export default function RouteOptimization() {
   const stops = routes.reduce((s, r) => s + (r.stops?.length ?? Number(r.numberOfStops ?? 0)), 0);
 
   return (
-    <div className="w-full h-full bg-gradient-to-br from-gray-50 via-green-50 to-emerald-50 p-3">
+    <div className="w-full h-full bg-white border border-gray-200 p-3">
       <div className="">
-        <div className="mb-3 flex justify-between items-start">
+        <div className="mb-2 flex justify-between items-start">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">Route Optimization & Planning</h1>
+            <h1 className="text-xl font-semibold text-gray-900 mb-2">Route Optimization & Planning</h1>
             <p className="text-gray-600">Re-sequence route stops by nearest neighbour to cut distance</p>
           </div>
-          <button onClick={load} className="px-3 py-2 bg-white border rounded-lg text-sm flex items-center gap-1 hover:bg-gray-50">
-            <RefreshCw className="w-4 h-4" /> Refresh
-          </button>
+          <Button variant="outline" onClick={load}>
+            <RefreshCw /> Refresh
+          </Button>
         </div>
-        {error && <div className="mb-3 bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded-lg text-sm">{error}</div>}
+        {error && <div className="mb-2 bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-lg text-sm">{error}</div>}
 
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
           {[
             { label: 'Active Routes', value: String(routes.length), color: 'text-blue-600' },
             { label: 'Optimized', value: String(optimized), color: 'text-green-600' },
             { label: 'Stops Planned', value: String(stops), color: 'text-purple-600' },
             { label: 'Distance Saved (this session)', value: `${saved.toFixed(1)} km`, color: 'text-orange-600' },
           ].map((stat) => (
-            <div key={stat.label} className="bg-white rounded-xl shadow-lg p-3 border border-gray-200">
+            <div key={stat.label} className="bg-white rounded-lg p-3 border border-gray-200">
               <p className="text-sm text-gray-600 mb-1">{stat.label}</p>
-              <p className={`text-3xl font-bold ${stat.color}`}>{stat.value}</p>
+              <p className={`text-xl font-semibold ${stat.color}`}>{stat.value}</p>
             </div>
           ))}
         </div>
 
-        <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-3">
-          <h2 className="text-2xl font-bold text-gray-900 mb-3">Routes</h2>
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Routes</h2>
           {routes.length === 0 && <p className="text-sm text-gray-500">No active routes. Add routes in the route master.</p>}
-          <div className="space-y-3">
+          <div className="space-y-2">
             {routes.map((route) => {
               const res = results[route.id];
               return (
-                <div key={route.id} className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-3 border border-green-200">
+                <div key={route.id} className="bg-white rounded-lg p-3 border border-gray-200">
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-3">
-                      <Navigation className="w-6 h-6 text-green-600" />
+                      <Navigation className="w-4 h-4 text-green-600" />
                       <div>
                         <h3 className="font-semibold text-gray-900">
                           {route.routeCode} · {route.originName ?? route.routeName} → {route.destinationName ?? ''}
@@ -117,7 +118,7 @@ export default function RouteOptimization() {
                       </div>
                     </div>
                     {res && (
-                      <span className="px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 flex items-center gap-1">
+                      <span className="px-1.5 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800 flex items-center gap-1">
                         <TrendingDown className="w-4 h-4" />
                         {res.reordered
                           ? res.savedKm != null ? `${res.savedKm} km saved` : 'Stops re-sequenced'
@@ -149,12 +150,12 @@ export default function RouteOptimization() {
                   )}
 
                   <div className="flex gap-2">
-                    <button disabled={busy === route.id} onClick={() => optimize(route)} className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm disabled:opacity-50">
+                    <Button disabled={busy === route.id} onClick={() => optimize(route)}>
                       {busy === route.id ? 'Optimising…' : 'Apply Route'}
-                    </button>
-                    <button onClick={() => setOpen(open === route.id ? null : route.id)} className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 text-sm">
+                    </Button>
+                    <Button variant="outline" onClick={() => setOpen(open === route.id ? null : route.id)}>
                       {open === route.id ? 'Hide Details' : 'View Details'}
-                    </button>
+                    </Button>
                   </div>
                 </div>
               );

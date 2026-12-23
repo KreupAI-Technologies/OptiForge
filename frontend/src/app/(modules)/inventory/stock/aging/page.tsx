@@ -1,27 +1,14 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { inventoryService } from '@/services/InventoryService';
-import {
-  Clock,
-  Package,
-  AlertCircle,
-  TrendingDown,
-  Search,
-  Download,
-  RefreshCw,
-  Filter,
-  BarChart3,
-  Archive,
-  DollarSign,
-  Calendar,
-  FileText
-} from 'lucide-react';
+import { Package, AlertCircle, TrendingDown, Search, RefreshCw, Archive, Calendar, FileText } from 'lucide-react';
 import {
   StockAgingModal,
   StockAgingData
 } from '@/components/inventory/InventoryAnalyticsModals';
-import { exportToCsv } from '@/lib/export';
 
 interface AgingItem {
   id: number;
@@ -171,124 +158,118 @@ export default function StockAgingPage() {
   };
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
-            <Clock className="w-8 h-8 text-orange-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
             <span>Stock Aging Analysis</span>
           </h1>
           <p className="text-gray-600 mt-1">Inventory aging and movement velocity tracking</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button
+          <Button
             onClick={() => setIsAgingModalOpen(true)}
-            className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 flex items-center space-x-2"
           >
-            <FileText className="w-4 h-4" />
+            <FileText />
             <span>Generate Analysis</span>
-          </button>
-          <button onClick={() => setReloadKey((k) => k + 1)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
-            <RefreshCw className="w-4 h-4" />
+          </Button>
+          <Button variant="outline" onClick={() => setReloadKey((k) => k + 1)}>
+            <RefreshCw />
             <span>Refresh</span>
-          </button>
-          <button onClick={() => exportToCsv('stock-aging', filteredItems)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
-            <Download className="w-4 h-4" />
-            <span>Export</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Package className="w-8 h-8 text-blue-600" />
-            <span className="text-2xl font-bold text-blue-900">₹{(totalValue / 100000).toFixed(1)}L</span>
+            <Package className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">₹{(totalValue / 100000).toFixed(1)}L</span>
           </div>
-          <div className="text-sm font-medium text-blue-700">Total Aging Stock Value</div>
-          <div className="text-xs text-blue-600 mt-1">{agingItems.length} Items</div>
+          <div className="text-sm font-medium text-gray-600">Total Aging Stock Value</div>
+          <div className="text-xs text-gray-600 mt-1">{agingItems.length} Items</div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Archive className="w-8 h-8 text-red-600" />
-            <span className="text-2xl font-bold text-red-900">₹{(deadStockValue / 100000).toFixed(1)}L</span>
+            <Archive className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">₹{(deadStockValue / 100000).toFixed(1)}L</span>
           </div>
-          <div className="text-sm font-medium text-red-700">Dead Stock Value</div>
-          <div className="text-xs text-red-600 mt-1">No Movement {'>'} 180 Days</div>
+          <div className="text-sm font-medium text-gray-600">Dead Stock Value</div>
+          <div className="text-xs text-gray-600 mt-1">No Movement {'>'} 180 Days</div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <TrendingDown className="w-8 h-8 text-orange-600" />
-            <span className="text-2xl font-bold text-orange-900">₹{(slowMovingValue / 100000).toFixed(1)}L</span>
+            <TrendingDown className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">₹{(slowMovingValue / 100000).toFixed(1)}L</span>
           </div>
-          <div className="text-sm font-medium text-orange-700">Slow Moving</div>
-          <div className="text-xs text-orange-600 mt-1">Requires Attention</div>
+          <div className="text-sm font-medium text-gray-600">Slow Moving</div>
+          <div className="text-xs text-gray-600 mt-1">Requires Attention</div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <AlertCircle className="w-8 h-8 text-purple-600" />
-            <span className="text-2xl font-bold text-purple-900">₹{(over180DaysValue / 100000).toFixed(1)}L</span>
+            <AlertCircle className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">₹{(over180DaysValue / 100000).toFixed(1)}L</span>
           </div>
-          <div className="text-sm font-medium text-purple-700">Over 180 Days</div>
-          <div className="text-xs text-purple-600 mt-1">Critical Action Needed</div>
+          <div className="text-sm font-medium text-gray-600">Over 180 Days</div>
+          <div className="text-xs text-gray-600 mt-1">Critical Action Needed</div>
         </div>
       </div>
 
       {/* Aging Buckets Distribution */}
-      <div className="bg-white rounded-lg shadow p-3">
-        <h3 className="text-lg font-semibold text-gray-900 mb-2">Aging Buckets Distribution</h3>
+      <div className="bg-white rounded-lg p-3">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Aging Buckets Distribution</h3>
         <div className="grid grid-cols-5 gap-2">
-          <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-            <div className="text-2xl font-bold text-green-900">{bucketDistribution['0-30']}</div>
-            <div className="text-sm text-green-700 font-medium mt-1">0-30 Days</div>
-            <div className="text-xs text-green-600 mt-1">Fresh Stock</div>
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <div className="text-xl font-semibold text-gray-900">{bucketDistribution['0-30']}</div>
+            <div className="text-sm text-gray-600 font-medium mt-1">0-30 Days</div>
+            <div className="text-xs text-gray-600 mt-1">Fresh Stock</div>
           </div>
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-            <div className="text-2xl font-bold text-blue-900">{bucketDistribution['31-60']}</div>
-            <div className="text-sm text-blue-700 font-medium mt-1">31-60 Days</div>
-            <div className="text-xs text-blue-600 mt-1">Normal</div>
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <div className="text-xl font-semibold text-gray-900">{bucketDistribution['31-60']}</div>
+            <div className="text-sm text-gray-600 font-medium mt-1">31-60 Days</div>
+            <div className="text-xs text-gray-600 mt-1">Normal</div>
           </div>
-          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-            <div className="text-2xl font-bold text-yellow-900">{bucketDistribution['61-90']}</div>
-            <div className="text-sm text-yellow-700 font-medium mt-1">61-90 Days</div>
-            <div className="text-xs text-yellow-600 mt-1">Watch List</div>
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <div className="text-xl font-semibold text-gray-900">{bucketDistribution['61-90']}</div>
+            <div className="text-sm text-gray-600 font-medium mt-1">61-90 Days</div>
+            <div className="text-xs text-gray-600 mt-1">Watch List</div>
           </div>
-          <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
-            <div className="text-2xl font-bold text-orange-900">{bucketDistribution['91-180']}</div>
-            <div className="text-sm text-orange-700 font-medium mt-1">91-180 Days</div>
-            <div className="text-xs text-orange-600 mt-1">Slow Moving</div>
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <div className="text-xl font-semibold text-gray-900">{bucketDistribution['91-180']}</div>
+            <div className="text-sm text-gray-600 font-medium mt-1">91-180 Days</div>
+            <div className="text-xs text-gray-600 mt-1">Slow Moving</div>
           </div>
-          <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-            <div className="text-2xl font-bold text-red-900">{bucketDistribution['180+']}</div>
-            <div className="text-sm text-red-700 font-medium mt-1">180+ Days</div>
-            <div className="text-xs text-red-600 mt-1">Dead Stock</div>
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <div className="text-xl font-semibold text-gray-900">{bucketDistribution['180+']}</div>
+            <div className="text-sm text-gray-600 font-medium mt-1">180+ Days</div>
+            <div className="text-xs text-gray-600 mt-1">Dead Stock</div>
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow p-3">
+      <div className="bg-white rounded-lg p-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div className="relative">
-            <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search items..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
           <select
             value={selectedBucket}
             onChange={(e) => setSelectedBucket(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Aging Buckets</option>
             <option value="0-30">0-30 Days</option>
@@ -301,7 +282,7 @@ export default function StockAgingPage() {
           <select
             value={selectedVelocity}
             onChange={(e) => setSelectedVelocity(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Movement Velocity</option>
             <option value="fast">Fast Moving</option>
@@ -313,75 +294,75 @@ export default function StockAgingPage() {
       </div>
 
       {/* Aging Items Table */}
-      <div className="bg-white rounded-lg shadow overflow-hidden">
+      <div className="bg-white rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid search={false} emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Item Code</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Item Name</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Value</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Movement</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aging Days</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aging Bucket</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Velocity</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Recommendation</th>
+                <th>Item Code</th>
+                <th>Item Name</th>
+                <th>Category</th>
+                <th>Quantity</th>
+                <th>Total Value</th>
+                <th>Last Movement</th>
+                <th>Aging Days</th>
+                <th>Aging Bucket</th>
+                <th>Velocity</th>
+                <th>Recommendation</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredItems.map((item) => (
-                <tr key={item.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">{item.itemCode}</td>
-                  <td className="px-3 py-2 text-sm text-gray-900">{item.itemName}</td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">{item.category}</td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                <tr key={item.id}>
+                  <td className="font-medium text-gray-900">{item.itemCode}</td>
+                  <td className="text-gray-900">{item.itemName}</td>
+                  <td className="text-gray-600">{item.category}</td>
+                  <td className="text-gray-900">
                     {item.quantity} {item.uom}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm font-semibold text-gray-900">
+                  <td className="font-semibold text-gray-900">
                     ₹{(item.totalValue ?? 0).toLocaleString()}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">
+                  <td className="text-gray-600">
                     <div className="flex items-center space-x-1">
                       <Calendar className="w-4 h-4 text-gray-400" />
                       <span>{item.lastMovementDate}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className="text-sm font-semibold text-orange-600">{item.agingDays} days</span>
+                  <td>
+                    <span className="font-semibold text-orange-600">{item.agingDays} days</span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${getBucketColor(item.agingBucket)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getBucketColor(item.agingBucket)}`}>
                       {item.agingBucket} days
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getVelocityColor(item.movementVelocity)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getVelocityColor(item.movementVelocity)}`}>
                       <span className="capitalize">{item.movementVelocity}</span>
                     </span>
                   </td>
-                  <td className="px-3 py-2 text-sm text-gray-700">{item.recommendation}</td>
+                  <td className="text-gray-700">{item.recommendation}</td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         {filteredItems.length === 0 && (
-          <div className="text-center py-12">
-            <Package className="w-12 h-12 text-gray-400 mb-2" />
+          <div className="text-center py-6">
+            <Package className="w-5 h-5 text-gray-400 mb-2" />
             <p className="text-gray-500">No aging items found matching your filters</p>
           </div>
         )}
       </div>
 
       {/* Action Recommendations */}
-      <div className="bg-white rounded-lg shadow p-3">
-        <h3 className="text-lg font-semibold text-gray-900 mb-2">Recommended Actions</h3>
-        <div className="space-y-3">
+      <div className="bg-white rounded-lg p-3">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Recommended Actions</h3>
+        <div className="space-y-2">
           <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-start space-x-3">
-            <Archive className="w-5 h-5 text-red-600 mt-0.5" />
+            <Archive className="w-4 h-4 text-red-600 mt-0.5" />
             <div>
               <h4 className="font-semibold text-red-900">Dead Stock (180+ days)</h4>
               <p className="text-sm text-red-700 mt-1">
@@ -391,7 +372,7 @@ export default function StockAgingPage() {
           </div>
 
           <div className="bg-orange-50 border border-orange-200 rounded-lg p-3 flex items-start space-x-3">
-            <TrendingDown className="w-5 h-5 text-orange-600 mt-0.5" />
+            <TrendingDown className="w-4 h-4 text-orange-600 mt-0.5" />
             <div>
               <h4 className="font-semibold text-orange-900">Slow Moving Items (91-180 days)</h4>
               <p className="text-sm text-orange-700 mt-1">
@@ -401,7 +382,7 @@ export default function StockAgingPage() {
           </div>
 
           <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 flex items-start space-x-3">
-            <AlertCircle className="w-5 h-5 text-yellow-600 mt-0.5" />
+            <AlertCircle className="w-4 h-4 text-yellow-600 mt-0.5" />
             <div>
               <h4 className="font-semibold text-yellow-900">Watch List (61-90 days)</h4>
               <p className="text-sm text-yellow-700 mt-1">

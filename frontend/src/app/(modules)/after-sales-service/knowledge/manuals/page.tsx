@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { BookOpen, Download, Search, Plus, FileText, Star, Grid, List, BarChart3, AlertCircle, Trash2, Upload } from 'lucide-react';
 import { ModalWrapper } from '@/components/ui/ModalWrapper';
@@ -189,94 +190,92 @@ export default function ManualsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-3">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-2 flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
-            <BookOpen className="h-8 w-8 text-emerald-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
             Product Manuals
           </h1>
           <p className="text-gray-600 mt-1">Download and manage product documentation</p>
         </div>
-        <button
+        <Button
           onClick={() => { setUploadError(null); setUploadOpen(true); }}
-          className="bg-emerald-600 text-white px-3 py-2 rounded-lg font-medium hover:bg-emerald-700 transition-colors flex items-center gap-2 shadow-md"
         >
-          <Plus className="h-5 w-5" />
+          <Plus />
           Upload Manual
-        </button>
+        </Button>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading manuals…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Statistics */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
-        <div className="bg-white rounded-lg border border-gray-200 p-5 shadow-sm">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Manuals</p>
-              <p className="text-3xl font-bold text-gray-900 mt-2">{stats.total}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-2">{stats.total}</p>
             </div>
-            <div className="bg-blue-100 p-3 rounded-lg">
-              <BookOpen className="h-6 w-6 text-blue-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <BookOpen className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border border-gray-200 p-5 shadow-sm">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Featured</p>
-              <p className="text-3xl font-bold text-purple-600 mt-2">{stats.featured}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-2">{stats.featured}</p>
             </div>
-            <div className="bg-purple-100 p-3 rounded-lg">
-              <Star className="h-6 w-6 text-purple-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Star className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border border-gray-200 p-5 shadow-sm">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Downloads</p>
-              <p className="text-3xl font-bold text-green-600 mt-2">{(stats.totalDownloads ?? 0).toLocaleString()}</p>
+              <p className="text-xl font-semibold text-green-600 mt-2">{(stats.totalDownloads ?? 0).toLocaleString()}</p>
             </div>
-            <div className="bg-green-100 p-3 rounded-lg">
-              <Download className="h-6 w-6 text-green-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Download className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border border-gray-200 p-5 shadow-sm">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Avg Rating</p>
-              <p className="text-3xl font-bold text-yellow-600 mt-2">{stats.avgRating} ⭐</p>
+              <p className="text-xl font-semibold text-yellow-600 mt-2">{stats.avgRating} </p>
             </div>
-            <div className="bg-yellow-100 p-3 rounded-lg">
-              <BarChart3 className="h-6 w-6 text-yellow-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <BarChart3 className="h-4 w-4" />
             </div>
           </div>
         </div>
       </div>
 
       {/* Search and Filters */}
-      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3 shadow-sm">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-3 bg-gray-50 px-4 py-2 rounded-lg border border-gray-200">
-            <Search className="h-5 w-5 text-gray-400" />
+          <div className="flex items-center gap-3 bg-gray-50 px-3 py-2 rounded-lg border border-gray-200">
+            <Search className="h-4 w-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search by title, model, or keyword..."
@@ -292,7 +291,7 @@ export default function ManualsPage() {
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white hover:border-gray-300"
+                className="h-8 w-full text-gray-900 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Categories</option>
                 {categories.map(cat => (
@@ -306,7 +305,7 @@ export default function ManualsPage() {
               <select
                 value={selectedFormat}
                 onChange={(e) => setSelectedFormat(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white hover:border-gray-300"
+                className="h-8 w-full text-gray-900 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Formats</option>
                 {formats.map(fmt => (
@@ -320,7 +319,7 @@ export default function ManualsPage() {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white hover:border-gray-300"
+                className="h-8 w-full text-gray-900 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="recent">Recently Updated</option>
                 <option value="downloads">Most Downloaded</option>
@@ -358,25 +357,25 @@ export default function ManualsPage() {
 
       {/* Manuals Grid/List */}
       {viewMode === 'grid' ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
           {filteredManuals.map((manual) => (
-            <div key={manual.id} className="bg-white rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-all overflow-hidden">
-              <div className="bg-gradient-to-r from-emerald-100 to-teal-100 p-3 flex items-center justify-center h-32">
-                <FileText className="h-16 w-16 text-emerald-600 opacity-50" />
+            <div key={manual.id} className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+              <div className="bg-white border border-gray-200 p-3 flex items-center justify-center h-32">
+                <FileText className="h-5 w-5 text-emerald-600 opacity-50" />
               </div>
 
-              <div className="p-6">
+              <div className="p-3">
                 {manual.featured && (
-                  <div className="mb-3 inline-block bg-purple-100 text-purple-700 text-xs font-medium px-2 py-1 rounded">
+                  <div className="mb-2 inline-block bg-purple-100 text-purple-700 text-xs font-medium px-2 py-1 rounded">
                     Featured
                   </div>
                 )}
 
-                <h3 className="text-lg font-semibold text-gray-900 mb-2 line-clamp-2">{manual.title}</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 line-clamp-2">{manual.title}</h3>
 
                 <p className="text-sm text-gray-600 mb-2 line-clamp-2">{manual.description}</p>
 
-                <div className="space-y-3 mb-2 text-sm text-gray-600">
+                <div className="space-y-2 mb-2 text-sm text-gray-600">
                   <div className="flex items-center justify-between">
                     <span>Model:</span>
                     <span className="font-medium text-gray-900">{manual.productModel}</span>
@@ -397,7 +396,7 @@ export default function ManualsPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between mb-2 pt-4 border-t border-gray-100 text-sm">
+                <div className="flex items-center justify-between mb-2 pt-3 border-t border-gray-100 text-sm">
                   <div className="flex items-center gap-3">
                     <div className="flex items-center gap-1">
                       <Download className="h-4 w-4 text-blue-600" />
@@ -411,46 +410,47 @@ export default function ManualsPage() {
                 </div>
 
                 <div className="flex gap-2">
-                  <button
+                  <Button
                     onClick={() => handleDownload(manual)}
                     disabled={!manual.hasFile || busyId === manual.id}
                     title={manual.hasFile ? 'Download' : 'No file uploaded'}
-                    className="flex-1 bg-emerald-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-emerald-700 transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+                    className="flex-1"
                   >
-                    <Download className="h-4 w-4" />
+                    <Download />
                     Download
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="ghost"
                     onClick={() => handleDelete(manual)}
                     disabled={busyId === manual.id}
                     aria-label="Delete manual"
-                    className="px-3 py-2 rounded-lg text-red-600 hover:bg-red-50 border border-red-200"
+                    className="text-red-700"
                   >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                    <Trash2 />
+                  </Button>
                 </div>
               </div>
             </div>
           ))}
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {filteredManuals.map((manual) => (
-            <div key={manual.id} className="bg-white rounded-lg border border-gray-200 p-3 shadow-sm hover:shadow-md transition-all flex items-start justify-between">
+            <div key={manual.id} className="bg-white rounded-lg border border-gray-200 p-3 flex items-start justify-between">
               <div className="flex items-start gap-3 flex-1">
-                <div className="bg-gradient-to-r from-emerald-100 to-teal-100 p-3 rounded-lg flex-shrink-0">
-                  <FileText className="h-10 w-10 text-emerald-600" />
+                <div className="flex-shrink-0 text-gray-400">
+                  <FileText className="h-4 w-4" />
                 </div>
 
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <h3 className="text-lg font-semibold text-gray-900">{manual.title}</h3>
+                    <h3 className="text-sm font-semibold text-gray-900">{manual.title}</h3>
                     {manual.featured && (
                       <span className="bg-purple-100 text-purple-700 text-xs font-medium px-2 py-1 rounded">Featured</span>
                     )}
                   </div>
 
-                  <p className="text-sm text-gray-600 mb-3">{manual.description}</p>
+                  <p className="text-sm text-gray-600 mb-2">{manual.description}</p>
 
                   <div className="flex flex-wrap items-center gap-2 text-sm text-gray-600">
                     <span className="font-medium text-gray-900">{manual.productModel}</span>
@@ -472,23 +472,23 @@ export default function ManualsPage() {
               </div>
 
               <div className="ml-4 flex gap-2 flex-shrink-0">
-                <button
+                <Button
                   onClick={() => handleDownload(manual)}
                   disabled={!manual.hasFile || busyId === manual.id}
                   title={manual.hasFile ? 'Download' : 'No file uploaded'}
-                  className="bg-emerald-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-emerald-700 transition-colors flex items-center gap-2 disabled:opacity-50"
                 >
-                  <Download className="h-4 w-4" />
+                  <Download />
                   Download
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="ghost"
                   onClick={() => handleDelete(manual)}
                   disabled={busyId === manual.id}
                   aria-label="Delete manual"
-                  className="px-3 py-2 rounded-lg text-red-600 hover:bg-red-50 border border-red-200"
+                  className="text-red-700"
                 >
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                  <Trash2 />
+                </Button>
               </div>
             </div>
           ))}
@@ -496,8 +496,8 @@ export default function ManualsPage() {
       )}
 
       {!isLoading && filteredManuals.length === 0 && (
-        <div className="bg-white rounded-lg border border-gray-200 p-12 text-center shadow-sm">
-          <BookOpen className="h-12 w-12 text-gray-300 mb-2" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3 text-center">
+          <BookOpen className="h-5 w-5 text-gray-300 mb-2" />
           <p className="text-gray-600 font-medium">No manuals found</p>
           <p className="text-gray-500 text-sm">Try adjusting your search or filters</p>
         </div>
@@ -506,16 +506,16 @@ export default function ManualsPage() {
         <form onSubmit={handleUpload} className="space-y-3">
           <div>
             <label className="text-sm font-medium text-gray-700 mb-1 block">Title *</label>
-            <input value={uploadForm.title} onChange={(e) => setUploadForm({ ...uploadForm, title: e.target.value })} maxLength={255} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+            <input value={uploadForm.title} onChange={(e) => setUploadForm({ ...uploadForm, title: e.target.value })} maxLength={255} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="text-sm font-medium text-gray-700 mb-1 block">Product model</label>
-              <input value={uploadForm.productModel} onChange={(e) => setUploadForm({ ...uploadForm, productModel: e.target.value })} maxLength={100} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+              <input value={uploadForm.productModel} onChange={(e) => setUploadForm({ ...uploadForm, productModel: e.target.value })} maxLength={100} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div>
               <label className="text-sm font-medium text-gray-700 mb-1 block">Category</label>
-              <select value={uploadForm.category} onChange={(e) => setUploadForm({ ...uploadForm, category: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white">
+              <select value={uploadForm.category} onChange={(e) => setUploadForm({ ...uploadForm, category: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                 {categories.map((c) => (
                   <option key={c} value={c}>{c}</option>
                 ))}
@@ -523,16 +523,16 @@ export default function ManualsPage() {
             </div>
             <div>
               <label className="text-sm font-medium text-gray-700 mb-1 block">Language</label>
-              <input value={uploadForm.language} onChange={(e) => setUploadForm({ ...uploadForm, language: e.target.value })} maxLength={50} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+              <input value={uploadForm.language} onChange={(e) => setUploadForm({ ...uploadForm, language: e.target.value })} maxLength={50} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div>
               <label className="text-sm font-medium text-gray-700 mb-1 block">Pages</label>
-              <input type="number" min={0} value={uploadForm.pages} onChange={(e) => setUploadForm({ ...uploadForm, pages: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+              <input type="number" min={0} value={uploadForm.pages} onChange={(e) => setUploadForm({ ...uploadForm, pages: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
           </div>
           <div>
             <label className="text-sm font-medium text-gray-700 mb-1 block">Description</label>
-            <textarea value={uploadForm.description} onChange={(e) => setUploadForm({ ...uploadForm, description: e.target.value })} rows={3} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+            <textarea value={uploadForm.description} onChange={(e) => setUploadForm({ ...uploadForm, description: e.target.value })} rows={3} className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" />
           </div>
           <div>
             <label className="text-sm font-medium text-gray-700 mb-1 block">File (PDF, DOC/DOCX or EPUB) *</label>
@@ -540,11 +540,11 @@ export default function ManualsPage() {
           </div>
           {uploadError && <p className="text-sm text-red-600">{uploadError}</p>}
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={() => setUploadOpen(false)} disabled={uploading} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">Cancel</button>
-            <button type="submit" disabled={uploading} className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 disabled:opacity-60 flex items-center gap-2">
-              <Upload className="h-4 w-4" />
+            <Button variant="outline" type="button" onClick={() => setUploadOpen(false)} disabled={uploading}>Cancel</Button>
+            <Button type="submit" disabled={uploading}>
+              <Upload />
               {uploading ? 'Uploading…' : 'Upload'}
-            </button>
+            </Button>
           </div>
         </form>
       </ModalWrapper>

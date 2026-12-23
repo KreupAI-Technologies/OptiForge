@@ -201,7 +201,7 @@ export default function CommonMastersPage() {
   );
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-gradient-to-br from-gray-50 via-slate-50 to-gray-100">
+    <div className="h-screen flex flex-col overflow-hidden bg-white border border-gray-200">
       <div className="flex-1 overflow-y-auto overflow-x-hidden">
         <div className="px-3 py-2">
           <div className="w-full space-y-3">
@@ -209,11 +209,8 @@ export default function CommonMastersPage() {
             <div className="flex items-center justify-between">
               <div>
                 <div className="flex items-center gap-3 mb-2">
-                  <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center shadow-lg">
-                    <Database className="w-7 h-7 text-white" />
-                  </div>
                   <div>
-                    <h1 className="text-3xl font-bold text-gray-900">Common Master Files</h1>
+                    <h1 className="text-xl font-semibold text-gray-900">Common Master Files</h1>
                     <p className="text-gray-600">Centralized management of all master data</p>
                   </div>
                 </div>
@@ -222,73 +219,73 @@ export default function CommonMastersPage() {
 
             {/* Statistics Cards */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-              <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-3 text-white shadow-lg">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <FileText className="w-8 h-8 opacity-80" />
-                  <TrendingUp className="w-5 h-5" />
+                  <FileText className="w-5 h-5" />
+                  <TrendingUp className="w-4 h-4" />
                 </div>
-                <div className="text-3xl font-bold mb-1">{totalMasters}</div>
-                <div className="text-blue-100 text-sm">Total Master Types</div>
+                <div className="text-xl font-semibold mb-1">{totalMasters}</div>
+                <div className="text-gray-600 text-sm">Total Master Types</div>
               </div>
 
-              <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-xl p-3 text-white shadow-lg">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <CheckCircle className="w-8 h-8 opacity-80" />
-                  <TrendingUp className="w-5 h-5" />
+                  <CheckCircle className="w-5 h-5" />
+                  <TrendingUp className="w-4 h-4" />
                 </div>
-                <div className="text-3xl font-bold mb-1">{totalActive}</div>
-                <div className="text-green-100 text-sm">Active Masters</div>
+                <div className="text-xl font-semibold mb-1">{totalActive}</div>
+                <div className="text-gray-600 text-sm">Active Masters</div>
               </div>
 
-              <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl p-3 text-white shadow-lg">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <Clock className="w-8 h-8 opacity-80" />
-                  <TrendingUp className="w-5 h-5" />
+                  <Clock className="w-5 h-5" />
+                  <TrendingUp className="w-4 h-4" />
                 </div>
-                <div className="text-3xl font-bold mb-1">{recentlyUpdated}</div>
-                <div className="text-purple-100 text-sm">Recently Updated</div>
+                <div className="text-xl font-semibold mb-1">{recentlyUpdated}</div>
+                <div className="text-gray-600 text-sm">Recently Updated</div>
               </div>
 
-              <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl p-3 text-white shadow-lg">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <Database className="w-8 h-8 opacity-80" />
-                  <TrendingUp className="w-5 h-5" />
+                  <Database className="w-5 h-5" />
+                  <TrendingUp className="w-4 h-4" />
                 </div>
-                <div className="text-3xl font-bold mb-1">8</div>
-                <div className="text-orange-100 text-sm">Categories</div>
+                <div className="text-xl font-semibold mb-1">8</div>
+                <div className="text-gray-600 text-sm">Categories</div>
               </div>
             </div>
 
             {/* Search Bar */}
-            <div className="bg-white rounded-xl border border-gray-200 p-3 shadow-sm">
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
                   type="text"
                   placeholder="Search master files by name or category..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
 
             {/* Master Categories - Clickable Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               {filteredCategories.map((category, index) => {
                 const Icon = category.icon;
                 return (
                   <div
                     key={index}
-                    className={`${category.bgColor} border-2 ${category.borderColor} rounded-xl p-3 shadow-md hover:shadow-xl transition-all duration-300`}
+                    className={`${category.bgColor} border-2 ${category.borderColor} rounded-lg p-3`}
                   >
                     <div className="flex items-start justify-between mb-2">
                       <div className="flex items-center gap-2">
-                        <div className="w-14 h-14 bg-white rounded-lg flex items-center justify-center shadow-sm">
-                          <Icon className={`w-8 h-8 ${category.color}`} />
+                        <div className="flex-shrink-0 text-gray-400">
+                          <Icon className="h-4 w-4" />
                         </div>
                         <div>
-                          <h3 className="text-xl font-bold text-gray-900">{category.title}</h3>
+                          <h3 className="text-sm font-semibold text-gray-900">{category.title}</h3>
                           <p className="text-sm text-gray-600 mt-1">{category.description}</p>
                         </div>
                       </div>
@@ -312,18 +309,18 @@ export default function CommonMastersPage() {
                           <Link
                             key={master.path}
                             href={master.path}
-                            className={`group flex items-center justify-between px-4 py-2 bg-white rounded-lg ${category.hoverBg} border border-gray-200 hover:border-gray-300 transition-all duration-200`}
+                            className={`group flex items-center justify-between px-4 py-2 bg-white rounded-lg ${category.hoverBg} border border-gray-200 hover:border-gray-300`}
                           >
                             <span className="text-sm font-medium text-gray-700 group-hover:text-gray-900">
                               {master.name}
                             </span>
                             <div className="flex items-center gap-2">
                               {liveCount !== undefined && liveCount >= 0 && (
-                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-700">
+                                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold bg-blue-100 text-blue-700">
                                   {liveCount}
                                 </span>
                               )}
-                              <ArrowRight className="w-4 h-4 text-gray-400 group-hover:text-gray-700 group-hover:translate-x-1 transition-transform" />
+                              <ArrowRight className="w-4 h-4 text-gray-400 group-hover:text-gray-700" />
                             </div>
                           </Link>
                         );
@@ -335,29 +332,29 @@ export default function CommonMastersPage() {
             </div>
 
             {/* Features Section */}
-            <div className="bg-white rounded-xl border border-gray-200 shadow-md p-8">
-              <h2 className="text-2xl font-bold mb-3 text-gray-900">Master Data Management Features</h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
+              <h2 className="text-base font-semibold mb-2 text-gray-900">Master Data Management Features</h2>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                 <div className="text-center">
-                  <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center mb-2 shadow-lg">
-                    <Database className="w-8 h-8 text-white" />
+                  <div className="flex-shrink-0 text-gray-400">
+                    <Database className="h-4 w-4" />
                   </div>
-                  <h3 className="font-bold text-lg mb-2 text-gray-900">Centralized Data</h3>
+                  <h3 className="font-semibold text-sm mb-2 text-gray-900">Centralized Data</h3>
                   <p className="text-sm text-gray-600">All master data in one unified system for consistent information across modules</p>
                 </div>
                 <div className="text-center">
-                  <div className="w-16 h-16 bg-gradient-to-br from-green-500 to-green-600 rounded-xl flex items-center justify-center mb-2 shadow-lg">
-                    <Users className="w-8 h-8 text-white" />
+                  <div className="flex-shrink-0 text-gray-400">
+                    <Users className="h-4 w-4" />
                   </div>
-                  <h3 className="font-bold text-lg mb-2 text-gray-900">Role-Based Access</h3>
+                  <h3 className="font-semibold text-sm mb-2 text-gray-900">Role-Based Access</h3>
                   <p className="text-sm text-gray-600">Controlled access to master data with role-based permissions and audit trails</p>
                 </div>
                 <div className="text-center">
-                  <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center mb-2 shadow-lg">
-                    <Factory className="w-8 h-8 text-white" />
+                  <div className="flex-shrink-0 text-gray-400">
+                    <Factory className="h-4 w-4" />
                   </div>
-                  <h3 className="font-bold text-lg mb-2 text-gray-900">Integration Ready</h3>
-                  <p className="text-sm text-gray-600">Seamless integration with all ERP modules for real-time data synchronization</p>
+                  <h3 className="font-semibold text-sm mb-2 text-gray-900">Integration Ready</h3>
+                  <p className="text-sm text-gray-600">Integration with all ERP modules</p>
                 </div>
               </div>
             </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import {
@@ -96,34 +97,34 @@ export function Shell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" role="dialog" aria-modal="true">
       <form
         onSubmit={(e) => {
           e.preventDefault();
           onSubmit();
         }}
-        className="flex max-h-[90vh] w-full max-w-xl flex-col rounded-lg bg-white shadow-xl"
+        className="flex max-h-[90vh] w-full max-w-xl flex-col rounded-lg bg-white"
       >
-        <div className="flex items-start justify-between border-b px-5 py-3">
+        <div className="flex items-start justify-between border-b px-3 py-2">
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
+            <h2 className="text-base font-semibold text-gray-900">{title}</h2>
             {subtitle && <p className="text-sm text-gray-600">{subtitle}</p>}
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="text-gray-400 hover:text-gray-700">
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="space-y-3 overflow-y-auto px-5 py-4">
+        <div className="space-y-2 overflow-y-auto px-3 py-3">
           {error && <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
           {children}
         </div>
-        <div className="flex justify-end gap-2 border-t px-5 py-3">
-          <button type="button" onClick={onClose} className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+        <div className="flex justify-end gap-2 border-t px-3 py-2">
+          <Button variant="outline" type="button" onClick={onClose}>
             Cancel
-          </button>
-          <button type="submit" disabled={busy} className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50">
+          </Button>
+          <Button type="submit" disabled={busy}>
             {busy ? 'Saving…' : submitLabel}
-          </button>
+          </Button>
         </div>
       </form>
     </div>
@@ -477,7 +478,7 @@ export function ActivityStatusSelect({ planId, disabled, activityId, status, onC
         value={status}
         disabled={busy || disabled}
         onChange={(e) => void change(e.target.value as ActivityStatus)}
-        className="rounded border border-gray-300 px-2 py-1 text-xs"
+        className="h-8 rounded border border-gray-300 px-2 text-sm"
         aria-label="Activity status"
       >
         {Object.entries(ACTIVITY_STATUS_LABEL).map(([k, v]) => (

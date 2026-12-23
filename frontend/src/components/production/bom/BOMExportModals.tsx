@@ -1,7 +1,8 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
-import { X, Download, FileText, Table, FileSpreadsheet, Printer, Settings, ChevronDown } from 'lucide-react';
+import { X, Download, FileText, Table, FileSpreadsheet, Printer, Settings } from 'lucide-react';
 
 // Export Comparison Modal
 interface ExportComparisonModalProps {
@@ -34,20 +35,20 @@ export const ExportComparisonModal: React.FC<ExportComparisonModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full max-w-2xl">
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-3 py-2 flex items-center justify-between rounded-t-lg">
+        <div className="px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div>
-            <h2 className="text-xl font-bold">Export BOM Comparison</h2>
-            <p className="text-sm text-blue-100 mt-1">Export comparison report in your preferred format</p>
+            <h2 className="text-base font-semibold">Export BOM Comparison</h2>
+            <p className="text-sm text-gray-600 mt-1">Export comparison report in your preferred format</p>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 rounded p-1">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 rounded p-1">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           {/* Date Range Display */}
           {dateRange && (
             <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
@@ -62,11 +63,11 @@ export const ExportComparisonModal: React.FC<ExportComparisonModalProps> = ({
           {/* Format Selection */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-3">Export Format *</label>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => setFormData({ ...formData, format: 'pdf' })}
-                className={`p-4 rounded-lg border-2 transition-all ${
+                className={`p-4 rounded-lg border-2 ${
                   formData.format === 'pdf'
                     ? 'border-blue-500 bg-blue-50'
                     : 'border-gray-300 hover:border-gray-400'
@@ -83,7 +84,7 @@ export const ExportComparisonModal: React.FC<ExportComparisonModalProps> = ({
               <button
                 type="button"
                 onClick={() => setFormData({ ...formData, format: 'excel' })}
-                className={`p-4 rounded-lg border-2 transition-all ${
+                className={`p-4 rounded-lg border-2 ${
                   formData.format === 'excel'
                     ? 'border-blue-500 bg-blue-50'
                     : 'border-gray-300 hover:border-gray-400'
@@ -100,7 +101,7 @@ export const ExportComparisonModal: React.FC<ExportComparisonModalProps> = ({
               <button
                 type="button"
                 onClick={() => setFormData({ ...formData, format: 'csv' })}
-                className={`p-4 rounded-lg border-2 transition-all ${
+                className={`p-4 rounded-lg border-2 ${
                   formData.format === 'csv'
                     ? 'border-blue-500 bg-blue-50'
                     : 'border-gray-300 hover:border-gray-400'
@@ -118,14 +119,14 @@ export const ExportComparisonModal: React.FC<ExportComparisonModalProps> = ({
 
           {/* Export Options */}
           <div>
-            <h3 className="text-sm font-medium text-gray-700 mb-3">Export Options</h3>
+            <h3 className="text-sm font-medium text-gray-700 mb-2">Export Options</h3>
             <div className="space-y-3">
               <label className="flex items-center space-x-3 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={formData.includeUnchanged}
                   onChange={(e) => setFormData({ ...formData, includeUnchanged: e.target.checked })}
-                  className="rounded border-gray-300 text-blue-600 focus:ring-blue-500 h-4 w-4"
+                  className="rounded border-gray-300 text-blue-600 h-4 w-4"
                 />
                 <div>
                   <p className="text-sm font-medium text-gray-900">Include unchanged items</p>
@@ -138,7 +139,7 @@ export const ExportComparisonModal: React.FC<ExportComparisonModalProps> = ({
                   type="checkbox"
                   checked={formData.includeCostDetails}
                   onChange={(e) => setFormData({ ...formData, includeCostDetails: e.target.checked })}
-                  className="rounded border-gray-300 text-blue-600 focus:ring-blue-500 h-4 w-4"
+                  className="rounded border-gray-300 text-blue-600 h-4 w-4"
                 />
                 <div>
                   <p className="text-sm font-medium text-gray-900">Include cost details</p>
@@ -151,7 +152,7 @@ export const ExportComparisonModal: React.FC<ExportComparisonModalProps> = ({
                   type="checkbox"
                   checked={formData.includeChangeSummary}
                   onChange={(e) => setFormData({ ...formData, includeChangeSummary: e.target.checked })}
-                  className="rounded border-gray-300 text-blue-600 focus:ring-blue-500 h-4 w-4"
+                  className="rounded border-gray-300 text-blue-600 h-4 w-4"
                 />
                 <div>
                   <p className="text-sm font-medium text-gray-900">Include change summary</p>
@@ -164,7 +165,7 @@ export const ExportComparisonModal: React.FC<ExportComparisonModalProps> = ({
                   type="checkbox"
                   checked={formData.includeCharts}
                   onChange={(e) => setFormData({ ...formData, includeCharts: e.target.checked })}
-                  className="rounded border-gray-300 text-blue-600 focus:ring-blue-500 h-4 w-4"
+                  className="rounded border-gray-300 text-blue-600 h-4 w-4"
                   disabled={formData.format === 'csv'}
                 />
                 <div>
@@ -180,21 +181,20 @@ export const ExportComparisonModal: React.FC<ExportComparisonModalProps> = ({
           </div>
 
           {/* Footer */}
-          <div className="flex items-center justify-end space-x-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex items-center justify-end space-x-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
             >
-              <Download className="h-4 w-4" />
+              <Download />
               <span>Export Comparison</span>
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -239,28 +239,28 @@ export const ExportCostingModal: React.FC<ExportCostingModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-green-600 to-green-700 text-white px-3 py-2 flex items-center justify-between rounded-t-lg">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div>
-            <h2 className="text-xl font-bold">Export Costing Report</h2>
-            <p className="text-sm text-green-100 mt-1">Generate detailed cost analysis report</p>
+            <h2 className="text-base font-semibold">Export Costing Report</h2>
+            <p className="text-sm text-gray-600 mt-1">Generate detailed cost analysis report</p>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 rounded p-1">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 rounded p-1">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-2">
           {/* Format Selection */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-3">Export Format *</label>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => setFormData({ ...formData, format: 'pdf' })}
-                className={`p-4 rounded-lg border-2 transition-all ${
+                className={`p-4 rounded-lg border-2 ${
                   formData.format === 'pdf'
                     ? 'border-green-500 bg-green-50'
                     : 'border-gray-300 hover:border-gray-400'
@@ -277,7 +277,7 @@ export const ExportCostingModal: React.FC<ExportCostingModalProps> = ({
               <button
                 type="button"
                 onClick={() => setFormData({ ...formData, format: 'excel' })}
-                className={`p-4 rounded-lg border-2 transition-all ${
+                className={`p-4 rounded-lg border-2 ${
                   formData.format === 'excel'
                     ? 'border-green-500 bg-green-50'
                     : 'border-gray-300 hover:border-gray-400'
@@ -294,7 +294,7 @@ export const ExportCostingModal: React.FC<ExportCostingModalProps> = ({
               <button
                 type="button"
                 onClick={() => setFormData({ ...formData, format: 'csv' })}
-                className={`p-4 rounded-lg border-2 transition-all ${
+                className={`p-4 rounded-lg border-2 ${
                   formData.format === 'csv'
                     ? 'border-green-500 bg-green-50'
                     : 'border-gray-300 hover:border-gray-400'
@@ -321,7 +321,7 @@ export const ExportCostingModal: React.FC<ExportCostingModalProps> = ({
                   value="summary"
                   checked={formData.detailLevel === 'summary'}
                   onChange={(e) => setFormData({ ...formData, detailLevel: e.target.value })}
-                  className="text-green-600 focus:ring-green-500"
+                  className="text-green-600"
                 />
                 <div>
                   <p className="text-sm font-medium text-gray-900">Summary only</p>
@@ -336,7 +336,7 @@ export const ExportCostingModal: React.FC<ExportCostingModalProps> = ({
                   value="by-category"
                   checked={formData.detailLevel === 'by-category'}
                   onChange={(e) => setFormData({ ...formData, detailLevel: e.target.value })}
-                  className="text-green-600 focus:ring-green-500"
+                  className="text-green-600"
                 />
                 <div>
                   <p className="text-sm font-medium text-gray-900">By category</p>
@@ -351,7 +351,7 @@ export const ExportCostingModal: React.FC<ExportCostingModalProps> = ({
                   value="by-component"
                   checked={formData.detailLevel === 'by-component'}
                   onChange={(e) => setFormData({ ...formData, detailLevel: e.target.value })}
-                  className="text-green-600 focus:ring-green-500"
+                  className="text-green-600"
                 />
                 <div>
                   <p className="text-sm font-medium text-gray-900">By component</p>
@@ -363,14 +363,14 @@ export const ExportCostingModal: React.FC<ExportCostingModalProps> = ({
 
           {/* Export Options */}
           <div>
-            <h3 className="text-sm font-medium text-gray-700 mb-3">Additional Options</h3>
+            <h3 className="text-sm font-medium text-gray-700 mb-2">Additional Options</h3>
             <div className="space-y-3">
               <label className="flex items-center space-x-3 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={formData.includeCharts}
                   onChange={(e) => setFormData({ ...formData, includeCharts: e.target.checked })}
-                  className="rounded border-gray-300 text-green-600 focus:ring-green-500 h-4 w-4"
+                  className="rounded border-gray-300 text-green-600 h-4 w-4"
                   disabled={formData.format === 'csv'}
                 />
                 <div>
@@ -388,7 +388,7 @@ export const ExportCostingModal: React.FC<ExportCostingModalProps> = ({
                   type="checkbox"
                   checked={formData.includeSupplierDetails}
                   onChange={(e) => setFormData({ ...formData, includeSupplierDetails: e.target.checked })}
-                  className="rounded border-gray-300 text-green-600 focus:ring-green-500 h-4 w-4"
+                  className="rounded border-gray-300 text-green-600 h-4 w-4"
                 />
                 <div>
                   <p className="text-sm font-medium text-gray-900">Include supplier details</p>
@@ -401,7 +401,7 @@ export const ExportCostingModal: React.FC<ExportCostingModalProps> = ({
                   type="checkbox"
                   checked={formData.includeHistoricalCosts}
                   onChange={(e) => setFormData({ ...formData, includeHistoricalCosts: e.target.checked })}
-                  className="rounded border-gray-300 text-green-600 focus:ring-green-500 h-4 w-4"
+                  className="rounded border-gray-300 text-green-600 h-4 w-4"
                 />
                 <div>
                   <p className="text-sm font-medium text-gray-900">Include historical costs</p>
@@ -419,7 +419,7 @@ export const ExportCostingModal: React.FC<ExportCostingModalProps> = ({
             <select
               value={formData.template}
               onChange={(e) => setFormData({ ...formData, template: e.target.value })}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="">Use default template</option>
               {templates.map((template) => (
@@ -429,21 +429,20 @@ export const ExportCostingModal: React.FC<ExportCostingModalProps> = ({
           </div>
 
           {/* Footer */}
-          <div className="flex items-center justify-end space-x-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex items-center justify-end space-x-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center space-x-2"
             >
-              <Download className="h-4 w-4" />
+              <Download />
               <span>Export Report</span>
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -483,28 +482,28 @@ export const ExportMultiLevelModal: React.FC<ExportMultiLevelModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-purple-600 to-purple-700 text-white px-3 py-2 flex items-center justify-between rounded-t-lg">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div>
-            <h2 className="text-xl font-bold">Export Multi-Level BOM</h2>
-            <p className="text-sm text-purple-100 mt-1">Export complete BOM structure with all levels</p>
+            <h2 className="text-base font-semibold">Export Multi-Level BOM</h2>
+            <p className="text-sm text-gray-600 mt-1">Export complete BOM structure with all levels</p>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 rounded p-1">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 rounded p-1">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-2">
           {/* Format Selection */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-3">Export Format *</label>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => setFormData({ ...formData, format: 'pdf' })}
-                className={`p-4 rounded-lg border-2 transition-all ${
+                className={`p-4 rounded-lg border-2 ${
                   formData.format === 'pdf'
                     ? 'border-purple-500 bg-purple-50'
                     : 'border-gray-300 hover:border-gray-400'
@@ -521,7 +520,7 @@ export const ExportMultiLevelModal: React.FC<ExportMultiLevelModalProps> = ({
               <button
                 type="button"
                 onClick={() => setFormData({ ...formData, format: 'excel' })}
-                className={`p-4 rounded-lg border-2 transition-all ${
+                className={`p-4 rounded-lg border-2 ${
                   formData.format === 'excel'
                     ? 'border-purple-500 bg-purple-50'
                     : 'border-gray-300 hover:border-gray-400'
@@ -538,7 +537,7 @@ export const ExportMultiLevelModal: React.FC<ExportMultiLevelModalProps> = ({
               <button
                 type="button"
                 onClick={() => setFormData({ ...formData, format: 'csv' })}
-                className={`p-4 rounded-lg border-2 transition-all ${
+                className={`p-4 rounded-lg border-2 ${
                   formData.format === 'csv'
                     ? 'border-purple-500 bg-purple-50'
                     : 'border-gray-300 hover:border-gray-400'
@@ -565,7 +564,7 @@ export const ExportMultiLevelModal: React.FC<ExportMultiLevelModalProps> = ({
                   value="indented"
                   checked={formData.structure === 'indented'}
                   onChange={(e) => setFormData({ ...formData, structure: e.target.value })}
-                  className="text-purple-600 focus:ring-purple-500"
+                  className="text-purple-600"
                 />
                 <div>
                   <p className="text-sm font-medium text-gray-900">Indented format</p>
@@ -580,7 +579,7 @@ export const ExportMultiLevelModal: React.FC<ExportMultiLevelModalProps> = ({
                   value="flat"
                   checked={formData.structure === 'flat'}
                   onChange={(e) => setFormData({ ...formData, structure: e.target.value })}
-                  className="text-purple-600 focus:ring-purple-500"
+                  className="text-purple-600"
                 />
                 <div>
                   <p className="text-sm font-medium text-gray-900">Flat list with level indicator</p>
@@ -595,7 +594,7 @@ export const ExportMultiLevelModal: React.FC<ExportMultiLevelModalProps> = ({
                   value="tree"
                   checked={formData.structure === 'tree'}
                   onChange={(e) => setFormData({ ...formData, structure: e.target.value })}
-                  className="text-purple-600 focus:ring-purple-500"
+                  className="text-purple-600"
                   disabled={formData.format !== 'pdf'}
                 />
                 <div>
@@ -621,7 +620,7 @@ export const ExportMultiLevelModal: React.FC<ExportMultiLevelModalProps> = ({
                   value="all"
                   checked={formData.levelDepth === 'all'}
                   onChange={(e) => setFormData({ ...formData, levelDepth: e.target.value })}
-                  className="text-purple-600 focus:ring-purple-500"
+                  className="text-purple-600"
                 />
                 <p className="text-sm font-medium text-gray-900">All levels</p>
               </label>
@@ -633,7 +632,7 @@ export const ExportMultiLevelModal: React.FC<ExportMultiLevelModalProps> = ({
                   value="custom"
                   checked={formData.levelDepth === 'custom'}
                   onChange={(e) => setFormData({ ...formData, levelDepth: e.target.value })}
-                  className="text-purple-600 focus:ring-purple-500"
+                  className="text-purple-600"
                 />
                 <label className="text-sm font-medium text-gray-900">Custom depth:</label>
                 <input
@@ -642,7 +641,7 @@ export const ExportMultiLevelModal: React.FC<ExportMultiLevelModalProps> = ({
                   max="10"
                   value={formData.customDepth}
                   onChange={(e) => setFormData({ ...formData, customDepth: parseInt(e.target.value), levelDepth: 'custom' })}
-                  className="w-20 px-3 py-1 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-20 rounded border border-gray-300 px-2 text-sm"
                 />
                 <span className="text-sm text-gray-600">levels (1-10)</span>
               </div>
@@ -651,14 +650,14 @@ export const ExportMultiLevelModal: React.FC<ExportMultiLevelModalProps> = ({
 
           {/* Include Options */}
           <div>
-            <h3 className="text-sm font-medium text-gray-700 mb-3">Include in Export</h3>
+            <h3 className="text-sm font-medium text-gray-700 mb-2">Include in Export</h3>
             <div className="grid grid-cols-2 gap-3">
               <label className="flex items-center space-x-3 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={formData.includeCosts}
                   onChange={(e) => setFormData({ ...formData, includeCosts: e.target.checked })}
-                  className="rounded border-gray-300 text-purple-600 focus:ring-purple-500 h-4 w-4"
+                  className="rounded border-gray-300 text-purple-600 h-4 w-4"
                 />
                 <p className="text-sm font-medium text-gray-900">Costs</p>
               </label>
@@ -668,7 +667,7 @@ export const ExportMultiLevelModal: React.FC<ExportMultiLevelModalProps> = ({
                   type="checkbox"
                   checked={formData.includeLeadTimes}
                   onChange={(e) => setFormData({ ...formData, includeLeadTimes: e.target.checked })}
-                  className="rounded border-gray-300 text-purple-600 focus:ring-purple-500 h-4 w-4"
+                  className="rounded border-gray-300 text-purple-600 h-4 w-4"
                 />
                 <p className="text-sm font-medium text-gray-900">Lead times</p>
               </label>
@@ -678,7 +677,7 @@ export const ExportMultiLevelModal: React.FC<ExportMultiLevelModalProps> = ({
                   type="checkbox"
                   checked={formData.includeSuppliers}
                   onChange={(e) => setFormData({ ...formData, includeSuppliers: e.target.checked })}
-                  className="rounded border-gray-300 text-purple-600 focus:ring-purple-500 h-4 w-4"
+                  className="rounded border-gray-300 text-purple-600 h-4 w-4"
                 />
                 <p className="text-sm font-medium text-gray-900">Suppliers</p>
               </label>
@@ -688,7 +687,7 @@ export const ExportMultiLevelModal: React.FC<ExportMultiLevelModalProps> = ({
                   type="checkbox"
                   checked={formData.includeScrapPercentage}
                   onChange={(e) => setFormData({ ...formData, includeScrapPercentage: e.target.checked })}
-                  className="rounded border-gray-300 text-purple-600 focus:ring-purple-500 h-4 w-4"
+                  className="rounded border-gray-300 text-purple-600 h-4 w-4"
                 />
                 <p className="text-sm font-medium text-gray-900">Scrap %</p>
               </label>
@@ -696,21 +695,20 @@ export const ExportMultiLevelModal: React.FC<ExportMultiLevelModalProps> = ({
           </div>
 
           {/* Footer */}
-          <div className="flex items-center justify-end space-x-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex items-center justify-end space-x-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors flex items-center space-x-2"
             >
-              <Download className="h-4 w-4" />
+              <Download />
               <span>Export BOM</span>
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -753,16 +751,16 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full  max-h-[90vh] flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-3 py-2 flex items-center justify-between rounded-t-lg">
+        <div className="px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div>
-            <h2 className="text-xl font-bold">Print Multi-Level BOM</h2>
-            <p className="text-sm text-indigo-100 mt-1">Configure print settings and preview</p>
+            <h2 className="text-base font-semibold">Print Multi-Level BOM</h2>
+            <p className="text-sm text-gray-600 mt-1">Configure print settings and preview</p>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 rounded p-1">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 rounded p-1">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
@@ -772,11 +770,11 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
             {/* Page Orientation */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-3">Page Orientation *</label>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => setFormData({ ...formData, orientation: 'portrait' })}
-                  className={`p-4 rounded-lg border-2 transition-all ${
+                  className={`p-4 rounded-lg border-2 ${
                     formData.orientation === 'portrait'
                       ? 'border-indigo-500 bg-indigo-50'
                       : 'border-gray-300 hover:border-gray-400'
@@ -793,7 +791,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setFormData({ ...formData, orientation: 'landscape' })}
-                  className={`p-4 rounded-lg border-2 transition-all ${
+                  className={`p-4 rounded-lg border-2 ${
                     formData.orientation === 'landscape'
                       ? 'border-indigo-500 bg-indigo-50'
                       : 'border-gray-300 hover:border-gray-400'
@@ -811,14 +809,14 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
 
             {/* Include Options */}
             <div>
-              <h3 className="text-sm font-medium text-gray-700 mb-3">Include in Print</h3>
+              <h3 className="text-sm font-medium text-gray-700 mb-2">Include in Print</h3>
               <div className="space-y-3">
                 <label className="flex items-center space-x-3 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={formData.includeHeader}
                     onChange={(e) => setFormData({ ...formData, includeHeader: e.target.checked })}
-                    className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4"
+                    className="rounded border-gray-300 text-indigo-600 h-4 w-4"
                   />
                   <p className="text-sm font-medium text-gray-900">Header</p>
                 </label>
@@ -828,7 +826,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                     type="checkbox"
                     checked={formData.includeFooter}
                     onChange={(e) => setFormData({ ...formData, includeFooter: e.target.checked })}
-                    className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4"
+                    className="rounded border-gray-300 text-indigo-600 h-4 w-4"
                   />
                   <p className="text-sm font-medium text-gray-900">Footer</p>
                 </label>
@@ -838,7 +836,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                     type="checkbox"
                     checked={formData.includePageNumbers}
                     onChange={(e) => setFormData({ ...formData, includePageNumbers: e.target.checked })}
-                    className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4"
+                    className="rounded border-gray-300 text-indigo-600 h-4 w-4"
                   />
                   <p className="text-sm font-medium text-gray-900">Page numbers</p>
                 </label>
@@ -848,7 +846,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                     type="checkbox"
                     checked={formData.includeDate}
                     onChange={(e) => setFormData({ ...formData, includeDate: e.target.checked })}
-                    className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4"
+                    className="rounded border-gray-300 text-indigo-600 h-4 w-4"
                   />
                   <p className="text-sm font-medium text-gray-900">Date</p>
                 </label>
@@ -866,7 +864,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                     value="all"
                     checked={formData.levelDepth === 'all'}
                     onChange={(e) => setFormData({ ...formData, levelDepth: e.target.value })}
-                    className="text-indigo-600 focus:ring-indigo-500"
+                    className="text-indigo-600"
                   />
                   <p className="text-sm font-medium text-gray-900">All levels</p>
                 </label>
@@ -878,7 +876,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                     value="custom"
                     checked={formData.levelDepth === 'custom'}
                     onChange={(e) => setFormData({ ...formData, levelDepth: e.target.value })}
-                    className="text-indigo-600 focus:ring-indigo-500"
+                    className="text-indigo-600"
                   />
                   <label className="text-sm font-medium text-gray-900">Custom:</label>
                   <input
@@ -887,7 +885,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                     max="10"
                     value={formData.customDepth}
                     onChange={(e) => setFormData({ ...formData, customDepth: parseInt(e.target.value), levelDepth: 'custom' })}
-                    className="w-20 px-3 py-1 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="h-8 w-20 rounded border border-gray-300 px-2 text-sm"
                   />
                   <span className="text-sm text-gray-600">levels</span>
                 </div>
@@ -896,7 +894,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
 
             {/* Margin Settings */}
             <div>
-              <h3 className="text-sm font-medium text-gray-700 mb-3">Margins (mm)</h3>
+              <h3 className="text-sm font-medium text-gray-700 mb-2">Margins (mm)</h3>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs text-gray-600 mb-1">Top</label>
@@ -906,7 +904,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                     max="50"
                     value={formData.marginTop}
                     onChange={(e) => setFormData({ ...formData, marginTop: parseInt(e.target.value) })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
 
@@ -918,7 +916,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                     max="50"
                     value={formData.marginRight}
                     onChange={(e) => setFormData({ ...formData, marginRight: parseInt(e.target.value) })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
 
@@ -930,7 +928,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                     max="50"
                     value={formData.marginBottom}
                     onChange={(e) => setFormData({ ...formData, marginBottom: parseInt(e.target.value) })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
 
@@ -942,7 +940,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                     max="50"
                     value={formData.marginLeft}
                     onChange={(e) => setFormData({ ...formData, marginLeft: parseInt(e.target.value) })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -951,14 +949,14 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
 
           {/* Preview Panel */}
           <div className="w-1/2 bg-gray-100 overflow-y-auto p-3">
-            <div className="bg-white shadow-lg rounded-lg p-8 min-h-full">
+            <div className="bg-white rounded-lg p-3 min-h-full">
               {/* Preview Placeholder */}
               <div className="text-center text-gray-500">
-                <Settings className="h-16 w-16 mb-2 text-gray-400" />
-                <p className="text-lg font-semibold text-gray-700">Print Preview</p>
+                <Settings className="h-5 w-5 mb-2 text-gray-400" />
+                <p className="text-base font-semibold text-gray-700">Print Preview</p>
                 <p className="text-sm mt-2">Preview will be displayed here</p>
 
-                <div className="mt-8 text-left space-y-2">
+                <div className="mt-3 text-left space-y-2">
                   <div className="border-b border-gray-200 pb-2">
                     <p className="text-xs text-gray-600">Orientation: <span className="font-medium text-gray-900">{formData.orientation}</span></p>
                   </div>
@@ -984,20 +982,19 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
 
         {/* Footer */}
         <div className="border-t border-gray-200 px-3 py-2 bg-gray-50 flex items-center justify-end space-x-3">
-          <button
+          <Button
+            variant="outline"
             type="button"
             onClick={onClose}
-            className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors flex items-center space-x-2"
           >
-            <Printer className="h-4 w-4" />
+            <Printer />
             <span>Print</span>
-          </button>
+          </Button>
         </div>
       </div>
     </div>

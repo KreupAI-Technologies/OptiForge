@@ -1,10 +1,12 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowLeft, Camera, CheckCircle, Clock, Crosshair, Download, Eraser, Eye, FileText, MapPin, Search, X } from 'lucide-react';
+import { ArrowLeft, Camera, CheckCircle, Clock, Crosshair, Download, Eraser, Eye, MapPin, Search, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { SignatureCanvas } from '@/components/logistics/SignaturePad';
 import { currentPosition, gpsTrackingService, LogisticsShipment, osmUrl, toNum } from '@/services/gps-tracking.service';
@@ -160,17 +162,17 @@ function ProofOfDeliveryPageInner() {
   };
 
   return (
-    <div className="space-y-3 p-6 text-sm">
+    <div className="space-y-2 p-3 text-sm">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <button onClick={() => router.back()} className="rounded-lg p-2 hover:bg-gray-100" aria-label="Back"><ArrowLeft className="h-5 w-5" /></button>
+          <Button variant="ghost" size="icon" onClick={() => router.back()} aria-label="Back"><ArrowLeft /></Button>
           <div>
-            <h1 className="flex items-center gap-2 text-2xl font-bold text-gray-900"><FileText className="h-7 w-7 text-green-600" /> Proof of Delivery</h1>
+            <h1 className="flex items-center gap-2 text-xl font-semibold text-gray-900"> Proof of Delivery</h1>
             <p className="text-gray-500">Capture the recipient, signature, photos and location at handover</p>
           </div>
         </div>
       </div>
-      {error && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-red-700">{error}</div>}
+      {error && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-red-700">{error}</div>}
 
       <div className="flex flex-wrap items-center gap-2">
         <button onClick={() => setTab('pending')} className={`flex items-center gap-1 rounded-lg px-4 py-2 ${tab === 'pending' ? 'bg-orange-600 text-white' : 'border bg-white'}`}>
@@ -181,32 +183,32 @@ function ProofOfDeliveryPageInner() {
         </button>
         <div className="relative ml-auto min-w-[240px]">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search" className="w-full rounded-lg border py-2 pl-9 pr-3" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search" className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm" />
         </div>
       </div>
 
       <div className="overflow-x-auto rounded-lg border bg-white">
-        <table className="w-full">
-          <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500">
+        <DataGrid search={false}>
+          <thead className="text-gray-500">
             <tr>
-              <th className="px-3 py-2">Shipment</th>
-              <th className="px-3 py-2">Destination</th>
-              <th className="px-3 py-2">{tab === 'pending' ? 'Status' : 'Received by'}</th>
-              <th className="px-3 py-2">{tab === 'pending' ? 'ETA' : 'Delivered'}</th>
-              <th className="px-3 py-2">Actions</th>
+              <th>Shipment</th>
+              <th>Destination</th>
+              <th>{tab === 'pending' ? 'Status' : 'Received by'}</th>
+              <th>{tab === 'pending' ? 'ETA' : 'Delivered'}</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody>
-            {list.length === 0 && <tr><td colSpan={5} className="px-3 py-8 text-center text-gray-500">{loading ? 'Loading...' : 'Nothing here'}</td></tr>}
+            {list.length === 0 && <tr><td colSpan={5} className="text-center text-gray-500">{loading ? 'Loading...' : 'Nothing here'}</td></tr>}
             {list.map((s) => (
               <tr key={s.id} className="border-t">
-                <td className="px-3 py-2 font-mono font-semibold">{s.shipmentNumber}</td>
-                <td className="px-3 py-2">{s.destinationName || '-'}<div className="text-xs text-gray-500">{s.destinationCity}</div></td>
-                <td className="px-3 py-2">{tab === 'pending' ? <>{s.status}{s.arrivedAt && <div className="text-xs text-green-700">At destination {fmt(s.arrivedAt)}</div>}</> : s.deliveredToName || '-'}</td>
-                <td className="px-3 py-2 text-xs">{tab === 'pending' ? fmt(s.estimatedDeliveryDate || s.plannedDeliveryDate) : fmt(s.actualDeliveryDate)}</td>
-                <td className="px-3 py-2">
+                <td className="font-mono font-semibold">{s.shipmentNumber}</td>
+                <td>{s.destinationName || '-'}<div className="text-xs text-gray-500">{s.destinationCity}</div></td>
+                <td>{tab === 'pending' ? <>{s.status}{s.arrivedAt && <div className="text-xs text-green-700">At destination {fmt(s.arrivedAt)}</div>}</> : s.deliveredToName || '-'}</td>
+                <td>{tab === 'pending' ? fmt(s.estimatedDeliveryDate || s.plannedDeliveryDate) : fmt(s.actualDeliveryDate)}</td>
+                <td>
                   {tab === 'pending' ? (
-                    <button onClick={() => startCapture(s)} className="rounded-lg bg-green-600 px-3 py-1.5 text-white hover:bg-green-700">Capture POD</button>
+                    <Button size="sm" onClick={() => startCapture(s)}>Capture POD</Button>
                   ) : (
                     <div className="flex gap-3">
                       <button onClick={() => setDetail(s)} className="flex items-center gap-1 text-blue-600 hover:underline"><Eye className="h-4 w-4" /> View Details</button>
@@ -217,27 +219,27 @@ function ProofOfDeliveryPageInner() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
 
       {capture && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-4">
-          <div className="w-full max-w-lg space-y-3 rounded-lg bg-white p-5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-gray-950/40 p-3">
+          <div className="w-full max-w-lg space-y-3 rounded-lg bg-white p-3">
             <div className="flex items-start justify-between">
               <div>
-                <h3 className="text-lg font-semibold">Proof of delivery · {capture.shipment.shipmentNumber}</h3>
+                <h3 className="text-sm font-semibold">Proof of delivery · {capture.shipment.shipmentNumber}</h3>
                 <p className="text-gray-500">{capture.shipment.destinationName} {capture.shipment.destinationAddress}</p>
               </div>
-              <button onClick={() => setCapture(null)} aria-label="Close" className="rounded p-1 hover:bg-gray-100"><X className="h-4 w-4" /></button>
+              <Button variant="ghost" size="icon" onClick={() => setCapture(null)} aria-label="Close"><X /></Button>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <label className="block">
                 <span className="text-gray-700">Received by *</span>
-                <input value={capture.receivedByName} onChange={(e) => setCapture({ ...capture, receivedByName: e.target.value })} className="mt-1 w-full rounded-lg border px-3 py-2" />
+                <input value={capture.receivedByName} onChange={(e) => setCapture({ ...capture, receivedByName: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
               <label className="block">
                 <span className="text-gray-700">Designation</span>
-                <input value={capture.receivedByDesignation} onChange={(e) => setCapture({ ...capture, receivedByDesignation: e.target.value })} className="mt-1 w-full rounded-lg border px-3 py-2" />
+                <input value={capture.receivedByDesignation} onChange={(e) => setCapture({ ...capture, receivedByDesignation: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
             </div>
             <div>
@@ -270,35 +272,36 @@ function ProofOfDeliveryPageInner() {
                   'Location not captured'
                 )}
               </span>
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={async () => {
                   const p = await currentPosition();
                   if (p) setCapture((c) => (c ? { ...c, latitude: p.latitude, longitude: p.longitude } : c));
                   else toast({ title: 'Location unavailable', description: 'Allow location access in the browser', variant: 'destructive' });
                 }}
-                className="flex items-center gap-1 rounded border bg-white px-2 py-1 text-xs"
               >
-                <Crosshair className="h-3 w-3" /> Capture location
-              </button>
+                <Crosshair /> Capture location
+              </Button>
             </div>
             <label className="block">
               <span className="text-gray-700">Remarks</span>
-              <textarea value={capture.remarks} onChange={(e) => setCapture({ ...capture, remarks: e.target.value })} rows={2} className="mt-1 w-full rounded-lg border px-3 py-2" />
+              <textarea value={capture.remarks} onChange={(e) => setCapture({ ...capture, remarks: e.target.value })} rows={2} className="py-1.5 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
             </label>
             <div className="flex justify-end gap-2">
-              <button onClick={() => setCapture(null)} className="rounded-lg border px-4 py-2">Cancel</button>
-              <button onClick={submit} disabled={saving} className="rounded-lg bg-green-600 px-4 py-2 text-white disabled:opacity-50">{saving ? 'Saving...' : 'Confirm delivery'}</button>
+              <Button variant="outline" onClick={() => setCapture(null)}>Cancel</Button>
+              <Button onClick={submit} disabled={saving}>{saving ? 'Saving...' : 'Confirm delivery'}</Button>
             </div>
           </div>
         </div>
       )}
 
       {detail && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-4">
-          <div className="w-full max-w-lg space-y-2 rounded-lg bg-white p-5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-gray-950/40 p-3">
+          <div className="w-full max-w-lg space-y-2 rounded-lg bg-white p-3">
             <div className="flex items-start justify-between">
-              <h3 className="text-lg font-semibold">POD · {detail.shipmentNumber}</h3>
-              <button onClick={() => setDetail(null)} aria-label="Close" className="rounded p-1 hover:bg-gray-100"><X className="h-4 w-4" /></button>
+              <h3 className="text-sm font-semibold">POD · {detail.shipmentNumber}</h3>
+              <Button variant="ghost" size="icon" onClick={() => setDetail(null)} aria-label="Close"><X /></Button>
             </div>
             <p>Delivered {fmt(detail.actualDeliveryDate)} to {detail.destinationName}</p>
             <p>Received by <b>{detail.deliveredToName || '-'}</b>{detail.deliveredToDesignation ? ` (${detail.deliveredToDesignation})` : ''}</p>
@@ -328,8 +331,8 @@ function ProofOfDeliveryPageInner() {
               </div>
             )}
             <div className="flex justify-end gap-2 pt-2">
-              <Link href={`/logistics/tracking/view/${detail.id}`} className="rounded-lg border px-4 py-2">Tracking</Link>
-              <button onClick={() => downloadPod(detail)} className="rounded-lg bg-blue-600 px-4 py-2 text-white">Download</button>
+              <Link href={`/logistics/tracking/view/${detail.id}`} className={buttonVariants({ variant: 'outline' })}>Tracking</Link>
+              <Button onClick={() => downloadPod(detail)}>Download</Button>
             </div>
           </div>
         </div>
@@ -340,7 +343,7 @@ function ProofOfDeliveryPageInner() {
 
 export default function ProofOfDeliveryPage() {
   return (
-    <Suspense fallback={<div className="p-6 text-sm text-gray-500">Loading...</div>}>
+    <Suspense fallback={<div className="p-3 text-sm text-gray-500">Loading...</div>}>
       <ProofOfDeliveryPageInner />
     </Suspense>
   );

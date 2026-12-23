@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Download, Plus, RefreshCw, Search } from 'lucide-react';
@@ -171,51 +172,50 @@ export default function ReturnsBoard({
   };
 
   return (
-    <div className="w-full px-4 py-4 space-y-4">
+    <div className="w-full px-3 py-3 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <button type="button" onClick={() => window.history.back()} aria-label="Back" className="p-2 rounded-lg hover:bg-gray-100">
-            <ArrowLeft className="h-5 w-5" />
-          </button>
+          <Button variant="ghost" size="icon" type="button" onClick={() => window.history.back()} aria-label="Back">
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
+            <h1 className="text-xl font-semibold text-gray-900">{title}</h1>
             <p className="text-sm text-gray-600">{subtitle}</p>
           </div>
         </div>
         <div className="flex gap-2">
-          <button type="button" onClick={load} className="px-3 py-2 text-sm rounded-lg border border-gray-300 bg-white hover:bg-gray-50 inline-flex items-center gap-2">
-            <RefreshCw className="h-4 w-4" /> Refresh
-          </button>
-          <button
+          <Button variant="outline" type="button" onClick={load}>
+            <RefreshCw /> Refresh
+          </Button>
+          <Button
+            variant="outline"
             type="button"
             onClick={exportRows}
             disabled={!visible.length}
-            className="px-3 py-2 text-sm rounded-lg border border-gray-300 bg-white hover:bg-gray-50 inline-flex items-center gap-2 disabled:opacity-50"
           >
-            <Download className="h-4 w-4" /> Export
-          </button>
-          <button
+            <Download /> Export
+          </Button>
+          <Button
             type="button"
             onClick={() => setDialog({ kind: 'new' })}
-            className="px-3 py-2 text-sm rounded-lg bg-blue-600 hover:bg-blue-700 text-white inline-flex items-center gap-2"
           >
-            <Plus className="h-4 w-4" /> New return
-          </button>
+            <Plus /> New return
+          </Button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
         <div className="bg-white border rounded-lg p-3">
           <p className="text-xs text-gray-500">Open returns</p>
-          <p className="text-2xl font-bold">{open.length}</p>
+          <p className="text-xl font-semibold">{open.length}</p>
         </div>
         <div className="bg-white border rounded-lg p-3">
           <p className="text-xs text-gray-500">Awaiting approval</p>
-          <p className="text-2xl font-bold">{rows.filter((r) => r.status === 'pending').length}</p>
+          <p className="text-xl font-semibold">{rows.filter((r) => r.status === 'pending').length}</p>
         </div>
         <div className="bg-white border rounded-lg p-3">
           <p className="text-xs text-gray-500">{resolution === 'replacement' ? 'Value being replaced' : 'Open refund value'}</p>
-          <p className="text-2xl font-bold">{money(openValue)}</p>
+          <p className="text-xl font-semibold">{money(openValue)}</p>
         </div>
       </div>
 
@@ -226,10 +226,10 @@ export default function ReturnsBoard({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search return, RA, order, customer…"
-            className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm"
+            className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
-        <select value={status} onChange={(e) => setStatus(e.target.value as 'all' | ReturnStatus)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+        <select value={status} onChange={(e) => setStatus(e.target.value as 'all' | ReturnStatus)} className="h-8 rounded border border-gray-300 px-2 text-sm">
           <option value="all">All statuses</option>
           {(Object.keys(RETURN_STATUS_LABEL) as ReturnStatus[]).map((s) => (
             <option key={s} value={s}>
@@ -242,19 +242,19 @@ export default function ReturnsBoard({
       {notice && <div className="p-3 rounded-lg bg-green-50 text-green-800 text-sm">{notice}</div>}
       {error && <div className="p-3 rounded-lg bg-red-50 text-red-700 text-sm">{error}</div>}
       {loading ? (
-        <div className="p-6 text-gray-500 text-sm">Loading returns…</div>
+        <div className="p-3 text-gray-500 text-sm">Loading returns…</div>
       ) : !visible.length ? (
-        <div className="p-6 text-gray-500 text-sm bg-white border rounded-lg">No returns here yet.</div>
+        <div className="p-3 text-gray-500 text-sm bg-white border rounded-lg">No returns here yet.</div>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {visible.map((r) => (
-            <div key={r.id} className="bg-white border rounded-lg p-4">
+            <div key={r.id} className="bg-white border rounded-lg p-3">
               <div className="flex flex-wrap justify-between gap-3">
                 <div className="space-y-1 flex-1 min-w-[240px]">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-semibold text-gray-900">{r.returnNumber}</span>
-                    <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${TONE[r.status]}`}>{RETURN_STATUS_LABEL[r.status]}</span>
-                    <span className="px-2 py-0.5 rounded-full text-xs bg-gray-100 text-gray-700">
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${TONE[r.status]}`}>{RETURN_STATUS_LABEL[r.status]}</span>
+                    <span className="px-1.5 py-0.5 rounded text-xs bg-gray-100 text-gray-700">
                       {r.resolution === 'replacement' ? 'Replacement' : 'Refund'}
                     </span>
                     {r.raNumber && <span className="text-xs text-gray-500">RA {r.raNumber}</span>}
@@ -284,7 +284,7 @@ export default function ReturnsBoard({
                   {r.stockEntryNumber && <p className="text-xs text-gray-500">Restocked on {r.stockEntryNumber}</p>}
                 </div>
                 <div className="text-right space-y-2">
-                  <p className="text-lg font-bold text-gray-900">{money(r.totalRefundAmount, r.currency)}</p>
+                  <p className="text-base font-semibold text-gray-900">{money(r.totalRefundAmount, r.currency)}</p>
                   <div className="flex flex-wrap gap-2 justify-end">{actions(r)}</div>
                 </div>
               </div>

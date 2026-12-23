@@ -1,22 +1,21 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
   Calendar,
-  Building,
   DollarSign,
   AlertCircle,
   Clock,
-  TrendingUp,
   Download,
   Filter,
   Search,
-  ArrowUpRight,
   ArrowDownRight,
   ChevronDown,
   ChevronRight,
-  Eye
+  Eye,
 } from 'lucide-react';
 import { FinanceService } from '@/services/finance.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
@@ -185,25 +184,25 @@ export default function PayablesAgingPage() {
   };
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50">
+    <div className="h-screen flex flex-col overflow-hidden bg-white border border-gray-200">
       <div className="flex-1 overflow-y-auto overflow-x-hidden">
         <div className="w-full h-full px-3 py-2">
           {isLoading && (
-            <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+            <div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
               Loading payables aging…
             </div>
           )}
           {loadError && !isLoading && (
-            <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
               {loadError}
             </div>
           )}
           {/* Header with Action Buttons */}
-          <div className="flex justify-between items-start mb-3">
+          <div className="flex justify-between items-start mb-2">
             <div>
               <div className="flex items-center gap-2 mb-2">
-                <Calendar className="h-6 w-6 text-blue-600" />
-                <h1 className="text-2xl font-bold text-gray-900">Accounts Payable Aging</h1>
+                <Calendar className="h-4 w-4 text-blue-600" />
+                <h1 className="text-xl font-semibold text-gray-900">Accounts Payable Aging</h1>
               </div>
               <p className="text-sm text-gray-600">Track outstanding payables by aging period</p>
             </div>
@@ -217,59 +216,58 @@ export default function PayablesAgingPage() {
                 <Filter className="h-4 w-4" />
                 <span>Filters</span>
               </button>
-              <button
+              <Button
                 onClick={handleExport}
-                className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
               >
-                <Download className="h-4 w-4" />
+                <Download />
                 <span>Export Report</span>
-              </button>
+              </Button>
             </div>
           </div>
 
           {/* Summary Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
-            <div className="bg-white rounded-lg p-3 border border-gray-200 shadow-sm">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <div className="flex items-center justify-between mb-2">
                 <p className="text-sm font-medium text-gray-600">Total Outstanding</p>
-                <DollarSign className="h-5 w-5 text-blue-600" />
+                <DollarSign className="h-4 w-4 text-blue-600" />
               </div>
-              <p className="text-2xl font-bold text-gray-900">₹{((Number(agingSummary.totalOutstanding) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-xl font-semibold text-gray-900">₹{((Number(agingSummary.totalOutstanding) || 0) / 1000).toFixed(0)}K</p>
               <p className="text-xs text-gray-500 mt-1">{agingSummary.vendorCount} vendors</p>
             </div>
 
-            <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center justify-between mb-2">
-                <p className="text-sm font-medium text-green-700">Current (0-30)</p>
-                <ArrowDownRight className="h-5 w-5 text-green-600" />
+                <p className="text-sm font-medium text-gray-600">Current (0-30)</p>
+                <ArrowDownRight className="h-4 w-4 text-gray-400" />
               </div>
-              <p className="text-2xl font-bold text-green-900">₹{((Number(agingSummary.current) || 0) / 1000).toFixed(0)}K</p>
-              <p className="text-xs text-green-600 mt-1">{calculatePercentage(agingSummary.current, agingSummary.totalOutstanding)}% of total</p>
+              <p className="text-xl font-semibold text-gray-900">₹{((Number(agingSummary.current) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-xs text-gray-600 mt-1">{calculatePercentage(agingSummary.current, agingSummary.totalOutstanding)}% of total</p>
             </div>
 
-            <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center justify-between mb-2">
-                <p className="text-sm font-medium text-yellow-700">31-90 Days</p>
-                <Clock className="h-5 w-5 text-yellow-600" />
+                <p className="text-sm font-medium text-gray-600">31-90 Days</p>
+                <Clock className="h-4 w-4 text-gray-400" />
               </div>
-              <p className="text-2xl font-bold text-yellow-900">₹{((agingSummary.days31to60 + agingSummary.days61to90) / 1000).toFixed(0)}K</p>
-              <p className="text-xs text-yellow-600 mt-1">{calculatePercentage(agingSummary.days31to60 + agingSummary.days61to90, agingSummary.totalOutstanding)}% of total</p>
+              <p className="text-xl font-semibold text-gray-900">₹{((agingSummary.days31to60 + agingSummary.days61to90) / 1000).toFixed(0)}K</p>
+              <p className="text-xs text-gray-600 mt-1">{calculatePercentage(agingSummary.days31to60 + agingSummary.days61to90, agingSummary.totalOutstanding)}% of total</p>
             </div>
 
-            <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center justify-between mb-2">
-                <p className="text-sm font-medium text-red-700">90+ Days</p>
-                <AlertCircle className="h-5 w-5 text-red-600" />
+                <p className="text-sm font-medium text-gray-600">90+ Days</p>
+                <AlertCircle className="h-4 w-4 text-gray-400" />
               </div>
-              <p className="text-2xl font-bold text-red-900">₹{((Number(agingSummary.over90days) || 0) / 1000).toFixed(0)}K</p>
-              <p className="text-xs text-red-600 mt-1">{agingSummary.highRiskVendors} high-risk vendors</p>
+              <p className="text-xl font-semibold text-gray-900">₹{((Number(agingSummary.over90days) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-xs text-gray-600 mt-1">{agingSummary.highRiskVendors} high-risk vendors</p>
             </div>
           </div>
 
           {/* Aging Distribution Chart */}
-          <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-3 mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Aging Distribution</h3>
-            <div className="space-y-3">
+          <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Aging Distribution</h3>
+            <div className="space-y-2">
               <div>
                 <div className="flex justify-between text-sm mb-1">
                   <span className="text-gray-600">Current (0-30 days)</span>
@@ -277,7 +275,7 @@ export default function PayablesAgingPage() {
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
                   <div
-                    className="bg-green-500 h-2 rounded-full transition-all"
+                    className="bg-green-500 h-2 rounded-full"
                     style={{ width: `${calculatePercentage(agingSummary.current, agingSummary.totalOutstanding)}%` }}
                   />
                 </div>
@@ -290,7 +288,7 @@ export default function PayablesAgingPage() {
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
                   <div
-                    className="bg-blue-500 h-2 rounded-full transition-all"
+                    className="bg-blue-500 h-2 rounded-full"
                     style={{ width: `${calculatePercentage(agingSummary.days31to60, agingSummary.totalOutstanding)}%` }}
                   />
                 </div>
@@ -303,7 +301,7 @@ export default function PayablesAgingPage() {
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
                   <div
-                    className="bg-yellow-500 h-2 rounded-full transition-all"
+                    className="bg-yellow-500 h-2 rounded-full"
                     style={{ width: `${calculatePercentage(agingSummary.days61to90, agingSummary.totalOutstanding)}%` }}
                   />
                 </div>
@@ -316,7 +314,7 @@ export default function PayablesAgingPage() {
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
                   <div
-                    className="bg-red-500 h-2 rounded-full transition-all"
+                    className="bg-red-500 h-2 rounded-full"
                     style={{ width: `${calculatePercentage(agingSummary.over90days, agingSummary.totalOutstanding)}%` }}
                   />
                 </div>
@@ -326,23 +324,23 @@ export default function PayablesAgingPage() {
 
           {/* Filters */}
           {showFilters && (
-            <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-3 mb-3">
+            <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                   <input
                     type="text"
                     placeholder="Search vendors..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
 
                 <select
                   value={selectedRisk}
                   onChange={(e) => setSelectedRisk(e.target.value)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Risk Levels</option>
                   <option value="low">Low Risk</option>
@@ -353,7 +351,7 @@ export default function PayablesAgingPage() {
                 <select
                   value={selectedPeriod}
                   onChange={(e) => setSelectedPeriod(e.target.value)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Periods</option>
                   <option value="current">Current (0-30)</option>
@@ -366,42 +364,42 @@ export default function PayablesAgingPage() {
           )}
 
           {/* Vendor Aging Table */}
-          <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
+          <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
+              <DataGrid search={false}>
+                <thead>
                   <tr>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th>
                       Vendor
                     </th>
-                    <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="text-right">
                       Total Outstanding
                     </th>
-                    <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="text-right">
                       Current
                     </th>
-                    <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="text-right">
                       31-60 Days
                     </th>
-                    <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="text-right">
                       61-90 Days
                     </th>
-                    <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="text-right">
                       90+ Days
                     </th>
-                    <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="text-center">
                       Risk
                     </th>
-                    <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="text-center">
                       Actions
                     </th>
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
+                <tbody>
                   {filteredVendors.map((vendor) => (
                     <React.Fragment key={vendor.vendorId}>
-                      <tr className="hover:bg-gray-50">
-                        <td className="px-3 py-2 whitespace-nowrap">
+                      <tr>
+                        <td>
                           <div className="flex items-center">
                             <button
                               onClick={() => setExpandedVendor(expandedVendor === vendor.vendorId ? null : vendor.vendorId)}
@@ -414,42 +412,42 @@ export default function PayablesAgingPage() {
                               )}
                             </button>
                             <div>
-                              <div className="text-sm font-medium text-gray-900">{vendor.vendorName}</div>
+                              <div className="font-medium text-gray-900">{vendor.vendorName}</div>
                               <div className="text-xs text-gray-500">{vendor.vendorId}</div>
                             </div>
                           </div>
                         </td>
-                        <td className="px-3 py-2 whitespace-nowrap text-right">
-                          <div className="text-sm font-semibold text-gray-900">
+                        <td className="text-right">
+                          <div className="font-semibold text-gray-900">
                             {vendor.currency}{((Number(vendor.totalOutstanding) || 0) / 1000).toFixed(0)}K
                           </div>
                         </td>
-                        <td className="px-3 py-2 whitespace-nowrap text-right">
-                          <div className="text-sm text-green-600 font-medium">
+                        <td className="text-right">
+                          <div className="text-green-600 font-medium">
                             {vendor.current > 0 ? `${vendor.currency}${((Number(vendor.current) || 0) / 1000).toFixed(0)}K` : '-'}
                           </div>
                         </td>
-                        <td className="px-3 py-2 whitespace-nowrap text-right">
-                          <div className="text-sm text-blue-600 font-medium">
+                        <td className="text-right">
+                          <div className="text-blue-600 font-medium">
                             {vendor.days31to60 > 0 ? `${vendor.currency}${((Number(vendor.days31to60) || 0) / 1000).toFixed(0)}K` : '-'}
                           </div>
                         </td>
-                        <td className="px-3 py-2 whitespace-nowrap text-right">
-                          <div className="text-sm text-yellow-600 font-medium">
+                        <td className="text-right">
+                          <div className="text-yellow-600 font-medium">
                             {vendor.days61to90 > 0 ? `${vendor.currency}${((Number(vendor.days61to90) || 0) / 1000).toFixed(0)}K` : '-'}
                           </div>
                         </td>
-                        <td className="px-3 py-2 whitespace-nowrap text-right">
-                          <div className="text-sm text-red-600 font-medium">
+                        <td className="text-right">
+                          <div className="text-red-600 font-medium">
                             {vendor.over90days > 0 ? `${vendor.currency}${((Number(vendor.over90days) || 0) / 1000).toFixed(0)}K` : '-'}
                           </div>
                         </td>
-                        <td className="px-3 py-2 whitespace-nowrap text-center">
-                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getRiskColor(vendor.riskRating)}`}>
+                        <td className="text-center">
+                          <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getRiskColor(vendor.riskRating)}`}>
                             {(vendor.riskRating ?? '').toUpperCase()}
                           </span>
                         </td>
-                        <td className="px-3 py-2 whitespace-nowrap text-center">
+                        <td className="text-center">
                           <button
                             onClick={() => setExpandedVendor(expandedVendor === vendor.vendorId ? null : vendor.vendorId)}
                             className="text-blue-600 hover:text-blue-800"
@@ -461,8 +459,8 @@ export default function PayablesAgingPage() {
                       </tr>
                       {expandedVendor === vendor.vendorId && (
                         <tr className="bg-gray-50">
-                          <td colSpan={8} className="px-3 py-2">
-                            <div className="grid grid-cols-1 md:grid-cols-4 gap-2 text-sm">
+                          <td colSpan={8}>
+                            <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
                               <div>
                                 <p className="text-gray-500 mb-1">Payment Terms</p>
                                 <p className="font-medium text-gray-900">{vendor.paymentTerms}</p>
@@ -487,7 +485,7 @@ export default function PayablesAgingPage() {
                     </React.Fragment>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           </div>
         </div>

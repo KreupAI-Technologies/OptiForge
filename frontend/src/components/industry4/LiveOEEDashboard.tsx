@@ -126,7 +126,7 @@ function CircularGauge({
   return (
     <div className="flex flex-col items-center">
       <div className="relative" style={{ width, height: width }}>
-        <svg className="transform -rotate-90" width={width} height={width}>
+        <svg className="-rotate-90" width={width} height={width}>
           {/* Background circle */}
           <circle
             cx={width / 2}
@@ -163,7 +163,6 @@ function CircularGauge({
             strokeDasharray={circumference}
             strokeDashoffset={circumference - progress}
             strokeLinecap="round"
-            className="transition-all duration-300"
             style={{
               filter: displayValue >= target ? 'drop-shadow(0 0 6px currentColor)' : 'none',
             }}
@@ -172,7 +171,7 @@ function CircularGauge({
 
         {/* Center content */}
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className={`${fontSize} font-bold ${getStatusColor(displayValue, target)}`}>
+          <span className={`${fontSize} font-semibold ${getStatusColor(displayValue, target)}`}>
             {displayValue.toFixed(1)}%
           </span>
           <div className="flex items-center gap-1 text-xs text-gray-500">
@@ -218,9 +217,9 @@ export function LiveOEEDashboard({
 }: LiveOEEDashboardProps) {
   if (!data) {
     return (
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 text-sm text-gray-500 dark:text-gray-400">
+      <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3 text-sm text-gray-500 dark:text-gray-400">
         <div className="flex items-center gap-2 font-semibold text-gray-900 dark:text-white mb-1">
-          <Gauge className="w-5 h-5" /> OEE Monitor
+          <Gauge className="w-4 h-4" /> OEE Monitor
         </div>
         {loading ? 'Loading OEE records…' : `No OEE records for ${lineName}. OEE appears here once shifts are recorded under Production > OEE.`}
       </div>
@@ -243,23 +242,20 @@ export function LiveOEEDashboard({
   const hours = (m: number) => (m / 60).toFixed(1);
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+    <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
       {/* Header */}
-      <div className="px-3 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+      <div className="px-3 py-2 bg-white border-b border-gray-200 text-gray-900">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Gauge className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-lg font-semibold">OEE Monitor</h2>
-              <p className="text-sm text-blue-100">
+              <h2 className="text-base font-semibold">OEE Monitor</h2>
+              <p className="text-sm text-gray-600">
                 {lineName} · {oeeData.day} · {oeeData.records} record{oeeData.records === 1 ? '' : 's'}
               </p>
             </div>
           </div>
 
-          <span className={`px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1 ${status.color}`}>
+          <span className={`px-1.5 py-0.5 rounded text-xs font-medium flex items-center gap-1 ${status.color}`}>
             <StatusIcon className="w-3 h-3" />
             {status.label} ({oeeData.target}%)
           </span>
@@ -267,13 +263,13 @@ export function LiveOEEDashboard({
       </div>
 
       {/* Gauges */}
-      <div className="p-6">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="p-3">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
           <CircularGauge
             value={oeeData.availability}
             target={95}
             label="Availability"
-            color="#22c55e"
+            color="var(--chart-4)"
             size="md"
             trend={oeeData.trend}
           />
@@ -281,7 +277,7 @@ export function LiveOEEDashboard({
             value={oeeData.performance}
             target={90}
             label="Performance"
-            color="#3b82f6"
+            color="var(--chart-1)"
             size="md"
             trend={oeeData.trend}
           />
@@ -289,7 +285,7 @@ export function LiveOEEDashboard({
             value={oeeData.quality}
             target={99}
             label="Quality"
-            color="#8b5cf6"
+            color="var(--chart-3)"
             size="md"
             trend={oeeData.trend}
           />
@@ -297,7 +293,7 @@ export function LiveOEEDashboard({
             value={oeeData.oee}
             target={oeeData.target}
             label="OEE"
-            color={oeeData.oee >= oeeData.target ? '#22c55e' : '#ef4444'}
+            color={oeeData.oee >= oeeData.target ? 'var(--chart-4)' : 'var(--chart-6)'}
             size="md"
             trend={oeeData.trend}
           />
@@ -305,44 +301,44 @@ export function LiveOEEDashboard({
 
         {/* Details Section */}
         {showDetails && (
-          <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+          <div className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-              <div className="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+              <div className="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
                 <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400 mb-1">
                   <Activity className="w-4 h-4" />
                   <span className="text-xs font-medium">Run time</span>
                 </div>
-                <p className="text-lg font-bold text-gray-900 dark:text-white">
+                <p className="text-base font-semibold text-gray-900 dark:text-white">
                   {hours(oeeData.operatingMinutes)}h / {hours(oeeData.plannedMinutes)}h
                 </p>
               </div>
 
-              <div className="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+              <div className="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
                 <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400 mb-1">
                   <Zap className="w-4 h-4" />
                   <span className="text-xs font-medium">Cycle Time</span>
                 </div>
-                <p className="text-lg font-bold text-gray-900 dark:text-white">
+                <p className="text-base font-semibold text-gray-900 dark:text-white">
                   {oeeData.avgCycleTime == null ? '—' : `${Number(oeeData.avgCycleTime ?? 0).toFixed(1)}s`}
                 </p>
               </div>
 
-              <div className="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+              <div className="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
                 <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400 mb-1">
                   <CheckCircle className="w-4 h-4" />
                   <span className="text-xs font-medium">Good Parts</span>
                 </div>
-                <p className="text-lg font-bold text-gray-900 dark:text-white">
+                <p className="text-base font-semibold text-gray-900 dark:text-white">
                   {(oeeData.goodCount ?? 0).toLocaleString()} / {(oeeData.totalCount ?? 0).toLocaleString()}
                 </p>
               </div>
 
-              <div className="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+              <div className="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
                 <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400 mb-1">
                   <RefreshCw className="w-4 h-4" />
                   <span className="text-xs font-medium">Last recorded</span>
                 </div>
-                <p className="text-lg font-bold text-gray-900 dark:text-white">
+                <p className="text-base font-semibold text-gray-900 dark:text-white">
                   {(oeeData.lastUpdated ?? 0).toLocaleString()}
                 </p>
               </div>

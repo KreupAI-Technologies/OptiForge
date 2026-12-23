@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { customer360Service, CustomerOption } from '@/services/customer-360.service';
@@ -99,7 +100,7 @@ export function FieldJobForm({ existing, presetRequestId }: { existing?: FieldJo
   };
 
   return (
-    <form onSubmit={submit} className="bg-white rounded-lg border p-4 space-y-4 max-w-4xl">
+    <form onSubmit={submit} className="bg-white rounded-lg border p-3 space-y-3 max-w-4xl">
       <h1 className="text-xl font-semibold">{existing ? `Edit ${existing.jobNumber}` : 'New field service job'}</h1>
       {!existing && (
         <div className="grid md:grid-cols-3 gap-3">
@@ -212,7 +213,7 @@ export function FieldJobForm({ existing, presetRequestId }: { existing?: FieldJo
           Serial number
           <input className={input} value={f.serialNumber} onChange={set('serialNumber')} />
         </label>
-        <label className="flex items-center gap-2 text-sm mt-6">
+        <label className="flex items-center gap-2 text-sm mt-3">
           <input type="checkbox" checked={f.isBillable} onChange={set('isBillable')} /> Billable visit
         </label>
       </div>
@@ -222,10 +223,10 @@ export function FieldJobForm({ existing, presetRequestId }: { existing?: FieldJo
       </label>
       {error && <p className="text-sm text-red-600">{error}</p>}
       <div className="flex gap-2 justify-end">
-        <button type="button" onClick={() => router.back()} className="px-4 py-2 text-sm rounded-lg border">Cancel</button>
-        <button type="submit" disabled={busy} className="px-4 py-2 text-sm rounded-lg bg-blue-600 text-white disabled:opacity-50">
+        <Button variant="outline" type="button" onClick={() => router.back()}>Cancel</Button>
+        <Button type="submit" disabled={busy}>
           {busy ? 'Saving…' : existing ? 'Save changes' : 'Book job'}
-        </button>
+        </Button>
       </div>
     </form>
   );

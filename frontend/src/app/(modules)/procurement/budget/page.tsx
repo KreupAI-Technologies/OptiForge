@@ -1,12 +1,25 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import {
-  AlertTriangle, BarChart3, CheckCircle, DollarSign, Download, Edit, Info, Plus, RefreshCw, Target, Trash2, TrendingUp, XCircle,
-} from 'lucide-react'
+  AlertTriangle,
+  CheckCircle,
+  DollarSign,
+  Download,
+  Edit,
+  Info,
+  Plus,
+  RefreshCw,
+  Target,
+  Trash2,
+  TrendingUp,
+  XCircle,
+} from 'lucide-react';
 import { procurementOperationsService, ProcurementBudget } from '@/services/procurement-operations.service'
 import { exportToCsv } from '@/lib/export'
 
@@ -182,43 +195,42 @@ export default function BudgetTracking() {
   const barColor = (p: number) => (p < 70 ? 'bg-green-500' : p < 90 ? 'bg-amber-500' : 'bg-red-500')
 
   return (
-    <div className="min-h-screen bg-gray-50 p-3">
-      <div className="bg-white rounded-lg shadow-sm p-3 mb-3">
-        <div className="flex justify-between items-center mb-3">
+    <div className="p-3">
+      <div className="bg-white rounded-lg p-3 mb-3">
+        <div className="flex justify-between items-center mb-2">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Budget Tracking & Spend Analysis</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Budget Tracking & Spend Analysis</h1>
             <p className="text-gray-600 mt-1">
               Approved purchase orders commit against their department&apos;s budget; closed orders count as spent.
             </p>
           </div>
           <div className="flex gap-3">
-            <button
+            <Button
+              variant="outline"
               onClick={load}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 px-3 py-2 border rounded-lg hover:bg-gray-50 disabled:opacity-60"
             >
               <RefreshCw className={`h-5 w-5 text-gray-600 ${loading ? 'animate-spin' : ''}`} />
               <span className="text-gray-700">Refresh</span>
-            </button>
-            <button onClick={handleDownload} className="inline-flex items-center gap-1.5 px-3 py-2 border rounded-lg hover:bg-gray-50">
-              <Download className="h-5 w-5 text-gray-600" />
+            </Button>
+            <Button variant="outline" onClick={handleDownload}>
+              <Download />
               <span className="text-gray-700">Download</span>
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => {
                 setFormError(null)
                 setEditing({ budgetType: 'department', fiscalYear: currentYear, budget: 0, name: '' })
               }}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               Set Budget
-            </button>
+            </Button>
           </div>
         </div>
 
         <div className="flex gap-2">
-          <select value={fiscalYear} onChange={(e) => setFiscalYear(e.target.value)} className="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
+          <select value={fiscalYear} onChange={(e) => setFiscalYear(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="all">All fiscal years</option>
             {years.map((y) => (
               <option key={y} value={y}>
@@ -229,7 +241,7 @@ export default function BudgetTracking() {
           <select
             value={selectedType}
             onChange={(e) => setSelectedType(e.target.value as 'all' | 'department' | 'category')}
-            className="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">Departments and categories</option>
             <option value="department">Departments</option>
@@ -238,9 +250,9 @@ export default function BudgetTracking() {
         </div>
       </div>
 
-      {loading && <div className="bg-blue-50 border border-blue-200 text-blue-700 rounded-lg p-3 mb-3 text-sm">Loading budget data...</div>}
+      {loading && <div className="bg-blue-50 border border-blue-200 text-blue-700 rounded-lg p-3 mb-2 text-sm">Loading budget data...</div>}
       {error && !loading && (
-        <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg p-3 mb-3 text-sm flex items-center justify-between">
+        <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg p-3 mb-2 text-sm flex items-center justify-between">
           <span>{error}</span>
           <button onClick={load} className="underline">
             Retry
@@ -248,32 +260,31 @@ export default function BudgetTracking() {
         </div>
       )}
       {!loading && !error && rows.length === 0 && (
-        <div className="bg-amber-50 border border-amber-200 text-amber-700 rounded-lg p-3 mb-3 text-sm">
+        <div className="bg-amber-50 border border-amber-200 text-amber-700 rounded-lg p-3 mb-2 text-sm">
           No budgets configured yet. Use &quot;Set Budget&quot; to create one per department; purchase orders of departments without a budget are not budget-checked.
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
         {[
           { label: 'Total Budget', value: inr(totals.budget), icon: DollarSign, tone: 'bg-blue-100 text-blue-600' },
           { label: 'Committed (open POs)', value: inr(totals.committed), icon: Target, tone: 'bg-amber-100 text-amber-600' },
           { label: 'Spent (closed POs)', value: inr(totals.spent), icon: TrendingUp, tone: 'bg-purple-100 text-purple-600' },
           { label: `Available · ${utilization}% used`, value: inr(available), icon: CheckCircle, tone: 'bg-green-100 text-green-600' },
         ].map((c) => (
-          <div key={c.label} className="bg-white p-3 rounded-lg shadow-sm">
-            <div className={`inline-flex p-3 rounded-lg ${c.tone}`}>
-              <c.icon className="h-6 w-6" />
+          <div key={c.label} className="bg-white p-3 rounded-lg">
+            <div className="flex-shrink-0 text-gray-400">
+              <c.icon className="h-4 w-4" />
             </div>
-            <div className="mt-2 text-2xl font-bold text-gray-900">{c.value}</div>
+            <div className="mt-2 text-xl font-semibold text-gray-900">{c.value}</div>
             <div className="text-sm text-gray-600">{c.label}</div>
           </div>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 mb-3">
-        <div className="lg:col-span-2 bg-white rounded-lg shadow-sm p-3">
-          <h3 className="text-lg font-semibold mb-2 flex items-center gap-2">
-            <BarChart3 className="h-5 w-5 text-blue-600" />
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2 mb-2">
+        <div className="lg:col-span-2 bg-white rounded-lg p-3">
+          <h3 className="text-sm font-semibold mb-2 flex items-center gap-2">
             Budget vs committed vs spent
           </h3>
           {shown.length === 0 ? (
@@ -287,20 +298,20 @@ export default function BudgetTracking() {
                 <Tooltip formatter={(v: number) => inr(v)} />
                 <Legend />
                 <Bar dataKey="budget" fill="#E5E7EB" name="Budget" />
-                <Bar dataKey="committed" fill="#F59E0B" name="Committed" />
-                <Bar dataKey="spent" fill="#3B82F6" name="Spent" />
+                <Bar dataKey="committed" fill="var(--chart-2)" name="Committed" />
+                <Bar dataKey="spent" fill="var(--chart-1)" name="Spent" />
               </BarChart>
             </ResponsiveContainer>
           )}
         </div>
 
-        <div className="bg-white rounded-lg shadow-sm p-3">
-          <h3 className="text-lg font-semibold mb-2 flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 text-amber-600" />
+        <div className="bg-white rounded-lg p-3">
+          <h3 className="text-sm font-semibold mb-2 flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 text-amber-600" />
             Budget Alerts
           </h3>
           {alerts.length === 0 && <p className="text-sm text-gray-500">No alerts.</p>}
-          <div className="space-y-3">
+          <div className="space-y-2">
             {visibleAlerts.map((alert, idx) => (
               <div
                 key={idx}
@@ -315,10 +326,10 @@ export default function BudgetTracking() {
                 }`}
               >
                 <div className="flex items-start gap-3">
-                  {alert.type === 'danger' && <XCircle className="h-5 w-5 text-red-600 mt-0.5" />}
-                  {alert.type === 'warning' && <AlertTriangle className="h-5 w-5 text-amber-600 mt-0.5" />}
-                  {alert.type === 'success' && <CheckCircle className="h-5 w-5 text-green-600 mt-0.5" />}
-                  {alert.type === 'info' && <Info className="h-5 w-5 text-blue-600 mt-0.5" />}
+                  {alert.type === 'danger' && <XCircle className="h-4 w-4 text-red-600 mt-0.5" />}
+                  {alert.type === 'warning' && <AlertTriangle className="h-4 w-4 text-amber-600 mt-0.5" />}
+                  {alert.type === 'success' && <CheckCircle className="h-4 w-4 text-green-600 mt-0.5" />}
+                  {alert.type === 'info' && <Info className="h-4 w-4 text-blue-600 mt-0.5" />}
                   <div className="flex-1">
                     <div className="font-medium text-sm text-gray-900">{alert.department}</div>
                     <div className="text-xs text-gray-600 mt-1">{alert.message}</div>
@@ -328,46 +339,46 @@ export default function BudgetTracking() {
             ))}
           </div>
           {alerts.length > 4 && (
-            <button onClick={() => setShowAllAlerts((v) => !v)} className="w-full mt-4 text-sm text-blue-600 hover:text-blue-700 font-medium">
+            <button onClick={() => setShowAllAlerts((v) => !v)} className="w-full mt-3 text-sm text-blue-600 hover:text-blue-700 font-medium">
               {showAllAlerts ? 'Show fewer' : `View All Alerts (${alerts.length}) →`}
             </button>
           )}
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm p-3 mb-3">
+      <div className="bg-white rounded-lg p-3 mb-2">
         <div className="mb-2 flex items-center justify-between">
-          <h3 className="text-lg font-semibold">Budgets</h3>
+          <h3 className="text-sm font-semibold">Budgets</h3>
           <Link href="/procurement/purchase-orders" className="text-sm text-blue-600 hover:underline">
             Purchase orders →
           </Link>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <DataGrid emptyText={null}>
             <thead>
-              <tr className="border-b text-left text-sm text-gray-600">
-                <th className="py-2 pr-3">Name</th>
-                <th className="py-2 pr-3">Type</th>
-                <th className="py-2 pr-3">Fiscal year</th>
-                <th className="py-2 pr-3 text-right">Budget</th>
-                <th className="py-2 pr-3 text-right">Committed</th>
-                <th className="py-2 pr-3 text-right">Spent</th>
-                <th className="py-2 pr-3 text-right">Available</th>
-                <th className="py-2 pr-3">Utilization</th>
-                <th className="py-2" />
+              <tr className="text-gray-600">
+                <th className="pr-3">Name</th>
+                <th className="pr-3">Type</th>
+                <th className="pr-3">Fiscal year</th>
+                <th className="pr-3 text-right">Budget</th>
+                <th className="pr-3 text-right">Committed</th>
+                <th className="pr-3 text-right">Spent</th>
+                <th className="pr-3 text-right">Available</th>
+                <th className="pr-3">Utilization</th>
+                <th />
               </tr>
             </thead>
             <tbody>
               {shown.map((r) => (
-                <tr key={r.id} className="border-b text-sm">
-                  <td className="py-2 pr-3 font-medium text-gray-900">{r.name}</td>
-                  <td className="py-2 pr-3 capitalize">{r.budgetType}</td>
-                  <td className="py-2 pr-3">{r.fiscalYear || '—'}</td>
-                  <td className="py-2 pr-3 text-right">{inr(r.budget)}</td>
-                  <td className="py-2 pr-3 text-right">{inr(r.committed)}</td>
-                  <td className="py-2 pr-3 text-right">{inr(r.spent)}</td>
+                <tr key={r.id}>
+                  <td className="pr-3 font-medium text-gray-900">{r.name}</td>
+                  <td className="pr-3 capitalize">{r.budgetType}</td>
+                  <td className="pr-3">{r.fiscalYear || '—'}</td>
+                  <td className="pr-3 text-right">{inr(r.budget)}</td>
+                  <td className="pr-3 text-right">{inr(r.committed)}</td>
+                  <td className="pr-3 text-right">{inr(r.spent)}</td>
                   <td className={`py-2 pr-3 text-right ${r.available < 0 ? 'text-red-600 font-semibold' : ''}`}>{inr(r.available)}</td>
-                  <td className="py-2 pr-3">
+                  <td className="pr-3">
                     <div className="flex items-center gap-2">
                       <div className="h-2 w-24 rounded-full bg-gray-200">
                         <div className={`h-2 rounded-full ${barColor(r.utilization)}`} style={{ width: `${Math.min(r.utilization, 100)}%` }} />
@@ -375,7 +386,7 @@ export default function BudgetTracking() {
                       <span>{r.utilization}%</span>
                     </div>
                   </td>
-                  <td className="py-2 text-right whitespace-nowrap">
+                  <td className="text-right">
                     <button
                       onClick={() => {
                         setFormError(null)
@@ -393,17 +404,17 @@ export default function BudgetTracking() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {editing && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <form onSubmit={save} className="bg-white rounded-lg shadow-lg max-w-lg w-full mx-4">
-            <div className="p-4 border-b">
-              <h3 className="text-lg font-semibold">{editing.id ? `Edit ${editing.name} budget` : 'Set Budget'}</h3>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+          <form onSubmit={save} className="bg-white rounded-lg max-w-lg w-full mx-3">
+            <div className="p-3 border-b">
+              <h3 className="text-sm font-semibold">{editing.id ? `Edit ${editing.name} budget` : 'Set Budget'}</h3>
             </div>
-            <div className="p-4 space-y-3">
+            <div className="p-3 space-y-3">
               {formError && <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</div>}
               <div className="grid grid-cols-2 gap-3">
                 <label className="block text-sm">
@@ -411,7 +422,7 @@ export default function BudgetTracking() {
                   <select
                     value={editing.budgetType || 'department'}
                     onChange={(e) => setEditing({ ...editing, budgetType: e.target.value })}
-                    className="w-full px-3 py-2 border rounded-lg"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="department">Department</option>
                     <option value="category">Category</option>
@@ -423,7 +434,7 @@ export default function BudgetTracking() {
                     value={editing.fiscalYear || ''}
                     onChange={(e) => setEditing({ ...editing, fiscalYear: e.target.value })}
                     placeholder={currentYear}
-                    className="w-full px-3 py-2 border rounded-lg"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </label>
               </div>
@@ -436,7 +447,7 @@ export default function BudgetTracking() {
                   value={editing.name || ''}
                   onChange={(e) => setEditing({ ...editing, name: e.target.value })}
                   placeholder="e.g. Production"
-                  className="w-full px-3 py-2 border rounded-lg"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
                 <datalist id="budget-names">
                   {Array.from(new Set(rows.map((r) => r.name))).map((n) => (
@@ -455,7 +466,7 @@ export default function BudgetTracking() {
                   step="0.01"
                   value={editing.budget ?? 0}
                   onChange={(e) => setEditing({ ...editing, budget: Number(e.target.value) })}
-                  className="w-full px-3 py-2 border rounded-lg"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </label>
               {editing.id && (
@@ -464,13 +475,13 @@ export default function BudgetTracking() {
                 </p>
               )}
             </div>
-            <div className="flex justify-end gap-3 p-4 border-t">
-              <button type="button" onClick={() => setEditing(null)} className="px-4 py-2 border rounded-lg hover:bg-gray-50">
+            <div className="flex justify-end gap-3 p-3 border-t">
+              <Button variant="outline" type="button" onClick={() => setEditing(null)}>
                 Cancel
-              </button>
-              <button type="submit" disabled={saving} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+              </Button>
+              <Button type="submit" disabled={saving}>
                 {saving ? 'Saving…' : 'Save budget'}
-              </button>
+              </Button>
             </div>
           </form>
         </div>

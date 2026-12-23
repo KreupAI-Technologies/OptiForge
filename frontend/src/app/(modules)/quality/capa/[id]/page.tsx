@@ -132,13 +132,13 @@ export default function CAPADetailPage() {
     >
       {rejecting && c && (
         <Card>
-          <CardContent className="pt-4 space-y-2">
+          <CardContent className="pt-3 space-y-2">
             <p className="text-sm font-medium">Reason for rejection *</p>
             <Textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} />
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setRejecting(false)} disabled={busy}>Cancel</Button>
               <Button
-                className="bg-red-600 hover:bg-red-700"
+                
                 disabled={busy || !reason.trim()}
                 onClick={() => run('Rejected', () => capaService.rejectCAPA(c.id, reason.trim()))}
               >

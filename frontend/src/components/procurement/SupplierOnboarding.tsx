@@ -1,26 +1,11 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import {
-  UserPlus,
-  CheckCircle,
-  Clock,
-  FileText,
-  Building2,
-  Calendar,
-  Download,
-  Eye,
-  Send,
-  XCircle,
-  RefreshCw,
-  Search,
-  Plus,
-  ArrowRight,
-  TrendingUp,
-  ExternalLink,
-} from 'lucide-react'
+import { CheckCircle, Clock, FileText, Building2, Calendar, Eye, Send, XCircle, RefreshCw, Search, Plus, ArrowRight, TrendingUp, ExternalLink } from 'lucide-react';
 import {
   BarChart,
   Bar,
@@ -33,7 +18,6 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from 'recharts'
-import { exportToCsv } from '@/lib/export'
 import {
   ONBOARDING_STAGES,
   OnboardingApplication,
@@ -68,7 +52,7 @@ const DOC_STYLE: Record<OnboardingDocument['status'], string> = {
   rejected: 'bg-red-100 text-red-700',
 }
 
-const COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899']
+const COLORS = ['var(--chart-1)', 'var(--chart-4)', 'var(--chart-2)', 'var(--chart-6)', 'var(--chart-3)', 'var(--chart-6)']
 
 const getStatusColor = (status: string) => {
   switch (status) {
@@ -207,28 +191,6 @@ export default function SupplierOnboarding() {
     }
   }
 
-  const handleExportApplications = () => {
-    exportToCsv(
-      'supplier-onboarding-applications.csv',
-      filtered.map((a) => ({
-        application: a.applicationNumber,
-        company: a.companyName,
-        contact: a.contactName ?? '',
-        email: a.email ?? '',
-        phone: a.phone ?? '',
-        category: a.category ?? '',
-        status: STAGE_LABEL[a.status],
-        progress: progressOf(a),
-        priority: a.priority,
-        riskScore: a.riskScore ?? '',
-        documentsVerified: `${(a.documents ?? []).filter((d) => d.status === 'verified').length}/${(a.documents ?? []).length}`,
-        assignedTo: a.assignedTo ?? '',
-        submitted: day(a.createdAt),
-        decided: day(a.decidedAt),
-        vendorId: a.vendorId ?? '',
-      })),
-    )
-  }
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase()
@@ -278,88 +240,78 @@ export default function SupplierOnboarding() {
   const labelCls = 'block text-sm font-medium text-gray-700 mb-1'
 
   return (
-    <div className="p-6 space-y-3 bg-gray-50 min-h-screen">
+    <div className="p-3 space-y-2 bg-gray-50 min-h-screen">
       {/* Header */}
-      <div className="bg-white rounded-xl shadow-sm p-3 border border-gray-200">
-        <div className="flex items-center justify-between mb-3">
+      <div className="bg-white rounded-lg p-3 border border-gray-200">
+        <div className="flex items-center justify-between mb-2">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
-              <UserPlus className="w-8 h-8 text-blue-600" />
+            <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
               Supplier Onboarding Portal
             </h1>
             <p className="text-gray-600 mt-2">Register, verify and approve new suppliers into the vendor master</p>
           </div>
           <div className="flex items-center gap-3">
-            <button
+            <Button
+              variant="ghost"
               onClick={() => void load()}
               disabled={loading}
-              className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition flex items-center gap-2 disabled:opacity-50"
               title="Refresh Data"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            </button>
-            <button
-              onClick={handleExportApplications}
-              className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition flex items-center gap-2"
-              title="Export Applications"
-            >
-              <Download className="w-4 h-4" />
-              Export
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => {
                 setForm(emptyForm)
                 setError(null)
                 setShowNew(true)
               }}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition flex items-center gap-2"
             >
-              <Plus className="w-4 h-4" />
+              <Plus />
               New Application
-            </button>
+            </Button>
           </div>
         </div>
 
         {loadError && (
-          <div className="mb-3 text-sm text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2">{loadError}</div>
+          <div className="mb-2 text-sm text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2">{loadError}</div>
         )}
 
         {/* Key Metrics */}
         <div className="grid grid-cols-1 md:grid-cols-6 gap-2">
-          <Metric label="Total Applications" value={metrics.total} icon={<FileText className="w-5 h-5 text-blue-600" />} tone="blue" />
+          <Metric label="Total Applications" value={metrics.total} icon={<FileText className="w-4 h-4 text-blue-600" />} tone="blue" />
           <Metric
             label="In Progress"
             value={metrics.inProgress}
             sub={metrics.urgent ? `${metrics.urgent} high priority` : undefined}
-            icon={<Clock className="w-5 h-5 text-amber-600" />}
+            icon={<Clock className="w-4 h-4 text-amber-600" />}
             tone="amber"
           />
-          <Metric label="Approved" value={metrics.approved} icon={<CheckCircle className="w-5 h-5 text-green-600" />} tone="green" />
-          <Metric label="Rejected" value={metrics.rejected} icon={<XCircle className="w-5 h-5 text-red-600" />} tone="red" />
+          <Metric label="Approved" value={metrics.approved} icon={<CheckCircle className="w-4 h-4 text-green-600" />} tone="green" />
+          <Metric label="Rejected" value={metrics.rejected} icon={<XCircle className="w-4 h-4 text-red-600" />} tone="red" />
           <Metric
             label="Avg Time to Approve"
             value={metrics.avgTime === null ? '—' : `${metrics.avgTime}d`}
-            icon={<Calendar className="w-5 h-5 text-purple-600" />}
+            icon={<Calendar className="w-4 h-4 text-purple-600" />}
             tone="purple"
           />
           <Metric
             label="Success Rate"
             value={metrics.successRate === null ? '—' : `${metrics.successRate}%`}
-            icon={<TrendingUp className="w-5 h-5 text-indigo-600" />}
+            icon={<TrendingUp className="w-4 h-4 text-indigo-600" />}
             tone="indigo"
           />
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-        <div className="flex gap-1 p-1 bg-gray-100 rounded-t-xl">
+      <div className="bg-white rounded-lg border border-gray-200">
+        <div className="flex gap-1 p-1 bg-gray-100 rounded-t-lg">
           {(['overview', 'applications'] as const).map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
               className={`flex-1 px-4 py-2 rounded-lg font-medium transition ${
-                activeTab === tab ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-900'
+                activeTab === tab ? 'bg-white text-blue-600' : 'text-gray-600 hover:text-gray-900'
               }`}
             >
               {tab.charAt(0).toUpperCase() + tab.slice(1)}
@@ -367,26 +319,26 @@ export default function SupplierOnboarding() {
           ))}
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           {activeTab === 'overview' && (
-            <div className="space-y-3">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div className="space-y-2">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
                 <div className="bg-gray-50 p-3 rounded-lg">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Applications by Stage</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Applications by Stage</h3>
                   <ResponsiveContainer width="100%" height={250}>
                     <BarChart data={byStage}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                      <XAxis dataKey="stage" stroke="#6B7280" />
-                      <YAxis allowDecimals={false} stroke="#6B7280" />
+                      <XAxis dataKey="stage" stroke="var(--chart-5)" />
+                      <YAxis allowDecimals={false} stroke="var(--chart-5)" />
                       <Tooltip />
-                      <Bar dataKey="count" fill="#3B82F6" name="Applications" />
+                      <Bar dataKey="count" fill="var(--chart-1)" name="Applications" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
                 <div className="bg-gray-50 p-3 rounded-lg">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Category Distribution</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Category Distribution</h3>
                   {byCategory.length === 0 ? (
-                    <p className="text-sm text-gray-500 py-16 text-center">No applications yet.</p>
+                    <p className="text-sm text-gray-500 py-6 text-center">No applications yet.</p>
                   ) : (
                     <ResponsiveContainer width="100%" height={250}>
                       <RePieChart>
@@ -403,10 +355,10 @@ export default function SupplierOnboarding() {
               </div>
 
               <div className="bg-white border border-gray-200 rounded-lg">
-                <div className="p-4 border-b border-gray-200">
-                  <h3 className="text-lg font-semibold text-gray-900">Recent Applications</h3>
+                <div className="p-3 border-b border-gray-200">
+                  <h3 className="text-sm font-semibold text-gray-900">Recent Applications</h3>
                 </div>
-                <div className="p-4 space-y-3">
+                <div className="p-3 space-y-2">
                   {applications.length === 0 && (
                     <p className="text-sm text-gray-500">No applications yet. Use “New Application” to register a supplier.</p>
                   )}
@@ -417,7 +369,7 @@ export default function SupplierOnboarding() {
                       className="w-full text-left flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition"
                     >
                       <div className="flex items-center gap-2">
-                        <Building2 className="w-5 h-5 text-gray-600" />
+                        <Building2 className="w-4 h-4 text-gray-600" />
                         <div>
                           <div className="font-medium text-gray-900">{app.companyName}</div>
                           <div className="text-sm text-gray-600">
@@ -430,7 +382,7 @@ export default function SupplierOnboarding() {
                           <div className="text-sm text-gray-600">Progress</div>
                           <div className="font-medium">{progressOf(app)}%</div>
                         </div>
-                        <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(app.status)}`}>
+                        <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(app.status)}`}>
                           {STAGE_LABEL[app.status]}
                         </span>
                       </div>
@@ -445,19 +397,19 @@ export default function SupplierOnboarding() {
             <div className="space-y-2">
               <div className="flex items-center gap-2 mb-2">
                 <div className="flex items-center gap-2 flex-1">
-                  <Search className="w-5 h-5 text-gray-400" />
+                  <Search className="w-4 h-4 text-gray-400" />
                   <input
                     type="text"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Search by company, number, contact or category..."
-                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Status</option>
                   <option value="open">In Progress</option>
@@ -468,60 +420,61 @@ export default function SupplierOnboarding() {
               </div>
 
               <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead className="bg-gray-50 border-y border-gray-200">
+                <DataGrid search={false}>
+                  <thead>
                     <tr>
                       {['Application', 'Company', 'Contact', 'Category', 'Progress', 'Status', 'Priority', 'Actions'].map((h) => (
-                        <th key={h} className="px-4 py-3 text-left text-sm font-semibold text-gray-900">{h}</th>
+                        <th key={h}>{h}</th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-200">
+                  <tbody>
                     {filtered.length === 0 && (
                       <tr>
-                        <td colSpan={8} className="px-4 py-6 text-center text-sm text-gray-500">
+                        <td colSpan={8} className="text-center text-gray-500">
                           {loading ? 'Loading…' : 'No applications match.'}
                         </td>
                       </tr>
                     )}
                     {filtered.map((app) => (
-                      <tr key={app.id} className="hover:bg-gray-50">
-                        <td className="px-4 py-3 font-medium text-blue-600">{app.applicationNumber}</td>
-                        <td className="px-4 py-3">
+                      <tr key={app.id}>
+                        <td className="font-medium text-blue-600">{app.applicationNumber}</td>
+                        <td>
                           <div className="font-medium text-gray-900">{app.companyName}</div>
-                          <div className="text-sm text-gray-500">Applied: {day(app.createdAt)}</div>
+                          <div className="text-gray-500">Applied: {day(app.createdAt)}</div>
                         </td>
-                        <td className="px-4 py-3">
-                          <div className="text-sm text-gray-900">{app.contactName || '—'}</div>
-                          <div className="text-sm text-gray-500">{app.email || ''}</div>
+                        <td>
+                          <div className="text-gray-900">{app.contactName || '—'}</div>
+                          <div className="text-gray-500">{app.email || ''}</div>
                         </td>
-                        <td className="px-4 py-3 text-sm text-gray-900">{app.category || '—'}</td>
-                        <td className="px-4 py-3">
+                        <td className="text-gray-900">{app.category || '—'}</td>
+                        <td>
                           <div className="flex items-center gap-2">
                             <div className="flex-1 bg-gray-200 rounded-full h-2 min-w-[60px]">
                               <div className="bg-blue-600 h-2 rounded-full" style={{ width: `${progressOf(app)}%` }} />
                             </div>
-                            <span className="text-sm text-gray-600">{progressOf(app)}%</span>
+                            <span className="text-gray-600">{progressOf(app)}%</span>
                           </div>
                         </td>
-                        <td className="px-4 py-3">
-                          <span className={`inline-flex px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(app.status)}`}>
+                        <td>
+                          <span className={`inline-flex px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(app.status)}`}>
                             {STAGE_LABEL[app.status]}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-sm capitalize">{app.priority}</td>
-                        <td className="px-4 py-3">
-                          <button
+                        <td className="capitalize">{app.priority}</td>
+                        <td>
+                          <Button
+                            variant="outline"
+                            size="sm"
                             onClick={() => openApplication(app)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                           >
-                            <Eye className="w-4 h-4" /> Open
-                          </button>
+                            <Eye /> Open
+                          </Button>
                         </td>
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
             </div>
           )}
@@ -530,13 +483,13 @@ export default function SupplierOnboarding() {
 
       {/* New application */}
       {showNew && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setShowNew(false)}>
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <div className="px-5 py-3 border-b flex justify-between items-center">
-              <h3 className="text-lg font-semibold">New Supplier Application</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" onClick={() => setShowNew(false)}>
+          <div className="bg-white rounded-lg w-full max-w-2xl max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="px-3 py-2 border-b flex justify-between items-center">
+              <h3 className="text-sm font-semibold">New Supplier Application</h3>
               <button onClick={() => setShowNew(false)} className="text-gray-400 hover:text-gray-600 text-xl leading-none">×</button>
             </div>
-            <div className="px-5 py-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="px-3 py-3 grid grid-cols-1 md:grid-cols-2 gap-3">
               {error && <div className="md:col-span-2 text-sm text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2">{error}</div>}
               <div className="md:col-span-2">
                 <label className={labelCls}>Company Name *</label>
@@ -590,11 +543,11 @@ export default function SupplierOnboarding() {
                 The standard onboarding document checklist is added automatically; you can add more on the application.
               </p>
             </div>
-            <div className="px-5 py-3 border-t flex justify-end gap-2">
-              <button onClick={() => setShowNew(false)} className="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">Cancel</button>
-              <button onClick={handleCreate} disabled={busy} className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 disabled:opacity-50">
+            <div className="px-3 py-2 border-t flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setShowNew(false)}>Cancel</Button>
+              <Button onClick={handleCreate} disabled={busy}>
                 {busy ? 'Creating…' : 'Create Application'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -602,11 +555,11 @@ export default function SupplierOnboarding() {
 
       {/* Application detail */}
       {selected && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setSelected(null)}>
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <div className="px-5 py-3 border-b flex justify-between items-center">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" onClick={() => setSelected(null)}>
+          <div className="bg-white rounded-lg w-full max-w-4xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="px-3 py-2 border-b flex justify-between items-center">
               <div>
-                <h3 className="text-lg font-semibold">{selected.companyName}</h3>
+                <h3 className="text-sm font-semibold">{selected.companyName}</h3>
                 <p className="text-sm text-gray-500">
                   {selected.applicationNumber} · submitted {day(selected.createdAt)}
                   {selected.createdBy ? ` by ${selected.createdBy}` : ''}
@@ -614,7 +567,7 @@ export default function SupplierOnboarding() {
               </div>
               <button onClick={() => setSelected(null)} className="text-gray-400 hover:text-gray-600 text-xl leading-none">×</button>
             </div>
-            <div className="px-5 py-4 space-y-4">
+            <div className="px-3 py-3 space-y-2">
               {error && <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2">{error}</div>}
               {notice && <div className="text-sm text-green-700 bg-green-50 border border-green-200 rounded px-3 py-2">{notice}</div>}
 
@@ -627,7 +580,7 @@ export default function SupplierOnboarding() {
                   return (
                     <React.Fragment key={stage}>
                       <span
-                        className={`px-3 py-1 rounded-full text-xs font-medium ${
+                        className={`px-1.5 py-0.5 rounded text-xs font-medium ${
                           current ? 'bg-blue-600 text-white' : done ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'
                         }`}
                       >
@@ -638,11 +591,11 @@ export default function SupplierOnboarding() {
                   )
                 })}
                 {selected.status === 'rejected' && (
-                  <span className="px-3 py-1 rounded-full text-xs font-medium bg-red-600 text-white">Rejected</span>
+                  <span className="px-1.5 py-0.5 rounded text-xs font-medium bg-red-600 text-white">Rejected</span>
                 )}
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-2 text-sm">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-x-4 gap-y-2 text-sm">
                 <div><span className="text-gray-500">Contact:</span> {selected.contactName || '—'}</div>
                 <div><span className="text-gray-500">Email:</span> {selected.email || '—'}</div>
                 <div><span className="text-gray-500">Phone:</span> {selected.phone || '—'}</div>
@@ -670,50 +623,53 @@ export default function SupplierOnboarding() {
                 <div className="flex items-center justify-between mb-2">
                   <h4 className="font-semibold">Documents</h4>
                   {!['approved', 'rejected'].includes(selected.status) && (
-                    <button
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={() => act(() => supplierOnboardingService.requestDocuments(selected.id, { message: stepNote.trim() || undefined }), 'Document request recorded.')}
                       disabled={busy}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm disabled:opacity-50"
                     >
-                      <Send className="w-4 h-4" /> Request Missing Documents
-                    </button>
+                      <Send /> Request Missing Documents
+                    </Button>
                   )}
                 </div>
-                <table className="w-full text-sm">
+                <table className="of-table">
                   <thead>
-                    <tr className="border-b text-left text-gray-600">
-                      <th className="py-2 pr-2">Document</th>
-                      <th className="py-2 pr-2">Status</th>
-                      <th className="py-2 pr-2">Reference</th>
-                      <th className="py-2">Actions</th>
+                    <tr className="text-gray-600">
+                      <th className="pr-2">Document</th>
+                      <th className="pr-2">Status</th>
+                      <th className="pr-2">Reference</th>
+                      <th>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {(selected.documents ?? []).map((d) => (
-                      <tr key={d.name} className="border-b">
-                        <td className="py-2 pr-2">
+                      <tr key={d.name}>
+                        <td className="pr-2">
                           {d.name}
                           {d.required && <span className="text-red-500"> *</span>}
                         </td>
-                        <td className="py-2 pr-2">
-                          <span className={`px-2 py-0.5 rounded-full text-xs ${DOC_STYLE[d.status]}`}>{d.status}</span>
+                        <td className="pr-2">
+                          <span className={`px-1.5 py-0.5 rounded text-xs ${DOC_STYLE[d.status]}`}>{d.status}</span>
                         </td>
-                        <td className="py-2 pr-2">
+                        <td className="pr-2">
                           <input
-                            className="w-full px-2 py-1 border border-gray-300 rounded text-sm"
+                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                             placeholder="Doc no. / file / link"
                             disabled={['approved', 'rejected'].includes(selected.status)}
                             value={docRefs[d.name] ?? ''}
                             onChange={(e) => setDocRefs({ ...docRefs, [d.name]: e.target.value })}
                           />
                         </td>
-                        <td className="py-2">
+                        <td>
                           {!['approved', 'rejected'].includes(selected.status) && (
                             <div className="flex gap-1">
                               {(['received', 'verified', 'rejected'] as const)
                                 .filter((st) => st !== d.status)
                                 .map((st) => (
-                                  <button
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
                                     key={st}
                                     disabled={busy}
                                     onClick={() =>
@@ -725,10 +681,9 @@ export default function SupplierOnboarding() {
                                         }),
                                       )
                                     }
-                                    className="px-2 py-1 border border-gray-300 rounded text-xs hover:bg-gray-50 disabled:opacity-50 capitalize"
                                   >
                                     {st === 'received' ? 'Received' : st === 'verified' ? 'Verify' : 'Reject'}
-                                  </button>
+                                  </Button>
                                 ))}
                             </div>
                           )}
@@ -740,22 +695,23 @@ export default function SupplierOnboarding() {
                 {!['approved', 'rejected'].includes(selected.status) && (
                   <div className="flex gap-2 mt-2">
                     <input
-                      className="flex-1 px-3 py-1.5 border border-gray-300 rounded-lg text-sm"
+                      className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                       placeholder="Add another document to the checklist"
                       value={newDocName}
                       onChange={(e) => setNewDocName(e.target.value)}
                     />
-                    <button
+                    <Button
+                      variant="outline"
+                      size="sm"
                       disabled={busy || !newDocName.trim()}
                       onClick={() =>
                         act(() =>
                           supplierOnboardingService.updateDocument(selected.id, { name: newDocName.trim(), status: 'pending', required: true }),
                         )
                       }
-                      className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm hover:bg-gray-50 disabled:opacity-50"
                     >
                       Add
-                    </button>
+                    </Button>
                   </div>
                 )}
               </div>
@@ -767,13 +723,13 @@ export default function SupplierOnboarding() {
                     <label className={labelCls}>Risk Score (0 low – 100 high)</label>
                     <div className="flex gap-2">
                       <input type="number" min={0} max={100} className={inputCls} value={riskScore} onChange={(e) => setRiskScore(e.target.value)} />
-                      <button
+                      <Button
+                        variant="outline"
                         disabled={busy || riskScore === ''}
                         onClick={() => act(() => supplierOnboardingService.update(selected.id, { riskScore: Number(riskScore) }), 'Risk score saved.')}
-                        className="px-3 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50 disabled:opacity-50"
                       >
                         Save
-                      </button>
+                      </Button>
                     </div>
                   </div>
                   <div className="md:col-span-2">
@@ -805,35 +761,33 @@ export default function SupplierOnboarding() {
                 </div>
               )}
             </div>
-            <div className="px-5 py-3 border-t flex flex-wrap justify-end gap-2">
-              <button onClick={() => setSelected(null)} className="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">Close</button>
+            <div className="px-3 py-2 border-t flex flex-wrap justify-end gap-2">
+              <Button variant="outline" onClick={() => setSelected(null)}>Close</Button>
               {!['approved', 'rejected'].includes(selected.status) && (
-                <button
+                <Button
+                  variant="destructive"
                   disabled={busy || !rejectReason.trim()}
                   title={rejectReason.trim() ? 'Reject the application' : 'Enter a rejection reason first'}
                   onClick={() => act(() => supplierOnboardingService.reject(selected.id, rejectReason.trim()), 'Application rejected.')}
-                  className="px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700 disabled:opacity-50"
                 >
                   Reject
-                </button>
+                </Button>
               )}
               {NEXT_ACTION[selected.status] && (
-                <button
+                <Button
                   disabled={busy}
                   onClick={() => act(() => supplierOnboardingService.advance(selected.id, stepNote.trim() || undefined))}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 disabled:opacity-50"
                 >
                   {NEXT_ACTION[selected.status]}
-                </button>
+                </Button>
               )}
               {selected.status === 'approval' && (
-                <button
+                <Button
                   disabled={busy}
                   onClick={() => handleApprove(selected)}
-                  className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm hover:bg-green-700 disabled:opacity-50"
                 >
                   Approve &amp; Create Vendor
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -857,20 +811,20 @@ function Metric({
   tone: 'blue' | 'amber' | 'green' | 'red' | 'purple' | 'indigo'
 }) {
   const bg: Record<typeof tone, string> = {
-    blue: 'from-blue-50 to-blue-100 text-blue-600',
-    amber: 'from-amber-50 to-amber-100 text-amber-600',
-    green: 'from-green-50 to-green-100 text-green-600',
-    red: 'from-red-50 to-red-100 text-red-600',
-    purple: 'from-purple-50 to-purple-100 text-purple-600',
-    indigo: 'from-indigo-50 to-indigo-100 text-indigo-600',
+    blue: 'bg-primary-50 text-blue-600',
+    amber: 'bg-amber-50 text-amber-600',
+    green: 'bg-green-50 text-green-600',
+    red: 'bg-red-50 text-red-600',
+    purple: 'bg-primary-50 text-purple-600',
+    indigo: 'bg-primary-50 text-indigo-600',
   }
   return (
-    <div className={`bg-gradient-to-br p-3 rounded-lg ${bg[tone]}`}>
+    <div className={`p-3 rounded-lg ${bg[tone]}`}>
       <div className="flex items-center justify-between mb-2">
         <span className="text-sm font-medium">{label}</span>
         {icon}
       </div>
-      <div className="text-2xl font-bold text-gray-900">{value}</div>
+      <div className="text-xl font-semibold text-gray-900">{value}</div>
       {sub && <div className="text-sm text-orange-600">{sub}</div>}
     </div>
   )

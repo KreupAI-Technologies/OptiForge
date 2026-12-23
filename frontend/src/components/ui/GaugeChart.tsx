@@ -87,7 +87,7 @@ export const GaugeChart: React.FC<GaugeChartProps> = ({
           width={config.size}
           height={config.size / 2 + 20}
           viewBox={`0 0 ${config.size} ${config.size / 2 + 20}`}
-          className="transform -rotate-90"
+          className="-rotate-90"
         >
           {/* Background arc */}
           <path
@@ -118,7 +118,7 @@ export const GaugeChart: React.FC<GaugeChartProps> = ({
         {/* Value Display */}
         {showValue && (
           <div className="absolute inset-x-0 bottom-0 flex flex-col items-center">
-            <span className={`font-bold ${config.fontSize} ${colors.text}`}>
+            <span className={`font-semibold ${config.fontSize} ${colors.text}`}>
               {Math.round(percentage)}{unit}
             </span>
           </div>

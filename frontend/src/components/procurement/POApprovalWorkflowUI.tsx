@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useState } from 'react';
 import RecordAttachments from './RecordAttachments';
@@ -7,21 +8,15 @@ import {
   Check,
   X,
   Clock,
-  AlertTriangle,
   User,
-  Users,
-  ChevronRight,
   MessageSquare,
   FileText,
   DollarSign,
   Calendar,
   Building2,
-  Send,
   ThumbsUp,
   ThumbsDown,
   RotateCcw,
-  Eye,
-  History,
   ArrowRight,
 } from 'lucide-react';
 
@@ -182,7 +177,7 @@ export function POApprovalWorkflowUI({
   const isCurrentApprover = currentStep?.approver.id === currentUserId;
   const completedSteps = (purchaseOrder.steps ?? []).filter(s => s.status === 'approved').length;
   const totalSteps = (purchaseOrder.steps ?? []).length;
-  const progress = (completedSteps / totalSteps) * 100;
+  const progress = (completedSteps / (totalSteps || 1)) * 100;
 
   const handleApprove = () => {
     if (currentStep) {
@@ -200,16 +195,16 @@ export function POApprovalWorkflowUI({
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+    <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
       {/* Header */}
       <div className="px-3 py-2 border-b border-gray-200 dark:border-gray-700">
         <div className="flex items-start justify-between">
           <div>
             <div className="flex items-center gap-3">
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+              <h2 className="text-base font-semibold text-gray-900 dark:text-white">
                 {purchaseOrder.poNumber}
               </h2>
-              <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${getUrgencyConfig(purchaseOrder.urgency).color}`}>
+              <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getUrgencyConfig(purchaseOrder.urgency).color}`}>
                 {getUrgencyConfig(purchaseOrder.urgency).label} Priority
               </span>
             </div>
@@ -218,7 +213,7 @@ export function POApprovalWorkflowUI({
             </p>
           </div>
           <div className="text-right">
-            <p className="text-2xl font-bold text-gray-900 dark:text-white">
+            <p className="text-xl font-semibold text-gray-900 dark:text-white">
               {formatCurrency(purchaseOrder.amount, purchaseOrder.currency)}
             </p>
             <p className="text-sm text-gray-500 dark:text-gray-400">
@@ -228,7 +223,7 @@ export function POApprovalWorkflowUI({
         </div>
 
         {/* Progress Bar */}
-        <div className="mt-4">
+        <div className="mt-3">
           <div className="flex items-center justify-between text-sm mb-2">
             <span className="text-gray-600 dark:text-gray-400">
               Approval Progress: Step {completedSteps + 1} of {totalSteps}
@@ -239,14 +234,14 @@ export function POApprovalWorkflowUI({
           </div>
           <div className="h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
             <div
-              className="h-full bg-blue-500 rounded-full transition-all duration-500"
+              className="h-full bg-blue-500 rounded-full"
               style={{ width: `${progress}%` }}
             />
           </div>
         </div>
 
         {/* Tabs */}
-        <div className="mt-4 flex gap-2 border-b border-gray-200 dark:border-gray-700 -mb-2">
+        <div className="mt-3 flex gap-2 border-b border-gray-200 dark:border-gray-700 -mb-2">
           {(['workflow', 'details', 'attachments'] as const).map(tab => (
             <button
               key={tab}
@@ -264,9 +259,9 @@ export function POApprovalWorkflowUI({
       </div>
 
       {/* Content */}
-      <div className="p-6">
+      <div className="p-3">
         {activeTab === 'workflow' && (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {/* Approval Chain Visualization */}
             <div className="relative">
               <div className="flex items-start justify-between">
@@ -279,8 +274,8 @@ export function POApprovalWorkflowUI({
                     <div key={step.id} className="flex-1 relative">
                       <div className="flex flex-col items-center">
                         {/* Step Icon */}
-                        <div className={`w-10 h-10 rounded-full ${config.bgColor} flex items-center justify-center z-10`}>
-                          <Icon className="h-5 w-5 text-white" />
+                        <div className="flex-shrink-0 text-gray-400">
+                          <Icon className="h-4 w-4" />
                         </div>
 
                         {/* Step Info */}
@@ -318,11 +313,10 @@ export function POApprovalWorkflowUI({
 
             {/* Current Step Details */}
             {currentStep && (
-              <div className={`mt-8 p-3 rounded-lg ${getStepStatusConfig('current').lightBg} border ${getStepStatusConfig('current').borderColor}`}>
+              <div className={`mt-3 p-3 rounded-lg ${getStepStatusConfig('current').lightBg} border ${getStepStatusConfig('current').borderColor}`}>
                 <div className="flex items-start justify-between">
                   <div>
                     <h3 className="font-medium text-gray-900 dark:text-white flex items-center gap-2">
-                      <Clock className="h-5 w-5 text-blue-500" />
                       Current Step: {currentStep.name}
                     </h3>
                     <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
@@ -330,8 +324,8 @@ export function POApprovalWorkflowUI({
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                      <User className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                    <div className="flex-shrink-0 text-gray-400">
+                      <User className="h-4 w-4" />
                     </div>
                     <div>
                       <p className="text-sm font-medium text-gray-900 dark:text-white">
@@ -346,7 +340,7 @@ export function POApprovalWorkflowUI({
 
                 {/* Approval Actions (if current user is approver) */}
                 {isCurrentApprover && (
-                  <div className="mt-4 pt-4 border-t border-blue-200 dark:border-blue-800">
+                  <div className="mt-3 pt-3 border-t border-blue-200 dark:border-blue-800">
                     <div className="mb-3">
                       <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                         Comments (optional)
@@ -355,49 +349,48 @@ export function POApprovalWorkflowUI({
                         value={approvalComment}
                         onChange={(e) => setApprovalComment(e.target.value)}
                         rows={2}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+                        className="py-1.5 w-full dark:bg-gray-700 text-gray-900 rounded border border-gray-300 px-2 text-sm"
                         placeholder="Add comments for approval record..."
                       />
                     </div>
                     <div className="flex gap-3">
-                      <button
+                      <Button
                         onClick={handleApprove}
-                        className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
                       >
-                        <ThumbsUp className="h-4 w-4" />
+                        <ThumbsUp />
                         Approve
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="destructive"
                         onClick={() => setShowRejectModal(true)}
-                        className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
                       >
-                        <ThumbsDown className="h-4 w-4" />
+                        <ThumbsDown />
                         Reject
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="outline"
                         onClick={() => {
                           const message = window.prompt('What information do you need from the requester?');
                           if (message && message.trim()) {
                             onRequestInfo?.(purchaseOrder.id, message.trim());
                           }
                         }}
-                        className="flex items-center gap-2 px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
                       >
-                        <MessageSquare className="h-4 w-4" />
+                        <MessageSquare />
                         Request Info
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="outline"
                         onClick={() => {
                           const delegateTo = window.prompt('Delegate this approval to (user id / name):');
                           if (delegateTo && delegateTo.trim() && currentStep) {
                             onDelegate?.(purchaseOrder.id, currentStep.id, delegateTo.trim());
                           }
                         }}
-                        className="flex items-center gap-2 px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
                       >
-                        <RotateCcw className="h-4 w-4" />
+                        <RotateCcw />
                         Delegate
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 )}
@@ -405,9 +398,8 @@ export function POApprovalWorkflowUI({
             )}
 
             {/* Step Details List */}
-            <div className="mt-6 space-y-3">
+            <div className="mt-3 space-y-2">
               <h3 className="font-medium text-gray-900 dark:text-white flex items-center gap-2">
-                <History className="h-5 w-5" />
                 Approval Steps
               </h3>
               {(purchaseOrder.steps ?? []).map((step, index) => {
@@ -417,13 +409,13 @@ export function POApprovalWorkflowUI({
                 return (
                   <div
                     key={step.id}
-                    className={`p-4 rounded-lg border ${
+                    className={`p-3 rounded-lg border ${
                       step.status === 'current' ? config.borderColor : 'border-gray-200 dark:border-gray-700'
                     } ${config.lightBg}`}
                   >
                     <div className="flex items-start gap-2">
-                      <div className={`w-8 h-8 rounded-full ${config.bgColor} flex items-center justify-center flex-shrink-0`}>
-                        <Icon className="h-4 w-4 text-white" />
+                      <div className="flex-shrink-0 text-gray-400">
+                        <Icon className="h-4 w-4" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between">
@@ -464,27 +456,27 @@ export function POApprovalWorkflowUI({
         )}
 
         {activeTab === 'details' && (
-          <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-2">
+            <div className="grid grid-cols-2 gap-2">
               <div className="space-y-2">
                 <h3 className="font-medium text-gray-900 dark:text-white">Purchase Order Details</h3>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div className="flex items-center gap-3">
-                    <FileText className="h-5 w-5 text-gray-400" />
+                    <FileText className="h-4 w-4 text-gray-400" />
                     <div>
                       <p className="text-xs text-gray-500 dark:text-gray-400">PO Number</p>
                       <p className="text-sm font-medium text-gray-900 dark:text-white">{purchaseOrder.poNumber}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <Building2 className="h-5 w-5 text-gray-400" />
+                    <Building2 className="h-4 w-4 text-gray-400" />
                     <div>
                       <p className="text-xs text-gray-500 dark:text-gray-400">Vendor</p>
                       <p className="text-sm font-medium text-gray-900 dark:text-white">{purchaseOrder.vendor.name}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <DollarSign className="h-5 w-5 text-gray-400" />
+                    <DollarSign className="h-4 w-4 text-gray-400" />
                     <div>
                       <p className="text-xs text-gray-500 dark:text-gray-400">Amount</p>
                       <p className="text-sm font-medium text-gray-900 dark:text-white">
@@ -493,7 +485,7 @@ export function POApprovalWorkflowUI({
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <Calendar className="h-5 w-5 text-gray-400" />
+                    <Calendar className="h-4 w-4 text-gray-400" />
                     <div>
                       <p className="text-xs text-gray-500 dark:text-gray-400">Request Date</p>
                       <p className="text-sm font-medium text-gray-900 dark:text-white">
@@ -506,8 +498,8 @@ export function POApprovalWorkflowUI({
               <div className="space-y-2">
                 <h3 className="font-medium text-gray-900 dark:text-white">Requester Information</h3>
                 <div className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-                  <div className="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                    <User className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+                  <div className="flex-shrink-0 text-gray-400">
+                    <User className="h-4 w-4" />
                   </div>
                   <div>
                     <p className="font-medium text-gray-900 dark:text-white">{purchaseOrder.requestedBy.name}</p>
@@ -519,7 +511,7 @@ export function POApprovalWorkflowUI({
             </div>
 
             <div>
-              <h3 className="font-medium text-gray-900 dark:text-white mb-3">Description</h3>
+              <h3 className="font-medium text-gray-900 dark:text-white mb-2">Description</h3>
               <p className="text-sm text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-700 p-3 rounded-lg">
                 {purchaseOrder.description}
               </p>
@@ -537,9 +529,9 @@ export function POApprovalWorkflowUI({
 
       {/* Reject Modal */}
       {showRejectModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-3 w-full max-w-md mx-4">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+          <div className="bg-white dark:bg-gray-800 rounded-lg p-3 w-full max-w-md mx-3">
+            <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">
               Reject Purchase Order
             </h3>
             <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
@@ -549,23 +541,23 @@ export function POApprovalWorkflowUI({
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
               rows={4}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+              className="py-1.5 w-full dark:bg-gray-700 text-gray-900 rounded border border-gray-300 px-2 text-sm"
               placeholder="Enter rejection reason..."
             />
-            <div className="mt-4 flex justify-end gap-3">
-              <button
+            <div className="mt-3 flex justify-end gap-3">
+              <Button
+                variant="outline"
                 onClick={() => setShowRejectModal(false)}
-                className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="destructive"
                 onClick={handleReject}
                 disabled={!rejectReason.trim()}
-                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Reject PO
-              </button>
+              </Button>
             </div>
           </div>
         </div>

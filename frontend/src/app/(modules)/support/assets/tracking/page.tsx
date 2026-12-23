@@ -1,5 +1,7 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react'
 import { MapPin, Package, User, Calendar, CheckCircle, Clock, AlertCircle, Truck, Eye, Search, Plus, History, Loader2, ArrowRight } from 'lucide-react'
@@ -135,20 +137,20 @@ export default function AssetTracking() {
   }
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Asset Tracking</h1>
+          <h1 className="text-xl font-semibold">Asset Tracking</h1>
           <p className="text-gray-600 mt-1">Track asset movements, assignments and returns</p>
         </div>
-        <button onClick={() => setCreating(true)} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-          <Plus className="h-5 w-5" />
+        <Button onClick={() => setCreating(true)}>
+          <Plus />
           New Movement
-        </button>
+        </Button>
       </div>
 
       {(loadError || actionError) && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" /> {loadError || actionError}
           {loadError && <button onClick={load} className="ml-auto underline">Retry</button>}
         </div>
@@ -163,11 +165,11 @@ export default function AssetTracking() {
           { label: 'Assignments', value: stats.assignments, icon: User, tone: 'text-purple-600' },
           { label: 'Disposals', value: stats.disposals, icon: AlertCircle, tone: 'text-red-600' },
         ].map(card => (
-          <div key={card.label} className="bg-white rounded-lg shadow-sm border p-3">
+          <div key={card.label} className="bg-white rounded-lg border p-3">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">{card.label}</p>
-                <p className="text-2xl font-bold mt-1">{card.value}</p>
+                <p className="text-xl font-semibold mt-1">{card.value}</p>
               </div>
               <card.icon className={`h-8 w-8 ${card.tone}`} />
             </div>
@@ -175,100 +177,100 @@ export default function AssetTracking() {
         ))}
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border p-3">
+      <div className="bg-white rounded-lg border p-3">
         <div className="grid grid-cols-3 gap-2">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search by asset, tag or movement number..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
-          <select value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className="px-4 py-2 border border-gray-300 rounded-lg">
+          <select value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="All">All Types</option>
             {MOVEMENT_TYPES.map(t => <option key={t}>{t}</option>)}
           </select>
-          <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="px-4 py-2 border border-gray-300 rounded-lg">
+          <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="All">All Statuses</option>
             {['Pending', 'In Transit', 'Completed', 'Cancelled'].map(s => <option key={s}>{s}</option>)}
           </select>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border overflow-hidden">
+      <div className="bg-white rounded-lg border overflow-hidden">
         {isLoading ? (
-          <div className="flex items-center justify-center gap-2 p-12 text-gray-500"><Loader2 className="h-5 w-5 animate-spin" /> Loading movements…</div>
+          <div className="flex items-center justify-center gap-2 p-3 text-gray-500"><Loader2 className="h-4 w-4 animate-spin" /> Loading movements…</div>
         ) : filtered.length === 0 ? (
-          <div className="p-12 text-center text-gray-500">{movements.length === 0 ? 'No asset movements yet.' : 'No movements match your filters.'}</div>
+          <div className="p-3 text-center text-gray-500">{movements.length === 0 ? 'No asset movements yet.' : 'No movements match your filters.'}</div>
         ) : (
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b">
+          <DataGrid search={false} emptyText={null}>
+            <thead>
               <tr>
                 {['Movement', 'Asset', 'Type', 'From', 'To', 'Requested', 'Status', 'Actions'].map(h => (
-                  <th key={h} className="text-left p-4 text-sm font-medium text-gray-600">{h}</th>
+                  <th key={h}>{h}</th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y">
+            <tbody>
               {filtered.map(m => (
-                <tr key={m.id} className="hover:bg-gray-50">
-                  <td className="p-4 text-sm font-mono">{m.movementNumber}</td>
-                  <td className="p-4"><p className="font-medium">{m.assetName}</p><p className="text-xs text-gray-600">{m.assetTag}</p></td>
-                  <td className="p-4 text-sm">{m.movementType}</td>
-                  <td className="p-4 text-sm">
+                <tr key={m.id}>
+                  <td className="font-mono">{m.movementNumber}</td>
+                  <td><p className="font-medium">{m.assetName}</p><p className="text-xs text-gray-600">{m.assetTag}</p></td>
+                  <td>{m.movementType}</td>
+                  <td>
                     <div className="flex items-start gap-1"><MapPin className="h-4 w-4 text-gray-400 mt-0.5" /><div>{placeText(m.fromPlace)}{m.fromPlace?.person && <p className="text-xs text-gray-600">{m.fromPlace.person}</p>}</div></div>
                   </td>
-                  <td className="p-4 text-sm">
+                  <td>
                     <div className="flex items-start gap-1"><MapPin className="h-4 w-4 text-blue-500 mt-0.5" /><div>{placeText(m.toPlace)}{m.toPlace?.person && <p className="text-xs text-gray-600">{m.toPlace.person}</p>}</div></div>
                   </td>
-                  <td className="p-4 text-sm">
+                  <td>
                     <div className="flex items-center gap-1"><Calendar className="h-4 w-4 text-gray-400" />{m.scheduledDate ?? '—'}</div>
                     {m.requestedBy && <p className="text-xs text-gray-600">{m.requestedBy}</p>}
                   </td>
-                  <td className="p-4"><span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(m.status)}`}>{m.status}</span></td>
-                  <td className="p-4">
+                  <td><span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(m.status)}`}>{m.status}</span></td>
+                  <td>
                     <div className="flex items-center gap-2">
-                      <button onClick={() => setSelected(m)} className="p-1 hover:bg-gray-100 rounded" title="View"><Eye className="h-4 w-4 text-gray-600" /></button>
-                      <button onClick={() => showHistory(m)} className="inline-flex items-center gap-1 px-2 py-1 hover:bg-gray-100 rounded text-sm">
-                        <History className="h-4 w-4 text-gray-600" /> History
-                      </button>
+                      <Button variant="ghost" size="icon" onClick={() => setSelected(m)} className="h-7 w-7" title="View"><Eye /></Button>
+                      <Button variant="ghost" size="sm" onClick={() => showHistory(m)}>
+                        <History /> History
+                      </Button>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         )}
       </div>
 
       {selected && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-40">
-          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-40">
+          <div className="bg-white rounded-lg max-w-2xl w-full mx-3 max-h-[90vh] overflow-y-auto">
             <div className="sticky top-0 bg-white border-b px-3 py-2 flex items-center justify-between">
               <div>
-                <h2 className="text-xl font-semibold">{selected.movementNumber} · {selected.movementType}</h2>
+                <h2 className="text-base font-semibold">{selected.movementNumber} · {selected.movementType}</h2>
                 <p className="text-sm text-gray-600">{selected.assetTag} {selected.assetName}</p>
               </div>
               <button onClick={() => setSelected(null)} className="text-gray-400 hover:text-gray-600">✕</button>
             </div>
-            <div className="p-6 space-y-4">
+            <div className="p-3 space-y-2">
               <div className="flex items-center gap-3 text-sm">
                 <div className="flex-1 rounded-lg border p-3">
                   <p className="text-xs text-gray-500 mb-1">From</p>
                   <p className="font-medium">{placeText(selected.fromPlace)}</p>
                   {selected.fromPlace?.person && <p className="text-gray-600">{selected.fromPlace.person}</p>}
                 </div>
-                <ArrowRight className="h-5 w-5 text-gray-400" />
+                <ArrowRight className="h-4 w-4 text-gray-400" />
                 <div className="flex-1 rounded-lg border p-3">
                   <p className="text-xs text-gray-500 mb-1">To</p>
                   <p className="font-medium">{placeText(selected.toPlace)}</p>
                   {selected.toPlace?.person && <p className="text-gray-600">{selected.toPlace.person} {selected.toPlace.department ? `(${selected.toPlace.department})` : ''}</p>}
                 </div>
               </div>
-              <div className="grid grid-cols-3 gap-3 text-sm">
+              <div className="grid grid-cols-3 gap-2 text-sm">
                 {[
                   ['Status', selected.status],
                   ['Requested by', [selected.requestedBy, selected.requestedByDepartment].filter(Boolean).join(', ')],
@@ -282,11 +284,11 @@ export default function AssetTracking() {
               </div>
               {selected.notes && <p className="text-sm text-gray-700 whitespace-pre-wrap">{selected.notes}</p>}
               {selected.cancelReason && <p className="text-sm text-red-700">Cancelled: {selected.cancelReason}</p>}
-              <div className="flex gap-3 pt-4 border-t">
+              <div className="flex gap-3 pt-3 border-t">
                 <ActionButtons m={selected} large />
-                <button onClick={() => showHistory(selected)} className="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                <Button variant="outline" onClick={() => showHistory(selected)} className="flex-1">
                   View History
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -294,10 +296,10 @@ export default function AssetTracking() {
       )}
 
       {history && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[80vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg max-w-2xl w-full mx-3 max-h-[80vh] overflow-y-auto">
             <div className="sticky top-0 bg-white border-b px-3 py-2 flex items-center justify-between">
-              <h2 className="text-lg font-semibold">Movement history — {history.asset}</h2>
+              <h2 className="text-base font-semibold">Movement history — {history.asset}</h2>
               <button onClick={() => setHistory(null)} className="text-gray-400 hover:text-gray-600">✕</button>
             </div>
             <ul className="divide-y text-sm">
@@ -308,7 +310,7 @@ export default function AssetTracking() {
                     <p className="text-gray-600">{placeText(h.fromPlace)} → {placeText(h.toPlace)}{h.toPlace?.person ? ` (${h.toPlace.person})` : ''}</p>
                   </div>
                   <div className="text-right">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(h.status)}`}>{h.status}</span>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(h.status)}`}>{h.status}</span>
                     <p className="text-xs text-gray-500 mt-1">{fmt(h.completedAt ?? h.createdAt)}</p>
                   </div>
                 </li>

@@ -1,7 +1,8 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
-import { AlertTriangle, Clock, Users, TrendingUp, Activity, Phone, Mail, Bell, Eye, CheckCircle2, XCircle } from 'lucide-react';
+import { AlertTriangle, Clock, Users, TrendingUp, Phone, Mail, Bell, Eye, CheckCircle2, XCircle } from 'lucide-react';
 import { ITILService } from '@/services/support.service';
 import { itil } from '@/services/support-itil.service';
 
@@ -221,34 +222,31 @@ const CriticalIncidentsPage = () => {
   };
 
   return (
-    <div className="p-6 max-w-[1600px]">
+    <div className="p-3 max-w-[1600px]">
       {/* Header with Alert */}
-      <div className="mb-3">
-        <div className="bg-gradient-to-r from-red-600 to-orange-600 text-white rounded-xl p-3 mb-2">
+      <div className="mb-2">
+        <div className="rounded-lg p-3 mb-2 bg-white border border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="p-3 bg-white/20 rounded-lg">
-                <AlertTriangle className="w-8 h-8" />
-              </div>
               <div>
-                <h1 className="text-3xl font-bold">Critical Incidents Dashboard</h1>
-                <p className="text-red-100 mt-1">P0/P1 Priority - Immediate Attention Required</p>
+                <h1 className="text-xl font-semibold">Critical Incidents Dashboard</h1>
+                <p className="text-gray-600 mt-1">P0/P1 Priority - Immediate Attention Required</p>
               </div>
             </div>
             <div className="text-right">
-              <div className="text-4xl font-bold">{stats.totalCritical}</div>
-              <div className="text-red-100">Active Critical Incidents</div>
+              <div className="text-xl font-semibold">{stats.totalCritical}</div>
+              <div className="text-gray-600">Active Critical Incidents</div>
             </div>
           </div>
         </div>
 
         {/* SLA Breach Alert */}
         {stats.slaBreach > 0 && (
-          <div className="bg-red-50 border-l-4 border-red-600 p-3 rounded-r-lg mb-2">
+          <div className="bg-red-50 border border-red-200 p-3 rounded-lg mb-2">
             <div className="flex items-center gap-3">
-              <Bell className="w-6 h-6 text-red-600 animate-pulse" />
+              <Bell className="w-4 h-4 text-red-600 animate-pulse" />
               <div>
-                <div className="font-bold text-red-900">SLA Breach Alert</div>
+                <div className="font-semibold text-red-900">SLA Breach Alert</div>
                 <div className="text-red-700">{stats.slaBreach} incident(s) have breached SLA targets - Immediate escalation required</div>
               </div>
             </div>
@@ -268,57 +266,57 @@ const CriticalIncidentsPage = () => {
       </div>
 
       {/* Statistics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-2 mb-3">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-2 mb-2">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600">Total Critical</span>
             <AlertTriangle className="w-4 h-4 text-red-600" />
           </div>
-          <div className="text-2xl font-bold text-red-600">{stats.totalCritical}</div>
+          <div className="text-xl font-semibold text-red-600">{stats.totalCritical}</div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600">P0 Priority</span>
             <XCircle className="w-4 h-4 text-red-700" />
           </div>
-          <div className="text-2xl font-bold text-red-700">{stats.p0}</div>
+          <div className="text-xl font-semibold text-red-700">{stats.p0}</div>
           <div className="text-xs text-gray-500 mt-1">15 min response</div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600">P1 Priority</span>
             <AlertTriangle className="w-4 h-4 text-orange-600" />
           </div>
-          <div className="text-2xl font-bold text-orange-600">{stats.p1}</div>
+          <div className="text-xl font-semibold text-orange-600">{stats.p1}</div>
           <div className="text-xs text-gray-500 mt-1">1 hour response</div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600">War Rooms</span>
             <Users className="w-4 h-4 text-purple-600" />
           </div>
-          <div className="text-2xl font-bold text-purple-600">{stats.warRoom}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.warRoom}</div>
           <div className="text-xs text-gray-500 mt-1">Active</div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600">SLA Breach</span>
             <Clock className="w-4 h-4 text-red-600" />
           </div>
-          <div className="text-2xl font-bold text-red-600">{stats.slaBreach}</div>
+          <div className="text-xl font-semibold text-red-600">{stats.slaBreach}</div>
           <div className="text-xs text-gray-500 mt-1">Exceeded</div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600">Avg Criticality</span>
             <TrendingUp className="w-4 h-4 text-orange-600" />
           </div>
-          <div className={`text-2xl font-bold ${getCriticalityColor(stats.avgCriticality)}`}>{stats.avgCriticality}</div>
+          <div className={`text-xl font-semibold ${getCriticalityColor(stats.avgCriticality)}`}>{stats.avgCriticality}</div>
           <div className="text-xs text-gray-500 mt-1">Out of 100</div>
         </div>
       </div>
@@ -326,47 +324,47 @@ const CriticalIncidentsPage = () => {
       {/* Critical Incidents List */}
       <div className="space-y-2">
         {incidents.sort((a, b) => b.criticalityScore - a.criticalityScore).map((incident) => (
-          <div key={incident.id} className="bg-white rounded-xl shadow-sm border-2 border-red-200 overflow-hidden hover:shadow-md transition-shadow">
+          <div key={incident.id} className="bg-white rounded-lg border-2 border-red-200 overflow-hidden">
             {/* Incident Header */}
-            <div className={`p-4 ${incident.priority === 'P0' ? 'bg-gradient-to-r from-red-50 to-orange-50' : 'bg-orange-50'}`}>
+            <div className={`p-3 ${incident.priority === 'P0' ? 'bg-red-50' : 'bg-orange-50'}`}>
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-bold ${getPriorityColor(incident.priority)}`}>
+                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold ${getPriorityColor(incident.priority)}`}>
                       {incident.priority}
                     </span>
-                    <span className="font-mono text-lg font-bold text-gray-900">{incident.incidentNumber}</span>
+                    <span className="font-mono text-base font-semibold text-gray-900">{incident.incidentNumber}</span>
                     {incident.warRoom && (
-                      <span className="inline-flex items-center gap-1 px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm font-medium">
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-purple-100 text-purple-800 rounded text-xs font-medium">
                         <Users className="w-4 h-4" />
                         War Room Active
                       </span>
                     )}
-                    <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${getSLAColor(incident.slaStatus)}`}>
+                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getSLAColor(incident.slaStatus)}`}>
                       {incident.slaStatus}
                     </span>
                   </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-2">{incident.title}</h3>
-                  <p className="text-gray-700 mb-3">{incident.description}</p>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">{incident.title}</h3>
+                  <p className="text-gray-700 mb-2">{incident.description}</p>
                   
-                  <div className="grid grid-cols-4 gap-2 mb-3">
+                  <div className="grid grid-cols-4 gap-2 mb-2">
                     <div>
                       <div className="text-xs text-gray-500 mb-1">Time Elapsed</div>
-                      <div className="font-bold text-red-600">{incident.timeElapsed}</div>
+                      <div className="font-semibold text-red-600">{incident.timeElapsed}</div>
                     </div>
                     <div>
                       <div className="text-xs text-gray-500 mb-1">SLA Remaining</div>
-                      <div className={`font-bold ${incident.slaStatus === 'Breached' ? 'text-red-600' : 'text-green-600'}`}>
+                      <div className={`font-semibold ${incident.slaStatus === 'Breached' ? 'text-red-600' : 'text-green-600'}`}>
                         {incident.slaRemaining}
                       </div>
                     </div>
                     <div>
                       <div className="text-xs text-gray-500 mb-1">Impacted Users</div>
-                      <div className="font-bold text-gray-900">{incident.impactedUsers}</div>
+                      <div className="font-semibold text-gray-900">{incident.impactedUsers}</div>
                     </div>
                     <div>
                       <div className="text-xs text-gray-500 mb-1">Revenue Impact</div>
-                      <div className="font-bold text-red-600">{incident.revenueImpact}</div>
+                      <div className="font-semibold text-red-600">{incident.revenueImpact}</div>
                     </div>
                   </div>
 
@@ -389,7 +387,7 @@ const CriticalIncidentsPage = () => {
                 <div className="text-right ml-6">
                   <div className="mb-2">
                     <div className="text-sm text-gray-600 mb-1">Criticality Score</div>
-                    <div className={`text-5xl font-bold ${getCriticalityColor(incident.criticalityScore)}`}>
+                    <div className={`text-xl font-semibold ${getCriticalityColor(incident.criticalityScore)}`}>
                       {incident.criticalityScore}
                     </div>
                   </div>
@@ -398,8 +396,8 @@ const CriticalIncidentsPage = () => {
             </div>
 
             {/* Incident Details */}
-            <div className="p-4 bg-gray-50 border-t border-gray-200">
-              <div className="grid grid-cols-2 gap-3">
+            <div className="p-3 bg-gray-50 border-t border-gray-200">
+              <div className="grid grid-cols-2 gap-2">
                 <div>
                   <div className="text-sm font-medium text-gray-700 mb-2">Business Impact:</div>
                   <div className="text-sm text-red-700 bg-red-50 rounded-lg p-3">{incident.businessImpact}</div>
@@ -416,12 +414,12 @@ const CriticalIncidentsPage = () => {
                 </div>
               </div>
 
-              <div className="mt-4">
+              <div className="mt-3">
                 <div className="text-sm font-medium text-gray-700 mb-2">Escalation Path:</div>
                 <div className="flex items-center gap-2">
                   {(incident.escalationPath ?? []).map((level, idx) => (
                     <div key={idx} className="flex items-center">
-                      <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${
                         idx < incident.escalationLevel 
                           ? 'bg-red-100 text-red-800' 
                           : 'bg-gray-100 text-gray-600'
@@ -438,55 +436,51 @@ const CriticalIncidentsPage = () => {
             </div>
 
             {/* Action Bar */}
-            <div className="p-4 bg-white border-t border-gray-200 flex items-center justify-between">
+            <div className="p-3 bg-white border-t border-gray-200 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <button
+                <Button
                   onClick={() => handleViewDetails(incident)}
-                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
                 >
-                  <Eye className="w-4 h-4" />
+                  <Eye />
                   View Details
-                </button>
+                </Button>
                 {!incident.warRoom && (
-                  <button
+                  <Button
                     onClick={() => handleInitiateWarRoom(incident)}
                     disabled={actionBusyId === incident.id}
-                    className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    <Users className="w-4 h-4" />
+                    <Users />
                     Initiate War Room
-                  </button>
+                  </Button>
                 )}
-                <button
+                <Button
                   onClick={() => handleEscalate(incident)}
                   disabled={actionBusyId === incident.id}
-                  className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <TrendingUp className="w-4 h-4" />
+                  <TrendingUp />
                   {actionBusyId === incident.id ? 'Working…' : 'Escalate'}
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={() => handleResolve(incident)}
                   disabled={actionBusyId === incident.id}
-                  className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <CheckCircle2 className="w-4 h-4" />
+                  <CheckCircle2 />
                   Resolve
-                </button>
+                </Button>
               </div>
               <div className="flex items-center gap-2">
-                <button onClick={() => handleContact(incident, 'call')} disabled={actionBusyId === incident.id} title="Call the assignee" className="inline-flex items-center gap-1.5 px-3 py-2 text-gray-600 hover:bg-gray-100 rounded-lg text-sm disabled:opacity-50">
-                  <Phone className="w-4 h-4" />
+                <Button variant="ghost" onClick={() => handleContact(incident, 'call')} disabled={actionBusyId === incident.id} title="Call the assignee">
+                  <Phone />
                   <span className="text-gray-700">Call</span>
-                </button>
-                <button onClick={() => handleContact(incident, 'email')} disabled={actionBusyId === incident.id} title="E-mail the assignee and group" className="inline-flex items-center gap-1.5 px-3 py-2 text-gray-600 hover:bg-gray-100 rounded-lg text-sm disabled:opacity-50">
-                  <Mail className="w-4 h-4" />
+                </Button>
+                <Button variant="ghost" onClick={() => handleContact(incident, 'email')} disabled={actionBusyId === incident.id} title="E-mail the assignee and group">
+                  <Mail />
                   <span className="text-gray-700">Email</span>
-                </button>
-                <button onClick={() => handleNotify(incident)} disabled={actionBusyId === incident.id} title="Send the incident to the assignee and group by e-mail" className="inline-flex items-center gap-1.5 px-3 py-2 text-gray-600 hover:bg-gray-100 rounded-lg text-sm disabled:opacity-50">
-                  <Bell className="w-4 h-4" />
+                </Button>
+                <Button variant="ghost" onClick={() => handleNotify(incident)} disabled={actionBusyId === incident.id} title="Send the incident to the assignee and group by e-mail">
+                  <Bell />
                   <span className="text-gray-700">Notify</span>
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -495,24 +489,24 @@ const CriticalIncidentsPage = () => {
 
       {/* Detail Modal */}
       {selectedIncident && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl shadow-xl  w-full max-h-[90vh] overflow-auto">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-auto">
             <div className="flex items-center justify-between p-3 border-b border-gray-200 bg-red-50">
               <div>
-                <h3 className="text-xl font-bold text-gray-900">{selectedIncident.incidentNumber}</h3>
+                <h3 className="text-sm font-semibold text-gray-900">{selectedIncident.incidentNumber}</h3>
                 <p className="text-gray-600">{selectedIncident.title}</p>
               </div>
-              <button
+              <Button
+                variant="ghost"
                 onClick={handleCloseDetails}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-gray-600 hover:bg-gray-100 rounded-lg text-sm"
               >
-                <XCircle className="w-5 h-5" />
+                <XCircle />
                 <span className="text-gray-700">Close</span>
-              </button>
+              </Button>
             </div>
 
-            <div className="p-6">
-              <div className="grid grid-cols-2 gap-3">
+            <div className="p-3">
+              <div className="grid grid-cols-2 gap-2">
                 <div className="space-y-2">
                   <div>
                     <label className="block text-sm font-medium text-gray-600 mb-1">Description</label>
@@ -524,20 +518,20 @@ const CriticalIncidentsPage = () => {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-600 mb-1">Revenue Impact</label>
-                    <div className="bg-red-50 rounded-lg p-3 text-2xl font-bold text-red-900">{selectedIncident.revenueImpact}</div>
+                    <div className="rounded-lg text-xl font-semibold text-gray-900 px-3 py-2 bg-white border border-gray-200">{selectedIncident.revenueImpact}</div>
                   </div>
                 </div>
                 <div className="space-y-2">
                   <div className="grid grid-cols-2 gap-2">
                     <div>
                       <label className="block text-sm font-medium text-gray-600 mb-1">Priority</label>
-                      <span className={`inline-flex px-3 py-1 rounded-full font-bold ${getPriorityColor(selectedIncident.priority)}`}>
+                      <span className={`inline-flex px-3 py-1 rounded-full font-semibold ${getPriorityColor(selectedIncident.priority)}`}>
                         {selectedIncident.priority}
                       </span>
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-600 mb-1">Criticality</label>
-                      <div className={`text-3xl font-bold ${getCriticalityColor(selectedIncident.criticalityScore)}`}>
+                      <div className={`text-xl font-semibold ${getCriticalityColor(selectedIncident.criticalityScore)}`}>
                         {selectedIncident.criticalityScore}/100
                       </div>
                     </div>
@@ -555,19 +549,19 @@ const CriticalIncidentsPage = () => {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-600 mb-1">Time Elapsed</label>
-                    <div className="text-2xl font-bold text-red-600">{selectedIncident.timeElapsed}</div>
+                    <div className="text-xl font-semibold text-red-600">{selectedIncident.timeElapsed}</div>
                   </div>
                 </div>
               </div>
             </div>
 
             <div className="flex justify-end gap-3 p-3 border-t border-gray-200">
-              <button
+              <Button
+                variant="outline"
                 onClick={handleCloseDetails}
-                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
               >
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         </div>

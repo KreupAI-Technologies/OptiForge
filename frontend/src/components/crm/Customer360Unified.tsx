@@ -1,12 +1,13 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   Activity,
   AlertTriangle,
-  Building2,
   FileQuestion,
   FileText,
   HeadphonesIcon,
@@ -70,21 +71,21 @@ function Kpi({ title, value, sub, tone }: { title: string; value: string; sub?: 
   return (
     <div className="bg-white rounded-lg border border-gray-200 p-3">
       <p className="text-xs text-gray-500">{title}</p>
-      <p className={`text-lg font-semibold ${tone ?? 'text-gray-900'}`}>{value}</p>
+      <p className={`text-base font-semibold ${tone ?? 'text-gray-900'}`}>{value}</p>
       {sub && <p className="text-xs text-gray-500 mt-0.5">{sub}</p>}
     </div>
   );
 }
 
 function Table({ head, rows, empty }: { head: string[]; rows: React.ReactNode[][]; empty: string }) {
-  if (!rows.length) return <p className="text-sm text-gray-500 py-6 text-center">{empty}</p>;
+  if (!rows.length) return <p className="text-sm text-gray-500 py-3 text-center">{empty}</p>;
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-sm">
+      <DataGrid emptyText={null}>
         <thead>
-          <tr className="text-left text-xs text-gray-500 border-b">
+          <tr className="text-gray-500">
             {head.map((h) => (
-              <th key={h} className="py-2 pr-3 font-medium">
+              <th key={h} className="pr-3">
                 {h}
               </th>
             ))}
@@ -92,16 +93,16 @@ function Table({ head, rows, empty }: { head: string[]; rows: React.ReactNode[][
         </thead>
         <tbody>
           {rows.map((r, i) => (
-            <tr key={i} className="border-b last:border-0">
+            <tr key={i} className="last:border-0">
               {r.map((c, j) => (
-                <td key={j} className="py-2 pr-3 align-top">
+                <td key={j} className="pr-3 align-top">
                   {c}
                 </td>
               ))}
             </tr>
           ))}
         </tbody>
-      </table>
+      </DataGrid>
     </div>
   );
 }
@@ -144,10 +145,10 @@ export function Customer360Unified({ customerId }: { customerId: string }) {
     [data, kind],
   );
 
-  if (loading && !data) return <p className="text-sm text-gray-500 p-6">Loading customer…</p>;
+  if (loading && !data) return <p className="text-sm text-gray-500 p-3">Loading customer…</p>;
   if (error || !data)
     return (
-      <div className="p-6 text-sm text-red-600">
+      <div className="p-3 text-sm text-red-600">
         {error ?? 'Customer not found'}{' '}
         <button onClick={load} className="ml-2 text-blue-600 underline">
           Retry
@@ -170,15 +171,12 @@ export function Customer360Unified({ customerId }: { customerId: string }) {
   ];
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       {/* Profile */}
-      <div className="bg-white rounded-lg border border-gray-200 p-4 flex flex-wrap items-start justify-between gap-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
-          <div className="h-12 w-12 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center">
-            <Building2 className="h-6 w-6" />
-          </div>
           <div>
-            <h2 className="text-xl font-semibold text-gray-900">{c.name}</h2>
+            <h2 className="text-base font-semibold text-gray-900">{c.name}</h2>
             <p className="text-sm text-gray-600">
               {[c.customerCode, c.industry, c.segment, label(c.lifecycleStage)].filter((x) => x && x !== '-').join(' · ')}
             </p>
@@ -213,23 +211,23 @@ export function Customer360Unified({ customerId }: { customerId: string }) {
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button onClick={load} className="px-3 py-1.5 text-sm border rounded-lg flex items-center gap-1" title="Reload">
+          <Button variant="outline" size="sm" onClick={load} title="Reload">
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
-          </button>
-          <button onClick={() => setDialog('interaction')} className="px-3 py-1.5 text-sm border rounded-lg">
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => setDialog('interaction')}>
             Log interaction
-          </button>
-          <button onClick={() => setDialog('request')} className="px-3 py-1.5 text-sm border rounded-lg">
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => setDialog('request')}>
             New information request
-          </button>
-          <Link href={`/crm/customers/edit/${c.id}`} className="px-3 py-1.5 text-sm rounded-lg bg-blue-600 text-white">
+          </Button>
+          <Link href={`/crm/customers/edit/${c.id}`} className={buttonVariants({ size: 'sm' })}>
             Edit customer
           </Link>
         </div>
       </div>
 
       {/* KPIs */}
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2">
         <Kpi title="Lifetime value" value={money(m.lifetimeValue)} sub={`${m.ordersCount} orders · last ${day(m.lastOrderDate)}`} />
         <Kpi title="Last 12 months" value={money(m.last12mRevenue)} sub={`Avg order ${money(m.averageOrderValue)}`} />
         <Kpi
@@ -250,7 +248,7 @@ export function Customer360Unified({ customerId }: { customerId: string }) {
         />
         <div className="bg-white rounded-lg border border-gray-200 p-3" title={(m.healthFactors ?? []).join('\n')}>
           <p className="text-xs text-gray-500">Account health</p>
-          <p className={`text-lg font-semibold ${healthTone}`}>
+          <p className={`text-base font-semibold ${healthTone}`}>
             {m.healthScore}/100 <span className="text-xs font-normal">{label(m.healthBand)}</span>
           </p>
           <p className="text-xs text-gray-500 mt-0.5 line-clamp-2">
@@ -259,9 +257,9 @@ export function Customer360Unified({ customerId }: { customerId: string }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-2">
         {/* Contacts + account */}
-        <div className="space-y-3">
+        <div className="space-y-2">
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
               <h3 className="text-sm font-semibold text-gray-900">Contacts ({(data.contacts ?? []).length})</h3>
@@ -274,7 +272,7 @@ export function Customer360Unified({ customerId }: { customerId: string }) {
               {(data.contacts ?? []).map((p) => (
                 <li key={p.id} className="text-sm">
                   <p className="font-medium text-gray-900">
-                    {p.name} {p.isPrimary && <span className="text-[10px] px-1 rounded bg-blue-100 text-blue-700">primary</span>}
+                    {p.name} {p.isPrimary && <span className="text-xs px-1 rounded bg-blue-100 text-blue-700">primary</span>}
                   </p>
                   <p className="text-xs text-gray-500">{[p.position, p.department].filter(Boolean).join(', ')}</p>
                   <div className="flex gap-3 text-xs">
@@ -330,18 +328,18 @@ export function Customer360Unified({ customerId }: { customerId: string }) {
           <div className="p-3">
             {tab === 'timeline' && (
               <>
-                <div className="flex flex-wrap gap-1 mb-3">
+                <div className="flex flex-wrap gap-1 mb-2">
                   {(['all', ...Object.keys(KIND_META)] as Array<TimelineKind | 'all'>).map((k) => (
                     <button
                       key={k}
                       onClick={() => setKind(k)}
-                      className={`px-2 py-1 text-xs rounded-full border ${kind === k ? 'bg-blue-600 text-white border-blue-600' : 'text-gray-600'}`}
+                      className={`px-1.5 py-0.5 text-xs rounded border ${kind === k ? 'bg-blue-600 text-white border-blue-600' : 'text-gray-600'}`}
                     >
                       {k === 'all' ? 'All' : KIND_META[k].label}
                     </button>
                   ))}
                 </div>
-                {timeline.length === 0 && <p className="text-sm text-gray-500 py-6 text-center">Nothing recorded yet.</p>}
+                {timeline.length === 0 && <p className="text-sm text-gray-500 py-3 text-center">Nothing recorded yet.</p>}
                 <ul className="space-y-2">
                   {timeline.map((t) => {
                     const meta = KIND_META[t.kind];
@@ -349,7 +347,7 @@ export function Customer360Unified({ customerId }: { customerId: string }) {
                     const href = recordHref(t.kind, t.id, t.type);
                     return (
                       <li key={`${t.kind}-${t.id}`} className="flex gap-3">
-                        <span className={`h-8 w-8 shrink-0 rounded-full flex items-center justify-center ${meta.tone}`}>
+                        <span className="flex-shrink-0 text-gray-400">
                           <Icon className="h-4 w-4" />
                         </span>
                         <div className="min-w-0 flex-1">
@@ -450,7 +448,7 @@ export function Customer360Unified({ customerId }: { customerId: string }) {
             )}
 
             {tab === 'service' && (
-              <div className="space-y-4">
+              <div className="space-y-2">
                 <div>
                   <div className="flex justify-between items-center mb-1">
                     <h4 className="text-sm font-semibold">Service requests</h4>

@@ -91,8 +91,8 @@ export default function GatePassManagerPage() {
     };
 
     return (
-        <div className="w-full py-2 space-y-3">
-            <h1 className="text-3xl font-bold">Gate Pass Management</h1>
+        <div className="p-3 space-y-3">
+            <h1 className="text-xl font-semibold">Gate Pass Management</h1>
 
             <Card>
                 <CardHeader>
@@ -157,21 +157,21 @@ export default function GatePassManagerPage() {
                         <TableBody>
                             {loading && (
                                 <TableRow>
-                                    <TableCell colSpan={7} className="text-center text-muted-foreground py-6">
+                                    <TableCell colSpan={7} className="text-center text-muted-foreground">
                                         Loading gate passes...
                                     </TableCell>
                                 </TableRow>
                             )}
                             {!loading && error && (
                                 <TableRow>
-                                    <TableCell colSpan={7} className="text-center text-red-600 py-6">
+                                    <TableCell colSpan={7} className="text-center text-red-600">
                                         {error}
                                     </TableCell>
                                 </TableRow>
                             )}
                             {!loading && !error && passes.length === 0 && (
                                 <TableRow>
-                                    <TableCell colSpan={7} className="text-center text-muted-foreground py-6">
+                                    <TableCell colSpan={7} className="text-center text-muted-foreground">
                                         No gate passes found.
                                     </TableCell>
                                 </TableRow>

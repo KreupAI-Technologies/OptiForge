@@ -1,4 +1,6 @@
 'use client';
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { exportToCsv } from '@/lib/export';
 
@@ -6,22 +8,17 @@ import { useEffect, useState } from 'react';
 import { projectAnalyticsService, AnalyticsConfig } from '@/services/project-analytics.service';
 import {
   BarChart3,
-  TrendingUp,
-  TrendingDown,
   DollarSign,
   Clock,
   Target,
-  Filter,
   Download,
   Calendar,
   Users,
-  Package,
   Settings,
   Bell,
   Share2,
   Eye,
   FileText,
-  Sliders,
 } from 'lucide-react';
 
 // ============================================================
@@ -109,19 +106,19 @@ export function CustomDashboardModal({ isOpen, onClose, onSave }: CustomDashboar
   }, {} as Record<string, typeof availableWidgets>);
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-blue-700 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Settings className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Customize Dashboard</h2>
+            <Settings className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Customize Dashboard</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
             ✕
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           {/* Dashboard Name */}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-2">Dashboard Name *</label>
@@ -130,7 +127,7 @@ export function CustomDashboardModal({ isOpen, onClose, onSave }: CustomDashboar
               value={dashboardName}
               onChange={(e) => setDashboardName(e.target.value)}
               placeholder="My Custom Analytics Dashboard"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
@@ -142,7 +139,7 @@ export function CustomDashboardModal({ isOpen, onClose, onSave }: CustomDashboar
             <div className="space-y-2 max-h-96 overflow-y-auto border border-gray-200 rounded-lg p-3">
               {Object.entries(widgetsByCategory).map(([category, widgets]) => (
                 <div key={category}>
-                  <h4 className="text-xs font-semibold text-gray-500 uppercase mb-2">{category}</h4>
+                  <h4 className="text-sm font-semibold text-gray-500 mb-2 capitalize">{category}</h4>
                   <div className="grid grid-cols-3 gap-2">
                     {widgets.map(widget => (
                       <label
@@ -175,7 +172,7 @@ export function CustomDashboardModal({ isOpen, onClose, onSave }: CustomDashboar
               <select
                 value={layout}
                 onChange={(e) => setLayout(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="grid">Grid Layout</option>
                 <option value="list">List Layout</option>
@@ -187,7 +184,7 @@ export function CustomDashboardModal({ isOpen, onClose, onSave }: CustomDashboar
               <select
                 value={refreshRate}
                 onChange={(e) => setRefreshRate(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="manual">Manual</option>
                 <option value="1min">Every 1 Minute</option>
@@ -209,19 +206,18 @@ export function CustomDashboardModal({ isOpen, onClose, onSave }: CustomDashboar
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
             disabled={!dashboardName || selectedWidgets.length === 0}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-300"
           >
             Save Dashboard
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -259,23 +255,23 @@ export function TimePeriodFilterModal({ isOpen, onClose, onApply }: TimePeriodFi
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-green-600 to-green-700 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Calendar className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Time Period Filter</h2>
+            <Calendar className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Time Period Filter</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
             ✕
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           {/* Filter Type */}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-3">Filter Type</label>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={() => setFilterType('preset')}
                 className={`p-4 rounded-lg border-2 text-center transition-colors ${
@@ -284,7 +280,7 @@ export function TimePeriodFilterModal({ isOpen, onClose, onApply }: TimePeriodFi
                     : 'border-gray-200 bg-white hover:bg-gray-50'
                 }`}
               >
-                <Clock className="h-6 w-6 mb-2 text-green-600" />
+                <Clock className="h-4 w-4 mb-2 text-green-600" />
                 <span className="text-sm font-medium">Preset Periods</span>
               </button>
               <button
@@ -295,7 +291,7 @@ export function TimePeriodFilterModal({ isOpen, onClose, onApply }: TimePeriodFi
                     : 'border-gray-200 bg-white hover:bg-gray-50'
                 }`}
               >
-                <Calendar className="h-6 w-6 mb-2 text-green-600" />
+                <Calendar className="h-4 w-4 mb-2 text-green-600" />
                 <span className="text-sm font-medium">Custom Range</span>
               </button>
             </div>
@@ -308,7 +304,7 @@ export function TimePeriodFilterModal({ isOpen, onClose, onApply }: TimePeriodFi
               <select
                 value={preset}
                 onChange={(e) => setPreset(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="today">Today</option>
                 <option value="yesterday">Yesterday</option>
@@ -337,7 +333,7 @@ export function TimePeriodFilterModal({ isOpen, onClose, onApply }: TimePeriodFi
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -346,7 +342,7 @@ export function TimePeriodFilterModal({ isOpen, onClose, onApply }: TimePeriodFi
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -358,7 +354,7 @@ export function TimePeriodFilterModal({ isOpen, onClose, onApply }: TimePeriodFi
             <select
               value={compareWith}
               onChange={(e) => setCompareWith(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="none">No Comparison</option>
               <option value="previousPeriod">Previous Period</option>
@@ -386,19 +382,18 @@ export function TimePeriodFilterModal({ isOpen, onClose, onApply }: TimePeriodFi
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
             disabled={filterType === 'custom' && (!startDate || !endDate)}
-            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:bg-gray-300"
           >
             Apply Filter
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -457,19 +452,19 @@ export function ExportAnalyticsModal({ isOpen, onClose, onExport }: ExportAnalyt
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-purple-600 to-purple-700 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Download className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Export Analytics</h2>
+            <Download className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Export Analytics</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
             ✕
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           {/* File Name */}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-2">File Name (Optional)</label>
@@ -478,14 +473,14 @@ export function ExportAnalyticsModal({ isOpen, onClose, onExport }: ExportAnalyt
               value={fileName}
               onChange={(e) => setFileName(e.target.value)}
               placeholder={`Analytics_Report_${new Date().toISOString().split('T')[0]}`}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
           {/* Export Format */}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-3">Export Format</label>
-            <div className="grid grid-cols-4 gap-3">
+            <div className="grid grid-cols-4 gap-2">
               {['PDF', 'Excel', 'PowerPoint', 'CSV'].map(format => (
                 <button
                   key={format}
@@ -496,7 +491,7 @@ export function ExportAnalyticsModal({ isOpen, onClose, onExport }: ExportAnalyt
                       : 'border-gray-200 bg-white hover:bg-gray-50'
                   }`}
                 >
-                  <FileText className="h-6 w-6 mb-2 text-purple-600" />
+                  <FileText className="h-4 w-4 mb-2 text-purple-600" />
                   <span className="text-sm font-medium">{format}</span>
                 </button>
               ))}
@@ -569,20 +564,19 @@ export function ExportAnalyticsModal({ isOpen, onClose, onExport }: ExportAnalyt
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
             disabled={selectedSections.length === 0}
-            className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:bg-gray-300 flex items-center space-x-2"
           >
-            <Download className="h-4 w-4" />
+            <Download />
             <span>Export</span>
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -639,19 +633,19 @@ export function KPIConfigurationModal({ isOpen, onClose, onSave }: KPIConfigurat
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-orange-600 to-orange-700 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Target className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Configure KPIs & Targets</h2>
+            <Target className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Configure KPIs & Targets</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
             ✕
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           <p className="text-sm text-gray-600">
             Select KPIs to track and set target values for performance measurement.
           </p>
@@ -685,7 +679,7 @@ export function KPIConfigurationModal({ isOpen, onClose, onSave }: KPIConfigurat
                         value={targets[kpi.id] || kpi.target}
                         onChange={(e) => setTarget(kpi.id, e.target.value)}
                         placeholder={kpi.target}
-                        className="w-24 px-2 py-1 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-orange-500"
+                        className="h-8 w-24 rounded border border-gray-300 px-2 text-sm"
                       />
                       <span className="text-sm text-gray-600">{kpi.unit}</span>
                     </div>
@@ -705,19 +699,18 @@ export function KPIConfigurationModal({ isOpen, onClose, onSave }: KPIConfigurat
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
             disabled={selectedKPIs.length === 0}
-            className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 disabled:bg-gray-300"
           >
             Save Configuration
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -762,24 +755,24 @@ export function DrillDownDetailsModal({ isOpen, onClose, metric, data, breakdown
     );
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Eye className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Drill-Down: {metric}</h2>
+            <Eye className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Drill-Down: {metric}</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
             ✕
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
             {entries.map(([key, value]) => (
-              <div key={key} className="bg-indigo-50 p-3 rounded-lg">
+              <div key={key} className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <p className="text-xs text-gray-600 mb-1">{DRILL_LABELS[key] ?? key}</p>
-                <p className="text-2xl font-bold text-indigo-700">
+                <p className="text-xl font-semibold text-gray-900">
                   {MONEY_KEYS.has(key) ? crore(Number(value) || 0) : (Number(value) || 0).toLocaleString('en-IN')}
                 </p>
               </div>
@@ -787,55 +780,54 @@ export function DrillDownDetailsModal({ isOpen, onClose, metric, data, breakdown
           </div>
 
           <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-            <div className="bg-gray-50 px-4 py-3 border-b border-gray-200">
+            <div className="bg-gray-50 px-3 py-2 border-b border-gray-200">
               <h3 className="text-sm font-semibold text-gray-900">By Project Type</h3>
             </div>
             {breakdown.length === 0 ? (
-              <p className="px-4 py-6 text-sm text-gray-500">No project-type figures yet.</p>
+              <p className="px-4 py-3 text-sm text-gray-500">No project-type figures yet.</p>
             ) : (
-              <table className="w-full text-sm">
-                <thead className="bg-gray-50">
+              <DataGrid emptyText={null}>
+                <thead>
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Projects</th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Revenue</th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">% of Revenue</th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Success Rate</th>
+                    <th>Type</th>
+                    <th className="text-right">Projects</th>
+                    <th className="text-right">Revenue</th>
+                    <th className="text-right">% of Revenue</th>
+                    <th className="text-right">Success Rate</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody>
                   {breakdown.map((b) => (
-                    <tr key={b.type} className="hover:bg-gray-50">
-                      <td className="px-4 py-3 text-gray-900">{b.type}</td>
-                      <td className="px-4 py-3 text-right text-gray-900">{b.count}</td>
-                      <td className="px-4 py-3 text-right text-gray-900">{crore(Number(b.revenue) || 0)}</td>
-                      <td className="px-4 py-3 text-right text-gray-600">
+                    <tr key={b.type}>
+                      <td className="text-gray-900">{b.type}</td>
+                      <td className="text-right text-gray-900">{b.count}</td>
+                      <td className="text-right text-gray-900">{crore(Number(b.revenue) || 0)}</td>
+                      <td className="text-right text-gray-600">
                         {totalRevenue ? `${Math.round((b.revenue / totalRevenue) * 1000) / 10}%` : '—'}
                       </td>
-                      <td className="px-4 py-3 text-right text-gray-600">{b.successRate}%</td>
+                      <td className="text-right text-gray-600">{b.successRate}%</td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             )}
           </div>
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
-          <button
+          <Button
+            variant="outline"
             onClick={exportRows}
             disabled={breakdown.length === 0}
-            className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100 flex items-center space-x-2 disabled:opacity-50"
           >
-            <Download className="h-4 w-4" />
+            <Download />
             <span>Export Details</span>
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={onClose}
-            className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
           >
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -908,7 +900,7 @@ export function ComparisonAnalysisModal({ isOpen, onClose, metricsFor }: Compari
       <select
         value={value}
         onChange={(e) => set(e.target.value as ComparisonPeriod)}
-        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500"
+        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       >
         {(Object.keys(PERIOD_LABELS) as ComparisonPeriod[]).map((p) => (
           <option key={p} value={p}>{PERIOD_LABELS[p]}</option>
@@ -918,19 +910,19 @@ export function ComparisonAnalysisModal({ isOpen, onClose, metricsFor }: Compari
   );
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-teal-600 to-teal-700 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <BarChart3 className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Comparison Analysis</h2>
+            <BarChart3 className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Comparison Analysis</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
             ✕
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
           <div className="grid grid-cols-2 gap-2">
             {periodSelect(period1, setPeriod1, 'Period 1')}
             {periodSelect(period2, setPeriod2, 'Period 2')}
@@ -938,21 +930,21 @@ export function ComparisonAnalysisModal({ isOpen, onClose, metricsFor }: Compari
           <p className="text-xs text-gray-500">Projects are counted in the period their end date (or start date) falls in.</p>
 
           <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50">
+            <DataGrid emptyText={null}>
+              <thead>
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Metric</th>
-                  <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">{PERIOD_LABELS[period1]}</th>
-                  <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">{PERIOD_LABELS[period2]}</th>
-                  <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Change</th>
+                  <th>Metric</th>
+                  <th className="text-right">{PERIOD_LABELS[period1]}</th>
+                  <th className="text-right">{PERIOD_LABELS[period2]}</th>
+                  <th className="text-right">Change</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody>
                 {comparisonData.map((row) => (
-                  <tr key={row.metric} className="hover:bg-gray-50">
-                    <td className="px-4 py-3 font-medium text-gray-900">{row.metric}</td>
-                    <td className="px-4 py-3 text-right text-gray-900">{show(row.kind, row.period1)}</td>
-                    <td className="px-4 py-3 text-right text-gray-600">{show(row.kind, row.period2)}</td>
+                  <tr key={row.metric}>
+                    <td className="font-medium text-gray-900">{row.metric}</td>
+                    <td className="text-right text-gray-900">{show(row.kind, row.period1)}</td>
+                    <td className="text-right text-gray-600">{show(row.kind, row.period2)}</td>
                     <td className={`px-4 py-3 text-right font-semibold ${
                       row.change == null ? 'text-gray-400' : row.change >= 0 ? 'text-green-600' : 'text-red-600'
                     }`}>
@@ -961,7 +953,7 @@ export function ComparisonAnalysisModal({ isOpen, onClose, metricsFor }: Compari
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
 
           {insights.length > 0 && (
@@ -975,12 +967,11 @@ export function ComparisonAnalysisModal({ isOpen, onClose, metricsFor }: Compari
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end rounded-b-lg">
-          <button
+          <Button
             onClick={onClose}
-            className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700"
           >
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1021,19 +1012,19 @@ export function AlertThresholdModal({ isOpen, onClose, onSave }: AlertThresholdM
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-yellow-600 to-yellow-700 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Bell className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Alert Thresholds</h2>
+            <Bell className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Alert Thresholds</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
             ✕
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           {/* Master Toggle */}
           <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
             <label className="flex items-center space-x-3">
@@ -1054,9 +1045,9 @@ export function AlertThresholdModal({ isOpen, onClose, onSave }: AlertThresholdM
             <>
               {/* Revenue Alert */}
               <div className="bg-white border border-gray-200 rounded-lg p-3">
-                <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center space-x-2">
-                    <DollarSign className="h-5 w-5 text-gray-600" />
+                    <DollarSign className="h-4 w-4 text-gray-600" />
                     <h4 className="text-sm font-semibold text-gray-900">Revenue Alert</h4>
                   </div>
                 </div>
@@ -1069,7 +1060,7 @@ export function AlertThresholdModal({ isOpen, onClose, onSave }: AlertThresholdM
                         type="number"
                         value={thresholds.revenueMin}
                         onChange={(e) => setThreshold('revenueMin', e.target.value)}
-                        className="flex-1 px-2 py-1 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-yellow-500"
+                        className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -1078,9 +1069,9 @@ export function AlertThresholdModal({ isOpen, onClose, onSave }: AlertThresholdM
 
               {/* Profit Margin Alert */}
               <div className="bg-white border border-gray-200 rounded-lg p-3">
-                <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center space-x-2">
-                    <Target className="h-5 w-5 text-gray-600" />
+                    <Target className="h-4 w-4 text-gray-600" />
                     <h4 className="text-sm font-semibold text-gray-900">Profit Margin Alert</h4>
                   </div>
                 </div>
@@ -1092,7 +1083,7 @@ export function AlertThresholdModal({ isOpen, onClose, onSave }: AlertThresholdM
                         type="number"
                         value={thresholds.profitMarginMin}
                         onChange={(e) => setThreshold('profitMarginMin', e.target.value)}
-                        className="flex-1 px-2 py-1 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-yellow-500"
+                        className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                       />
                       <span className="text-sm text-gray-600 ml-2">%</span>
                     </div>
@@ -1102,9 +1093,9 @@ export function AlertThresholdModal({ isOpen, onClose, onSave }: AlertThresholdM
 
               {/* On-Time Delivery Alert */}
               <div className="bg-white border border-gray-200 rounded-lg p-3">
-                <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center space-x-2">
-                    <Clock className="h-5 w-5 text-gray-600" />
+                    <Clock className="h-4 w-4 text-gray-600" />
                     <h4 className="text-sm font-semibold text-gray-900">On-Time Delivery Alert</h4>
                   </div>
                 </div>
@@ -1116,7 +1107,7 @@ export function AlertThresholdModal({ isOpen, onClose, onSave }: AlertThresholdM
                         type="number"
                         value={thresholds.onTimeDeliveryMin}
                         onChange={(e) => setThreshold('onTimeDeliveryMin', e.target.value)}
-                        className="flex-1 px-2 py-1 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-yellow-500"
+                        className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                       />
                       <span className="text-sm text-gray-600 ml-2">%</span>
                     </div>
@@ -1126,9 +1117,9 @@ export function AlertThresholdModal({ isOpen, onClose, onSave }: AlertThresholdM
 
               {/* Resource Utilization Alert */}
               <div className="bg-white border border-gray-200 rounded-lg p-3">
-                <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center space-x-2">
-                    <Users className="h-5 w-5 text-gray-600" />
+                    <Users className="h-4 w-4 text-gray-600" />
                     <h4 className="text-sm font-semibold text-gray-900">Resource Utilization Alert</h4>
                   </div>
                 </div>
@@ -1140,7 +1131,7 @@ export function AlertThresholdModal({ isOpen, onClose, onSave }: AlertThresholdM
                         type="number"
                         value={thresholds.utilizationMax}
                         onChange={(e) => setThreshold('utilizationMax', e.target.value)}
-                        className="flex-1 px-2 py-1 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-yellow-500"
+                        className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                       />
                       <span className="text-sm text-gray-600 ml-2">%</span>
                     </div>
@@ -1152,18 +1143,17 @@ export function AlertThresholdModal({ isOpen, onClose, onSave }: AlertThresholdM
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700"
           >
             Save Alerts
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1211,19 +1201,19 @@ export function ScheduleAnalyticsModal({ isOpen, onClose, onSchedule }: Schedule
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-pink-600 to-pink-700 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Calendar className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Schedule Analytics Report</h2>
+            <Calendar className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Schedule Analytics Report</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
             ✕
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-2">Report Name *</label>
             <input
@@ -1231,7 +1221,7 @@ export function ScheduleAnalyticsModal({ isOpen, onClose, onSchedule }: Schedule
               value={reportName}
               onChange={(e) => setReportName(e.target.value)}
               placeholder="Weekly Analytics Digest"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
@@ -1240,7 +1230,7 @@ export function ScheduleAnalyticsModal({ isOpen, onClose, onSchedule }: Schedule
             <select
               value={frequency}
               onChange={(e) => setFrequency(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="daily">Daily</option>
               <option value="weekly">Weekly (Monday Morning)</option>
@@ -1258,14 +1248,13 @@ export function ScheduleAnalyticsModal({ isOpen, onClose, onSchedule }: Schedule
                 onChange={(e) => setEmailInput(e.target.value)}
                 onKeyPress={(e) => e.key === 'Enter' && addRecipient()}
                 placeholder="Enter email address..."
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500"
+                className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
               />
-              <button
+              <Button
                 onClick={addRecipient}
-                className="px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700"
               >
                 Add
-              </button>
+              </Button>
             </div>
             <div className="space-y-2">
               {recipients.map((email, index) => (
@@ -1296,19 +1285,18 @@ export function ScheduleAnalyticsModal({ isOpen, onClose, onSchedule }: Schedule
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
             disabled={!reportName || recipients.length === 0}
-            className="px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 disabled:bg-gray-300"
           >
             Schedule Report
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1344,22 +1332,22 @@ export function ShareAnalyticsModal({ isOpen, onClose, onShare }: ShareAnalytics
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-cyan-600 to-cyan-700 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Share2 className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Share Analytics</h2>
+            <Share2 className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Share Analytics</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
             ✕
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-3">Share Method</label>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={() => setShareMethod('email')}
                 className={`p-4 rounded-lg border-2 text-center ${
@@ -1389,13 +1377,13 @@ export function ShareAnalyticsModal({ isOpen, onClose, onShare }: ShareAnalytics
                 value={recipients}
                 onChange={(e) => setRecipients(e.target.value)}
                 placeholder="email1@example.com, email2@example.com"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             ) : (
               <select
                 value={expiryDays}
                 onChange={(e) => setExpiryDays(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="1">1 Day</option>
                 <option value="7">7 Days</option>
@@ -1412,25 +1400,24 @@ export function ShareAnalyticsModal({ isOpen, onClose, onShare }: ShareAnalytics
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Add a message..."
               rows={4}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
             disabled={shareMethod === 'email' && !recipients}
-            className="px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 disabled:bg-gray-300"
           >
             Share
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1500,26 +1487,26 @@ export function SavedViewsModal({ isOpen, onClose, onLoad }: SavedViewsModalProp
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-red-600 to-red-700 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Eye className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Saved Views</h2>
+            <Eye className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Saved Views</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
             ✕
           </button>
         </div>
 
-        <div className="p-6 space-y-2">
+        <div className="p-3 space-y-2">
           {views.length === 0 ? (
-            <div className="text-center py-12">
+            <div className="text-center py-6">
               <p className="text-gray-600">No saved views yet. Create a custom dashboard to save your first view.</p>
             </div>
           ) : (
             views.map(view => (
-              <div key={view.id} className="bg-white border border-gray-200 rounded-lg p-3 hover:shadow-md transition-shadow">
+              <div key={view.id} className="bg-white border border-gray-200 rounded-lg p-3">
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <h4 className="text-sm font-semibold text-gray-900">{view.name}</h4>
@@ -1527,18 +1514,20 @@ export function SavedViewsModal({ isOpen, onClose, onLoad }: SavedViewsModalProp
                     <p className="text-xs text-gray-500 mt-2">Last used: {view.lastUsed}</p>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <button
+                    <Button
+                      variant="destructive"
+                      size="sm"
                       onClick={() => handleLoad(view)}
-                      className="px-3 py-1 bg-red-600 text-white rounded text-sm hover:bg-red-700"
                     >
                       Load
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={() => handleDelete(view.id)}
-                      className="px-3 py-1 border border-gray-300 text-gray-700 rounded text-sm hover:bg-gray-50"
                     >
                       Delete
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </div>
@@ -1546,7 +1535,7 @@ export function SavedViewsModal({ isOpen, onClose, onLoad }: SavedViewsModalProp
           )}
         </div>
 
-        <div className="px-6 pb-4 space-y-2">
+        <div className="px-3 pb-3 space-y-2">
           {error && <p className="text-sm text-red-600">{error}</p>}
           {info && <p className="text-sm text-green-700">{info}</p>}
           <h3 className="text-sm font-semibold text-gray-900">Scheduled reports ({schedules.length})</h3>
@@ -1561,20 +1550,20 @@ export function SavedViewsModal({ isOpen, onClose, onLoad }: SavedViewsModalProp
                 </p>
               </div>
               <div className="flex gap-2">
-                <button onClick={() => runNow(r.id)} className="px-3 py-1 border border-gray-300 rounded text-sm hover:bg-gray-50">Send now</button>
-                <button onClick={() => handleDelete(r.id)} className="px-3 py-1 border border-gray-300 rounded text-sm hover:bg-gray-50">Delete</button>
+                <Button variant="outline" size="sm" onClick={() => runNow(r.id)}>Send now</Button>
+                <Button variant="outline" size="sm" onClick={() => handleDelete(r.id)}>Delete</Button>
               </div>
             </div>
           ))}
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end rounded-b-lg">
-          <button
+          <Button
+            variant="destructive"
             onClick={onClose}
-            className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
           >
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>

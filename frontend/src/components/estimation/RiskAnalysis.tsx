@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import {
   AlertTriangle,
@@ -16,7 +17,6 @@ import {
   Plus,
   Edit,
   Trash2,
-  BarChart3,
 } from 'lucide-react';
 
 export type RiskLevel = 'low' | 'medium' | 'high' | 'critical';
@@ -127,28 +127,28 @@ export const RiskAnalysis: React.FC<RiskAnalysisProps> = ({
   };
 
   return (
-    <div className={`space-y-3 ${className}`}>
+    <div className={`space-y-2 ${className}`}>
       {/* Stats */}
       <div className="grid grid-cols-5 gap-2">
-        <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Total Risks</p>
-          <p className="text-3xl font-bold">{stats.total}</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Total Risks</p>
+          <p className="text-xl font-semibold">{stats.total}</p>
         </div>
-        <div className="bg-gradient-to-br from-red-500 to-red-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Open Risks</p>
-          <p className="text-3xl font-bold">{stats.open}</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Open Risks</p>
+          <p className="text-xl font-semibold">{stats.open}</p>
         </div>
-        <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Critical/High</p>
-          <p className="text-3xl font-bold">{stats.critical + stats.high}</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Critical/High</p>
+          <p className="text-xl font-semibold">{stats.critical + stats.high}</p>
         </div>
-        <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Cost Impact</p>
-          <p className="text-2xl font-bold">${((Number(stats.totalCostImpact) || 0) / 1000).toFixed(0)}K</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Cost Impact</p>
+          <p className="text-xl font-semibold">${((Number(stats.totalCostImpact) || 0) / 1000).toFixed(0)}K</p>
         </div>
-        <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Contingency</p>
-          <p className="text-2xl font-bold">${(totalContingency / 1000).toFixed(0)}K</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Contingency</p>
+          <p className="text-xl font-semibold">${(totalContingency / 1000).toFixed(0)}K</p>
         </div>
       </div>
 
@@ -169,20 +169,19 @@ export const RiskAnalysis: React.FC<RiskAnalysisProps> = ({
             ))}
           </div>
           {editable && onAddRisk && (
-            <button
+            <Button
               onClick={onAddRisk}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               <span>Add Risk</span>
-            </button>
+            </Button>
           )}
         </div>
       </div>
 
       {/* Risk Matrix */}
       <div className="bg-white rounded-lg border border-gray-200 p-3">
-        <h3 className="text-lg font-bold text-gray-900 mb-2">Risk Matrix</h3>
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Risk Matrix</h3>
         <div className="grid grid-cols-6 gap-2">
           {/* Header */}
           <div className="text-center text-xs font-semibold text-gray-700"></div>
@@ -210,7 +209,7 @@ export const RiskAnalysis: React.FC<RiskAnalysisProps> = ({
                 ).length;
 
                 return (
-                  <div key={impact} className={`h-16 rounded ${bg} flex items-center justify-center text-sm font-bold`}>
+                  <div key={impact} className={`h-16 rounded ${bg} flex items-center justify-center text-sm font-semibold`}>
                     {count > 0 && count}
                   </div>
                 );
@@ -218,14 +217,14 @@ export const RiskAnalysis: React.FC<RiskAnalysisProps> = ({
             </React.Fragment>
           ))}
         </div>
-        <div className="mt-4 flex items-center justify-between text-xs text-gray-600">
+        <div className="mt-3 flex items-center justify-between text-xs text-gray-600">
           <span>Low Impact ←</span>
           <span>→ High Impact</span>
         </div>
       </div>
 
       {/* Risk List */}
-      <div className="space-y-3">
+      <div className="space-y-2">
         {filteredRisks
           .sort((a, b) => b.riskScore - a.riskScore)
           .map((risk) => {
@@ -238,18 +237,18 @@ export const RiskAnalysis: React.FC<RiskAnalysisProps> = ({
             return (
               <div
                 key={risk.id}
-                className={`bg-white rounded-lg border-2 ${levelConfig.border} hover:shadow-lg transition-all p-3`}
+                className={`bg-white rounded-lg border-2 ${levelConfig.border} p-3`}
               >
                 <div className="flex items-start justify-between">
-                  <div className="flex items-start space-x-4 flex-1">
-                    <div className={`p-3 rounded-lg ${levelConfig.bg}`}>
-                      <AlertTriangle className={`h-6 w-6 ${levelConfig.color}`} />
+                  <div className="flex items-start space-x-3 flex-1">
+                    <div className="flex-shrink-0 text-gray-400">
+                      <AlertTriangle className="h-4 w-4" />
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center space-x-3 mb-2">
-                        <h4 className="text-lg font-bold text-gray-900">{risk.title}</h4>
+                        <h4 className="text-sm font-semibold text-gray-900">{risk.title}</h4>
                         <span
-                          className={`px-2 py-1 rounded-full text-xs font-semibold border ${levelConfig.bg} ${levelConfig.color} ${levelConfig.border}`}
+                          className={`px-1.5 py-0.5 rounded text-xs font-semibold border ${levelConfig.bg} ${levelConfig.color} ${levelConfig.border}`}
                         >
                           {levelConfig.label}
                         </span>
@@ -263,25 +262,25 @@ export const RiskAnalysis: React.FC<RiskAnalysisProps> = ({
                         </span>
                       </div>
 
-                      <p className="text-sm text-gray-600 mb-3">{risk.description}</p>
+                      <p className="text-sm text-gray-600 mb-2">{risk.description}</p>
 
-                      <div className="grid grid-cols-4 gap-3 mb-3">
+                      <div className="grid grid-cols-4 gap-2 mb-2">
                         <div className="bg-gray-50 rounded p-2">
                           <p className="text-xs text-gray-600">Probability</p>
-                          <p className="text-sm font-bold text-gray-900">{risk.probability}%</p>
+                          <p className="text-sm font-semibold text-gray-900">{risk.probability}%</p>
                         </div>
                         <div className="bg-gray-50 rounded p-2">
                           <p className="text-xs text-gray-600">Impact</p>
-                          <p className="text-sm font-bold text-gray-900">{risk.impact}%</p>
+                          <p className="text-sm font-semibold text-gray-900">{risk.impact}%</p>
                         </div>
                         <div className="bg-gray-50 rounded p-2">
                           <p className="text-xs text-gray-600">Risk Score</p>
-                          <p className="text-sm font-bold text-red-600">{Number(risk.riskScore ?? 0).toFixed(0)}</p>
+                          <p className="text-sm font-semibold text-red-600">{Number(risk.riskScore ?? 0).toFixed(0)}</p>
                         </div>
                         {risk.costImpact && (
                           <div className="bg-gray-50 rounded p-2">
                             <p className="text-xs text-gray-600">Cost Impact</p>
-                            <p className="text-sm font-bold text-orange-600">${(risk.costImpact ?? 0).toLocaleString()}</p>
+                            <p className="text-sm font-semibold text-orange-600">${(risk.costImpact ?? 0).toLocaleString()}</p>
                           </div>
                         )}
                       </div>
@@ -298,22 +297,25 @@ export const RiskAnalysis: React.FC<RiskAnalysisProps> = ({
                   {editable && (
                     <div className="flex items-center space-x-2 ml-4">
                       {onEditRisk && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => onEditRisk(risk.id)}
-                          className="p-2 text-blue-600 hover:bg-blue-50 rounded transition-colors"
                           title="Edit"
                         >
-                          <Edit className="h-4 w-4" />
-                        </button>
+                          <Edit />
+                        </Button>
                       )}
                       {onDeleteRisk && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => onDeleteRisk(risk.id)}
-                          className="p-2 text-red-600 hover:bg-red-50 rounded transition-colors"
+                          className="text-red-700"
                           title="Delete"
                         >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
+                          <Trash2 />
+                        </Button>
                       )}
                     </div>
                   )}
@@ -324,8 +326,8 @@ export const RiskAnalysis: React.FC<RiskAnalysisProps> = ({
       </div>
 
       {filteredRisks.length === 0 && (
-        <div className="text-center py-12 bg-white rounded-lg border border-gray-200">
-          <Shield className="h-12 w-12 text-gray-400 mb-3" />
+        <div className="text-center py-6 bg-white rounded-lg border border-gray-200">
+          <Shield className="h-5 w-5 text-gray-400 mb-3" />
           <p className="text-gray-600">No risks found matching your filter</p>
         </div>
       )}

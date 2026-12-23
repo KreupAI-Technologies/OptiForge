@@ -1,8 +1,10 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Calculator, Copy, Download, Eye, FileText, Package, Save, ShoppingCart, Truck, Upload, User, X } from 'lucide-react';
+import { ArrowLeft, Copy, Download, Eye, Save, ShoppingCart, Upload, X } from 'lucide-react';
 import apiClient from '@/lib/api-client';
 import { exportToCsv } from '@/lib/export';
 import { quotationService, Quotation } from '@/services/quotation.service';
@@ -65,30 +67,30 @@ function FromQuotationDialog({ onClose }: { onClose: () => void }) {
       ) : rows.length === 0 ? (
         <p className="text-gray-500">No accepted quotations are waiting to become orders.</p>
       ) : (
-        <table className="w-full text-sm">
+        <DataGrid emptyText={null}>
           <thead>
-            <tr className="text-left text-gray-500">
-              <th className="py-1">Quotation</th>
-              <th className="py-1">Customer</th>
-              <th className="py-1 text-right">Total</th>
-              <th className="py-1" />
+            <tr className="text-gray-500">
+              <th>Quotation</th>
+              <th>Customer</th>
+              <th className="text-right">Total</th>
+              <th />
             </tr>
           </thead>
           <tbody>
             {rows.map((q) => (
               <tr key={q.id} className="border-t">
-                <td className="py-1">{q.quotationNumber}</td>
-                <td className="py-1">{q.customerName}</td>
-                <td className="py-1 text-right">₹{money(Number(q.totalAmount) || 0)}</td>
-                <td className="py-1 text-right">
-                  <button type="button" disabled={busy !== null} onClick={() => convert(q)} className="px-3 py-1 rounded bg-blue-600 text-white text-xs disabled:opacity-50">
+                <td>{q.quotationNumber}</td>
+                <td>{q.customerName}</td>
+                <td className="text-right">₹{money(Number(q.totalAmount) || 0)}</td>
+                <td className="text-right">
+                  <Button size="sm" type="button" disabled={busy !== null} onClick={() => convert(q)}>
                     {busy === q.id ? 'Creating…' : 'Create order'}
-                  </button>
+                  </Button>
                 </td>
               </tr>
             ))}
           </tbody>
-        </table>
+        </DataGrid>
       )}
     </ViewDialog>
   );
@@ -268,25 +270,25 @@ export default function CreateSalesOrderPage() {
   );
 
   return (
-    <div className="w-full h-full px-4 py-2 space-y-3">
+    <div className="p-3 space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg" aria-label="Back">
-          <ArrowLeft className="w-5 h-5 text-gray-700" />
-        </button>
-        <h1 className="text-xl font-bold text-gray-900 mr-auto">New sales order</h1>
-        <button onClick={preview} className="flex items-center gap-2 px-4 py-2 border border-gray-300 bg-white rounded-lg hover:bg-gray-50 text-sm">
-          <Eye className="w-4 h-4" /> Preview
-        </button>
-        <button onClick={() => save('draft')} disabled={saving !== null} className="flex items-center gap-2 px-4 py-2 border border-gray-300 bg-white rounded-lg hover:bg-gray-50 text-sm disabled:opacity-50">
-          <Save className="w-4 h-4" /> {saving === 'draft' ? 'Saving…' : 'Save as Draft'}
-        </button>
-        <button onClick={() => save('confirm')} disabled={saving !== null} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm disabled:opacity-50">
-          <ShoppingCart className="w-4 h-4" /> {saving === 'confirm' ? 'Confirming…' : 'Confirm Order'}
-        </button>
+        <Button variant="ghost" size="icon" onClick={() => router.back()} aria-label="Back">
+          <ArrowLeft />
+        </Button>
+        <h1 className="text-xl font-semibold text-gray-900 mr-auto">New sales order</h1>
+        <Button variant="outline" onClick={preview}>
+          <Eye /> Preview
+        </Button>
+        <Button variant="outline" onClick={() => save('draft')} disabled={saving !== null}>
+          <Save /> {saving === 'draft' ? 'Saving…' : 'Save as Draft'}
+        </Button>
+        <Button onClick={() => save('confirm')} disabled={saving !== null}>
+          <ShoppingCart /> {saving === 'confirm' ? 'Confirming…' : 'Confirm Order'}
+        </Button>
       </div>
 
       {(errors.length > 0 || (masters.errors ?? []).length > 0) && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 flex justify-between gap-2">
+        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 flex justify-between gap-2">
           <ul className="list-disc pl-4">
             {[...errors, ...masters.errors].map((e) => (
               <li key={e}>{e}</li>
@@ -298,11 +300,11 @@ export default function CreateSalesOrderPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-2">
         <div className="xl:col-span-2 space-y-3">
           <section className="bg-white rounded-lg border border-gray-200 p-3">
             <h2 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <FileText className="w-4 h-4 text-blue-600" /> Order details
+               Order details
             </h2>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
               <label>
@@ -362,7 +364,7 @@ export default function CreateSalesOrderPage() {
 
           <section className="bg-white rounded-lg border border-gray-200 p-3">
             <h2 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <User className="w-4 h-4 text-blue-600" /> Customer
+               Customer
             </h2>
             <CustomerPicker customers={masters.customers} value={customer} onChange={pickCustomer} />
             {customer && (
@@ -375,7 +377,7 @@ export default function CreateSalesOrderPage() {
 
           <section className="bg-white rounded-lg border border-gray-200 p-3 text-sm">
             <h2 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Truck className="w-4 h-4 text-blue-600" /> Delivery address
+               Delivery address
             </h2>
             {addressFields(shipTo, setShipTo)}
             <label className="flex items-center gap-2 mt-2">
@@ -387,7 +389,7 @@ export default function CreateSalesOrderPage() {
 
           <section className="bg-white rounded-lg border border-gray-200 p-3">
             <h2 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Package className="w-4 h-4 text-blue-600" /> Lines
+               Lines
             </h2>
             <SalesLinesEditor
               lines={lines}
@@ -413,15 +415,15 @@ export default function CreateSalesOrderPage() {
         </div>
 
         <div className="space-y-3">
-          <section className="bg-white rounded-lg border border-gray-200 p-4">
-            <h2 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-              <Calculator className="w-4 h-4 text-blue-600" /> Summary
+          <section className="bg-white rounded-lg border border-gray-200 p-3">
+            <h2 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+               Summary
             </h2>
             <dl className="space-y-2 text-sm">
               <div className="flex justify-between"><dt className="text-gray-500">Subtotal</dt><dd>₹{money(totals.gross)}</dd></div>
               <div className="flex justify-between"><dt className="text-gray-500">Discount</dt><dd className="text-orange-600">-₹{money(totals.discount)}</dd></div>
               <div className="flex justify-between"><dt className="text-gray-500">Tax</dt><dd>₹{money(totals.tax)}</dd></div>
-              <div className="flex justify-between border-t pt-2 text-base font-bold"><dt>Total</dt><dd className="text-blue-700">₹{money(totals.total)}</dd></div>
+              <div className="flex justify-between border-t pt-2 text-base font-semibold"><dt>Total</dt><dd className="text-blue-700">₹{money(totals.total)}</dd></div>
             </dl>
             <p className="text-xs text-gray-500 mt-3">
               Confirming needs the customer&apos;s PO number and a delivery address; the order then waits for approval by another user before production and billing.
@@ -429,7 +431,7 @@ export default function CreateSalesOrderPage() {
           </section>
 
           <section className="bg-white rounded-lg border border-gray-200 p-3 space-y-2">
-            <h3 className="text-xs font-bold text-gray-500 uppercase">Tools</h3>
+            <h3 className="text-sm font-semibold text-gray-500">Tools</h3>
             <button type="button" onClick={() => setFromQuotation(true)} className="w-full flex items-center justify-center gap-2 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-xs">
               <Copy className="w-3.5 h-3.5" /> Copy from Quotation
             </button>

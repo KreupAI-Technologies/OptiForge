@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ui/button';
 import { use } from 'react';
 
 import { useState, useEffect } from 'react';
@@ -64,47 +65,47 @@ export default function StatusConfigurePage({ params: paramsPromise }: { params:
   };
 
   return (
-    <div className="w-full h-full px-3 py-2 space-y-3">
+    <div className="p-3 space-y-3">
       <div className="flex items-center">
-        <button
+        <Button
+          variant="outline"
           onClick={() => router.push('/crm/settings/statuses')}
-          className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft />
           <span>Back to Statuses</span>
-        </button>
+        </Button>
       </div>
 
       {isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading status…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {notFound && !isLoading && (
-        <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           Status not found.
         </div>
       )}
 
       {!isLoading && !loadError && !notFound && (
-        <form onSubmit={handleSubmit} className="bg-white rounded-lg border border-gray-200 p-6 space-y-4 max-w-3xl">
-          <h1 className="text-xl font-bold text-gray-900">Configure Status</h1>
+        <form onSubmit={handleSubmit} className="bg-white rounded-lg border border-gray-200 p-3 space-y-3 max-w-3xl">
+          <h1 className="text-xl font-semibold text-gray-900">Configure Status</h1>
 
           {saveError && (
-            <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
               <AlertCircle className="h-4 w-4" />
               {saveError}
             </div>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Status Name</label>
               <input
@@ -112,7 +113,7 @@ export default function StatusConfigurePage({ params: paramsPromise }: { params:
                 required
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -120,7 +121,7 @@ export default function StatusConfigurePage({ params: paramsPromise }: { params:
               <select
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="opportunity">Opportunity</option>
                 <option value="lead">Lead</option>
@@ -132,13 +133,13 @@ export default function StatusConfigurePage({ params: paramsPromise }: { params:
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Type</label>
               <select
                 value={form.type}
                 onChange={(e) => setForm({ ...form, type: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="open">Open</option>
                 <option value="won">Won</option>
@@ -160,7 +161,7 @@ export default function StatusConfigurePage({ params: paramsPromise }: { params:
                 type="number"
                 value={form.order}
                 onChange={(e) => setForm({ ...form, order: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
@@ -171,38 +172,37 @@ export default function StatusConfigurePage({ params: paramsPromise }: { params:
               rows={3}
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-3">
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
                 checked={form.isActive}
                 onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
-                className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                className="rounded border-gray-300 text-blue-600"
               />
               <span className="text-sm text-gray-700">Active</span>
             </label>
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex justify-end gap-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               type="button"
               onClick={() => router.push('/crm/settings/statuses')}
-              className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               disabled={isSaving}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-60"
             >
-              <Settings className="w-4 h-4" />
+              <Settings />
               {isSaving ? 'Saving…' : 'Save Configuration'}
-            </button>
+            </Button>
           </div>
         </form>
       )}

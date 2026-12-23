@@ -1,11 +1,12 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Download, Briefcase, Target, Users, TrendingUp } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow';
 import { fetchReportDataset } from '@/services/reports-management.service';
@@ -65,14 +66,14 @@ export default function ProjectPerformanceReport() {
     }, []);
 
     return (
-        <div className="w-full p-3">
+        <div className="p-3">
             <div className="flex justify-between items-center mb-3">
                 <div>
-                    <h1 className="text-3xl font-bold mb-2">Project Performance Report</h1>
+                    <h1 className="text-xl font-semibold mb-2">Project Performance Report</h1>
                     <p className="text-gray-600">Project tracking and performance metrics</p>
                 </div>
                 <div className="flex gap-2">
-                    <select value={period} onChange={(e) => setPeriod(e.target.value)} className="px-4 py-2 border rounded-lg">
+                    <select value={period} onChange={(e) => setPeriod(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
                         <option value="all-active">All Active</option>
                         <option value="this-quarter">This Quarter</option>
                     </select>
@@ -83,7 +84,7 @@ export default function ProjectPerformanceReport() {
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
             {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
                 <ClickableKPICard
                     title="Total Projects"
                     value={data.totalProjects.toString()}
@@ -112,17 +113,17 @@ export default function ProjectPerformanceReport() {
                 />
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 mb-3">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-2 mb-2">
                 <Card>
                     <CardHeader><CardTitle>Projects by Status</CardTitle></CardHeader>
                     <CardContent>
-                        <div className="space-y-3">
+                        <div className="space-y-2">
                             {(data.byStatus ?? []).map((item, idx) => (
                                 <div key={idx} className="flex items-center justify-between cursor-pointer hover:bg-gray-50 p-1 rounded" onClick={() => router.push(`/reports/project-management/performance/status?status=${item.status}`)}>
                                     <span className="font-medium">{item.status}</span>
                                     <div className="flex items-center gap-3">
                                         <div className="w-24 bg-gray-200 rounded-full h-2">
-                                            <div className="bg-blue-600 h-2 rounded-full" style={{ width: `${(item.count / data.totalProjects) * 100}%` }} />
+                                            <div className="bg-blue-600 h-2 rounded-full" style={{ width: `${(item.count / (data.totalProjects || 1)) * 100}%` }} />
                                         </div>
                                         <span className="font-semibold w-8 text-right">{item.count}</span>
                                     </div>
@@ -136,51 +137,51 @@ export default function ProjectPerformanceReport() {
             <Card>
                 <CardHeader><CardTitle>Project Details</CardTitle></CardHeader>
                 <CardContent className="p-0">
-                    <table className="w-full">
-                        <thead className="bg-gray-50">
+                    <DataGrid>
+                        <thead>
                             <tr>
-                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Project</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Budget vs Actual</th>
-                                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500">Progress</th>
-                                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500">Schedule</th>
-                                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500">Status</th>
+                                <th>Project</th>
+                                <th className="text-right">Budget vs Actual</th>
+                                <th className="text-center">Progress</th>
+                                <th className="text-center">Schedule</th>
+                                <th className="text-center">Status</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y">
+                        <tbody>
                             {(data.projects ?? []).map((proj) => (
                                 <ClickableTableRow
                                     key={proj.id}
                                     onClick={() => router.push(`/project-management/${proj.id}`)}
                                 >
-                                    <td className="px-4 py-3 text-sm font-medium text-blue-600">{proj.name}</td>
-                                    <td className="px-4 py-3 text-sm text-right">
+                                    <td className="font-medium text-blue-600">{proj.name}</td>
+                                    <td className="text-right">
                                         <div>${((Number(proj.budget) || 0) / 1000).toFixed(0)}K / ${((Number(proj.actual) || 0) / 1000).toFixed(0)}K</div>
                                         <div className={`text-xs ${proj.actual > proj.budget ? 'text-red-600' : 'text-green-600'}`}>
                                             {proj.actual > proj.budget ? '+' : ''}{((proj.actual - proj.budget) / 1000).toFixed(0)}K
                                         </div>
                                     </td>
-                                    <td className="px-4 py-3 text-center">
+                                    <td className="text-center">
                                         <div className="flex items-center justify-center gap-2">
                                             <div className="w-16 bg-gray-200 rounded-full h-2">
                                                 <div className="bg-blue-600 h-2 rounded-full" style={{ width: `${proj.progress}%` }} />
                                             </div>
-                                            <span className="text-sm font-semibold">{proj.progress}%</span>
+                                            <span className="font-semibold">{proj.progress}%</span>
                                         </div>
                                     </td>
-                                    <td className="px-4 py-3 text-center">
+                                    <td className="text-center">
                                         <span className={`font-semibold ${proj.schedule >= 95 ? 'text-green-600' : proj.schedule >= 85 ? 'text-orange-600' : 'text-red-600'}`}>
                                             {proj.schedule}%
                                         </span>
                                     </td>
-                                    <td className="px-4 py-3 text-center">
-                                        <Badge className={proj.status === 'On Track' ? 'bg-green-600' : proj.status === 'Over Budget' ? 'bg-red-600' : 'bg-orange-600'}>
+                                    <td className="text-center">
+                                        <Badge className={proj.status === 'On Track' ? 'bg-green-100 text-green-800' : proj.status === 'Over Budget' ? 'bg-red-100 text-red-800' : 'bg-orange-100 text-orange-800'}>
                                             {proj.status}
                                         </Badge>
                                     </td>
                                 </ClickableTableRow>
                             ))}
                         </tbody>
-                    </table>
+                    </DataGrid>
                 </CardContent>
             </Card>
         </div>

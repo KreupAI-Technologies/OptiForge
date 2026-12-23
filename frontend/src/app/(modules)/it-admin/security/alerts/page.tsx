@@ -1,7 +1,8 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Bell, CheckCircle2, Download, RotateCcw, Save, Search, Settings, ShieldAlert } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Download, RotateCcw, Save, Search, Settings, ShieldAlert } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import {
   AlertRuleDto,
@@ -57,13 +58,10 @@ export default function SecurityAlertsPage() {
   }, [loadRules]);
 
   return (
-    <div className="p-6 max-w-[1600px]">
-      <div className="flex items-center gap-3 mb-3">
-        <div className="p-2 bg-red-100 rounded-lg">
-          <Bell className="w-6 h-6 text-red-600" />
-        </div>
+    <div className="p-3 max-w-[1600px]">
+      <div className="flex items-center gap-3 mb-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Security Alerts</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Security Alerts</h1>
           <p className="text-gray-600 text-sm">
             Alerts are raised by the rules below from real sign-in, session and permission events, and sent to your
             company administrators.
@@ -73,7 +71,7 @@ export default function SecurityAlertsPage() {
 
       {banner && (
         <div
-          className={`mb-3 rounded-lg border px-4 py-2 text-sm ${
+          className={`mb-2 rounded-lg border px-3 py-2 text-sm ${
             banner.type === 'success' ? 'border-green-200 bg-green-50 text-green-700' : 'border-red-200 bg-red-50 text-red-700'
           }`}
         >
@@ -81,8 +79,8 @@ export default function SecurityAlertsPage() {
         </div>
       )}
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-        <div className="border-b border-gray-200 flex gap-2 px-6">
+      <div className="bg-white rounded-lg border border-gray-200">
+        <div className="border-b border-gray-200 flex gap-2 px-3">
           {(
             [
               ['alerts', 'Alerts'],
@@ -182,12 +180,12 @@ function AlertsTab({ rules, onBanner }: { rules: AlertRuleDto[]; onBanner: (b: B
   ];
 
   return (
-    <div className="p-6">
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mb-4">
+    <div className="p-3">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mb-2">
         {cards.map(([label, value, cls]) => (
           <div key={label} className="rounded-lg border border-gray-200 p-3">
             <div className="text-xs text-gray-600">{label}</div>
-            <div className={`text-2xl font-bold ${cls}`}>{value ?? '-'}</div>
+            <div className={`text-xl font-semibold ${cls}`}>{value ?? '-'}</div>
           </div>
         ))}
       </div>
@@ -199,10 +197,10 @@ function AlertsTab({ rules, onBanner }: { rules: AlertRuleDto[]; onBanner: (b: B
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search title, user, address..."
-            className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm"
+            className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
-        <select value={status} onChange={(e) => setStatus(e.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+        <select value={status} onChange={(e) => setStatus(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
           <option value="open">Open (new + investigating)</option>
           <option value="all">All statuses</option>
           <option value="new">New</option>
@@ -210,7 +208,7 @@ function AlertsTab({ rules, onBanner }: { rules: AlertRuleDto[]; onBanner: (b: B
           <option value="resolved">Resolved</option>
           <option value="dismissed">Dismissed</option>
         </select>
-        <select value={severity} onChange={(e) => setSeverity(e.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+        <select value={severity} onChange={(e) => setSeverity(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
           <option value="all">All severities</option>
           {SEVERITIES.map((s) => (
             <option key={s} value={s}>
@@ -218,7 +216,7 @@ function AlertsTab({ rules, onBanner }: { rules: AlertRuleDto[]; onBanner: (b: B
             </option>
           ))}
         </select>
-        <select value={rule} onChange={(e) => setRule(e.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+        <select value={rule} onChange={(e) => setRule(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
           <option value="all">All rules</option>
           {rules.map((r) => (
             <option key={r.key} value={r.key}>
@@ -226,20 +224,20 @@ function AlertsTab({ rules, onBanner }: { rules: AlertRuleDto[]; onBanner: (b: B
             </option>
           ))}
         </select>
-        <button
+        <Button
+          variant="outline"
           onClick={exportCsv}
           disabled={!shown.length}
-          className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50 disabled:opacity-50"
         >
-          <Download className="w-4 h-4" /> Export CSV
-        </button>
+          <Download /> Export CSV
+        </Button>
       </div>
 
       {loading ? (
-        <p className="text-sm text-gray-500 py-6">Loading alerts...</p>
+        <p className="text-sm text-gray-500 py-3">Loading alerts...</p>
       ) : shown.length === 0 ? (
-        <div className="text-center py-10 text-gray-500">
-          <CheckCircle2 className="w-10 h-10 mx-auto mb-2 text-green-500" />
+        <div className="text-center py-6 text-gray-500">
+          <CheckCircle2 className="w-5 h-5 mx-auto mb-2 text-green-500" />
           <p className="text-sm">No alerts match. Alerts appear here when a rule detects something.</p>
         </div>
       ) : (
@@ -352,56 +350,60 @@ function AlertRow({
                 onChange={(e) => setNote(e.target.value)}
                 rows={2}
                 placeholder={closing === 'resolved' ? 'What was done (password reset, user confirmed...)' : 'Why this is not a problem'}
-                className="w-full border border-gray-300 rounded-lg p-2 text-sm"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               />
               <div className="flex gap-2">
-                <button
+                <Button
+                  size="sm"
                   onClick={() => change(closing, note)}
                   disabled={busy || !note.trim()}
-                  className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm disabled:opacity-50"
                 >
                   {closing === 'resolved' ? 'Resolve' : 'Dismiss'}
-                </button>
-                <button onClick={() => setClosing(null)} className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm">
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => setClosing(null)}>
                   Cancel
-                </button>
+                </Button>
               </div>
             </div>
           ) : (
             <div className="mt-3 flex gap-2">
               {alert.status === 'new' && (
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={() => change('investigating')}
                   disabled={busy}
-                  className="px-3 py-1.5 border border-yellow-300 text-yellow-800 rounded-lg text-sm hover:bg-yellow-50"
                 >
                   Investigate
-                </button>
+                </Button>
               )}
               {isOpen && (
                 <>
-                  <button
+                  <Button
+                    variant="outline"
+                    size="sm"
                     onClick={() => setClosing('resolved')}
-                    className="px-3 py-1.5 border border-green-300 text-green-700 rounded-lg text-sm hover:bg-green-50"
                   >
                     Resolve...
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
                     onClick={() => setClosing('dismissed')}
-                    className="px-3 py-1.5 border border-gray-300 text-gray-700 rounded-lg text-sm hover:bg-gray-50"
                   >
                     Dismiss...
-                  </button>
+                  </Button>
                 </>
               )}
               {!isOpen && (
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={() => change('investigating')}
                   disabled={busy}
-                  className="px-3 py-1.5 border border-gray-300 text-gray-700 rounded-lg text-sm hover:bg-gray-50"
                 >
                   Reopen
-                </button>
+                </Button>
               )}
             </div>
           )}
@@ -421,9 +423,9 @@ function RulesTab({
   onBanner: (b: Banner) => void;
 }) {
   const categories = [...new Set(rules.map((r) => r.category))];
-  if (!rules.length) return <p className="p-6 text-sm text-gray-500">Loading rules...</p>;
+  if (!rules.length) return <p className="p-3 text-sm text-gray-500">Loading rules...</p>;
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-3 space-y-2">
       <p className="text-sm text-gray-600 flex items-start gap-2">
         <Settings className="w-4 h-4 mt-0.5 text-gray-500" />
         Each rule watches real events. You can switch a rule off, change its severity and limits, and choose who is told.
@@ -489,7 +491,7 @@ function RuleCard({ rule, onSaved, onBanner }: { rule: AlertRuleDto; onSaved: (r
   };
 
   return (
-    <div className={`border rounded-lg p-4 ${rule.enabled ? 'border-gray-200' : 'border-gray-200 bg-gray-50'}`}>
+    <div className={`border rounded-lg p-3 ${rule.enabled ? 'border-gray-200' : 'border-gray-200 bg-gray-50'}`}>
       <div className="flex flex-wrap items-start gap-3">
         <ShieldAlert className={`w-5 h-5 mt-0.5 ${rule.enabled ? 'text-red-600' : 'text-gray-400'}`} />
         <div className="flex-1 min-w-[240px]">
@@ -513,7 +515,7 @@ function RuleCard({ rule, onSaved, onBanner }: { rule: AlertRuleDto; onSaved: (r
           <select
             value={value('severity') as string}
             onChange={(e) => setDraft({ ...draft, severity: e.target.value })}
-            className="w-full mt-1 px-2 py-1.5 border border-gray-300 rounded-lg"
+            className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm"
           >
             {SEVERITIES.map((s) => (
               <option key={s} value={s}>
@@ -534,7 +536,7 @@ function RuleCard({ rule, onSaved, onBanner }: { rule: AlertRuleDto; onSaved: (r
                 max={rule.thresholdRange?.max}
                 value={value('threshold') ?? ''}
                 onChange={(e) => setDraft({ ...draft, threshold: Number(e.target.value) })}
-                className="w-full mt-1 px-2 py-1.5 border border-gray-300 rounded-lg"
+                className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm"
               />
             </label>
             <label className="block">
@@ -545,7 +547,7 @@ function RuleCard({ rule, onSaved, onBanner }: { rule: AlertRuleDto; onSaved: (r
                 max={1440}
                 value={value('windowMinutes') ?? ''}
                 onChange={(e) => setDraft({ ...draft, windowMinutes: Number(e.target.value) })}
-                className="w-full mt-1 px-2 py-1.5 border border-gray-300 rounded-lg"
+                className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm"
               />
             </label>
           </>
@@ -578,25 +580,26 @@ function RuleCard({ rule, onSaved, onBanner }: { rule: AlertRuleDto; onSaved: (r
           value={emails}
           onChange={(e) => setEmails(e.target.value)}
           placeholder="security@yourcompany.com"
-          className="w-full mt-1 px-2 py-1.5 border border-gray-300 rounded-lg"
+          className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm"
         />
       </label>
       <div className="flex gap-2 mt-3">
-        <button
+        <Button
+          size="sm"
           onClick={() => save({ ...draft, notifyEmails: emailList })}
           disabled={busy || !dirty}
-          className="flex items-center gap-1 px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm disabled:opacity-50"
         >
-          <Save className="w-4 h-4" /> Save
-        </button>
+          <Save /> Save
+        </Button>
         {rule.customised && (
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             onClick={reset}
             disabled={busy}
-            className="flex items-center gap-1 px-3 py-1.5 border border-gray-300 rounded-lg text-sm hover:bg-gray-50"
           >
-            <RotateCcw className="w-4 h-4" /> Reset to defaults
-          </button>
+            <RotateCcw /> Reset to defaults
+          </Button>
         )}
         {!rule.enabled && (
           <span className="flex items-center gap-1 text-xs text-gray-500">

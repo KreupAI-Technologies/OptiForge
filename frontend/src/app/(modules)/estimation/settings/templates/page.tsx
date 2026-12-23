@@ -1,5 +1,7 @@
 'use client'
 
+import { dateText } from '@/lib/date-text';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { estimationTemplateService } from '@/services/estimation-template.service'
@@ -10,11 +12,10 @@ import {
   Trash2,
   Eye,
   ArrowLeft,
-  Search,
   Filter,
   Download,
   Plus,
-  Star
+  Star,
 } from 'lucide-react'
 import { neutralizeCsvFormulas } from '@/lib/csv';
 
@@ -151,18 +152,19 @@ export default function EstimationSettingsTemplatesPage() {
     : templates
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-2 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="h-5 w-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Estimate Templates</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Estimate Templates</h1>
             <p className="text-sm text-gray-600 mt-1">Pre-configured templates for quick estimates</p>
           </div>
         </div>
@@ -174,106 +176,105 @@ export default function EstimationSettingsTemplatesPage() {
             <Filter className="h-4 w-4" />
             {activeOnly ? 'Active Only' : 'Filter'}
           </button>
-          <button
+          <Button
+            variant="outline"
             onClick={handleExport}
-            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
           >
-            <Download className="h-4 w-4" />
+            <Download />
             Export
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => router.push('/estimation/boq/templates/create')}
-            className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2"
           >
-            <Plus className="h-4 w-4" />
+            <Plus />
             New Template
-          </button>
+          </Button>
         </div>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading templates…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
       {!isLoading && !loadError && templates.length === 0 && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No templates found.
         </div>
       )}
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total Templates</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{totalTemplates}</p>
-              <p className="text-xs text-blue-700 mt-1">All templates</p>
+              <p className="text-sm font-medium text-gray-600">Total Templates</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{totalTemplates}</p>
+              <p className="text-xs text-gray-600 mt-1">All templates</p>
             </div>
-            <FileText className="h-10 w-10 text-blue-600" />
+            <FileText className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-5 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Active</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{activeTemplates}</p>
-              <p className="text-xs text-green-700 mt-1">Ready to use</p>
+              <p className="text-sm font-medium text-gray-600">Active</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{activeTemplates}</p>
+              <p className="text-xs text-gray-600 mt-1">Ready to use</p>
             </div>
-            <FileText className="h-10 w-10 text-green-600" />
+            <FileText className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-5 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Default Templates</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{defaultTemplates}</p>
-              <p className="text-xs text-purple-700 mt-1">Category defaults</p>
+              <p className="text-sm font-medium text-gray-600">Default Templates</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{defaultTemplates}</p>
+              <p className="text-xs text-gray-600 mt-1">Category defaults</p>
             </div>
-            <Star className="h-10 w-10 text-purple-600" />
+            <Star className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-5 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Total Usage</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">{totalUsage}</p>
-              <p className="text-xs text-orange-700 mt-1">Times used</p>
+              <p className="text-sm font-medium text-gray-600">Total Usage</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{totalUsage}</p>
+              <p className="text-xs text-gray-600 mt-1">Times used</p>
             </div>
-            <FileText className="h-10 w-10 text-orange-600" />
+            <FileText className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Templates Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         {visibleTemplates.map((template) => (
-          <div key={template.id} className="bg-white rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
-            <div className="p-6">
+          <div key={template.id} className="bg-white rounded-lg border border-gray-200">
+            <div className="p-3">
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs font-medium">
                       {template.templateCode}
                     </span>
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(template.status)}`}>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(template.status)}`}>
                       {(template.status ?? '').toUpperCase()}
                     </span>
                     {template.isDefault && (
                       <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
                     )}
                   </div>
-                  <h3 className="font-semibold text-gray-900 text-lg">{template.templateName}</h3>
+                  <h3 className="font-semibold text-gray-900 text-sm">{template.templateName}</h3>
                   <p className="text-sm text-gray-600 mt-1">{template.category}</p>
                 </div>
               </div>
@@ -283,57 +284,57 @@ export default function EstimationSettingsTemplatesPage() {
               <div className="grid grid-cols-2 gap-2 mb-2">
                 <div className="p-3 bg-blue-50 rounded-lg">
                   <p className="text-xs text-blue-600 mb-1">Sections</p>
-                  <p className="text-lg font-bold text-blue-900">{template.sections}</p>
+                  <p className="text-base font-semibold text-blue-900">{template.sections}</p>
                 </div>
                 <div className="p-3 bg-green-50 rounded-lg">
                   <p className="text-xs text-green-600 mb-1">Line Items</p>
-                  <p className="text-lg font-bold text-green-900">{template.lineItems}</p>
+                  <p className="text-base font-semibold text-green-900">{template.lineItems}</p>
                 </div>
                 <div className="p-3 bg-purple-50 rounded-lg">
                   <p className="text-xs text-purple-600 mb-1">Default Markup</p>
-                  <p className="text-lg font-bold text-purple-900">{template.defaultMarkup}%</p>
+                  <p className="text-base font-semibold text-purple-900">{template.defaultMarkup}%</p>
                 </div>
                 <div className="p-3 bg-orange-50 rounded-lg">
                   <p className="text-xs text-orange-600 mb-1">Usage Count</p>
-                  <p className="text-lg font-bold text-orange-900">{template.usageCount}</p>
+                  <p className="text-base font-semibold text-orange-900">{template.usageCount}</p>
                 </div>
               </div>
 
               <div className="text-xs text-gray-600 mb-2 space-y-1">
-                <p>Created by {template.createdBy} on {template.createdDate}</p>
-                <p>Last used: {template.lastUsed}</p>
+                <p>Created by {template.createdBy} on {dateText(template.createdDate)}</p>
+                <p>Last used: {dateText(template.lastUsed)}</p>
               </div>
 
               {/* Actions */}
               <div className="flex items-center gap-2">
-                <button
+                <Button
                   onClick={() => router.push(`/estimation/boq/templates/view/${template.id}`)}
-                  className="flex-1 px-3 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center justify-center gap-2 text-sm"
+                  className="flex-1"
                 >
-                  <Eye className="h-4 w-4" />
+                  <Eye />
                   View
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
                   onClick={() => router.push(`/estimation/boq/templates/edit/${template.id}`)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                 >
-                  <Edit2 className="h-4 w-4 text-gray-600" />
+                  <Edit2 />
                   <span className="text-gray-700">Edit</span>
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
                   onClick={() => router.push('/estimation/boq/templates/create')}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                 >
-                  <Copy className="h-4 w-4 text-gray-600" />
+                  <Copy />
                   <span className="text-gray-700">Copy</span>
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
                   onClick={() => handleDelete(template.id)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-sm"
                 >
-                  <Trash2 className="h-4 w-4 text-red-600" />
+                  <Trash2 />
                   <span className="text-red-600">Delete</span>
-                </button>
+                </Button>
               </div>
             </div>
           </div>

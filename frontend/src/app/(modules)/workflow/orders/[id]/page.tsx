@@ -1,23 +1,22 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { dateText, percentOf } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import {
-    ArrowLeft,
-    Package,
-    Truck,
-    CheckCircle,
-    Clock,
-    AlertTriangle,
-    Factory,
-    ClipboardCheck,
-    Calendar,
-    DollarSign,
-    User,
-    MapPin,
-    FileText
+  ArrowLeft,
+  Package,
+  Truck,
+  CheckCircle,
+  Clock,
+  AlertTriangle,
+  Factory,
+  ClipboardCheck,
+  User,
+  FileText,
 } from 'lucide-react'
 import { WorkflowService, OrderTrackingDetail } from '@/services/workflow.service'
 
@@ -116,7 +115,7 @@ export default function WorkflowOrderDetailPage() {
         return (
             <div className="min-h-screen bg-gray-50 flex items-center justify-center">
                 <div className="flex items-center gap-3 text-gray-500">
-                    <Clock className="h-5 w-5 animate-spin" />
+                    <Clock className="h-4 w-4 animate-spin" />
                     <span>Loading order…</span>
                 </div>
             </div>
@@ -126,17 +125,16 @@ export default function WorkflowOrderDetailPage() {
     if (error || !order) {
         return (
             <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-                <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8 max-w-md w-full text-center">
-                    <AlertTriangle className="h-10 w-10 text-red-500 mx-auto mb-3" />
-                    <h2 className="text-lg font-semibold text-gray-900 mb-1">Unable to load order</h2>
-                    <p className="text-sm text-gray-500 mb-4">{error || 'Order not found'}</p>
-                    <button
+                <div className="bg-white rounded-lg border border-gray-200 p-3 max-w-md w-full text-center">
+                    <AlertTriangle className="h-5 w-5 text-red-500 mx-auto mb-3" />
+                    <h2 className="text-base font-semibold text-gray-900 mb-1">Unable to load order</h2>
+                    <p className="text-sm text-gray-500 mb-2">{error || 'Order not found'}</p>
+                    <Button
                         onClick={() => router.back()}
-                        className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 inline-flex items-center gap-2"
                     >
-                        <ArrowLeft className="h-4 w-4" />
+                        <ArrowLeft />
                         Go Back
-                    </button>
+                    </Button>
                 </div>
             </div>
         )
@@ -149,7 +147,7 @@ export default function WorkflowOrderDetailPage() {
     const workOrders = order.workOrders ?? []
 
     return (
-        <div className="min-h-screen bg-gray-50 pb-12">
+        <div className="min-h-screen pb-3">
             {/* Header */}
             <div className="bg-white border-b border-gray-200">
                 <div className="w-full px-3 py-2">
@@ -163,8 +161,8 @@ export default function WorkflowOrderDetailPage() {
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
                         <div>
                             <div className="flex items-center gap-3">
-                                <h1 className="text-2xl font-bold text-gray-900">Order {order.orderNumber}</h1>
-                                <span className={`px-3 py-1 rounded-full text-sm font-medium ${config.bgColor} ${config.color} flex items-center gap-1`}>
+                                <h1 className="text-xl font-semibold text-gray-900">Order {order.orderNumber}</h1>
+                                <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${config.bgColor} ${config.color} flex items-center gap-1`}>
                                     <StatusIcon className="h-4 w-4" />
                                     {config.label}
                                 </span>
@@ -177,17 +175,17 @@ export default function WorkflowOrderDetailPage() {
                             <Link
                                 href={order.invoices?.[0]?.id ? `/sales/invoices/${order.invoices[0].id}` : `/sales/orders/${order.orderId}`}
                                 title={order.invoices?.[0]?.id ? 'Open the invoice' : 'Not invoiced yet: open the sales order'}
-                                className="px-4 py-2 bg-white border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 flex items-center gap-2"
+                                className={buttonVariants({ variant: 'outline' })}
                             >
-                                <FileText className="h-4 w-4" />
+                                <FileText />
                                 {order.invoices?.[0]?.id ? 'Invoice' : 'Sales Order'}
                             </Link>
                             {order.shipments?.[0]?.id ? (
                                 <Link
                                     href={`/logistics/shipping/view/${order.shipments[0].id}`}
-                                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
+                                    className={buttonVariants()}
                                 >
-                                    <Truck className="h-4 w-4" />
+                                    <Truck />
                                     Track Shipment
                                 </Link>
                             ) : (
@@ -201,24 +199,24 @@ export default function WorkflowOrderDetailPage() {
                 </div>
             </div>
 
-            <div className="w-full px-3 py-8">
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="w-full px-3 py-6">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
                     {/* Main Content */}
-                    <div className="lg:col-span-2 space-y-3">
+                    <div className="lg:col-span-2 space-y-2">
                         {/* Progress Bar */}
-                        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-                            <h2 className="text-lg font-semibold text-gray-900 mb-2">Order Progress</h2>
+                        <div className="bg-white rounded-lg border border-gray-200 p-3">
+                            <h2 className="text-base font-semibold text-gray-900 mb-2">Order Progress</h2>
                             <div className="mb-2 flex justify-between text-sm">
                                 <span className="font-medium text-gray-700">{progress}% Completed</span>
                                 <span className="text-gray-500">Est. Delivery: {order.expectedDeliveryDate ? dateText(order.expectedDeliveryDate) : '—'}</span>
                             </div>
                             <div className="w-full h-3 bg-gray-100 rounded-full overflow-hidden">
                                 <div
-                                    className="h-full bg-blue-600 rounded-full transition-all duration-500"
+                                    className="h-full bg-blue-600 rounded-full"
                                     style={{ width: `${progress}%` }}
                                 />
                             </div>
-                            <div className="mt-6 flex justify-between items-center relative">
+                            <div className="mt-3 flex justify-between items-center relative">
                                 {/* Simplified milestones for visual */}
                                 {['Placed', 'Confirmed', 'Production', 'QC', 'Dispatch', 'Delivered'].map((step, idx) => {
                                     const isCompleted = idx * 20 <= progress
@@ -226,7 +224,7 @@ export default function WorkflowOrderDetailPage() {
                                         <div key={step} className="flex flex-col items-center z-10">
                                             <div className={`w-8 h-8 rounded-full flex items-center justify-center border-2 ${isCompleted ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white border-gray-300 text-gray-300'
                                                 }`}>
-                                                {isCompleted ? <CheckCircle className="h-5 w-5" /> : <div className="w-2 h-2 bg-gray-300 rounded-full" />}
+                                                {isCompleted ? <CheckCircle className="h-4 w-4" /> : <div className="w-2 h-2 bg-gray-300 rounded-full" />}
                                             </div>
                                             <span className={`text-xs mt-2 font-medium ${isCompleted ? 'text-blue-600' : 'text-gray-400'}`}>
                                                 {step}
@@ -239,8 +237,8 @@ export default function WorkflowOrderDetailPage() {
                         </div>
 
                         {/* Work Orders */}
-                        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-                            <h2 className="text-lg font-semibold text-gray-900 mb-2">Work Orders</h2>
+                        <div className="bg-white rounded-lg border border-gray-200 p-3">
+                            <h2 className="text-base font-semibold text-gray-900 mb-2">Work Orders</h2>
                             {workOrders.length === 0 ? (
                                 <p className="text-sm text-gray-500">No work orders yet.</p>
                             ) : (
@@ -251,15 +249,15 @@ export default function WorkflowOrderDetailPage() {
                                     <div key={wo.workOrderId ?? wo.workOrderNumber} className="border border-gray-200 rounded-lg p-3 hover:bg-gray-50 transition-colors">
                                         <div className="flex items-center justify-between mb-2">
                                             <div className="flex items-center gap-3">
-                                                <div className="p-2 bg-orange-100 rounded-lg">
-                                                    <Factory className="h-5 w-5 text-orange-600" />
+                                                <div className="flex-shrink-0 text-gray-400">
+                                                    <Factory className="h-4 w-4" />
                                                 </div>
                                                 <div>
                                                     <p className="font-medium text-gray-900">{wo.workOrderNumber}</p>
                                                     <p className="text-sm text-gray-500">{wo.itemName}</p>
                                                 </div>
                                             </div>
-                                            <span className={`px-2 py-1 text-xs font-medium rounded-full ${wo.status === 'completed' ? 'bg-green-100 text-green-700' :
+                                            <span className={`px-1.5 py-0.5 text-xs font-medium rounded ${wo.status === 'completed' ? 'bg-green-100 text-green-700' :
                                                     wo.status === 'in_progress' ? 'bg-blue-100 text-blue-700' :
                                                         'bg-gray-100 text-gray-700'
                                                 }`}>
@@ -286,63 +284,62 @@ export default function WorkflowOrderDetailPage() {
                         </div>
 
                         {/* Order Items (derived from work orders) */}
-                        <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+                        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
                             <div className="px-3 py-2 border-b border-gray-200 flex items-center justify-between">
-                                <h2 className="text-lg font-semibold text-gray-900">Order Items</h2>
+                                <h2 className="text-base font-semibold text-gray-900">Order Items</h2>
                                 <span className="text-sm text-gray-500">{order.itemCount} item{order.itemCount === 1 ? '' : 's'}</span>
                             </div>
-                            <table className="w-full">
-                                <thead className="bg-gray-50">
+                            <DataGrid>
+                                <thead>
                                     <tr>
-                                        <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Item</th>
-                                        <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
-                                        <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                        <th>Item</th>
+                                        <th className="text-right">Quantity</th>
+                                        <th className="text-right">Status</th>
                                     </tr>
                                 </thead>
-                                <tbody className="bg-white divide-y divide-gray-200">
+                                <tbody>
                                     {workOrders.length === 0 ? (
                                         <tr>
-                                            <td colSpan={3} className="px-3 py-4 text-center text-sm text-gray-500">
+                                            <td colSpan={3} className="text-center text-gray-500">
                                                 No line items available yet.
                                             </td>
                                         </tr>
                                     ) : (
                                         workOrders.map((wo) => (
                                             <tr key={wo.workOrderId ?? wo.workOrderNumber}>
-                                                <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">{wo.itemName}</td>
-                                                <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-500 text-right">{wo.quantity}</td>
-                                                <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-500 text-right">{(wo.status ?? '').replace('_', ' ')}</td>
+                                                <td className="font-medium text-gray-900">{wo.itemName}</td>
+                                                <td className="text-gray-500 text-right">{wo.quantity}</td>
+                                                <td className="text-gray-500 text-right">{(wo.status ?? '').replace('_', ' ')}</td>
                                             </tr>
                                         ))
                                     )}
                                 </tbody>
                                 <tfoot className="bg-gray-50">
                                     <tr>
-                                        <td colSpan={2} className="px-3 py-2 text-right text-sm font-medium text-gray-900">Total Amount</td>
-                                        <td className="px-3 py-2 text-right text-sm font-bold text-gray-900">{formatCurrency(Number(order.totalAmount))}</td>
+                                        <td colSpan={2} className="text-right font-medium text-gray-900">Total Amount</td>
+                                        <td className="text-right font-semibold text-gray-900">{formatCurrency(Number(order.totalAmount))}</td>
                                     </tr>
                                 </tfoot>
-                            </table>
+                            </DataGrid>
                         </div>
                     </div>
 
                     {/* Sidebar */}
-                    <div className="space-y-3">
+                    <div className="space-y-2">
                         {/* Customer Details */}
-                        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-                            <h2 className="text-lg font-semibold text-gray-900 mb-2">Customer Details</h2>
+                        <div className="bg-white rounded-lg border border-gray-200 p-3">
+                            <h2 className="text-base font-semibold text-gray-900 mb-2">Customer Details</h2>
                             <div className="space-y-2">
                                 <div className="flex items-start gap-3">
-                                    <User className="h-5 w-5 text-gray-400 mt-0.5" />
+                                    <User className="h-4 w-4 text-gray-400 mt-0.5" />
                                     <div>
                                         <p className="text-sm font-medium text-gray-900">{order.customerName}</p>
-                                        <p className="text-xs text-gray-500 mt-1">Customer ID: {order.customerId}</p>
                                     </div>
                                 </div>
                                 <div className="flex items-start gap-3">
-                                    <Package className="h-5 w-5 text-gray-400 mt-0.5" />
+                                    <Package className="h-4 w-4 text-gray-400 mt-0.5" />
                                     <div>
-                                        <p className="text-xs font-medium text-gray-500 uppercase mb-1">Order Reference</p>
+                                        <p className="text-xs font-medium text-gray-500 mb-1">Order Reference</p>
                                         <p className="text-sm text-gray-700">{order.orderNumber}</p>
                                     </div>
                                 </div>
@@ -350,17 +347,15 @@ export default function WorkflowOrderDetailPage() {
                         </div>
 
                         {/* Timeline */}
-                        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-                            <h2 className="text-lg font-semibold text-gray-900 mb-2">Activity Log</h2>
-                            <div className="space-y-3">
+                        <div className="bg-white rounded-lg border border-gray-200 p-3">
+                            <h2 className="text-base font-semibold text-gray-900 mb-2">Activity Log</h2>
+                            <div className="space-y-2">
                                 {events.length === 0 && (
                                     <p className="text-sm text-gray-500">No activity recorded yet.</p>
                                 )}
                                 {events.map((event, index) => (
                                     <div key={index} className="relative flex gap-2">
-                                        <div className={`
-                      absolute left-0 top-0 bottom-0 w-px bg-gray-200
-                      ${index === events.length - 1 ? 'h-2' : ''}
+                                        <div className={`absolute left-0 top-0 bottom-0 w-px bg-gray-200 ${index === events.length - 1 ? 'h-2' : ''}
                     `} style={{ left: '9px' }} />
                                         <div className="relative z-10 w-5 h-5 rounded-full bg-blue-100 border-2 border-white flex items-center justify-center">
                                             <div className="w-2 h-2 rounded-full bg-blue-600" />

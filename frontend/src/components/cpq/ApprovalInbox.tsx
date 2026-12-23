@@ -1,15 +1,14 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  CheckCircle, XCircle, Clock, AlertTriangle, Search, Download, MessageSquare, ExternalLink, ArrowUpCircle,
-} from 'lucide-react';
+import { CheckCircle, XCircle, Clock, AlertTriangle, Search, MessageSquare, ExternalLink, ArrowUpCircle } from 'lucide-react';
 import {
   cpqApprovalService, CPQApprovalItem, ApprovalCategory, ApprovalItemStatus, approvalComments, approvalRecordHref,
 } from '@/services/cpq/cpq-approval.service';
 import { errorText } from '@/services/cpq/http';
-import { exportToCsv } from '@/lib/export';
 import { Notice, NoticeState, ReasonDialog, money, day } from './CpqUi';
 import { RaiseReviewDialog, RaiseReviewConfig } from './RaiseReviewDialog';
 
@@ -106,45 +105,21 @@ export function ApprovalInbox({
   ];
 
   return (
-    <div className="w-full h-full px-4 py-2">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+    <div className="w-full h-full px-3 py-2">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">{title}</h2>
+          <h1 className="text-xl font-semibold text-gray-900">{title}</h1>
           <p className="text-sm text-gray-600">{subtitle}</p>
         </div>
         <div className="flex gap-2">
         {raise && (
-          <button
+          <Button
             type="button"
             onClick={() => setRaising(true)}
-            className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700"
           >
             {raise.buttonLabel}
-          </button>
+          </Button>
         )}
-        <button
-          onClick={() =>
-            exportToCsv(
-              'cpq-approvals',
-              shown.map((i) => ({
-                reference: i.reference ?? '',
-                category: i.category,
-                title: i.title ?? '',
-                customer: i.customerName ?? '',
-                value: Number(i.value ?? 0),
-                requestedBy: i.requestedBy ?? '',
-                priority: i.priority,
-                status: i.status,
-                due: i.dueDate ?? '',
-                requested: i.createdAt,
-              })),
-            )
-          }
-          disabled={!shown.length}
-          className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2 disabled:opacity-50"
-        >
-          <Download className="h-4 w-4" /> Export
-        </button>
         </div>
       </div>
       {raising && raise && (
@@ -159,11 +134,11 @@ export function ApprovalInbox({
       )}
       <Notice notice={notice} onClose={() => setNotice(null)} />
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3">
-        <Stat icon={<Clock className="h-5 w-5 text-yellow-600" />} label="Open" value={items.filter((i) => inTab(i, 'open')).length} />
-        <Stat icon={<AlertTriangle className="h-5 w-5 text-red-600" />} label="Overdue" value={overdue} />
-        <Stat icon={<CheckCircle className="h-5 w-5 text-green-600" />} label="Approved" value={items.filter((i) => i.status === 'approved').length} />
-        <Stat icon={<XCircle className="h-5 w-5 text-red-600" />} label="Rejected" value={items.filter((i) => i.status === 'rejected').length} />
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2">
+        <Stat icon={<Clock className="h-4 w-4 text-yellow-600" />} label="Open" value={items.filter((i) => inTab(i, 'open')).length} />
+        <Stat icon={<AlertTriangle className="h-4 w-4 text-red-600" />} label="Overdue" value={overdue} />
+        <Stat icon={<CheckCircle className="h-4 w-4 text-green-600" />} label="Approved" value={items.filter((i) => i.status === 'approved').length} />
+        <Stat icon={<XCircle className="h-4 w-4 text-red-600" />} label="Rejected" value={items.filter((i) => i.status === 'rejected').length} />
       </div>
 
       <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -174,7 +149,7 @@ export function ApprovalInbox({
           </button>
         ))}
         {(!categories || categories.length > 1) && (
-          <select value={category} onChange={(e) => setCategory(e.target.value as ApprovalCategory | '')} className="ml-auto px-3 py-1.5 border border-gray-300 rounded-lg text-sm">
+          <select value={category} onChange={(e) => setCategory(e.target.value as ApprovalCategory | '')} className="h-8 ml-auto rounded border border-gray-300 px-2 text-sm">
             <option value="">All types</option>
             {(categories ?? ['quote', 'discount', 'proposal', 'contract', 'legal', 'executive']).map((c) => (
               <option key={c} value={c} className="capitalize">{c}</option>
@@ -184,51 +159,51 @@ export function ApprovalInbox({
         <div className="relative w-full md:w-72">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search reference, customer, requester…"
-            className="w-full pl-9 pr-3 py-1.5 border border-gray-300 rounded-lg text-sm" />
+            className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm" />
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
         <div className="lg:col-span-2 bg-white rounded-lg border border-gray-200 overflow-hidden">
-          <table className="w-full text-sm">
-            <thead className="bg-gray-50 border-b">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Reference</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Customer</th>
-                <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase">Value</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Requested</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                <th>Reference</th>
+                <th>Customer</th>
+                <th className="text-right">Value</th>
+                <th>Requested</th>
+                <th>Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y">
-              {loading && <tr><td colSpan={5} className="px-3 py-6 text-center text-gray-500">Loading…</td></tr>}
-              {!loading && !shown.length && <tr><td colSpan={5} className="px-3 py-6 text-center text-gray-500">Nothing here.</td></tr>}
+            <tbody>
+              {loading && <tr><td colSpan={5} className="text-center text-gray-500">Loading…</td></tr>}
+              {!loading && !shown.length && <tr><td colSpan={5} className="text-center text-gray-500">Nothing here.</td></tr>}
               {shown.map((i) => (
                 <tr key={i.id} onClick={() => setSelected(i.id)} className={`cursor-pointer hover:bg-gray-50 ${selected === i.id ? 'bg-blue-50' : ''}`}>
-                  <td className="px-3 py-2">
+                  <td>
                     <p className="font-medium text-gray-900">{i.reference ?? '—'}</p>
                     <p className="text-xs text-gray-500 capitalize">{i.category}{i.title ? ` · ${i.title}` : ''}</p>
                   </td>
-                  <td className="px-3 py-2">{i.customerName ?? '—'}</td>
-                  <td className="px-3 py-2 text-right">{i.value != null ? money(i.value) : '—'}</td>
-                  <td className="px-3 py-2 text-xs text-gray-600">{i.requestedBy ?? '—'}<br />{day(i.createdAt)}</td>
-                  <td className="px-3 py-2">
-                    <span className={`px-2 py-0.5 rounded-full text-xs ${STATUS_STYLE[i.status]}`}>{i.status}</span>
-                    <span className={`ml-1 px-2 py-0.5 rounded-full text-xs ${PRIORITY_STYLE[i.priority] ?? ''}`}>{i.priority}</span>
+                  <td>{i.customerName ?? '—'}</td>
+                  <td className="text-right">{i.value != null ? money(i.value) : '—'}</td>
+                  <td className="text-gray-600">{i.requestedBy ?? '—'}<br />{day(i.createdAt)}</td>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs ${STATUS_STYLE[i.status]}`}>{i.status}</span>
+                    <span className={`ml-1 px-1.5 py-0.5 rounded text-xs ${PRIORITY_STYLE[i.priority] ?? ''}`}>{i.priority}</span>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           {!current ? (
             <p className="text-sm text-gray-500">Select a request to see its details and decide it.</p>
           ) : (
-            <div className="space-y-3 text-sm">
+            <div className="space-y-2 text-sm">
               <div>
-                <p className="text-lg font-semibold text-gray-900">{current.reference}</p>
+                <p className="text-base font-semibold text-gray-900">{current.reference}</p>
                 <p className="text-gray-600">{current.title}</p>
               </div>
               <dl className="grid grid-cols-2 gap-2">
@@ -241,26 +216,26 @@ export function ApprovalInbox({
               <div className="flex flex-wrap gap-2">
                 {(current.status === 'pending' || current.status === 'escalated') && (
                   <>
-                    <button onClick={() => setDialog({ kind: 'approve', item: current })} className="px-3 py-1.5 rounded-lg bg-green-600 text-white flex items-center gap-1">
-                      <CheckCircle className="h-4 w-4" /> Approve
-                    </button>
-                    <button onClick={() => setDialog({ kind: 'reject', item: current })} className="px-3 py-1.5 rounded-lg border border-red-300 text-red-700 flex items-center gap-1">
-                      <XCircle className="h-4 w-4" /> Reject
-                    </button>
+                    <Button size="sm" onClick={() => setDialog({ kind: 'approve', item: current })}>
+                      <CheckCircle /> Approve
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={() => setDialog({ kind: 'reject', item: current })} className="text-red-700">
+                      <XCircle /> Reject
+                    </Button>
                     {current.status === 'pending' && (
-                      <button onClick={() => setDialog({ kind: 'escalate', item: current })} className="px-3 py-1.5 rounded-lg border border-orange-300 text-orange-700 flex items-center gap-1">
-                        <ArrowUpCircle className="h-4 w-4" /> Escalate
-                      </button>
+                      <Button variant="outline" size="sm" onClick={() => setDialog({ kind: 'escalate', item: current })}>
+                        <ArrowUpCircle /> Escalate
+                      </Button>
                     )}
                   </>
                 )}
-                <button onClick={() => setDialog({ kind: 'comment', item: current })} className="px-3 py-1.5 rounded-lg border border-gray-300 flex items-center gap-1">
-                  <MessageSquare className="h-4 w-4" /> Add comment
-                </button>
+                <Button variant="outline" size="sm" onClick={() => setDialog({ kind: 'comment', item: current })}>
+                  <MessageSquare /> Add comment
+                </Button>
                 {approvalRecordHref(current) && (
-                  <button onClick={() => router.push(approvalRecordHref(current)!)} className="px-3 py-1.5 rounded-lg border border-blue-300 text-blue-700 flex items-center gap-1">
-                    <ExternalLink className="h-4 w-4" /> Open record
-                  </button>
+                  <Button variant="outline" size="sm" onClick={() => router.push(approvalRecordHref(current)!)}>
+                    <ExternalLink /> Open record
+                  </Button>
                 )}
               </div>
               <div>
@@ -304,7 +279,7 @@ function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; va
     <div className="bg-white rounded-lg border border-gray-200 p-3 flex items-center justify-between">
       <div>
         <p className="text-xs text-gray-500">{label}</p>
-        <p className="text-2xl font-bold text-gray-900">{value}</p>
+        <p className="text-xl font-semibold text-gray-900">{value}</p>
       </div>
       {icon}
     </div>

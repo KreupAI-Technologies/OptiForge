@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Download, ShoppingCart, Clock, CheckCircle } from 'lucide-react';
+import { Download, Clock, CheckCircle } from 'lucide-react';
 import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { fetchReportDataset } from '@/services/reports-management.service';
 import { exportReport } from '@/lib/report-export';
@@ -55,10 +55,10 @@ export default function PurchaseOrderReport() {
     }, []);
 
     return (
-        <div className="w-full p-3">
-            <div className="flex justify-between items-center mb-3">
+        <div className="p-3">
+            <div className="flex justify-between items-center mb-2">
                 <div>
-                    <h1 className="text-3xl font-bold mb-2">Purchase Orders</h1>
+                    <h1 className="text-xl font-semibold mb-2">Purchase Orders</h1>
                     <p className="text-gray-600">Track procurement status and deliveries</p>
                 </div>
                 <Button variant="outline" onClick={() => exportReport('Purchase Orders', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
@@ -67,7 +67,7 @@ export default function PurchaseOrderReport() {
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
             {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
                 <ClickableKPICard
                     title="Total POs"
                     value={data.totalPO.toString()}
@@ -94,13 +94,13 @@ export default function PurchaseOrderReport() {
                 />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => router.push('/reports/procurement/po/status?status=Issued')}>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <Card className="cursor-pointer" onClick={() => router.push('/reports/procurement/po/status?status=Issued')}>
                     <CardHeader><CardTitle>Pending Deliveries</CardTitle></CardHeader>
                     <CardContent>
                         <div className="flex items-center justify-center h-40 bg-orange-50 rounded-lg border border-dashed border-orange-200">
                             <div className="text-center">
-                                <Clock className="w-8 h-8 text-orange-500 mb-2" />
+                                <Clock className="w-5 h-5 text-orange-500 mb-2" />
                                 <p className="text-orange-700 font-medium">45 Pending Orders</p>
                                 <p className="text-sm text-orange-600">Click to track status</p>
                             </div>
@@ -108,12 +108,12 @@ export default function PurchaseOrderReport() {
                     </CardContent>
                 </Card>
 
-                <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => router.push('/reports/procurement/po/status?status=Received')}>
+                <Card className="cursor-pointer" onClick={() => router.push('/reports/procurement/po/status?status=Received')}>
                     <CardHeader><CardTitle>Completed Orders</CardTitle></CardHeader>
                     <CardContent>
                         <div className="flex items-center justify-center h-40 bg-green-50 rounded-lg border border-dashed border-green-200">
                             <div className="text-center">
-                                <CheckCircle className="w-8 h-8 text-green-500 mb-2" />
+                                <CheckCircle className="w-5 h-5 text-green-500 mb-2" />
                                 <p className="text-green-700 font-medium">72 Received Orders</p>
                                 <p className="text-sm text-green-600">Click to view history</p>
                             </div>

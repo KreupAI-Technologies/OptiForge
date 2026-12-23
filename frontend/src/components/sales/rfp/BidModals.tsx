@@ -77,35 +77,35 @@ export default function BidModal({
           );
         }}
       >
-        <table className="w-full text-sm">
+        <table className="of-table">
           <thead>
-            <tr className="text-left text-gray-500 border-b">
-              <th className="py-1">Line</th>
-              <th className="py-1 text-right">Qty</th>
-              <th className="py-1 text-right">Our cost</th>
-              <th className="py-1 text-right w-36">Bid unit price</th>
-              <th className="py-1 text-right">Line value</th>
+            <tr className="text-gray-500">
+              <th>Line</th>
+              <th className="text-right">Qty</th>
+              <th className="text-right">Our cost</th>
+              <th className="text-right w-36">Bid unit price</th>
+              <th className="text-right">Line value</th>
             </tr>
           </thead>
           <tbody>
             {(rfp.items ?? []).map((i) => (
-              <tr key={i.id} className="border-b last:border-0">
-                <td className="py-1">{i.itemName}</td>
-                <td className="py-1 text-right">
+              <tr key={i.id} className="last:border-0">
+                <td>{i.itemName}</td>
+                <td className="text-right">
                   {i.quantity} {i.unit}
                 </td>
-                <td className="py-1 text-right text-gray-500">{i.estimatedCost ? money(i.estimatedCost, rfp.currency) : '—'}</td>
-                <td className="py-1 text-right">
+                <td className="text-right text-gray-500">{i.estimatedCost ? money(i.estimatedCost, rfp.currency) : '—'}</td>
+                <td className="text-right">
                   <input
                     type="number"
                     min={0}
                     step="any"
-                    className="w-32 px-2 py-1 border border-gray-300 rounded text-right"
+                    className="h-8 w-32 text-right rounded border border-gray-300 px-2 text-sm"
                     value={prices[i.id]}
                     onChange={(e) => setPrices((p) => ({ ...p, [i.id]: e.target.value }))}
                   />
                 </td>
-                <td className="py-1 text-right">{money((Number(prices[i.id]) || 0) * i.quantity, rfp.currency)}</td>
+                <td className="text-right">{money((Number(prices[i.id]) || 0) * i.quantity, rfp.currency)}</td>
               </tr>
             ))}
           </tbody>

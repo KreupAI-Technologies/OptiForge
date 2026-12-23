@@ -1,7 +1,8 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
-import { X, Clock, Calendar, AlertCircle, CheckCircle, Calculator, User } from 'lucide-react';
+import { X, Calendar, AlertCircle, CheckCircle, Calculator } from 'lucide-react';
 
 interface NewOvertimeRequestModalProps {
   isOpen: boolean;
@@ -99,14 +100,13 @@ export function NewOvertimeRequestModal({ isOpen, onClose, onSubmit }: NewOverti
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg  w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="sticky top-0 bg-white border-b border-gray-200 p-3 z-10">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-                <Clock className="w-7 h-7 text-blue-600" />
+              <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
                 New Overtime Request
               </h2>
               <p className="text-gray-600 mt-1">Submit overtime work request for approval</p>
@@ -115,16 +115,16 @@ export function NewOvertimeRequestModal({ isOpen, onClose, onSubmit }: NewOverti
               onClick={onClose}
               className="text-gray-400 hover:text-gray-600 transition-colors"
             >
-              <X className="w-6 h-6" />
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6">
+        <form onSubmit={handleSubmit} className="p-3">
           {/* Employee Information */}
           <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <span className="flex items-center justify-center w-7 h-7 rounded-full bg-blue-600 text-white text-sm font-bold">1</span>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
+              <span className="flex items-center justify-center w-7 h-7 rounded-full bg-blue-600 text-white text-sm font-semibold">1</span>
               Employee Information
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -138,7 +138,7 @@ export function NewOvertimeRequestModal({ isOpen, onClose, onSubmit }: NewOverti
                   onChange={(e) => setFormData({ ...formData, employeeCode: e.target.value })}
                   placeholder="e.g., KMF2020001"
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -151,7 +151,7 @@ export function NewOvertimeRequestModal({ isOpen, onClose, onSubmit }: NewOverti
                   onChange={(e) => setFormData({ ...formData, employeeName: e.target.value })}
                   placeholder="Full name"
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -162,7 +162,7 @@ export function NewOvertimeRequestModal({ isOpen, onClose, onSubmit }: NewOverti
                   value={formData.department}
                   onChange={(e) => setFormData({ ...formData, department: e.target.value })}
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select department</option>
                   <option value="Production">Production</option>
@@ -183,7 +183,7 @@ export function NewOvertimeRequestModal({ isOpen, onClose, onSubmit }: NewOverti
                   value={formData.designation}
                   onChange={(e) => setFormData({ ...formData, designation: e.target.value })}
                   placeholder="e.g., Manager"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -191,8 +191,8 @@ export function NewOvertimeRequestModal({ isOpen, onClose, onSubmit }: NewOverti
 
           {/* Overtime Details */}
           <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <span className="flex items-center justify-center w-7 h-7 rounded-full bg-blue-600 text-white text-sm font-bold">2</span>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
+              <span className="flex items-center justify-center w-7 h-7 rounded-full bg-blue-600 text-white text-sm font-semibold">2</span>
               Overtime Details
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -207,7 +207,7 @@ export function NewOvertimeRequestModal({ isOpen, onClose, onSubmit }: NewOverti
                   onChange={(e) => setFormData({ ...formData, otDate: e.target.value })}
                   max={new Date().toISOString().split('T')[0]}
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -218,7 +218,7 @@ export function NewOvertimeRequestModal({ isOpen, onClose, onSubmit }: NewOverti
                   value={formData.shiftType}
                   onChange={(e) => setFormData({ ...formData, shiftType: e.target.value })}
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select shift type</option>
                   <option value="General Day Shift">General Day Shift (9 AM - 6 PM)</option>
@@ -233,8 +233,8 @@ export function NewOvertimeRequestModal({ isOpen, onClose, onSubmit }: NewOverti
 
           {/* Time Details */}
           <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <span className="flex items-center justify-center w-7 h-7 rounded-full bg-blue-600 text-white text-sm font-bold">3</span>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
+              <span className="flex items-center justify-center w-7 h-7 rounded-full bg-blue-600 text-white text-sm font-semibold">3</span>
               Time Details
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
@@ -247,7 +247,7 @@ export function NewOvertimeRequestModal({ isOpen, onClose, onSubmit }: NewOverti
                   value={formData.shiftStartTime}
                   onChange={(e) => setFormData({ ...formData, shiftStartTime: e.target.value })}
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -259,7 +259,7 @@ export function NewOvertimeRequestModal({ isOpen, onClose, onSubmit }: NewOverti
                   value={formData.shiftEndTime}
                   onChange={(e) => setFormData({ ...formData, shiftEndTime: e.target.value })}
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -272,7 +272,7 @@ export function NewOvertimeRequestModal({ isOpen, onClose, onSubmit }: NewOverti
                   onChange={(e) => setFormData({ ...formData, breakDuration: e.target.value })}
                   min="0"
                   step="15"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -286,7 +286,7 @@ export function NewOvertimeRequestModal({ isOpen, onClose, onSubmit }: NewOverti
                   value={formData.actualStartTime}
                   onChange={(e) => setFormData({ ...formData, actualStartTime: e.target.value })}
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
                 <p className="text-xs text-gray-500 mt-1">When you actually started work</p>
               </div>
@@ -299,7 +299,7 @@ export function NewOvertimeRequestModal({ isOpen, onClose, onSubmit }: NewOverti
                   value={formData.actualEndTime}
                   onChange={(e) => setFormData({ ...formData, actualEndTime: e.target.value })}
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
                 <p className="text-xs text-gray-500 mt-1">When you finished overtime work</p>
               </div>
@@ -308,23 +308,23 @@ export function NewOvertimeRequestModal({ isOpen, onClose, onSubmit }: NewOverti
 
           {/* Calculated Hours */}
           {calculatedHours.overtimeHours > 0 && (
-            <div className="mb-3 p-3 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg">
-              <div className="flex items-center gap-2 mb-3">
-                <Calculator className="w-5 h-5 text-blue-600" />
+            <div className="mb-2 rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <div className="flex items-center gap-2 mb-2">
+                <Calculator className="h-4 w-4 text-gray-400" />
                 <h4 className="font-semibold text-gray-900">Calculated Hours & Amount</h4>
               </div>
               <div className="grid grid-cols-3 gap-2">
                 <div>
                   <p className="text-sm text-gray-600 mb-1">Regular Hours</p>
-                  <p className="text-2xl font-bold text-gray-900">{calculatedHours.regularHours}</p>
+                  <p className="text-xl font-semibold text-gray-900">{calculatedHours.regularHours}</p>
                 </div>
                 <div>
                   <p className="text-sm text-gray-600 mb-1">Overtime Hours</p>
-                  <p className="text-2xl font-bold text-blue-600">{calculatedHours.overtimeHours}</p>
+                  <p className="text-xl font-semibold text-gray-900">{calculatedHours.overtimeHours}</p>
                 </div>
                 <div>
                   <p className="text-sm text-gray-600 mb-1">Estimated Amount</p>
-                  <p className="text-2xl font-bold text-green-600">₹{(calculatedHours.estimatedAmount ?? 0).toLocaleString('en-IN')}</p>
+                  <p className="text-xl font-semibold text-gray-900">₹{(calculatedHours.estimatedAmount ?? 0).toLocaleString('en-IN')}</p>
                 </div>
               </div>
               <p className="text-xs text-gray-500 mt-2">*Based on standard OT rate of ₹250/hour</p>
@@ -333,8 +333,8 @@ export function NewOvertimeRequestModal({ isOpen, onClose, onSubmit }: NewOverti
 
           {/* Reason & Description */}
           <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <span className="flex items-center justify-center w-7 h-7 rounded-full bg-blue-600 text-white text-sm font-bold">4</span>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
+              <span className="flex items-center justify-center w-7 h-7 rounded-full bg-blue-600 text-white text-sm font-semibold">4</span>
               Reason & Work Description
             </h3>
             <div className="space-y-2">
@@ -346,7 +346,7 @@ export function NewOvertimeRequestModal({ isOpen, onClose, onSubmit }: NewOverti
                   value={formData.reason}
                   onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select reason</option>
                   <option value="Urgent production target completion">Urgent production target completion</option>
@@ -370,7 +370,7 @@ export function NewOvertimeRequestModal({ isOpen, onClose, onSubmit }: NewOverti
                   placeholder="Describe the work performed during overtime..."
                   required
                   rows={4}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                  className="py-1.5 w-full resize-none rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -383,7 +383,7 @@ export function NewOvertimeRequestModal({ isOpen, onClose, onSubmit }: NewOverti
                 type="checkbox"
                 checked={formData.managerApproval}
                 onChange={(e) => setFormData({ ...formData, managerApproval: e.target.checked })}
-                className="mt-1 w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                className="mt-1 w-4 h-4 text-blue-600 border-gray-300 rounded"
               />
               <div className="flex-1">
                 <div className="font-medium text-gray-900 text-sm">Send to Manager for Approval</div>
@@ -395,9 +395,9 @@ export function NewOvertimeRequestModal({ isOpen, onClose, onSubmit }: NewOverti
           </div>
 
           {/* Info Alert */}
-          <div className="bg-blue-50 border-l-4 border-blue-500 rounded-lg p-3 mb-3">
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-2">
             <div className="flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
+              <AlertCircle className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" />
               <div className="flex-1 text-sm">
                 <h4 className="font-semibold text-blue-900 mb-1">Important Information</h4>
                 <ul className="text-blue-800 space-y-1 list-disc list-inside">
@@ -411,22 +411,21 @@ export function NewOvertimeRequestModal({ isOpen, onClose, onSubmit }: NewOverti
           </div>
 
           {/* Actions */}
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex justify-end gap-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               disabled={!formData.employeeCode || !formData.employeeName || !formData.department || !formData.otDate || !formData.shiftType || !formData.reason || !formData.workDescription || calculatedHours.overtimeHours <= 0}
-              className="px-6 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center gap-2"
             >
-              <CheckCircle className="w-4 h-4" />
+              <CheckCircle />
               Submit OT Request
-            </button>
+            </Button>
           </div>
         </form>
       </div>

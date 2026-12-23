@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -200,84 +201,84 @@ export default function InProgressWorkOrdersPage() {
   };
 
   return (
-    <div className="w-full px-3 py-2">
-      {isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
-      {loadError && !isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</div>)}
-      {actionError && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{actionError}</div>)}
+    <div className="p-3">
+      {isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
+      {loadError && !isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
+      {actionError && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>)}
       {/* Inline Header */}
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-2 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <button
             onClick={() => router.back()}
             className="flex items-center gap-2 text-gray-600 hover:text-gray-900"
           >
-            <ArrowLeft className="h-5 w-5" />
+            <ArrowLeft className="h-4 w-4" />
             <span>Back</span>
           </button>
           <div className="h-6 w-px bg-gray-300" />
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Work Orders In Progress</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Work Orders In Progress</h1>
             <p className="text-sm text-gray-600">Currently active production work orders</p>
           </div>
         </div>
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-blue-900">In Progress</span>
-            <Activity className="h-5 w-5 text-blue-600" />
+            <span className="text-sm font-medium text-gray-600">In Progress</span>
+            <Activity className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-blue-900">{totalInProgress}</div>
-          <div className="text-xs text-blue-700 mt-1">Active work orders</div>
+          <div className="text-xl font-semibold text-gray-900">{totalInProgress}</div>
+          <div className="text-xs text-gray-600 mt-1">Active work orders</div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-green-900">On Track</span>
-            <CheckCircle2 className="h-5 w-5 text-green-600" />
+            <span className="text-sm font-medium text-gray-600">On Track</span>
+            <CheckCircle2 className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-green-900">{onTrack}</div>
-          <div className="text-xs text-green-700 mt-1">Meeting schedule</div>
+          <div className="text-xl font-semibold text-gray-900">{onTrack}</div>
+          <div className="text-xs text-gray-600 mt-1">Meeting schedule</div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-yellow-900">At Risk</span>
-            <AlertCircle className="h-5 w-5 text-yellow-600" />
+            <span className="text-sm font-medium text-gray-600">At Risk</span>
+            <AlertCircle className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-yellow-900">{atRisk}</div>
-          <div className="text-xs text-yellow-700 mt-1">Need attention</div>
+          <div className="text-xl font-semibold text-gray-900">{atRisk}</div>
+          <div className="text-xs text-gray-600 mt-1">Need attention</div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-red-900">Delayed</span>
-            <TrendingDown className="h-5 w-5 text-red-600" />
+            <span className="text-sm font-medium text-gray-600">Delayed</span>
+            <TrendingDown className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-red-900">{delayed}</div>
-          <div className="text-xs text-red-700 mt-1">Behind schedule</div>
+          <div className="text-xl font-semibold text-gray-900">{delayed}</div>
+          <div className="text-xs text-gray-600 mt-1">Behind schedule</div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col sm:flex-row gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search work orders..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <select
             value={filterPriority}
             onChange={(e) => setFilterPriority(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             {priorities.map(pri => (
               <option key={pri} value={pri}>
@@ -288,7 +289,7 @@ export default function InProgressWorkOrdersPage() {
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             {statuses.map(status => (
               <option key={status} value={status}>
@@ -308,14 +309,14 @@ export default function InProgressWorkOrdersPage() {
           const successRate = order.produced > 0 ? percentText(order.produced, completedQty, 1) : '0.0';
 
           return (
-            <div key={order.id} className="bg-white rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
-              <div className="p-5">
+            <div key={order.id} className="bg-white rounded-lg border border-gray-200">
+              <div className="p-3">
                 {/* Header */}
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
-                      <h3 className="text-lg font-semibold text-gray-900">{order.workOrderNumber}</h3>
-                      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${statusInfo.color}`}>
+                      <h3 className="text-sm font-semibold text-gray-900">{order.workOrderNumber}</h3>
+                      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${statusInfo.color}`}>
                         <StatusIcon className="h-3 w-3" />
                         {statusInfo.label}
                       </span>
@@ -340,7 +341,7 @@ export default function InProgressWorkOrdersPage() {
                 {/* Product Info */}
                 <div className="bg-blue-50 rounded-lg p-3 mb-2">
                   <div className="flex items-start gap-3">
-                    <Package className="h-5 w-5 text-blue-600 mt-1" />
+                    <Package className="h-4 w-4 text-blue-600 mt-1" />
                     <div className="flex-1">
                       <h4 className="font-semibold text-gray-900">{order.productName}</h4>
                       <div className="flex items-center gap-2 mt-1 text-sm text-gray-600">
@@ -360,9 +361,9 @@ export default function InProgressWorkOrdersPage() {
                   <div className="bg-gray-50 rounded-lg p-3 col-span-2">
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-sm font-medium text-gray-700">Overall Progress</span>
-                      <span className="text-2xl font-bold text-blue-900">{order.completionPercentage}%</span>
+                      <span className="text-xl font-semibold text-gray-900">{order.completionPercentage}%</span>
                     </div>
-                    <div className="w-full bg-gray-200 rounded-full h-3 mb-3">
+                    <div className="w-full bg-gray-200 rounded-full h-3 mb-2">
                       <div
                         className={`h-3 rounded-full ${
                           order.status === 'on-track' ? 'bg-green-600' :
@@ -372,7 +373,7 @@ export default function InProgressWorkOrdersPage() {
                         style={{ width: `${order.completionPercentage}%` }}
                       ></div>
                     </div>
-                    <div className="grid grid-cols-3 gap-3 text-sm">
+                    <div className="grid grid-cols-3 gap-2 text-sm">
                       <div>
                         <div className="text-gray-600">Produced</div>
                         <div className="font-semibold text-green-900">{order.produced} {order.unit}</div>
@@ -390,11 +391,11 @@ export default function InProgressWorkOrdersPage() {
 
                   {/* Current Status */}
                   <div className="bg-purple-50 rounded-lg p-3">
-                    <div className="flex items-center gap-2 mb-3">
-                      <Settings className="h-5 w-5 text-purple-600" />
+                    <div className="flex items-center gap-2 mb-2">
+                      <Settings className="h-4 w-4 text-purple-600" />
                       <span className="text-sm font-medium text-purple-900">Current Station</span>
                     </div>
-                    <div className="font-semibold text-gray-900 mb-3">{order.currentStation}</div>
+                    <div className="font-semibold text-gray-900 mb-2">{order.currentStation}</div>
                     <div className="space-y-2 text-xs">
                       <div className="flex items-center gap-2 text-gray-600">
                         <Users className="h-3 w-3" />
@@ -410,7 +411,7 @@ export default function InProgressWorkOrdersPage() {
 
                 {/* Timeline */}
                 <div className="bg-gray-50 rounded-lg p-3 mb-2">
-                  <div className="grid grid-cols-3 gap-3 text-sm">
+                  <div className="grid grid-cols-3 gap-2 text-sm">
                     <div>
                       <div className="text-gray-600">Started</div>
                       <div className="font-medium text-gray-900">{order.startDate}</div>
@@ -444,29 +445,28 @@ export default function InProgressWorkOrdersPage() {
                 )}
 
                 {/* Actions */}
-                <div className="flex items-center justify-end gap-2 pt-4 border-t border-gray-200">
-                  <button
+                <div className="flex items-center justify-end gap-2 pt-3 border-t border-gray-200">
+                  <Button
+                    variant="outline"
                     onClick={() => handleViewDetails(order.id)}
-                    className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 text-sm flex items-center gap-2"
                   >
-                    <Eye className="h-4 w-4" />
+                    <Eye />
                     View Details
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="outline"
                     onClick={() => handlePause(order)}
                     disabled={pausingId === order.id}
-                    className="px-4 py-2 bg-orange-100 text-orange-700 rounded-lg hover:bg-orange-200 text-sm flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    <Pause className="h-4 w-4" />
+                    <Pause />
                     {pausingId === order.id ? 'Pausing…' : 'Pause'}
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     onClick={() => handleUpdateProgress(order)}
-                    className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm flex items-center gap-2"
                   >
-                    <TrendingUp className="h-4 w-4" />
+                    <TrendingUp />
                     Update Progress
-                  </button>
+                  </Button>
                   <WorkOrderActions
                     workOrder={{ id: order.id, woNumber: order.workOrderNumber, rawStatus: order.rawStatus, producedQuantity: order.produced, quantity: order.quantity }}
                     only={['complete', 'cancel']}
@@ -481,7 +481,7 @@ export default function InProgressWorkOrdersPage() {
       </div>
 
       {/* Footer Info */}
-      <div className="mt-6 text-sm text-gray-600">
+      <div className="mt-3 text-sm text-gray-600">
         Showing {filteredOrders.length} of {totalInProgress} work orders in progress
       </div>
 

@@ -1,7 +1,8 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
-import { GitBranch, CheckCircle, Clock, XCircle, User, ArrowRight } from 'lucide-react'
+import { GitBranch, CheckCircle, Clock, User, ArrowRight } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
 
 interface WorkflowRow {
@@ -89,19 +90,18 @@ export default function ApprovalWorkflowsPage() {
   }
 
   return (
-    <div className="w-full min-h-screen bg-gradient-to-br from-slate-50 via-green-50 to-emerald-50 px-3 py-2">
-      <div className="w-full space-y-3">
+    <div className="p-3">
+      <div className="w-full space-y-2">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Approval Workflows</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Approval Workflows</h1>
             <p className="text-gray-600 mt-1">Multi-level approval configuration and management</p>
           </div>
-          <button
+          <Button
             onClick={() => handleCreate({ name: 'New Workflow', documentType: 'invoice', isActive: true, steps: [] })}
-            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm"
           >
             New Workflow
-          </button>
+          </Button>
         </div>
 
         {loading && <p className="text-sm text-gray-500">Loading workflows…</p>}
@@ -112,10 +112,10 @@ export default function ApprovalWorkflowsPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
           {workflows.map((workflow) => (
-            <div key={workflow.id} className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
-              <div className="flex items-start justify-between mb-3">
-                <GitBranch className="h-6 w-6 text-green-600" />
-                <span className={`px-2 py-1 rounded-full text-xs font-medium ${workflow.active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'}`}>
+            <div key={workflow.id} className="bg-white rounded-lg border border-gray-200 p-3">
+              <div className="flex items-start justify-between mb-2">
+                <GitBranch className="h-4 w-4 text-green-600" />
+                <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${workflow.active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'}`}>
                   {workflow.active ? 'Active' : 'Inactive'}
                 </span>
               </div>
@@ -126,37 +126,40 @@ export default function ApprovalWorkflowsPage() {
                 <p className="font-semibold text-orange-600">Pending: {workflow.pendingApprovals}</p>
               </div>
               <div className="flex gap-2 mt-3">
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={() => handleUpdate(workflow.id, { isActive: !workflow.active })}
-                  className="px-3 py-1 text-xs border border-gray-300 rounded hover:bg-gray-50"
                 >
                   {workflow.active ? 'Deactivate' : 'Activate'}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={() => handleDelete(workflow.id)}
-                  className="px-3 py-1 text-xs border border-red-300 text-red-600 rounded hover:bg-red-50"
+                  className="text-red-700"
                 >
                   Delete
-                </button>
+                </Button>
               </div>
             </div>
           ))}
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-          <div className="p-6 border-b border-gray-200">
-            <h2 className="text-lg font-semibold text-gray-900">Pending Approvals</h2>
+        <div className="bg-white rounded-lg border border-gray-200">
+          <div className="p-3 border-b border-gray-200">
+            <h2 className="text-base font-semibold text-gray-900">Pending Approvals</h2>
           </div>
-          <div className="p-6 space-y-2">
+          <div className="p-3 space-y-2">
             {pendingItems.map((item) => (
-              <div key={item.id} className="border-2 border-gray-200 rounded-xl p-5">
+              <div key={item.id} className="border-2 border-gray-200 rounded-lg p-3">
                 <div className="flex items-start justify-between mb-2">
                   <div>
                     <h3 className="font-semibold text-gray-900">{item.type} - {item.id}</h3>
                     <p className="text-sm text-gray-600">Submitted by: {item.submittedBy}</p>
-                    <p className="text-lg font-bold text-blue-600 mt-1">{formatCurrency(item.amount)}</p>
+                    <p className="text-base font-semibold text-blue-600 mt-1">{formatCurrency(item.amount)}</p>
                   </div>
-                  <span className="px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full text-sm font-medium">
+                  <span className="px-1.5 py-0.5 bg-yellow-100 text-yellow-700 rounded text-xs font-medium">
                     Level {item.currentLevel}/{item.totalLevels}
                   </span>
                 </div>
@@ -175,11 +178,11 @@ export default function ApprovalWorkflowsPage() {
                         'bg-gray-300'
                       }`}>
                         {idx < item.currentLevel - 1 ? (
-                          <CheckCircle className="h-5 w-5 text-white" />
+                          <CheckCircle className="h-4 w-4 text-white" />
                         ) : idx === item.currentLevel - 1 ? (
-                          <Clock className="h-5 w-5 text-white" />
+                          <Clock className="h-4 w-4 text-white" />
                         ) : (
-                          <User className="h-5 w-5 text-white" />
+                          <User className="h-4 w-4 text-white" />
                         )}
                       </div>
                       {idx < item.totalLevels - 1 && <ArrowRight className="h-4 w-4 mx-2 text-gray-400" />}

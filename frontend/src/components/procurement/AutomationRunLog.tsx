@@ -1,8 +1,10 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useState } from 'react'
-import { CheckCircle, Download, FileSearch, MinusCircle, RefreshCw, X, XCircle } from 'lucide-react'
+import { CheckCircle, FileSearch, MinusCircle, RefreshCw, X, XCircle } from 'lucide-react';
 import {
   AutomationRun,
   procurementAutomationRuleService,
@@ -52,23 +54,23 @@ export function AutomationRunLog({ rule, onClose, onExport }: Props) {
   const avgMs = runs.length ? Math.round(runs.reduce((s, r) => s + (Number(r.durationMs) || 0), 0) / (runs.length || 1)) : 0
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] flex flex-col">
         <div className="flex items-center justify-between p-3 border-b border-gray-200">
           <div className="flex items-center gap-2">
-            <FileSearch className="w-5 h-5 text-indigo-600" />
+            <FileSearch className="w-4 h-4 text-indigo-600" />
             <div>
-              <h2 className="text-lg font-semibold text-gray-900">Run log</h2>
+              <h2 className="text-base font-semibold text-gray-900">Run log</h2>
               <p className="text-sm text-gray-600">{rule.name}</p>
             </div>
           </div>
           <div className="flex items-center gap-1">
-            <button onClick={load} className="p-2 hover:bg-gray-100 rounded-lg" aria-label="Refresh">
+            <Button variant="ghost" size="icon" onClick={load} aria-label="Refresh">
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            </button>
-            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg" aria-label="Close">
-              <X className="w-5 h-5" />
-            </button>
+            </Button>
+            <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close">
+              <X />
+            </Button>
           </div>
         </div>
 
@@ -87,7 +89,7 @@ export function AutomationRunLog({ rule, onClose, onExport }: Props) {
             <select
               value={outcome}
               onChange={(e) => setOutcome(e.target.value as typeof outcome)}
-              className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All outcomes</option>
               <option value="matched">Matched</option>
@@ -95,13 +97,6 @@ export function AutomationRunLog({ rule, onClose, onExport }: Props) {
               <option value="skipped">Skipped</option>
               <option value="failed">Failed</option>
             </select>
-            <button
-              onClick={() => onExport({ ruleId: rule.id, ruleName: rule.name, exportedAt: new Date().toISOString(), runs: shown })}
-              disabled={!shown.length}
-              className="ml-auto flex items-center gap-1 px-3 py-1.5 border border-gray-300 rounded-lg text-sm hover:bg-gray-50 disabled:opacity-50"
-            >
-              <Download className="w-4 h-4" /> Export
-            </button>
           </div>
 
           {!loading && !runs.length ? (
@@ -109,41 +104,41 @@ export function AutomationRunLog({ rule, onClose, onExport }: Props) {
               No runs yet. Active rules are evaluated every 30 minutes; use Test on the rule to evaluate it now.
             </p>
           ) : (
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-xs text-gray-500 text-left">
+            <DataGrid>
+              <thead className="text-gray-500">
                 <tr>
-                  <th className="px-3 py-2">When</th>
-                  <th className="px-3 py-2">Run</th>
-                  <th className="px-3 py-2">Outcome</th>
-                  <th className="px-3 py-2">Details</th>
-                  <th className="px-3 py-2">Alerts</th>
-                  <th className="px-3 py-2">Duration</th>
+                  <th>When</th>
+                  <th>Run</th>
+                  <th>Outcome</th>
+                  <th>Details</th>
+                  <th>Alerts</th>
+                  <th>Duration</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody>
                 {shown.map((r) => {
                   const s = outcomeStyle[r.outcome] ?? outcomeStyle.no_match
                   return (
                     <tr key={r.id}>
-                      <td className="px-3 py-2 whitespace-nowrap">{dateTimeText(r.startedAt)}</td>
-                      <td className="px-3 py-2">{r.mode === 'test' ? 'Test' : 'Scheduled'}</td>
-                      <td className="px-3 py-2">
-                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs ${s.cls}`}>
+                      <td>{dateTimeText(r.startedAt)}</td>
+                      <td>{r.mode === 'test' ? 'Test' : 'Scheduled'}</td>
+                      <td>
+                        <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs ${s.cls}`}>
                           {s.icon}
                           {s.label}
                         </span>
                       </td>
-                      <td className="px-3 py-2 text-gray-700">
+                      <td className="text-gray-700">
                         {r.summary}
                         {r.error && <span className="block text-red-700">{r.error}</span>}
                       </td>
-                      <td className="px-3 py-2">{r.notified}</td>
-                      <td className="px-3 py-2">{r.durationMs} ms</td>
+                      <td>{r.notified}</td>
+                      <td>{r.durationMs} ms</td>
                     </tr>
                   )
                 })}
               </tbody>
-            </table>
+            </DataGrid>
           )}
         </div>
       </div>
@@ -155,7 +150,7 @@ function Stat({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="bg-gray-50 rounded-lg p-2">
       <div className="text-xs text-gray-500">{label}</div>
-      <div className="text-lg font-semibold text-gray-900">{value}</div>
+      <div className="text-base font-semibold text-gray-900">{value}</div>
     </div>
   )
 }

@@ -4,7 +4,7 @@ import { CategoriesManager } from '@/components/support/tickets/CategoriesManage
 
 export default function TicketCategoriesPage() {
   return (
-    <div className="p-4 bg-gray-50 min-h-screen">
+    <div className="p-3">
       <CategoriesManager />
     </div>
   );

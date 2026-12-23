@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentOf, percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { Users, Download, TrendingUp, CheckCircle, AlertCircle } from 'lucide-react';
@@ -187,124 +189,123 @@ export default function Page() {
   const categoriesMeetingTarget = eeoCategories.filter(c => c.targetMet).length;
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-          <Users className="h-6 w-6 text-blue-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
           Equal Employment Opportunity (EEO) Reports
         </h1>
-        <p className="text-sm text-gray-600 mt-1">Comprehensive EEO compliance tracking and reporting</p>
+        <p className="text-sm text-gray-600 mt-1">EEO compliance tracking and reporting</p>
       </div>
 
       {loading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading EEO hiring data…
         </div>
       )}
       {breakdownError && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {breakdownError}
         </div>
       )}
       {loadError && !loading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg shadow-sm border border-blue-200 p-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-blue-600 uppercase tracking-wide">Total Workforce</p>
-              <p className="text-3xl font-bold text-blue-900 mt-1">{totalEmployees}</p>
+              <p className="text-xs font-semibold text-gray-600">Total Workforce</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{totalEmployees}</p>
             </div>
-            <Users className="h-10 w-10 text-blue-600 opacity-60" />
+            <Users className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-pink-50 to-pink-100 rounded-lg shadow-sm border border-pink-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-pink-600 uppercase tracking-wide">Female %</p>
-              <p className="text-3xl font-bold text-pink-900 mt-1">{femalePercentage}%</p>
-              <p className="text-xs text-pink-700 mt-1">{totalFemale} employees</p>
+              <p className="text-xs font-semibold text-gray-600">Female %</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{femalePercentage}%</p>
+              <p className="text-xs text-gray-600 mt-1">{totalFemale} employees</p>
             </div>
-            <TrendingUp className="h-10 w-10 text-pink-600 opacity-60" />
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg shadow-sm border border-green-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-green-600 uppercase tracking-wide">Categories Meeting Target</p>
-              <p className="text-3xl font-bold text-green-900 mt-1">{categoriesMeetingTarget}/{eeoCategories.length}</p>
+              <p className="text-xs font-semibold text-gray-600">Categories Meeting Target</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{categoriesMeetingTarget}/{eeoCategories.length}</p>
             </div>
-            <CheckCircle className="h-10 w-10 text-green-600 opacity-60" />
+            <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg shadow-sm border border-purple-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-purple-600 uppercase tracking-wide">Pay Gap</p>
-              <p className="text-3xl font-bold text-purple-900 mt-1">{compensationData.genderPayGap}%</p>
-              <p className="text-xs text-purple-700 mt-1">Target: &lt;{compensationData.targetPayGap}%</p>
+              <p className="text-xs font-semibold text-gray-600">Pay Gap</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compensationData.genderPayGap}%</p>
+              <p className="text-xs text-gray-600 mt-1">Target: &lt;{compensationData.targetPayGap}%</p>
             </div>
-            <CheckCircle className="h-10 w-10 text-purple-600 opacity-60" />
+            <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           <div className="self-end text-sm text-gray-600">
             Current workforce; promotions over the last 12 months; completed training hours.
           </div>
 
           <div className="flex items-end">
-            <button onClick={handleDownloadEEO} className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium flex items-center justify-center gap-2">
-              <Download className="h-4 w-4" />
+            <Button onClick={handleDownloadEEO} className="w-full">
+              <Download />
               Download EEO-1 Report
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex items-center justify-between mb-2">
-          <h2 className="text-lg font-bold text-gray-900">EEO Job Categories Breakdown</h2>
+          <h2 className="text-base font-semibold text-gray-900">EEO Job Categories Breakdown</h2>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <DataGrid>
             <thead>
-              <tr className="bg-gray-50 border-b border-gray-200">
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Job Category</th>
-                <th className="px-4 py-3 text-center text-xs font-semibold text-gray-600 uppercase">Total</th>
-                <th className="px-4 py-3 text-center text-xs font-semibold text-gray-600 uppercase">Male</th>
-                <th className="px-4 py-3 text-center text-xs font-semibold text-gray-600 uppercase">Female</th>
-                <th className="px-4 py-3 text-center text-xs font-semibold text-gray-600 uppercase">Other</th>
-                <th className="px-4 py-3 text-center text-xs font-semibold text-gray-600 uppercase">Female %</th>
-                <th className="px-4 py-3 text-center text-xs font-semibold text-gray-600 uppercase">Target</th>
-                <th className="px-4 py-3 text-center text-xs font-semibold text-gray-600 uppercase">Status</th>
+              <tr className="bg-gray-50">
+                <th>Job Category</th>
+                <th className="text-center">Total</th>
+                <th className="text-center">Male</th>
+                <th className="text-center">Female</th>
+                <th className="text-center">Other</th>
+                <th className="text-center">Female %</th>
+                <th className="text-center">Target</th>
+                <th className="text-center">Status</th>
               </tr>
             </thead>
             <tbody>
               {filteredCategories.map((cat, index) => {
                 const femalePercent = percentOf(cat.female, cat.total);
                 return (
-                  <tr key={index} className="border-b border-gray-100 hover:bg-gray-50">
-                    <td className="px-4 py-3 text-sm font-medium text-gray-900">{cat.category}</td>
-                    <td className="px-4 py-3 text-sm text-center font-bold text-gray-900">{cat.total}</td>
-                    <td className="px-4 py-3 text-sm text-center text-blue-700 font-bold">{cat.male}</td>
-                    <td className="px-4 py-3 text-sm text-center text-pink-700 font-bold">{cat.female}</td>
-                    <td className="px-4 py-3 text-sm text-center text-purple-700 font-bold">{cat.other}</td>
-                    <td className="px-4 py-3 text-sm text-center font-bold text-gray-900">{femalePercent}%</td>
-                    <td className="px-4 py-3 text-sm text-center text-gray-600">{cat.targetFemale}%</td>
-                    <td className="px-4 py-3 text-sm text-center">
+                  <tr key={index}>
+                    <td className="font-medium text-gray-900">{cat.category}</td>
+                    <td className="text-center font-semibold text-gray-900">{cat.total}</td>
+                    <td className="text-center text-blue-700 font-semibold">{cat.male}</td>
+                    <td className="text-center text-pink-700 font-semibold">{cat.female}</td>
+                    <td className="text-center text-purple-700 font-semibold">{cat.other}</td>
+                    <td className="text-center font-semibold text-gray-900">{femalePercent}%</td>
+                    <td className="text-center text-gray-600">{cat.targetFemale}%</td>
+                    <td className="text-center">
                       {cat.targetMet ? (
                         <span className="px-2 py-1 text-xs font-medium rounded bg-green-100 text-green-700 flex items-center justify-center gap-1">
                           <CheckCircle className="h-3 w-3" />
@@ -322,53 +323,53 @@ export default function Page() {
               })}
             </tbody>
             <tfoot>
-              <tr className="bg-blue-50 border-t-2 border-blue-200 font-bold">
-                <td className="px-4 py-3 text-sm text-gray-900">TOTAL</td>
-                <td className="px-4 py-3 text-sm text-center text-gray-900">{totalEmployees}</td>
-                <td className="px-4 py-3 text-sm text-center text-blue-700">{totalMale}</td>
-                <td className="px-4 py-3 text-sm text-center text-pink-700">{totalFemale}</td>
-                <td className="px-4 py-3 text-sm text-center text-purple-700">{totalOther}</td>
-                <td className="px-4 py-3 text-sm text-center text-gray-900">{femalePercentage}%</td>
-                <td className="px-4 py-3 text-sm text-center text-gray-600">30%</td>
-                <td className="px-4 py-3"></td>
+              <tr className="bg-blue-50 border-t-2 border-blue-200 font-semibold">
+                <td className="text-gray-900">TOTAL</td>
+                <td className="text-center text-gray-900">{totalEmployees}</td>
+                <td className="text-center text-blue-700">{totalMale}</td>
+                <td className="text-center text-pink-700">{totalFemale}</td>
+                <td className="text-center text-purple-700">{totalOther}</td>
+                <td className="text-center text-gray-900">{femalePercentage}%</td>
+                <td className="text-center text-gray-600">30%</td>
+                <td></td>
               </tr>
             </tfoot>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-          <h2 className="text-lg font-bold text-gray-900 mb-2">{selectedYear} Hiring Statistics</h2>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mb-2">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h2 className="text-base font-semibold text-gray-900 mb-2">{selectedYear} Hiring Statistics</h2>
           <div className="space-y-2">
             {hiringData2025.map((data, index) => (
               <div key={index}>
                 <div className="grid grid-cols-2 gap-2 mb-2">
-                  <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
-                    <p className="text-xs text-blue-600 uppercase font-medium mb-1">Total Applications</p>
-                    <p className="text-2xl font-bold text-blue-900">{data.totalApplications}</p>
+                  <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                    <p className="text-xs text-gray-600 font-medium mb-1">Total Applications</p>
+                    <p className="text-xl font-semibold text-gray-900">{data.totalApplications}</p>
                   </div>
-                  <div className="bg-green-50 rounded-lg p-3 border border-green-200">
-                    <p className="text-xs text-green-600 uppercase font-medium mb-1">Total Hired</p>
-                    <p className="text-2xl font-bold text-green-900">{data.totalHired}</p>
+                  <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                    <p className="text-xs text-gray-600 font-medium mb-1">Total Hired</p>
+                    <p className="text-xl font-semibold text-gray-900">{data.totalHired}</p>
                   </div>
                 </div>
                 <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-                  <p className="text-xs text-gray-600 uppercase font-medium mb-3">Hiring Breakdown</p>
-                  <div className="grid grid-cols-3 gap-3">
+                  <p className="text-xs text-gray-600 font-medium mb-2">Hiring Breakdown</p>
+                  <div className="grid grid-cols-3 gap-2">
                     <div>
                       <p className="text-xs text-gray-600 mb-1">Male Hired</p>
-                      <p className="text-lg font-bold text-blue-700">{data.maleHired}</p>
+                      <p className="text-base font-semibold text-blue-700">{data.maleHired}</p>
                       <p className="text-xs text-blue-600">{percentText(data.maleHired, data.totalHired, 1)}%</p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-600 mb-1">Female Hired</p>
-                      <p className="text-lg font-bold text-pink-700">{data.femaleHired}</p>
+                      <p className="text-base font-semibold text-pink-700">{data.femaleHired}</p>
                       <p className="text-xs text-pink-600">{percentText(data.femaleHired, data.totalHired, 1)}%</p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-600 mb-1">Diverse Hired</p>
-                      <p className="text-lg font-bold text-green-700">{data.diverseHired}</p>
+                      <p className="text-base font-semibold text-green-700">{data.diverseHired}</p>
                       <p className="text-xs text-green-600">{percentText(data.diverseHired, data.totalHired, 1)}%</p>
                     </div>
                   </div>
@@ -378,35 +379,35 @@ export default function Page() {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-          <h2 className="text-lg font-bold text-gray-900 mb-2">Promotions & Advancement</h2>
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Promotions & Advancement</h2>
           <div className="space-y-2">
-            <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
-              <p className="text-xs text-purple-600 uppercase font-medium mb-2">Promotions (last 12 months)</p>
-              <p className="text-3xl font-bold text-purple-900">{promotionData.totalPromotions}</p>
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <p className="text-xs text-gray-600 font-medium mb-2">Promotions (last 12 months)</p>
+              <p className="text-xl font-semibold text-gray-900">{promotionData.totalPromotions}</p>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
-                <p className="text-xs text-blue-600 uppercase font-medium mb-1">Male Promoted</p>
-                <p className="text-2xl font-bold text-blue-900">{promotionData.malePromoted}</p>
-                <p className="text-xs text-blue-700 mt-1">{promotionData.malePromotionRate}%</p>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-xs text-gray-600 font-medium mb-1">Male Promoted</p>
+                <p className="text-xl font-semibold text-gray-900">{promotionData.malePromoted}</p>
+                <p className="text-xs text-gray-600 mt-1">{promotionData.malePromotionRate}%</p>
               </div>
-              <div className="bg-pink-50 rounded-lg p-3 border border-pink-200">
-                <p className="text-xs text-pink-600 uppercase font-medium mb-1">Female Promoted</p>
-                <p className="text-2xl font-bold text-pink-900">{promotionData.femalePromoted}</p>
-                <p className="text-xs text-pink-700 mt-1">{promotionData.femalePromotionRate}%</p>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-xs text-gray-600 font-medium mb-1">Female Promoted</p>
+                <p className="text-xl font-semibold text-gray-900">{promotionData.femalePromoted}</p>
+                <p className="text-xs text-gray-600 mt-1">{promotionData.femalePromotionRate}%</p>
               </div>
             </div>
             <div className="bg-yellow-50 rounded-lg p-3 border border-yellow-200">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs text-yellow-600 uppercase font-medium">Target Achievement</p>
+                  <p className="text-xs text-yellow-600 font-medium">Target Achievement</p>
                   <p className="text-sm text-yellow-900 mt-1">Female promotion target: {promotionData.targetFemalePromotionRate}%</p>
                 </div>
                 {promotionData.femalePromotionRate >= promotionData.targetFemalePromotionRate ? (
-                  <CheckCircle className="h-6 w-6 text-green-600" />
+                  <CheckCircle className="h-4 w-4 text-green-600" />
                 ) : (
-                  <AlertCircle className="h-6 w-6 text-orange-600" />
+                  <AlertCircle className="h-4 w-4 text-orange-600" />
                 )}
               </div>
             </div>
@@ -414,31 +415,31 @@ export default function Page() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-          <h2 className="text-lg font-bold text-gray-900 mb-2">Compensation Equity</h2>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Compensation Equity</h2>
           <div className="space-y-2">
             <div className="grid grid-cols-2 gap-2">
-              <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
-                <p className="text-xs text-blue-600 uppercase font-medium mb-1">Avg Male Salary</p>
-                <p className="text-2xl font-bold text-blue-900">₹{((Number(compensationData.avgMaleSalary) || 0) / 100000).toFixed(1)}L</p>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-xs text-gray-600 font-medium mb-1">Avg Male Salary</p>
+                <p className="text-xl font-semibold text-gray-900">₹{((Number(compensationData.avgMaleSalary) || 0) / 100000).toFixed(1)}L</p>
               </div>
-              <div className="bg-pink-50 rounded-lg p-3 border border-pink-200">
-                <p className="text-xs text-pink-600 uppercase font-medium mb-1">Avg Female Salary</p>
-                <p className="text-2xl font-bold text-pink-900">₹{((Number(compensationData.avgFemaleSalary) || 0) / 100000).toFixed(1)}L</p>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-xs text-gray-600 font-medium mb-1">Avg Female Salary</p>
+                <p className="text-xl font-semibold text-gray-900">₹{((Number(compensationData.avgFemaleSalary) || 0) / 100000).toFixed(1)}L</p>
               </div>
             </div>
             <div className={`rounded-lg p-3 border ${compensationData.compliant ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
               <div className="flex items-center justify-between">
                 <div>
                   <p className={`text-xs uppercase font-medium mb-1 ${compensationData.compliant ? 'text-green-600' : 'text-red-600'}`}>Gender Pay Gap</p>
-                  <p className={`text-3xl font-bold ${compensationData.compliant ? 'text-green-900' : 'text-red-900'}`}>{compensationData.genderPayGap}%</p>
+                  <p className={`text-xl font-semibold ${compensationData.compliant ? 'text-green-900' : 'text-red-900'}`}>{compensationData.genderPayGap}%</p>
                   <p className={`text-xs mt-1 ${compensationData.compliant ? 'text-green-700' : 'text-red-700'}`}>Target: &lt;{compensationData.targetPayGap}%</p>
                 </div>
                 {compensationData.compliant ? (
-                  <CheckCircle className="h-10 w-10 text-green-600" />
+                  <CheckCircle className="h-5 w-5 text-green-600" />
                 ) : (
-                  <AlertCircle className="h-10 w-10 text-red-600" />
+                  <AlertCircle className="h-5 w-5 text-red-600" />
                 )}
               </div>
             </div>
@@ -448,25 +449,25 @@ export default function Page() {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-          <h2 className="text-lg font-bold text-gray-900 mb-2">Training & Development</h2>
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Training & Development</h2>
           <div className="space-y-2">
-            <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
-              <p className="text-xs text-blue-600 uppercase font-medium mb-1">Completed Training Hours</p>
-              <p className="text-3xl font-bold text-blue-900">{(trainingData.totalTrainingHours ?? 0).toLocaleString()}</p>
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <p className="text-xs text-gray-600 font-medium mb-1">Completed Training Hours</p>
+              <p className="text-xl font-semibold text-gray-900">{(trainingData.totalTrainingHours ?? 0).toLocaleString()}</p>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
-                <p className="text-xs text-purple-600 uppercase font-medium mb-1">Avg Male Training</p>
-                <p className="text-xl font-bold text-purple-900">{trainingData.avgMaleTraining} hrs</p>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-xs text-gray-600 font-medium mb-1">Avg Male Training</p>
+                <p className="text-xl font-semibold text-gray-900">{trainingData.avgMaleTraining} hrs</p>
               </div>
-              <div className="bg-pink-50 rounded-lg p-3 border border-pink-200">
-                <p className="text-xs text-pink-600 uppercase font-medium mb-1">Avg Female Training</p>
-                <p className="text-xl font-bold text-pink-900">{trainingData.avgFemaleTraining} hrs</p>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-xs text-gray-600 font-medium mb-1">Avg Female Training</p>
+                <p className="text-xl font-semibold text-gray-900">{trainingData.avgFemaleTraining} hrs</p>
               </div>
             </div>
             <div className="bg-green-50 rounded-lg p-3 border border-green-200">
-              <p className="text-xs text-green-600 uppercase font-medium mb-2">Diversity Training Progress</p>
+              <p className="text-xs text-green-600 font-medium mb-2">Diversity Training Progress</p>
               <div className="flex items-center gap-3">
                 <div className="flex-1 bg-gray-200 rounded-full h-3">
                   <div
@@ -474,7 +475,7 @@ export default function Page() {
                     style={{ width: `${(trainingData.diversityTrainingCompleted / trainingData.diversityTrainingTarget) * 100}%` }}
                   />
                 </div>
-                <span className="text-sm font-bold text-green-900">
+                <span className="text-sm font-semibold text-green-900">
                   {trainingData.diversityTrainingCompleted}/{trainingData.diversityTrainingTarget}
                 </span>
               </div>

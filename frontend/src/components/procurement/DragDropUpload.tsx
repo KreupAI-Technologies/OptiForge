@@ -1,10 +1,24 @@
 'use client'
 
-import React, { useState, useRef, useCallback, useEffect } from 'react'
+import { Button } from '@/components/ui/button';
+import React, { useState, useRef, useCallback } from 'react'
 import {
-  Upload, X, File as FileIcon, FileText, Image as ImageIcon, Archive, Check, AlertTriangle,
-  Trash2, Eye, Download, RotateCcw, Plus, Paperclip, Cloud,
-  FileSpreadsheet, FileImage, FileVideo, Music, Folder
+  Upload,
+  X,
+  File as FileIcon,
+  FileText,
+  Archive,
+  Check,
+  AlertTriangle,
+  Trash2,
+  Eye,
+  RotateCcw,
+  Paperclip,
+  Cloud,
+  FileSpreadsheet,
+  FileImage,
+  FileVideo,
+  Music,
 } from 'lucide-react'
 
 // ============= Types =============
@@ -382,9 +396,7 @@ export const DragDropUpload: React.FC<DragDropUploadProps> = ({
         onDragOver={handleDragOver}
         onDrop={handleDrop}
         onClick={() => !disabled && fileInputRef.current?.click()}
-        className={`
-          relative border-2 border-dashed rounded-lg p-8 text-center transition-colors cursor-pointer
-          ${isDragOver
+        className={`relative border-2 border-dashed rounded-lg p-3 text-center transition-colors cursor-pointer ${isDragOver
             ? 'border-blue-500 bg-blue-50'
             : 'border-gray-300 hover:border-gray-400'
           }
@@ -413,10 +425,10 @@ export const DragDropUpload: React.FC<DragDropUploadProps> = ({
         {children || (
           <div className="space-y-2">
             <div className="flex justify-center">
-              <Cloud className="h-12 w-12 text-gray-400" />
+              <Cloud className="h-5 w-5 text-gray-400" />
             </div>
             <div>
-              <p className="text-lg font-medium text-gray-900">
+              <p className="text-base font-medium text-gray-900">
                 Drop files here or click to upload
               </p>
               <p className="text-sm text-gray-600 mt-1">
@@ -426,7 +438,7 @@ export const DragDropUpload: React.FC<DragDropUploadProps> = ({
             </div>
             {isDragOver && (
               <div className="absolute inset-0 bg-blue-500 bg-opacity-10 rounded-lg flex items-center justify-center">
-                <div className="bg-blue-500 text-white px-4 py-2 rounded-lg font-medium">
+                <div className="bg-blue-500 text-white px-3 py-2 rounded-lg font-medium">
                   Drop files here
                 </div>
               </div>
@@ -439,31 +451,32 @@ export const DragDropUpload: React.FC<DragDropUploadProps> = ({
       {files.length > 0 && (
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-medium text-gray-900">
+            <h3 className="text-sm font-medium text-gray-900">
               Uploaded Files ({files.length})
             </h3>
             <div className="flex items-center gap-2">
               {!autoUpload && files.some(f => f.status === 'pending') && (
-                <button
+                <Button
+                  size="sm"
                   onClick={() => handleUpload()}
                   disabled={isUploading}
-                  className="inline-flex items-center px-3 py-1.5 border border-transparent text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
                 >
-                  <Upload className="h-4 w-4 mr-2" />
+                  <Upload />
                   Upload All
-                </button>
+                </Button>
               )}
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={clearAll}
-                className="inline-flex items-center px-3 py-1.5 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
-                <Trash2 className="h-4 w-4 mr-2" />
+                <Trash2 />
                 Clear All
-              </button>
+              </Button>
             </div>
           </div>
 
-          <div className="grid gap-3">
+          <div className="grid gap-2">
             {files.map((file, index) => (
               <div
                 key={file.id}
@@ -471,15 +484,13 @@ export const DragDropUpload: React.FC<DragDropUploadProps> = ({
                 onDragStart={(e) => handleDragStart(e, index)}
                 onDragOver={(e) => handleFileDropOver(e, index)}
                 onDrop={(e) => handleFileDrop(e, index)}
-                className={`
-                  bg-white border border-gray-200 rounded-lg p-3 transition-all
-                  ${allowReorder ? 'cursor-move hover:shadow-md' : ''}
-                  ${dragOverIndex === index ? 'border-blue-500 shadow-md' : ''}
+                className={`bg-white border border-gray-200 rounded-lg p-3 ${allowReorder ? 'cursor-move' : ''}
+                  ${dragOverIndex === index ? 'border-blue-500' : ''}
                   ${file.status === 'error' ? 'border-red-200 bg-red-50' : ''}
                   ${file.status === 'completed' ? 'border-green-200 bg-green-50' : ''}
                 `}
               >
-                <div className="flex items-center space-x-4">
+                <div className="flex items-center space-x-3">
                   {/* File Icon/Preview */}
                   <div className="flex-shrink-0">
                     {file.preview ? (
@@ -502,10 +513,10 @@ export const DragDropUpload: React.FC<DragDropUploadProps> = ({
                       <div className="flex items-center space-x-2">
                         {/* Status Icon */}
                         {file.status === 'completed' && (
-                          <Check className="h-5 w-5 text-green-500" />
+                          <Check className="h-4 w-4 text-green-500" />
                         )}
                         {file.status === 'error' && (
-                          <AlertTriangle className="h-5 w-5 text-red-500" />
+                          <AlertTriangle className="h-4 w-4 text-red-500" />
                         )}
                         {file.status === 'uploading' && (
                           <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-500" />
@@ -583,7 +594,7 @@ export const DragDropUpload: React.FC<DragDropUploadProps> = ({
                       <div className="mt-2">
                         <div className="bg-gray-200 rounded-full h-2">
                           <div
-                            className="bg-blue-500 h-2 rounded-full transition-all duration-300"
+                            className="bg-blue-500 h-2 rounded-full"
                             style={{ width: `${file.progress}%` }}
                           />
                         </div>
@@ -645,7 +656,7 @@ export const UploadButton: React.FC<UploadButtonProps> = ({
       <button
         onClick={() => fileInputRef.current?.click()}
         disabled={disabled}
-        className={`inline-flex items-center px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
+        className={`inline-flex items-center px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
       >
         {children || (
           <>

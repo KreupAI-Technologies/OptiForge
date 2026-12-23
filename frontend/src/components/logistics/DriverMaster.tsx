@@ -1,16 +1,13 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
-import {
-  User, Plus, Search, Edit2, Trash2, CheckCircle2, Phone, CreditCard, Award,
-  Eye, X, Calendar, Mail, MapPin, FileText, Download, Filter, TrendingUp,
-  Users, AlertTriangle, Clock, Star
-} from 'lucide-react';
+import { User, Plus, Search, Edit2, Trash2, CheckCircle2, Phone, Eye, X, Calendar, Mail, Filter, TrendingUp, Users, AlertTriangle, Star } from 'lucide-react';
 import { fleetService, Driver as ApiDriver, DRIVER_LICENSE_TYPES, DRIVER_STATUSES } from '@/services/fleet.service';
 import {
   DriverForm, EMPTY_DRIVER_FORM, driverCreatePayload, driverFormFromApi, driverUpdatePayload, validateDriverForm,
 } from './driver-form';
-import { toCsv } from '@/lib/csv';
 
 interface Driver {
   id: string;
@@ -35,7 +32,6 @@ interface Driver {
   status: ApiDriver['status'];
   raw: ApiDriver;
 }
-
 
 const statusColors: Record<string, string> = {
   'Active': 'bg-green-100 text-green-800 border-green-300',
@@ -199,114 +195,98 @@ export default function DriverMaster() {
     setShowAddModal(true);
   };
 
-  const handleExport = () => {
-    const day = (d: Date) => (Number.isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 10));
-    const csv = toCsv([
-      ['Code', 'Name', 'Mobile', 'Email', 'City', 'State', 'Licence No', 'Licence Type', 'Licence Expiry',
-        'Experience (yrs)', 'Joined', 'Vehicle', 'Trips', 'Status'],
-      ...filteredDrivers.map((d) => [d.code, d.name, d.phone, d.email, d.city, d.state, d.licenseNumber,
-        d.licenseType, day(d.licenseExpiry), d.experience, day(d.dateOfJoining), d.vehicleAssigned ?? '',
-        d.totalTrips, d.status]),
-    ]);
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `drivers-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
 
   return (
-    <div className="p-6 max-w-[1600px]">
+    <div className="p-3 max-w-[1600px]">
       {/* Toast Notification */}
       {toast && (
-        <div className={`fixed top-4 right-4 z-50 flex items-center gap-2 px-4 py-3 rounded-lg shadow-lg ${
+        <div className={`fixed top-4 right-4 z-50 flex items-center gap-2 px-3 py-2 rounded-lg shadow-xl ${
           toast.type === 'success' ? 'bg-green-50 text-green-800 border border-green-200' :
           toast.type === 'error' ? 'bg-red-50 text-red-800 border border-red-200' :
           'bg-blue-50 text-blue-800 border border-blue-200'
         }`}>
-          {toast.type === 'success' && <CheckCircle2 className="w-5 h-5" />}
-          {toast.type === 'error' && <X className="w-5 h-5" />}
-          {toast.type === 'info' && <AlertTriangle className="w-5 h-5" />}
+          {toast.type === 'success' && <CheckCircle2 className="w-4 h-4" />}
+          {toast.type === 'error' && <X className="w-4 h-4" />}
+          {toast.type === 'info' && <AlertTriangle className="w-4 h-4" />}
           <span className="font-medium">{toast.message}</span>
         </div>
       )}
 
       {/* Header */}
-      <div className="mb-3">
-        <h2 className="text-3xl font-bold text-gray-900 mb-2">Driver Master</h2>
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Driver Master</h1>
         <p className="text-gray-600">Manage driver personnel database and information</p>
       </div>
 
       {/* Statistics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-7 gap-2 mb-3">
-        <div className="bg-white rounded-lg border-2 border-gray-200 p-3 hover:shadow-lg transition-all">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-7 gap-2 mb-2">
+        <div className="bg-white rounded-lg border-2 border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Drivers</p>
-              <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.total}</p>
             </div>
-            <Users className="h-8 w-8 text-blue-600" />
+            <Users className="h-5 w-5 text-blue-600" />
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border-2 border-gray-200 p-3 hover:shadow-lg transition-all">
+        <div className="bg-white rounded-lg border-2 border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Active</p>
-              <p className="text-2xl font-bold text-green-600">{stats.active}</p>
+              <p className="text-xl font-semibold text-green-600">{stats.active}</p>
             </div>
-            <CheckCircle2 className="h-8 w-8 text-green-600" />
+            <CheckCircle2 className="h-5 w-5 text-green-600" />
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border-2 border-gray-200 p-3 hover:shadow-lg transition-all">
+        <div className="bg-white rounded-lg border-2 border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">On Leave</p>
-              <p className="text-2xl font-bold text-yellow-600">{stats.onLeave}</p>
+              <p className="text-xl font-semibold text-yellow-600">{stats.onLeave}</p>
             </div>
-            <Calendar className="h-8 w-8 text-yellow-600" />
+            <Calendar className="h-5 w-5 text-yellow-600" />
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border-2 border-gray-200 p-3 hover:shadow-lg transition-all">
+        <div className="bg-white rounded-lg border-2 border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Inactive</p>
-              <p className="text-2xl font-bold text-gray-600">{stats.inactive}</p>
+              <p className="text-xl font-semibold text-gray-600">{stats.inactive}</p>
             </div>
-            <User className="h-8 w-8 text-gray-600" />
+            <User className="h-5 w-5 text-gray-600" />
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border-2 border-gray-200 p-3 hover:shadow-lg transition-all">
+        <div className="bg-white rounded-lg border-2 border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Avg Rating</p>
-              <p className="text-2xl font-bold text-orange-600">{stats.avgRating}</p>
+              <p className="text-xl font-semibold text-orange-600">{stats.avgRating}</p>
             </div>
-            <Star className="h-8 w-8 text-orange-600" />
+            <Star className="h-5 w-5 text-orange-600" />
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border-2 border-gray-200 p-3 hover:shadow-lg transition-all">
+        <div className="bg-white rounded-lg border-2 border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Trips</p>
-              <p className="text-2xl font-bold text-purple-600">{stats.totalTrips}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.totalTrips}</p>
             </div>
-            <TrendingUp className="h-8 w-8 text-purple-600" />
+            <TrendingUp className="h-5 w-5 text-purple-600" />
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border-2 border-red-200 p-3 hover:shadow-lg transition-all">
+        <div className="bg-white rounded-lg border-2 border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Expiring Soon</p>
-              <p className="text-2xl font-bold text-red-600">{stats.expiringSoon}</p>
+              <p className="text-xl font-semibold text-red-600">{stats.expiringSoon}</p>
             </div>
-            <AlertTriangle className="h-8 w-8 text-red-600" />
+            <AlertTriangle className="h-5 w-5 text-red-600" />
           </div>
         </div>
       </div>
@@ -317,13 +297,13 @@ export default function DriverMaster() {
           <div className="flex items-center gap-2">
             {/* Search */}
             <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
               <input
                 type="text"
                 placeholder="Search by name, code, phone, or license..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
@@ -339,31 +319,23 @@ export default function DriverMaster() {
             </button>
 
             {/* Export Button */}
-            <button
-              onClick={handleExport}
-              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2"
-            >
-              <Download className="h-4 w-4" />
-              Export
-            </button>
 
             {/* Add Button */}
-            <button
+            <Button
               onClick={handleAdd}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               Add Driver
-            </button>
+            </Button>
           </div>
 
           {/* Advanced Filters */}
           {showAdvancedFilters && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pt-4 border-t border-gray-200">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pt-3 border-t border-gray-200">
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Status</option>
                 {DRIVER_STATUSES.map((st) => <option key={st} value={st}>{st}</option>)}
@@ -372,7 +344,7 @@ export default function DriverMaster() {
               <select
                 value={licenseTypeFilter}
                 onChange={(e) => setLicenseTypeFilter(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All License Types</option>
                 {DRIVER_LICENSE_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
@@ -385,39 +357,36 @@ export default function DriverMaster() {
       {/* Drivers Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid search={false} emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Driver</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contact</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">License</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Experience</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Vehicle</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Performance</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                <th>Driver</th>
+                <th>Contact</th>
+                <th>License</th>
+                <th>Experience</th>
+                <th>Vehicle</th>
+                <th>Performance</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredDrivers.map((driver) => {
                 const daysToExpiry = Math.floor((driver.licenseExpiry.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
                 const isExpiringSoon = daysToExpiry <= 90 && daysToExpiry > 0;
 
                 return (
-                  <tr key={driver.id} className="hover:bg-blue-50 transition-colors">
-                    <td className="px-3 py-2">
+                  <tr key={driver.id}>
+                    <td>
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
-                          <User className="h-5 w-5 text-blue-600" />
-                        </div>
                         <div>
-                          <div className="text-sm font-medium text-gray-900">{driver.name}</div>
+                          <div className="font-medium text-gray-900">{driver.name}</div>
                           <div className="text-xs text-gray-500">{driver.code}</div>
                         </div>
                       </div>
                     </td>
-                    <td className="px-3 py-2">
-                      <div className="text-sm text-gray-900 flex items-center gap-1">
+                    <td>
+                      <div className="text-gray-900 flex items-center gap-1">
                         <Phone className="h-3 w-3" />
                         {driver.phone}
                       </div>
@@ -426,8 +395,8 @@ export default function DriverMaster() {
                         {driver.email}
                       </div>
                     </td>
-                    <td className="px-3 py-2">
-                      <div className="text-sm text-gray-900">{driver.licenseNumber}</div>
+                    <td>
+                      <div className="text-gray-900">{driver.licenseNumber}</div>
                       <div className="text-xs text-gray-500">{driver.licenseType}</div>
                       {isExpiringSoon && (
                         <div className="text-xs text-red-600 flex items-center gap-1 mt-1">
@@ -436,65 +405,71 @@ export default function DriverMaster() {
                         </div>
                       )}
                     </td>
-                    <td className="px-3 py-2">
-                      <div className="text-sm text-gray-900">{driver.experience} years</div>
+                    <td>
+                      <div className="text-gray-900">{driver.experience} years</div>
                       <div className="text-xs text-gray-500">Since {driver.dateOfJoining.getFullYear()}</div>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       {driver.vehicleAssigned ? (
-                        <div className="text-sm text-gray-900">{driver.vehicleAssigned}</div>
+                        <div className="text-gray-900">{driver.vehicleAssigned}</div>
                       ) : (
-                        <div className="text-sm text-gray-400">Not assigned</div>
+                        <div className="text-gray-400">Not assigned</div>
                       )}
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <div className="flex items-center gap-1">
                         <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
-                        <span className="text-sm font-medium text-gray-900">{driver.rating}</span>
+                        <span className="font-medium text-gray-900">{driver.rating}</span>
                       </div>
                       <div className="text-xs text-gray-500">{driver.totalTrips} trips</div>
                     </td>
-                    <td className="px-3 py-2">
-                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${statusColors[driver.status]}`}>
+                    <td>
+                      <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium border ${statusColors[driver.status]}`}>
                         {driver.status}
                       </span>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <div className="flex gap-2">
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => handleView(driver)}
-                          className="p-2 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors"
+                          className="h-7 w-7"
                           title="View Details"
                         >
-                          <Eye className="h-4 w-4" />
-                        </button>
-                        <button
+                          <Eye />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => handleEdit(driver)}
-                          className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                          className="h-7 w-7"
                           title="Edit"
                         >
-                          <Edit2 className="h-4 w-4" />
-                        </button>
-                        <button
+                          <Edit2 />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => handleDelete(driver)}
-                          className="p-2 text-red-600 hover:bg-red-100 rounded-lg transition-colors"
+                          className="text-red-700 h-7 w-7"
                           title="Delete"
                         >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
+                          <Trash2 />
+                        </Button>
                       </div>
                     </td>
                   </tr>
                 );
               })}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         {/* Empty State */}
         {filteredDrivers.length === 0 && (
-          <div className="text-center py-12">
-            <User className="mx-auto h-12 w-12 text-gray-400" />
+          <div className="text-center py-6">
+            <User className="mx-auto h-5 w-5 text-gray-400" />
             <h3 className="mt-2 text-sm font-medium text-gray-900">No drivers found</h3>
             <p className="mt-1 text-sm text-gray-500">Try adjusting your search or filter criteria.</p>
           </div>
@@ -503,38 +478,37 @@ export default function DriverMaster() {
 
       {/* View Driver Modal */}
       {showViewModal && selectedDriver && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-3 z-50">
-          <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
-            <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-2 flex items-center justify-between">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center p-3 z-50">
+          <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="sticky top-0 px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
               <div>
-                <h2 className="text-2xl font-bold text-white">{selectedDriver.name}</h2>
-                <p className="text-sm text-blue-100">{selectedDriver.code}</p>
+                <h2 className="text-base font-semibold text-gray-900">{selectedDriver.name}</h2>
+                <p className="text-sm text-gray-600">{selectedDriver.code}</p>
               </div>
               <button
                 onClick={() => setShowViewModal(false)}
-                className="text-white hover:text-gray-200 transition-colors"
+                className="text-gray-900 hover:text-gray-600 transition-colors"
               >
-                <X className="h-6 w-6" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="p-6 space-y-3">
+            <div className="p-3 space-y-2">
               {/* Status and Rating */}
               <div className="flex items-center gap-2">
                 <span className={`inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium border ${statusColors[selectedDriver.status]}`}>
                   {selectedDriver.status}
                 </span>
                 <div className="flex items-center gap-2">
-                  <Star className="h-5 w-5 text-yellow-500 fill-yellow-500" />
-                  <span className="text-lg font-bold text-gray-900">{selectedDriver.rating}</span>
+                  <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
+                  <span className="text-base font-semibold text-gray-900">{selectedDriver.rating}</span>
                   <span className="text-sm text-gray-500">({selectedDriver.totalTrips} trips)</span>
                 </div>
               </div>
 
               {/* Personal Information */}
               <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-                <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                  <User className="h-5 w-5 text-blue-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                   Personal Information
                 </h3>
                 <div className="grid grid-cols-2 gap-2">
@@ -563,8 +537,7 @@ export default function DriverMaster() {
 
               {/* Contact Information */}
               <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
-                <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                  <Phone className="h-5 w-5 text-blue-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                   Contact Information
                 </h3>
                 <div className="grid grid-cols-2 gap-2">
@@ -591,8 +564,7 @@ export default function DriverMaster() {
 
               {/* License Information */}
               <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
-                <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                  <CreditCard className="h-5 w-5 text-purple-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                   License Information
                 </h3>
                 <div className="grid grid-cols-2 gap-2">
@@ -620,23 +592,22 @@ export default function DriverMaster() {
               </div>
 
               {/* Action Buttons */}
-              <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-                <button
+              <div className="flex justify-end gap-3 pt-3 border-t border-gray-200">
+                <Button
+                  variant="outline"
                   onClick={() => setShowViewModal(false)}
-                  className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
                 >
                   Close
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={() => {
                     setShowViewModal(false);
                     handleEdit(selectedDriver);
                   }}
-                  className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
                 >
-                  <Edit2 className="h-4 w-4" />
+                  <Edit2 />
                   Edit Driver
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -645,17 +616,17 @@ export default function DriverMaster() {
 
       {/* Add/Edit Driver */}
       {(showAddModal || showEditModal) && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-3 z-50">
-          <div className="bg-white rounded-lg max-w-3xl w-full shadow-2xl max-h-[90vh] flex flex-col">
-            <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-2 flex items-center justify-between rounded-t-lg">
-              <h2 className="text-2xl font-bold text-white">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center p-3 z-50">
+          <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] flex flex-col">
+            <div className="px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
+              <h2 className="text-base font-semibold text-gray-900">
                 {showAddModal ? 'Add New Driver' : `Edit ${selectedDriver?.name ?? 'Driver'}`}
               </h2>
-              <button onClick={closeForm} className="text-white hover:text-gray-200 transition-colors" aria-label="Close">
-                <X className="h-6 w-6" />
+              <button onClick={closeForm} className="text-gray-900 hover:text-gray-600 transition-colors" aria-label="Close">
+                <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="p-4 overflow-y-auto space-y-4">
+            <div className="p-3 overflow-y-auto space-y-3">
               {formErrors.length > 0 && (
                 <ul className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3 list-disc list-inside">
                   {formErrors.map((e) => <li key={e}>{e}</li>)}
@@ -717,17 +688,16 @@ export default function DriverMaster() {
                 <Field label="Notes" wide><textarea rows={2} className={inputCls} value={form.notes} onChange={setField('notes')} /></Field>
               </FormSection>
             </div>
-            <div className="flex justify-end gap-3 p-4 border-t border-gray-200">
-              <button onClick={closeForm} className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+            <div className="flex justify-end gap-3 p-3 border-t border-gray-200">
+              <Button variant="outline" onClick={closeForm}>
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSave}
                 disabled={saving}
-                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors"
               >
                 {saving ? 'Saving…' : showAddModal ? 'Add Driver' : 'Save Changes'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -742,7 +712,7 @@ function FormSection({ title, children }: { title: string; children: React.React
   return (
     <fieldset>
       <legend className="text-sm font-semibold text-gray-900 mb-2">{title}</legend>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">{children}</div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">{children}</div>
     </fieldset>
   );
 }

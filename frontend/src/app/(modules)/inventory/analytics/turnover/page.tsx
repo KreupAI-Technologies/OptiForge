@@ -1,18 +1,17 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import {
   TrendingUp,
   Calendar,
-  Package,
-  BarChart3,
   Download,
-  Filter,
   ArrowUpRight,
   ArrowDownRight,
   Percent,
   PieChart,
-  RefreshCw
+  RefreshCw,
 } from 'lucide-react';
 import {
   TurnoverAnalysisModal,
@@ -181,84 +180,82 @@ export default function InventoryTurnoverPage() {
   };
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
-            <TrendingUp className="w-8 h-8 text-blue-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
             <span>Inventory Turnover Analysis</span>
           </h1>
           <p className="text-gray-600 mt-1">Track inventory turnover ratios and stock rotation efficiency</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button
+          <Button
             onClick={() => setIsTurnoverModalOpen(true)}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2"
           >
-            <RefreshCw className="w-4 h-4" />
+            <RefreshCw />
             <span>Generate Analysis</span>
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={() => setIsABCModalOpen(true)}
-            className="px-4 py-2 border border-purple-600 text-purple-600 rounded-lg hover:bg-purple-50 flex items-center space-x-2"
           >
-            <PieChart className="w-4 h-4" />
+            <PieChart />
             <span>ABC Analysis</span>
-          </button>
-          <button onClick={() => exportToCsv('inventory-turnover', filteredData)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
-            <Download className="w-4 h-4" />
+          </Button>
+          <Button variant="outline" onClick={() => exportToCsv('inventory-turnover', filteredData)}>
+            <Download />
             <span>Export Report</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <TrendingUp className="w-8 h-8 text-blue-600" />
-            <span className="text-2xl font-bold text-blue-900">{avgTurnoverRatio}x</span>
+            <TrendingUp className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{avgTurnoverRatio}x</span>
           </div>
-          <div className="text-sm font-medium text-blue-700">Avg Turnover Ratio</div>
-          <div className="text-xs text-blue-600 mt-1">Annual Average</div>
+          <div className="text-sm font-medium text-gray-600">Avg Turnover Ratio</div>
+          <div className="text-xs text-gray-600 mt-1">Annual Average</div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Calendar className="w-8 h-8 text-purple-600" />
-            <span className="text-2xl font-bold text-purple-900">{avgTurnoverDays}</span>
+            <Calendar className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{avgTurnoverDays}</span>
           </div>
-          <div className="text-sm font-medium text-purple-700">Avg Turnover Days</div>
-          <div className="text-xs text-purple-600 mt-1">Days in Inventory</div>
+          <div className="text-sm font-medium text-gray-600">Avg Turnover Days</div>
+          <div className="text-xs text-gray-600 mt-1">Days in Inventory</div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <ArrowUpRight className="w-8 h-8 text-green-600" />
-            <span className="text-2xl font-bold text-green-900">{fastMovingCount}</span>
+            <ArrowUpRight className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{fastMovingCount}</span>
           </div>
-          <div className="text-sm font-medium text-green-700">Fast Moving Items</div>
-          <div className="text-xs text-green-600 mt-1">Turnover ≥ 8x</div>
+          <div className="text-sm font-medium text-gray-600">Fast Moving Items</div>
+          <div className="text-xs text-gray-600 mt-1">Turnover ≥ 8x</div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <ArrowDownRight className="w-8 h-8 text-red-600" />
-            <span className="text-2xl font-bold text-red-900">{slowMovingCount}</span>
+            <ArrowDownRight className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{slowMovingCount}</span>
           </div>
-          <div className="text-sm font-medium text-red-700">Slow Moving Items</div>
-          <div className="text-xs text-red-600 mt-1">Turnover &lt; 4x</div>
+          <div className="text-sm font-medium text-gray-600">Slow Moving Items</div>
+          <div className="text-xs text-gray-600 mt-1">Turnover &lt; 4x</div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow p-3">
+      <div className="bg-white rounded-lg p-3">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           <select
             value={selectedPeriod}
             onChange={(e) => setSelectedPeriod(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="this-quarter">This Quarter</option>
             <option value="this-year">This Year</option>
@@ -269,7 +266,7 @@ export default function InventoryTurnoverPage() {
           <select
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Categories</option>
             <option value="Hydraulics">Hydraulics</option>
@@ -285,67 +282,67 @@ export default function InventoryTurnoverPage() {
       </div>
 
       {/* Turnover Analysis Table */}
-      <div className="bg-white rounded-lg shadow overflow-hidden">
+      <div className="bg-white rounded-lg overflow-hidden">
         <div className="px-3 py-2 border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900">Item-wise Turnover Analysis</h3>
+          <h3 className="text-sm font-semibold text-gray-900">Item-wise Turnover Analysis</h3>
         </div>
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Item Details</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Avg Inventory</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">COGS</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Turnover Ratio</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Turnover Days</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Classification</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Trend</th>
+                <th>Item Details</th>
+                <th>Category</th>
+                <th>Avg Inventory</th>
+                <th>COGS</th>
+                <th>Turnover Ratio</th>
+                <th>Turnover Days</th>
+                <th>Classification</th>
+                <th>Trend</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredData.map((item, index) => (
-                <tr key={index} className="hover:bg-gray-50">
-                  <td className="px-3 py-2 text-sm">
+                <tr key={index}>
+                  <td>
                     <div className="font-medium text-gray-900">{item.itemCode}</div>
                     <div className="text-xs text-gray-500">{item.itemName}</div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">
+                  <td className="text-gray-600">
                     {item.category}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                  <td className="font-medium text-gray-900">
                     ₹{(item.avgInventory ?? 0).toLocaleString()}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                  <td className="font-medium text-gray-900">
                     ₹{(item.cogs ?? 0).toLocaleString()}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div className="flex items-center space-x-1">
                       <Percent className="w-4 h-4 text-blue-500" />
-                      <span className="text-lg font-bold text-blue-600">{Number(item.turnoverRatio ?? 0).toFixed(1)}x</span>
+                      <span className="text-base font-semibold text-blue-600">{Number(item.turnoverRatio ?? 0).toFixed(1)}x</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm">
+                  <td>
                     <div className="flex items-center space-x-1">
                       <Calendar className="w-4 h-4 text-gray-400" />
                       <span className="font-medium text-gray-900">{item.turnoverDays} days</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getTurnoverColor(item.turnoverRatio)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getTurnoverColor(item.turnoverRatio)}`}>
                       {getTurnoverLabel(item.turnoverRatio)}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     {item.trend === 'up' && (
                       <div className="flex items-center space-x-1 text-green-600">
-                        <ArrowUpRight className="w-5 h-5" />
+                        <ArrowUpRight className="w-4 h-4" />
                         <span className="text-xs font-medium">Improving</span>
                       </div>
                     )}
                     {item.trend === 'down' && (
                       <div className="flex items-center space-x-1 text-red-600">
-                        <ArrowDownRight className="w-5 h-5" />
+                        <ArrowDownRight className="w-4 h-4" />
                         <span className="text-xs font-medium">Declining</span>
                       </div>
                     )}
@@ -356,14 +353,13 @@ export default function InventoryTurnoverPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* Formula Reference */}
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="text-lg font-semibold text-blue-900 mb-3 flex items-center space-x-2">
-          <BarChart3 className="w-5 h-5" />
+        <h3 className="text-sm font-semibold text-blue-900 mb-2 flex items-center space-x-2">
           <span>Turnover Calculation Formula</span>
         </h3>
         <div className="space-y-2 text-sm text-blue-800">

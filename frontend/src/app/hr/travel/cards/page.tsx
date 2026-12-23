@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText, percentText } from '@/lib/date-text';
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { CreditCard, User, DollarSign, Calendar, AlertCircle, Lock, Unlock, Plus, Eye, Download } from 'lucide-react';
@@ -234,7 +235,7 @@ export default function Page() {
     { key: 'department', label: 'Department', sortable: true },
     { key: 'cardLevel', label: 'Level', sortable: true,
       render: (v: string) => (
-        <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getLevelColor(v)}`}>
+        <span className={`px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded ${getLevelColor(v)}`}>
           {v.toUpperCase()}
         </span>
       )
@@ -245,7 +246,7 @@ export default function Page() {
     { key: 'currentBalance', label: 'Outstanding', sortable: true,
       render: (v: number, row: CorporateCard) => (
         <div>
-          <div className="text-sm font-bold text-red-600">₹{v.toLocaleString('en-IN')}</div>
+          <div className="text-sm font-semibold text-red-600">₹{v.toLocaleString('en-IN')}</div>
           <div className="text-xs text-gray-500">
             Available: ₹{((Number(row.availableLimit) || 0) / 1000).toFixed(0)}k
           </div>
@@ -261,7 +262,7 @@ export default function Page() {
     },
     { key: 'status', label: 'Status', sortable: true,
       render: (v: string) => (
-        <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusColor(v)}`}>
+        <span className={`px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded ${getStatusColor(v)}`}>
           {v === 'pending_activation' ? 'Pending' : v.charAt(0).toUpperCase() + v.slice(1)}
         </span>
       )
@@ -269,144 +270,147 @@ export default function Page() {
     { key: 'actions', label: 'Actions', sortable: false,
       render: (_: any, row: CorporateCard) => (
         <div className="flex gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => handleViewDetails(row)}
-            className="p-1 hover:bg-gray-100 rounded"
             title="View details"
           >
-            <Eye className="h-4 w-4 text-gray-600" />
-          </button>
+            <Eye />
+          </Button>
           {row.status === 'active' && (
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => handleBlockCard(row)}
               disabled={actionId === row.id}
-              className="p-1 hover:bg-red-100 rounded disabled:opacity-40"
               title="Block card"
             >
-              <Lock className="h-4 w-4 text-red-600" />
-            </button>
+              <Lock />
+            </Button>
           )}
           {row.status === 'blocked' && (
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => handleUnblockCard(row)}
               disabled={actionId === row.id}
-              className="p-1 hover:bg-green-100 rounded disabled:opacity-40"
               title="Unblock card"
             >
-              <Unlock className="h-4 w-4 text-green-600" />
-            </button>
+              <Unlock />
+            </Button>
           )}
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => handleDownloadStatement(row)}
-            className="p-1 hover:bg-blue-100 rounded"
             title="Download statement"
           >
-            <Download className="h-4 w-4 text-blue-600" />
-          </button>
+            <Download />
+          </Button>
         </div>
       )
     }
   ];
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <CreditCard className="h-8 w-8 text-blue-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Corporate Credit Cards
         </h1>
         <p className="text-gray-600 mt-2">Manage company-issued credit cards for employees</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading corporate cards…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-7 gap-2 mb-3">
-        <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
+      <div className="grid grid-cols-1 md:grid-cols-7 gap-2 mb-2">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Cards</p>
-              <p className="text-2xl font-bold text-blue-600">{stats.totalCards}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.totalCards}</p>
             </div>
-            <CreditCard className="h-10 w-10 text-blue-400" />
+            <CreditCard className="h-5 w-5 text-blue-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-green-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Active</p>
-              <p className="text-2xl font-bold text-green-600">{stats.activeCards}</p>
+              <p className="text-xl font-semibold text-green-600">{stats.activeCards}</p>
             </div>
-            <User className="h-10 w-10 text-green-400" />
+            <User className="h-5 w-5 text-green-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-red-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Blocked</p>
-              <p className="text-2xl font-bold text-red-600">{stats.blockedCards}</p>
+              <p className="text-xl font-semibold text-red-600">{stats.blockedCards}</p>
             </div>
-            <Lock className="h-10 w-10 text-red-400" />
+            <Lock className="h-5 w-5 text-red-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-indigo-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Limit</p>
-              <p className="text-xl font-bold text-indigo-600">₹{((Number(stats.totalLimit) || 0) / 100000).toFixed(1)}L</p>
+              <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalLimit) || 0) / 100000).toFixed(1)}L</p>
             </div>
-            <DollarSign className="h-10 w-10 text-indigo-400" />
+            <DollarSign className="h-5 w-5 text-indigo-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-orange-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Outstanding</p>
-              <p className="text-xl font-bold text-orange-600">₹{((Number(stats.totalOutstanding) || 0) / 1000).toFixed(0)}k</p>
+              <p className="text-xl font-semibold text-orange-600">₹{((Number(stats.totalOutstanding) || 0) / 1000).toFixed(0)}k</p>
             </div>
-            <AlertCircle className="h-10 w-10 text-orange-400" />
+            <AlertCircle className="h-5 w-5 text-orange-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-purple-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Available</p>
-              <p className="text-xl font-bold text-purple-600">₹{((Number(stats.availableLimit) || 0) / 100000).toFixed(1)}L</p>
+              <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.availableLimit) || 0) / 100000).toFixed(1)}L</p>
             </div>
-            <DollarSign className="h-10 w-10 text-purple-400" />
+            <DollarSign className="h-5 w-5 text-purple-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-teal-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Monthly Spend</p>
-              <p className="text-xl font-bold text-teal-600">₹{((Number(stats.monthlySpend) || 0) / 1000).toFixed(0)}k</p>
+              <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.monthlySpend) || 0) / 1000).toFixed(0)}k</p>
             </div>
-            <Calendar className="h-10 w-10 text-teal-400" />
+            <Calendar className="h-5 w-5 text-teal-400" />
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Filter by Status:</label>
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Status</option>
               <option value="active">Active</option>
@@ -420,7 +424,7 @@ export default function Page() {
             <select
               value={selectedCardType}
               onChange={(e) => setSelectedCardType(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Types</option>
               <option value="visa">Visa</option>
@@ -429,20 +433,20 @@ export default function Page() {
             </select>
           </div>
           <div className="flex items-end">
-            <button
+            <Button
               onClick={handleRequestNewCard}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm"
+              className="w-full"
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               Request New Card
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       {/* Cards Table */}
       {rows.length === 0 && !isLoading ? (
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+        <div className="bg-white rounded-lg border border-gray-200">
           <EmptyState
             icon={CreditCard}
             title="No corporate cards found"
@@ -455,22 +459,22 @@ export default function Page() {
       )}
 
       {/* Card Levels Info */}
-      <div className="mt-6 bg-white border border-gray-200 rounded-lg p-3">
-        <h3 className="text-lg font-semibold text-gray-900 mb-2">Card Levels & Limits</h3>
+      <div className="mt-3 bg-white border border-gray-200 rounded-lg p-3">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Card Levels & Limits</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-          <div className="p-4 bg-gray-50 border-l-4 border-gray-600 rounded-lg">
+          <div className="p-3 bg-gray-50 border border-gray-200 rounded-lg">
             <h4 className="font-semibold text-gray-900 mb-2">Silver Card</h4>
             <p className="text-sm text-gray-700">Credit Limit: ₹1,00,000 - ₹1,50,000</p>
             <p className="text-xs text-gray-600 mt-2">For Managers and Senior Staff</p>
             <p className="text-xs text-gray-600">Eligible: Employees with 2+ years tenure</p>
           </div>
-          <div className="p-4 bg-yellow-50 border-l-4 border-yellow-600 rounded-lg">
+          <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
             <h4 className="font-semibold text-gray-900 mb-2">Gold Card</h4>
             <p className="text-sm text-gray-700">Credit Limit: ₹2,00,000 - ₹2,50,000</p>
             <p className="text-xs text-gray-600 mt-2">For Department Heads</p>
             <p className="text-xs text-gray-600">Eligible: Senior managers with frequent travel</p>
           </div>
-          <div className="p-4 bg-purple-50 border-l-4 border-purple-600 rounded-lg">
+          <div className="p-3 bg-purple-50 border border-purple-200 rounded-lg">
             <h4 className="font-semibold text-gray-900 mb-2">Platinum Card</h4>
             <p className="text-sm text-gray-700">Credit Limit: ₹3,00,000 - ₹5,00,000</p>
             <p className="text-xs text-gray-600 mt-2">For Directors and C-Level Executives</p>
@@ -479,27 +483,12 @@ export default function Page() {
         </div>
       </div>
 
-      {/* Info Box */}
-      <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-blue-900 mb-2">Corporate Card Management</h3>
-        <ul className="text-sm text-blue-800 space-y-1">
-          <li>• All transactions are automatically captured and synced with expense system</li>
-          <li>• Monthly statements are generated on 1st of every month</li>
-          <li>• Payment due date is 15th of every month</li>
-          <li>• Cards can be temporarily blocked in case of loss or suspected fraud</li>
-          <li>• Credit limit utilization above 80% triggers automatic alerts</li>
-          <li>• Card renewal process starts 60 days before expiry</li>
-          <li>• Personal expenses on corporate cards must be reimbursed within 7 days</li>
-        </ul>
-      </div>
-
       {/* Card Details Modal */}
       {showDetailsModal && selectedCard && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="p-6 border-b border-gray-200 flex justify-between items-center sticky top-0 bg-white z-10">
-              <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-                <CreditCard className={`h-6 w-6 ${getCardTypeIcon(selectedCard.cardType)}`} />
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-3 border-b border-gray-200 flex justify-between items-center sticky top-0 bg-white z-10">
+              <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
                 Card Details
               </h2>
               <button
@@ -512,12 +501,12 @@ export default function Page() {
               </button>
             </div>
 
-            <div className="p-6 space-y-3">
+            <div className="p-3 space-y-2">
               {/* Card Visual */}
-              <div className={`relative p-3 rounded-xl text-white h-48 ${
-                selectedCard.cardType === 'visa' ? 'bg-gradient-to-br from-blue-500 to-blue-700' :
-                selectedCard.cardType === 'mastercard' ? 'bg-gradient-to-br from-orange-500 to-orange-700' :
-                'bg-gradient-to-br from-green-500 to-green-700'
+              <div className={`relative p-3 rounded-lg text-white h-48 ${
+                selectedCard.cardType === 'visa' ? 'bg-primary-600' :
+                selectedCard.cardType === 'mastercard' ? 'bg-orange-600' :
+                'bg-green-600'
               }`}>
                 <div className="flex justify-between items-start">
                   <div>
@@ -528,11 +517,11 @@ export default function Page() {
                     {(selectedCard.cardLevel ?? '').toUpperCase()}
                   </span>
                 </div>
-                <div className="mt-8">
+                <div className="mt-3">
                   <p className="text-xs opacity-80 mb-1">Card Number</p>
-                  <p className="text-xl font-mono tracking-wider">{selectedCard.cardNumber}</p>
+                  <p className="text-xl font-mono">{selectedCard.cardNumber}</p>
                 </div>
-                <div className="flex justify-between items-end mt-6">
+                <div className="flex justify-between items-end mt-3">
                   <div>
                     <p className="text-xs opacity-80">Cardholder</p>
                     <p className="font-semibold">{selectedCard.cardholderName}</p>
@@ -546,7 +535,7 @@ export default function Page() {
 
               {/* Cardholder Information */}
               <div className="bg-gray-50 rounded-lg p-3">
-                <h3 className="text-sm font-semibold text-gray-900 mb-3">Cardholder Information</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Cardholder Information</h3>
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
                     <p className="text-gray-600">Employee Code</p>
@@ -562,7 +551,7 @@ export default function Page() {
                   </div>
                   <div>
                     <p className="text-gray-600">Status</p>
-                    <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusColor(selectedCard.status)}`}>
+                    <span className={`px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded ${getStatusColor(selectedCard.status)}`}>
                       {selectedCard.status === 'pending_activation' ? 'Pending' : (selectedCard.status ?? '').charAt(0).toUpperCase() + (selectedCard.status ?? '').slice(1)}
                     </span>
                   </div>
@@ -570,23 +559,23 @@ export default function Page() {
               </div>
 
               {/* Credit Information */}
-              <div className="bg-blue-50 rounded-lg p-3">
-                <h3 className="text-sm font-semibold text-gray-900 mb-3">Credit Information</h3>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Credit Information</h3>
                 <div className="grid grid-cols-3 gap-2">
                   <div>
                     <p className="text-xs text-gray-600 mb-1">Credit Limit</p>
-                    <p className="text-xl font-bold text-blue-600">₹{(selectedCard.creditLimit ?? 0).toLocaleString('en-IN')}</p>
+                    <p className="text-xl font-semibold text-gray-900">₹{(selectedCard.creditLimit ?? 0).toLocaleString('en-IN')}</p>
                   </div>
                   <div>
                     <p className="text-xs text-gray-600 mb-1">Available Limit</p>
-                    <p className="text-xl font-bold text-green-600">₹{(selectedCard.availableLimit ?? 0).toLocaleString('en-IN')}</p>
+                    <p className="text-xl font-semibold text-gray-900">₹{(selectedCard.availableLimit ?? 0).toLocaleString('en-IN')}</p>
                   </div>
                   <div>
                     <p className="text-xs text-gray-600 mb-1">Current Balance</p>
-                    <p className="text-xl font-bold text-red-600">₹{(selectedCard.currentBalance ?? 0).toLocaleString('en-IN')}</p>
+                    <p className="text-xl font-semibold text-gray-900">₹{(selectedCard.currentBalance ?? 0).toLocaleString('en-IN')}</p>
                   </div>
                 </div>
-                <div className="mt-4">
+                <div className="mt-3">
                   <div className="flex justify-between text-xs text-gray-600 mb-1">
                     <span>Credit Utilization</span>
                     <span>{percentText(selectedCard.currentBalance, selectedCard.creditLimit, 1)}%</span>
@@ -606,11 +595,11 @@ export default function Page() {
 
               {/* Transaction Information */}
               <div className="bg-purple-50 rounded-lg p-3">
-                <h3 className="text-sm font-semibold text-gray-900 mb-3">Transaction Information</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Transaction Information</h3>
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
                     <p className="text-gray-600">Monthly Spend</p>
-                    <p className="text-lg font-bold text-purple-600">₹{(selectedCard.monthlySpend ?? 0).toLocaleString('en-IN')}</p>
+                    <p className="text-base font-semibold text-purple-600">₹{(selectedCard.monthlySpend ?? 0).toLocaleString('en-IN')}</p>
                   </div>
                   <div>
                     <p className="text-gray-600">Last Transaction</p>
@@ -631,7 +620,7 @@ export default function Page() {
 
               {/* Card Dates */}
               <div className="bg-gray-50 rounded-lg p-3">
-                <h3 className="text-sm font-semibold text-gray-900 mb-3">Important Dates</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Important Dates</h3>
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
                     <p className="text-gray-600">Issue Date</p>
@@ -649,45 +638,46 @@ export default function Page() {
               </div>
 
               {/* Actions */}
-              <div className="flex gap-3 pt-4 border-t border-gray-200">
-                <button
+              <div className="flex gap-3 pt-3 border-t border-gray-200">
+                <Button
                   onClick={() => handleDownloadStatement(selectedCard)}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium"
+                  className="flex-1 h-auto py-2 whitespace-normal flex-col"
                 >
-                  <Download className="h-4 w-4" />
+                  <Download />
                   Download Statement
               {selectedCard.purpose && (
-                <div className="bg-yellow-50 rounded-lg p-3 text-sm text-gray-800 mb-3">
+                <div className="bg-yellow-50 rounded-lg p-3 text-sm text-gray-800 mb-2">
                   <h3 className="font-semibold text-gray-900 mb-1">Request</h3>
                   <p className="capitalize">{selectedCard.purpose.replace(/_/g, ' ')}</p>
                   {selectedCard.justification && <p className="mt-1">{selectedCard.justification}</p>}
                   {selectedCard.managerName && <p className="mt-1 text-gray-600">Manager: {selectedCard.managerName}</p>}
                 </div>
               )}
-                </button>
+                </Button>
                 {selectedCard.status === 'active' && (
-                  <button
+                  <Button
+                    variant="destructive"
                     onClick={() => {
                       handleBlockCard(selectedCard);
                       setShowDetailsModal(false);
                     }}
-                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium"
+                    className="flex-1"
                   >
-                    <Lock className="h-4 w-4" />
+                    <Lock />
                     Block Card
-                  </button>
+                  </Button>
                 )}
                 {selectedCard.status === 'blocked' && (
-                  <button
+                  <Button
                     onClick={() => {
                       handleUnblockCard(selectedCard);
                       setShowDetailsModal(false);
                     }}
-                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium"
+                    className="flex-1"
                   >
-                    <Unlock className="h-4 w-4" />
+                    <Unlock />
                     Unblock Card
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>
@@ -697,11 +687,10 @@ export default function Page() {
 
       {/* Request New Card Modal */}
       {showRequestModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="p-6 border-b border-gray-200 flex justify-between items-center sticky top-0 bg-white z-10">
-              <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-                <Plus className="h-6 w-6 text-blue-600" />
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-3 border-b border-gray-200 flex justify-between items-center sticky top-0 bg-white z-10">
+              <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
                 Request New Corporate Card
               </h2>
               <button
@@ -714,18 +703,18 @@ export default function Page() {
               </button>
             </div>
 
-            <div className="p-6">
+            <div className="p-3">
               {requestError && (
-                <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{requestError}</div>
+                <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{requestError}</div>
               )}
               <form ref={requestFormRef} onSubmit={(e) => {
                 e.preventDefault();
                 handleSubmitCardRequest();
               }}>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   {/* Employee Information */}
                   <div className="bg-gray-50 rounded-lg p-3">
-                    <h3 className="text-sm font-semibold text-gray-900 mb-3">Employee Information</h3>
+                    <h3 className="text-sm font-semibold text-gray-900 mb-2">Employee Information</h3>
                     <div className="grid grid-cols-2 gap-2">
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">Employee Name *</label>
@@ -733,7 +722,7 @@ export default function Page() {
                           name="cardholderName"
                           type="text"
                           required
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="Full name"
                         />
                       </div>
@@ -743,7 +732,7 @@ export default function Page() {
                           name="employeeCode"
                           type="text"
                           required
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="e.g., EMP123"
                         />
                       </div>
@@ -752,7 +741,7 @@ export default function Page() {
                         <select
                           name="department"
                           required
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         >
                           <option value="">Select department</option>
                           <option value="sales">Sales</option>
@@ -771,7 +760,7 @@ export default function Page() {
                           name="designation"
                           type="text"
                           required
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="e.g., Manager"
                         />
                       </div>
@@ -780,14 +769,14 @@ export default function Page() {
 
                   {/* Card Details */}
                   <div className="bg-blue-50 rounded-lg p-3">
-                    <h3 className="text-sm font-semibold text-gray-900 mb-3">Card Details</h3>
+                    <h3 className="text-sm font-semibold text-gray-900 mb-2">Card Details</h3>
                     <div className="grid grid-cols-2 gap-2">
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">Card Type *</label>
                         <select
                           name="cardType"
                           required
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         >
                           <option value="">Select card type</option>
                           <option value="visa">Visa</option>
@@ -800,7 +789,7 @@ export default function Page() {
                         <select
                           name="cardLevel"
                           required
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         >
                           <option value="">Select level</option>
                           <option value="silver">Silver (₹1L - ₹1.5L)</option>
@@ -817,7 +806,7 @@ export default function Page() {
                           min="100000"
                           max="500000"
                           step="10000"
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="e.g., 150000"
                         />
                         <p className="text-xs text-gray-500 mt-1">Amount should be between ₹1,00,000 and ₹5,00,000</p>
@@ -827,14 +816,14 @@ export default function Page() {
 
                   {/* Justification */}
                   <div className="bg-yellow-50 rounded-lg p-3">
-                    <h3 className="text-sm font-semibold text-gray-900 mb-3">Request Justification</h3>
+                    <h3 className="text-sm font-semibold text-gray-900 mb-2">Request Justification</h3>
                     <div className="space-y-2">
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">Purpose *</label>
                         <select
                           name="purpose"
                           required
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         >
                           <option value="">Select purpose</option>
                           <option value="frequent_travel">Frequent Business Travel</option>
@@ -854,7 +843,7 @@ export default function Page() {
                           required
                           min="5000"
                           step="1000"
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="e.g., 50000"
                         />
                         <p className="text-xs text-gray-500 mt-1">Estimated monthly spend on the card</p>
@@ -865,7 +854,7 @@ export default function Page() {
                           name="justification"
                           required
                           rows={4}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                          className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="Please provide detailed justification for the card request, including frequency of travel, typical expenses, and business need..."
                         />
                       </div>
@@ -875,7 +864,7 @@ export default function Page() {
                           name="managerName"
                           type="text"
                           required
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="Manager name and email"
                         />
                       </div>
@@ -914,22 +903,23 @@ export default function Page() {
                   </div>
 
                   {/* Action Buttons */}
-                  <div className="flex gap-3 pt-4 border-t border-gray-200">
-                    <button
+                  <div className="flex gap-3 pt-3 border-t border-gray-200">
+                    <Button
+                      variant="outline"
                       type="button"
                       onClick={() => setShowRequestModal(false)}
                       disabled={requesting}
-                      className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium disabled:opacity-50"
+                      className="flex-1"
                     >
                       Cancel
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="submit"
                       disabled={requesting}
-                      className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium disabled:opacity-60"
+                      className="flex-1"
                     >
                       {requesting ? 'Submitting…' : 'Submit Request'}
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </form>

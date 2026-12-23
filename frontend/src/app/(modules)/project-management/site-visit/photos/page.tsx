@@ -10,21 +10,13 @@ import { useState, useRef, useEffect } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import {
   ArrowLeft,
   Upload,
-  Clock,
-  Trash2,
-  Eye,
-  Download,
   Camera,
   FileImage,
-  CheckCircle,
-  Calendar,
-  Image as ImageIcon
+  Image as ImageIcon,
 } from 'lucide-react';
 import { openUrl } from '@/lib/safe-url';
 
@@ -176,28 +168,28 @@ export default function PhotoDocumentationPage() {
   };
 
   return (
-    <div className="w-full h-screen overflow-y-auto overflow-x-hidden bg-gray-50 flex flex-col">
+    <div className="w-full h-screen overflow-y-auto overflow-x-hidden flex flex-col">
       {!projectId ? (
-        <div className="w-full py-2 space-y-6">
-          <div className="flex items-center gap-2 mb-3">
+        <div className="w-full py-2 space-y-2">
+          <div className="flex items-center gap-2 mb-2">
             <Button variant="ghost" onClick={() => router.back()} className="p-0 hover:bg-transparent">
-              <ArrowLeft className="w-6 h-6 text-gray-600" />
+              <ArrowLeft className="w-4 h-4 text-gray-600" />
             </Button>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Select Project for Photos</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Select Project for Photos</h1>
               <p className="text-sm text-gray-500">Choose a project to document with photos</p>
             </div>
           </div>
 
           {loading ? (
-            <div className="flex flex-col items-center justify-center py-20">
+            <div className="flex flex-col items-center justify-center py-6">
               <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
-              <p className="mt-4 text-gray-500">Loading projects...</p>
+              <p className="mt-3 text-gray-500">Loading projects...</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
               {projects.map((project) => (
-                <Card key={project.id} className="hover:shadow-md transition-shadow">
+                <Card key={project.id}>
                   <CardHeader className="pb-3">
                     <div className="flex justify-between items-start">
                       <Badge variant="outline" className="mb-2">{project.projectCode}</Badge>
@@ -238,10 +230,10 @@ export default function PhotoDocumentationPage() {
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <Button variant="ghost" onClick={() => router.push('/project-management/site-visit/photos')} className="p-0 hover:bg-transparent">
-                <ArrowLeft className="w-6 h-6 text-gray-600" />
+                <ArrowLeft className="w-4 h-4 text-gray-600" />
               </Button>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">Photo Documentation</h1>
+                <h1 className="text-xl font-semibold text-gray-900">Photo Documentation</h1>
                 <p className="text-sm text-gray-500">
                   {selectedProject?.name} • Step 2.6: Capture site photos for reference
                 </p>
@@ -259,21 +251,21 @@ export default function PhotoDocumentationPage() {
                 multiple
                 accept="image/*"
               />
-              <Button className="bg-blue-600 hover:bg-blue-700" onClick={handleUploadClick}>
+              <Button onClick={handleUploadClick}>
                 <Upload className="w-4 h-4 mr-2" />
                 Upload Photos
               </Button>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
             {/* Upload Area */}
             <Card className="md:col-span-3 border-dashed border-2 bg-gray-50/50 hover:bg-gray-50 transition-colors">
               <CardContent className="flex flex-col items-center justify-center py-12 text-center cursor-pointer" onClick={handleUploadClick}>
-                <div className="p-4 bg-blue-100 rounded-full mb-2 text-blue-600">
-                  <Camera className="w-8 h-8" />
+                <div className="flex-shrink-0 text-gray-400">
+                  <Camera className="h-4 w-4" />
                 </div>
-                <h3 className="text-lg font-semibold text-gray-900">Drag & Drop or Click to Upload</h3>
+                <h3 className="text-sm font-semibold text-gray-900">Drag & Drop or Click to Upload</h3>
                 <p className="text-sm text-gray-500 mt-1">Support for JPG, PNG, HEIC</p>
               </CardContent>
             </Card>
@@ -286,10 +278,10 @@ export default function PhotoDocumentationPage() {
                     <img src={photo.url} alt={photo.name} className="w-full h-full object-cover" />
                   ) : (
                     <div className="absolute inset-0 flex items-center justify-center text-gray-400 bg-gray-100">
-                      <ImageIcon className="w-12 h-12 opacity-50" />
+                      <ImageIcon className="w-5 h-5 opacity-50" />
                     </div>
                   )}
-                  <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                  <div className="absolute inset-0 bg-gray-950/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                     <Button variant="outline" size="sm" onClick={() => openUrl(photo.url || '#', '_blank')}>
                       View
                     </Button>
@@ -313,8 +305,8 @@ export default function PhotoDocumentationPage() {
 
             {/* Empty gallery state */}
             {photos.length === 0 && (
-              <div className="md:col-span-3 text-center py-8 text-gray-500">
-                <FileImage className="w-10 h-10 mx-auto mb-2 opacity-40" />
+              <div className="md:col-span-3 text-center py-6 text-gray-500">
+                <FileImage className="w-5 h-5 mx-auto mb-2 opacity-40" />
                 <p className="text-sm">No photos yet. Use “Upload Photos” to add site images.</p>
               </div>
             )}

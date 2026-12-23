@@ -1,16 +1,14 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import { percentOf } from '@/lib/date-text';
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Download } from 'lucide-react';
 import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow';
 import { fetchReportDataset } from '@/services/reports-management.service';
-import { exportReport } from '@/lib/report-export';
 
 /**
  * Bank reconciliation position per bank account, from the live dataset
@@ -90,10 +88,10 @@ export default function BankReconciliationReport() {
   const total = account ? account.reconciledCount + account.unmatchedCount : 0;
 
   return (
-    <div className="w-full p-3">
+    <div className="p-3">
       <div className="flex flex-wrap justify-between items-center gap-2 mb-3">
         <div>
-          <h1 className="text-3xl font-bold mb-2">Bank Reconciliation Report</h1>
+          <h1 className="text-xl font-semibold mb-2">Bank Reconciliation Report</h1>
           <p className="text-gray-600">
             Book balance against the bank statement, with everything not yet reconciled
           </p>
@@ -103,7 +101,7 @@ export default function BankReconciliationReport() {
             <select
               value={selected}
               onChange={(e) => setSelected(e.target.value)}
-              className="px-4 py-2 border rounded-lg"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
               aria-label="Bank account"
             >
               {accounts.map((a) => (
@@ -114,20 +112,6 @@ export default function BankReconciliationReport() {
               ))}
             </select>
           )}
-          <Button
-            variant="outline"
-            disabled={!account}
-            onClick={() =>
-              account &&
-              exportReport(`Bank Reconciliation - ${account.name}`, {
-                ...account,
-                unmatched: undefined,
-              })
-            }
-          >
-            <Download className="mr-2 h-4 w-4" />
-            Export
-          </Button>
         </div>
       </div>
 
@@ -148,18 +132,18 @@ export default function BankReconciliationReport() {
       {account && (
         <>
           {!account.linkedToLedger && (
-            <p className="mb-3 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+            <p className="mb-2 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
               This bank account is not linked to a ledger account, so it has no book balance. Link
               it under Finance &gt; Bank accounts.
             </p>
           )}
           {account.bankBalance === null && (
-            <p className="mb-3 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+            <p className="mb-2 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
               No bank statement imported yet for this account.
             </p>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
             <ClickableKPICard
               title="Book Balance"
               value={money(account.bookBalance)}
@@ -189,8 +173,8 @@ export default function BankReconciliationReport() {
           </div>
 
           <Card className="mb-3">
-            <div className="flex items-center justify-between px-6 py-4">
-              <h3 className="text-lg font-semibold">Not Yet Reconciled ({account.unmatchedCount})</h3>
+            <div className="flex items-center justify-between px-3 py-3">
+              <h3 className="text-sm font-semibold">Not Yet Reconciled ({account.unmatchedCount})</h3>
               <Link
                 href="/finance/cash/bank-reconciliation"
                 className="text-sm text-blue-600 hover:underline"
@@ -199,26 +183,26 @@ export default function BankReconciliationReport() {
               </Link>
             </div>
             <CardContent className="p-0">
-              <table className="w-full">
-                <thead className="bg-gray-50">
+              <DataGrid>
+                <thead>
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Date</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Side</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">
+                    <th>Date</th>
+                    <th>Side</th>
+                    <th>
                       Description
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">
+                    <th>
                       Reference
                     </th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">
+                    <th className="text-right">
                       Amount
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y">
+                <tbody>
                   {(account.unmatched ?? []).length === 0 && (
                     <tr>
-                      <td colSpan={5} className="px-4 py-6 text-center text-sm text-gray-500">
+                      <td colSpan={5} className="text-center text-gray-500">
                         Everything is reconciled.
                       </td>
                     </tr>
@@ -228,14 +212,14 @@ export default function BankReconciliationReport() {
                       key={line.id}
                       onClick={() => router.push('/finance/cash/bank-reconciliation')}
                     >
-                      <td className="px-4 py-3 text-sm">{line.date}</td>
-                      <td className="px-4 py-3 text-sm">
+                      <td>{line.date}</td>
+                      <td>
                         {line.side === 'Bank' ? 'Bank statement' : 'Books'}
                       </td>
-                      <td className="px-4 py-3 text-sm">{line.description}</td>
-                      <td className="px-4 py-3 text-sm text-gray-500">{line.reference}</td>
+                      <td>{line.description}</td>
+                      <td className="text-gray-500">{line.reference}</td>
                       <td
-                        className={`px-4 py-3 text-sm text-right font-semibold ${line.amount >= 0 ? 'text-green-600' : 'text-red-600'}`}
+                        className={`px-4 py-3 text-right font-semibold ${line.amount >= 0 ? 'text-green-600' : 'text-red-600'}`}
                       >
                         {line.amount >= 0 ? '+' : '−'}
                         {money(Math.abs(line.amount))}
@@ -243,7 +227,7 @@ export default function BankReconciliationReport() {
                     </ClickableTableRow>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
               {account.unmatchedCount > (account.unmatched ?? []).length && (
                 <p className="px-4 py-2 text-xs text-gray-500">
                   Showing the latest {(account.unmatched ?? []).length}.{' '}
@@ -255,7 +239,7 @@ export default function BankReconciliationReport() {
             </CardContent>
           </Card>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
             <Card>
               <CardHeader>
                 <CardTitle>Bank Side</CardTitle>

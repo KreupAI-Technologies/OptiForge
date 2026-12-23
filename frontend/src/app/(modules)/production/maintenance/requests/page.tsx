@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useCallback } from 'react';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { useRouter } from 'next/navigation';
@@ -15,9 +16,7 @@ import {
   Calendar,
   FileText,
   Eye,
-  Edit,
   X as XIcon,
-  MessageSquare
 } from 'lucide-react';
 
 interface MaintenanceRequest {
@@ -123,15 +122,6 @@ export default function MaintenanceRequestsPage() {
     }
   };
 
-  const getRequestTypeIcon = (type: string) => {
-    switch (type) {
-      case 'breakdown': return '🔴';
-      case 'preventive': return '🛡️';
-      case 'corrective': return '⚠️';
-      case 'inspection': return '🔍';
-      default: return '🔧';
-    }
-  };
 
   const handleViewRequest = (request: MaintenanceRequest) => {
     setSelectedRequest(request);
@@ -194,84 +184,84 @@ export default function MaintenanceRequestsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2">
+    <div className="p-3">
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading maintenance requests…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertTriangle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {actionError && !showCreateModal && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertTriangle className="h-4 w-4" />
           {actionError}
         </div>
       )}
       {/* Header */}
-      <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div className="mb-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Maintenance Requests</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Maintenance Requests</h1>
             <p className="text-sm text-gray-500 mt-1">Create and manage maintenance requests</p>
           </div>
         </div>
-        <button
+        <Button
           onClick={handleCreateRequest}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
         >
-          <Plus className="w-4 h-4" />
+          <Plus />
           New Request
-        </button>
+        </Button>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
         <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Requests</p>
-              <p className="text-2xl font-bold text-gray-900">{totalRequests}</p>
+              <p className="text-xl font-semibold text-gray-900">{totalRequests}</p>
             </div>
-            <FileText className="w-8 h-8 text-blue-600" />
+            <FileText className="w-5 h-5 text-blue-600" />
           </div>
         </div>
         <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Pending</p>
-              <p className="text-2xl font-bold text-yellow-600">{pending}</p>
+              <p className="text-xl font-semibold text-yellow-600">{pending}</p>
             </div>
-            <Clock className="w-8 h-8 text-yellow-600" />
+            <Clock className="w-5 h-5 text-yellow-600" />
           </div>
         </div>
         <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">In Progress</p>
-              <p className="text-2xl font-bold text-orange-600">{inProgress}</p>
+              <p className="text-xl font-semibold text-orange-600">{inProgress}</p>
             </div>
-            <AlertTriangle className="w-8 h-8 text-orange-600" />
+            <AlertTriangle className="w-5 h-5 text-orange-600" />
           </div>
         </div>
         <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Completed</p>
-              <p className="text-2xl font-bold text-green-600">{completed}</p>
+              <p className="text-xl font-semibold text-green-600">{completed}</p>
             </div>
-            <CheckCircle className="w-8 h-8 text-green-600" />
+            <CheckCircle className="w-5 h-5 text-green-600" />
           </div>
         </div>
       </div>
@@ -280,21 +270,21 @@ export default function MaintenanceRequestsPage() {
       <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search requests..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <div className="relative">
-            <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none"
+              className="h-8 w-full pl-8 appearance-none rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Status</option>
               <option value="pending">Pending</option>
@@ -305,11 +295,11 @@ export default function MaintenanceRequestsPage() {
             </select>
           </div>
           <div className="relative">
-            <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <select
               value={filterPriority}
               onChange={(e) => setFilterPriority(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none"
+              className="h-8 w-full pl-8 appearance-none rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Priorities</option>
               <option value="critical">Critical</option>
@@ -324,19 +314,19 @@ export default function MaintenanceRequestsPage() {
       {/* Requests List */}
       <div className="space-y-2">
         {filteredRequests.map((request) => (
-          <div key={request.id} className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-md transition-shadow">
+          <div key={request.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="text-lg font-bold text-gray-900">{request.requestNumber}</span>
-                  <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(request.status)}`}>
+                  <span className="text-base font-semibold text-gray-900">{request.requestNumber}</span>
+                  <span className={`px-1.5 py-0.5 text-xs font-medium rounded ${getStatusColor(request.status)}`}>
                     {request.status}
                   </span>
-                  <span className={`px-2 py-1 text-xs font-medium rounded-full ${getPriorityColor(request.priority)}`}>
+                  <span className={`px-1.5 py-0.5 text-xs font-medium rounded ${getPriorityColor(request.priority)}`}>
                     {request.priority}
                   </span>
                   <span className="text-sm">
-                    {getRequestTypeIcon(request.requestType)} {request.requestType}
+                    {request.requestType}
                   </span>
                 </div>
                 <div className="mb-2">
@@ -344,7 +334,7 @@ export default function MaintenanceRequestsPage() {
                   <span className="text-gray-600"> - {request.equipmentName}</span>
                 </div>
                 <p className="text-sm text-gray-600 mb-2">{request.description}</p>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm text-gray-600">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm text-gray-600">
                   <div className="flex items-center gap-1">
                     <User className="w-4 h-4" />
                     <span>{request.requestedBy}</span>
@@ -373,29 +363,33 @@ export default function MaintenanceRequestsPage() {
                 )}
               </div>
               <div className="flex items-center gap-2 ml-4">
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => handleViewRequest(request)}
-                  className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg"
                   title="View Details"
                 >
-                  <Eye className="w-5 h-5" />
-                </button>
+                  <Eye />
+                </Button>
                 {request.status === 'pending' && (
                   <>
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={() => handleApproveRequest(request)}
-                      className="p-2 text-green-600 hover:bg-green-50 rounded-lg"
                       title="Approve"
                     >
-                      <CheckCircle className="w-5 h-5" />
-                    </button>
-                    <button
+                      <CheckCircle />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={() => handleRejectRequest(request)}
-                      className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                      className="text-red-700"
                       title="Reject"
                     >
-                      <XIcon className="w-5 h-5" />
-                    </button>
+                      <XIcon />
+                    </Button>
                   </>
                 )}
               </div>
@@ -406,15 +400,15 @@ export default function MaintenanceRequestsPage() {
 
       {/* View Request Modal */}
       {selectedRequest && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
           <div className="bg-white rounded-lg p-3 w-full max-w-3xl max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-start mb-2">
-              <h2 className="text-xl font-bold text-gray-900">Request Details - {selectedRequest.requestNumber}</h2>
+              <h2 className="text-base font-semibold text-gray-900">Request Details - {selectedRequest.requestNumber}</h2>
               <button
                 onClick={() => setSelectedRequest(null)}
                 className="text-gray-400 hover:text-gray-600"
               >
-                <XIcon className="w-6 h-6" />
+                <XIcon className="w-4 h-4" />
               </button>
             </div>
             <div className="space-y-2">
@@ -437,13 +431,13 @@ export default function MaintenanceRequestsPage() {
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-700">Priority</label>
-                  <span className={`inline-block px-2 py-1 text-xs font-medium rounded-full ${getPriorityColor(selectedRequest.priority)}`}>
+                  <span className={`inline-block px-1.5 py-0.5 text-xs font-medium rounded ${getPriorityColor(selectedRequest.priority)}`}>
                     {selectedRequest.priority}
                   </span>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-700">Status</label>
-                  <span className={`inline-block px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(selectedRequest.status)}`}>
+                  <span className={`inline-block px-1.5 py-0.5 text-xs font-medium rounded ${getStatusColor(selectedRequest.status)}`}>
                     {selectedRequest.status}
                   </span>
                 </div>
@@ -481,13 +475,13 @@ export default function MaintenanceRequestsPage() {
                 <p className="text-gray-900 mt-1">{selectedRequest.description}</p>
               </div>
             </div>
-            <div className="mt-6 flex justify-end gap-2">
-              <button
+            <div className="mt-3 flex justify-end gap-2">
+              <Button
+                variant="outline"
                 onClick={() => setSelectedRequest(null)}
-                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
               >
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -495,9 +489,9 @@ export default function MaintenanceRequestsPage() {
 
       {/* Create Request Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
           <div className="bg-white rounded-lg p-3 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <h2 className="text-xl font-bold text-gray-900 mb-2">Create New Maintenance Request</h2>
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Create New Maintenance Request</h2>
             {actionError && (
               <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                 {actionError}
@@ -510,7 +504,7 @@ export default function MaintenanceRequestsPage() {
                   type="text"
                   value={form.equipmentCode}
                   onChange={(e) => setForm({ ...form, equipmentCode: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg"
+                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -519,7 +513,7 @@ export default function MaintenanceRequestsPage() {
                   type="text"
                   value={form.equipmentName}
                   onChange={(e) => setForm({ ...form, equipmentName: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg"
+                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -528,7 +522,7 @@ export default function MaintenanceRequestsPage() {
                   type="text"
                   value={form.location}
                   onChange={(e) => setForm({ ...form, location: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg"
+                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -536,7 +530,7 @@ export default function MaintenanceRequestsPage() {
                 <select
                   value={form.requestType}
                   onChange={(e) => setForm({ ...form, requestType: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg"
+                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="breakdown">Breakdown</option>
                   <option value="preventive">Preventive</option>
@@ -549,7 +543,7 @@ export default function MaintenanceRequestsPage() {
                 <select
                   value={form.priority}
                   onChange={(e) => setForm({ ...form, priority: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg"
+                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="critical">Critical</option>
                   <option value="high">High</option>
@@ -563,7 +557,7 @@ export default function MaintenanceRequestsPage() {
                   type="text"
                   value={form.requestedBy}
                   onChange={(e) => setForm({ ...form, requestedBy: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg"
+                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -573,7 +567,7 @@ export default function MaintenanceRequestsPage() {
                   min={0}
                   value={form.estimatedCost}
                   onChange={(e) => setForm({ ...form, estimatedCost: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg"
+                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div className="md:col-span-2">
@@ -582,25 +576,24 @@ export default function MaintenanceRequestsPage() {
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                   rows={3}
-                  className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg"
+                  className="py-1.5 w-full mt-1 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
             <div className="flex justify-end gap-2">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => { setShowCreateModal(false); setActionError(null); }}
                 disabled={submitting}
-                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 disabled:opacity-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSubmitRequest}
                 disabled={submitting}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
               >
                 {submitting ? 'Submitting…' : 'Submit Request'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

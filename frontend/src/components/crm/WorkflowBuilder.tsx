@@ -1,17 +1,14 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import {
   Play,
-  Pause,
   Plus,
   Trash2,
   Edit,
-  GitBranch,
-  Clock,
   Filter,
   Send,
-  Bell,
   UserPlus,
   Tag,
   CheckCircle,
@@ -19,7 +16,6 @@ import {
   Zap,
   Settings,
   Save,
-  Eye,
 } from 'lucide-react';
 
 export type TriggerType = 'record_created' | 'record_updated' | 'field_changed' | 'time_based' | 'manual';
@@ -193,46 +189,45 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
   return (
     <div className={`bg-white rounded-lg border border-gray-200 ${className}`}>
       {/* Header */}
-      <div className="p-6 border-b border-gray-200">
+      <div className="p-3 border-b border-gray-200">
         <div className="flex items-center justify-between">
           <div className="flex-1">
             <input
               type="text"
               value={workflow.name}
               onChange={(e) => setWorkflow({ ...workflow, name: e.target.value })}
-              className="text-2xl font-bold text-gray-900 bg-transparent border-0 focus:outline-none focus:ring-0 px-0"
+              className="text-xl font-semibold text-gray-900 bg-transparent border-0 px-0"
               placeholder="Workflow Name"
             />
             <textarea
               value={workflow.description || ''}
               onChange={(e) => setWorkflow({ ...workflow, description: e.target.value })}
-              className="mt-2 w-full text-sm text-gray-600 bg-transparent border-0 focus:outline-none focus:ring-0 px-0 resize-none"
+              className="mt-2 w-full text-sm text-gray-600 bg-transparent border-0 px-0 resize-none"
               placeholder="Add a description..."
               rows={2}
             />
           </div>
           <div className="flex items-center space-x-2">
-            <button
+            <Button
+              variant="outline"
               onClick={() => onTest && onTest(workflow)}
-              className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center space-x-2"
             >
-              <Play className="h-4 w-4" />
+              <Play />
               <span>Test</span>
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => onSave && onSave(workflow)}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
             >
-              <Save className="h-4 w-4" />
+              <Save />
               <span>Save</span>
-            </button>
+            </Button>
           </div>
         </div>
 
         {/* Status Badge */}
-        <div className="mt-4 flex items-center space-x-2">
+        <div className="mt-3 flex items-center space-x-2">
           <span
-            className={`px-3 py-1 rounded-full text-xs font-semibold ${
+            className={`px-1.5 py-0.5 rounded text-xs font-semibold ${
               workflow.status === 'active'
                 ? 'bg-green-100 text-green-700'
                 : workflow.status === 'inactive'
@@ -246,7 +241,7 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
             value={workflow.status}
             onChange={(e) => setWorkflow({ ...workflow, status: e.target.value as Workflow['status'] })}
             aria-label="Workflow status"
-            className="px-2 py-1 border border-gray-300 rounded text-xs"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="draft">Draft</option>
             <option value="active">Active (runs automatically)</option>
@@ -259,18 +254,18 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
       </div>
 
       {/* Workflow Builder */}
-      <div className="p-6">
-        <div className="space-y-8">
+      <div className="p-3">
+        <div className="space-y-2">
           {/* Trigger Section */}
           <div>
             <div className="flex items-center space-x-2 mb-2">
               <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center">
-                <span className="text-sm font-bold text-blue-700">1</span>
+                <span className="text-sm font-semibold text-blue-700">1</span>
               </div>
-              <h3 className="text-lg font-bold text-gray-900">When this happens</h3>
+              <h3 className="text-sm font-semibold text-gray-900">When this happens</h3>
             </div>
 
-            <div className="ml-12 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg border-2 border-blue-200 p-3">
+            <div className="ml-12 bg-white rounded-lg border-2 border-gray-200 p-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   {React.createElement(getTriggerIcon(workflow.trigger.type), {
@@ -283,16 +278,17 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
                     <p className="text-sm text-gray-600">Trigger this workflow</p>
                   </div>
                 </div>
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => setShowTriggerConfig(!showTriggerConfig)}
-                  className="p-2 text-blue-600 hover:bg-blue-100 rounded transition-colors"
                 >
-                  <Settings className="h-4 w-4" />
-                </button>
+                  <Settings />
+                </Button>
               </div>
 
               {showTriggerConfig && (
-                <div className="mt-4 pt-4 border-t border-blue-200">
+                <div className="mt-3 pt-3 border-t border-blue-200">
                   <div className="grid grid-cols-2 gap-2">
                     {triggerTypes.map((trigger) => (
                       <button
@@ -303,7 +299,7 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
                             trigger: { type: trigger.value as TriggerType },
                           })
                         }
-                        className={`p-3 rounded-lg border-2 text-left transition-all ${
+                        className={`p-3 rounded-lg border-2 text-left ${
                           workflow.trigger.type === trigger.value
                             ? 'border-blue-500 bg-blue-50'
                             : 'border-gray-200 hover:border-gray-300 bg-white'
@@ -324,7 +320,7 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
                         onChange={(e) =>
                           setWorkflow({ ...workflow, trigger: { type: 'field_changed', config: { field: e.target.value } } })
                         }
-                        className="mt-1 w-full px-3 py-2 border border-blue-200 rounded-lg text-sm"
+                        className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="">Any field</option>
                         {availableFields.map((f) => (
@@ -343,18 +339,18 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center space-x-2">
                 <div className="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center">
-                  <span className="text-sm font-bold text-purple-700">2</span>
+                  <span className="text-sm font-semibold text-purple-700">2</span>
                 </div>
-                <h3 className="text-lg font-bold text-gray-900">Only if these conditions match</h3>
+                <h3 className="text-sm font-semibold text-gray-900">Only if these conditions match</h3>
                 <span className="text-xs text-gray-500">(Optional)</span>
               </div>
-              <button
+              <Button
+                size="sm"
                 onClick={handleAddCondition}
-                className="px-3 py-1.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors flex items-center space-x-1 text-sm"
               >
-                <Plus className="h-4 w-4" />
+                <Plus />
                 <span>Add Condition</span>
-              </button>
+              </Button>
             </div>
 
             {(workflow.conditions ?? []).length > 0 ? (
@@ -369,7 +365,7 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
                               logicOperator: condition.logicOperator === 'AND' ? 'OR' : 'AND',
                             })
                           }
-                          className={`px-3 py-1 rounded-full text-xs font-bold ${
+                          className={`px-1.5 py-0.5 rounded text-xs font-semibold ${
                             condition.logicOperator === 'OR'
                               ? 'bg-orange-100 text-orange-700'
                               : 'bg-purple-100 text-purple-700'
@@ -382,13 +378,13 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
 
                     <div className="bg-purple-50 rounded-lg border border-purple-200 p-3">
                       <div className="flex items-center space-x-3">
-                        <Filter className="h-5 w-5 text-purple-600 flex-shrink-0" />
+                        <Filter className="h-4 w-4 text-purple-600 flex-shrink-0" />
                         <select
                           value={condition.field}
                           onChange={(e) =>
                             handleUpdateCondition(condition.id, { field: e.target.value })
                           }
-                          className="flex-1 px-3 py-2 border border-purple-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm"
+                          className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                         >
                           {availableFields.map((field) => (
                             <option key={field.name} value={field.name}>
@@ -403,7 +399,7 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
                               operator: e.target.value as ConditionOperator,
                             })
                           }
-                          className="px-3 py-2 border border-purple-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm"
+                          className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
                           {conditionOperators.map((op) => (
                             <option key={op.value} value={op.value}>
@@ -419,15 +415,17 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
                               handleUpdateCondition(condition.id, { value: e.target.value })
                             }
                             placeholder="Value"
-                            className="flex-1 px-3 py-2 border border-purple-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm"
+                            className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                           />
                         )}
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => handleRemoveCondition(condition.id)}
-                          className="p-2 text-red-600 hover:bg-red-50 rounded transition-colors"
+                          className="text-red-700"
                         >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
+                          <Trash2 />
+                        </Button>
                       </div>
                     </div>
                   </div>
@@ -435,7 +433,7 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
               </div>
             ) : (
               <div className="ml-12 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300 p-3 text-center">
-                <Filter className="h-8 w-8 text-gray-400 mb-2" />
+                <Filter className="h-5 w-5 text-gray-400 mb-2" />
                 <p className="text-sm text-gray-600">No conditions added</p>
                 <p className="text-xs text-gray-500 mt-1">Workflow will run for all matching triggers</p>
               </div>
@@ -447,9 +445,9 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center space-x-2">
                 <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center">
-                  <span className="text-sm font-bold text-green-700">3</span>
+                  <span className="text-sm font-semibold text-green-700">3</span>
                 </div>
-                <h3 className="text-lg font-bold text-gray-900">Do these actions</h3>
+                <h3 className="text-sm font-semibold text-gray-900">Do these actions</h3>
               </div>
             </div>
 
@@ -463,31 +461,34 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
                     <div key={action.id}>
 
                       <div className="bg-green-50 rounded-lg border border-green-200 p-3">
-                        <div className="flex items-center justify-between mb-3">
+                        <div className="flex items-center justify-between mb-2">
                           <div className="flex items-center space-x-3">
-                            <ActionIcon className="h-5 w-5 text-green-600" />
+                            <ActionIcon className="h-4 w-4 text-green-600" />
                             <div>
                               <p className="font-semibold text-gray-900">{actionType?.label}</p>
                               <p className="text-xs text-gray-600">Action {index + 1}</p>
                             </div>
                           </div>
                           <div className="flex items-center space-x-2">
-                            <button
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={() =>
                                 setShowActionConfig(
                                   showActionConfig === action.id ? null : action.id
                                 )
                               }
-                              className="p-2 text-green-600 hover:bg-green-100 rounded transition-colors"
                             >
-                              <Settings className="h-4 w-4" />
-                            </button>
-                            <button
+                              <Settings />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={() => handleRemoveAction(action.id)}
-                              className="p-2 text-red-600 hover:bg-red-50 rounded transition-colors"
+                              className="text-red-700"
                             >
-                              <Trash2 className="h-4 w-4" />
-                            </button>
+                              <Trash2 />
+                            </Button>
                           </div>
                         </div>
 
@@ -501,20 +502,20 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
                                   value={action.config.to ?? ''}
                                   onChange={(e) => setActionConfig(action, 'to', e.target.value)}
                                   placeholder="To (blank: the lead's {{email}})"
-                                  className="w-full px-3 py-2 border border-green-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm"
+                                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                                 />
                                 <input
                                   type="text"
                                   value={action.config.subject ?? ''}
                                   onChange={(e) => setActionConfig(action, 'subject', e.target.value)}
                                   placeholder="Subject"
-                                  className="w-full px-3 py-2 border border-green-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm"
+                                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                                 />
                                 <textarea
                                   value={action.config.body ?? ''}
                                   onChange={(e) => setActionConfig(action, 'body', e.target.value)}
                                   placeholder="Email body, e.g. Hi {{firstName}}, ..."
-                                  className="w-full px-3 py-2 border border-green-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm resize-none"
+                                  className="py-1.5 w-full resize-none rounded border border-gray-300 px-2 text-sm"
                                   rows={3}
                                 />
                               </>
@@ -526,7 +527,7 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
                                   value={action.config.subject ?? ''}
                                   onChange={(e) => setActionConfig(action, 'subject', e.target.value)}
                                   placeholder="Task subject, e.g. Call {{firstName}} {{lastName}}"
-                                  className="w-full px-3 py-2 border border-green-200 rounded-lg text-sm"
+                                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                                 />
                                 <div className="flex gap-2">
                                   <input
@@ -535,12 +536,12 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
                                     value={action.config.dueInDays ?? ''}
                                     onChange={(e) => setActionConfig(action, 'dueInDays', e.target.value === '' ? undefined : Number(e.target.value))}
                                     placeholder="Due in days"
-                                    className="w-32 px-3 py-2 border border-green-200 rounded-lg text-sm"
+                                    className="h-8 w-32 rounded border border-gray-300 px-2 text-sm"
                                   />
                                   <select
                                     value={action.config.assignee ?? ''}
                                     onChange={(e) => setActionConfig(action, 'assignee', e.target.value)}
-                                    className="flex-1 px-3 py-2 border border-green-200 rounded-lg text-sm"
+                                    className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                                   >
                                     <option value="">Lead owner</option>
                                     {availableUsers.map((user) => (
@@ -554,7 +555,7 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
                               <select
                                 value={action.config.user ?? ''}
                                 onChange={(e) => setActionConfig(action, 'user', e.target.value)}
-                                className="w-full px-3 py-2 border border-green-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm"
+                                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                               >
                                 <option value="">Select user...</option>
                                 {availableUsers.map((user) => (
@@ -569,7 +570,7 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
                                 <select
                                   value={action.config.field ?? ''}
                                   onChange={(e) => setActionConfig(action, 'field', e.target.value)}
-                                  className="flex-1 px-3 py-2 border border-green-200 rounded-lg text-sm"
+                                  className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                                 >
                                   <option value="">Select field...</option>
                                   {availableFields.map((f) => (
@@ -581,7 +582,7 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
                                   value={action.config.value ?? ''}
                                   onChange={(e) => setActionConfig(action, 'value', e.target.value)}
                                   placeholder="New value"
-                                  className="flex-1 px-3 py-2 border border-green-200 rounded-lg text-sm"
+                                  className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                                 />
                               </div>
                             )}
@@ -591,7 +592,7 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
                                 value={action.config.tag ?? ''}
                                 onChange={(e) => setActionConfig(action, 'tag', e.target.value)}
                                 placeholder="Tag"
-                                className="w-full px-3 py-2 border border-green-200 rounded-lg text-sm"
+                                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                               />
                             )}
                           </div>
@@ -603,18 +604,18 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
               </div>
             ) : (
               <div className="ml-12 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300 p-3 text-center">
-                <Zap className="h-8 w-8 text-gray-400 mb-2" />
-                <p className="text-sm text-gray-600 mb-3">No actions added</p>
+                <Zap className="h-5 w-5 text-gray-400 mb-2" />
+                <p className="text-sm text-gray-600 mb-2">No actions added</p>
                 <div className="flex flex-wrap justify-center gap-2">
                   {actionTypes.map((actionType) => (
-                    <button
+                    <Button
+                      size="sm"
                       key={actionType.value}
                       onClick={() => handleAddAction(actionType.value as ActionType)}
-                      className="px-3 py-1.5 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center space-x-1 text-sm"
                     >
                       {React.createElement(actionType.icon, { className: 'h-4 w-4' })}
                       <span>{actionType.label}</span>
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
@@ -623,27 +624,28 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
             {(workflow.actions ?? []).length > 0 && showActionPicker && (
               <div className="ml-12 mt-3 flex flex-wrap gap-2">
                 {actionTypes.map((actionType) => (
-                  <button
+                  <Button
+                    size="sm"
                     key={actionType.value}
                     onClick={() => handleAddAction(actionType.value as ActionType)}
-                    className="px-3 py-1.5 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center space-x-1 text-sm"
                   >
                     {React.createElement(actionType.icon, { className: 'h-4 w-4' })}
                     <span>{actionType.label}</span>
-                  </button>
+                  </Button>
                 ))}
               </div>
             )}
 
             {(workflow.actions ?? []).length > 0 && !showActionPicker && (
               <div className="ml-12 mt-3">
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={() => setShowActionPicker(true)}
-                  className="px-3 py-1.5 border border-green-300 text-green-700 rounded-lg hover:bg-green-50 transition-colors flex items-center space-x-1 text-sm"
                 >
-                  <Plus className="h-4 w-4" />
+                  <Plus />
                   <span>Add Another Action</span>
-                </button>
+                </Button>
               </div>
             )}
           </div>

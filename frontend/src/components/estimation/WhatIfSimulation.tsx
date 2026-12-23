@@ -1,17 +1,8 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
-import {
-  Lightbulb,
-  TrendingUp,
-  TrendingDown,
-  BarChart3,
-  DollarSign,
-  Percent,
-  Sliders,
-  Play,
-  RefreshCw,
-} from 'lucide-react';
+import { TrendingUp, TrendingDown, Play, RefreshCw } from 'lucide-react';
 
 export interface SimulationVariable {
   id: string;
@@ -83,21 +74,21 @@ export const WhatIfSimulation: React.FC<WhatIfSimulationProps> = ({
   return (
     <div className={`space-y-3 ${className}`}>
       {/* Base Estimate */}
-      <div className="bg-gradient-to-br from-purple-500 to-indigo-600 rounded-lg p-3 text-white">
-        <h3 className="text-xl font-bold mb-2">Base Estimate</h3>
-        <p className="text-2xl font-bold mb-1">{baseEstimate.name}</p>
-        <div className="grid grid-cols-3 gap-2 mt-4">
+      <div className="rounded-lg p-3 bg-white border border-gray-200 text-gray-900">
+        <h3 className="text-sm font-semibold mb-2">Base Estimate</h3>
+        <p className="text-xl font-semibold mb-1">{baseEstimate.name}</p>
+        <div className="grid grid-cols-3 gap-2 mt-3">
           <div>
             <p className="text-sm opacity-90">Total Cost</p>
-            <p className="text-xl font-bold">${(baseEstimate.totalCost ?? 0).toLocaleString()}</p>
+            <p className="text-xl font-semibold">${(baseEstimate.totalCost ?? 0).toLocaleString()}</p>
           </div>
           <div>
             <p className="text-sm opacity-90">Margin</p>
-            <p className="text-xl font-bold">{baseEstimate.margin}%</p>
+            <p className="text-xl font-semibold">{baseEstimate.margin}%</p>
           </div>
           <div>
             <p className="text-sm opacity-90">Suggested Price</p>
-            <p className="text-xl font-bold">${(baseEstimate.suggestedPrice ?? 0).toLocaleString()}</p>
+            <p className="text-xl font-semibold">${(baseEstimate.suggestedPrice ?? 0).toLocaleString()}</p>
           </div>
         </div>
       </div>
@@ -107,13 +98,13 @@ export const WhatIfSimulation: React.FC<WhatIfSimulationProps> = ({
         <div className={`rounded-lg p-3 ${impact > 0 ? 'bg-red-50 border-2 border-red-200' : 'bg-green-50 border-2 border-green-200'}`}>
           <div className="flex items-center space-x-3">
             {impact > 0 ? (
-              <TrendingUp className="h-8 w-8 text-red-600" />
+              <TrendingUp className="h-5 w-5 text-red-600" />
             ) : (
-              <TrendingDown className="h-8 w-8 text-green-600" />
+              <TrendingDown className="h-5 w-5 text-green-600" />
             )}
             <div>
               <p className="text-sm font-semibold text-gray-700">Projected Impact</p>
-              <p className={`text-2xl font-bold ${impact > 0 ? 'text-red-600' : 'text-green-600'}`}>
+              <p className={`text-xl font-semibold ${impact > 0 ? 'text-red-600' : 'text-green-600'}`}>
                 {impact > 0 ? '+' : ''}{impact.toFixed(1)}%
               </p>
             </div>
@@ -144,27 +135,26 @@ export const WhatIfSimulation: React.FC<WhatIfSimulationProps> = ({
 
         {/* Variables Tab */}
         {activeTab === 'variables' && (
-          <div className="p-6">
-            <div className="flex justify-between items-center mb-3">
-              <h3 className="text-lg font-bold text-gray-900">Adjust Variables</h3>
+          <div className="p-3">
+            <div className="flex justify-between items-center mb-2">
+              <h3 className="text-sm font-semibold text-gray-900">Adjust Variables</h3>
               <div className="flex items-center space-x-2">
                 {onResetVariables && (
-                  <button
+                  <Button
+                    variant="outline"
                     onClick={onResetVariables}
-                    className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors flex items-center space-x-2"
                   >
-                    <RefreshCw className="h-4 w-4" />
+                    <RefreshCw />
                     <span>Reset</span>
-                  </button>
+                  </Button>
                 )}
                 {onRunSimulation && (
-                  <button
+                  <Button
                     onClick={() => onRunSimulation(variables)}
-                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
                   >
-                    <Play className="h-4 w-4" />
+                    <Play />
                     <span>Run Simulation</span>
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>
@@ -176,9 +166,9 @@ export const WhatIfSimulation: React.FC<WhatIfSimulationProps> = ({
 
                 return (
                   <div key={variable.id} className="border-2 border-gray-200 rounded-lg p-3">
-                    <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-start justify-between mb-2">
                       <div>
-                        <h4 className="font-bold text-gray-900">{variable.name}</h4>
+                        <h4 className="font-semibold text-gray-900">{variable.name}</h4>
                         <p className="text-sm text-gray-600">{variable.category}</p>
                       </div>
                       {isChanged && (
@@ -193,7 +183,7 @@ export const WhatIfSimulation: React.FC<WhatIfSimulationProps> = ({
                     <div className="space-y-2">
                       <div className="flex items-center justify-between text-sm">
                         <span className="text-gray-600">Base: {variable.baseValue} {variable.unit}</span>
-                        <span className={`font-bold ${isChanged ? 'text-blue-600' : 'text-gray-900'}`}>
+                        <span className={`font-semibold ${isChanged ? 'text-blue-600' : 'text-gray-900'}`}>
                           Current: {variable.currentValue} {variable.unit}
                         </span>
                       </div>
@@ -219,29 +209,29 @@ export const WhatIfSimulation: React.FC<WhatIfSimulationProps> = ({
 
         {/* Scenarios Tab */}
         {activeTab === 'scenarios' && (
-          <div className="p-6">
-            <h3 className="text-lg font-bold text-gray-900 mb-2">Saved Scenarios</h3>
-            <div className="space-y-3">
+          <div className="p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Saved Scenarios</h3>
+            <div className="space-y-2">
               {scenarios.map((scenario) => (
                 <div key={scenario.id} className="border-2 border-gray-200 rounded-lg p-3">
-                  <h4 className="font-bold text-gray-900 mb-1">{scenario.name}</h4>
-                  <p className="text-sm text-gray-600 mb-3">{scenario.description}</p>
+                  <h4 className="font-semibold text-gray-900 mb-1">{scenario.name}</h4>
+                  <p className="text-sm text-gray-600 mb-2">{scenario.description}</p>
                   <div className="grid grid-cols-4 gap-2">
                     <div>
                       <p className="text-xs text-gray-500">Total Cost</p>
-                      <p className="text-sm font-bold">${(scenario.totalCost ?? 0).toLocaleString()}</p>
+                      <p className="text-sm font-semibold">${(scenario.totalCost ?? 0).toLocaleString()}</p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-500">Margin</p>
-                      <p className="text-sm font-bold text-green-600">{scenario.margin}%</p>
+                      <p className="text-sm font-semibold text-green-600">{scenario.margin}%</p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-500">Price</p>
-                      <p className="text-sm font-bold">${(scenario.suggestedPrice ?? 0).toLocaleString()}</p>
+                      <p className="text-sm font-semibold">${(scenario.suggestedPrice ?? 0).toLocaleString()}</p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-500">vs Base</p>
-                      <p className={`text-sm font-bold ${scenario.variancePercent > 0 ? 'text-red-600' : 'text-green-600'}`}>
+                      <p className={`text-sm font-semibold ${scenario.variancePercent > 0 ? 'text-red-600' : 'text-green-600'}`}>
                         {scenario.variancePercent > 0 ? '+' : ''}{Number(scenario.variancePercent ?? 0).toFixed(1)}%
                       </p>
                     </div>

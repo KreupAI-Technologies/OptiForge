@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateTimeText, percentOf, timeText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -298,90 +300,91 @@ export default function ShopFloorTrackingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2">
-      {isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
-      {loadError && !isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</div>)}
+    <div className="p-3">
+      {isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
+      {loadError && !isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
       {/* Inline Header */}
-      <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div className="mb-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Shop Floor Tracking</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Shop Floor Tracking</h1>
             <p className="text-sm text-gray-500 mt-1">Real-time production monitoring and station status</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={() => setReloadKey((k) => k + 1)} disabled={isLoading} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2 disabled:opacity-60">
+          <Button onClick={() => setReloadKey((k) => k + 1)} disabled={isLoading}>
             <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-3 border border-green-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Running Stations</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{runningStations}/{workStations.length}</p>
+              <p className="text-sm font-medium text-gray-600">Running Stations</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{runningStations}/{workStations.length}</p>
             </div>
-            <div className="p-3 bg-green-200 rounded-lg">
-              <Activity className="w-6 h-6 text-green-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Activity className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-xl p-3 border border-yellow-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-yellow-600">Idle Stations</p>
-              <p className="text-2xl font-bold text-yellow-900 mt-1">{idleStations}</p>
+              <p className="text-sm font-medium text-gray-600">Idle Stations</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{idleStations}</p>
             </div>
-            <div className="p-3 bg-yellow-200 rounded-lg">
-              <Clock className="w-6 h-6 text-yellow-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Clock className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Avg Efficiency</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{avgEfficiency.toFixed(0)}%</p>
+              <p className="text-sm font-medium text-gray-600">Avg Efficiency</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{avgEfficiency.toFixed(0)}%</p>
             </div>
-            <div className="p-3 bg-blue-200 rounded-lg">
-              <CheckCircle className="w-6 h-6 text-blue-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <CheckCircle className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Avg Utilization</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{avgUtilization.toFixed(0)}%</p>
+              <p className="text-sm font-medium text-gray-600">Avg Utilization</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{avgUtilization.toFixed(0)}%</p>
             </div>
-            <div className="p-3 bg-purple-200 rounded-lg">
-              <Package className="w-6 h-6 text-purple-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Package className="h-4 w-4" />
             </div>
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex items-center gap-2">
-          <Filter className="w-5 h-5 text-gray-400" />
+          <Filter className="w-4 h-4 text-gray-400" />
           <select
             value={filterDepartment}
             onChange={(e) => setFilterDepartment(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Departments</option>
             <option value="Cutting">Cutting</option>
@@ -394,7 +397,7 @@ export default function ShopFloorTrackingPage() {
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="running">Running</option>
@@ -406,18 +409,18 @@ export default function ShopFloorTrackingPage() {
       </div>
 
       {/* Work Stations Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mb-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mb-2">
         {filteredStations.map((station) => (
           <div
             key={station.id}
-            className={`bg-white rounded-xl border-2 p-3 cursor-pointer hover:shadow-lg transition-all ${getStatusColor(station.status)}`}
+            className={`bg-white rounded-lg border-2 p-3 cursor-pointer ${getStatusColor(station.status)}`}
             onClick={() => handleViewStation(station)}
           >
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
-                  <h3 className="text-lg font-bold text-gray-900">{station.stationCode}</h3>
-                  <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(station.status)}`}>
+                  <h3 className="text-sm font-semibold text-gray-900">{station.stationCode}</h3>
+                  <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(station.status)}`}>
                     {station.status}
                   </span>
                 </div>
@@ -433,7 +436,7 @@ export default function ShopFloorTrackingPage() {
             {station.status === 'running' && station.currentWO && (
               <>
                 <div className="mb-2 p-3 bg-gray-50 rounded-lg">
-                  <div className="grid grid-cols-2 gap-3 text-sm">
+                  <div className="grid grid-cols-2 gap-2 text-sm">
                     <div>
                       <p className="text-gray-500">Work Order</p>
                       <p className="font-semibold text-blue-600">{station.currentWO}</p>
@@ -456,11 +459,11 @@ export default function ShopFloorTrackingPage() {
                 <div className="mb-2">
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-sm text-gray-600">Progress</span>
-                    <span className="text-sm font-bold text-gray-900">{station.completionPercentage}%</span>
+                    <span className="text-sm font-semibold text-gray-900">{station.completionPercentage}%</span>
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-3">
                     <div
-                      className="bg-blue-600 h-3 rounded-full transition-all"
+                      className="bg-blue-600 h-3 rounded-full"
                       style={{ width: `${station.completionPercentage}%` }}
                     ></div>
                   </div>
@@ -470,19 +473,19 @@ export default function ShopFloorTrackingPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-3 gap-2">
                   <div className="p-2 bg-blue-50 rounded text-center">
                     <p className="text-xs text-blue-600">Cycle Time</p>
-                    <p className="text-lg font-bold text-blue-900">{station.cycleTime}m</p>
+                    <p className="text-base font-semibold text-blue-900">{station.cycleTime}m</p>
                     <p className="text-xs text-gray-500">Target: {station.targetCycleTime}m</p>
                   </div>
                   <div className="p-2 bg-green-50 rounded text-center">
                     <p className="text-xs text-green-600">Efficiency</p>
-                    <p className={`text-lg font-bold ${getEfficiencyColor(station.efficiency)}`}>{station.efficiency}%</p>
+                    <p className={`text-base font-semibold ${getEfficiencyColor(station.efficiency)}`}>{station.efficiency}%</p>
                   </div>
                   <div className="p-2 bg-purple-50 rounded text-center">
                     <p className="text-xs text-purple-600">Utilization</p>
-                    <p className="text-lg font-bold text-purple-900">{station.utilizationPercent}%</p>
+                    <p className="text-base font-semibold text-purple-900">{station.utilizationPercent}%</p>
                   </div>
                 </div>
               </>
@@ -490,7 +493,7 @@ export default function ShopFloorTrackingPage() {
 
             {station.status === 'idle' && (
               <div className="text-center py-2">
-                <Clock className="w-12 h-12 text-yellow-400 mb-2" />
+                <Clock className="w-5 h-5 text-yellow-400 mb-2" />
                 <p className="text-gray-600">Station is idle</p>
                 <p className="text-sm text-gray-500">Operator: {station.operator}</p>
                 <p className="text-sm text-gray-500">Utilization: {station.utilizationPercent}%</p>
@@ -499,7 +502,7 @@ export default function ShopFloorTrackingPage() {
 
             {station.status === 'maintenance' && (
               <div className="text-center py-2">
-                <AlertTriangle className="w-12 h-12 text-orange-400 mb-2" />
+                <AlertTriangle className="w-5 h-5 text-orange-400 mb-2" />
                 <p className="text-gray-600">Under maintenance</p>
                 <p className="text-sm text-gray-500">Awaiting service</p>
               </div>
@@ -509,62 +512,62 @@ export default function ShopFloorTrackingPage() {
       </div>
 
       {/* Active Work Orders */}
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="px-3 py-2 border-b border-gray-200">
-          <h3 className="text-lg font-bold text-gray-900">Active Work Orders</h3>
+          <h3 className="text-sm font-semibold text-gray-900">Active Work Orders</h3>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Work Order</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
-                <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Progress</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Current Station</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Operators</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Expected</th>
-                <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                <th>Work Order</th>
+                <th>Product</th>
+                <th className="text-right">Progress</th>
+                <th>Current Station</th>
+                <th>Operators</th>
+                <th>Expected</th>
+                <th className="text-center">Status</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {activeWorkOrders.map((wo) => (
                 <tr
                   key={wo.id}
-                  className="hover:bg-gray-50 cursor-pointer transition-colors"
+                  className="cursor-pointer"
                   onClick={() => handleViewWorkOrder(wo)}
                 >
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="text-sm font-medium text-blue-600">{wo.workOrderNumber}</div>
+                  <td>
+                    <div className="font-medium text-blue-600">{wo.workOrderNumber}</div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm font-medium text-gray-900">{wo.productCode}</div>
-                    <div className="text-sm text-gray-500">{wo.productName}</div>
+                  <td>
+                    <div className="font-medium text-gray-900">{wo.productCode}</div>
+                    <div className="text-gray-500">{wo.productName}</div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-right">
-                    <div className="text-sm font-bold text-gray-900">{wo.completionPercentage}%</div>
+                  <td className="text-right">
+                    <div className="font-semibold text-gray-900">{wo.completionPercentage}%</div>
                     <div className="text-xs text-gray-500">{wo.completedQuantity}/{wo.totalQuantity}</div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className="text-sm text-gray-900">{wo.currentStation}</span>
+                  <td>
+                    <span className="text-gray-900">{wo.currentStation}</span>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex items-center gap-1">
                       <Users className="w-4 h-4 text-gray-400" />
-                      <span className="text-sm text-gray-700">{(wo.assignedOperators ?? []).length}</span>
+                      <span className="text-gray-700">{(wo.assignedOperators ?? []).length}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className="text-sm text-gray-700">{wo.expectedCompletion}</span>
+                  <td>
+                    <span className="text-gray-700">{wo.expectedCompletion}</span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-center">
-                    <span className={`inline-flex px-3 py-1 rounded-full text-xs font-medium ${getWOStatusColor(wo.status)}`}>
+                  <td className="text-center">
+                    <span className={`inline-flex px-1.5 py-0.5 rounded text-xs font-medium ${getWOStatusColor(wo.status)}`}>
                       {wo.status}
                     </span>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 

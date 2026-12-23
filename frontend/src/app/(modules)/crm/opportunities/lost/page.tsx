@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText, percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { analyseLoss } from '@/components/crm/loss-analysis';
@@ -12,10 +13,7 @@ import {
   AlertTriangle,
   Eye,
   RotateCcw,
-  Download,
   Search,
-  Filter,
-  BarChart3,
   Calendar,
   Building2,
   Users,
@@ -191,73 +189,73 @@ export default function LostOpportunitiesPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
+    <div className="p-3">
       {/* Statistics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+      <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-red-600">Total Lost</p>
-              <p className="text-2xl font-bold text-red-900 mt-1">{stats.totalLost}</p>
+              <p className="text-sm font-medium text-gray-600">Total Lost</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalLost}</p>
             </div>
-            <XCircle className="h-8 w-8 text-red-600" />
+            <XCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200 md:col-span-2">
+        <div className="rounded-lg md:col-span-2 px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Lost Value</p>
-              <p className="text-3xl font-bold text-orange-900 mt-1">
+              <p className="text-sm font-medium text-gray-600">Lost Value</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 ${((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K
               </p>
             </div>
-            <TrendingDown className="h-10 w-10 text-orange-600" />
+            <TrendingDown className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Avg Deal Size</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">
+              <p className="text-sm font-medium text-gray-600">Avg Deal Size</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 ${((Number(stats.avgDealSize) || 0) / 1000).toFixed(0)}K
               </p>
             </div>
-            <DollarSign className="h-8 w-8 text-purple-600" />
+            <DollarSign className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Avg Days</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{stats.avgDaysInPipeline}</p>
+              <p className="text-sm font-medium text-gray-600">Avg Days</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.avgDaysInPipeline}</p>
             </div>
-            <Clock className="h-8 w-8 text-blue-600" />
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Can Reopen</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{stats.canReopenCount}</p>
+              <p className="text-sm font-medium text-gray-600">Can Reopen</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.canReopenCount}</p>
             </div>
-            <RotateCcw className="h-8 w-8 text-green-600" />
+            <RotateCcw className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Loss Reasons & Competitors */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
         {/* Top Loss Reasons */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center mb-2">
-            <AlertTriangle className="h-5 w-5 text-red-500 mr-2" />
-            <h2 className="text-lg font-bold text-gray-900">Top Loss Reasons</h2>
+            <AlertTriangle className="h-4 w-4 text-red-500 mr-2" />
+            <h2 className="text-base font-semibold text-gray-900">Top Loss Reasons</h2>
           </div>
-          <div className="space-y-3">
+          <div className="space-y-2">
             {topLossReasons.map(([reason, count]) => (
               <div key={reason} className="flex items-center justify-between">
                 <div className="flex-1">
@@ -266,7 +264,7 @@ export default function LostOpportunitiesPage() {
                     <div
                       className="bg-red-500 h-2 rounded-full"
                       style={{
-                        width: `${(count / opportunities.length) * 100}%`,
+                        width: `${(count / (opportunities.length || 1)) * 100}%`,
                       }}
                     ></div>
                   </div>
@@ -282,17 +280,17 @@ export default function LostOpportunitiesPage() {
         {/* Top Competitors */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center mb-2">
-            <Target className="h-5 w-5 text-orange-500 mr-2" />
-            <h2 className="text-lg font-bold text-gray-900">Lost to Competitors</h2>
+            <Target className="h-4 w-4 text-orange-500 mr-2" />
+            <h2 className="text-base font-semibold text-gray-900">Lost to Competitors</h2>
           </div>
-          <div className="space-y-3">
+          <div className="space-y-2">
             {topCompetitors.map(([competitor, count], index) => (
               <div
                 key={competitor}
                 className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
               >
                 <div className="flex items-center space-x-3">
-                  <div className="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center font-bold text-red-700">
+                  <div className="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center font-semibold text-red-700">
                     {index + 1}
                   </div>
                   <div>
@@ -308,23 +306,23 @@ export default function LostOpportunitiesPage() {
 
       {/* Search and Filters */}
       <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
-        <div className="flex items-center space-x-4">
+        <div className="flex items-center space-x-3">
           <div className="flex-1">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
                 type="text"
                 placeholder="Search lost opportunities..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
           <select
             value={lostReasonFilter}
             onChange={(e) => setLostReasonFilter(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Reasons</option>
             {Object.keys(lossReasonCounts).map((reason) => (
@@ -336,7 +334,7 @@ export default function LostOpportunitiesPage() {
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="lostDate">Sort by: Lost Date</option>
             <option value="value">Sort by: Value</option>
@@ -350,19 +348,19 @@ export default function LostOpportunitiesPage() {
         {filteredOpportunities.map((opp) => (
           <div
             key={opp.id}
-            className="bg-white rounded-lg border-2 border-red-200 p-3 hover:shadow-lg transition-shadow"
+            className="bg-white rounded-lg border-2 border-gray-200 p-3"
           >
             <div className="flex items-start justify-between">
               {/* Left Side */}
               <div className="flex-1">
-                <div className="flex items-center space-x-3 mb-3">
-                  <XCircle className="h-6 w-6 text-red-600 flex-shrink-0" />
-                  <h3 className="text-xl font-bold text-gray-900">{opp.name}</h3>
-                  <span className="px-3 py-1 bg-red-100 text-red-700 text-sm font-semibold rounded-full">
+                <div className="flex items-center space-x-3 mb-2">
+                  <XCircle className="h-4 w-4 text-red-600 flex-shrink-0" />
+                  <h3 className="text-sm font-semibold text-gray-900">{opp.name}</h3>
+                  <span className="px-1.5 py-0.5 bg-red-100 text-red-700 text-xs font-semibold rounded">
                     LOST
                   </span>
                   {opp.canReopen && (
-                    <span className="px-3 py-1 bg-green-100 text-green-700 text-sm font-semibold rounded-full flex items-center">
+                    <span className="px-1.5 py-0.5 bg-green-100 text-green-700 text-xs font-semibold rounded flex items-center">
                       <RotateCcw className="h-3 w-3 mr-1" />
                       Can Reopen
                     </span>
@@ -391,7 +389,7 @@ export default function LostOpportunitiesPage() {
                 {/* Loss Reason */}
                 <div className="mb-2">
                   <span
-                    className={`px-3 py-1 text-sm font-semibold rounded-full border ${getLostReasonColor(
+                    className={`px-1.5 py-0.5 text-xs font-semibold rounded border ${getLostReasonColor(
                       opp.lostReason
                     )}`}
                   >
@@ -399,7 +397,7 @@ export default function LostOpportunitiesPage() {
                   </span>
                 </div>
 
-                <div className="flex flex-wrap gap-2 mb-3">
+                <div className="flex flex-wrap gap-2 mb-2">
                   {(opp.products ?? []).map((product) => (
                     <span
                       key={product}
@@ -439,20 +437,20 @@ export default function LostOpportunitiesPage() {
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="text-sm text-gray-600">Our Price</p>
-                        <p className="text-lg font-bold text-gray-900">
+                        <p className="text-base font-semibold text-gray-900">
                           ${((Number(opp.ourPrice) || 0) / 1000).toFixed(0)}K
                         </p>
                       </div>
-                      <AlertCircle className="h-5 w-5 text-amber-600" />
+                      <AlertCircle className="h-4 w-4 text-amber-600" />
                       <div>
                         <p className="text-sm text-gray-600">Competitor Price</p>
-                        <p className="text-lg font-bold text-red-700">
+                        <p className="text-base font-semibold text-red-700">
                           ${((Number(opp.competitorPrice) || 0) / 1000).toFixed(0)}K
                         </p>
                       </div>
                       <div>
                         <p className="text-sm text-gray-600">Difference</p>
-                        <p className="text-lg font-bold text-amber-700">
+                        <p className="text-base font-semibold text-amber-700">
                           ${((opp.ourPrice - opp.competitorPrice) / 1000).toFixed(0)}K (
                           {percentText(opp.ourPrice - opp.competitorPrice, opp.ourPrice, 1)}
                           %)
@@ -464,7 +462,7 @@ export default function LostOpportunitiesPage() {
 
                 {/* Feedback */}
                 {opp.feedback && (
-                  <div className="mt-4 p-3 bg-blue-50 border-l-4 border-blue-500 rounded">
+                  <div className="mt-3 p-3 bg-blue-50 border border-blue-200 rounded">
                     <div className="flex items-start">
                       <MessageSquare className="h-4 w-4 text-blue-600 mr-2 mt-0.5 flex-shrink-0" />
                       <div>
@@ -478,38 +476,39 @@ export default function LostOpportunitiesPage() {
 
               {/* Right Side - Value Info */}
               <div className="ml-6 text-right">
-                <div className="bg-red-50 rounded-lg p-3 border border-red-200">
-                  <p className="text-sm font-medium text-red-600 mb-1">Lost Value</p>
-                  <p className="text-3xl font-bold text-red-900 mb-2">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <p className="text-sm font-medium text-gray-600 mb-1">Lost Value</p>
+                  <p className="text-xl font-semibold text-gray-900 mb-2">
                     ${((Number(opp.value) || 0) / 1000).toFixed(0)}K
                   </p>
                 </div>
-                <div className="mt-4 space-y-2">
-                  <button
+                <div className="mt-3 space-y-2">
+                  <Button
                     onClick={() => router.push(`/crm/opportunities/view/${opp.id}`)}
-                    className="w-full flex items-center justify-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                    className="w-full"
                   >
-                    <Eye className="h-4 w-4" />
+                    <Eye />
                     <span>View Details</span>
-                  </button>
+                  </Button>
                   {opp.canReopen && (
-                    <button
+                    <Button
                       type="button"
                       onClick={() => handleReopen(opp)}
                       disabled={reopeningId === opp.id}
-                      className="w-full flex items-center justify-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
+                      className="w-full"
                     >
-                      <RotateCcw className="h-4 w-4" />
+                      <RotateCcw />
                       <span>Reopen</span>
-                    </button>
+                    </Button>
                   )}
-                  <button
+                  <Button
+                    variant="outline"
                     onClick={() => handleAnalyzeLoss(opp)}
-                    className="w-full flex items-center justify-center space-x-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                    className="w-full"
                   >
-                    <FileText className="h-4 w-4" />
+                    <FileText />
                     <span>Analysis</span>
-                  </button>
+                  </Button>
                 </div>
               </div>
             </div>
@@ -518,8 +517,8 @@ export default function LostOpportunitiesPage() {
       </div>
 
       {filteredOpportunities.length === 0 && (
-        <div className="text-center py-12 bg-white rounded-lg border border-gray-200">
-          <Info className="h-12 w-12 text-gray-400 mb-3" />
+        <div className="text-center py-6 bg-white rounded-lg border border-gray-200">
+          <Info className="h-5 w-5 text-gray-400 mb-3" />
           <p className="text-gray-600">No lost opportunities found matching your criteria</p>
         </div>
       )}
@@ -527,16 +526,16 @@ export default function LostOpportunitiesPage() {
         const a = analyseLoss(analysing, opportunities);
         const fmt = (n: number) => n.toLocaleString();
         return (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3" role="dialog" aria-modal="true">
-            <div className="w-full max-w-lg rounded-lg bg-white p-4 shadow-xl">
-              <div className="mb-3 flex items-start justify-between">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" role="dialog" aria-modal="true">
+            <div className="w-full max-w-lg rounded-lg bg-white p-3">
+              <div className="mb-2 flex items-start justify-between">
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900">Loss analysis</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">Loss analysis</h3>
                   <p className="text-sm text-gray-600">{analysing.name} · {analysing.accountName}</p>
                 </div>
                 <button onClick={() => setAnalysing(null)} className="text-gray-500 hover:text-gray-800" aria-label="Close">✕</button>
               </div>
-              <dl className="grid grid-cols-2 gap-3 text-sm">
+              <dl className="grid grid-cols-2 gap-2 text-sm">
                 <div><dt className="text-gray-500">Reason</dt><dd className="font-medium">{analysing.lostReason || '—'}</dd></div>
                 <div><dt className="text-gray-500">Lost to</dt><dd className="font-medium">{analysing.lostToCompetitor || '—'}</dd></div>
                 <div>
@@ -551,7 +550,7 @@ export default function LostOpportunitiesPage() {
                   </dd>
                 </div>
               </dl>
-              <div className="mt-4 space-y-2 rounded-lg bg-gray-50 p-3 text-sm text-gray-700">
+              <div className="mt-3 space-y-2 rounded-lg bg-gray-50 p-3 text-sm text-gray-700">
                 <p>
                   <strong>{a.sameReason.count}</strong> lost deals ({a.sameReason.share}%) give the reason &quot;{analysing.lostReason || '—'}&quot;, worth {fmt(a.sameReason.value)} in total.
                 </p>
@@ -564,9 +563,9 @@ export default function LostOpportunitiesPage() {
                 <p><strong>{a.sameSource}</strong> lost deals came from the same source ({analysing.source || '—'}).</p>
                 {analysing.feedback && <p className="italic">Customer feedback: {analysing.feedback}</p>}
               </div>
-              <div className="mt-4 flex justify-end gap-2">
-                <button onClick={() => router.push(`/crm/opportunities/view/${analysing.id}`)} className="rounded-lg border px-3 py-1.5 text-sm hover:bg-gray-50">Open deal</button>
-                <button onClick={() => setAnalysing(null)} className="rounded-lg bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700">Close</button>
+              <div className="mt-3 flex justify-end gap-2">
+                <Button variant="outline" size="sm" onClick={() => router.push(`/crm/opportunities/view/${analysing.id}`)}>Open deal</Button>
+                <Button size="sm" onClick={() => setAnalysing(null)}>Close</Button>
               </div>
             </div>
           </div>

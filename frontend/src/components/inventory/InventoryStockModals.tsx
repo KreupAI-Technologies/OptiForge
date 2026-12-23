@@ -1,8 +1,10 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { useState } from 'react'
-import { X, Package, Edit, Plus, Minus, AlertTriangle, TrendingUp, TrendingDown, BarChart, Download, Printer, Eye, Search, MapPin, DollarSign, Calendar, Clock, User, FileText, CheckCircle } from 'lucide-react'
+import { X, Package, Edit, Plus, Minus, AlertTriangle, TrendingUp, BarChart, Download, Clock, User, CheckCircle } from 'lucide-react'
 import { WarehouseOptions } from '@/components/ui/MasterOptions'
 
 // ==================== INTERFACES ====================
@@ -175,84 +177,84 @@ export function ViewStockDetailsModal({
                       item.currentQuantity <= item.minLevel ? 'low-stock' : 'in-stock'
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-3 py-2 flex items-center justify-between">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Package className="w-6 h-6" />
+            <Package className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-semibold">Stock Item Details</h2>
-              <p className="text-sm text-indigo-100">{item.itemCode}</p>
+              <h2 className="text-base font-semibold">Stock Item Details</h2>
+              <p className="text-sm text-gray-600">{item.itemCode}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-indigo-800 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-indigo-800 p-2 rounded-lg transition-colors">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-3">
           {/* Header Info */}
-          <div className="mb-3">
-            <h3 className="text-2xl font-semibold text-gray-900 mb-2">{item.itemName}</h3>
-            <p className="text-gray-600 mb-3">{item.description}</p>
+          <div className="mb-2">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">{item.itemName}</h3>
+            <p className="text-gray-600 mb-2">{item.description}</p>
             <div className="flex items-center gap-3">
-              <span className={`px-3 py-1 rounded-full text-sm font-medium border ${getStatusBadgeColor(stockStatus)}`}>
+              <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusBadgeColor(stockStatus)}`}>
                 {stockStatus.replace('-', ' ').toUpperCase()}
               </span>
-              <span className={`px-3 py-1 rounded-full text-sm font-medium border ${getStatusBadgeColor(item.status)}`}>
+              <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusBadgeColor(item.status)}`}>
                 {(item.status ?? '').toUpperCase()}
               </span>
-              <span className="px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-sm font-medium border border-blue-200">
+              <span className="px-1.5 py-0.5 bg-blue-50 text-blue-700 rounded text-xs font-medium border border-blue-200">
                 {item.category}
               </span>
             </div>
           </div>
 
           {/* Stock Summary */}
-          <div className="mb-3">
-            <h4 className="text-lg font-semibold text-gray-900 mb-2">Stock Summary</h4>
+          <div className="mb-2">
+            <h4 className="text-sm font-semibold text-gray-900 mb-2">Stock Summary</h4>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center gap-2 mb-2">
-                  <Package className="w-5 h-5 text-blue-600" />
-                  <p className="text-sm font-medium text-blue-900">Current Quantity</p>
+                  <Package className="h-4 w-4 text-gray-400" />
+                  <p className="text-sm font-medium text-gray-600">Current Quantity</p>
                 </div>
-                <p className="text-2xl font-bold text-blue-600">{item.currentQuantity}</p>
-                <p className="text-sm text-blue-700">{item.uom}</p>
+                <p className="text-xl font-semibold text-gray-900">{item.currentQuantity}</p>
+                <p className="text-sm text-gray-600">{item.uom}</p>
               </div>
-              <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center gap-2 mb-2">
-                  <CheckCircle className="w-5 h-5 text-green-600" />
-                  <p className="text-sm font-medium text-green-900">Available</p>
+                  <CheckCircle className="h-4 w-4 text-gray-400" />
+                  <p className="text-sm font-medium text-gray-600">Available</p>
                 </div>
-                <p className="text-2xl font-bold text-green-600">{item.available}</p>
-                <p className="text-sm text-green-700">{item.uom}</p>
+                <p className="text-xl font-semibold text-gray-900">{item.available}</p>
+                <p className="text-sm text-gray-600">{item.uom}</p>
               </div>
-              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center gap-2 mb-2">
-                  <Clock className="w-5 h-5 text-yellow-600" />
-                  <p className="text-sm font-medium text-yellow-900">Reserved</p>
+                  <Clock className="h-4 w-4 text-gray-400" />
+                  <p className="text-sm font-medium text-gray-600">Reserved</p>
                 </div>
-                <p className="text-2xl font-bold text-yellow-600">{item.reserved}</p>
-                <p className="text-sm text-yellow-700">{item.uom}</p>
+                <p className="text-xl font-semibold text-gray-900">{item.reserved}</p>
+                <p className="text-sm text-gray-600">{item.uom}</p>
               </div>
-              <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center gap-2 mb-2">
-                  <TrendingUp className="w-5 h-5 text-purple-600" />
-                  <p className="text-sm font-medium text-purple-900">On Order</p>
+                  <TrendingUp className="h-4 w-4 text-gray-400" />
+                  <p className="text-sm font-medium text-gray-600">On Order</p>
                 </div>
-                <p className="text-2xl font-bold text-purple-600">{item.onOrder}</p>
-                <p className="text-sm text-purple-700">{item.uom}</p>
+                <p className="text-xl font-semibold text-gray-900">{item.onOrder}</p>
+                <p className="text-sm text-gray-600">{item.uom}</p>
               </div>
             </div>
           </div>
 
           {/* Item Details */}
-          <div className="mb-3">
-            <h4 className="text-lg font-semibold text-gray-900 mb-2">Item Details</h4>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3 bg-gray-50 p-3 rounded-lg">
+          <div className="mb-2">
+            <h4 className="text-sm font-semibold text-gray-900 mb-2">Item Details</h4>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3 bg-gray-50 p-3 rounded-lg">
               <div>
                 <p className="text-sm font-medium text-gray-500">SKU / Barcode</p>
                 <p className="text-base text-gray-900">{item.barcode}</p>
@@ -311,27 +313,27 @@ export function ViewStockDetailsModal({
 
           {/* Location Breakdown */}
           {item.locations && (item.locations ?? []).length > 0 && (
-            <div className="mb-3">
-              <h4 className="text-lg font-semibold text-gray-900 mb-2">Location Breakdown</h4>
+            <div className="mb-2">
+              <h4 className="text-sm font-semibold text-gray-900 mb-2">Location Breakdown</h4>
               <div className="border border-gray-200 rounded-lg overflow-hidden">
-                <table className="w-full">
-                  <thead className="bg-gray-50">
+                <DataGrid emptyText={null}>
+                  <thead>
                     <tr>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Warehouse</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Zone</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Bin Location</th>
-                      <th className="px-4 py-3 text-right text-sm font-semibold text-gray-900">Quantity</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Status</th>
+                      <th>Warehouse</th>
+                      <th>Zone</th>
+                      <th>Bin Location</th>
+                      <th className="text-right">Quantity</th>
+                      <th>Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-200">
+                  <tbody>
                     {(item.locations ?? []).map((loc, idx) => (
-                      <tr key={idx} className="hover:bg-gray-50">
-                        <td className="px-4 py-3 text-sm text-gray-900">{loc.warehouse}</td>
-                        <td className="px-4 py-3 text-sm text-gray-900">{loc.zone}</td>
-                        <td className="px-4 py-3 text-sm text-gray-900">{loc.bin}</td>
-                        <td className="px-4 py-3 text-sm text-gray-900 text-right font-medium">{loc.quantity} {item.uom}</td>
-                        <td className="px-4 py-3">
+                      <tr key={idx}>
+                        <td className="text-gray-900">{loc.warehouse}</td>
+                        <td className="text-gray-900">{loc.zone}</td>
+                        <td className="text-gray-900">{loc.bin}</td>
+                        <td className="text-gray-900 text-right font-medium">{loc.quantity} {item.uom}</td>
+                        <td>
                           <span className={`px-2 py-1 rounded text-xs font-medium ${getStatusBadgeColor(loc.status)}`}>
                             {loc.status}
                           </span>
@@ -339,35 +341,35 @@ export function ViewStockDetailsModal({
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
             </div>
           )}
 
           {/* Recent Transactions */}
-          <div className="mb-3">
-            <h4 className="text-lg font-semibold text-gray-900 mb-2">Recent Transactions</h4>
+          <div className="mb-2">
+            <h4 className="text-sm font-semibold text-gray-900 mb-2">Recent Transactions</h4>
             <div className="border border-gray-200 rounded-lg overflow-hidden">
-              <table className="w-full">
-                <thead className="bg-gray-50">
+              <DataGrid>
+                <thead>
                   <tr>
-                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Date</th>
-                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Type</th>
-                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Reference</th>
-                    <th className="px-4 py-3 text-right text-sm font-semibold text-gray-900">In</th>
-                    <th className="px-4 py-3 text-right text-sm font-semibold text-gray-900">Out</th>
-                    <th className="px-4 py-3 text-right text-sm font-semibold text-gray-900">Balance</th>
-                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">User</th>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th>Reference</th>
+                    <th className="text-right">In</th>
+                    <th className="text-right">Out</th>
+                    <th className="text-right">Balance</th>
+                    <th>User</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody>
                   {recentTransactions.length === 0 && (
-                    <tr><td colSpan={7} className="px-4 py-6 text-center text-sm text-gray-400">No recent transactions</td></tr>
+                    <tr><td colSpan={7} className="text-center text-gray-400">No recent transactions</td></tr>
                   )}
                   {recentTransactions.map((txn) => (
-                    <tr key={txn.id} className="hover:bg-gray-50">
-                      <td className="px-4 py-3 text-sm text-gray-900">{formatDateTime(txn.date)}</td>
-                      <td className="px-4 py-3">
+                    <tr key={txn.id}>
+                      <td className="text-gray-900">{formatDateTime(txn.date)}</td>
+                      <td>
                         <span className={`px-2 py-1 rounded text-xs font-medium ${
                           txn.type === 'receipt' ? 'bg-green-100 text-green-700' :
                           txn.type === 'issue' ? 'bg-red-100 text-red-700' :
@@ -376,37 +378,37 @@ export function ViewStockDetailsModal({
                           {txn.type}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-sm text-gray-900">{txn.reference}</td>
-                      <td className="px-4 py-3 text-sm text-gray-900 text-right">
+                      <td className="text-gray-900">{txn.reference}</td>
+                      <td className="text-gray-900 text-right">
                         {txn.quantityIn > 0 ? <span className="text-green-600 font-medium">+{txn.quantityIn}</span> : '-'}
                       </td>
-                      <td className="px-4 py-3 text-sm text-gray-900 text-right">
+                      <td className="text-gray-900 text-right">
                         {txn.quantityOut > 0 ? <span className="text-red-600 font-medium">-{txn.quantityOut}</span> : '-'}
                       </td>
-                      <td className="px-4 py-3 text-sm text-gray-900 text-right font-medium">{txn.balance}</td>
-                      <td className="px-4 py-3 text-sm text-gray-600">{txn.user}</td>
+                      <td className="text-gray-900 text-right font-medium">{txn.balance}</td>
+                      <td className="text-gray-600">{txn.user}</td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           </div>
 
           {/* Valuation */}
           <div>
-            <h4 className="text-lg font-semibold text-gray-900 mb-2">Valuation</h4>
+            <h4 className="text-sm font-semibold text-gray-900 mb-2">Valuation</h4>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-              <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-3">
-                <p className="text-sm font-medium text-indigo-900 mb-2">Total Value</p>
-                <p className="text-2xl font-bold text-indigo-600">{formatCurrency(item.currentQuantity * item.costPrice)}</p>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-sm font-medium text-gray-600 mb-2">Total Value</p>
+                <p className="text-xl font-semibold text-gray-900">{formatCurrency(item.currentQuantity * item.costPrice)}</p>
               </div>
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                <p className="text-sm font-medium text-blue-900 mb-2">Average Cost</p>
-                <p className="text-2xl font-bold text-blue-600">{formatCurrency(item.costPrice)}</p>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-sm font-medium text-gray-600 mb-2">Average Cost</p>
+                <p className="text-xl font-semibold text-gray-900">{formatCurrency(item.costPrice)}</p>
               </div>
               <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
                 <p className="text-sm font-medium text-purple-900 mb-2">Method</p>
-                <p className="text-lg font-bold text-purple-600">{item.valuationMethod}</p>
+                <p className="text-base font-semibold text-purple-600">{item.valuationMethod}</p>
               </div>
             </div>
           </div>
@@ -416,57 +418,53 @@ export function ViewStockDetailsModal({
         <div className="border-t border-gray-200 px-3 py-2 bg-gray-50 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-2">
             {onEdit && (
-              <button
+              <Button
                 onClick={onEdit}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
               >
-                <Edit className="w-4 h-4" />
+                <Edit />
                 Edit
-              </button>
+              </Button>
             )}
             {onAdjust && (
-              <button
+              <Button
                 onClick={onAdjust}
-                className="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors flex items-center gap-2"
               >
-                <TrendingUp className="w-4 h-4" />
+                <TrendingUp />
                 Adjust Quantity
-              </button>
+              </Button>
             )}
             {onTransfer && (
-              <button
+              <Button
                 onClick={onTransfer}
-                className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors flex items-center gap-2"
               >
-                <Package className="w-4 h-4" />
+                <Package />
                 Transfer
-              </button>
+              </Button>
             )}
             {onGenerateBarcode && (
-              <button
+              <Button
+                variant="outline"
                 onClick={onGenerateBarcode}
-                className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors flex items-center gap-2"
               >
-                <BarChart className="w-4 h-4" />
+                <BarChart />
                 Generate Barcode
-              </button>
+              </Button>
             )}
             {onExport && (
-              <button
+              <Button
                 onClick={onExport}
-                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2"
               >
-                <Download className="w-4 h-4" />
+                <Download />
                 Export
-              </button>
+              </Button>
             )}
           </div>
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
           >
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -547,19 +545,19 @@ export function AddStockItemModal({ isOpen, onClose, onSubmit }: AddStockItemMod
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-green-600 to-green-700 text-white px-3 py-2 flex items-center justify-between">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Plus className="w-6 h-6" />
+            <Plus className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-semibold">Add New Stock Item</h2>
-              <p className="text-sm text-green-100">Create a new inventory item</p>
+              <h2 className="text-base font-semibold">Add New Stock Item</h2>
+              <p className="text-sm text-gray-600">Create a new inventory item</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-green-800 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-green-800 p-2 rounded-lg transition-colors">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
@@ -567,7 +565,7 @@ export function AddStockItemModal({ isOpen, onClose, onSubmit }: AddStockItemMod
         <div className="flex-1 overflow-y-auto p-3">
           {/* Basic Information */}
           <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Basic Information</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Basic Information</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -577,7 +575,7 @@ export function AddStockItemModal({ isOpen, onClose, onSubmit }: AddStockItemMod
                   type="text"
                   value={formData.itemCode}
                   onChange={(e) => setFormData({ ...formData, itemCode: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Auto-generated"
                 />
               </div>
@@ -589,7 +587,7 @@ export function AddStockItemModal({ isOpen, onClose, onSubmit }: AddStockItemMod
                   type="text"
                   value={formData.itemName}
                   onChange={(e) => setFormData({ ...formData, itemName: e.target.value })}
-                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
+                  className={`w-full px-3 py-2 border rounded-lg ${
                     errors.itemName ? 'border-red-500' : 'border-gray-300'
                   }`}
                   placeholder="Enter item name"
@@ -602,7 +600,7 @@ export function AddStockItemModal({ isOpen, onClose, onSubmit }: AddStockItemMod
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Enter item description"
                 />
               </div>
@@ -613,7 +611,7 @@ export function AddStockItemModal({ isOpen, onClose, onSubmit }: AddStockItemMod
                 <select
                   value={formData.category}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
+                  className={`w-full px-3 py-2 border rounded-lg ${
                     errors.category ? 'border-red-500' : 'border-gray-300'
                   }`}
                 >
@@ -632,7 +630,7 @@ export function AddStockItemModal({ isOpen, onClose, onSubmit }: AddStockItemMod
                 <select
                   value={formData.uom}
                   onChange={(e) => setFormData({ ...formData, uom: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="Pieces">Pieces (Pcs)</option>
                   <option value="Kilograms">Kilograms (Kg)</option>
@@ -650,16 +648,16 @@ export function AddStockItemModal({ isOpen, onClose, onSubmit }: AddStockItemMod
                     type="text"
                     value={formData.barcode}
                     onChange={(e) => setFormData({ ...formData, barcode: e.target.value })}
-                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                     placeholder="Enter or generate barcode"
                   />
-                  <button
+                  <Button
+                    variant="outline"
                     type="button"
                     onClick={generateBarcode}
-                    className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
                   >
                     Generate
-                  </button>
+                  </Button>
                 </div>
               </div>
               <div>
@@ -669,7 +667,7 @@ export function AddStockItemModal({ isOpen, onClose, onSubmit }: AddStockItemMod
                   min="0"
                   value={formData.initialQuantity}
                   onChange={(e) => setFormData({ ...formData, initialQuantity: Number(e.target.value) })}
-                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
+                  className={`w-full px-3 py-2 border rounded-lg ${
                     errors.initialQuantity ? 'border-red-500' : 'border-gray-300'
                   }`}
                   placeholder="0"
@@ -681,7 +679,7 @@ export function AddStockItemModal({ isOpen, onClose, onSubmit }: AddStockItemMod
 
           {/* Inventory Parameters */}
           <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Inventory Parameters</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Inventory Parameters</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Min Stock Level</label>
@@ -690,7 +688,7 @@ export function AddStockItemModal({ isOpen, onClose, onSubmit }: AddStockItemMod
                   min="0"
                   value={formData.minLevel}
                   onChange={(e) => setFormData({ ...formData, minLevel: Number(e.target.value) })}
-                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
+                  className={`w-full px-3 py-2 border rounded-lg ${
                     errors.minLevel ? 'border-red-500' : 'border-gray-300'
                   }`}
                 />
@@ -703,7 +701,7 @@ export function AddStockItemModal({ isOpen, onClose, onSubmit }: AddStockItemMod
                   min="0"
                   value={formData.maxLevel}
                   onChange={(e) => setFormData({ ...formData, maxLevel: Number(e.target.value) })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -713,7 +711,7 @@ export function AddStockItemModal({ isOpen, onClose, onSubmit }: AddStockItemMod
                   min="0"
                   value={formData.reorderPoint}
                   onChange={(e) => setFormData({ ...formData, reorderPoint: Number(e.target.value) })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -723,7 +721,7 @@ export function AddStockItemModal({ isOpen, onClose, onSubmit }: AddStockItemMod
                   min="0"
                   value={formData.safetyStock}
                   onChange={(e) => setFormData({ ...formData, safetyStock: Number(e.target.value) })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -733,7 +731,7 @@ export function AddStockItemModal({ isOpen, onClose, onSubmit }: AddStockItemMod
                   min="0"
                   value={formData.reorderQuantity}
                   onChange={(e) => setFormData({ ...formData, reorderQuantity: Number(e.target.value) })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -741,7 +739,7 @@ export function AddStockItemModal({ isOpen, onClose, onSubmit }: AddStockItemMod
 
           {/* Pricing */}
           <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Pricing</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Pricing</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -753,7 +751,7 @@ export function AddStockItemModal({ isOpen, onClose, onSubmit }: AddStockItemMod
                   step="0.01"
                   value={formData.costPrice}
                   onChange={(e) => setFormData({ ...formData, costPrice: Number(e.target.value) })}
-                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
+                  className={`w-full px-3 py-2 border rounded-lg ${
                     errors.costPrice ? 'border-red-500' : 'border-gray-300'
                   }`}
                   placeholder="0.00"
@@ -768,7 +766,7 @@ export function AddStockItemModal({ isOpen, onClose, onSubmit }: AddStockItemMod
                   step="0.01"
                   value={formData.sellingPrice}
                   onChange={(e) => setFormData({ ...formData, sellingPrice: Number(e.target.value) })}
-                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
+                  className={`w-full px-3 py-2 border rounded-lg ${
                     errors.sellingPrice ? 'border-red-500' : 'border-gray-300'
                   }`}
                   placeholder="0.00"
@@ -780,7 +778,7 @@ export function AddStockItemModal({ isOpen, onClose, onSubmit }: AddStockItemMod
                 <select
                   value={formData.valuationMethod}
                   onChange={(e) => setFormData({ ...formData, valuationMethod: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="FIFO">FIFO (First In First Out)</option>
                   <option value="LIFO">LIFO (Last In First Out)</option>
@@ -792,7 +790,7 @@ export function AddStockItemModal({ isOpen, onClose, onSubmit }: AddStockItemMod
 
           {/* Supplier Info */}
           <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Supplier Information</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Supplier Information</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Default Supplier</label>
@@ -800,7 +798,7 @@ export function AddStockItemModal({ isOpen, onClose, onSubmit }: AddStockItemMod
                   type="text"
                   value={formData.supplier}
                   onChange={(e) => setFormData({ ...formData, supplier: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Enter supplier name"
                 />
               </div>
@@ -811,7 +809,7 @@ export function AddStockItemModal({ isOpen, onClose, onSubmit }: AddStockItemMod
                   min="0"
                   value={formData.leadTime}
                   onChange={(e) => setFormData({ ...formData, leadTime: Number(e.target.value) })}
-                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
+                  className={`w-full px-3 py-2 border rounded-lg ${
                     errors.leadTime ? 'border-red-500' : 'border-gray-300'
                   }`}
                 />
@@ -824,7 +822,7 @@ export function AddStockItemModal({ isOpen, onClose, onSubmit }: AddStockItemMod
                   min="0"
                   value={formData.minOrderQty}
                   onChange={(e) => setFormData({ ...formData, minOrderQty: Number(e.target.value) })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -832,14 +830,14 @@ export function AddStockItemModal({ isOpen, onClose, onSubmit }: AddStockItemMod
 
           {/* Tracking Options */}
           <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Tracking Options</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Tracking Options</h3>
             <div className="space-y-3">
               <label className="flex items-center gap-3 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={formData.enableSerial}
                   onChange={(e) => setFormData({ ...formData, enableSerial: e.target.checked })}
-                  className="w-4 h-4 text-green-600 border-gray-300 rounded focus:ring-green-500"
+                  className="w-4 h-4 text-green-600 border-gray-300 rounded"
                 />
                 <div>
                   <p className="font-medium text-gray-900">Enable Serial Tracking</p>
@@ -851,7 +849,7 @@ export function AddStockItemModal({ isOpen, onClose, onSubmit }: AddStockItemMod
                   type="checkbox"
                   checked={formData.enableBatch}
                   onChange={(e) => setFormData({ ...formData, enableBatch: e.target.checked })}
-                  className="w-4 h-4 text-green-600 border-gray-300 rounded focus:ring-green-500"
+                  className="w-4 h-4 text-green-600 border-gray-300 rounded"
                 />
                 <div>
                   <p className="font-medium text-gray-900">Enable Batch Tracking</p>
@@ -863,7 +861,7 @@ export function AddStockItemModal({ isOpen, onClose, onSubmit }: AddStockItemMod
                   type="checkbox"
                   checked={formData.trackExpiry}
                   onChange={(e) => setFormData({ ...formData, trackExpiry: e.target.checked })}
-                  className="w-4 h-4 text-green-600 border-gray-300 rounded focus:ring-green-500"
+                  className="w-4 h-4 text-green-600 border-gray-300 rounded"
                 />
                 <div>
                   <p className="font-medium text-gray-900">Track Expiry Dates</p>
@@ -875,7 +873,7 @@ export function AddStockItemModal({ isOpen, onClose, onSubmit }: AddStockItemMod
 
           {/* Location Assignment */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Location Assignment</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Location Assignment</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -884,7 +882,7 @@ export function AddStockItemModal({ isOpen, onClose, onSubmit }: AddStockItemMod
                 <select
                   value={formData.warehouse}
                   onChange={(e) => setFormData({ ...formData, warehouse: e.target.value })}
-                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
+                  className={`w-full px-3 py-2 border rounded-lg ${
                     errors.warehouse ? 'border-red-500' : 'border-gray-300'
                   }`}
                 >
@@ -899,7 +897,7 @@ export function AddStockItemModal({ isOpen, onClose, onSubmit }: AddStockItemMod
                   type="text"
                   value={formData.zone}
                   onChange={(e) => setFormData({ ...formData, zone: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="e.g., Zone-A"
                 />
               </div>
@@ -909,7 +907,7 @@ export function AddStockItemModal({ isOpen, onClose, onSubmit }: AddStockItemMod
                   type="text"
                   value={formData.bin}
                   onChange={(e) => setFormData({ ...formData, bin: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="e.g., Bin-12"
                 />
               </div>
@@ -919,24 +917,23 @@ export function AddStockItemModal({ isOpen, onClose, onSubmit }: AddStockItemMod
 
         {/* Footer */}
         <div className="border-t border-gray-200 px-3 py-2 bg-gray-50 flex items-center justify-end gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={handleSaveDraft}
-            className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
           >
             Save as Draft
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
           >
             Add Stock Item
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1012,19 +1009,19 @@ export function EditStockItemModal({ isOpen, onClose, onSave, item }: EditStockI
   const hasTransactions = (item.currentQuantity ?? 0) > 0
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-3 py-2 flex items-center justify-between">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Edit className="w-6 h-6" />
+            <Edit className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-semibold">Edit Stock Item</h2>
-              <p className="text-sm text-blue-100">{item.itemCode} - {item.itemName}</p>
+              <h2 className="text-base font-semibold">Edit Stock Item</h2>
+              <p className="text-sm text-gray-600">{item.itemCode} - {item.itemName}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-blue-800 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-blue-800 p-2 rounded-lg transition-colors">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
@@ -1032,8 +1029,8 @@ export function EditStockItemModal({ isOpen, onClose, onSave, item }: EditStockI
         <div className="flex-1 overflow-y-auto p-3">
           {/* Warning about tracking changes */}
           {hasTransactions && (formData.enableSerial !== item.enableSerial || formData.enableBatch !== item.enableBatch) && (
-            <div className="mb-3 bg-yellow-50 border border-yellow-200 rounded-lg p-3 flex items-start gap-3">
-              <AlertTriangle className="w-5 h-5 text-yellow-600 mt-0.5" />
+            <div className="mb-2 bg-yellow-50 border border-yellow-200 rounded-lg p-3 flex items-start gap-3">
+              <AlertTriangle className="w-4 h-4 text-yellow-600 mt-0.5" />
               <div>
                 <p className="font-medium text-yellow-900">Warning: Tracking Option Changes</p>
                 <p className="text-sm text-yellow-700 mt-1">
@@ -1046,7 +1043,7 @@ export function EditStockItemModal({ isOpen, onClose, onSave, item }: EditStockI
 
           {/* Last Modified Info */}
           {item.lastModifiedBy && (
-            <div className="mb-3 bg-blue-50 border border-blue-200 rounded-lg p-3 flex items-center gap-2 text-sm">
+            <div className="mb-2 bg-blue-50 border border-blue-200 rounded-lg p-3 flex items-center gap-2 text-sm">
               <User className="w-4 h-4 text-blue-600" />
               <span className="text-blue-900">
                 Last modified by <strong>{item.lastModifiedBy}</strong> on {item.lastModifiedDate ? formatDateTime(item.lastModifiedDate) : 'N/A'}
@@ -1058,7 +1055,7 @@ export function EditStockItemModal({ isOpen, onClose, onSave, item }: EditStockI
           <div className="space-y-3">
             {/* Basic Info */}
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Basic Information</h3>
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Basic Information</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Item Name</label>
@@ -1066,7 +1063,7 @@ export function EditStockItemModal({ isOpen, onClose, onSave, item }: EditStockI
                     type="text"
                     value={formData.itemName || ''}
                     onChange={(e) => setFormData({ ...formData, itemName: e.target.value })}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                    className={`w-full px-3 py-2 border rounded-lg ${
                       errors.itemName ? 'border-red-500' : 'border-gray-300'
                     }`}
                   />
@@ -1077,7 +1074,7 @@ export function EditStockItemModal({ isOpen, onClose, onSave, item }: EditStockI
                   <select
                     value={formData.category || ''}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="Raw Materials">Raw Materials</option>
                     <option value="Work in Progress">Work in Progress</option>
@@ -1093,7 +1090,7 @@ export function EditStockItemModal({ isOpen, onClose, onSave, item }: EditStockI
                     value={formData.description || ''}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                     rows={3}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -1101,7 +1098,7 @@ export function EditStockItemModal({ isOpen, onClose, onSave, item }: EditStockI
 
             {/* Inventory Parameters */}
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Inventory Parameters</h3>
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Inventory Parameters</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Min Level</label>
@@ -1109,7 +1106,7 @@ export function EditStockItemModal({ isOpen, onClose, onSave, item }: EditStockI
                     type="number"
                     value={formData.minLevel || 0}
                     onChange={(e) => setFormData({ ...formData, minLevel: Number(e.target.value) })}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                    className={`w-full px-3 py-2 border rounded-lg ${
                       errors.minLevel ? 'border-red-500' : 'border-gray-300'
                     }`}
                   />
@@ -1121,7 +1118,7 @@ export function EditStockItemModal({ isOpen, onClose, onSave, item }: EditStockI
                     type="number"
                     value={formData.maxLevel || 0}
                     onChange={(e) => setFormData({ ...formData, maxLevel: Number(e.target.value) })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -1130,7 +1127,7 @@ export function EditStockItemModal({ isOpen, onClose, onSave, item }: EditStockI
                     type="number"
                     value={formData.reorderPoint || 0}
                     onChange={(e) => setFormData({ ...formData, reorderPoint: Number(e.target.value) })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -1139,7 +1136,7 @@ export function EditStockItemModal({ isOpen, onClose, onSave, item }: EditStockI
                     type="number"
                     value={formData.safetyStock || 0}
                     onChange={(e) => setFormData({ ...formData, safetyStock: Number(e.target.value) })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -1147,7 +1144,7 @@ export function EditStockItemModal({ isOpen, onClose, onSave, item }: EditStockI
 
             {/* Pricing */}
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Pricing</h3>
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Pricing</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Cost Price</label>
@@ -1156,7 +1153,7 @@ export function EditStockItemModal({ isOpen, onClose, onSave, item }: EditStockI
                     step="0.01"
                     value={formData.costPrice || 0}
                     onChange={(e) => setFormData({ ...formData, costPrice: Number(e.target.value) })}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                    className={`w-full px-3 py-2 border rounded-lg ${
                       errors.costPrice ? 'border-red-500' : 'border-gray-300'
                     }`}
                   />
@@ -1169,7 +1166,7 @@ export function EditStockItemModal({ isOpen, onClose, onSave, item }: EditStockI
                     step="0.01"
                     value={formData.sellingPrice || 0}
                     onChange={(e) => setFormData({ ...formData, sellingPrice: Number(e.target.value) })}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                    className={`w-full px-3 py-2 border rounded-lg ${
                       errors.sellingPrice ? 'border-red-500' : 'border-gray-300'
                     }`}
                   />
@@ -1180,7 +1177,7 @@ export function EditStockItemModal({ isOpen, onClose, onSave, item }: EditStockI
 
             {/* Supplier */}
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Supplier Information</h3>
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Supplier Information</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Supplier</label>
@@ -1188,7 +1185,7 @@ export function EditStockItemModal({ isOpen, onClose, onSave, item }: EditStockI
                     type="text"
                     value={formData.supplier || ''}
                     onChange={(e) => setFormData({ ...formData, supplier: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -1197,7 +1194,7 @@ export function EditStockItemModal({ isOpen, onClose, onSave, item }: EditStockI
                     type="number"
                     value={formData.leadTime || 0}
                     onChange={(e) => setFormData({ ...formData, leadTime: Number(e.target.value) })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -1207,18 +1204,17 @@ export function EditStockItemModal({ isOpen, onClose, onSave, item }: EditStockI
 
         {/* Footer */}
         <div className="border-t border-gray-200 px-3 py-2 bg-gray-50 flex items-center justify-end gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
           >
             Save Changes
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1285,37 +1281,37 @@ export function QuickAdjustmentModal({ isOpen, onClose, onAdjust, item }: QuickA
   if (!isOpen || !item) return null
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-2xl">
         {/* Header */}
-        <div className="bg-gradient-to-r from-yellow-600 to-orange-600 text-white px-3 py-2 flex items-center justify-between">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <TrendingUp className="w-6 h-6" />
+            <TrendingUp className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-semibold">Quick Adjustment</h2>
-              <p className="text-sm text-yellow-100">{item.itemCode} - {item.itemName}</p>
+              <h2 className="text-base font-semibold">Quick Adjustment</h2>
+              <p className="text-sm text-gray-600">{item.itemCode} - {item.itemName}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-orange-700 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-orange-700 p-2 rounded-lg transition-colors">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Content */}
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           {/* Current Stock */}
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-            <p className="text-sm font-medium text-blue-900 mb-2">Current Stock Level</p>
-            <p className="text-3xl font-bold text-blue-600">{item.currentQuantity} {item.uom}</p>
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <p className="text-sm font-medium text-gray-600 mb-2">Current Stock Level</p>
+            <p className="text-xl font-semibold text-gray-900">{item.currentQuantity} {item.uom}</p>
           </div>
 
           {/* Adjustment Type */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-3">Adjustment Type</label>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2">
               <button
                 onClick={() => setFormData({ ...formData, adjustmentType: 'increase' })}
-                className={`p-4 rounded-lg border-2 transition-all ${
+                className={`p-4 rounded-lg border-2 ${
                   formData.adjustmentType === 'increase'
                     ? 'border-green-500 bg-green-50'
                     : 'border-gray-200 hover:border-green-300'
@@ -1328,7 +1324,7 @@ export function QuickAdjustmentModal({ isOpen, onClose, onAdjust, item }: QuickA
               </button>
               <button
                 onClick={() => setFormData({ ...formData, adjustmentType: 'decrease' })}
-                className={`p-4 rounded-lg border-2 transition-all ${
+                className={`p-4 rounded-lg border-2 ${
                   formData.adjustmentType === 'decrease'
                     ? 'border-red-500 bg-red-50'
                     : 'border-gray-200 hover:border-red-300'
@@ -1341,7 +1337,7 @@ export function QuickAdjustmentModal({ isOpen, onClose, onAdjust, item }: QuickA
               </button>
               <button
                 onClick={() => setFormData({ ...formData, adjustmentType: 'set' })}
-                className={`p-4 rounded-lg border-2 transition-all ${
+                className={`p-4 rounded-lg border-2 ${
                   formData.adjustmentType === 'set'
                     ? 'border-blue-500 bg-blue-50'
                     : 'border-gray-200 hover:border-blue-300'
@@ -1365,7 +1361,7 @@ export function QuickAdjustmentModal({ isOpen, onClose, onAdjust, item }: QuickA
               min="0"
               value={formData.quantity}
               onChange={(e) => setFormData({ ...formData, quantity: Number(e.target.value) })}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent ${
+              className={`w-full px-3 py-2 border rounded-lg ${
                 errors.quantity ? 'border-red-500' : 'border-gray-300'
               }`}
               placeholder="Enter quantity"
@@ -1380,7 +1376,7 @@ export function QuickAdjustmentModal({ isOpen, onClose, onAdjust, item }: QuickA
             'bg-blue-50 border-blue-200'
           }`}>
             <p className="text-sm font-medium text-gray-700 mb-2">New Stock Level</p>
-            <p className={`text-3xl font-bold ${
+            <p className={`text-xl font-semibold ${
               formData.adjustmentType === 'increase' ? 'text-green-600' :
               formData.adjustmentType === 'decrease' ? 'text-red-600' :
               'text-blue-600'
@@ -1399,7 +1395,7 @@ export function QuickAdjustmentModal({ isOpen, onClose, onAdjust, item }: QuickA
           {/* Large Change Warning */}
           {isLargeChange && formData.quantity > 0 && (
             <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 flex items-start gap-3">
-              <AlertTriangle className="w-5 h-5 text-yellow-600 mt-0.5" />
+              <AlertTriangle className="w-4 h-4 text-yellow-600 mt-0.5" />
               <div>
                 <p className="font-medium text-yellow-900">Large Adjustment Detected</p>
                 <p className="text-sm text-yellow-700 mt-1">
@@ -1417,7 +1413,7 @@ export function QuickAdjustmentModal({ isOpen, onClose, onAdjust, item }: QuickA
             <select
               value={formData.reason}
               onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent ${
+              className={`w-full px-3 py-2 border rounded-lg ${
                 errors.reason ? 'border-red-500' : 'border-gray-300'
               }`}
             >
@@ -1441,7 +1437,7 @@ export function QuickAdjustmentModal({ isOpen, onClose, onAdjust, item }: QuickA
               value={formData.notes}
               onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
               rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="Additional details about this adjustment..."
             />
           </div>
@@ -1453,25 +1449,24 @@ export function QuickAdjustmentModal({ isOpen, onClose, onAdjust, item }: QuickA
               type="date"
               value={formData.date}
               onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
         </div>
 
         {/* Footer */}
         <div className="border-t border-gray-200 px-3 py-2 bg-gray-50 flex items-center justify-end gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors"
           >
             Apply Adjustment
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1512,19 +1507,19 @@ export function LowStockAlertModal({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-red-600 to-orange-600 text-white px-3 py-2 flex items-center justify-between">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <AlertTriangle className="w-6 h-6" />
+            <AlertTriangle className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-semibold">Low Stock Alerts</h2>
-              <p className="text-sm text-red-100">{items.length} items below reorder point</p>
+              <h2 className="text-base font-semibold">Low Stock Alerts</h2>
+              <p className="text-sm text-gray-600">{items.length} items below reorder point</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-red-700 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-red-700 p-2 rounded-lg transition-colors">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
@@ -1537,7 +1532,7 @@ export function LowStockAlertModal({
                 type="checkbox"
                 checked={selectedItems.length === items.length}
                 onChange={toggleAll}
-                className="w-4 h-4 text-red-600 border-gray-300 rounded focus:ring-red-500"
+                className="w-4 h-4 text-red-600 border-gray-300 rounded"
               />
               <span className="text-sm font-medium text-gray-700">
                 {selectedItems.length > 0 ? `${selectedItems.length} items selected` : 'Select all'}
@@ -1547,37 +1542,35 @@ export function LowStockAlertModal({
               {selectedItems.length > 0 && (
                 <>
                   {onCreatePurchaseOrders && (
-                    <button
+                    <Button
                       onClick={() => {
                         onCreatePurchaseOrders(selectedItems)
                         setSelectedItems([])
                       }}
-                      className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm"
                     >
                       Create Purchase Orders
-                    </button>
+                    </Button>
                   )}
                   {onAdjustLevels && (
-                    <button
+                    <Button
                       onClick={() => {
                         onAdjustLevels(selectedItems)
                         setSelectedItems([])
                       }}
-                      className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
                     >
                       Adjust Levels
-                    </button>
+                    </Button>
                   )}
                   {onDismissAlerts && (
-                    <button
+                    <Button
+                      variant="outline"
                       onClick={() => {
                         onDismissAlerts(selectedItems)
                         setSelectedItems([])
                       }}
-                      className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors text-sm"
                     >
                       Dismiss Alerts
-                    </button>
+                    </Button>
                   )}
                 </>
               )}
@@ -1589,7 +1582,7 @@ export function LowStockAlertModal({
             {items.map((item) => (
               <div
                 key={item.id}
-                className={`border-2 rounded-lg p-3 transition-all ${
+                className={`border-2 rounded-lg p-3 ${
                   selectedItems.includes(item.id)
                     ? 'border-red-500 bg-red-50'
                     : 'border-gray-200 hover:border-red-300'
@@ -1600,15 +1593,15 @@ export function LowStockAlertModal({
                     type="checkbox"
                     checked={selectedItems.includes(item.id)}
                     onChange={() => toggleItem(item.id)}
-                    className="mt-1 w-4 h-4 text-red-600 border-gray-300 rounded focus:ring-red-500"
+                    className="mt-1 w-4 h-4 text-red-600 border-gray-300 rounded"
                   />
                   <div className="flex-1">
-                    <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-start justify-between mb-2">
                       <div>
                         <h4 className="font-semibold text-gray-900">{item.itemName}</h4>
                         <p className="text-sm text-gray-600">{item.itemCode}</p>
                       </div>
-                      <span className="px-3 py-1 bg-red-100 text-red-700 rounded-full text-sm font-medium border border-red-200">
+                      <span className="px-1.5 py-0.5 bg-red-100 text-red-700 rounded text-xs font-medium border border-red-200">
                         {item.shortage} units short
                       </span>
                     </div>
@@ -1616,15 +1609,15 @@ export function LowStockAlertModal({
                     <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
                       <div>
                         <p className="text-xs font-medium text-gray-500">Current Stock</p>
-                        <p className="text-lg font-bold text-red-600">{item.currentQty}</p>
+                        <p className="text-base font-semibold text-red-600">{item.currentQty}</p>
                       </div>
                       <div>
                         <p className="text-xs font-medium text-gray-500">Reorder Point</p>
-                        <p className="text-lg font-semibold text-gray-900">{item.reorderPoint}</p>
+                        <p className="text-base font-semibold text-gray-900">{item.reorderPoint}</p>
                       </div>
                       <div>
                         <p className="text-xs font-medium text-gray-500">Suggested Order</p>
-                        <p className="text-lg font-semibold text-green-600">{item.suggestedOrderQty}</p>
+                        <p className="text-base font-semibold text-green-600">{item.suggestedOrderQty}</p>
                       </div>
                       <div>
                         <p className="text-xs font-medium text-gray-500">Supplier</p>
@@ -1645,28 +1638,29 @@ export function LowStockAlertModal({
                     {/* Individual Actions */}
                     <div className="mt-3 flex gap-2">
                       {onCreatePurchaseOrders && (
-                        <button
+                        <Button
+                          size="sm"
                           onClick={() => onCreatePurchaseOrders([item.id])}
-                          className="px-3 py-1.5 bg-green-600 text-white rounded text-sm hover:bg-green-700 transition-colors"
                         >
                           Order Now
-                        </button>
+                        </Button>
                       )}
                       {onAdjustLevels && (
-                        <button
+                        <Button
+                          size="sm"
                           onClick={() => onAdjustLevels([item.id])}
-                          className="px-3 py-1.5 bg-blue-600 text-white rounded text-sm hover:bg-blue-700 transition-colors"
                         >
                           Adjust Levels
-                        </button>
+                        </Button>
                       )}
                       {onDismissAlerts && (
-                        <button
+                        <Button
+                          variant="outline"
+                          size="sm"
                           onClick={() => onDismissAlerts([item.id])}
-                          className="px-3 py-1.5 bg-gray-500 text-white rounded text-sm hover:bg-gray-600 transition-colors"
                         >
                           Snooze Alert
-                        </button>
+                        </Button>
                       )}
                     </div>
                   </div>
@@ -1678,12 +1672,12 @@ export function LowStockAlertModal({
 
         {/* Footer */}
         <div className="border-t border-gray-200 px-3 py-2 bg-gray-50 flex items-center justify-end">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
           >
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>

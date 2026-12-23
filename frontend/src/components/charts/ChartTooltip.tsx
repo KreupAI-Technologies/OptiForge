@@ -122,7 +122,7 @@ export function ChartTooltip({
         top: adjustedPosition.y,
       }}
     >
-      <div className={`bg-gray-900 dark:bg-gray-800 text-white rounded-lg shadow-xl ${
+      <div className={`bg-gray-900 dark:bg-gray-800 text-white rounded-lg ${
         variant === 'compact' ? 'p-2' : 'p-3'
       }`}>
         {/* Header */}
@@ -195,7 +195,7 @@ export function ChartTooltip({
         {variant === 'detailed' && total !== undefined && (
           <div className="mt-2 pt-2 border-t border-gray-700 flex items-center justify-between">
             <span className="text-sm font-medium">Total</span>
-            <span className="text-sm font-bold">{total.toLocaleString()}</span>
+            <span className="text-sm font-semibold">{total.toLocaleString()}</span>
           </div>
         )}
       </div>
@@ -286,7 +286,7 @@ export function StatusTooltip({
       className="fixed z-50 pointer-events-none"
       style={{ left: position.x + 10, top: position.y + 10 }}
     >
-      <div className="bg-gray-900 dark:bg-gray-800 text-white rounded-lg shadow-xl p-3 max-w-xs">
+      <div className="bg-gray-900 dark:bg-gray-800 text-white rounded-lg p-3 max-w-xs">
         <div className="flex items-start gap-3">
           <div className={`p-1 rounded ${config.bg} bg-opacity-20 ${config.color}`}>
             {config.icon}

@@ -1,10 +1,10 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { Download, GitCompare } from 'lucide-react'
+import { GitCompare } from 'lucide-react';
 import { cpqAnalyticsLiveService, type CPQQuoteVersionRow } from '@/services/cpq/cpq-analytics-live.service'
-import { exportToCsv } from '@/lib/export'
 
 const MAX = 3
 const money = (n: number, currency = 'INR') =>
@@ -80,54 +80,32 @@ export default function CPQQuotesComparisonPage() {
   ]
 
   return (
-    <div className="w-full min-h-screen bg-gray-50 px-3 py-2 space-y-3">
+    <div className="p-3 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <GitCompare className="w-6 h-6 text-blue-600" />
+          <GitCompare className="w-4 h-4 text-blue-600" />
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Compare quote versions</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Compare quote versions</h1>
             <p className="text-sm text-gray-600">
               Pick a revised quote and up to {MAX} of its versions. Versions are made from a quote with Revise on{' '}
               <Link href="/cpq/quotes/versions" className="text-blue-600 hover:underline">quote versions</Link>.
             </p>
           </div>
         </div>
-        <button
-          disabled={!chosen.length}
-          onClick={() =>
-            exportToCsv(
-              'quote-comparison',
-              chosen.map((v) => ({
-                Quote: v.versionQuoteNumber,
-                Version: v.version,
-                Status: v.quoteStatus ?? v.status,
-                Total: value(v),
-                'Discount %': Number(v.discountPercentage ?? 0),
-                Lines: v.itemCount ?? 0,
-                'Payment terms': v.paymentTerms ?? '',
-                'Delivery terms': v.deliveryTerms ?? '',
-                'Valid days': v.validityDays ?? '',
-              })),
-            )
-          }
-          className="inline-flex items-center gap-1 px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white hover:bg-gray-50 disabled:opacity-50"
-        >
-          <Download className="w-4 h-4" /> Export
-        </button>
       </div>
 
       {error && <div className="p-3 rounded-lg border border-red-200 bg-red-50 text-sm text-red-700">{error}</div>}
 
       {!loading && !error && quotes.length === 0 ? (
-        <div className="bg-white rounded-xl border border-gray-200 p-6 text-sm text-gray-600">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 text-sm text-gray-600">
           No quote has been revised yet. Open a quote and create a new version to compare them here.
         </div>
       ) : (
         <>
-          <div className="bg-white rounded-xl border border-gray-200 p-3 flex flex-wrap items-center gap-3">
+          <div className="bg-white rounded-lg border border-gray-200 p-3 flex flex-wrap items-center gap-3">
             <label className="text-sm text-gray-700">
               Quote{' '}
-              <select value={quoteNumber} onChange={(e) => pickQuote(e.target.value)} className="ml-1 px-3 py-2 border border-gray-300 rounded-lg text-sm">
+              <select value={quoteNumber} onChange={(e) => pickQuote(e.target.value)} className="h-8 ml-1 rounded border border-gray-300 px-2 text-sm">
                 {quotes.map((q) => (
                   <option key={q} value={q}>{q} ({rows.find((r) => r.quoteNumber === q)?.customerName ?? ''})</option>
                 ))}
@@ -144,27 +122,27 @@ export default function CPQQuotesComparisonPage() {
           </div>
 
           {chosen.length > 0 && (
-            <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto">
-              <table className="w-full text-sm">
+            <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
+              <DataGrid emptyText={null}>
                 <thead>
-                  <tr className="border-b border-gray-200 text-left">
-                    <th className="px-3 py-2 text-gray-500 font-medium w-40" />
+                  <tr>
+                    <th className="w-40" />
                     {chosen.map((v) => (
-                      <th key={v.id} className="px-3 py-2 font-semibold text-gray-900">{v.version}</th>
+                      <th key={v.id}>{v.version}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
                   {fields.map(([label, render]) => (
-                    <tr key={label} className="border-b border-gray-100 align-top">
-                      <td className="px-3 py-2 text-gray-600">{label}</td>
+                    <tr key={label} className="align-top">
+                      <td className="text-gray-600">{label}</td>
                       {chosen.map((v) => (
-                        <td key={v.id} className="px-3 py-2 text-gray-900">{render(v)}</td>
+                        <td key={v.id} className="text-gray-900">{render(v)}</td>
                       ))}
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
               {chosen.length > 1 && <p className="px-3 py-2 text-xs text-gray-500">Differences are against {base?.version}.</p>}
             </div>
           )}

@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import { dateText, dateTimeText } from '@/lib/date-text';
 import React from 'react';
 import type { ReportRunResult } from '@/services/crm.service';
@@ -27,11 +28,11 @@ export function ReportResultTable({ result }: { result: ReportRunResult }) {
         <p className="text-sm text-gray-500">No records match this report.</p>
       ) : (
         <div className="overflow-x-auto border border-gray-200 rounded-lg">
-          <table className="min-w-full text-sm">
-            <thead className="bg-gray-50">
+          <DataGrid emptyText={null}>
+            <thead>
               <tr>
                 {(result.columns ?? []).map((c) => (
-                  <th key={c} className="px-3 py-2 text-left font-medium text-gray-600 whitespace-nowrap">
+                  <th key={c}>
                     {label(c)}
                   </th>
                 ))}
@@ -39,9 +40,9 @@ export function ReportResultTable({ result }: { result: ReportRunResult }) {
             </thead>
             <tbody>
               {(result.rows ?? []).map((row, i) => (
-                <tr key={i} className="border-t border-gray-100">
+                <tr key={i} className="border-t">
                   {(result.columns ?? []).map((c) => (
-                    <td key={c} className="px-3 py-2 whitespace-nowrap">
+                    <td key={c}>
                       {c === metricCol ? (
                         <div className="flex items-center gap-2">
                           <div className="h-2 bg-blue-500 rounded" style={{ width: `${Math.max(2, ((Number(row[c]) || 0) / max) * 120)}px` }} />
@@ -55,7 +56,7 @@ export function ReportResultTable({ result }: { result: ReportRunResult }) {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       )}
     </div>

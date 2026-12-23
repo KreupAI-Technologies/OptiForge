@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useState } from 'react'
 import { X, Download, FileText, Calendar, Filter } from 'lucide-react'
 
@@ -56,28 +57,28 @@ export function ExportWorkOrdersModal({ isOpen, onClose, onExport }: ExportWorkO
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3" onClick={onClose}>
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3" onClick={onClose}>
+      <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-3 py-2 flex items-center justify-between sticky top-0 z-10">
+        <div className="px-3 py-2 flex items-center justify-between sticky top-0 z-10 bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Download className="h-6 w-6" />
-            <h2 className="text-xl font-semibold">Export Work Orders</h2>
+            <Download className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Export Work Orders</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-blue-800 p-1 rounded">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-blue-800 p-1 rounded">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           {/* Export Format */}
-          <div className="mb-3">
+          <div className="mb-2">
             <label className="block text-sm font-medium text-gray-700 mb-3">Export Format</label>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => setExportFormat('excel')}
-                className={`p-4 border-2 rounded-lg text-center transition-all ${
+                className={`p-4 border-2 rounded-lg text-center ${
                   exportFormat === 'excel'
                     ? 'border-blue-600 bg-blue-50 text-blue-700'
                     : 'border-gray-200 hover:border-gray-300'
@@ -89,7 +90,7 @@ export function ExportWorkOrdersModal({ isOpen, onClose, onExport }: ExportWorkO
               <button
                 type="button"
                 onClick={() => setExportFormat('csv')}
-                className={`p-4 border-2 rounded-lg text-center transition-all ${
+                className={`p-4 border-2 rounded-lg text-center ${
                   exportFormat === 'csv'
                     ? 'border-blue-600 bg-blue-50 text-blue-700'
                     : 'border-gray-200 hover:border-gray-300'
@@ -101,7 +102,7 @@ export function ExportWorkOrdersModal({ isOpen, onClose, onExport }: ExportWorkO
               <button
                 type="button"
                 onClick={() => setExportFormat('pdf')}
-                className={`p-4 border-2 rounded-lg text-center transition-all ${
+                className={`p-4 border-2 rounded-lg text-center ${
                   exportFormat === 'pdf'
                     ? 'border-blue-600 bg-blue-50 text-blue-700'
                     : 'border-gray-200 hover:border-gray-300'
@@ -122,7 +123,7 @@ export function ExportWorkOrdersModal({ isOpen, onClose, onExport }: ExportWorkO
             <select
               value={dateRange}
               onChange={(e) => setDateRange(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent mb-3"
+              className="h-8 w-full mb-3 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Time</option>
               <option value="today">Today</option>
@@ -141,7 +142,7 @@ export function ExportWorkOrdersModal({ isOpen, onClose, onExport }: ExportWorkO
                     type="date"
                     value={customStartDate}
                     onChange={(e) => setCustomStartDate(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -150,7 +151,7 @@ export function ExportWorkOrdersModal({ isOpen, onClose, onExport }: ExportWorkO
                     type="date"
                     value={customEndDate}
                     onChange={(e) => setCustomEndDate(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -169,7 +170,7 @@ export function ExportWorkOrdersModal({ isOpen, onClose, onExport }: ExportWorkO
                   type="checkbox"
                   checked={includeCompleted}
                   onChange={(e) => setIncludeCompleted(e.target.checked)}
-                  className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                  className="w-4 h-4 text-blue-600 rounded"
                 />
                 <span className="text-sm text-gray-700">Completed</span>
               </label>
@@ -178,7 +179,7 @@ export function ExportWorkOrdersModal({ isOpen, onClose, onExport }: ExportWorkO
                   type="checkbox"
                   checked={includeInProgress}
                   onChange={(e) => setIncludeInProgress(e.target.checked)}
-                  className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                  className="w-4 h-4 text-blue-600 rounded"
                 />
                 <span className="text-sm text-gray-700">In Progress</span>
               </label>
@@ -187,7 +188,7 @@ export function ExportWorkOrdersModal({ isOpen, onClose, onExport }: ExportWorkO
                   type="checkbox"
                   checked={includeReleased}
                   onChange={(e) => setIncludeReleased(e.target.checked)}
-                  className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                  className="w-4 h-4 text-blue-600 rounded"
                 />
                 <span className="text-sm text-gray-700">Released</span>
               </label>
@@ -196,7 +197,7 @@ export function ExportWorkOrdersModal({ isOpen, onClose, onExport }: ExportWorkO
                   type="checkbox"
                   checked={includePlanned}
                   onChange={(e) => setIncludePlanned(e.target.checked)}
-                  className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                  className="w-4 h-4 text-blue-600 rounded"
                 />
                 <span className="text-sm text-gray-700">Planned</span>
               </label>
@@ -205,7 +206,7 @@ export function ExportWorkOrdersModal({ isOpen, onClose, onExport }: ExportWorkO
                   type="checkbox"
                   checked={includeDraft}
                   onChange={(e) => setIncludeDraft(e.target.checked)}
-                  className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                  className="w-4 h-4 text-blue-600 rounded"
                 />
                 <span className="text-sm text-gray-700">Draft</span>
               </label>
@@ -214,7 +215,7 @@ export function ExportWorkOrdersModal({ isOpen, onClose, onExport }: ExportWorkO
                   type="checkbox"
                   checked={includeCancelled}
                   onChange={(e) => setIncludeCancelled(e.target.checked)}
-                  className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                  className="w-4 h-4 text-blue-600 rounded"
                 />
                 <span className="text-sm text-gray-700">Cancelled</span>
               </label>
@@ -233,7 +234,7 @@ export function ExportWorkOrdersModal({ isOpen, onClose, onExport }: ExportWorkO
                   type="checkbox"
                   checked={includeBasicInfo}
                   onChange={(e) => setIncludeBasicInfo(e.target.checked)}
-                  className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                  className="w-4 h-4 text-blue-600 rounded"
                 />
                 <span className="text-sm text-gray-700">Basic Information (WO Number, Product, Quantity, Dates)</span>
               </label>
@@ -242,7 +243,7 @@ export function ExportWorkOrdersModal({ isOpen, onClose, onExport }: ExportWorkO
                   type="checkbox"
                   checked={includeProductionDetails}
                   onChange={(e) => setIncludeProductionDetails(e.target.checked)}
-                  className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                  className="w-4 h-4 text-blue-600 rounded"
                 />
                 <span className="text-sm text-gray-700">Production Details (Work Center, BOM, Status, Progress)</span>
               </label>
@@ -251,7 +252,7 @@ export function ExportWorkOrdersModal({ isOpen, onClose, onExport }: ExportWorkO
                   type="checkbox"
                   checked={includeScheduling}
                   onChange={(e) => setIncludeScheduling(e.target.checked)}
-                  className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                  className="w-4 h-4 text-blue-600 rounded"
                 />
                 <span className="text-sm text-gray-700">Scheduling (Assigned Team, Shift Schedule, Priority)</span>
               </label>
@@ -260,7 +261,7 @@ export function ExportWorkOrdersModal({ isOpen, onClose, onExport }: ExportWorkO
                   type="checkbox"
                   checked={includeCustomerInfo}
                   onChange={(e) => setIncludeCustomerInfo(e.target.checked)}
-                  className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                  className="w-4 h-4 text-blue-600 rounded"
                 />
                 <span className="text-sm text-gray-700">Customer Information (Customer Name, Sales Order)</span>
               </label>
@@ -269,7 +270,7 @@ export function ExportWorkOrdersModal({ isOpen, onClose, onExport }: ExportWorkO
                   type="checkbox"
                   checked={includeMaterials}
                   onChange={(e) => setIncludeMaterials(e.target.checked)}
-                  className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                  className="w-4 h-4 text-blue-600 rounded"
                 />
                 <span className="text-sm text-gray-700">Materials & Components</span>
               </label>
@@ -278,7 +279,7 @@ export function ExportWorkOrdersModal({ isOpen, onClose, onExport }: ExportWorkO
                   type="checkbox"
                   checked={includeLabor}
                   onChange={(e) => setIncludeLabor(e.target.checked)}
-                  className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                  className="w-4 h-4 text-blue-600 rounded"
                 />
                 <span className="text-sm text-gray-700">Labor & Time Tracking</span>
               </label>
@@ -286,21 +287,20 @@ export function ExportWorkOrdersModal({ isOpen, onClose, onExport }: ExportWorkO
           </div>
 
           {/* Actions */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t">
-            <button
+          <div className="flex items-center justify-end gap-3 pt-3 border-t">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-6 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleExport}
-              className="px-6 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2"
             >
-              <Download className="h-4 w-4" />
+              <Download />
               Export Data
-            </button>
+            </Button>
           </div>
         </div>
       </div>

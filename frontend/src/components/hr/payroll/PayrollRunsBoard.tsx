@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Download, FileText, Plus, Printer, RefreshCw, X } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
@@ -246,23 +248,23 @@ export default function PayrollRunsBoard({
   };
 
   return (
-    <div className="w-full h-full px-3 py-2 space-y-3">
+    <div className="w-full h-full px-3 py-2 space-y-2">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
+          <h1 className="text-xl font-semibold text-gray-900">{title}</h1>
           <p className="text-sm text-gray-600">{subtitle}</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={load} className="px-3 py-2 text-sm border rounded-lg flex items-center gap-1">
-            <RefreshCw className="h-4 w-4" /> Refresh
-          </button>
-          <button onClick={handleExport} className="px-3 py-2 text-sm border rounded-lg flex items-center gap-1">
-            <Download className="h-4 w-4" /> Export
-          </button>
+          <Button variant="outline" onClick={load}>
+            <RefreshCw /> Refresh
+          </Button>
+          <Button variant="outline" onClick={handleExport}>
+            <Download /> Export
+          </Button>
           {stage === 'run' && (
-            <button onClick={() => setDialog({ kind: 'new' })} className="px-3 py-2 text-sm rounded-lg bg-blue-600 text-white flex items-center gap-1">
-              <Plus className="h-4 w-4" /> New payroll run
-            </button>
+            <Button onClick={() => setDialog({ kind: 'new' })}>
+              <Plus /> New payroll run
+            </Button>
           )}
         </div>
       </div>
@@ -272,7 +274,7 @@ export default function PayrollRunsBoard({
           <button
             key={s}
             onClick={() => setFilter(s)}
-            className={`px-3 py-1.5 text-sm rounded-full border ${filter === s ? 'bg-gray-900 text-white border-gray-900' : 'bg-white'}`}
+            className={`px-1.5 py-0.5 text-xs rounded border ${filter === s ? 'bg-gray-900 text-white border-gray-900' : 'bg-white'}`}
           >
             {s === 'all' ? `All (${runs.length})` : `${RUN_STATUS_LABEL[s]} (${counts[s] ?? 0})`}
           </button>
@@ -283,47 +285,47 @@ export default function PayrollRunsBoard({
       {notice && <div className="p-2 text-sm rounded bg-green-50 text-green-700 border border-green-200">{notice}</div>}
 
       <div className="bg-white border rounded-lg overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-gray-600 text-left">
+        <DataGrid>
+          <thead className="text-gray-600">
             <tr>
-              <th className="px-3 py-2">Payroll</th>
-              <th className="px-3 py-2">Period</th>
-              <th className="px-3 py-2 text-right">Employees</th>
-              <th className="px-3 py-2 text-right">Gross</th>
-              <th className="px-3 py-2 text-right">Deductions</th>
-              <th className="px-3 py-2 text-right">Net pay</th>
-              <th className="px-3 py-2">Status</th>
-              <th className="px-3 py-2">Actions</th>
+              <th>Payroll</th>
+              <th>Period</th>
+              <th className="text-right">Employees</th>
+              <th className="text-right">Gross</th>
+              <th className="text-right">Deductions</th>
+              <th className="text-right">Net pay</th>
+              <th>Status</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody>
             {loading && (
               <tr>
-                <td colSpan={8} className="px-3 py-6 text-center text-gray-500">Loading…</td>
+                <td colSpan={8} className="text-center text-gray-500">Loading…</td>
               </tr>
             )}
             {!loading && shown.length === 0 && (
               <tr>
-                <td colSpan={8} className="px-3 py-6 text-center text-gray-500">No payroll runs here.</td>
+                <td colSpan={8} className="text-center text-gray-500">No payroll runs here.</td>
               </tr>
             )}
             {shown.map((r) => (
               <tr key={r.id} className="border-t">
-                <td className="px-3 py-2">
+                <td>
                   <div className="font-medium">{r.payrollNumber}</div>
                   <div className="text-xs text-gray-500">{r.title}</div>
                   {r.remarks && <div className="text-xs text-amber-700">{r.remarks}</div>}
                 </td>
-                <td className="px-3 py-2">
+                <td>
                   {monthName(r.month)} {r.year}
                   <div className="text-xs text-gray-500">Pay on {String(r.paymentDate).slice(0, 10)}</div>
                 </td>
-                <td className="px-3 py-2 text-right">{r.processedEmployees}</td>
-                <td className="px-3 py-2 text-right">{inr(r.totalGrossSalary)}</td>
-                <td className="px-3 py-2 text-right">{inr(r.totalDeductions)}</td>
-                <td className="px-3 py-2 text-right font-medium">{inr(r.totalNetSalary)}</td>
-                <td className="px-3 py-2">
-                  <span className={`px-2 py-0.5 rounded-full text-xs ${TONE[r.status]}`}>{RUN_STATUS_LABEL[r.status]}</span>
+                <td className="text-right">{r.processedEmployees}</td>
+                <td className="text-right">{inr(r.totalGrossSalary)}</td>
+                <td className="text-right">{inr(r.totalDeductions)}</td>
+                <td className="text-right font-medium">{inr(r.totalNetSalary)}</td>
+                <td>
+                  <span className={`px-1.5 py-0.5 rounded text-xs ${TONE[r.status]}`}>{RUN_STATUS_LABEL[r.status]}</span>
                   <div className="text-xs text-gray-500 mt-1">
                     {r.paidBy
                       ? `Paid by ${r.paidBy}, ref ${r.paymentReferenceNumber}`
@@ -338,7 +340,7 @@ export default function PayrollRunsBoard({
                               : ''}
                   </div>
                 </td>
-                <td className="px-3 py-2">
+                <td>
                   <div className="flex flex-wrap gap-1">
                     {r.status !== 'Draft' && r.status !== 'Cancelled' && (
                       <button className={button} onClick={() => openSlips(r)}>
@@ -351,13 +353,13 @@ export default function PayrollRunsBoard({
               </tr>
             ))}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
 
       {open && (
-        <div className="fixed inset-0 bg-black/40 z-40 flex justify-end" role="dialog" aria-modal="true">
+        <div className="fixed inset-0 bg-gray-950/40 z-40 flex justify-end" role="dialog" aria-modal="true">
           <div className="bg-white w-full max-w-4xl h-full flex flex-col">
-            <div className="flex items-center justify-between px-4 py-3 border-b">
+            <div className="flex items-center justify-between px-3 py-2 border-b">
               <div>
                 <h2 className="font-semibold">
                   {open.payrollNumber} · {monthName(open.month)} {open.year}
@@ -367,47 +369,47 @@ export default function PayrollRunsBoard({
                 </p>
               </div>
               <div className="flex gap-2">
-                <button className="px-3 py-1.5 text-sm border rounded flex items-center gap-1" onClick={() => printPayslips(slips)} disabled={!slips.length}>
-                  <Printer className="h-4 w-4" /> Print all
-                </button>
-                <button className="px-3 py-1.5 text-sm border rounded flex items-center gap-1" onClick={exportBankAdvice} disabled={!slips.length}>
-                  <FileText className="h-4 w-4" /> Bank advice
-                </button>
-                <button aria-label="Close" className="p-1 rounded hover:bg-gray-100" onClick={() => setOpen(null)}>
-                  <X className="h-5 w-5" />
-                </button>
+                <Button variant="outline" size="sm" onClick={() => printPayslips(slips)} disabled={!slips.length}>
+                  <Printer /> Print all
+                </Button>
+                <Button variant="outline" size="sm" onClick={exportBankAdvice} disabled={!slips.length}>
+                  <FileText /> Bank advice
+                </Button>
+                <Button variant="ghost" size="icon" aria-label="Close" onClick={() => setOpen(null)}>
+                  <X />
+                </Button>
               </div>
             </div>
             <div className="overflow-y-auto">
-              <table className="w-full text-sm">
-                <thead className="bg-gray-50 text-left text-gray-600">
+              <DataGrid emptyText={null}>
+                <thead className="text-gray-600">
                   <tr>
-                    <th className="px-3 py-2">Employee</th>
-                    <th className="px-3 py-2 text-right">Gross</th>
-                    <th className="px-3 py-2 text-right">PF</th>
-                    <th className="px-3 py-2 text-right">ESI</th>
-                    <th className="px-3 py-2 text-right">PT</th>
-                    <th className="px-3 py-2 text-right">TDS</th>
-                    <th className="px-3 py-2 text-right">Net</th>
-                    <th className="px-3 py-2"></th>
+                    <th>Employee</th>
+                    <th className="text-right">Gross</th>
+                    <th className="text-right">PF</th>
+                    <th className="text-right">ESI</th>
+                    <th className="text-right">PT</th>
+                    <th className="text-right">TDS</th>
+                    <th className="text-right">Net</th>
+                    <th></th>
                   </tr>
                 </thead>
                 <tbody>
                   {slips.map((s) => (
                     <tr key={s.id} className="border-t">
-                      <td className="px-3 py-2">
+                      <td>
                         {s.employeeName}
                         <div className="text-xs text-gray-500">
                           {s.employeeCode} · {s.department || '—'} · {s.status}
                         </div>
                       </td>
-                      <td className="px-3 py-2 text-right">{inr(s.grossSalary)}</td>
-                      <td className="px-3 py-2 text-right">{inr(s.pfEmployeeContribution)}</td>
-                      <td className="px-3 py-2 text-right">{inr(s.esiEmployeeContribution)}</td>
-                      <td className="px-3 py-2 text-right">{inr(s.professionalTax)}</td>
-                      <td className="px-3 py-2 text-right">{inr(s.tds)}</td>
-                      <td className="px-3 py-2 text-right font-medium">{inr(s.netSalary)}</td>
-                      <td className="px-3 py-2">
+                      <td className="text-right">{inr(s.grossSalary)}</td>
+                      <td className="text-right">{inr(s.pfEmployeeContribution)}</td>
+                      <td className="text-right">{inr(s.esiEmployeeContribution)}</td>
+                      <td className="text-right">{inr(s.professionalTax)}</td>
+                      <td className="text-right">{inr(s.tds)}</td>
+                      <td className="text-right font-medium">{inr(s.netSalary)}</td>
+                      <td>
                         <button className={button} onClick={() => printPayslips([s])}>
                           Payslip
                         </button>
@@ -415,7 +417,7 @@ export default function PayrollRunsBoard({
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           </div>
         </div>
@@ -477,7 +479,7 @@ function NewRunDialog({ onClose, onCreated }: { onClose: () => void; onCreated: 
       <div className="grid grid-cols-2 gap-3">
         <label className="text-sm">
           Month
-          <select className="mt-1 w-full border rounded px-2 py-1.5" value={month} onChange={(e) => setMonth(Number(e.target.value))}>
+          <select className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={month} onChange={(e) => setMonth(Number(e.target.value))}>
             {Array.from({ length: 12 }, (_, i) => (
               <option key={i + 1} value={i + 1}>
                 {monthName(i + 1)}
@@ -487,11 +489,11 @@ function NewRunDialog({ onClose, onCreated }: { onClose: () => void; onCreated: 
         </label>
         <label className="text-sm">
           Year
-          <input type="number" className="mt-1 w-full border rounded px-2 py-1.5" value={year} onChange={(e) => setYear(Number(e.target.value))} />
+          <input type="number" className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={year} onChange={(e) => setYear(Number(e.target.value))} />
         </label>
         <label className="text-sm col-span-2">
           Payment date
-          <input type="date" required className="mt-1 w-full border rounded px-2 py-1.5" value={paymentDate} onChange={(e) => setPaymentDate(e.target.value)} />
+          <input type="date" required className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={paymentDate} onChange={(e) => setPaymentDate(e.target.value)} />
         </label>
       </div>
     </Shell>
@@ -527,7 +529,7 @@ function ReasonDialog({
     <Shell title={title} subtitle={hint} onClose={onClose} onSubmit={submit} submitLabel="Confirm" busy={busy} error={error}>
       <label className="text-sm block">
         Reason
-        <textarea required className="mt-1 w-full border rounded px-2 py-1.5" rows={3} value={reason} onChange={(e) => setReason(e.target.value)} />
+        <textarea required className="py-1.5 mt-1 w-full rounded border border-gray-300 px-2 text-sm" rows={3} value={reason} onChange={(e) => setReason(e.target.value)} />
       </label>
     </Shell>
   );
@@ -561,11 +563,11 @@ function PayDialog({ run, onClose, onPaid }: { run: PayrollRun; onClose: () => v
     >
       <label className="text-sm block">
         Payment reference (NEFT batch / UTR)
-        <input required className="mt-1 w-full border rounded px-2 py-1.5" value={ref} onChange={(e) => setRef(e.target.value)} />
+        <input required className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={ref} onChange={(e) => setRef(e.target.value)} />
       </label>
       <label className="text-sm block">
         Bank transaction id (optional)
-        <input className="mt-1 w-full border rounded px-2 py-1.5" value={txn} onChange={(e) => setTxn(e.target.value)} />
+        <input className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={txn} onChange={(e) => setTxn(e.target.value)} />
       </label>
     </Shell>
   );

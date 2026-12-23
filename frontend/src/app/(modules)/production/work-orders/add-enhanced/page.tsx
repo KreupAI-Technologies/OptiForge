@@ -1,25 +1,20 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
-  Save,
   Send,
-  Factory,
-  Calendar,
-  Users,
-  AlertCircle,
   Settings,
   Package,
-  Clock,
   Hash,
   PlayCircle,
   ChevronLeft,
   ChevronRight,
   Plus,
-  Trash2,
   Search,
 } from 'lucide-react';
 import {
@@ -395,19 +390,16 @@ export default function AddWorkOrderEnhancedPage() {
         />
       )}
 
-      <div className="mb-3">
+      <div className="mb-2">
         <button onClick={handleCancel} className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 mb-2">
-          <ArrowLeft className="h-5 w-5" />
+          <ArrowLeft className="h-4 w-4" />
           <span>Back to Work Orders</span>
         </button>
 
         <div className="flex items-start justify-between">
-          <div className="flex items-start space-x-4">
-            <div className="h-14 w-14 bg-gradient-to-br from-orange-500 to-red-600 rounded-xl flex items-center justify-center">
-              <Factory className="h-7 w-7 text-white" />
-            </div>
+          <div className="flex items-start space-x-3">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">New Work Order</h1>
+              <h1 className="text-xl font-semibold text-gray-900">New Work Order</h1>
               <p className="text-gray-600 text-sm flex items-center gap-2">
                 <Hash className="h-4 w-4" />
                 {formData.woNumber}
@@ -422,16 +414,15 @@ export default function AddWorkOrderEnhancedPage() {
         <FormProgressIndicator completedFields={completionPercentage} totalFields={100} variant="bar" showPercentage label="Form completion" />
       </div>
 
-      <div className="mb-8">
+      <div className="mb-2">
         <StepIndicator steps={steps} currentStep={currentStep} onStepClick={(i) => { if (i <= currentStep) setCurrentStep(i); }} variant="circles" />
       </div>
 
-      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         {/* Step 1: Product Selection */}
         {currentStep === 0 && (
           <div className="space-y-3">
-            <h3 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
-              <Package className="h-5 w-5 text-gray-500" />
+            <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
               Product Information
             </h3>
 
@@ -474,7 +465,7 @@ export default function AddWorkOrderEnhancedPage() {
                     type="text"
                     value={formData.salesOrderRef}
                     onChange={(e) => handleInputChange('salesOrderRef', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="SO-2025-XXXX"
                   />
                 </div>
@@ -488,7 +479,7 @@ export default function AddWorkOrderEnhancedPage() {
                     type="text"
                     value={productSearch}
                     onChange={(e) => setProductSearch(e.target.value)}
-                    className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg"
+                    className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                     placeholder="Search by code or name..."
                   />
                 </div>
@@ -552,7 +543,7 @@ export default function AddWorkOrderEnhancedPage() {
                     <select
                       value={formData.uom}
                       onChange={(e) => handleInputChange('uom', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       {uoms.map((u) => <option key={u} value={u}>{u}</option>)}
                     </select>
@@ -566,8 +557,7 @@ export default function AddWorkOrderEnhancedPage() {
         {/* Step 2: Schedule & Priority */}
         {currentStep === 1 && (
           <div className="space-y-3">
-            <h3 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
-              <Calendar className="h-5 w-5 text-gray-500" />
+            <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
               Schedule & Priority
             </h3>
 
@@ -592,7 +582,7 @@ export default function AddWorkOrderEnhancedPage() {
                 <select
                   value={formData.urgency}
                   onChange={(e) => handleInputChange('urgency', e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="normal">Normal</option>
                   <option value="urgent">Urgent</option>
@@ -627,7 +617,7 @@ export default function AddWorkOrderEnhancedPage() {
                 <select
                   value={formData.priority}
                   onChange={(e) => handleInputChange('priority', e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="Low">Low</option>
                   <option value="Medium">Medium</option>
@@ -642,7 +632,7 @@ export default function AddWorkOrderEnhancedPage() {
                   type="text"
                   value={formData.customerName}
                   onChange={(e) => handleInputChange('customerName', e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Customer name"
                 />
               </div>
@@ -653,8 +643,7 @@ export default function AddWorkOrderEnhancedPage() {
         {/* Step 3: Resources */}
         {currentStep === 2 && (
           <div className="space-y-3">
-            <h3 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
-              <Users className="h-5 w-5 text-gray-500" />
+            <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
               Resources & Assignment
             </h3>
 
@@ -693,7 +682,7 @@ export default function AddWorkOrderEnhancedPage() {
                   value={formData.specialInstructions}
                   onChange={(e) => handleInputChange('specialInstructions', e.target.value)}
                   rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Any special instructions for production..."
                 />
               </div>
@@ -704,7 +693,7 @@ export default function AddWorkOrderEnhancedPage() {
                   type="number"
                   value={formData.estimatedMaterialCost}
                   onChange={(e) => handleInputChange('estimatedMaterialCost', parseFloat(e.target.value) || 0)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -714,7 +703,7 @@ export default function AddWorkOrderEnhancedPage() {
                   type="number"
                   value={formData.estimatedLaborCost}
                   onChange={(e) => handleInputChange('estimatedLaborCost', parseFloat(e.target.value) || 0)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -724,13 +713,13 @@ export default function AddWorkOrderEnhancedPage() {
                   type="number"
                   value={formData.estimatedOverheadCost}
                   onChange={(e) => handleInputChange('estimatedOverheadCost', parseFloat(e.target.value) || 0)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
-              <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-                <p className="text-sm text-green-700">Total Estimated Cost</p>
-                <p className="text-xl font-bold text-green-900">{formatCurrency(totalEstimatedCost)}</p>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-sm text-gray-600">Total Estimated Cost</p>
+                <p className="text-xl font-semibold text-gray-900">{formatCurrency(totalEstimatedCost)}</p>
               </div>
             </div>
           </div>
@@ -738,14 +727,13 @@ export default function AddWorkOrderEnhancedPage() {
 
         {/* Step 4: Materials & Operations */}
         {currentStep === 3 && (
-          <div className="space-y-3">
-            <h3 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
-              <Settings className="h-5 w-5 text-gray-500" />
+          <div className="space-y-2">
+            <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
               Materials & Operations
             </h3>
 
             <div>
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center justify-between mb-2">
                 <label className="flex items-center gap-2 text-sm font-medium text-gray-700">
                   BOM Reference
                   <HelpIcon {...FIELD_HELP.bomRef} />
@@ -755,31 +743,31 @@ export default function AddWorkOrderEnhancedPage() {
 
               <h4 className="font-semibold text-gray-900 mb-2">Material Requirements</h4>
               {(formData.materialRequirements ?? []).length === 0 ? (
-                <div className="text-center py-8 bg-gray-50 rounded-lg">
-                  <Package className="h-10 w-10 text-gray-400 mb-2" />
+                <div className="text-center py-6 bg-gray-50 rounded-lg">
+                  <Package className="h-5 w-5 text-gray-400 mb-2" />
                   <p className="text-gray-500">Select a product to load materials</p>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead className="bg-gray-50">
+                  <DataGrid search={false} emptyText={null}>
+                    <thead>
                       <tr>
-                        <th className="px-3 py-2 text-left">Item Code</th>
-                        <th className="px-3 py-2 text-left">Description</th>
-                        <th className="px-3 py-2 text-right">Required</th>
-                        <th className="px-3 py-2 text-right">Available</th>
-                        <th className="px-3 py-2 text-center">Status</th>
+                        <th>Item Code</th>
+                        <th>Description</th>
+                        <th className="text-right">Required</th>
+                        <th className="text-right">Available</th>
+                        <th className="text-center">Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y">
+                    <tbody>
                       {(formData.materialRequirements ?? []).map((mat) => (
                         <tr key={mat.id}>
-                          <td className="px-3 py-2 font-mono text-xs">{mat.itemCode}</td>
-                          <td className="px-3 py-2">{mat.description}</td>
-                          <td className="px-3 py-2 text-right">{mat.requiredQty} {mat.uom}</td>
-                          <td className="px-3 py-2 text-right">{mat.stockAvailable} {mat.uom}</td>
-                          <td className="px-3 py-2 text-center">
-                            <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                          <td className="font-mono">{mat.itemCode}</td>
+                          <td>{mat.description}</td>
+                          <td className="text-right">{mat.requiredQty} {mat.uom}</td>
+                          <td className="text-right">{mat.stockAvailable} {mat.uom}</td>
+                          <td className="text-center">
+                            <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${
                               mat.stockStatus === 'available' ? 'bg-green-100 text-green-700' :
                               mat.stockStatus === 'shortage' ? 'bg-yellow-100 text-yellow-700' :
                               'bg-red-100 text-red-700'
@@ -790,7 +778,7 @@ export default function AddWorkOrderEnhancedPage() {
                         </tr>
                       ))}
                     </tbody>
-                  </table>
+                  </DataGrid>
                 </div>
               )}
             </div>
@@ -798,8 +786,8 @@ export default function AddWorkOrderEnhancedPage() {
             <div>
               <h4 className="font-semibold text-gray-900 mb-2">Operations / Routing</h4>
               {(formData.operations ?? []).length === 0 ? (
-                <div className="text-center py-8 bg-gray-50 rounded-lg">
-                  <Settings className="h-10 w-10 text-gray-400 mb-2" />
+                <div className="text-center py-6 bg-gray-50 rounded-lg">
+                  <Settings className="h-5 w-5 text-gray-400 mb-2" />
                   <p className="text-gray-500">Select a product to load operations</p>
                 </div>
               ) : (
@@ -827,12 +815,12 @@ export default function AddWorkOrderEnhancedPage() {
 
         {/* Step 5: Review */}
         {currentStep === 4 && (
-          <div className="space-y-3">
-            <h3 className="text-xl font-semibold text-gray-900">Review & Submit</h3>
+          <div className="space-y-2">
+            <h3 className="text-sm font-semibold text-gray-900">Review & Submit</h3>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div className="bg-gray-50 rounded-lg p-3">
-                <h4 className="font-semibold text-gray-900 mb-3">Work Order Details</h4>
+                <h4 className="font-semibold text-gray-900 mb-2">Work Order Details</h4>
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between"><span className="text-gray-500">WO Number:</span><span className="font-medium font-mono">{formData.woNumber}</span></div>
                   <div className="flex justify-between"><span className="text-gray-500">Product:</span><span className="font-medium">{formData.productName}</span></div>
@@ -842,7 +830,7 @@ export default function AddWorkOrderEnhancedPage() {
               </div>
 
               <div className="bg-gray-50 rounded-lg p-3">
-                <h4 className="font-semibold text-gray-900 mb-3">Schedule & Resources</h4>
+                <h4 className="font-semibold text-gray-900 mb-2">Schedule & Resources</h4>
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between"><span className="text-gray-500">Due Date:</span><span className="font-medium">{formData.dueDate}</span></div>
                   <div className="flex justify-between"><span className="text-gray-500">Start:</span><span className="font-medium">{formData.plannedStartDate}</span></div>
@@ -857,7 +845,7 @@ export default function AddWorkOrderEnhancedPage() {
                   <div className="flex justify-between"><span>Material:</span><span>{formatCurrency(formData.estimatedMaterialCost)}</span></div>
                   <div className="flex justify-between"><span>Labor:</span><span>{formatCurrency(formData.estimatedLaborCost)}</span></div>
                   <div className="flex justify-between"><span>Overhead:</span><span>{formatCurrency(formData.estimatedOverheadCost)}</span></div>
-                  <div className="flex justify-between pt-2 border-t border-blue-300 font-bold">
+                  <div className="flex justify-between pt-2 border-t border-blue-300 font-semibold">
                     <span>Total:</span><span>{formatCurrency(totalEstimatedCost)}</span>
                   </div>
                 </div>
@@ -875,7 +863,7 @@ export default function AddWorkOrderEnhancedPage() {
 
             <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
               <div className="flex items-start space-x-3">
-                <PlayCircle className="h-5 w-5 text-orange-600 mt-0.5" />
+                <PlayCircle className="h-4 w-4 text-orange-600 mt-0.5" />
                 <div>
                   <h4 className="font-semibold text-orange-900">Ready to Create Work Order</h4>
                   <p className="text-sm text-orange-800">
@@ -890,31 +878,31 @@ export default function AddWorkOrderEnhancedPage() {
       </div>
 
       {submitError && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{submitError}</div>
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{submitError}</div>
       )}
-      <div className="flex items-center justify-between sticky bottom-0 bg-white border-t border-gray-200 py-4">
+      <div className="flex items-center justify-between sticky bottom-0 bg-white border-t border-gray-200 py-3">
         <div>
           {currentStep > 0 && (
-            <button onClick={prevStep} disabled={submitting} className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50">
-              <ChevronLeft className="h-5 w-5" />
+            <Button variant="outline" onClick={prevStep} disabled={submitting}>
+              <ChevronLeft />
               <span>Previous</span>
-            </button>
+            </Button>
           )}
         </div>
         <div className="flex items-center space-x-3">
-          <button onClick={handleSaveDraft} disabled={submitting} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+          <Button variant="outline" onClick={handleSaveDraft} disabled={submitting}>
             {submitting ? 'Saving…' : 'Save Draft'}
-          </button>
+          </Button>
           {currentStep < 4 ? (
-            <button onClick={nextStep} disabled={submitting} className="flex items-center space-x-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+            <Button onClick={nextStep} disabled={submitting}>
               <span>Next</span>
-              <ChevronRight className="h-5 w-5" />
-            </button>
+              <ChevronRight />
+            </Button>
           ) : (
-            <button onClick={handleSubmit} disabled={submitting} className="flex items-center space-x-2 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed">
-              <Send className="h-5 w-5" />
+            <Button onClick={handleSubmit} disabled={submitting}>
+              <Send />
               <span>{submitting ? 'Creating…' : 'Create Work Order'}</span>
-            </button>
+            </Button>
           )}
         </div>
       </div>

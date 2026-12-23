@@ -1,5 +1,6 @@
 'use client';
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
@@ -8,19 +9,7 @@ import { AttachmentsService } from '@/services/attachments.service';
 import { gpsTrackingService, LogisticsShipment, Trace } from '@/services/gps-tracking.service';
 import TraceView, { fmt } from '@/components/logistics/TraceView';
 import { useToast } from '@/hooks/use-toast';
-import {
-    Truck,
-    User,
-    Phone,
-    Camera,
-    CheckCircle2,
-    MapPin,
-    Clock,
-    ArrowRight,
-    Search,
-    Navigation,
-    ShieldCheck
-} from 'lucide-react';
+import { Truck, User, Camera, CheckCircle2, MapPin, Clock, ShieldCheck } from 'lucide-react';
 
 interface CrateRow {
     id: string;
@@ -175,92 +164,89 @@ export default function DispatchControlPage() {
     }, [projectId]);
 
     return (
-        <div className="w-full space-y-4 px-3 py-2">
+        <div className="p-3 space-y-2">
             {/* Header */}
-            <div className="flex items-center justify-between bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-                <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-indigo-100">
-                        <Navigation className="w-6 h-6" />
-                    </div>
+            <div className="flex items-center justify-between bg-white p-3 rounded-lg border border-gray-100">
+                <div className="flex items-center gap-3">
                     <div>
-                        <h1 className="text-xl font-black text-gray-900 leading-none italic uppercase tracking-tighter">Dispatch Control</h1>
-                        <p className="text-xs text-gray-400 font-bold mt-1 tracking-widest uppercase">Phase 7.1-7.6 | loading & Transit Management</p>
+                        <h1 className="text-xl font-semibold text-gray-900 leading-none">Dispatch Control</h1>
+                        <p className="text-xs text-gray-400 font-semibold mt-1">Phase 7.1-7.6 | loading & Transit Management</p>
                     </div>
                 </div>
                 <div className="flex items-center gap-3">
-                    <span className={`text-[10px] font-black uppercase px-3 py-1 rounded-full border ${status === 'IN_TRANSIT' ? 'bg-amber-50 text-amber-600 border-amber-100' :
-                            status === 'DELIVERED' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-slate-50 text-slate-400 border-slate-100'
+                    <span className={`text-xs font-semibold uppercase px-1.5 py-0.5 rounded border ${status === 'IN_TRANSIT' ? 'bg-amber-50 text-amber-600 border-amber-100' :
+                            status === 'DELIVERED' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-slate-50 text-slate-700 border-slate-100'
                         }`}>
                         {status}
                     </span>
                     {shipments.length > 1 && (
-                        <select value={shipmentId} onChange={(e) => setShipmentId(e.target.value)} className="rounded-lg border px-2 py-1.5 text-xs font-bold">
+                        <select value={shipmentId} onChange={(e) => setShipmentId(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
                             {shipments.map((sh) => <option key={sh.id} value={sh.id}>{sh.shipmentNumber} · {sh.status}</option>)}
                         </select>
                     )}
                     {shipment && ['Dispatched', 'In Transit', 'Out for Delivery'].includes(shipment.status) ? (
-                        <Link href={`/logistics/tracking/pod?shipmentId=${shipment.id}`} className="bg-emerald-600 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-lg">
+                        <Link href={`/logistics/tracking/pod?shipmentId=${shipment.id}`} className={buttonVariants()}>
                             {shipment.status === 'Dispatched' ? 'Capture POD' : 'Confirm Delivery'}
                         </Link>
                     ) : null}
                     {(!shipment || ['Draft', 'Confirmed', 'Dispatched'].includes(shipment.status)) && (
-                        <button onClick={updateTransit} disabled={busy} className="bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-lg border-b-2 border-slate-950 disabled:opacity-50">
+                        <button onClick={updateTransit} disabled={busy} className="bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-semibold border-b-2 border-slate-950 disabled:opacity-50">
                             {!shipment ? 'Link Shipment' : shipment.status === 'Dispatched' ? 'Mark In Transit' : 'Dispatch'}
                         </button>
                     )}
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
                 {/* Logistics Details */}
-                <div className="lg:col-span-2 space-y-6">
-                    <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 space-y-6">
-                        <h2 className="text-xs font-black uppercase tracking-[0.2em] text-slate-500 mb-4">Loading bay Verification</h2>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div className="p-4 bg-slate-50 rounded-2xl space-y-4">
+                <div className="lg:col-span-2 space-y-3">
+                    <div className="bg-white rounded-lg border border-gray-100 p-3 space-y-3">
+                        <h2 className="text-base font-semibold text-slate-500 mb-2">Loading bay Verification</h2>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div className="p-3 bg-slate-50 rounded-lg space-y-2">
                                 <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-slate-400 shadow-sm border border-gray-100">
-                                        <Truck className="w-5 h-5" />
+                                    <div className="flex-shrink-0 text-gray-400">
+                                        <Truck className="h-4 w-4" />
                                     </div>
                                     <div className="space-y-1">
-                                        <div className="text-[10px] font-black text-slate-400 uppercase">Vehicle No</div>
-                                        <div className="text-xs font-black text-slate-900">{trace?.vehicle || 'Not assigned'}</div>
+                                        <div className="text-xs font-semibold text-slate-400">Vehicle No</div>
+                                        <div className="text-xs font-semibold text-slate-900">{trace?.vehicle || 'Not assigned'}</div>
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-slate-400 shadow-sm border border-gray-100">
-                                        <User className="w-5 h-5" />
+                                    <div className="flex-shrink-0 text-gray-400">
+                                        <User className="h-4 w-4" />
                                     </div>
                                     <div className="space-y-1">
-                                        <div className="text-[10px] font-black text-slate-400 uppercase">Driver Name</div>
-                                        <div className="text-xs font-black text-slate-900">{trace?.driver || 'Not assigned'}</div>
+                                        <div className="text-xs font-semibold text-slate-400">Driver Name</div>
+                                        <div className="text-xs font-semibold text-slate-900">{trace?.driver || 'Not assigned'}</div>
                                     </div>
                                 </div>
                             </div>
-                            <label className={`p-4 bg-slate-50 rounded-2xl flex flex-col justify-center items-center gap-3 border-2 border-dashed border-gray-200 hover:border-indigo-300 transition-all group ${shipment ? 'cursor-pointer' : 'opacity-50'}`}>
+                            <label className={`p-3 bg-slate-50 rounded-lg flex flex-col justify-center items-center gap-3 border-2 border-dashed border-gray-200 hover:border-indigo-300 group ${shipment ? 'cursor-pointer' : 'opacity-50'}`}>
                                 <input type="file" accept="image/*,application/pdf" multiple className="hidden" disabled={!shipment} onChange={(e) => uploadProof(e.target.files)} />
-                                <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-slate-300 group-hover:text-indigo-500 transition-colors shadow-sm">
-                                    <Camera className="w-6 h-6" />
+                                <div className="flex-shrink-0 text-gray-400">
+                                    <Camera className="h-4 w-4" />
                                 </div>
-                                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{shipment ? `Upload Loading Proof${proofs ? ` (${proofs} uploaded)` : ''}` : 'Link a shipment first'}</span>
+                                <span className="text-xs font-semibold text-slate-400 capitalize">{shipment ? `Upload Loading Proof${proofs ? ` (${proofs} uploaded)` : ''}` : 'Link a shipment first'}</span>
                             </label>
                         </div>
 
-                        <div className="space-y-3 pt-4 border-t border-gray-50">
-                            <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Crate Checklist</h3>
+                        <div className="space-y-2 pt-3 border-t border-gray-50">
+                            <h3 className="text-xs font-semibold text-slate-400">Crate Checklist</h3>
                             {crates.length === 0 && (
-                                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest py-4 text-center">No crates for this project</div>
+                                <div className="text-xs font-semibold text-slate-400 py-3 text-center">No crates for this project</div>
                             )}
                             {crates.map((crate) => (
-                                <div key={crate.id} className="flex items-center justify-between p-4 bg-white rounded-2xl border border-gray-100 hover:shadow-lg hover:shadow-slate-50 transition-all">
-                                    <div className="flex items-center gap-4">
-                                        <div className="w-8 h-8 bg-slate-100 rounded-lg flex items-center justify-center text-slate-400 font-black text-[10px]">{((crate.id ?? '').split('-')[1] ?? crate.id).slice(0, 3)}</div>
+                                <div key={crate.id} className="flex items-center justify-between p-3 bg-white rounded-lg border border-gray-100">
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-8 h-8 bg-slate-100 rounded-lg flex items-center justify-center text-slate-400 font-semibold text-xs">{((crate.id ?? '').split('-')[1] ?? crate.id).slice(0, 3)}</div>
                                         <div>
-                                            <div className="text-xs font-black text-slate-900">{crate.desc}</div>
-                                            <div className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{crate.id} • {crate.weight}</div>
+                                            <div className="text-xs font-semibold text-slate-900">{crate.desc}</div>
+                                            <div className="text-xs font-semibold text-slate-400 capitalize">{crate.id} • {crate.weight}</div>
                                         </div>
                                     </div>
-                                    <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+                                    <CheckCircle2 className="w-4 h-4 text-emerald-500" />
                                 </div>
                             ))}
                         </div>
@@ -268,10 +254,10 @@ export default function DispatchControlPage() {
                 </div>
 
                 {/* Tracking & Timeline */}
-                <div className="space-y-4">
-                    <div className="bg-slate-900 rounded-3xl p-6 text-white space-y-6 relative overflow-hidden">
-                        <div className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Transit Tracker</div>
-                        <div className="space-y-8 relative">
+                <div className="space-y-2">
+                    <div className="rounded-lg p-3 space-y-2 relative overflow-hidden border border-gray-200 bg-white">
+                        <div className="text-xs font-semibold text-slate-500">Transit Tracker</div>
+                        <div className="space-y-2 relative">
                             <div className="absolute left-4 top-2 bottom-2 w-0.5 bg-slate-800"></div>
                             {[
                                 {
@@ -300,33 +286,33 @@ export default function DispatchControlPage() {
                                     color: 'bg-emerald-500', tone: 'text-emerald-400',
                                 },
                             ].map((step) => (
-                                <div key={step.label} className={`flex gap-6 relative ${step.done ? '' : 'opacity-40'}`}>
+                                <div key={step.label} className={`flex gap-3 relative ${step.done ? '' : 'opacity-40'}`}>
                                     <div className={`w-8 h-8 rounded-full flex items-center justify-center z-10 ${step.done ? step.color : 'bg-slate-700'}`}>{step.icon}</div>
                                     <div className="space-y-1">
-                                        <div className={`text-[10px] font-black uppercase ${step.done ? step.tone : 'text-slate-400'}`}>{step.label}</div>
-                                        <div className="text-xs font-black italic">{step.text}</div>
+                                        <div className={`text-xs font-semibold uppercase ${step.done ? step.tone : 'text-slate-400'}`}>{step.label}</div>
+                                        <div className="text-xs font-semibold italic">{step.text}</div>
                                     </div>
                                 </div>
                             ))}
                         </div>
-                        <div className="absolute bottom-0 right-0 p-8 opacity-5">
-                            <Truck className="w-32 h-32" />
+                        <div className="absolute bottom-0 right-0 p-3">
+                            <Truck className="w-5 h-5" />
                         </div>
                     </div>
 
-                    <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 space-y-4">
+                    <div className="bg-white rounded-lg border border-gray-100 p-3 space-y-2">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center border border-emerald-100">
-                                <ShieldCheck className="w-5 h-5" />
+                            <div className="flex-shrink-0 text-gray-400">
+                                <ShieldCheck className="h-4 w-4" />
                             </div>
                             <div>
-                                <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Site Readiness</h4>
-                                <p className="text-xs font-black text-slate-900 italic uppercase tracking-tighter">
+                                <h4 className="text-xs font-semibold text-slate-400">Site Readiness</h4>
+                                <p className="text-xs font-semibold text-slate-900 italic capitalize">
                                     {siteReady === true ? 'Verified & Ready' : siteReady === false ? 'Not Ready' : 'Pending Check'}
                                 </p>
                             </div>
                         </div>
-                        <p className="text-[10px] text-slate-500 leading-relaxed font-bold">
+                        <p className="text-xs text-slate-500 leading-relaxed font-semibold">
                             {siteReady === true
                                 ? 'Site Readiness Portal confirmed all mandatory checks (Phase 7.7) are complete. Dispatch unlocked.'
                                 : 'Awaiting Site Readiness Portal confirmation of mandatory checks (Phase 7.7).'}
@@ -336,27 +322,27 @@ export default function DispatchControlPage() {
             </div>
 
             {trace && (
-                <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 space-y-3">
+                <div className="bg-white rounded-lg border border-gray-100 p-3 space-y-2">
                     <div className="flex items-center justify-between">
-                        <h2 className="text-xs font-black uppercase tracking-[0.2em] text-slate-500">Live Tracking · {trace.number}</h2>
-                        <Link href={`/logistics/tracking/view/${trace.id}`} className="text-xs font-bold text-indigo-600 hover:underline">Open in Logistics</Link>
+                        <h2 className="text-base font-semibold text-slate-500 capitalize">Live Tracking · {trace.number}</h2>
+                        <Link href={`/logistics/tracking/view/${trace.id}`} className="text-xs font-semibold text-indigo-600 hover:underline">Open in Logistics</Link>
                     </div>
                     <TraceView trace={trace} mapHeight={320} />
                 </div>
             )}
 
             {linking && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-                    <div className="w-full max-w-md space-y-3 rounded-xl bg-white p-5">
-                        <h3 className="text-lg font-bold">Link a shipment to this project</h3>
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+                    <div className="w-full max-w-md space-y-3 rounded-lg bg-white p-3">
+                        <h3 className="text-sm font-semibold">Link a shipment to this project</h3>
                         {linking.length === 0 ? (
                             <p className="text-sm text-gray-500">No unlinked open shipments. Create one for this project below.</p>
                         ) : (
                             <ul className="max-h-72 divide-y overflow-y-auto rounded-lg border">
                                 {linking.map((sh) => (
                                     <li key={sh.id} className="flex items-center justify-between px-3 py-2 text-sm">
-                                        <span><span className="font-mono font-bold">{sh.shipmentNumber}</span> · {sh.status} · {sh.destinationName || sh.destinationCity || ''}</span>
-                                        <button onClick={() => linkShipment(sh.id)} className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-bold text-white">Link</button>
+                                        <span><span className="font-mono font-semibold">{sh.shipmentNumber}</span> · {sh.status} · {sh.destinationName || sh.destinationCity || ''}</span>
+                                        <Button size="sm" onClick={() => linkShipment(sh.id)}>Link</Button>
                                     </li>
                                 ))}
                             </ul>
@@ -376,25 +362,25 @@ export default function DispatchControlPage() {
                                         placeholder={label}
                                         value={newShipment[key]}
                                         onChange={(e) => setNewShipment({ ...newShipment, [key]: e.target.value })}
-                                        className="w-full rounded-lg border px-3 py-1.5 text-sm"
+                                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                                     />
                                 ))}
                                 <div className="flex justify-end gap-2">
-                                    <button onClick={() => setNewShipment(null)} className="rounded-lg border px-3 py-1 text-xs">Cancel</button>
-                                    <button onClick={createShipment} disabled={busy} className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-bold text-white disabled:opacity-50">Create shipment</button>
+                                    <Button variant="outline" size="sm" onClick={() => setNewShipment(null)}>Cancel</Button>
+                                    <Button size="sm" onClick={createShipment} disabled={busy}>Create shipment</Button>
                                 </div>
                             </div>
                         )}
                         <div className="flex justify-between">
                             {!newShipment && (
-                                <button
+                                <Button
+                                    variant="outline"
                                     onClick={() => setNewShipment({ originName: '', originAddress: '', destinationName: '', destinationAddress: '' })}
-                                    className="rounded-lg border px-4 py-2 text-sm"
                                 >
                                     New shipment
-                                </button>
+                                </Button>
                             )}
-                            <button onClick={() => { setLinking(null); setNewShipment(null); }} className="rounded-lg border px-4 py-2 text-sm">Close</button>
+                            <Button variant="outline" onClick={() => { setLinking(null); setNewShipment(null); }}>Close</Button>
                         </div>
                     </div>
                 </div>

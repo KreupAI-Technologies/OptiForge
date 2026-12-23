@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Package,
@@ -17,7 +19,6 @@ import {
   FileText,
   Settings,
   RefreshCw,
-  DollarSign,
   Truck,
   Box,
   BarChart3,
@@ -393,33 +394,32 @@ const MRPPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50 p-3">
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Material Requirements Planning (MRP)</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Material Requirements Planning (MRP)</h1>
             <p className="text-gray-600 mt-1">
               Plan material requirements based on production schedules and inventory levels
             </p>
           </div>
           <div className="flex items-center space-x-3">
-            <button
+            <Button
+              variant="outline"
               onClick={handleExportToExcel}
-              className="flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
             >
-              <Download className="w-4 h-4 mr-2" />
+              <Download />
               Export
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={handleConfigure}
-              className="flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
             >
-              <Settings className="w-4 h-4 mr-2" />
+              <Settings />
               Settings
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleOpenRunMRP}
               disabled={isRunning}
-              className="flex items-center px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-400"
             >
               {isRunning ? (
                 <>
@@ -432,20 +432,20 @@ const MRPPage: React.FC = () => {
                   Run MRP
                 </>
               )}
-            </button>
+            </Button>
           </div>
         </div>
         <div className="mt-2 text-sm text-gray-500">
           Last run: {lastRunDate}
         </div>
         {loadError && (
-          <div className="mt-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+          <div className="mt-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             <AlertTriangle className="h-4 w-4" />
             {loadError}
           </div>
         )}
         {prMessage && (
-          <div className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-green-200 bg-green-50 px-4 py-2 text-sm text-green-700">
+          <div className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">
             <span>{prMessage}</span>
             <button onClick={() => setPrMessage(null)} className="text-green-600 hover:text-green-900">Dismiss</button>
           </div>
@@ -453,59 +453,59 @@ const MRPPage: React.FC = () => {
       </div>
 
       {/* Quick Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
-        <div className="bg-white rounded-lg shadow p-3 border-l-4 border-blue-500">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Requirements</p>
-              <p className="text-2xl font-bold text-gray-900 mt-1">
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 {totalRequirements.toLocaleString()}
               </p>
               <p className="text-xs text-gray-500 mt-1">Units across all items</p>
             </div>
-            <Package className="w-12 h-12 text-blue-500 opacity-80" />
+            <Package className="w-5 h-5 text-blue-500 opacity-80" />
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow p-3 border-l-4 border-red-500">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Shortages</p>
-              <p className="text-2xl font-bold text-gray-900 mt-1">{shortageCount}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{shortageCount}</p>
               <p className="text-xs text-gray-500 mt-1">Items with net requirements</p>
             </div>
-            <AlertTriangle className="w-12 h-12 text-red-500 opacity-80" />
+            <AlertTriangle className="w-5 h-5 text-red-500 opacity-80" />
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow p-3 border-l-4 border-green-500">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Purchase Suggestions</p>
-              <p className="text-2xl font-bold text-gray-900 mt-1">{purchaseSuggestionsCount}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{purchaseSuggestionsCount}</p>
               <p className="text-xs text-gray-500 mt-1">₹{totalPurchaseValue.toLocaleString()}</p>
             </div>
-            <ShoppingCart className="w-12 h-12 text-green-500 opacity-80" />
+            <ShoppingCart className="w-5 h-5 text-green-500 opacity-80" />
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow p-3 border-l-4 border-yellow-500">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Excess Stock</p>
-              <p className="text-2xl font-bold text-gray-900 mt-1">{excessStockCount}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{excessStockCount}</p>
               <p className="text-xs text-gray-500 mt-1">Slow moving items</p>
             </div>
-            <TrendingUp className="w-12 h-12 text-yellow-500 opacity-80" />
+            <TrendingUp className="w-5 h-5 text-yellow-500 opacity-80" />
           </div>
         </div>
       </div>
 
       {/* MRP Configuration */}
-      <div className="bg-white rounded-lg shadow mb-3 p-3">
+      <div className="bg-white rounded-lg mb-3 p-3">
         <div className="flex items-center mb-2">
-          <Settings className="w-5 h-5 text-gray-600 mr-2" />
-          <h2 className="text-lg font-semibold text-gray-900">MRP Run Configuration</h2>
+          <Settings className="w-4 h-4 text-gray-600 mr-2" />
+          <h2 className="text-base font-semibold text-gray-900">MRP Run Configuration</h2>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
           <div>
@@ -516,7 +516,7 @@ const MRPPage: React.FC = () => {
               type="number"
               value={mrpConfig.planningHorizon}
               onChange={(e) => setMrpConfig({ ...mrpConfig, planningHorizon: parseInt(e.target.value) })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <div className="flex items-center">
@@ -524,7 +524,7 @@ const MRPPage: React.FC = () => {
               type="checkbox"
               checked={mrpConfig.leadTimeConsideration}
               onChange={(e) => setMrpConfig({ ...mrpConfig, leadTimeConsideration: e.target.checked })}
-              className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+              className="w-4 h-4 text-blue-600 rounded"
             />
             <label className="ml-2 text-sm text-gray-700">Lead Time Consideration</label>
           </div>
@@ -533,7 +533,7 @@ const MRPPage: React.FC = () => {
               type="checkbox"
               checked={mrpConfig.safetyStockConsideration}
               onChange={(e) => setMrpConfig({ ...mrpConfig, safetyStockConsideration: e.target.checked })}
-              className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+              className="w-4 h-4 text-blue-600 rounded"
             />
             <label className="ml-2 text-sm text-gray-700">Safety Stock Consideration</label>
           </div>
@@ -544,7 +544,7 @@ const MRPPage: React.FC = () => {
             <select
               value={mrpConfig.reorderPointMethod}
               onChange={(e) => setMrpConfig({ ...mrpConfig, reorderPointMethod: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option>Dynamic</option>
               <option>Fixed</option>
@@ -555,9 +555,9 @@ const MRPPage: React.FC = () => {
       </div>
 
       {/* Tabs */}
-      <div className="bg-white rounded-lg shadow mb-3">
+      <div className="bg-white rounded-lg mb-2">
         <div className="border-b border-gray-200">
-          <div className="flex space-x-8 px-6">
+          <div className="flex space-x-3 px-3">
             {[
               { key: 'requirements', label: 'Material Requirements', icon: List },
               { key: 'shortages', label: 'Shortage Analysis', icon: AlertTriangle },
@@ -583,23 +583,23 @@ const MRPPage: React.FC = () => {
 
         {/* Material Requirements Tab */}
         {activeTab === 'requirements' && (
-          <div className="p-6">
+          <div className="p-3">
             <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center space-x-4">
+              <div className="flex items-center space-x-3">
                 <div className="relative">
                   <input
                     type="text"
                     placeholder="Search items..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 w-64"
+                    className="h-8 pl-8 w-64 rounded border border-gray-300 px-2 text-sm"
                   />
                   <Filter className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
                 </div>
                 <select
                   value={filterStatus}
                   onChange={(e) => setFilterStatus(e.target.value as any)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option>All</option>
                   <option>Critical</option>
@@ -613,74 +613,74 @@ const MRPPage: React.FC = () => {
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50 border-b border-gray-200">
+              <DataGrid search={false}>
+                <thead>
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Item Code</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Description</th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Gross Req</th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Sch Receipts</th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">On Hand</th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Available</th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Safety Stock</th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Net Req</th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Planned Order</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Action</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Lead Time</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Required Date</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                    <th>Item Code</th>
+                    <th>Description</th>
+                    <th className="text-right">Gross Req</th>
+                    <th className="text-right">Sch Receipts</th>
+                    <th className="text-right">On Hand</th>
+                    <th className="text-right">Available</th>
+                    <th className="text-right">Safety Stock</th>
+                    <th className="text-right">Net Req</th>
+                    <th className="text-right">Planned Order</th>
+                    <th>Action</th>
+                    <th>Lead Time</th>
+                    <th>Required Date</th>
+                    <th>Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody>
                   {filteredRequirements.map((item) => (
                     <tr
                       key={item.id}
-                      className="hover:bg-gray-50 cursor-pointer"
+                      className="cursor-pointer"
                       onClick={() => handleViewItem(item)}
                     >
-                      <td className="px-4 py-3">
-                        <div className="text-sm font-medium text-gray-900">{item.itemCode}</div>
+                      <td>
+                        <div className="font-medium text-gray-900">{item.itemCode}</div>
                         <div className="text-xs text-gray-500">{item.category}</div>
                       </td>
-                      <td className="px-4 py-3">
-                        <div className="text-sm text-gray-900">{item.itemName}</div>
+                      <td>
+                        <div className="text-gray-900">{item.itemName}</div>
                         <div className="text-xs text-gray-500">{item.description}</div>
                       </td>
-                      <td className="px-4 py-3 text-right">
-                        <div className="text-sm text-gray-900">{(item.grossRequirement ?? 0).toLocaleString()}</div>
+                      <td className="text-right">
+                        <div className="text-gray-900">{(item.grossRequirement ?? 0).toLocaleString()}</div>
                         <div className="text-xs text-gray-500">{item.uom}</div>
                       </td>
-                      <td className="px-4 py-3 text-right text-sm text-gray-900">
+                      <td className="text-right text-gray-900">
                         {(item.scheduledReceipts ?? 0).toLocaleString()}
                       </td>
-                      <td className="px-4 py-3 text-right text-sm text-gray-900">
+                      <td className="text-right text-gray-900">
                         {(item.onHandInventory ?? 0).toLocaleString()}
                       </td>
-                      <td className="px-4 py-3 text-right">
-                        <div className="text-sm font-medium text-gray-900">
+                      <td className="text-right">
+                        <div className="font-medium text-gray-900">
                           {(item.availableQty ?? 0).toLocaleString()}
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-right text-sm text-gray-600">
+                      <td className="text-right text-gray-600">
                         {(item.safetyStock ?? 0).toLocaleString()}
                       </td>
-                      <td className="px-4 py-3 text-right">
+                      <td className="text-right">
                         <div
-                          className={`text-sm font-medium ${
+                          className={`font-medium ${
                             item.netRequirement > 0 ? 'text-red-600' : 'text-green-600'
                           }`}
                         >
                           {(item.netRequirement ?? 0).toLocaleString()}
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-right">
-                        <div className="text-sm font-medium text-blue-600">
+                      <td className="text-right">
+                        <div className="font-medium text-blue-600">
                           {(item.plannedOrderRelease ?? 0).toLocaleString()}
                         </div>
                       </td>
-                      <td className="px-4 py-3">
+                      <td>
                         <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                          className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${
                             item.suggestedAction === 'Purchase'
                               ? 'bg-blue-100 text-blue-800'
                               : item.suggestedAction === 'Transfer'
@@ -691,16 +691,16 @@ const MRPPage: React.FC = () => {
                           {item.suggestedAction}
                         </span>
                       </td>
-                      <td className="px-4 py-3">
-                        <div className="flex items-center text-sm text-gray-900">
+                      <td>
+                        <div className="flex items-center text-gray-900">
                           <Clock className="w-3 h-3 mr-1" />
                           {item.leadTimeDays}d
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-sm text-gray-900">{item.requiredDate}</td>
-                      <td className="px-4 py-3">
+                      <td className="text-gray-900">{item.requiredDate}</td>
+                      <td>
                         <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatusBadge(
+                          className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusBadge(
                             item.status
                           )}`}
                         >
@@ -710,11 +710,11 @@ const MRPPage: React.FC = () => {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
 
             {selectedItem && (
-              <div className="mt-6 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+              <div className="mt-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
                 <div className="flex items-start justify-between">
                   <div>
                     <h3 className="text-sm font-semibold text-gray-900 mb-2">Additional Details</h3>
@@ -746,7 +746,7 @@ const MRPPage: React.FC = () => {
                     onClick={() => setSelectedItem(null)}
                     className="text-gray-400 hover:text-gray-600"
                   >
-                    <XCircle className="w-5 h-5" />
+                    <XCircle className="w-4 h-4" />
                   </button>
                 </div>
               </div>
@@ -756,9 +756,9 @@ const MRPPage: React.FC = () => {
 
         {/* Shortage Analysis Tab */}
         {activeTab === 'shortages' && (
-          <div className="p-6">
+          <div className="p-3">
             <div className="mb-2">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Critical Shortages</h3>
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Critical Shortages</h3>
               <p className="text-sm text-gray-600">
                 Items that will stop production if not procured immediately
               </p>
@@ -788,11 +788,11 @@ const MRPPage: React.FC = () => {
                               : 'text-yellow-600'
                           }`}
                         />
-                        <h4 className="text-base font-semibold text-gray-900">
+                        <h4 className="text-sm font-semibold text-gray-900">
                           {shortage.itemCode} - {shortage.itemName}
                         </h4>
                         <span
-                          className={`ml-3 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusBadge(
+                          className={`ml-3 inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getStatusBadge(
                             shortage.severity
                           )}`}
                         >
@@ -800,7 +800,7 @@ const MRPPage: React.FC = () => {
                         </span>
                       </div>
 
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3">
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2">
                         <div>
                           <p className="text-xs text-gray-600">Shortage Quantity</p>
                           <p className="text-sm font-semibold text-red-600">
@@ -825,7 +825,7 @@ const MRPPage: React.FC = () => {
                         </div>
                       </div>
 
-                      <div className="mb-3">
+                      <div className="mb-2">
                         <p className="text-xs text-gray-600 mb-1">Impact Analysis</p>
                         <p className="text-sm text-gray-900">{shortage.impactDescription}</p>
                       </div>
@@ -835,14 +835,13 @@ const MRPPage: React.FC = () => {
                           <p className="text-xs text-gray-600 mb-1">Recommended Action</p>
                           <p className="text-sm font-medium text-blue-600">{shortage.recommendedAction}</p>
                         </div>
-                        <button
+                        <Button
                           onClick={() => handleUrgentRequisition(shortage)}
                           disabled={prBusy}
-                          className="flex items-center px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 disabled:opacity-50"
                         >
                           Raise Urgent Requisition
-                          <ArrowRight className="w-4 h-4 ml-2" />
-                        </button>
+                          <ArrowRight />
+                        </Button>
                       </div>
                     </div>
                   </div>
@@ -854,103 +853,102 @@ const MRPPage: React.FC = () => {
 
         {/* Purchase Suggestions Tab */}
         {activeTab === 'purchases' && (
-          <div className="p-6">
+          <div className="p-3">
             <div className="flex items-center justify-between mb-2">
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-1">Purchase Suggestions</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-1">Purchase Suggestions</h3>
                 <p className="text-sm text-gray-600">
                   System-generated purchase recommendations based on MRP run
                 </p>
               </div>
               <div className="flex items-center space-x-3">
-                <button
+                <Button
+                  variant="outline"
                   onClick={toggleAllPurchases}
-                  className="px-4 py-2 border border-gray-300 text-sm rounded-lg hover:bg-gray-50"
                 >
                   {purchaseSuggestions.every((item) => item.selected) ? 'Deselect All' : 'Select All'}
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={handleCreateBulkPR}
                   disabled={prBusy}
-                  className="flex items-center px-4 py-2 bg-green-600 text-white text-sm rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <FileText className="w-4 h-4 mr-2" />
+                  <FileText />
                   {prBusy
                     ? 'Creating…'
                     : `Create Bulk PR (${purchaseSuggestions.filter((item) => item.selected).length})`}
-                </button>
+                </Button>
               </div>
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50 border-b border-gray-200">
+              <DataGrid search={false}>
+                <thead>
                   <tr>
-                    <th className="px-4 py-3 text-left">
+                    <th>
                       <input
                         type="checkbox"
                         checked={purchaseSuggestions.every((item) => item.selected)}
                         onChange={toggleAllPurchases}
-                        className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+                        className="w-4 h-4 text-blue-600 rounded"
                       />
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Item</th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Qty</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Vendor</th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Unit Cost</th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Total Cost</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Required Date</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Lead Time</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Order By</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Priority</th>
+                    <th>Item</th>
+                    <th className="text-right">Qty</th>
+                    <th>Vendor</th>
+                    <th className="text-right">Unit Cost</th>
+                    <th className="text-right">Total Cost</th>
+                    <th>Required Date</th>
+                    <th>Lead Time</th>
+                    <th>Order By</th>
+                    <th>Priority</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody>
                   {purchaseSuggestions.map((item) => (
-                    <tr key={item.id} className="hover:bg-gray-50">
-                      <td className="px-4 py-3">
+                    <tr key={item.id}>
+                      <td>
                         <input
                           type="checkbox"
                           checked={item.selected}
                           onChange={() => togglePurchaseSelection(item.id)}
-                          className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+                          className="w-4 h-4 text-blue-600 rounded"
                         />
                       </td>
-                      <td className="px-4 py-3">
-                        <div className="text-sm font-medium text-gray-900">{item.itemCode}</div>
+                      <td>
+                        <div className="font-medium text-gray-900">{item.itemCode}</div>
                         <div className="text-xs text-gray-500">{item.itemName}</div>
                       </td>
-                      <td className="px-4 py-3 text-right">
-                        <div className="text-sm text-gray-900">{(item.suggestedQty ?? 0).toLocaleString()}</div>
+                      <td className="text-right">
+                        <div className="text-gray-900">{(item.suggestedQty ?? 0).toLocaleString()}</div>
                         <div className="text-xs text-gray-500">{item.uom}</div>
                       </td>
-                      <td className="px-4 py-3">
-                        <div className="flex items-center text-sm text-gray-900">
+                      <td>
+                        <div className="flex items-center text-gray-900">
                           <Truck className="w-3 h-3 mr-1" />
                           {item.preferredVendor}
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-right text-sm text-gray-900">
+                      <td className="text-right text-gray-900">
                         ₹{(item.unitCost ?? 0).toLocaleString()}
                       </td>
-                      <td className="px-4 py-3 text-right">
-                        <div className="text-sm font-medium text-gray-900">
+                      <td className="text-right">
+                        <div className="font-medium text-gray-900">
                           ₹{(item.totalCost ?? 0).toLocaleString()}
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-sm text-gray-900">{item.requiredDate}</td>
-                      <td className="px-4 py-3">
-                        <div className="flex items-center text-sm text-gray-900">
+                      <td className="text-gray-900">{item.requiredDate}</td>
+                      <td>
+                        <div className="flex items-center text-gray-900">
                           <Clock className="w-3 h-3 mr-1" />
                           {item.leadTimeDays}d
                         </div>
                       </td>
-                      <td className="px-4 py-3">
-                        <span className="text-sm font-medium text-red-600">{item.orderByDate}</span>
+                      <td>
+                        <span className="font-medium text-red-600">{item.orderByDate}</span>
                       </td>
-                      <td className="px-4 py-3">
+                      <td>
                         <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusBadge(
+                          className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getStatusBadge(
                             item.priority
                           )}`}
                         >
@@ -962,65 +960,65 @@ const MRPPage: React.FC = () => {
                 </tbody>
                 <tfoot className="bg-gray-50 border-t-2 border-gray-300">
                   <tr>
-                    <td colSpan={5} className="px-4 py-3 text-right font-semibold text-gray-900">
+                    <td colSpan={5} className="text-right font-semibold text-gray-900">
                       Total Purchase Value:
                     </td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="text-base font-bold text-gray-900">
+                    <td className="text-right">
+                      <div className="font-semibold text-gray-900">
                         ₹{totalPurchaseValue.toLocaleString()}
                       </div>
                     </td>
                     <td colSpan={4}></td>
                   </tr>
                 </tfoot>
-              </table>
+              </DataGrid>
             </div>
           </div>
         )}
 
         {/* Excess Stock Tab */}
         {activeTab === 'excess' && (
-          <div className="p-6">
+          <div className="p-3">
             <div className="mb-2">
-              <h3 className="text-lg font-semibold text-gray-900 mb-1">Excess Stock Alerts</h3>
+              <h3 className="text-sm font-semibold text-gray-900 mb-1">Excess Stock Alerts</h3>
               <p className="text-sm text-gray-600">
                 Slow moving, obsolete, and excess inventory requiring action
               </p>
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50 border-b border-gray-200">
+              <DataGrid search={false}>
+                <thead>
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Item</th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Excess Qty</th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Value</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Last Movement</th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Days</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Classification</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Suggested Disposition</th>
+                    <th>Item</th>
+                    <th className="text-right">Excess Qty</th>
+                    <th className="text-right">Value</th>
+                    <th>Last Movement</th>
+                    <th className="text-right">Days</th>
+                    <th>Classification</th>
+                    <th>Suggested Disposition</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody>
                   {excessStock.map((item) => (
-                    <tr key={item.id} className="hover:bg-gray-50">
-                      <td className="px-4 py-3">
-                        <div className="text-sm font-medium text-gray-900">{item.itemCode}</div>
+                    <tr key={item.id}>
+                      <td>
+                        <div className="font-medium text-gray-900">{item.itemCode}</div>
                         <div className="text-xs text-gray-500">{item.itemName}</div>
                       </td>
-                      <td className="px-4 py-3 text-right text-sm font-medium text-gray-900">
+                      <td className="text-right font-medium text-gray-900">
                         {(item.excessQty ?? 0).toLocaleString()}
                       </td>
-                      <td className="px-4 py-3 text-right text-sm font-medium text-gray-900">
+                      <td className="text-right font-medium text-gray-900">
                         ₹{(item.valueAmount ?? 0).toLocaleString()}
                       </td>
-                      <td className="px-4 py-3 text-sm text-gray-900">{item.lastMovementDate}</td>
-                      <td className="px-4 py-3 text-right">
-                        <span className="text-sm font-medium text-red-600">{item.daysSinceMovement}</span>
+                      <td className="text-gray-900">{item.lastMovementDate}</td>
+                      <td className="text-right">
+                        <span className="font-medium text-red-600">{item.daysSinceMovement}</span>
                       </td>
-                      <td className="px-4 py-3">
+                      <td>
                         <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                          className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${
                             item.classification === 'Obsolete'
                               ? 'bg-red-100 text-red-800'
                               : item.classification === 'Slow Moving'
@@ -1031,16 +1029,16 @@ const MRPPage: React.FC = () => {
                           {item.classification}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-sm text-gray-900">{item.suggestedDisposition}</td>
+                      <td className="text-gray-900">{item.suggestedDisposition}</td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
 
-            <div className="mt-6 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+            <div className="mt-3 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
               <div className="flex items-start">
-                <AlertCircle className="w-5 h-5 text-yellow-600 mr-2 mt-0.5" />
+                <AlertCircle className="w-4 h-4 text-yellow-600 mr-2 mt-0.5" />
                 <div>
                   <h4 className="text-sm font-semibold text-gray-900 mb-1">Excess Stock Summary</h4>
                   <p className="text-sm text-gray-700">
@@ -1059,67 +1057,67 @@ const MRPPage: React.FC = () => {
 
         {/* Time-Phased View Tab */}
         {activeTab === 'timephased' && (
-          <div className="p-6">
+          <div className="p-3">
             <div className="mb-2">
-              <h3 className="text-lg font-semibold text-gray-900 mb-1">Time-Phased Material View</h3>
+              <h3 className="text-sm font-semibold text-gray-900 mb-1">Time-Phased Material View</h3>
               <p className="text-sm text-gray-600">
                 Weekly projection of material requirements and availability
               </p>
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50 border-b border-gray-200">
+              <DataGrid search={false}>
+                <thead>
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Week</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date Range</th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">
+                    <th>Week</th>
+                    <th>Date Range</th>
+                    <th className="text-right">
                       Gross Requirement
                     </th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">
+                    <th className="text-right">
                       Scheduled Receipts
                     </th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">
+                    <th className="text-right">
                       Projected On Hand
                     </th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">
+                    <th className="text-right">
                       Planned Order Release
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                    <th>Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody>
                   {timePhases.map((phase, index) => (
-                    <tr key={index} className="hover:bg-gray-50">
-                      <td className="px-4 py-3">
-                        <div className="text-sm font-medium text-gray-900">{phase.week}</div>
+                    <tr key={index}>
+                      <td>
+                        <div className="font-medium text-gray-900">{phase.week}</div>
                       </td>
-                      <td className="px-4 py-3 text-sm text-gray-600">
+                      <td className="text-gray-600">
                         {phase.weekStart} to {phase.weekEnd}
                       </td>
-                      <td className="px-4 py-3 text-right text-sm text-gray-900">
+                      <td className="text-right text-gray-900">
                         {(phase.grossRequirement ?? 0).toLocaleString()}
                       </td>
-                      <td className="px-4 py-3 text-right text-sm text-green-600 font-medium">
+                      <td className="text-right text-green-600 font-medium">
                         {(phase.scheduledReceipts ?? 0).toLocaleString()}
                       </td>
-                      <td className="px-4 py-3 text-right">
+                      <td className="text-right">
                         <span
-                          className={`text-sm font-medium ${
+                          className={`font-medium ${
                             phase.projectedOnHand < 0 ? 'text-red-600' : 'text-green-600'
                           }`}
                         >
                           {(phase.projectedOnHand ?? 0).toLocaleString()}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-right">
-                        <span className="text-sm font-medium text-blue-600">
+                      <td className="text-right">
+                        <span className="font-medium text-blue-600">
                           {phase.plannedOrderRelease > 0 ? (phase.plannedOrderRelease ?? 0).toLocaleString() : '-'}
                         </span>
                       </td>
-                      <td className="px-4 py-3">
+                      <td>
                         <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatusBadge(
+                          className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusBadge(
                             phase.status
                           )}`}
                         >
@@ -1132,36 +1130,36 @@ const MRPPage: React.FC = () => {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
 
-            <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-2">
-              <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+            <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-2">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center mb-2">
-                  <BarChart3 className="w-5 h-5 text-blue-600 mr-2" />
+                  <BarChart3 className="h-4 w-4 text-gray-400" />
                   <h4 className="text-sm font-semibold text-gray-900">Planning Horizon</h4>
                 </div>
-                <p className="text-2xl font-bold text-gray-900">{mrpConfig.planningHorizon} weeks</p>
+                <p className="text-xl font-semibold text-gray-900">{mrpConfig.planningHorizon} weeks</p>
                 <p className="text-xs text-gray-600 mt-1">Forward looking projection</p>
               </div>
 
-              <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center mb-2">
-                  <CheckCircle className="w-5 h-5 text-green-600 mr-2" />
+                  <CheckCircle className="h-4 w-4 text-gray-400" />
                   <h4 className="text-sm font-semibold text-gray-900">Healthy Weeks</h4>
                 </div>
-                <p className="text-2xl font-bold text-gray-900">
+                <p className="text-xl font-semibold text-gray-900">
                   {timePhases.filter((p) => p.status === 'OK').length}
                 </p>
                 <p className="text-xs text-gray-600 mt-1">Sufficient inventory</p>
               </div>
 
-              <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center mb-2">
-                  <AlertTriangle className="w-5 h-5 text-red-600 mr-2" />
+                  <AlertTriangle className="h-4 w-4 text-gray-400" />
                   <h4 className="text-sm font-semibold text-gray-900">Critical Weeks</h4>
                 </div>
-                <p className="text-2xl font-bold text-gray-900">
+                <p className="text-xl font-semibold text-gray-900">
                   {timePhases.filter((p) => p.status === 'Critical').length}
                 </p>
                 <p className="text-xs text-gray-600 mt-1">Negative inventory projected</p>

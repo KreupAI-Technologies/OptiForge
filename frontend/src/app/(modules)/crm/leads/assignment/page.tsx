@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import { useState, useEffect, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
@@ -11,20 +12,13 @@ import {
   Users,
   UserPlus,
   TrendingUp,
-  Award,
   Target,
-  Settings,
   Play,
   Pause,
-  RefreshCw,
   Eye,
   Edit,
   Trash2,
-  BarChart3,
-  AlertCircle,
   CheckCircle,
-  Clock,
-  DollarSign,
   Mail,
   Phone,
 } from 'lucide-react';
@@ -270,88 +264,88 @@ export default function LeadAssignmentPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
+    <div className="p-3">
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total Sales Reps</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{stats.totalReps}</p>
+              <p className="text-sm font-medium text-gray-600">Total Sales Reps</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalReps}</p>
             </div>
-            <Users className="h-8 w-8 text-blue-600" />
+            <Users className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Active Now</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{stats.activeReps}</p>
+              <p className="text-sm font-medium text-gray-600">Active Now</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.activeReps}</p>
             </div>
-            <CheckCircle className="h-8 w-8 text-green-600" />
+            <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Total Assigned</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{stats.totalAssigned}</p>
+              <p className="text-sm font-medium text-gray-600">Total Assigned</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalAssigned}</p>
             </div>
-            <Target className="h-8 w-8 text-purple-600" />
+            <Target className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-lg p-3 border border-indigo-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-indigo-600">Avg Conversion</p>
-              <p className="text-2xl font-bold text-indigo-900 mt-1">{stats.avgConversion}%</p>
+              <p className="text-sm font-medium text-gray-600">Avg Conversion</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.avgConversion}%</p>
             </div>
-            <TrendingUp className="h-8 w-8 text-indigo-600" />
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Assignment Rules Section */}
       {showSettings && (
-        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
           <div className="flex items-center justify-between mb-2">
-            <h2 className="text-lg font-bold text-gray-900">Assignment Rules</h2>
-            <button
+            <h2 className="text-base font-semibold text-gray-900">Assignment Rules</h2>
+            <Button
+              size="sm"
               onClick={openCreateRuleModal}
-              className="flex items-center space-x-2 px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700"
             >
-              <Play className="h-4 w-4" />
+              <Play />
               <span>Add New Rule</span>
-            </button>
+            </Button>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2">
             {assignmentRules.map((rule) => (
               <div
                 key={rule.id}
-                className={`p-4 rounded-lg border-2 ${rule.enabled ? 'border-green-200 bg-green-50' : 'border-gray-200 bg-gray-50'
+                className={`p-3 rounded-lg border-2 ${rule.enabled ? 'border-green-200 bg-green-50' : 'border-gray-200 bg-gray-50'
                   }`}
               >
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
                     <div className="flex items-center space-x-3 mb-2">
                       <span className="text-xs font-semibold text-gray-500">Priority {rule.priority}</span>
-                      <h3 className="text-sm font-bold text-gray-900">{rule.name}</h3>
+                      <h3 className="text-sm font-semibold text-gray-900">{rule.name}</h3>
                       {rule.enabled ? (
-                        <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-green-100 text-green-700">
+                        <span className="px-1.5 py-0.5 text-xs font-semibold rounded bg-green-100 text-green-700">
                           Active
                         </span>
                       ) : (
-                        <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-gray-200 text-gray-600">
+                        <span className="px-1.5 py-0.5 text-xs font-semibold rounded bg-gray-200 text-gray-600">
                           Inactive
                         </span>
                       )}
                     </div>
                     <p className="text-sm text-gray-600 mb-2">{rule.description}</p>
-                    <div className="flex items-center space-x-4 text-xs">
+                    <div className="flex items-center space-x-3 text-xs">
                       <span className="text-gray-500">
                         <span className="font-semibold">Criteria:</span> {rule.criteria}
                       </span>
@@ -371,22 +365,25 @@ export default function LeadAssignmentPage() {
                     >
                       {rule.enabled ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                     </button>
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={() => openEditRuleModal(rule)}
-                      className="p-2 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors"
                     >
-                      <Edit className="h-4 w-4" />
-                    </button>
-                    <button
+                      <Edit />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={() => {
                         if (typeof window === 'undefined' || window.confirm(`Delete rule "${rule.name}"?`)) {
                           deleteRule(rule.id);
                         }
                       }}
-                      className="p-2 bg-red-50 text-red-600 hover:bg-red-100 rounded-lg transition-colors"
+                      className="text-red-700"
                     >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                      <Trash2 />
+                    </Button>
                   </div>
                 </div>
               </div>
@@ -397,32 +394,32 @@ export default function LeadAssignmentPage() {
 
       {/* Sales Reps Grid */}
       <div className="bg-white rounded-lg border border-gray-200 p-3">
-        <h2 className="text-lg font-bold text-gray-900 mb-2">Sales Team Overview</h2>
+        <h2 className="text-base font-semibold text-gray-900 mb-2">Sales Team Overview</h2>
 
         <div className="space-y-2">
           {salesReps.map((rep) => (
             <div
               key={rep.id}
-              className="p-4 border border-gray-200 rounded-lg hover:shadow-md transition-shadow"
+              className="p-3 border border-gray-200 rounded-lg"
             >
               <div className="flex items-center justify-between">
                 {/* Rep Info */}
-                <div className="flex items-center space-x-4 flex-1">
-                  <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center">
-                    <span className="text-white font-bold text-lg">{rep.avatar}</span>
+                <div className="flex items-center space-x-3 flex-1">
+                  <div className="w-12 h-12 bg-primary-600 rounded-full flex items-center justify-center">
+                    <span className="text-white font-semibold text-base">{rep.avatar}</span>
                   </div>
 
                   <div className="flex-1">
                     <div className="flex items-center space-x-3 mb-1">
-                      <h3 className="text-lg font-bold text-gray-900">{rep.name}</h3>
+                      <h3 className="text-sm font-semibold text-gray-900">{rep.name}</h3>
                       <span
-                        className={`px-2 py-0.5 text-xs font-semibold rounded-full border ${getStatusColor(
+                        className={`px-1.5 py-0.5 text-xs font-semibold rounded border ${getStatusColor(
                           rep.status
                         )}`}
                       >
                         {rep.status}
                       </span>
-                      <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-gray-100 text-gray-700">
+                      <span className="px-1.5 py-0.5 text-xs font-semibold rounded bg-gray-100 text-gray-700">
                         {rep.team}
                       </span>
                     </div>
@@ -441,45 +438,46 @@ export default function LeadAssignmentPage() {
                 </div>
 
                 {/* Performance Metrics */}
-                <div className="flex items-center space-x-6">
+                <div className="flex items-center space-x-3">
                   <div className="text-center">
-                    <p className="text-2xl font-bold text-gray-900">{rep.assignedLeads}</p>
+                    <p className="text-xl font-semibold text-gray-900">{rep.assignedLeads}</p>
                     <p className="text-xs text-gray-500">Total Assigned</p>
                   </div>
 
                   <div className="text-center">
-                    <p className="text-2xl font-bold text-green-600">{rep.activeLeads}</p>
+                    <p className="text-xl font-semibold text-green-600">{rep.activeLeads}</p>
                     <p className="text-xs text-gray-500">Active Now</p>
                   </div>
 
                   <div className="text-center">
-                    <p className="text-2xl font-bold text-blue-600">{rep.closedDeals}</p>
+                    <p className="text-xl font-semibold text-gray-900">{rep.closedDeals}</p>
                     <p className="text-xs text-gray-500">Closed Deals</p>
                   </div>
 
                   <div className="text-center">
-                    <p className="text-2xl font-bold text-purple-600">{rep.conversionRate}%</p>
+                    <p className="text-xl font-semibold text-gray-900">{rep.conversionRate}%</p>
                     <p className="text-xs text-gray-500">Conversion</p>
                   </div>
 
                   {/* Actions */}
                   <div className="flex flex-col space-y-2">
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={() => router.push(`/crm/leads?assignedTo=${rep.id}`)}
-                      className="p-2 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
-
                     >
-                      <Eye className="h-5 w-5" />
-                    </button>
-                    <button
+                      <Eye />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       type="button"
                       onClick={() => setAssigningTo(rep)}
                       title="Assign unassigned leads"
                       aria-label={`Assign leads to ${rep.name}`}
-                      className="p-2 text-green-600 bg-green-50 hover:bg-green-100 rounded-lg transition-colors"
                     >
-                      <UserPlus className="h-5 w-5" />
-                    </button>
+                      <UserPlus />
+                    </Button>
                   </div>
                 </div>
               </div>
@@ -490,15 +488,15 @@ export default function LeadAssignmentPage() {
 
       {/* Rule Name Modal (create / rename) */}
       {ruleModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-lg bg-white shadow-xl">
-            <div className="border-b px-5 py-3">
-              <h3 className="text-lg font-semibold text-gray-900">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="w-full max-w-md rounded-lg bg-white">
+            <div className="border-b px-3 py-2">
+              <h3 className="text-sm font-semibold text-gray-900">
                 {ruleModal.mode === 'create' ? 'Add Assignment Rule' : 'Rename Assignment Rule'}
               </h3>
             </div>
             <form onSubmit={handleRuleModalSubmit}>
-              <div className="space-y-3 px-5 py-4">
+              <div className="space-y-3 px-3 py-3">
                 {ruleError && (
                   <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                     {ruleError}
@@ -512,30 +510,29 @@ export default function LeadAssignmentPage() {
                     value={ruleNameValue}
                     onChange={(e) => setRuleNameValue(e.target.value)}
                     placeholder="e.g. Round-robin for enterprise leads"
-                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
-              <div className="flex justify-end gap-2 border-t px-5 py-3">
-                <button
+              <div className="flex justify-end gap-2 border-t px-3 py-2">
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={closeRuleModal}
                   disabled={ruleSaving}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50"
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
                   disabled={ruleSaving || !ruleNameValue.trim()}
-                  className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
                 >
                   {ruleSaving
                     ? 'Saving…'
                     : ruleModal.mode === 'create'
                       ? 'Add Rule'
                       : 'Save'}
-                </button>
+                </Button>
               </div>
             </form>
           </div>

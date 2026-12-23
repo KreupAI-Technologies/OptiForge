@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useMemo, useState } from 'react';
 import { AlertCircle, CheckCircle, Clock, Plus, Target, TrendingUp } from 'lucide-react';
 import type { DevelopmentPlan } from '@/services/hr-development.service';
@@ -33,21 +34,20 @@ export default function Page() {
   };
 
   return (
-    <div className="w-full px-3 py-2">
-      <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
+    <div className="p-3">
+      <div className="mb-2 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold text-gray-900">
-            <TrendingUp className="h-6 w-6 text-teal-600" />
+          <h1 className="flex items-center gap-2 text-xl font-semibold text-gray-900">
             Individual Development Plans
           </h1>
           <p className="mt-1 text-sm text-gray-600">{STATUS_RULE}</p>
         </div>
-        <button onClick={() => setDialog({ kind: 'new' })} className="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700">
-          <Plus className="h-4 w-4" /> New plan
-        </button>
+        <Button onClick={() => setDialog({ kind: 'new' })}>
+          <Plus /> New plan
+        </Button>
       </div>
 
-      <div className="mb-3 grid grid-cols-2 gap-3 md:grid-cols-5">
+      <div className="mb-2 grid grid-cols-2 gap-2 md:grid-cols-5">
         {[
           { label: 'Active plans', value: summary.active, icon: Target, tone: 'text-teal-700' },
           { label: 'On track', value: summary.onTrack, icon: CheckCircle, tone: 'text-green-700' },
@@ -60,16 +60,16 @@ export default function Page() {
               {c.label}
               <c.icon className={`h-4 w-4 ${c.tone}`} />
             </div>
-            <div className={`mt-1 text-2xl font-bold ${c.tone}`}>{c.value}</div>
+            <div className={`mt-1 text-xl font-semibold ${c.tone}`}>{c.value}</div>
           </div>
         ))}
       </div>
-      <p className="mb-3 text-sm text-gray-600">
+      <p className="mb-2 text-sm text-gray-600">
         Budget across active plans {money(summary.budget)}, spent {money(summary.spent)} (cost of activities in progress or completed).
       </p>
 
       <div className="mb-3 flex flex-wrap gap-3">
-        <select value={status} onChange={(e) => setStatus(e.target.value)} className="rounded-lg border border-gray-300 px-3 py-2 text-sm" aria-label="Status">
+        <select value={status} onChange={(e) => setStatus(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm" aria-label="Status">
           <option value="all">All statuses</option>
           {Object.entries(PLAN_STATUS_LABEL).map(([k, v]) => (
             <option key={k} value={k}>
@@ -77,7 +77,7 @@ export default function Page() {
             </option>
           ))}
         </select>
-        <select value={department} onChange={(e) => setDepartment(e.target.value)} className="rounded-lg border border-gray-300 px-3 py-2 text-sm" aria-label="Department">
+        <select value={department} onChange={(e) => setDepartment(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm" aria-label="Department">
           <option value="all">All departments</option>
           {departments.map((d) => (
             <option key={d} value={d}>
@@ -87,18 +87,18 @@ export default function Page() {
         </select>
       </div>
 
-      {loading && <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">Loading…</div>}
-      {error && <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>}
+      {loading && <div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading…</div>}
+      {error && <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
       {!loading && !error && plans.length === 0 && (
-        <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700">No development plans yet. Create one for each successor and high-potential employee.</div>
+        <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700">No development plans yet. Create one for each successor and high-potential employee.</div>
       )}
 
-      <div className="space-y-3">
+      <div className="space-y-2">
         {shown.map((p) => (
-          <div key={p.id} className="rounded-lg border border-gray-200 bg-white p-4">
+          <div key={p.id} className="rounded-lg border border-gray-200 bg-white p-3">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h3 className="text-lg font-semibold text-gray-900">{p.employeeName}</h3>
+                <h3 className="text-sm font-semibold text-gray-900">{p.employeeName}</h3>
                 <p className="text-sm text-gray-600">
                   {[p.currentRole, p.department, p.employeeCode].filter(Boolean).join(' · ')}
                   {p.targetRole ? ` → ${p.targetRole}` : ''}
@@ -109,7 +109,7 @@ export default function Page() {
                   {p.overBudget && <span className="ml-1 font-medium text-red-700">(planned cost over budget)</span>}
                 </p>
               </div>
-              <span className={`rounded-full px-3 py-1 text-xs font-semibold ${PLAN_STATUS_TONE[p.status]}`}>{PLAN_STATUS_LABEL[p.status]}</span>
+              <span className={`rounded px-1.5 py-0.5 text-xs font-semibold ${PLAN_STATUS_TONE[p.status]}`}>{PLAN_STATUS_LABEL[p.status]}</span>
             </div>
 
             <div className="mt-3">
@@ -124,9 +124,9 @@ export default function Page() {
               </div>
             </div>
 
-            <div className="mt-3 grid gap-4 md:grid-cols-2">
+            <div className="mt-3 grid gap-2 md:grid-cols-2">
               <div>
-                <h4 className="text-xs font-semibold uppercase text-gray-500">Objectives</h4>
+                <h4 className="text-sm font-semibold text-gray-500">Objectives</h4>
                 {(p.objectives ?? []).length ? (
                   <ul className="mt-1 list-disc pl-5 text-sm text-gray-800">
                     {(p.objectives ?? []).map((o) => (
@@ -138,14 +138,14 @@ export default function Page() {
                 )}
               </div>
               <div>
-                <h4 className="text-xs font-semibold uppercase text-gray-500">Skill gaps</h4>
+                <h4 className="text-sm font-semibold text-gray-500">Skill gaps</h4>
                 {(p.skillGaps ?? []).length ? (
-                  <table className="mt-1 w-full text-sm">
+                  <table className="of-table mt-1">
                     <tbody>
                       {(p.skillGaps ?? []).map((g) => (
                         <tr key={g.skill}>
-                          <td className="py-0.5 text-gray-800">{g.skill}</td>
-                          <td className="py-0.5 text-right text-gray-600">
+                          <td className="text-gray-800">{g.skill}</td>
+                          <td className="text-right text-gray-600">
                             level {g.currentLevel} of {g.requiredLevel} needed
                           </td>
                           <td className={`py-0.5 text-right font-medium ${g.gap ? 'text-orange-700' : 'text-green-700'}`}>{g.gap ? `gap ${g.gap}` : 'met'}</td>
@@ -160,7 +160,7 @@ export default function Page() {
             </div>
 
             <div className="mt-3">
-              <h4 className="text-xs font-semibold uppercase text-gray-500">Activities</h4>
+              <h4 className="text-sm font-semibold text-gray-500">Activities</h4>
               {(p.activities ?? []).length === 0 && <p className="mt-1 text-sm text-gray-500">No activities yet.</p>}
               <ul className="mt-1 divide-y divide-gray-100">
                 {(p.activities ?? []).map((a) => (
@@ -182,15 +182,15 @@ export default function Page() {
 
             {p.state === 'active' && (
               <div className="mt-3 flex flex-wrap gap-2">
-                <button onClick={() => setDialog({ kind: 'activity', plan: p })} className="rounded-lg bg-teal-600 px-3 py-1.5 text-sm text-white hover:bg-teal-700">
+                <Button size="sm" onClick={() => setDialog({ kind: 'activity', plan: p })}>
                   Add activity
-                </button>
-                <button onClick={() => setDialog({ kind: 'edit', plan: p })} className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50">
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => setDialog({ kind: 'edit', plan: p })}>
                   Edit plan
-                </button>
-                <button onClick={() => setDialog({ kind: 'close', plan: p })} className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50">
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => setDialog({ kind: 'close', plan: p })}>
                   Close plan
-                </button>
+                </Button>
               </div>
             )}
           </div>

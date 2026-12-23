@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { PageToolbar, ConfirmDialog } from '@/components/ui';
+import { ConfirmDialog } from '@/components/ui';
 import { CollaborativeTimeline } from '@/components/crm';
 import type { TimelineActivity } from '@/components/crm';
 import { CommentModal, type Comment } from '@/components/modals';
@@ -164,7 +164,7 @@ export default function ActivityTimelinePage() {
   };
 
   return (
-    <div className="w-full h-full flex flex-col bg-gray-50">
+    <div className="w-full h-full flex flex-col">
 
       <div className="flex-1 px-3 py-2 overflow-auto">
         <button
@@ -176,18 +176,18 @@ export default function ActivityTimelinePage() {
         </button>
 
         {isLoading && (
-          <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+          <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
             <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
             Loading…
           </div>
         )}
         {loadError && !isLoading && (
-          <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             {loadError}
           </div>
         )}
         {actionError && (
-          <div className="mb-3 flex items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             <span>{actionError}</span>
             <button onClick={() => setActionError(null)} className="text-red-500 hover:text-red-700">
               ×
@@ -196,7 +196,7 @@ export default function ActivityTimelinePage() {
         )}
 
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-2">Collaborative Activity Timeline</h2>
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Collaborative Activity Timeline</h2>
           <p className="text-gray-600 mb-2">
             Complete interaction history with comments, likes, @mentions, and attachments for full team
             collaboration.

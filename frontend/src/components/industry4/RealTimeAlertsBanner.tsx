@@ -1,5 +1,6 @@
 'use client';
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import {
@@ -182,25 +183,22 @@ function AlertItem({
     return (
       <div
         onClick={onClick}
-        className={`
-          flex items-center gap-3 px-4 py-2 cursor-pointer
-          ${config.bgColor} ${config.textColor} ${config.borderColor}
-          border-b last:border-b-0 hover:brightness-110 transition-all
-        `}
+        className={`flex items-center gap-3 px-3 py-2 cursor-pointer ${config.bgColor} ${config.textColor} ${config.borderColor} border-b last:border-b-0 hover:brightness-110`}
       >
-        <Icon className="w-5 h-5 flex-shrink-0" />
+        <Icon className="w-4 h-4 flex-shrink-0" />
         <span className="flex-1 text-sm font-medium truncate">{alert.title}</span>
         <span className="text-xs opacity-75">{timeSince()}</span>
         {!alert.acknowledged && (
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={(e) => {
               e.stopPropagation();
               onAcknowledge?.();
             }}
-            className="p-1 hover:bg-white/20 rounded"
           >
-            <X className="w-4 h-4" />
-          </button>
+            <X />
+          </Button>
         )}
       </div>
     );
@@ -208,11 +206,8 @@ function AlertItem({
 
   return (
     <div
-      className={`
-        relative p-3 rounded-lg border-2 ${config.borderColor}
-        ${alert.acknowledged ? 'opacity-60' : ''} ${config.bgColor} ${config.textColor}
-        transition-all duration-300 hover:shadow-lg
-      `}
+      className={`relative p-3 rounded-lg border-2 ${config.borderColor}
+        ${alert.acknowledged ? 'opacity-60' : ''} ${config.bgColor} ${config.textColor} `}
     >
       {/* Pulse animation for unacknowledged critical alerts */}
       {!alert.acknowledged && alert.severity === 'critical' && (
@@ -224,14 +219,14 @@ function AlertItem({
       <div className="relative flex items-start gap-3">
         {/* Icon */}
         <div className={`p-2 rounded-lg ${alert.severity === 'medium' ? 'bg-yellow-600/20' : 'bg-white/20'}`}>
-          <Icon className="w-6 h-6" />
+          <Icon className="w-4 h-4" />
         </div>
 
         {/* Content */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
             <span className="font-semibold">{alert.title}</span>
-            <span className={`px-2 py-0.5 text-xs rounded-full ${
+            <span className={`px-1.5 py-0.5 text-xs rounded ${
               alert.severity === 'medium' ? 'bg-yellow-600/30' : 'bg-white/20'
             }`}>
               {typeLabels[alert.type]}
@@ -252,22 +247,23 @@ function AlertItem({
         {/* Actions */}
         <div className="flex flex-col gap-2">
           {!alert.acknowledged && (
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={onAcknowledge}
-              className="p-2 hover:bg-white/20 rounded-lg transition-colors"
               title="Dismiss for this session"
             >
-              <CheckCircle className="w-5 h-5" />
-            </button>
+              <CheckCircle />
+            </Button>
           )}
           {alert.actionUrl && (
             <Link
               href={alert.actionUrl}
-              className="p-2 hover:bg-white/20 rounded-lg transition-colors"
+              className={buttonVariants({ variant: 'ghost', size: 'icon' })}
               title={alert.actionLabel || 'View Details'}
               aria-label={alert.actionLabel || 'View Details'}
             >
-              <ExternalLink className="w-5 h-5" />
+              <ExternalLink />
             </Link>
           )}
         </div>
@@ -328,8 +324,8 @@ export function RealTimeAlertsBanner({
 
   if (alerts.length === 0) {
     return (
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow border border-gray-200 dark:border-gray-700 px-4 py-3 flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
-        <CheckCircle className="w-5 h-5 text-green-600" />
+      <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 px-3 py-2 flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+        <CheckCircle className="w-4 h-4 text-green-600" />
         {loading
           ? 'Loading production alerts…'
           : 'No open production alerts: no ongoing downtime, poor equipment health, open anomalies or late work orders.'}
@@ -338,12 +334,10 @@ export function RealTimeAlertsBanner({
   }
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+    <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
       {/* Header Bar */}
       <div
-        className={`
-          px-4 py-3 cursor-pointer transition-colors
-          ${criticalCount > 0 ? 'bg-red-600 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white'}
+        className={`px-3 py-2 cursor-pointer transition-colors ${criticalCount > 0 ? 'bg-red-600 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white'}
         `}
         onClick={() => setIsExpanded(!isExpanded)}
       >
@@ -352,7 +346,7 @@ export function RealTimeAlertsBanner({
             <div className="relative">
               <AlertTriangle className={`w-6 h-6 ${criticalCount > 0 ? 'animate-pulse' : ''}`} />
               {unacknowledgedCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 bg-yellow-400 text-gray-900 text-xs font-bold rounded-full flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 w-4 h-4 bg-yellow-400 text-gray-900 text-xs font-semibold rounded-full flex items-center justify-center">
                   {unacknowledgedCount}
                 </span>
               )}
@@ -381,9 +375,9 @@ export function RealTimeAlertsBanner({
               title={isMuted ? 'Unmute' : 'Mute'}
             >
               {isMuted ? (
-                <VolumeX className="w-5 h-5" />
+                <VolumeX className="w-4 h-4" />
               ) : (
-                <Volume2 className="w-5 h-5" />
+                <Volume2 className="w-4 h-4" />
               )}
             </button>
 
@@ -406,9 +400,9 @@ export function RealTimeAlertsBanner({
 
             {/* Expand/Collapse */}
             {isExpanded ? (
-              <ChevronUp className="w-5 h-5" />
+              <ChevronUp className="w-4 h-4" />
             ) : (
-              <ChevronDown className="w-5 h-5" />
+              <ChevronDown className="w-4 h-4" />
             )}
           </div>
         </div>
@@ -419,7 +413,7 @@ export function RealTimeAlertsBanner({
         <div className="divide-y divide-gray-200 dark:divide-gray-700">
           {/* Critical Alerts - Always Full View */}
           {alerts.filter(a => a.severity === 'critical' && !a.acknowledged).map(alert => (
-            <div key={alert.id} className="p-4">
+            <div key={alert.id} className="p-3">
               <AlertItem
                 alert={alert}
                 onAcknowledge={() => handleAcknowledge(alert.id)}

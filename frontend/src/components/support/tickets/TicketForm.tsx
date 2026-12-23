@@ -1,5 +1,6 @@
 'use client';
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -85,7 +86,7 @@ export function TicketForm({ existing, presetCustomerId }: { existing?: Ticket; 
   };
 
   return (
-    <form onSubmit={submit} className="bg-white border rounded-lg p-4 space-y-4 max-w-4xl">
+    <form onSubmit={submit} className="bg-white border rounded-lg p-3 space-y-3 max-w-4xl">
       <h1 className="text-xl font-semibold">{existing ? `Edit ${existing.ticketNumber}` : 'New support ticket'}</h1>
       {!existing && (
         <>
@@ -185,12 +186,12 @@ export function TicketForm({ existing, presetCustomerId }: { existing?: Ticket; 
       )}
       {error && <p className="text-sm text-red-600">{error}</p>}
       <div className="flex justify-end gap-2">
-        <Link href={existing ? `/support/tickets/view/${existing.id}` : '/support/tickets'} className="px-4 py-2 text-sm border rounded-lg">
+        <Link href={existing ? `/support/tickets/view/${existing.id}` : '/support/tickets'} className={buttonVariants({ variant: 'outline' })}>
           Cancel
         </Link>
-        <button type="submit" disabled={busy} className="px-4 py-2 text-sm rounded-lg bg-blue-600 text-white disabled:opacity-50">
+        <Button type="submit" disabled={busy}>
           {busy ? 'Saving…' : existing ? 'Save' : 'Create ticket'}
-        </button>
+        </Button>
       </div>
     </form>
   );

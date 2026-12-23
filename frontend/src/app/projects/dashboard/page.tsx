@@ -2,7 +2,16 @@
 
 import { dateText } from '@/lib/date-text';
 import { useEffect, useState, useMemo } from 'react';
-import { LayoutDashboard, Search, Filter, FolderKanban, TrendingUp, AlertCircle, Clock, CheckCircle2, Users, DollarSign, Calendar, Target, Activity } from 'lucide-react';
+import {
+  FolderKanban,
+  AlertCircle,
+  Clock,
+  CheckCircle2,
+  Users,
+  DollarSign,
+  Target,
+  Activity,
+} from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 
 interface Project {
@@ -229,86 +238,85 @@ export default function ProjectsDashboardPage() {
   };
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <LayoutDashboard className="h-8 w-8 text-teal-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Projects Dashboard
         </h1>
         <p className="text-gray-600 mt-2">Portfolio overview with project status, progress, and key metrics • FY 2025-26</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-700">
+        <div className="mb-2 p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-700">
           Loading projects...
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700 flex items-center gap-2">
+        <div className="mb-2 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700 flex items-center gap-2">
           <AlertCircle className="h-4 w-4 flex-shrink-0" />
           {loadError}
         </div>
       )}
 
       {/* Summary Cards - 6 columns */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-teal-50 to-teal-100 rounded-lg p-3 border border-teal-200">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-teal-700 text-sm font-medium">Total Projects</p>
-            <FolderKanban className="h-5 w-5 text-teal-600" />
+            <p className="text-gray-600 text-sm font-medium">Total Projects</p>
+            <FolderKanban className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-teal-900">{stats.totalProjects}</p>
-          <p className="text-xs text-teal-600 mt-1">{stats.totalTeamMembers} team members</p>
+          <p className="text-xl font-semibold text-gray-900">{stats.totalProjects}</p>
+          <p className="text-xs text-gray-600 mt-1">{stats.totalTeamMembers} team members</p>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-green-700 text-sm font-medium">Active</p>
-            <Activity className="h-5 w-5 text-green-600" />
+            <p className="text-gray-600 text-sm font-medium">Active</p>
+            <Activity className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-green-900">{stats.activeProjects}</p>
-          <p className="text-xs text-green-600 mt-1">{stats.planningProjects} in planning</p>
+          <p className="text-xl font-semibold text-gray-900">{stats.activeProjects}</p>
+          <p className="text-xs text-gray-600 mt-1">{stats.planningProjects} in planning</p>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-blue-700 text-sm font-medium">Completed</p>
-            <CheckCircle2 className="h-5 w-5 text-blue-600" />
+            <p className="text-gray-600 text-sm font-medium">Completed</p>
+            <CheckCircle2 className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-blue-900">{stats.completedProjects}</p>
-          <p className="text-xs text-blue-600 mt-1">{stats.onHoldProjects} on hold</p>
+          <p className="text-xl font-semibold text-gray-900">{stats.completedProjects}</p>
+          <p className="text-xs text-gray-600 mt-1">{stats.onHoldProjects} on hold</p>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-red-700 text-sm font-medium">At Risk</p>
-            <AlertCircle className="h-5 w-5 text-red-600" />
+            <p className="text-gray-600 text-sm font-medium">At Risk</p>
+            <AlertCircle className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-red-900">{stats.atRiskProjects}</p>
-          <p className="text-xs text-red-600 mt-1">{stats.criticalProjects} critical</p>
+          <p className="text-xl font-semibold text-gray-900">{stats.atRiskProjects}</p>
+          <p className="text-xs text-gray-600 mt-1">{stats.criticalProjects} critical</p>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-purple-700 text-sm font-medium">Total Budget</p>
-            <DollarSign className="h-5 w-5 text-purple-600" />
+            <p className="text-gray-600 text-sm font-medium">Total Budget</p>
+            <DollarSign className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-purple-900">₹{((Number(stats.totalBudget) || 0) / 10000000).toFixed(1)}Cr</p>
-          <p className="text-xs text-purple-600 mt-1">₹{((Number(stats.totalSpent) || 0) / 10000000).toFixed(1)}Cr spent</p>
+          <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalBudget) || 0) / 10000000).toFixed(1)}Cr</p>
+          <p className="text-xs text-gray-600 mt-1">₹{((Number(stats.totalSpent) || 0) / 10000000).toFixed(1)}Cr spent</p>
         </div>
 
-        <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-lg p-3 border border-indigo-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-indigo-700 text-sm font-medium">Avg Health</p>
-            <Target className="h-5 w-5 text-indigo-600" />
+            <p className="text-gray-600 text-sm font-medium">Avg Health</p>
+            <Target className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-indigo-900">{Number(stats.avgHealthScore ?? 0).toFixed(0)}%</p>
-          <p className="text-xs text-indigo-600 mt-1">{Number(stats.avgProgress ?? 0).toFixed(0)}% avg progress</p>
+          <p className="text-xl font-semibold text-gray-900">{Number(stats.avgHealthScore ?? 0).toFixed(0)}%</p>
+          <p className="text-xs text-gray-600 mt-1">{Number(stats.avgProgress ?? 0).toFixed(0)}% avg progress</p>
         </div>
       </div>
 
       {/* Search and Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
           <div>
             <input
@@ -316,14 +324,14 @@ export default function ProjectsDashboardPage() {
               placeholder="Search projects, PM, client..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <div>
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Categories</option>
               <option value="construction">Construction</option>
@@ -337,7 +345,7 @@ export default function ProjectsDashboardPage() {
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Status</option>
               <option value="planning">Planning</option>
@@ -352,7 +360,7 @@ export default function ProjectsDashboardPage() {
             <select
               value={selectedPriority}
               onChange={(e) => setSelectedPriority(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Priorities</option>
               <option value="critical">Critical</option>
@@ -365,20 +373,20 @@ export default function ProjectsDashboardPage() {
       </div>
 
       {/* Projects List */}
-      <div className="space-y-2 mb-3">
+      <div className="space-y-2 mb-2">
         {filteredProjects.map((project) => (
-          <div key={project.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div key={project.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="font-semibold text-gray-900 text-lg">{project.projectName}</h3>
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${getCategoryBadge(project.category)}`}>
+                  <h3 className="font-semibold text-gray-900 text-sm">{project.projectName}</h3>
+                  <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getCategoryBadge(project.category)}`}>
                     {(project.category ?? '').toUpperCase()}
                   </span>
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusBadge(project.status)}`}>
+                  <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getStatusBadge(project.status)}`}>
                     {(project.status ?? '').replace('-', ' ').toUpperCase()}
                   </span>
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${getPriorityBadge(project.priority)}`}>
+                  <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getPriorityBadge(project.priority)}`}>
                     {(project.priority ?? '').toUpperCase()} PRIORITY
                   </span>
                 </div>
@@ -396,11 +404,11 @@ export default function ProjectsDashboardPage() {
               <div className="text-right ml-4">
                 <div className="flex items-center gap-2 mb-1">
                   <span className="text-sm text-gray-600">Health Score:</span>
-                  <span className={`text-lg font-bold ${getHealthScoreColor(project.healthScore)}`}>
+                  <span className={`text-base font-semibold ${getHealthScoreColor(project.healthScore)}`}>
                     {project.healthScore}%
                   </span>
                 </div>
-                <span className={`px-2 py-1 rounded-full text-xs font-medium ${getRiskBadge(project.riskLevel)}`}>
+                <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getRiskBadge(project.riskLevel)}`}>
                   {(project.riskLevel ?? '').toUpperCase()} RISK
                 </span>
               </div>
@@ -426,7 +434,7 @@ export default function ProjectsDashboardPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2">
               <div className="bg-blue-50 rounded-lg p-3 border border-blue-100">
                 <p className="text-xs text-blue-600 font-medium mb-1">Budget</p>
-                <p className="text-lg font-bold text-blue-900">₹{((Number(project.budget) || 0) / 10000000).toFixed(2)}Cr</p>
+                <p className="text-base font-semibold text-blue-900">₹{((Number(project.budget) || 0) / 10000000).toFixed(2)}Cr</p>
                 <p className="text-xs text-blue-700 mt-1">
                   {(project.budget > 0 ? (project.spent / project.budget) * 100 : 0).toFixed(0)}% spent
                 </p>
@@ -434,7 +442,7 @@ export default function ProjectsDashboardPage() {
 
               <div className="bg-purple-50 rounded-lg p-3 border border-purple-100">
                 <p className="text-xs text-purple-600 font-medium mb-1">Actual Spent</p>
-                <p className="text-lg font-bold text-purple-900">₹{((Number(project.spent) || 0) / 10000000).toFixed(2)}Cr</p>
+                <p className="text-base font-semibold text-purple-900">₹{((Number(project.spent) || 0) / 10000000).toFixed(2)}Cr</p>
                 <p className="text-xs text-purple-700 mt-1">To date</p>
               </div>
 
@@ -448,7 +456,7 @@ export default function ProjectsDashboardPage() {
                 }`}>
                   Forecast EAC
                 </p>
-                <p className={`text-lg font-bold ${
+                <p className={`text-base font-semibold ${
                   project.forecast <= project.budget ? 'text-green-900' : 'text-red-900'
                 }`}>
                   ₹{((Number(project.forecast) || 0) / 10000000).toFixed(2)}Cr
@@ -462,13 +470,13 @@ export default function ProjectsDashboardPage() {
 
               <div className="bg-teal-50 rounded-lg p-3 border border-teal-100">
                 <p className="text-xs text-teal-600 font-medium mb-1">Team Size</p>
-                <p className="text-lg font-bold text-teal-900">{project.teamSize}</p>
+                <p className="text-base font-semibold text-teal-900">{project.teamSize}</p>
                 <p className="text-xs text-teal-700 mt-1">{project.issuesOpen} open issues</p>
               </div>
 
               <div className="bg-orange-50 rounded-lg p-3 border border-orange-100">
                 <p className="text-xs text-orange-600 font-medium mb-1">Timeline</p>
-                <p className="text-sm font-bold text-orange-900">
+                <p className="text-sm font-semibold text-orange-900">
                   {dateText(project.startDate, 'en-IN', { month: 'short', year: 'numeric' })} - {dateText(project.endDate, 'en-IN', { month: 'short', year: 'numeric' })}
                 </p>
                 {project.endDate !== project.plannedEndDate && (
@@ -481,115 +489,6 @@ export default function ProjectsDashboardPage() {
             </div>
           </div>
         ))}
-      </div>
-
-      {/* Guidelines Section */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-        <h2 className="text-xl font-bold text-gray-800 mb-2 flex items-center gap-2">
-          <AlertCircle className="h-6 w-6 text-teal-600" />
-          Project Dashboard Guidelines
-        </h2>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div>
-            <h3 className="font-semibold text-gray-800 mb-3">Project Status Types</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li className="flex items-start gap-2">
-                <span className="text-gray-600 font-bold">•</span>
-                <span><strong>Planning:</strong> Project initiation phase, requirements gathering, resource allocation</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-green-600 font-bold">•</span>
-                <span><strong>Active:</strong> Execution in progress, on track, no major issues</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-yellow-600 font-bold">•</span>
-                <span><strong>On Hold:</strong> Temporarily paused, awaiting decisions or resources</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-blue-600 font-bold">•</span>
-                <span><strong>Completed:</strong> All deliverables complete, project closed successfully</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-orange-600 font-bold">•</span>
-                <span><strong>At Risk:</strong> Issues affecting timeline, budget, or quality; intervention needed</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-red-600 font-bold">•</span>
-                <span><strong>Delayed:</strong> Behind schedule, exceeding planned end date</span>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-semibold text-gray-800 mb-3">Health Score Indicators</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li className="flex items-start gap-2">
-                <span className="text-green-600 font-bold">•</span>
-                <span><strong>80-100% (Healthy):</strong> On track, all parameters within acceptable range</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-yellow-600 font-bold">•</span>
-                <span><strong>60-79% (Caution):</strong> Some concerns, requires monitoring and possible corrective action</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-red-600 font-bold">•</span>
-                <span><strong>Below 60% (Critical):</strong> Significant issues, immediate intervention required</span>
-              </li>
-            </ul>
-            <p className="text-xs text-gray-500 mt-3 italic">
-              Health score is calculated based on schedule performance, cost performance, quality metrics, resource utilization, and issue resolution rate.
-            </p>
-          </div>
-
-          <div>
-            <h3 className="font-semibold text-gray-800 mb-3">Priority Levels</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li className="flex items-start gap-2">
-                <span className="text-red-600 font-bold">•</span>
-                <span><strong>Critical:</strong> Business-critical, requires immediate attention and top resources</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-orange-600 font-bold">•</span>
-                <span><strong>High:</strong> Important for business, significant impact on operations or revenue</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-yellow-600 font-bold">•</span>
-                <span><strong>Medium:</strong> Standard priority, scheduled in regular workflow</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-blue-600 font-bold">•</span>
-                <span><strong>Low:</strong> Nice-to-have, can be deferred if resources are constrained</span>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-semibold text-gray-800 mb-3">Best Practices</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li className="flex items-start gap-2">
-                <span className="text-teal-600 font-bold">•</span>
-                <span><strong>Daily Monitoring:</strong> Review dashboard daily for status updates and alerts</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-teal-600 font-bold">•</span>
-                <span><strong>Weekly Reviews:</strong> Conduct team meetings to discuss progress and blockers</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-teal-600 font-bold">•</span>
-                <span><strong>Monthly Reporting:</strong> Generate comprehensive reports for stakeholders</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-teal-600 font-bold">•</span>
-                <span><strong>Risk Management:</strong> Address at-risk projects immediately with mitigation plans</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-teal-600 font-bold">•</span>
-                <span><strong>Resource Optimization:</strong> Balance team allocation across active projects</span>
-              </li>
-            </ul>
-          </div>
-        </div>
       </div>
     </div>
   );

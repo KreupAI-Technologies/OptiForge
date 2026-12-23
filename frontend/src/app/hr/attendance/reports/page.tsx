@@ -1,7 +1,8 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
-import { BarChart3, TrendingUp, Download, Filter, Calendar, Users, Clock, AlertCircle, CheckCircle } from 'lucide-react';
+import { TrendingUp, Download, Filter, Users, Clock, AlertCircle, CheckCircle } from 'lucide-react';
 import DataTable, { Column } from '@/components/DataTable';
 import { exportToCsv } from '@/lib/export';
 import { HrAttendanceService } from '@/services/hr-payroll.service';
@@ -63,8 +64,8 @@ export default function AttendanceReportsPage() {
     { id: 'department', accessor: 'department', label: 'Department', sortable: true,
       render: (v: string) => (
         <div className="flex items-center gap-2">
-          <div className="w-10 h-10 rounded-lg bg-indigo-100 flex items-center justify-center">
-            <Users className="w-5 h-5 text-indigo-600" />
+          <div className="flex-shrink-0 text-gray-400">
+            <Users className="h-4 w-4" />
           </div>
           <div className="font-semibold text-gray-900">{v}</div>
         </div>
@@ -129,24 +130,23 @@ export default function AttendanceReportsPage() {
   ];
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <BarChart3 className="h-8 w-8 text-blue-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Attendance Reports & Analytics
         </h1>
-        <p className="text-gray-600 mt-2">Comprehensive attendance analytics and insights</p>
+        <p className="text-gray-600 mt-2">Attendance analytics</p>
         {loadError && <div className="text-sm text-red-600 mt-1">{loadError}</div>}
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2 justify-between">
           <div className="flex gap-2">
             <select
               value={selectedPeriod}
               onChange={(e) => setSelectedPeriod(e.target.value)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="last_7_days">Last 7 Days</option>
               <option value="last_30_days">Last 30 Days</option>
@@ -158,7 +158,7 @@ export default function AttendanceReportsPage() {
             <select
               value={selectedDepartment}
               onChange={(e) => setSelectedDepartment(e.target.value)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Departments</option>
               <option value="production">Production</option>
@@ -178,92 +178,90 @@ export default function AttendanceReportsPage() {
               <Filter className="h-4 w-4" />
               More Filters
             </button>
-            <button
+            <Button
               onClick={() => exportToCsv(`attendance-by-department-${new Date().toISOString().slice(0, 10)}`, rows)}
               disabled={rows.length === 0}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
             >
-              <Download className="h-4 w-4" />
+              <Download />
               Export
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       {/* Overall Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-3">
-        <div className="bg-white border-2 border-indigo-200 rounded-lg p-3">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Employees</p>
-              <p className="text-2xl font-bold text-indigo-600">{overallStats.totalEmployees}</p>
+              <p className="text-xl font-semibold text-gray-900">{overallStats.totalEmployees}</p>
             </div>
-            <Users className="h-10 w-10 text-indigo-400" />
+            <Users className="h-5 w-5 text-indigo-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-green-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Avg Attendance</p>
-              <p className="text-2xl font-bold text-green-600">{Number(overallStats.avgAttendanceRate ?? 0).toFixed(1)}%</p>
+              <p className="text-xl font-semibold text-green-600">{Number(overallStats.avgAttendanceRate ?? 0).toFixed(1)}%</p>
               <p className="text-xs text-gray-500 mt-1">Across employees in this report</p>
             </div>
-            <TrendingUp className="h-10 w-10 text-green-400" />
+            <TrendingUp className="h-5 w-5 text-green-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Avg Punctuality</p>
-              <p className="text-2xl font-bold text-blue-600">{Number(overallStats.avgPunctualityRate ?? 0).toFixed(1)}%</p>
+              <p className="text-xl font-semibold text-gray-900">{Number(overallStats.avgPunctualityRate ?? 0).toFixed(1)}%</p>
             </div>
-            <CheckCircle className="h-10 w-10 text-blue-400" />
+            <CheckCircle className="h-5 w-5 text-blue-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-yellow-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Late Arrivals</p>
-              <p className="text-2xl font-bold text-yellow-600">{overallStats.totalLateMarks}</p>
+              <p className="text-xl font-semibold text-yellow-600">{overallStats.totalLateMarks}</p>
               <p className="text-xs text-gray-500 mt-1">This month</p>
             </div>
-            <Clock className="h-10 w-10 text-yellow-400" />
+            <Clock className="h-5 w-5 text-yellow-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-red-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Absences</p>
-              <p className="text-2xl font-bold text-red-600">{overallStats.totalAbsences}</p>
+              <p className="text-xl font-semibold text-red-600">{overallStats.totalAbsences}</p>
               <p className="text-xs text-gray-500 mt-1">This month</p>
             </div>
-            <AlertCircle className="h-10 w-10 text-red-400" />
+            <AlertCircle className="h-5 w-5 text-red-400" />
           </div>
         </div>
       </div>
 
       {/* Department-wise Report */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
-        <h2 className="text-lg font-semibold text-gray-900 mb-2">Department-wise Attendance Report</h2>
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
+        <h2 className="text-base font-semibold text-gray-900 mb-2">Department-wise Attendance Report</h2>
         <DataTable data={rows} columns={columns} />
       </div>
 
       {/* Additional Insights */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         {/* Top Performers */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-            <TrendingUp className="w-5 h-5 text-green-600" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
             Top Performing Departments
           </h3>
-          <div className="space-y-3">
+          <div className="space-y-2">
             {[...rows]
               .sort((a, b) => b.attendanceRate - a.attendanceRate)
               .slice(0, 5)
               .map((dept, idx) => (
                 <div key={dept.department} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                   <div className="flex items-center gap-3">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold ${
                       idx === 0 ? 'bg-yellow-100 text-yellow-700' :
                       idx === 1 ? 'bg-gray-200 text-gray-700' :
                       idx === 2 ? 'bg-orange-100 text-orange-700' :
@@ -277,7 +275,7 @@ export default function AttendanceReportsPage() {
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="font-bold text-green-600">{Number(dept.attendanceRate ?? 0).toFixed(1)}%</div>
+                    <div className="font-semibold text-green-600">{Number(dept.attendanceRate ?? 0).toFixed(1)}%</div>
                     <div className="text-xs text-gray-500">Attendance</div>
                   </div>
                 </div>
@@ -286,12 +284,12 @@ export default function AttendanceReportsPage() {
         </div>
 
         {/* Needs Attention */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-            <AlertCircle className="w-5 h-5 text-orange-600" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-orange-600" />
             Departments Needing Attention
           </h3>
-          <div className="space-y-3">
+          <div className="space-y-2">
             {[...rows]
               .sort((a, b) => b.lateMarks - a.lateMarks)
               .slice(0, 5)
@@ -301,7 +299,7 @@ export default function AttendanceReportsPage() {
                     <div className="font-semibold text-gray-900">{dept.department}</div>
                     <div className="flex items-center gap-1 text-orange-600">
                       <Clock className="w-4 h-4" />
-                      <span className="font-bold">{dept.lateMarks}</span>
+                      <span className="font-semibold">{dept.lateMarks}</span>
                     </div>
                   </div>
                   <div className="flex items-center justify-between text-sm">

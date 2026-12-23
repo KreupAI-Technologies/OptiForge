@@ -57,7 +57,7 @@ export function ReportScheduleDialog({
     >
       <label className="block text-sm">
         <span className="block font-medium text-gray-700 mb-1">Frequency</span>
-        <select className="w-full px-3 py-2 border border-gray-300 rounded-lg" value={schedule} onChange={(e) => setSchedule(e.target.value)}>
+        <select className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={schedule} onChange={(e) => setSchedule(e.target.value)}>
           <option value="none">Not scheduled (run manually)</option>
           <option value="daily">Daily</option>
           <option value="weekly">Weekly</option>
@@ -67,7 +67,7 @@ export function ReportScheduleDialog({
       <label className="block text-sm">
         <span className="block font-medium text-gray-700 mb-1">Recipients (comma separated emails)</span>
         <textarea
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+          className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
           rows={2}
           value={recipients}
           onChange={(e) => setRecipients(e.target.value)}

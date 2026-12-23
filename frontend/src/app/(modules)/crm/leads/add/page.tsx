@@ -1,29 +1,23 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
   Save,
   User,
-  Building2,
   Mail,
   Phone,
-  MapPin,
   Globe,
   DollarSign,
   Calendar,
-  Tag,
   FileText,
   Paperclip,
   Plus,
   X,
-  Star,
   TrendingUp,
-  Users,
-  Briefcase,
   Target,
-  Clock,
   AlertCircle,
   Loader2,
   CheckCircle,
@@ -431,39 +425,40 @@ export default function AddLeadPage() {
       <div className="flex-1 overflow-y-auto">
         <div className="px-3 py-2">
       {/* Header */}
-      <div className="mb-3 flex items-center justify-between">
-        <div className="flex items-center space-x-4">
-          <button
+      <div className="mb-2 flex items-center justify-between">
+        <div className="flex items-center space-x-3">
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="h-5 w-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Create New Lead</h1>
-            <p className="text-sm text-gray-600">Fill in the comprehensive lead information</p>
+            <h1 className="text-xl font-semibold text-gray-900">Create New Lead</h1>
+            <p className="text-sm text-gray-600">Fill in the lead information</p>
           </div>
         </div>
       </div>
 
       {/* Success Message */}
       {successMessage && (
-        <div className="mb-3 bg-green-50 border border-green-200 rounded-lg p-3 flex items-center space-x-3">
-          <CheckCircle className="h-5 w-5 text-green-600 flex-shrink-0" />
+        <div className="mb-2 bg-green-50 border border-green-200 rounded-lg p-3 flex items-center space-x-3">
+          <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />
           <p className="text-green-800 font-medium">{successMessage}</p>
         </div>
       )}
 
       {/* Error Message */}
       {errorMessage && (
-        <div className="mb-3 bg-red-50 border border-red-200 rounded-lg p-3 flex items-center space-x-3">
-          <XCircle className="h-5 w-5 text-red-600 flex-shrink-0" />
+        <div className="mb-2 bg-red-50 border border-red-200 rounded-lg p-3 flex items-center space-x-3">
+          <XCircle className="h-4 w-4 text-red-600 flex-shrink-0" />
           <p className="text-red-800 font-medium">{errorMessage}</p>
         </div>
       )}
 
       {/* Progress Steps */}
-      <div className="mb-3 bg-white rounded-lg border border-gray-200 p-3">
+      <div className="mb-2 bg-white rounded-lg border border-gray-200 p-3">
         <div className="flex items-center justify-between">
           {steps.map((step, index) => {
             const Icon = step.icon;
@@ -488,12 +483,12 @@ export default function AddLeadPage() {
                         : 'border-gray-300 bg-white'
                     }`}
                   >
-                    <Icon className="h-5 w-5" />
+                    <Icon className="h-4 w-4" />
                   </div>
                   <span className="font-medium text-sm hidden md:block">{step.name}</span>
                 </button>
                 {index < steps.length - 1 && (
-                  <div className="flex-1 mx-4">
+                  <div className="flex-1 mx-3">
                     <div
                       className={`h-1 rounded ${
                         currentStep > step.id ? 'bg-green-600' : 'bg-gray-200'
@@ -513,8 +508,8 @@ export default function AddLeadPage() {
         {currentStep === 1 && (
           <div className="space-y-3">
             <div className="flex items-center space-x-3 mb-2">
-              <User className="h-6 w-6 text-blue-600" />
-              <h2 className="text-xl font-bold text-gray-900">Basic Information</h2>
+              <User className="h-4 w-4 text-blue-600" />
+              <h2 className="text-base font-semibold text-gray-900">Basic Information</h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -531,10 +526,10 @@ export default function AddLeadPage() {
                       setErrors(prev => ({ ...prev, firstName: '' }));
                     }
                   }}
-                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.firstName
-                      ? 'border-red-500 focus:ring-red-500'
-                      : 'border-gray-300 focus:ring-blue-500'
+                      ? 'border-red-500'
+                      : 'border-gray-300'
                   }`}
                   placeholder="John"
                 />
@@ -556,10 +551,10 @@ export default function AddLeadPage() {
                       setErrors(prev => ({ ...prev, lastName: '' }));
                     }
                   }}
-                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.lastName
-                      ? 'border-red-500 focus:ring-red-500'
-                      : 'border-gray-300 focus:ring-blue-500'
+                      ? 'border-red-500'
+                      : 'border-gray-300'
                   }`}
                   placeholder="Smith"
                 />
@@ -574,7 +569,7 @@ export default function AddLeadPage() {
                   type="text"
                   value={formData.title}
                   onChange={(e) => updateFormData('title', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="CEO, VP of Sales, etc."
                 />
               </div>
@@ -592,10 +587,10 @@ export default function AddLeadPage() {
                       setErrors(prev => ({ ...prev, company: '' }));
                     }
                   }}
-                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.company
-                      ? 'border-red-500 focus:ring-red-500'
-                      : 'border-gray-300 focus:ring-blue-500'
+                      ? 'border-red-500'
+                      : 'border-gray-300'
                   }`}
                   placeholder="Acme Corporation"
                 />
@@ -607,12 +602,12 @@ export default function AddLeadPage() {
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Company Website</label>
                 <div className="relative">
-                  <Globe className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                  <Globe className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                   <input
                     type="url"
                     value={formData.website}
                     onChange={(e) => updateFormData('website', e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                     placeholder="https://www.example.com"
                   />
                 </div>
@@ -623,7 +618,7 @@ export default function AddLeadPage() {
                 <select
                   value={formData.industry}
                   onChange={(e) => updateFormData('industry', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select Industry</option>
                   {industries.map(ind => (
@@ -637,7 +632,7 @@ export default function AddLeadPage() {
                 <select
                   value={formData.employeeCount}
                   onChange={(e) => updateFormData('employeeCount', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select Size</option>
                   <option value="1-10">1-10</option>
@@ -654,7 +649,7 @@ export default function AddLeadPage() {
                 <select
                   value={formData.annualRevenue}
                   onChange={(e) => updateFormData('annualRevenue', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select Revenue Range</option>
                   <option value="<$1M">Less than $1M</option>
@@ -666,13 +661,12 @@ export default function AddLeadPage() {
               </div>
             </div>
 
-            <div className="flex justify-end pt-4">
-              <button
+            <div className="flex justify-end pt-3">
+              <Button
                 onClick={() => setCurrentStep(2)}
-                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
               >
                 Next Step
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -681,8 +675,8 @@ export default function AddLeadPage() {
         {currentStep === 2 && (
           <div className="space-y-3">
             <div className="flex items-center space-x-3 mb-2">
-              <Phone className="h-6 w-6 text-blue-600" />
-              <h2 className="text-xl font-bold text-gray-900">Contact Details</h2>
+              <Phone className="h-4 w-4 text-blue-600" />
+              <h2 className="text-base font-semibold text-gray-900">Contact Details</h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -691,7 +685,7 @@ export default function AddLeadPage() {
                   Email <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                   <input
                     type="email"
                     value={formData.email}
@@ -701,10 +695,10 @@ export default function AddLeadPage() {
                         setErrors(prev => ({ ...prev, email: '' }));
                       }
                     }}
-                    className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 ${
+                    className={`w-full pl-10 pr-4 py-2 border rounded-lg ${
                       errors.email
-                        ? 'border-red-500 focus:ring-red-500'
-                        : 'border-gray-300 focus:ring-blue-500'
+                        ? 'border-red-500'
+                        : 'border-gray-300'
                     }`}
                     placeholder="john.smith@example.com"
                   />
@@ -717,12 +711,12 @@ export default function AddLeadPage() {
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Phone</label>
                 <div className="relative">
-                  <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                  <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                   <input
                     type="tel"
                     value={formData.phone}
                     onChange={(e) => updateFormData('phone', e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                     placeholder="+1 (555) 123-4567"
                   />
                 </div>
@@ -734,7 +728,7 @@ export default function AddLeadPage() {
                   type="tel"
                   value={formData.mobile}
                   onChange={(e) => updateFormData('mobile', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="+1 (555) 987-6543"
                 />
               </div>
@@ -745,7 +739,7 @@ export default function AddLeadPage() {
                   type="tel"
                   value={formData.fax}
                   onChange={(e) => updateFormData('fax', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="+1 (555) 123-4568"
                 />
               </div>
@@ -756,7 +750,7 @@ export default function AddLeadPage() {
                   type="text"
                   value={formData.street}
                   onChange={(e) => updateFormData('street', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="123 Main Street, Suite 100"
                 />
               </div>
@@ -767,7 +761,7 @@ export default function AddLeadPage() {
                   type="text"
                   value={formData.city}
                   onChange={(e) => updateFormData('city', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="San Francisco"
                 />
               </div>
@@ -778,7 +772,7 @@ export default function AddLeadPage() {
                   type="text"
                   value={formData.state}
                   onChange={(e) => updateFormData('state', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="California"
                 />
               </div>
@@ -789,7 +783,7 @@ export default function AddLeadPage() {
                   type="text"
                   value={formData.postalCode}
                   onChange={(e) => updateFormData('postalCode', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="94102"
                 />
               </div>
@@ -800,14 +794,14 @@ export default function AddLeadPage() {
                   type="text"
                   value={formData.country}
                   onChange={(e) => updateFormData('country', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="United States"
                 />
               </div>
             </div>
 
-            <div className="border-t border-gray-200 pt-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Social Media Links</h3>
+            <div className="border-t border-gray-200 pt-3">
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Social Media Links</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">LinkedIn</label>
@@ -815,7 +809,7 @@ export default function AddLeadPage() {
                     type="url"
                     value={formData.linkedIn}
                     onChange={(e) => updateFormData('linkedIn', e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="https://linkedin.com/in/..."
                   />
                 </div>
@@ -826,7 +820,7 @@ export default function AddLeadPage() {
                     type="url"
                     value={formData.twitter}
                     onChange={(e) => updateFormData('twitter', e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="https://twitter.com/..."
                   />
                 </div>
@@ -837,26 +831,25 @@ export default function AddLeadPage() {
                     type="url"
                     value={formData.facebook}
                     onChange={(e) => updateFormData('facebook', e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="https://facebook.com/..."
                   />
                 </div>
               </div>
             </div>
 
-            <div className="flex justify-between pt-4">
-              <button
+            <div className="flex justify-between pt-3">
+              <Button
+                variant="outline"
                 onClick={() => setCurrentStep(1)}
-                className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
               >
                 Previous
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() => setCurrentStep(3)}
-                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
               >
                 Next Step
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -865,8 +858,8 @@ export default function AddLeadPage() {
         {currentStep === 3 && (
           <div className="space-y-3">
             <div className="flex items-center space-x-3 mb-2">
-              <TrendingUp className="h-6 w-6 text-blue-600" />
-              <h2 className="text-xl font-bold text-gray-900">Lead Details</h2>
+              <TrendingUp className="h-4 w-4 text-blue-600" />
+              <h2 className="text-base font-semibold text-gray-900">Lead Details</h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -875,7 +868,7 @@ export default function AddLeadPage() {
                 <select
                   value={formData.status}
                   onChange={(e) => updateFormData('status', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="new">New</option>
                   <option value="contacted">Contacted</option>
@@ -890,7 +883,7 @@ export default function AddLeadPage() {
                 <select
                   value={formData.rating}
                   onChange={(e) => updateFormData('rating', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="hot">Hot (Ready to Buy)</option>
                   <option value="warm">Warm (Interested)</option>
@@ -911,10 +904,10 @@ export default function AddLeadPage() {
                       setErrors(prev => ({ ...prev, leadSource: '' }));
                     }
                   }}
-                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.leadSource
-                      ? 'border-red-500 focus:ring-red-500'
-                      : 'border-gray-300 focus:ring-blue-500'
+                      ? 'border-red-500'
+                      : 'border-gray-300'
                   }`}
                 >
                   <option value="">Select Lead Source</option>
@@ -932,7 +925,7 @@ export default function AddLeadPage() {
                 <select
                   value={formData.leadSubSource}
                   onChange={(e) => updateFormData('leadSubSource', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   disabled={!formData.leadSource}
                 >
                   <option value="">Select Sub-Source</option>
@@ -948,7 +941,7 @@ export default function AddLeadPage() {
                   type="text"
                   value={formData.referredBy}
                   onChange={(e) => updateFormData('referredBy', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Name of referrer"
                 />
               </div>
@@ -959,7 +952,7 @@ export default function AddLeadPage() {
                   type="text"
                   value={formData.campaign}
                   onChange={(e) => updateFormData('campaign', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Campaign name or ID"
                 />
               </div>
@@ -969,7 +962,7 @@ export default function AddLeadPage() {
                 <select
                   value={formData.assignedTo}
                   onChange={(e) => updateFormData('assignedTo', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <SalesRepOptions current={formData.assignedTo} />
                 </select>
@@ -980,22 +973,22 @@ export default function AddLeadPage() {
                 <select
                   value={formData.teamAssignment}
                   onChange={(e) => updateFormData('teamAssignment', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <SalesTeamOptions current={formData.teamAssignment} />
                 </select>
               </div>
             </div>
 
-            <div className="border-t border-gray-200 pt-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Compliance & Privacy</h3>
+            <div className="border-t border-gray-200 pt-3">
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Compliance & Privacy</h3>
               <div className="space-y-3">
                 <label className="flex items-center space-x-3">
                   <input
                     type="checkbox"
                     checked={formData.gdprConsent}
                     onChange={(e) => updateFormData('gdprConsent', e.target.checked)}
-                    className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    className="w-5 h-5 text-blue-600 border-gray-300 rounded"
                   />
                   <span className="text-sm text-gray-700">GDPR Consent Obtained</span>
                 </label>
@@ -1005,7 +998,7 @@ export default function AddLeadPage() {
                     type="checkbox"
                     checked={formData.emailOptIn}
                     onChange={(e) => updateFormData('emailOptIn', e.target.checked)}
-                    className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    className="w-5 h-5 text-blue-600 border-gray-300 rounded"
                   />
                   <span className="text-sm text-gray-700">Email Marketing Opt-in</span>
                 </label>
@@ -1015,7 +1008,7 @@ export default function AddLeadPage() {
                     type="checkbox"
                     checked={formData.smsOptIn}
                     onChange={(e) => updateFormData('smsOptIn', e.target.checked)}
-                    className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    className="w-5 h-5 text-blue-600 border-gray-300 rounded"
                   />
                   <span className="text-sm text-gray-700">SMS Marketing Opt-in</span>
                 </label>
@@ -1025,26 +1018,25 @@ export default function AddLeadPage() {
                     type="checkbox"
                     checked={formData.doNotCall}
                     onChange={(e) => updateFormData('doNotCall', e.target.checked)}
-                    className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    className="w-5 h-5 text-blue-600 border-gray-300 rounded"
                   />
                   <span className="text-sm text-gray-700">Do Not Call</span>
                 </label>
               </div>
             </div>
 
-            <div className="flex justify-between pt-4">
-              <button
+            <div className="flex justify-between pt-3">
+              <Button
+                variant="outline"
                 onClick={() => setCurrentStep(2)}
-                className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
               >
                 Previous
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() => setCurrentStep(4)}
-                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
               >
                 Next Step
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -1053,20 +1045,20 @@ export default function AddLeadPage() {
         {currentStep === 4 && (
           <div className="space-y-3">
             <div className="flex items-center space-x-3 mb-2">
-              <Target className="h-6 w-6 text-blue-600" />
-              <h2 className="text-xl font-bold text-gray-900">Opportunity Information</h2>
+              <Target className="h-4 w-4 text-blue-600" />
+              <h2 className="text-base font-semibold text-gray-900">Opportunity Information</h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Estimated Deal Value</label>
                 <div className="relative">
-                  <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                  <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                   <input
                     type="number"
                     value={formData.estimatedValue}
                     onChange={(e) => updateFormData('estimatedValue', e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                     placeholder="50000"
                   />
                 </div>
@@ -1075,12 +1067,12 @@ export default function AddLeadPage() {
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Expected Close Date</label>
                 <div className="relative">
-                  <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                  <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                   <input
                     type="date"
                     value={formData.estimatedCloseDate}
                     onChange={(e) => updateFormData('estimatedCloseDate', e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -1108,18 +1100,18 @@ export default function AddLeadPage() {
               </div>
             </div>
 
-            <div className="border-t border-gray-200 pt-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Product Interest</h3>
+            <div className="border-t border-gray-200 pt-3">
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Product Interest</h3>
 
               {/* Selected Products */}
               {(formData.productInterest ?? []).length > 0 && (
                 <div className="mb-2 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                  <p className="text-sm font-medium text-blue-900 mb-3">Selected Products ({(formData.productInterest ?? []).length})</p>
+                  <p className="text-sm font-medium text-blue-900 mb-2">Selected Products ({(formData.productInterest ?? []).length})</p>
                   <div className="flex flex-wrap gap-2">
                     {(formData.productInterest ?? []).map(product => (
                       <span
                         key={product}
-                        className="inline-flex items-center px-3 py-1 bg-blue-600 text-white rounded-full text-sm font-medium"
+                        className="inline-flex items-center px-1.5 py-0.5 bg-blue-600 text-white rounded text-xs font-medium"
                       >
                         {product}
                         <button
@@ -1149,7 +1141,7 @@ export default function AddLeadPage() {
                         type="checkbox"
                         checked={formData.productInterest.includes(product)}
                         onChange={() => toggleProductInterest(product)}
-                        className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                        className="w-5 h-5 text-blue-600 border-gray-300 rounded"
                       />
                       <span className="text-sm text-gray-700 flex-1">{product}</span>
                     </label>
@@ -1158,7 +1150,7 @@ export default function AddLeadPage() {
               </div>
 
               {/* Add Custom Product */}
-              <div className="mt-4">
+              <div className="mt-3">
                 <label className="block text-sm font-medium text-gray-700 mb-2">Add Custom Product/Service</label>
                 <div className="flex gap-2">
                   <input
@@ -1166,33 +1158,31 @@ export default function AddLeadPage() {
                     value={newProduct}
                     onChange={(e) => setNewProduct(e.target.value)}
                     onKeyPress={(e) => e.key === 'Enter' && addCustomProduct()}
-                    className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                     placeholder="Enter custom product or service"
                   />
-                  <button
+                  <Button
                     onClick={addCustomProduct}
-                    className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center space-x-2"
                   >
-                    <Plus className="h-5 w-5" />
+                    <Plus />
                     <span>Add</span>
-                  </button>
+                  </Button>
                 </div>
               </div>
             </div>
 
-            <div className="flex justify-between pt-4">
-              <button
+            <div className="flex justify-between pt-3">
+              <Button
+                variant="outline"
                 onClick={() => setCurrentStep(3)}
-                className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
               >
                 Previous
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() => setCurrentStep(5)}
-                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
               >
                 Next Step
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -1201,8 +1191,8 @@ export default function AddLeadPage() {
         {currentStep === 5 && (
           <div className="space-y-3">
             <div className="flex items-center space-x-3 mb-2">
-              <FileText className="h-6 w-6 text-blue-600" />
-              <h2 className="text-xl font-bold text-gray-900">Additional Information</h2>
+              <FileText className="h-4 w-4 text-blue-600" />
+              <h2 className="text-base font-semibold text-gray-900">Additional Information</h2>
             </div>
 
             <div>
@@ -1211,18 +1201,18 @@ export default function AddLeadPage() {
                 value={formData.description}
                 onChange={(e) => updateFormData('description', e.target.value)}
                 rows={6}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="Enter any additional information about this lead, including conversation notes, special requirements, pain points, etc."
               />
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Tags</label>
-              <div className="flex flex-wrap gap-2 mb-3">
+              <div className="flex flex-wrap gap-2 mb-2">
                 {(formData.tags ?? []).map(tag => (
                   <span
                     key={tag}
-                    className="inline-flex items-center px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm"
+                    className="inline-flex items-center px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs"
                   >
                     {tag}
                     <button
@@ -1240,15 +1230,14 @@ export default function AddLeadPage() {
                   value={newTag}
                   onChange={(e) => setNewTag(e.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && addTag()}
-                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                   placeholder="Add a tag and press Enter"
                 />
-                <button
+                <Button
                   onClick={addTag}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                 >
-                  <Plus className="h-5 w-5" />
-                </button>
+                  <Plus />
+                </Button>
               </div>
             </div>
 
@@ -1263,7 +1252,7 @@ export default function AddLeadPage() {
                   id="file-upload"
                 />
                 <label htmlFor="file-upload" className="cursor-pointer">
-                  <Paperclip className="h-12 w-12 text-gray-400 mb-3" />
+                  <Paperclip className="h-5 w-5 text-gray-400 mb-3" />
                   <p className="text-sm text-gray-600">
                     Click to upload or drag and drop files
                   </p>
@@ -1274,14 +1263,14 @@ export default function AddLeadPage() {
               </div>
 
               {attachments.length > 0 && (
-                <div className="mt-4 space-y-2">
+                <div className="mt-3 space-y-2">
                   {attachments.map(attachment => (
                     <div
                       key={attachment.id}
                       className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200"
                     >
                       <div className="flex items-center space-x-3">
-                        <Paperclip className="h-5 w-5 text-gray-400" />
+                        <Paperclip className="h-4 w-4 text-gray-400" />
                         <div>
                           <p className="text-sm font-medium text-gray-900">{attachment.name}</p>
                           <p className="text-xs text-gray-500">
@@ -1293,7 +1282,7 @@ export default function AddLeadPage() {
                         onClick={() => removeAttachment(attachment.id)}
                         className="text-red-600 hover:text-red-700"
                       >
-                        <X className="h-5 w-5" />
+                        <X className="h-4 w-4" />
                       </button>
                     </div>
                   ))}
@@ -1301,22 +1290,21 @@ export default function AddLeadPage() {
               )}
             </div>
 
-            <div className="border-t border-gray-200 pt-6">
-              <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-3 border border-blue-200">
+            <div className="border-t border-gray-200 pt-3">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-lg font-semibold text-gray-900">Lead Score Calculation</h3>
-                  <button
+                  <h3 className="text-sm font-semibold text-gray-900">Lead Score Calculation</h3>
+                  <Button
                     onClick={calculateLeadScore}
-                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
                   >
                     Calculate Score
-                  </button>
+                  </Button>
                 </div>
-                <div className="flex items-center space-x-4">
+                <div className="flex items-center space-x-3">
                   <div className="flex-1">
                     <div className="h-4 bg-gray-200 rounded-full overflow-hidden">
                       <div
-                        className={`h-full transition-all duration-500 ${
+                        className={`h-full ${
                           leadScore >= 75
                             ? 'bg-green-500'
                             : leadScore >= 50
@@ -1327,22 +1315,22 @@ export default function AddLeadPage() {
                       />
                     </div>
                   </div>
-                  <div className="text-3xl font-bold text-blue-900">{leadScore}</div>
+                  <div className="text-xl font-semibold text-gray-900">{leadScore}</div>
                 </div>
                 <p className="text-xs text-gray-600 mt-3">
-                  <AlertCircle className="inline h-3 w-3 mr-1" />
+                  <AlertCircle className="h-4 w-4 text-gray-400" />
                   Score based on company size, revenue, engagement level, and source quality
                 </p>
               </div>
             </div>
 
-            <div className="flex justify-start pt-4">
-              <button
+            <div className="flex justify-start pt-3">
+              <Button
+                variant="outline"
                 onClick={() => setCurrentStep(4)}
-                className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
               >
                 Previous
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -1351,32 +1339,31 @@ export default function AddLeadPage() {
       </div>
 
       {/* Fixed Footer with Save Button */}
-      <div className="border-t border-gray-200 bg-white px-3 py-4 flex-shrink-0">
+      <div className="border-t border-gray-200 bg-white px-3 py-3 flex-shrink-0">
         <div className="flex items-center justify-between">
-          <button
+          <Button
+            variant="outline"
             onClick={() => router.back()}
-            className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             disabled={isSubmitting}
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
             disabled={isSubmitting}
-            className="flex items-center space-x-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isSubmitting ? (
               <>
-                <Loader2 className="h-5 w-5 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" />
                 <span>Saving...</span>
               </>
             ) : (
               <>
-                <Save className="h-5 w-5" />
+                <Save className="h-4 w-4" />
                 <span>Save Lead</span>
               </>
             )}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

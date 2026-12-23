@@ -1,7 +1,8 @@
 'use client'
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
-import { GitBranch, Play, Plus, Settings, Zap, ArrowRight, Circle, Square, Diamond, Loader2 } from 'lucide-react'
+import { GitBranch, Plus, Settings, Zap, ArrowRight, Circle, Square, Diamond, Loader2 } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { workflowRepositoryService, WorkflowDefinitionDTO } from '@/services/workflow-repository.service'
@@ -118,12 +119,12 @@ export default function OrchestrationEngine() {
 
   const getNodeIcon = (type: NodeType) => {
     switch (type) {
-      case 'trigger': return <Zap className="h-5 w-5 text-yellow-600" />;
-      case 'action': return <Square className="h-5 w-5 text-blue-600" />;
-      case 'condition': return <Diamond className="h-5 w-5 text-purple-600" />;
-      case 'loop': return <Circle className="h-5 w-5 text-green-600" />;
-      case 'delay': return <Circle className="h-5 w-5 text-orange-600" />;
-      case 'end': return <Circle className="h-5 w-5 text-red-600" />;
+      case 'trigger': return <Zap className="h-4 w-4 text-yellow-600" />;
+      case 'action': return <Square className="h-4 w-4 text-blue-600" />;
+      case 'condition': return <Diamond className="h-4 w-4 text-purple-600" />;
+      case 'loop': return <Circle className="h-4 w-4 text-green-600" />;
+      case 'delay': return <Circle className="h-4 w-4 text-orange-600" />;
+      case 'end': return <Circle className="h-4 w-4 text-red-600" />;
     }
   };
 
@@ -132,7 +133,7 @@ export default function OrchestrationEngine() {
   };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       {creating && (
         <RecordFormDialog
           title="New Workflow"
@@ -154,72 +155,71 @@ export default function OrchestrationEngine() {
           }}
         />
       )}
-      <div className="bg-white shadow-lg p-3">
+      <div className="bg-white p-3">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
-              <GitBranch className="h-8 w-8 text-blue-600" />
+            <h1 className="text-xl font-semibold text-gray-900">
               Workflow Orchestration Engine
-            </h2>
+            </h1>
             <p className="text-gray-600 mt-1">Visual workflow builder with drag-and-drop nodes</p>
           </div>
-          <button onClick={() => setCreating(true)} className="px-4 py-2 bg-blue-600 text-white rounded-lg flex items-center gap-2 hover:bg-blue-700">
-            <Plus className="h-5 w-5" />
+          <Button onClick={() => setCreating(true)}>
+            <Plus />
             New Workflow
-          </button>
+          </Button>
         </div>
       </div>
 
       {loading && (
-        <div className="bg-white shadow-lg border border-gray-200 p-12 flex items-center justify-center gap-3 text-gray-600">
-          <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+        <div className="bg-white border border-gray-200 p-3 flex items-center justify-center gap-3 text-gray-600">
+          <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
           Loading workflows...
         </div>
       )}
 
       {!loading && error && (
-        <div className="bg-white shadow-lg border border-red-200 p-6 text-center text-red-600">
+        <div className="bg-white border border-red-200 p-3 text-center text-red-600">
           {error}
         </div>
       )}
 
       {!loading && !error && workflows.length === 0 && (
-        <div className="bg-white shadow-lg border border-gray-200 p-12 text-center text-gray-600">
-          <GitBranch className="h-10 w-10 text-gray-400 mx-auto mb-3" />
+        <div className="bg-white border border-gray-200 p-3 text-center text-gray-600">
+          <GitBranch className="h-5 w-5 text-gray-400 mx-auto mb-3" />
           No workflow definitions found.
         </div>
       )}
 
       {!loading && !error && workflows.map((workflow) => (
-        <div key={workflow.id} className="bg-white shadow-lg border border-gray-200">
-          <div className="p-6 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-purple-50">
+        <div key={workflow.id} className="bg-white border border-gray-200">
+          <div className="p-3 border-b border-gray-200 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-lg font-semibold text-gray-900">{workflow.name}</h3>
+                <h3 className="text-sm font-semibold text-gray-900">{workflow.name}</h3>
                 <p className="text-sm text-gray-600 mt-1">{workflow.description}</p>
               </div>
               <div className="flex items-center gap-3">
                 <span className="text-sm text-gray-600">{workflow.version}</span>
-                <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(workflow.status)}`}>
+                <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(workflow.status)}`}>
                   {(workflow.status ?? '').toUpperCase()}
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="p-8 bg-gray-50">
+          <div className="p-3 bg-gray-50">
             <div className="space-y-2">
               {(workflow.nodes ?? []).map((node, idx) => (
                 <div key={node.id} className="flex items-center gap-2">
-                  <div className={`p-4 bg-white border-2 rounded-lg shadow-sm ${
+                  <div className={`p-3 bg-white border-2 rounded-lg ${
                     node.type === 'trigger' ? 'border-yellow-300' :
                     node.type === 'action' ? 'border-blue-300' :
                     node.type === 'condition' ? 'border-purple-300' :
                     'border-gray-300'
-                  } hover:shadow-md transition-shadow min-w-[200px]`}>
+                  } min-w-[200px]`}>
                     <div className="flex items-center gap-2 mb-2">
                       {getNodeIcon(node.type)}
-                      <span className="text-xs font-medium text-gray-600 uppercase">{node.type}</span>
+                      <span className="text-xs font-medium text-gray-600 capitalize">{node.type}</span>
                     </div>
                     <p className="font-semibold text-gray-900">{node.label}</p>
                     {Object.keys(node.config).length > 0 && (
@@ -231,20 +231,20 @@ export default function OrchestrationEngine() {
                     )}
                   </div>
                   {(node.connections ?? []).length > 0 && idx < (workflow.nodes ?? []).length - 1 && (
-                    <ArrowRight className="h-6 w-6 text-gray-400" />
+                    <ArrowRight className="h-4 w-4 text-gray-400" />
                   )}
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="p-4 bg-white border-t border-gray-200 flex justify-between items-center">
+          <div className="p-3 bg-white border-t border-gray-200 flex justify-between items-center">
             <div className="text-sm text-gray-600">
               {(workflow.nodes ?? []).length} nodes • {(workflow.nodes ?? []).filter(n => n.type === 'condition').length} conditions
             </div>
             <div className="flex gap-2">
-              <Link href={`/workflow/designer?id=${encodeURIComponent(workflow.id)}`} className="px-3 py-1 text-gray-700 hover:bg-gray-100 rounded flex items-center gap-1">
-                <Settings className="h-4 w-4" />
+              <Link href={`/workflow/designer?id=${encodeURIComponent(workflow.id)}`} className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+                <Settings />
                 Configure
               </Link>
             </div>

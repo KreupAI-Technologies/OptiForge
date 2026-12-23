@@ -1,18 +1,17 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { exportDashboardCsv, KpiRow } from '@/components/cpq/CpqUi'
 import {
   DollarSign,
   TrendingUp,
-  TrendingDown,
   Percent,
   Target,
   AlertTriangle,
   CheckCircle,
   Download,
-  ArrowUpRight,
-  ArrowDownRight
 } from 'lucide-react'
 import { cpqAnalyticsLiveService, type PricingDashboardLive } from '@/services/cpq/cpq-analytics-live.service'
 import {
@@ -131,36 +130,36 @@ export default function CPQAnalyticsPricingPage() {
       pricingTiers,
     })
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {/* Header Actions */}
       <div className="mb-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Pricing Analytics</h2>
-          <p className="text-sm text-gray-600 mt-1">Comprehensive discount and margin analysis</p>
+          <h1 className="text-xl font-semibold text-gray-900">Pricing Analytics</h1>
+          <p className="text-sm text-gray-600 mt-1">Discount and margin analysis</p>
         </div>
         <div className="flex items-center gap-3">
           <select
             value={timeRange}
             onChange={(e) => setTimeRange(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="last-30-days">Last 30 Days</option>
             <option value="last-90-days">Last 90 Days</option>
             <option value="last-6-months">Last 6 Months</option>
             <option value="last-year">Last Year</option>
           </select>
-          <button type="button" onClick={exportDashboard} className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2">
-            <Download className="h-4 w-4" />
+          <Button type="button" onClick={exportDashboard}>
+            <Download />
             Export
-          </button>
+          </Button>
         </div>
       </div>
 
       {isLoading && (
-        <div className="mb-3 text-sm text-gray-500">Loading pricing analytics...</div>
+        <div className="mb-2 text-sm text-gray-500">Loading pricing analytics...</div>
       )}
       {!isLoading && loadError && (
-        <div className="mb-3 text-sm text-red-600">{loadError}</div>
+        <div className="mb-2 text-sm text-red-600">{loadError}</div>
       )}
 
       {/* Key Metrics (from the dashboard API) */}
@@ -174,15 +173,15 @@ export default function CPQAnalyticsPricingPage() {
       />
 
       {/* Charts Row 1 */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mb-2">
         {/* Discount Trend */}
-        <div className="bg-white rounded-lg shadow-md border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <div>
-              <h3 className="text-lg font-bold text-gray-900">Discount Trend</h3>
+              <h3 className="text-sm font-semibold text-gray-900">Discount Trend</h3>
               <p className="text-sm text-gray-600">Average discount percentage over time</p>
             </div>
-            <Percent className="h-6 w-6 text-purple-600" />
+            <Percent className="h-4 w-4 text-purple-600" />
           </div>
           <ResponsiveContainer width="100%" height={300}>
             <AreaChart data={discountTrend}>
@@ -191,20 +190,20 @@ export default function CPQAnalyticsPricingPage() {
               <YAxis />
               <Tooltip />
               <Legend />
-              <Area type="monotone" dataKey="maxDiscount" stackId="1" stroke="#ef4444" fill="#fecaca" name="Max Discount %" />
-              <Area type="monotone" dataKey="avgDiscount" stackId="2" stroke="#8b5cf6" fill="#c4b5fd" name="Avg Discount %" />
+              <Area type="monotone" dataKey="maxDiscount" stackId="1" stroke="var(--chart-6)" fill="#fecaca" name="Max Discount %" />
+              <Area type="monotone" dataKey="avgDiscount" stackId="2" stroke="var(--chart-3)" fill="var(--chart-3)" name="Avg Discount %" />
             </AreaChart>
           </ResponsiveContainer>
         </div>
 
         {/* Margin Trend */}
-        <div className="bg-white rounded-lg shadow-md border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <div>
-              <h3 className="text-lg font-bold text-gray-900">Margin Performance</h3>
+              <h3 className="text-sm font-semibold text-gray-900">Margin Performance</h3>
               <p className="text-sm text-gray-600">Target vs actual margin percentage</p>
             </div>
-            <TrendingUp className="h-6 w-6 text-green-600" />
+            <TrendingUp className="h-4 w-4 text-green-600" />
           </div>
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={marginTrend}>
@@ -213,21 +212,21 @@ export default function CPQAnalyticsPricingPage() {
               <YAxis />
               <Tooltip />
               <Legend />
-              <Line type="monotone" dataKey="targetMargin" stroke="#10b981" strokeWidth={2} strokeDasharray="5 5" name="Target Margin %" />
-              <Line type="monotone" dataKey="actualMargin" stroke="#3b82f6" strokeWidth={2} name="Actual Margin %" />
+              <Line type="monotone" dataKey="targetMargin" stroke="var(--chart-4)" strokeWidth={2} strokeDasharray="5 5" name="Target Margin %" />
+              <Line type="monotone" dataKey="actualMargin" stroke="var(--chart-1)" strokeWidth={2} name="Actual Margin %" />
             </LineChart>
           </ResponsiveContainer>
         </div>
       </div>
 
       {/* Discount Distribution */}
-      <div className="bg-white rounded-lg shadow-md border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex items-center justify-between mb-2">
           <div>
-            <h3 className="text-lg font-bold text-gray-900">Discount Distribution</h3>
+            <h3 className="text-sm font-semibold text-gray-900">Discount Distribution</h3>
             <p className="text-sm text-gray-600">Deal count by discount range with margin impact</p>
           </div>
-          <DollarSign className="h-6 w-6 text-blue-600" />
+          <DollarSign className="h-4 w-4 text-blue-600" />
         </div>
         <ResponsiveContainer width="100%" height={300}>
           <BarChart data={discountDistribution}>
@@ -237,15 +236,15 @@ export default function CPQAnalyticsPricingPage() {
             <YAxis yAxisId="right" orientation="right" />
             <Tooltip />
             <Legend />
-            <Bar yAxisId="left" dataKey="count" fill="#3b82f6" name="Deal Count" />
-            <Line yAxisId="right" type="monotone" dataKey="avgMargin" stroke="#10b981" strokeWidth={2} name="Avg Margin %" />
+            <Bar yAxisId="left" dataKey="count" fill="var(--chart-1)" name="Deal Count" />
+            <Line yAxisId="right" type="monotone" dataKey="avgMargin" stroke="var(--chart-4)" strokeWidth={2} name="Avg Margin %" />
           </BarChart>
         </ResponsiveContainer>
-        <div className="mt-4 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div className="mt-3 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2">
           {discountDistribution.map((item, idx) => (
             <div key={idx} className="bg-gray-50 rounded-lg p-3 border border-gray-200">
               <p className="text-xs font-medium text-gray-600">{item.range}</p>
-              <p className="text-lg font-bold text-gray-900">{item.count}</p>
+              <p className="text-base font-semibold text-gray-900">{item.count}</p>
               <p className="text-xs text-gray-500">{item.percentage}% of deals</p>
               <p className="text-xs text-green-600 font-semibold mt-1">{item.avgMargin}% margin</p>
             </div>
@@ -254,32 +253,32 @@ export default function CPQAnalyticsPricingPage() {
       </div>
 
       {/* Price Sensitivity */}
-      <div className="bg-white rounded-lg shadow-md border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex items-center justify-between mb-2">
           <div>
-            <h3 className="text-lg font-bold text-gray-900">Price Sensitivity by Category</h3>
+            <h3 className="text-sm font-semibold text-gray-900">Price Sensitivity by Category</h3>
             <p className="text-sm text-gray-600">Elasticity and discount impact analysis</p>
           </div>
-          <Target className="h-6 w-6 text-orange-600" />
+          <Target className="h-4 w-4 text-orange-600" />
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <DataGrid>
             <thead>
-              <tr className="border-b border-gray-200">
-                <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">Product Category</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Price Elasticity</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Avg Discount</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Conversion Impact</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Recommendation</th>
+              <tr>
+                <th>Product Category</th>
+                <th className="text-right">Price Elasticity</th>
+                <th className="text-right">Avg Discount</th>
+                <th className="text-right">Conversion Impact</th>
+                <th className="text-right">Recommendation</th>
               </tr>
             </thead>
             <tbody>
               {priceSensitivity.map((item, idx) => (
-                <tr key={idx} className="border-b border-gray-100 hover:bg-gray-50">
-                  <td className="py-3 px-4">
+                <tr key={idx}>
+                  <td>
                     <p className="font-medium text-gray-900">{item.category}</p>
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="text-right">
                     <span className={`px-2 py-1 rounded text-xs font-semibold ${
                       Math.abs(item.elasticity) < 2 ? 'bg-green-100 text-green-700' :
                       Math.abs(item.elasticity) < 2.5 ? 'bg-yellow-100 text-yellow-700' :
@@ -288,10 +287,10 @@ export default function CPQAnalyticsPricingPage() {
                       {item.elasticity}
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-right">
-                    <span className="text-purple-600 font-bold">{item.avgDiscount}%</span>
+                  <td className="text-right">
+                    <span className="text-purple-600 font-semibold">{item.avgDiscount}%</span>
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="text-right">
                     <span className={`px-2 py-1 rounded text-xs font-semibold ${
                       item.conversionImpact === 'Low' ? 'bg-green-100 text-green-700' :
                       item.conversionImpact === 'Medium' ? 'bg-yellow-100 text-yellow-700' :
@@ -300,7 +299,7 @@ export default function CPQAnalyticsPricingPage() {
                       {item.conversionImpact}
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="text-right">
                     <p className="text-xs text-gray-600">
                       {Math.abs(item.elasticity) < 2 ? 'Maintain pricing' :
                        Math.abs(item.elasticity) < 2.5 ? 'Limited discounts' :
@@ -310,20 +309,20 @@ export default function CPQAnalyticsPricingPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* Charts Row 2 */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mb-2">
         {/* Competitive Pricing */}
-        <div className="bg-white rounded-lg shadow-md border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <div>
-              <h3 className="text-lg font-bold text-gray-900">Competitive Pricing Comparison</h3>
+              <h3 className="text-sm font-semibold text-gray-900">Competitive Pricing Comparison</h3>
               <p className="text-sm text-gray-600">Price positioning vs competitors (₹000s)</p>
             </div>
-            <Target className="h-6 w-6 text-blue-600" />
+            <Target className="h-4 w-4 text-blue-600" />
           </div>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={competitivePricing} layout="vertical">
@@ -332,21 +331,21 @@ export default function CPQAnalyticsPricingPage() {
               <YAxis dataKey="product" type="category" width={140} />
               <Tooltip />
               <Legend />
-              <Bar dataKey="us" fill="#10b981" name="Us" />
-              <Bar dataKey="competitor1" fill="#f59e0b" name="Competitor 1" />
-              <Bar dataKey="competitor2" fill="#ef4444" name="Competitor 2" />
+              <Bar dataKey="us" fill="var(--chart-4)" name="Us" />
+              <Bar dataKey="competitor1" fill="var(--chart-2)" name="Competitor 1" />
+              <Bar dataKey="competitor2" fill="var(--chart-6)" name="Competitor 2" />
             </BarChart>
           </ResponsiveContainer>
         </div>
 
         {/* Discount vs Deal Size */}
-        <div className="bg-white rounded-lg shadow-md border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <div>
-              <h3 className="text-lg font-bold text-gray-900">Discount vs Deal Size</h3>
+              <h3 className="text-sm font-semibold text-gray-900">Discount vs Deal Size</h3>
               <p className="text-sm text-gray-600">Correlation between discount and deal value</p>
             </div>
-            <TrendingUp className="h-6 w-6 text-purple-600" />
+            <TrendingUp className="h-4 w-4 text-purple-600" />
           </div>
           <ResponsiveContainer width="100%" height={300}>
             <ScatterChart>
@@ -356,47 +355,47 @@ export default function CPQAnalyticsPricingPage() {
               <ZAxis dataKey="won" range={[100, 100]} />
               <Tooltip cursor={{ strokeDasharray: '3 3' }} />
               <Legend />
-              <Scatter name="Won Deals" data={discountVsDealSize.filter(d => d.won === 1)} fill="#10b981" />
-              <Scatter name="Lost Deals" data={discountVsDealSize.filter(d => d.won === 0)} fill="#ef4444" />
+              <Scatter name="Won Deals" data={discountVsDealSize.filter(d => d.won === 1)} fill="var(--chart-4)" />
+              <Scatter name="Lost Deals" data={discountVsDealSize.filter(d => d.won === 0)} fill="var(--chart-6)" />
             </ScatterChart>
           </ResponsiveContainer>
         </div>
       </div>
 
       {/* Pricing Tiers Effectiveness */}
-      <div className="bg-white rounded-lg shadow-md border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex items-center justify-between mb-2">
           <div>
-            <h3 className="text-lg font-bold text-gray-900">Pricing Tier Effectiveness</h3>
+            <h3 className="text-sm font-semibold text-gray-900">Pricing Tier Effectiveness</h3>
             <p className="text-sm text-gray-600">Performance metrics by price tier</p>
           </div>
-          <DollarSign className="h-6 w-6 text-green-600" />
+          <DollarSign className="h-4 w-4 text-green-600" />
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <DataGrid>
             <thead>
-              <tr className="border-b border-gray-200">
-                <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">Price Tier</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Deal Count</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Avg Discount</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Avg Margin</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Conversion Rate</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Health</th>
+              <tr>
+                <th>Price Tier</th>
+                <th className="text-right">Deal Count</th>
+                <th className="text-right">Avg Discount</th>
+                <th className="text-right">Avg Margin</th>
+                <th className="text-right">Conversion Rate</th>
+                <th className="text-right">Health</th>
               </tr>
             </thead>
             <tbody>
               {pricingTiers.map((tier, idx) => (
-                <tr key={idx} className="border-b border-gray-100 hover:bg-gray-50">
-                  <td className="py-3 px-4">
+                <tr key={idx}>
+                  <td>
                     <p className="font-medium text-gray-900">{tier.tier}</p>
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="text-right">
                     <span className="text-gray-900 font-medium">{tier.deals}</span>
                   </td>
-                  <td className="py-3 px-4 text-right">
-                    <span className="text-purple-600 font-bold">{tier.avgDiscount}%</span>
+                  <td className="text-right">
+                    <span className="text-purple-600 font-semibold">{tier.avgDiscount}%</span>
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="text-right">
                     <span className={`px-2 py-1 rounded text-xs font-semibold ${
                       tier.margin >= 28 ? 'bg-green-100 text-green-700' :
                       tier.margin >= 25 ? 'bg-yellow-100 text-yellow-700' :
@@ -405,22 +404,22 @@ export default function CPQAnalyticsPricingPage() {
                       {tier.margin}%
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-right">
-                    <span className="text-blue-600 font-bold">{tier.conversionRate}%</span>
+                  <td className="text-right">
+                    <span className="text-blue-600 font-semibold">{tier.conversionRate}%</span>
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="text-right">
                     {tier.margin >= 28 && tier.conversionRate >= 45 ? (
-                      <CheckCircle className="h-5 w-5 text-green-600 ml-auto" />
+                      <CheckCircle className="h-4 w-4 text-green-600 ml-auto" />
                     ) : tier.margin >= 25 && tier.conversionRate >= 40 ? (
-                      <AlertTriangle className="h-5 w-5 text-yellow-600 ml-auto" />
+                      <AlertTriangle className="h-4 w-4 text-yellow-600 ml-auto" />
                     ) : (
-                      <AlertTriangle className="h-5 w-5 text-red-600 ml-auto" />
+                      <AlertTriangle className="h-4 w-4 text-red-600 ml-auto" />
                     )}
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 

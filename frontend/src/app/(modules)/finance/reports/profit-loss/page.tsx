@@ -38,7 +38,7 @@ export default function ProfitLossPage() {
     >
       {pl && (
         <>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-4">
             <Figure label="Revenue" value={formatAmount(pl.sections.revenue.total, cur)} note={`Previous ${formatAmount(pl.sections.revenue.previousTotal, cur)}`} />
             <Figure label="Gross profit" value={formatAmount(pl.grossProfit.current, cur)} note={`Margin ${formatPercent(pl.margins.gross.current)}`} />
             <Figure label="Operating profit" value={formatAmount(pl.operatingProfit.current, cur)} note={`Margin ${formatPercent(pl.margins.operating.current)}`} />

@@ -35,19 +35,19 @@ export default function WorkflowPage() {
  const currentPhase = deriveCurrentPhase(phases);
 
  return (
-  <div className="w-full py-2 space-y-3">
+  <div className="p-3 space-y-2">
    {/* Header */}
    <div className="flex items-center justify-between">
     <div className="flex items-center gap-2">
      <Link href="/project-management">
       <Button variant="ghost" className="p-0 hover:bg-transparent">
-       <ArrowLeft className="w-6 h-6 text-gray-600" />
+       <ArrowLeft className="w-4 h-4 text-gray-600" />
       </Button>
      </Link>
      <div>
-      <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+      <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
        Manufacturing Workflow
-       <span className="inline-flex items-center gap-1 text-sm bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full font-normal">
+       <span className="inline-flex items-center gap-1 text-xs bg-yellow-100 text-yellow-700 px-1.5 py-0.5 rounded font-normal">
         <Sparkles className="w-4 h-4" />
         Enhanced Forms
        </span>
@@ -61,8 +61,8 @@ export default function WorkflowPage() {
 
    {/* Phase Progress Overview */}
    {loading ? (
-    <div className="flex items-center justify-center py-16 text-gray-500">
-     <Loader2 className="h-6 w-6 animate-spin mr-2" />
+    <div className="flex items-center justify-center py-6 text-gray-500">
+     <Loader2 className="h-4 w-4 animate-spin mr-2" />
      Loading workflow phases…
     </div>
    ) : (
@@ -81,9 +81,8 @@ export default function WorkflowPage() {
    <WorkflowQuickActions variant="list" />
 
    {/* Features Info */}
-   <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl border border-blue-100 p-3">
-    <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-     <Sparkles className="w-5 h-5 text-yellow-500" />
+   <div className="bg-white rounded-lg border border-gray-200 p-3">
+    <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
      Enhanced Form Features
     </h3>
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">

@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { AfterSalesPagesService, type AfterSalesDashboard } from '@/services/after-sales-pages.service';
@@ -138,19 +139,19 @@ export default function AfterSalesDashboard() {
   };
 
   return (
-    <div className="min-h-screen px-3 py-2">
+    <div className="p-3">
       <div className="w-full">
         {/* Key Metrics Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
           {/* Contracts */}
-          <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg transition-shadow cursor-pointer"
+          <div className="bg-white rounded-lg border border-gray-200 p-3 cursor-pointer"
             onClick={() => router.push('/after-sales-service/service-contracts')}>
             <div className="flex items-center justify-between mb-2">
-              <FileText className="h-8 w-8 text-blue-600" />
+              <FileText className="h-5 w-5 text-blue-600" />
               <TrendBadge value={dash?.trends.contracts} upIsBad={false} />
             </div>
             <h3 className="text-sm font-medium text-gray-600 mb-1">Active Contracts</h3>
-            <p className="text-3xl font-bold text-gray-900 mb-1">{stats.activeContracts}</p>
+            <p className="text-xl font-semibold text-gray-900 mb-1">{stats.activeContracts}</p>
             <p className="text-sm text-gray-600">{formatCurrency(stats.contractValue)} value</p>
             {stats.expiringIn30Days > 0 && (
               <div className="mt-3 pt-3 border-t border-gray-200">
@@ -160,26 +161,26 @@ export default function AfterSalesDashboard() {
           </div>
 
           {/* Warranties */}
-          <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg transition-shadow cursor-pointer"
+          <div className="bg-white rounded-lg border border-gray-200 p-3 cursor-pointer"
             onClick={() => router.push('/after-sales-service/warranties')}>
             <div className="flex items-center justify-between mb-2">
-              <Shield className="h-8 w-8 text-green-600" />
+              <Shield className="h-5 w-5 text-green-600" />
               <span className="text-sm text-blue-600 font-medium">Active</span>
             </div>
             <h3 className="text-sm font-medium text-gray-600 mb-1">Active Warranties</h3>
-            <p className="text-3xl font-bold text-gray-900 mb-1">{stats.activeWarranties}</p>
+            <p className="text-xl font-semibold text-gray-900 mb-1">{stats.activeWarranties}</p>
             <p className="text-sm text-gray-600">{stats.totalClaims} total claims</p>
           </div>
 
           {/* Service Requests */}
-          <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg transition-shadow cursor-pointer"
+          <div className="bg-white rounded-lg border border-gray-200 p-3 cursor-pointer"
             onClick={() => router.push('/after-sales-service/service-requests')}>
             <div className="flex items-center justify-between mb-2">
-              <AlertCircle className="h-8 w-8 text-orange-600" />
+              <AlertCircle className="h-5 w-5 text-orange-600" />
               <TrendBadge value={dash?.trends.tickets} upIsBad={true} />
             </div>
             <h3 className="text-sm font-medium text-gray-600 mb-1">Open Tickets</h3>
-            <p className="text-3xl font-bold text-gray-900 mb-1">{stats.openTickets}</p>
+            <p className="text-xl font-semibold text-gray-900 mb-1">{stats.openTickets}</p>
             <p className="text-sm text-gray-600">SLA: {stats.slaCompliance}% compliant</p>
             {stats.p1Critical > 0 && (
               <div className="mt-3 pt-3 border-t border-gray-200">
@@ -189,14 +190,14 @@ export default function AfterSalesDashboard() {
           </div>
 
           {/* Revenue */}
-          <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg transition-shadow cursor-pointer"
+          <div className="bg-white rounded-lg border border-gray-200 p-3 cursor-pointer"
             onClick={() => router.push('/after-sales-service/billing')}>
             <div className="flex items-center justify-between mb-2">
-              <DollarSign className="h-8 w-8 text-purple-600" />
+              <DollarSign className="h-5 w-5 text-purple-600" />
               <TrendBadge value={dash?.trends.revenue} upIsBad={false} />
             </div>
             <h3 className="text-sm font-medium text-gray-600 mb-1">Total Revenue</h3>
-            <p className="text-2xl font-bold text-gray-900 mb-1">{formatCurrency(stats.totalInvoiced)}</p>
+            <p className="text-xl font-semibold text-gray-900 mb-1">{formatCurrency(stats.totalInvoiced)}</p>
             <p className="text-sm text-gray-600">Collected: {formatCurrency(stats.totalCollected)}</p>
             {stats.outstanding > 0 && (
               <div className="mt-3 pt-3 border-t border-gray-200">
@@ -207,70 +208,70 @@ export default function AfterSalesDashboard() {
         </div>
 
         {/* Secondary Metrics */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
           <button
             onClick={() => router.push('/after-sales-service/installations')}
-            className="bg-white rounded-lg border-2 border-gray-200 p-3 hover:border-blue-500 hover:shadow-lg transition-all text-left"
+            className="bg-white rounded-lg border-2 border-gray-200 p-3 hover:border-blue-500 text-left"
           >
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Scheduled Installations</p>
-                <p className="text-2xl font-bold text-gray-900">{stats.scheduledInstallations}</p>
+                <p className="text-xl font-semibold text-gray-900">{stats.scheduledInstallations}</p>
                 <p className="text-xs text-blue-600 mt-1">Click to view all</p>
               </div>
-              <Wrench className="h-6 w-6 text-blue-600" />
+              <Wrench className="h-4 w-4 text-blue-600" />
             </div>
           </button>
 
           <button
             onClick={() => router.push('/after-sales-service/installations')}
-            className="bg-white rounded-lg border-2 border-gray-200 p-3 hover:border-purple-500 hover:shadow-lg transition-all text-left"
+            className="bg-white rounded-lg border-2 border-gray-200 p-3 hover:border-purple-500 text-left"
           >
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">In Progress</p>
-                <p className="text-2xl font-bold text-purple-600">{stats.inProgressInstallations}</p>
+                <p className="text-xl font-semibold text-gray-900">{stats.inProgressInstallations}</p>
                 <p className="text-xs text-purple-600 mt-1">Click to view all</p>
               </div>
-              <Clock className="h-6 w-6 text-purple-600" />
+              <Clock className="h-4 w-4 text-purple-600" />
             </div>
           </button>
 
           <button
             onClick={() => router.push('/after-sales-service/field-service')}
-            className="bg-white rounded-lg border-2 border-gray-200 p-3 hover:border-cyan-500 hover:shadow-lg transition-all text-left"
+            className="bg-white rounded-lg border-2 border-gray-200 p-3 hover:border-cyan-500 text-left"
           >
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Active Field Jobs</p>
-                <p className="text-2xl font-bold text-cyan-600">{stats.activeFieldJobs}</p>
+                <p className="text-xl font-semibold text-gray-900">{stats.activeFieldJobs}</p>
                 <p className="text-xs text-cyan-600 mt-1">Click to view all</p>
               </div>
-              <Navigation className="h-6 w-6 text-cyan-600" />
+              <Navigation className="h-4 w-4 text-cyan-600" />
             </div>
           </button>
 
           <button
             onClick={() => router.push('/after-sales-service/field-service')}
-            className="bg-white rounded-lg border-2 border-gray-200 p-3 hover:border-green-500 hover:shadow-lg transition-all text-left"
+            className="bg-white rounded-lg border-2 border-gray-200 p-3 hover:border-green-500 text-left"
           >
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Completed Jobs</p>
-                <p className="text-2xl font-bold text-green-600">{stats.completedJobs}</p>
+                <p className="text-xl font-semibold text-green-600">{stats.completedJobs}</p>
                 <p className="text-xs text-green-600 mt-1">Click to view all</p>
               </div>
-              <CheckCircle className="h-6 w-6 text-green-600" />
+              <CheckCircle className="h-4 w-4 text-green-600" />
             </div>
           </button>
         </div>
 
         {/* Charts and Lists Row */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 mb-3">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-2 mb-2">
           {/* Revenue Trend Chart */}
           <div className="lg:col-span-2 bg-white rounded-lg border border-gray-200 p-3">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-lg font-semibold text-gray-900">Invoiced, last 6 months</h2>
+            <div className="flex items-center justify-between mb-2">
+              <h2 className="text-base font-semibold text-gray-900">Invoiced, last 6 months</h2>
               <button
                 onClick={() => router.push('/after-sales-service/dashboard/analytics')}
                 className="text-sm text-blue-600 hover:text-blue-700 flex items-center gap-1"
@@ -284,10 +285,10 @@ export default function AfterSalesDashboard() {
                 <div key={index} className="flex-1 flex flex-col items-center">
                   <div className="w-full bg-blue-100 rounded-t relative group">
                     <div
-                      className="w-full bg-blue-500 rounded-t transition-all duration-500"
+                      className="w-full bg-blue-500 rounded-t"
                       style={{ height: `${(data.amount / maxRevenue) * 200}px` }}
                     >
-                      <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-900 text-white text-xs rounded px-2 py-1 whitespace-nowrap">
+                      <div className="absolute -top-8 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-900 text-white text-xs rounded px-2 py-1 whitespace-nowrap">
                         {formatCurrency(data.amount)}
                       </div>
                     </div>
@@ -299,15 +300,15 @@ export default function AfterSalesDashboard() {
           </div>
 
           {/* SLA Compliance Gauge */}
-          <div className="bg-white rounded-lg border-2 border-gray-200 p-3 hover:border-orange-500 hover:shadow-lg transition-all cursor-pointer"
+          <div className="bg-white rounded-lg border-2 border-gray-200 p-3 hover:border-orange-500 cursor-pointer"
             onClick={() => setShowSLAModal(true)}>
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-lg font-semibold text-gray-900">SLA Compliance</h2>
-              <Eye className="h-5 w-5 text-gray-400 hover:text-blue-600" />
+            <div className="flex items-center justify-between mb-2">
+              <h2 className="text-base font-semibold text-gray-900">SLA Compliance</h2>
+              <Eye className="h-4 w-4 text-gray-400 hover:text-blue-600" />
             </div>
             <div className="flex flex-col items-center justify-center">
               <div className="relative w-40 h-40">
-                <svg className="w-full h-full transform -rotate-90">
+                <svg className="w-full h-full -rotate-90">
                   <circle
                     cx="80"
                     cy="80"
@@ -321,7 +322,7 @@ export default function AfterSalesDashboard() {
                     cy="80"
                     r="70"
                     fill="none"
-                    stroke={stats.slaCompliance >= 90 ? '#10B981' : stats.slaCompliance >= 75 ? '#F59E0B' : '#EF4444'}
+                    stroke={stats.slaCompliance >= 90 ? 'var(--chart-4)' : stats.slaCompliance >= 75 ? 'var(--chart-2)' : 'var(--chart-6)'}
                     strokeWidth="12"
                     strokeDasharray={`${(stats.slaCompliance / 100) * 440} 440`}
                     strokeLinecap="round"
@@ -329,12 +330,12 @@ export default function AfterSalesDashboard() {
                 </svg>
                 <div className="absolute inset-0 flex items-center justify-center">
                   <div className="text-center">
-                    <p className="text-3xl font-bold text-gray-900">{stats.slaCompliance}%</p>
+                    <p className="text-xl font-semibold text-gray-900">{stats.slaCompliance}%</p>
                     <p className="text-xs text-gray-600 mt-1">Compliant</p>
                   </div>
                 </div>
               </div>
-              <div className="mt-6 w-full space-y-2">
+              <div className="mt-3 w-full space-y-2">
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-gray-600">Vs last month:</span>
                   <span className="font-medium text-gray-900">{trends.sla || 'n/a'}</span>
@@ -352,12 +353,12 @@ export default function AfterSalesDashboard() {
         </div>
 
         {/* Recent Activity Tables */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
           {/* Recent Tickets */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
-              <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                <AlertCircle className="h-5 w-5 text-orange-600" />
+              <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
+                <AlertCircle className="h-4 w-4 text-orange-600" />
                 Recent Service Requests
               </h2>
               <button
@@ -368,7 +369,7 @@ export default function AfterSalesDashboard() {
                 <ArrowRight className="h-4 w-4" />
               </button>
             </div>
-            <div className="space-y-3">
+            <div className="space-y-2">
               {recentTickets.map((ticket) => (
                 <div key={ticket.id} className="flex items-start justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
                   <div className="flex-1">
@@ -386,13 +387,14 @@ export default function AfterSalesDashboard() {
                       <p className="text-xs text-orange-600 font-medium">{ticket.timeLeft}</p>
                       <p className="text-xs text-gray-500 mt-1">{ticket.status}</p>
                     </div>
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={() => handleViewTicket(ticket)}
-                      className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                       title="View Details"
                     >
-                      <Eye className="h-4 w-4" />
-                    </button>
+                      <Eye />
+                    </Button>
                   </div>
                 </div>
               ))}
@@ -402,8 +404,7 @@ export default function AfterSalesDashboard() {
           {/* Upcoming Installations */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
-              <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                <Wrench className="h-5 w-5 text-blue-600" />
+              <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
                 Upcoming Installations
               </h2>
               <button
@@ -414,7 +415,7 @@ export default function AfterSalesDashboard() {
                 <ArrowRight className="h-4 w-4" />
               </button>
             </div>
-            <div className="space-y-3">
+            <div className="space-y-2">
               {upcomingInstallations.map((install) => (
                 <div key={install.id} className="flex items-start justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
                   <div className="flex-1">
@@ -436,13 +437,14 @@ export default function AfterSalesDashboard() {
                         {dateText(install.date, 'en-IN', { day: '2-digit', month: 'short' })}
                       </p>
                     </div>
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={() => handleViewInstallation(install)}
-                      className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                       title="View Details"
                     >
-                      <Eye className="h-4 w-4" />
-                    </button>
+                      <Eye />
+                    </Button>
                   </div>
                 </div>
               ))}
@@ -452,24 +454,24 @@ export default function AfterSalesDashboard() {
 
         {/* Ticket Details Modal */}
         {showTicketModal && selectedTicket && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-            <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+          <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+            <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
               {/* Modal Header */}
-              <div className={`sticky top-0 px-3 py-2 flex items-center justify-between ${selectedTicket.priority === 'P1' ? 'bg-gradient-to-r from-red-600 to-orange-600' :
-                  selectedTicket.priority === 'P2' ? 'bg-gradient-to-r from-orange-600 to-yellow-600' :
-                    'bg-gradient-to-r from-blue-600 to-indigo-600'
+              <div className={`sticky top-0 px-3 py-2 flex items-center justify-between ${selectedTicket.priority === 'P1' ? 'bg-red-600' :
+                  selectedTicket.priority === 'P2' ? 'bg-orange-600' :
+                    'bg-primary-600'
                 } text-white`}>
                 <div>
-                  <h2 className="text-xl font-bold">{selectedTicket.id}</h2>
+                  <h2 className="text-base font-semibold">{selectedTicket.id}</h2>
                   <p className="text-white text-opacity-90 text-sm">Service Request Details</p>
                 </div>
                 <button onClick={() => setShowTicketModal(false)} className="text-white hover:bg-white hover:bg-opacity-20 p-2 rounded-lg transition-colors">
-                  <X className="h-6 w-6" />
+                  <X className="h-4 w-4" />
                 </button>
               </div>
 
               {/* Modal Body */}
-              <div className="p-6 space-y-3">
+              <div className="p-3 space-y-2">
                 {/* Priority Banner */}
                 <div className={`rounded-lg p-3 border-2 ${selectedTicket.priority === 'P1' ? 'bg-red-50 border-red-200' :
                     selectedTicket.priority === 'P2' ? 'bg-orange-50 border-orange-200' :
@@ -482,7 +484,7 @@ export default function AfterSalesDashboard() {
                             'text-yellow-600'
                         }`} />
                       <div>
-                        <h3 className={`text-lg font-bold ${selectedTicket.priority === 'P1' ? 'text-red-900' :
+                        <h3 className={`text-sm font-semibold ${selectedTicket.priority === 'P1' ? 'text-red-900' :
                             selectedTicket.priority === 'P2' ? 'text-orange-900' :
                               'text-yellow-900'
                           }`}>
@@ -498,7 +500,7 @@ export default function AfterSalesDashboard() {
                         </p>
                       </div>
                     </div>
-                    <span className={`px-3 py-1 rounded-full text-sm font-medium border ${priorityColors[selectedTicket.priority]}`}>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${priorityColors[selectedTicket.priority]}`}>
                       {selectedTicket.priority}
                     </span>
                   </div>
@@ -506,8 +508,8 @@ export default function AfterSalesDashboard() {
 
                 {/* Customer Info */}
                 <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
-                  <h4 className="font-bold text-blue-900 mb-3 flex items-center gap-2">
-                    <Users className="h-5 w-5" />
+                  <h4 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
+                    <Users className="h-4 w-4" />
                     Customer Information
                   </h4>
                   <div className="space-y-2">
@@ -524,8 +526,8 @@ export default function AfterSalesDashboard() {
 
                 {/* Issue Details */}
                 <div className="bg-orange-50 rounded-lg p-3 border border-orange-200">
-                  <h4 className="font-bold text-orange-900 mb-2 flex items-center gap-2">
-                    <AlertCircle className="h-5 w-5" />
+                  <h4 className="font-semibold text-orange-900 mb-2 flex items-center gap-2">
+                    <AlertCircle className="h-4 w-4" />
                     Issue Description
                   </h4>
                   <p className="text-sm text-gray-700">{selectedTicket.issue}</p>
@@ -533,7 +535,7 @@ export default function AfterSalesDashboard() {
 
                 {/* Status Info */}
                 <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
-                  <h4 className="font-bold text-purple-900 mb-3">Current Status</h4>
+                  <h4 className="font-semibold text-purple-900 mb-2">Current Status</h4>
                   <div className="space-y-2">
                     <div className="flex justify-between items-center">
                       <span className="text-sm text-gray-700 font-medium">Status</span>
@@ -550,16 +552,15 @@ export default function AfterSalesDashboard() {
 
               {/* Modal Footer */}
               <div className="bg-gray-50 px-3 py-2 flex justify-end gap-3 border-t">
-                <button onClick={() => setShowTicketModal(false)} className="px-6 py-2 bg-gray-200 text-gray-800 rounded-lg font-medium hover:bg-gray-300 transition-colors">
+                <Button variant="outline" onClick={() => setShowTicketModal(false)}>
                   Close
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={() => router.push('/after-sales-service/service-requests')}
-                  className="px-6 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors flex items-center gap-2"
                 >
                   View All Requests
-                  <ArrowRight className="h-4 w-4" />
-                </button>
+                  <ArrowRight />
+                </Button>
               </div>
             </div>
           </div>
@@ -567,28 +568,28 @@ export default function AfterSalesDashboard() {
 
         {/* Installation Details Modal */}
         {showInstallationModal && selectedInstallation && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-            <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+          <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+            <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
               {/* Modal Header */}
-              <div className="sticky top-0 bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-3 py-2 flex items-center justify-between">
+              <div className="sticky top-0 px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
                 <div>
-                  <h2 className="text-xl font-bold">{selectedInstallation.id}</h2>
-                  <p className="text-emerald-100 text-sm">Installation Details</p>
+                  <h2 className="text-base font-semibold">{selectedInstallation.id}</h2>
+                  <p className="text-gray-600 text-sm">Installation Details</p>
                 </div>
-                <button onClick={() => setShowInstallationModal(false)} className="text-white hover:bg-white hover:bg-opacity-20 p-2 rounded-lg transition-colors">
-                  <X className="h-6 w-6" />
+                <button onClick={() => setShowInstallationModal(false)} className="text-gray-900 hover:bg-white hover:bg-opacity-20 p-2 rounded-lg transition-colors">
+                  <X className="h-4 w-4" />
                 </button>
               </div>
 
               {/* Modal Body */}
-              <div className="p-6 space-y-3">
+              <div className="p-3 space-y-2">
                 {/* Date Banner */}
                 <div className="bg-blue-50 rounded-lg p-3 border-2 border-blue-200">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <Calendar className="h-8 w-8 text-blue-600" />
+                      <Calendar className="h-5 w-5 text-blue-600" />
                       <div>
-                        <h3 className="text-lg font-bold text-blue-900">Scheduled Date</h3>
+                        <h3 className="text-sm font-semibold text-blue-900">Scheduled Date</h3>
                         <p className="text-sm text-blue-700">
                           {dateText(selectedInstallation.date, 'en-IN', {
                             weekday: 'long',
@@ -599,14 +600,14 @@ export default function AfterSalesDashboard() {
                         </p>
                       </div>
                     </div>
-                    <Wrench className="h-8 w-8 text-blue-600 opacity-20" />
+                    <Wrench className="h-5 w-5 text-blue-600 opacity-20" />
                   </div>
                 </div>
 
                 {/* Customer Info */}
                 <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
-                  <h4 className="font-bold text-purple-900 mb-3 flex items-center gap-2">
-                    <Users className="h-5 w-5" />
+                  <h4 className="font-semibold text-purple-900 mb-2 flex items-center gap-2">
+                    <Users className="h-4 w-4" />
                     Customer Information
                   </h4>
                   <div className="space-y-2">
@@ -623,8 +624,8 @@ export default function AfterSalesDashboard() {
 
                 {/* Team Info */}
                 <div className="bg-green-50 rounded-lg p-3 border border-green-200">
-                  <h4 className="font-bold text-green-900 mb-3 flex items-center gap-2">
-                    <Users className="h-5 w-5" />
+                  <h4 className="font-semibold text-green-900 mb-2 flex items-center gap-2">
+                    <Users className="h-4 w-4" />
                     Team Assignment
                   </h4>
                   <div className="space-y-2">
@@ -641,8 +642,8 @@ export default function AfterSalesDashboard() {
 
                 {/* Installation Items */}
                 <div className="bg-orange-50 rounded-lg p-3 border border-orange-200">
-                  <h4 className="font-bold text-orange-900 mb-3 flex items-center gap-2">
-                    <Package className="h-5 w-5" />
+                  <h4 className="font-semibold text-orange-900 mb-2 flex items-center gap-2">
+                    <Package className="h-4 w-4" />
                     Installation Scope
                   </h4>
                   <p className="text-sm text-gray-700 mb-2">This installation includes:</p>
@@ -669,16 +670,15 @@ export default function AfterSalesDashboard() {
 
               {/* Modal Footer */}
               <div className="bg-gray-50 px-3 py-2 flex justify-end gap-3 border-t">
-                <button onClick={() => setShowInstallationModal(false)} className="px-6 py-2 bg-gray-200 text-gray-800 rounded-lg font-medium hover:bg-gray-300 transition-colors">
+                <Button variant="outline" onClick={() => setShowInstallationModal(false)}>
                   Close
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={() => router.push('/after-sales-service/installations')}
-                  className="px-6 py-2 bg-emerald-600 text-white rounded-lg font-medium hover:bg-emerald-700 transition-colors flex items-center gap-2"
                 >
                   View All Installations
-                  <ArrowRight className="h-4 w-4" />
-                </button>
+                  <ArrowRight />
+                </Button>
               </div>
             </div>
           </div>
@@ -686,48 +686,48 @@ export default function AfterSalesDashboard() {
 
         {/* SLA Compliance Details Modal */}
         {showSLAModal && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-            <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+          <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+            <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
               {/* Modal Header */}
-              <div className="sticky top-0 bg-gradient-to-r from-orange-600 to-amber-600 text-white px-3 py-2 flex items-center justify-between">
+              <div className="sticky top-0 px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
                 <div>
-                  <h2 className="text-xl font-bold">SLA Compliance Report</h2>
-                  <p className="text-orange-100 text-sm">Service Level Agreement Performance</p>
+                  <h2 className="text-base font-semibold">SLA Compliance Report</h2>
+                  <p className="text-gray-600 text-sm">Service Level Agreement Performance</p>
                 </div>
-                <button onClick={() => setShowSLAModal(false)} className="text-white hover:bg-white hover:bg-opacity-20 p-2 rounded-lg transition-colors">
-                  <X className="h-6 w-6" />
+                <button onClick={() => setShowSLAModal(false)} className="text-gray-900 hover:bg-white hover:bg-opacity-20 p-2 rounded-lg transition-colors">
+                  <X className="h-4 w-4" />
                 </button>
               </div>
 
               {/* Modal Body */}
-              <div className="p-6 space-y-3">
+              <div className="p-3 space-y-2">
                 {/* Overall SLA Status */}
-                <div className={`rounded-lg p-5 border-2 ${stats.slaCompliance >= 90 ? 'bg-green-50 border-green-200' :
+                <div className={`rounded-lg p-3 border-2 ${stats.slaCompliance >= 90 ? 'bg-green-50 border-green-200' :
                     stats.slaCompliance >= 75 ? 'bg-yellow-50 border-yellow-200' :
                       'bg-red-50 border-red-200'
                   }`}>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <div className="relative w-24 h-24">
-                        <svg className="w-full h-full transform -rotate-90">
+                        <svg className="w-full h-full -rotate-90">
                           <circle cx="48" cy="48" r="40" fill="none" stroke="#E5E7EB" strokeWidth="8" />
                           <circle
                             cx="48"
                             cy="48"
                             r="40"
                             fill="none"
-                            stroke={stats.slaCompliance >= 90 ? '#10B981' : stats.slaCompliance >= 75 ? '#F59E0B' : '#EF4444'}
+                            stroke={stats.slaCompliance >= 90 ? 'var(--chart-4)' : stats.slaCompliance >= 75 ? 'var(--chart-2)' : 'var(--chart-6)'}
                             strokeWidth="8"
                             strokeDasharray={`${(stats.slaCompliance / 100) * 251} 251`}
                             strokeLinecap="round"
                           />
                         </svg>
                         <div className="absolute inset-0 flex items-center justify-center">
-                          <p className="text-2xl font-bold">{stats.slaCompliance}%</p>
+                          <p className="text-xl font-semibold">{stats.slaCompliance}%</p>
                         </div>
                       </div>
                       <div>
-                        <h3 className={`text-xl font-bold ${stats.slaCompliance >= 90 ? 'text-green-900' :
+                        <h3 className={`text-sm font-semibold ${stats.slaCompliance >= 90 ? 'text-green-900' :
                             stats.slaCompliance >= 75 ? 'text-yellow-900' :
                               'text-red-900'
                           }`}>
@@ -754,13 +754,13 @@ export default function AfterSalesDashboard() {
                 </div>
 
                 {/* SLA Breakdown by Priority */}
-                <div className="bg-blue-50 rounded-lg p-5 border border-blue-200">
-                  <h4 className="font-bold text-blue-900 mb-2 flex items-center gap-2">
-                    <AlertCircle className="h-5 w-5" />
+                <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
+                  <h4 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
+                    <AlertCircle className="h-4 w-4" />
                     SLA Performance by Priority
                   </h4>
-                  <p className="text-xs text-blue-700 mb-3">Compliance = completed requests resolved within their SLA.</p>
-                  <div className="space-y-3">
+                  <p className="text-xs text-blue-700 mb-2">Compliance = completed requests resolved within their SLA.</p>
+                  <div className="space-y-2">
                     {PRIORITIES.map(({ key, label, tone }) => {
                       const p = dash?.sla.byPriority?.[key];
                       const c = p?.compliance;
@@ -768,7 +768,7 @@ export default function AfterSalesDashboard() {
                         <div key={key}>
                           <div className="flex justify-between items-center mb-2">
                             <span className={`px-2 py-1 rounded text-xs font-medium border ${tone}`}>{label}</span>
-                            <span className={`text-sm font-bold ${c == null ? 'text-gray-400' : c >= 90 ? 'text-green-600' : c >= 75 ? 'text-yellow-600' : 'text-red-600'}`}>
+                            <span className={`text-sm font-semibold ${c == null ? 'text-gray-400' : c >= 90 ? 'text-green-600' : c >= 75 ? 'text-yellow-600' : 'text-red-600'}`}>
                               {c == null ? 'n/a' : `${c}%`}
                             </span>
                           </div>
@@ -789,38 +789,37 @@ export default function AfterSalesDashboard() {
 
                 {/* Key Metrics */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                  <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
-                    <p className="text-sm text-purple-700 font-medium mb-1">Average Response Time</p>
-                    <p className="text-2xl font-bold text-purple-900">{dash?.sla.averageResponseHours ?? 0} hrs</p>
-                    <p className="text-xs text-purple-600 mt-1">
+                  <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                    <p className="text-sm text-gray-600 font-medium mb-1">Average Response Time</p>
+                    <p className="text-xl font-semibold text-gray-900">{dash?.sla.averageResponseHours ?? 0} hrs</p>
+                    <p className="text-xs text-gray-600 mt-1">
                       {dash?.sla.responseComplianceRate == null ? 'No responses yet' : `${dash.sla.responseComplianceRate}% answered within SLA`}
                     </p>
                   </div>
-                  <div className="bg-green-50 rounded-lg p-3 border border-green-200">
-                    <p className="text-sm text-green-700 font-medium mb-1">Average Resolution Time</p>
-                    <p className="text-2xl font-bold text-green-900">{dash?.sla.averageResolutionHours ?? 0} hrs</p>
-                    <p className="text-xs text-green-600 mt-1">{dash?.sla.totalRequests ?? 0} requests in total</p>
+                  <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                    <p className="text-sm text-gray-600 font-medium mb-1">Average Resolution Time</p>
+                    <p className="text-xl font-semibold text-gray-900">{dash?.sla.averageResolutionHours ?? 0} hrs</p>
+                    <p className="text-xs text-gray-600 mt-1">{dash?.sla.totalRequests ?? 0} requests in total</p>
                   </div>
-                  <div className="bg-red-50 rounded-lg p-3 border border-red-200">
-                    <p className="text-sm text-red-700 font-medium mb-1">Open: breached / at risk</p>
-                    <p className="text-2xl font-bold text-red-900">{dash?.sla.breachedOpen ?? 0} / {dash?.sla.atRisk ?? 0}</p>
-                    <p className="text-xs text-red-600 mt-1">Open requests past or near their SLA</p>
+                  <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                    <p className="text-sm text-gray-600 font-medium mb-1">Open: breached / at risk</p>
+                    <p className="text-xl font-semibold text-gray-900">{dash?.sla.breachedOpen ?? 0} / {dash?.sla.atRisk ?? 0}</p>
+                    <p className="text-xs text-gray-600 mt-1">Open requests past or near their SLA</p>
                   </div>
                 </div>
               </div>
 
               {/* Modal Footer */}
               <div className="bg-gray-50 px-3 py-2 flex justify-end gap-3 border-t">
-                <button onClick={() => setShowSLAModal(false)} className="px-6 py-2 bg-gray-200 text-gray-800 rounded-lg font-medium hover:bg-gray-300 transition-colors">
+                <Button variant="outline" onClick={() => setShowSLAModal(false)}>
                   Close
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={() => router.push('/after-sales-service/dashboard/analytics')}
-                  className="px-6 py-2 bg-orange-600 text-white rounded-lg font-medium hover:bg-orange-700 transition-colors flex items-center gap-2"
                 >
                   View Full Analytics
-                  <ArrowRight className="h-4 w-4" />
-                </button>
+                  <ArrowRight />
+                </Button>
               </div>
             </div>
           </div>

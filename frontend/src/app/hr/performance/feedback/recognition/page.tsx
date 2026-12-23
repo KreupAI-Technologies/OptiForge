@@ -1,7 +1,8 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useCallback, useEffect, useState } from 'react';
-import { Award, MessageCircle, Plus, ThumbsUp, Trash2, X } from 'lucide-react';
+import { MessageCircle, Plus, ThumbsUp, Trash2, X } from 'lucide-react';
 import {
   HrPerformanceService,
   RECOGNITION_CATEGORIES,
@@ -34,24 +35,24 @@ function GiveDialog({ onClose, onSaved }: { onClose: () => void; onSaved: () => 
     }
   };
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" role="dialog" aria-modal="true">
       <form
         onSubmit={(e) => {
           e.preventDefault();
           void save();
         }}
-        className="flex max-h-[90vh] w-full max-w-lg flex-col rounded-lg bg-white shadow-xl"
+        className="flex max-h-[90vh] w-full max-w-lg flex-col rounded-lg bg-white"
       >
-        <div className="flex items-start justify-between border-b px-5 py-3">
+        <div className="flex items-start justify-between border-b px-3 py-2">
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">Give recognition</h2>
+            <h2 className="text-base font-semibold text-gray-900">Give recognition</h2>
             <p className="text-sm text-gray-600">Sent in your name.</p>
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="text-gray-400 hover:text-gray-700">
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="space-y-3 overflow-y-auto px-5 py-4">
+        <div className="space-y-3 overflow-y-auto px-3 py-3">
           {error && <Notice kind="error">{error}</Notice>}
           <label className="block text-sm font-medium text-gray-700">
             Recognise
@@ -90,13 +91,13 @@ function GiveDialog({ onClose, onSaved }: { onClose: () => void; onSaved: () => 
             </select>
           </label>
         </div>
-        <div className="flex justify-end gap-2 border-t px-5 py-3">
-          <button type="button" onClick={onClose} className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+        <div className="flex justify-end gap-2 border-t px-3 py-2">
+          <Button variant="outline" type="button" onClick={onClose}>
             Cancel
-          </button>
-          <button type="submit" disabled={busy} className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50">
+          </Button>
+          <Button type="submit" disabled={busy}>
             {busy ? 'Sending…' : 'Recognise'}
-          </button>
+          </Button>
         </div>
       </form>
     </div>
@@ -144,10 +145,10 @@ function Comments({ id }: { id: string }) {
         }}
         className="mt-2 flex gap-2"
       >
-        <input value={body} onChange={(e) => setBody(e.target.value)} placeholder="Add a comment" className="flex-1 rounded-lg border border-gray-300 px-3 py-1.5 text-sm" />
-        <button type="submit" disabled={busy || !body.trim()} className="rounded-lg bg-teal-600 px-3 py-1.5 text-sm text-white disabled:opacity-50">
+        <input value={body} onChange={(e) => setBody(e.target.value)} placeholder="Add a comment" className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm" />
+        <Button size="sm" type="submit" disabled={busy || !body.trim()}>
           Post
-        </button>
+        </Button>
       </form>
     </div>
   );
@@ -187,20 +188,19 @@ export default function RecognitionPage() {
   const people = new Set(rows.map((r) => r.toEmployeeId ?? r.toEmployeeName)).size;
 
   return (
-    <div className="w-full px-3 py-2">
-      <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
+    <div className="p-3">
+      <div className="mb-2 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold text-gray-900">
-            <Award className="h-6 w-6 text-teal-600" />
+          <h1 className="flex items-center gap-2 text-xl font-semibold text-gray-900">
             Recognition Wall
           </h1>
           <p className="mt-1 text-sm text-gray-600">Recognition is sent in your name. Private recognition is shown only to you and the recipient.</p>
         </div>
-        <button onClick={() => setGiving(true)} className="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700">
-          <Plus className="h-4 w-4" /> Give recognition
-        </button>
+        <Button onClick={() => setGiving(true)}>
+          <Plus /> Give recognition
+        </Button>
       </div>
-      <div className="mb-3 grid grid-cols-3 gap-3">
+      <div className="mb-2 grid grid-cols-3 gap-2">
         {[
           { label: 'Recognitions', value: rows.length },
           { label: 'This month', value: thisMonth },
@@ -208,12 +208,12 @@ export default function RecognitionPage() {
         ].map((c) => (
           <div key={c.label} className="rounded-lg border border-gray-200 bg-white p-3">
             <div className="text-sm text-gray-600">{c.label}</div>
-            <div className="mt-1 text-2xl font-bold text-gray-900">{c.value}</div>
+            <div className="mt-1 text-xl font-semibold text-gray-900">{c.value}</div>
           </div>
         ))}
       </div>
       <div className="mb-3">
-        <select value={category} onChange={(e) => setCategory(e.target.value)} className="rounded-lg border border-gray-300 px-3 py-2 text-sm" aria-label="Category">
+        <select value={category} onChange={(e) => setCategory(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm" aria-label="Category">
           <option value="all">All categories</option>
           {RECOGNITION_CATEGORIES.map((c) => (
             <option key={c} value={c}>
@@ -225,9 +225,9 @@ export default function RecognitionPage() {
       {loading && <Notice kind="info">Loading…</Notice>}
       {error && <Notice kind="error">{error}</Notice>}
       {!loading && !error && rows.length === 0 && <p className="text-sm text-gray-500">No recognition yet. Be the first to recognise a colleague.</p>}
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid gap-2 md:grid-cols-2">
         {shown.map((r) => (
-          <div key={r.id} className="rounded-lg border border-gray-200 bg-white p-4">
+          <div key={r.id} className="rounded-lg border border-gray-200 bg-white p-3">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <p className="font-semibold text-gray-900">{r.title}</p>
@@ -236,13 +236,13 @@ export default function RecognitionPage() {
                 </p>
               </div>
               <div className="text-right">
-                <span className="rounded-full bg-teal-50 px-2 py-0.5 text-xs text-teal-800">{categoryLabel(String(r.category ?? ''))}</span>
-                {r.visibility === 'private' && <span className="ml-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-700">private</span>}
+                <span className="rounded bg-teal-50 px-1.5 py-0.5 text-xs text-teal-800">{categoryLabel(String(r.category ?? ''))}</span>
+                {r.visibility === 'private' && <span className="ml-1 rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-700">private</span>}
                 <div className="mt-1 text-xs text-gray-400">{String(r.createdAt ?? '').slice(0, 10)}</div>
               </div>
             </div>
             <p className="mt-2 whitespace-pre-wrap text-sm text-gray-800">{r.message}</p>
-            <div className="mt-3 flex items-center gap-4 text-sm">
+            <div className="mt-3 flex items-center gap-3 text-sm">
               <button
                 onClick={() => void run(() => HrPerformanceService.likeRecognition(r.id))}
                 aria-pressed={Boolean(r.likedByMe)}

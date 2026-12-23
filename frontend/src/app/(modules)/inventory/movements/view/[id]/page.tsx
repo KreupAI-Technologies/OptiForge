@@ -1,4 +1,6 @@
 'use client';
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { use, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Package, CheckCircle, XCircle, Clock, FileText, Download, Send, BookCheck, TrendingUp, TrendingDown } from 'lucide-react';
@@ -95,10 +97,10 @@ export default function StockMovementViewPage({ params: paramsPromise }: { param
     }
   };
 
-  if (entry.loading && !e) return <div className="p-6 text-gray-600">Loading stock movement…</div>;
+  if (entry.loading && !e) return <div className="p-3 text-gray-600">Loading stock movement…</div>;
   if (entry.error || !e) {
     return (
-      <div className="p-6 space-y-3">
+      <div className="p-3 space-y-2">
         <button onClick={() => router.back()} className="flex items-center gap-2 text-gray-600"><ArrowLeft className="w-4 h-4" /> Back</button>
         <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg p-3 text-sm">{entry.error ?? 'Stock movement not found'}</div>
       </div>
@@ -117,14 +119,14 @@ export default function StockMovementViewPage({ params: paramsPromise }: { param
   ];
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       <div className="flex items-start justify-between">
         <div className="flex items-start gap-2">
-          <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg"><ArrowLeft className="w-5 h-5 text-gray-600" /></button>
+          <Button variant="ghost" size="icon" onClick={() => router.back()}><ArrowLeft /></Button>
           <div>
             <div className="flex items-center gap-3 mb-1">
-              <h1 className="text-3xl font-bold text-gray-900 font-mono">{e.entryNumber}</h1>
-              <span className={`px-3 py-1 rounded-full text-sm font-semibold ${STATUS_CLASS[e.status] ?? 'bg-gray-100 text-gray-700'}`}>{e.status}</span>
+              <h1 className="text-xl font-semibold text-gray-900 font-mono">{e.entryNumber}</h1>
+              <span className={`px-1.5 py-0.5 rounded text-xs font-semibold ${STATUS_CLASS[e.status] ?? 'bg-gray-100 text-gray-700'}`}>{e.status}</span>
             </div>
             <div className="flex items-center gap-2 text-sm text-gray-600">
               {inbound ? <TrendingUp className="w-4 h-4 text-green-600" /> : <TrendingDown className="w-4 h-4 text-red-600" />}
@@ -136,29 +138,29 @@ export default function StockMovementViewPage({ params: paramsPromise }: { param
           </div>
         </div>
         <div className="flex gap-2">
-          <button
+          <Button
+            variant="outline"
             onClick={() => exportToCsv(`stock-entry-${e.entryNumber}`, lines.map((l) => ({
               line: l.lineNumber, itemCode: l.itemCode, itemName: l.itemName, quantity: n(l.quantity), uom: l.uom, rate: n(l.rate), amount: n(l.amount),
               from: l.fromLocationName ?? l.fromLocationId ?? '', to: l.toLocationName ?? l.toLocationId ?? '', batch: l.batchNumber ?? '',
             })))}
-            className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
           >
-            <Download className="w-4 h-4" /> Export
-          </button>
+            <Download /> Export
+          </Button>
           {e.status === 'Draft' && (
-            <button disabled={busy} onClick={() => act(() => stockEntryService.submitStockEntry(e.id))} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
-              <Send className="w-4 h-4" /> Submit
-            </button>
+            <Button disabled={busy} onClick={() => act(() => stockEntryService.submitStockEntry(e.id))}>
+              <Send /> Submit
+            </Button>
           )}
           {e.status === 'Submitted' && (
-            <button disabled={busy} onClick={() => act(() => stockEntryService.postStockEntry(e.id))} className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50">
-              <BookCheck className="w-4 h-4" /> Post to stock
-            </button>
+            <Button disabled={busy} onClick={() => act(() => stockEntryService.postStockEntry(e.id))}>
+              <BookCheck /> Post to stock
+            </Button>
           )}
           {(e.status === 'Draft' || e.status === 'Submitted') && (
-            <button disabled={busy} onClick={() => act(() => stockEntryService.cancelStockEntry(e.id))} className="flex items-center gap-2 px-4 py-2 border border-red-300 text-red-700 rounded-lg hover:bg-red-50 disabled:opacity-50">
-              <XCircle className="w-4 h-4" /> Cancel
-            </button>
+            <Button variant="outline" disabled={busy} onClick={() => act(() => stockEntryService.cancelStockEntry(e.id))} className="text-red-700">
+              <XCircle /> Cancel
+            </Button>
           )}
         </div>
       </div>
@@ -168,15 +170,15 @@ export default function StockMovementViewPage({ params: paramsPromise }: { param
       <div className="grid grid-cols-4 gap-2">
         <div className="bg-white p-3 rounded-lg border border-gray-200">
           <div className="text-sm text-gray-600">Lines</div>
-          <div className="text-2xl font-bold text-gray-900">{lines.length}</div>
+          <div className="text-xl font-semibold text-gray-900">{lines.length}</div>
         </div>
         <div className="bg-white p-3 rounded-lg border border-gray-200">
           <div className="text-sm text-gray-600">Total quantity</div>
-          <div className="text-2xl font-bold text-gray-900">{totalQty.toLocaleString()}</div>
+          <div className="text-xl font-semibold text-gray-900">{totalQty.toLocaleString()}</div>
         </div>
         <div className="bg-white p-3 rounded-lg border border-gray-200">
           <div className="text-sm text-gray-600">Value ({e.currency})</div>
-          <div className="text-2xl font-bold text-gray-900">{money(n(e.totalValue))}</div>
+          <div className="text-xl font-semibold text-gray-900">{money(n(e.totalValue))}</div>
         </div>
         <div className="bg-white p-3 rounded-lg border border-gray-200">
           <div className="text-sm text-gray-600">Ledger journal</div>
@@ -184,7 +186,7 @@ export default function StockMovementViewPage({ params: paramsPromise }: { param
         </div>
       </div>
 
-      <div className="bg-white p-3 rounded-lg border border-gray-200 grid grid-cols-3 gap-3 text-sm">
+      <div className="bg-white p-3 rounded-lg border border-gray-200 grid grid-cols-3 gap-2 text-sm">
         {([
           ['From warehouse', e.fromWarehouseName],
           ['To warehouse', e.toWarehouseName],
@@ -206,12 +208,12 @@ export default function StockMovementViewPage({ params: paramsPromise }: { param
 
       {tab === 'lines' && (
         <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-gray-50"><tr className="text-left text-gray-600"><th className="p-2">#</th><th>Item</th><th className="text-right">Quantity</th><th className="text-right">Rate</th><th className="text-right">Amount</th><th>From</th><th>To</th><th>Batch / serial</th><th>Remarks</th></tr></thead>
+          <DataGrid emptyText={null}>
+            <thead><tr className="text-gray-600"><th>#</th><th>Item</th><th className="text-right">Quantity</th><th className="text-right">Rate</th><th className="text-right">Amount</th><th>From</th><th>To</th><th>Batch / serial</th><th>Remarks</th></tr></thead>
             <tbody>
               {lines.map((l) => (
-                <tr key={l.id} className="border-t border-gray-100">
-                  <td className="p-2">{l.lineNumber}</td>
+                <tr key={l.id} className="border-t">
+                  <td>{l.lineNumber}</td>
                   <td><div className="font-medium flex items-center gap-1"><Package className="w-4 h-4 text-gray-400" />{l.itemName}</div><div className="text-xs text-gray-500 font-mono">{l.itemCode}</div></td>
                   <td className="text-right">{n(l.quantity).toLocaleString()} {l.uom}</td>
                   <td className="text-right">{n(l.rate).toFixed(2)}</td>
@@ -223,7 +225,7 @@ export default function StockMovementViewPage({ params: paramsPromise }: { param
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       )}
 
@@ -235,12 +237,12 @@ export default function StockMovementViewPage({ params: paramsPromise }: { param
             <p className="text-sm text-gray-500">{impact.loading ? 'Loading…' : impact.error ?? 'No stock movement recorded.'}</p>
           ) : (
             <>
-              <table className="w-full text-sm">
-                <thead><tr className="text-left text-gray-600 border-b"><th className="py-2">Item</th><th>Warehouse</th><th>Movement</th><th className="text-right">Before</th><th className="text-right">After</th></tr></thead>
+              <DataGrid emptyText={null}>
+                <thead><tr className="text-gray-600"><th>Item</th><th>Warehouse</th><th>Movement</th><th className="text-right">Before</th><th className="text-right">After</th></tr></thead>
                 <tbody>
                   {(impact.data ?? []).map((r, i) => (
-                    <tr key={`${r.itemId}-${r.warehouseId}-${r.direction}-${i}`} className="border-b border-gray-100">
-                      <td className="py-2">{r.itemName} <span className="text-xs text-gray-500 font-mono">{r.itemCode}</span></td>
+                    <tr key={`${r.itemId}-${r.warehouseId}-${r.direction}-${i}`}>
+                      <td>{r.itemName} <span className="text-xs text-gray-500 font-mono">{r.itemCode}</span></td>
                       <td>{r.warehouse}</td>
                       <td className={r.direction === 'in' ? 'text-green-700' : 'text-red-700'}>{r.direction === 'in' ? '+' : '−'}{(r.quantity ?? 0).toLocaleString()}</td>
                       <td className="text-right">{(r.before ?? 0).toLocaleString()}</td>
@@ -248,7 +250,7 @@ export default function StockMovementViewPage({ params: paramsPromise }: { param
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
               <p className="text-xs text-gray-500 mt-2">Quantities from the stock ledger of posted entries, before and after this entry.</p>
             </>
           )}
@@ -256,12 +258,12 @@ export default function StockMovementViewPage({ params: paramsPromise }: { param
       )}
 
       {tab === 'history' && (
-        <div className="bg-white rounded-lg border border-gray-200 p-3 space-y-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 space-y-2">
           {history.map((h, i) => {
             const Icon = h.icon;
             return (
               <div key={i} className="flex items-start gap-3">
-                <Icon className="w-5 h-5 text-blue-600 mt-0.5" />
+                <Icon className="w-4 h-4 text-blue-600 mt-0.5" />
                 <div>
                   <div className="font-medium text-gray-900">{h.label}</div>
                   <div className="text-xs text-gray-500 flex items-center gap-1"><Clock className="w-3 h-3" />{when(h.at)}{h.by ? ` · ${h.by}` : ''}</div>

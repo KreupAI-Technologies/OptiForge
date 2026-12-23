@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { exportToCsv } from '@/lib/export';
@@ -14,9 +16,8 @@ import {
   Plus,
   Minus,
   AlertCircle,
-  CheckCircle2,
   Download,
-  Package
+  Package,
 } from 'lucide-react';
 import { ExportComparisonModal } from '@/components/production/bom/BOMExportModals';
 
@@ -131,42 +132,42 @@ export default function BOMComparisonPage() {
   const removedComponents = comparisons.filter(c => c.changeType === 'removed').length;
 
   return (
-    <div className="w-full px-3 py-2">
-      {isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
-      {loadError && !isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</div>)}
+    <div className="p-3">
+      {isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
+      {loadError && !isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
       {/* Inline Header */}
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-2 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <button
             onClick={() => router.back()}
             className="flex items-center gap-2 text-gray-600 hover:text-gray-900"
           >
-            <ArrowLeft className="h-5 w-5" />
+            <ArrowLeft className="h-4 w-4" />
             <span>Back</span>
           </button>
           <div className="h-6 w-px bg-gray-300" />
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">BOM Version Comparison</h1>
+            <h1 className="text-xl font-semibold text-gray-900">BOM Version Comparison</h1>
             <p className="text-sm text-gray-600">Compare components and costs between versions</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="outline"
             onClick={handleExport}
-            className="flex items-center gap-2 bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200"
           >
-            <Download className="h-4 w-4" />
+            <Download />
             Export Report
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Product Info */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex items-center gap-3">
-          <Package className="h-8 w-8 text-blue-600" />
+          <Package className="h-5 w-5 text-blue-600" />
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">{pair ? pair[0].productName || pair[0].productCode : 'No BOM selected'}</h2>
+            <h2 className="text-base font-semibold text-gray-900">{pair ? pair[0].productName || pair[0].productCode : 'No BOM selected'}</h2>
             <p className="text-sm text-gray-600">
               {pair ? (pair[0].productCode === pair[1].productCode ? pair[0].productCode : `${pair[0].productCode} vs ${pair[1].productCode} (different products)`) : boms.length === 0 && !isLoading ? 'Create a BOM first.' : ''}
             </p>
@@ -175,14 +176,14 @@ export default function BOMComparisonPage() {
       </div>
 
       {/* Version Selection */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2 items-center">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Version 1 (newer)</label>
             <select
               value={selectedVersion1}
               onChange={(e) => setSelectedVersion1(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               {boms.map(b => (
                 <option key={b.id} value={b.id}>{bomLabel(b)}</option>
@@ -191,7 +192,7 @@ export default function BOMComparisonPage() {
           </div>
 
           <div className="flex justify-center">
-            <GitCompare className="h-8 w-8 text-gray-400" />
+            <GitCompare className="h-5 w-5 text-gray-400" />
           </div>
 
           <div>
@@ -199,7 +200,7 @@ export default function BOMComparisonPage() {
             <select
               value={selectedVersion2}
               onChange={(e) => setSelectedVersion2(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               {boms.map(b => (
                 <option key={b.id} value={b.id}>{bomLabel(b)}</option>
@@ -208,14 +209,14 @@ export default function BOMComparisonPage() {
           </div>
         </div>
 
-        <div className="mt-4 flex items-center justify-between">
+        <div className="mt-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <input
               type="checkbox"
               id="changesOnly"
               checked={filterChanges === 'changes-only'}
               onChange={(e) => setFilterChanges(e.target.checked ? 'changes-only' : 'all')}
-              className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+              className="rounded border-gray-300 text-blue-600"
             />
             <label htmlFor="changesOnly" className="text-sm text-gray-700">Show changes only</label>
           </div>
@@ -223,40 +224,40 @@ export default function BOMComparisonPage() {
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-blue-900">Total Changes</span>
-            <AlertCircle className="h-5 w-5 text-blue-600" />
+            <span className="text-sm font-medium text-gray-600">Total Changes</span>
+            <AlertCircle className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-blue-900">{changedComponents}</div>
-          <div className="text-xs text-blue-700 mt-1">Components modified</div>
+          <div className="text-xl font-semibold text-gray-900">{changedComponents}</div>
+          <div className="text-xs text-gray-600 mt-1">Components modified</div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-green-900">Added</span>
-            <Plus className="h-5 w-5 text-green-600" />
+            <span className="text-sm font-medium text-gray-600">Added</span>
+            <Plus className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-green-900">{addedComponents}</div>
-          <div className="text-xs text-green-700 mt-1">New components</div>
+          <div className="text-xl font-semibold text-gray-900">{addedComponents}</div>
+          <div className="text-xs text-gray-600 mt-1">New components</div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-red-900">Removed</span>
-            <Minus className="h-5 w-5 text-red-600" />
+            <span className="text-sm font-medium text-gray-600">Removed</span>
+            <Minus className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-red-900">{removedComponents}</div>
-          <div className="text-xs text-red-700 mt-1">Components removed</div>
+          <div className="text-xl font-semibold text-gray-900">{removedComponents}</div>
+          <div className="text-xs text-gray-600 mt-1">Components removed</div>
         </div>
 
-        <div className={`bg-gradient-to-br ${totalCostChange <= 0 ? 'from-green-50 to-green-100' : 'from-red-50 to-red-100'} rounded-lg p-3`}>
+        <div className={` ${totalCostChange <= 0 ? 'bg-green-50' : 'bg-red-50'} rounded-lg p-3`}>
           <div className="flex items-center justify-between mb-2">
             <span className={`text-sm font-medium ${totalCostChange <= 0 ? 'text-green-900' : 'text-red-900'}`}>Cost Impact</span>
-            {totalCostChange <= 0 ? <TrendingDown className="h-5 w-5 text-green-600" /> : <TrendingUp className="h-5 w-5 text-red-600" />}
+            {totalCostChange <= 0 ? <TrendingDown className="h-4 w-4 text-green-600" /> : <TrendingUp className="h-4 w-4 text-red-600" />}
           </div>
-          <div className={`text-2xl font-bold ${totalCostChange <= 0 ? 'text-green-900' : 'text-red-900'}`}>
+          <div className={`text-xl font-semibold ${totalCostChange <= 0 ? 'text-green-900' : 'text-red-900'}`}>
             {totalCostChange > 0 ? '+' : totalCostChange < 0 ? '-' : ''}₹{Math.abs(totalCostChange).toLocaleString('en-IN')}
           </div>
           <div className={`text-xs ${totalCostChange <= 0 ? 'text-green-700' : 'text-red-700'} mt-1`}>
@@ -266,91 +267,91 @@ export default function BOMComparisonPage() {
       </div>
 
       {/* Comparison Table */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Component
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Change Type
                 </th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider" colSpan={2}>
+                <th className="text-center" colSpan={2}>
                   Version 1 ({pair ? `v${pair[0].version}` : ''})
                 </th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider" colSpan={2}>
+                <th className="text-center" colSpan={2}>
                   Version 2 ({pair ? `v${pair[1].version}` : ''})
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Qty Change
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Cost Change
                 </th>
               </tr>
               <tr className="bg-gray-50">
                 <th></th>
                 <th></th>
-                <th className="px-4 py-2 text-xs font-medium text-gray-500">Quantity</th>
-                <th className="px-4 py-2 text-xs font-medium text-gray-500">Total Cost</th>
-                <th className="px-4 py-2 text-xs font-medium text-gray-500">Quantity</th>
-                <th className="px-4 py-2 text-xs font-medium text-gray-500">Total Cost</th>
+                <th>Quantity</th>
+                <th>Total Cost</th>
+                <th>Quantity</th>
+                <th>Total Cost</th>
                 <th></th>
                 <th></th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredComparisons.map((comp) => {
                 const typeInfo = getChangeTypeInfo(comp.changeType);
                 const TypeIcon = typeInfo.icon;
                 return (
-                  <tr key={comp.id} className="hover:bg-gray-50">
-                    <td className="px-4 py-4">
+                  <tr key={comp.id}>
+                    <td>
                       <div>
-                        <div className="text-sm font-medium text-gray-900">{comp.itemName}</div>
+                        <div className="font-medium text-gray-900">{comp.itemName}</div>
                         <div className="text-xs text-gray-500">{comp.itemCode} - {comp.category}</div>
                       </div>
                     </td>
-                    <td className="px-4 py-4">
-                      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${typeInfo.color}`}>
+                    <td>
+                      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${typeInfo.color}`}>
                         <TypeIcon className="h-3 w-3" />
                         {typeInfo.label}
                       </span>
                     </td>
-                    <td className="px-4 py-4 text-center">
+                    <td className="text-center">
                       {comp.version1Quantity !== null ? (
-                        <span className="text-sm text-gray-900">{comp.version1Quantity} {comp.unit}</span>
+                        <span className="text-gray-900">{comp.version1Quantity} {comp.unit}</span>
                       ) : (
-                        <span className="text-sm text-gray-400">-</span>
+                        <span className="text-gray-400">-</span>
                       )}
                     </td>
-                    <td className="px-4 py-4 text-center">
+                    <td className="text-center">
                       {comp.version1TotalCost !== null ? (
-                        <span className="text-sm font-medium text-gray-900">₹{(comp.version1TotalCost ?? 0).toLocaleString()}</span>
+                        <span className="font-medium text-gray-900">₹{(comp.version1TotalCost ?? 0).toLocaleString()}</span>
                       ) : (
-                        <span className="text-sm text-gray-400">-</span>
+                        <span className="text-gray-400">-</span>
                       )}
                     </td>
-                    <td className="px-4 py-4 text-center">
+                    <td className="text-center">
                       {comp.version2Quantity !== null ? (
-                        <span className="text-sm text-gray-900">{comp.version2Quantity} {comp.unit}</span>
+                        <span className="text-gray-900">{comp.version2Quantity} {comp.unit}</span>
                       ) : (
-                        <span className="text-sm text-gray-400">-</span>
+                        <span className="text-gray-400">-</span>
                       )}
                     </td>
-                    <td className="px-4 py-4 text-center">
+                    <td className="text-center">
                       {comp.version2TotalCost !== null ? (
-                        <span className="text-sm font-medium text-gray-900">₹{(comp.version2TotalCost ?? 0).toLocaleString()}</span>
+                        <span className="font-medium text-gray-900">₹{(comp.version2TotalCost ?? 0).toLocaleString()}</span>
                       ) : (
-                        <span className="text-sm text-gray-400">-</span>
+                        <span className="text-gray-400">-</span>
                       )}
                     </td>
-                    <td className="px-4 py-4">
+                    <td>
                       {renderChangeIndicator(comp.quantityChange, comp.quantityChangePercent, 'quantity')}
                     </td>
-                    <td className="px-4 py-4">
+                    <td>
                       {renderChangeIndicator(comp.costChange, comp.costChangePercent, 'cost')}
                     </td>
                   </tr>
@@ -359,33 +360,33 @@ export default function BOMComparisonPage() {
             </tbody>
             <tfoot className="bg-gray-50 border-t-2 border-gray-300">
               <tr>
-                <td colSpan={3} className="px-4 py-3 text-right text-sm font-semibold text-gray-900">
+                <td colSpan={3} className="text-right font-semibold text-gray-900">
                   Total Manufacturing Cost:
                 </td>
-                <td className="px-4 py-3 text-center text-sm font-bold text-blue-900">
+                <td className="text-center font-semibold text-gray-900">
                   ₹{version1Total.toLocaleString()}
                 </td>
-                <td className="px-4 py-3"></td>
-                <td className="px-4 py-3 text-center text-sm font-bold text-blue-900">
+                <td></td>
+                <td className="text-center font-semibold text-gray-900">
                   ₹{version2Total.toLocaleString()}
                 </td>
-                <td className="px-4 py-3"></td>
-                <td className="px-4 py-3">
+                <td></td>
+                <td>
                   <div className={`flex items-center gap-1 ${totalCostChange >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                     {totalCostChange >= 0 ? <TrendingDown className="h-4 w-4" /> : <TrendingUp className="h-4 w-4" />}
-                    <span className="text-sm font-bold">
+                    <span className="font-semibold">
                       {totalCostChange >= 0 ? '-' : '+'}₹{Math.abs(totalCostChange).toLocaleString()}
                     </span>
                   </div>
                 </td>
               </tr>
             </tfoot>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* Footer Info */}
-      <div className="mt-4 text-sm text-gray-600">
+      <div className="mt-3 text-sm text-gray-600">
         Showing {filteredComparisons.length} of {comparisons.length} components
       </div>
 

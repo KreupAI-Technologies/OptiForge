@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, {
   useState,
@@ -162,12 +163,12 @@ export function ProgressiveLoad<T>({
 
   // Default loading renderer
   const defaultLoadingRenderer = (prog: number) => (
-    <div className="flex flex-col items-center justify-center p-8">
+    <div className="flex flex-col items-center justify-center p-3">
       <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mb-2" />
       {showProgress && (
         <div className="w-48 h-2 bg-gray-200 rounded-full overflow-hidden">
           <div
-            className="h-full bg-blue-600 transition-all duration-300"
+            className="h-full bg-blue-600"
             style={{ width: `${prog}%` }}
           />
         </div>
@@ -177,19 +178,18 @@ export function ProgressiveLoad<T>({
 
   // Default error renderer
   const defaultErrorRenderer = (err: Error, retry: () => void) => (
-    <div className="flex flex-col items-center justify-center p-8 text-center">
+    <div className="flex flex-col items-center justify-center p-3 text-center">
       <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mb-2">
         <svg className="w-6 h-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
         </svg>
       </div>
       <p className="text-gray-600 dark:text-gray-400 mb-2">{err.message}</p>
-      <button
+      <Button
         onClick={retry}
-        className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
       >
         Try Again
-      </button>
+      </Button>
     </div>
   );
 
@@ -437,10 +437,7 @@ export function ProgressiveImage({
         <img
           src={currentSrc}
           alt={alt}
-          className={`
-            w-full h-full object-cover
-            transition-all duration-500
-            ${phase === 'high' ? 'opacity-100 blur-0' : 'opacity-90 blur-sm'}
+          className={`w-full h-full object-cover ${phase === 'high' ? 'opacity-100 blur-0' : 'opacity-90 blur-sm'}
           `}
         />
       )}
@@ -521,7 +518,7 @@ export function LoadingProgressBar({
   progress,
   showPercentage = false,
   height = '4px',
-  color = '#3B82F6',
+  color = 'var(--chart-1)',
   backgroundColor = '#E5E7EB',
   animated = true,
   className = '',
@@ -533,7 +530,7 @@ export function LoadingProgressBar({
         style={{ height, backgroundColor }}
       >
         <div
-          className={`h-full rounded-full ${animated ? 'transition-all duration-300' : ''}`}
+          className={`h-full rounded-full ${animated ? '' : ''}`}
           style={{
             width: `${Math.min(Math.max(progress, 0), 100)}%`,
             backgroundColor: color,

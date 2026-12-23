@@ -1,21 +1,17 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   TrendingUp,
-  Plus,
-  Edit2,
   Eye,
   Search,
-  Truck,
-  Calendar,
-  Clock,
   DollarSign,
   AlertCircle,
-  CheckCircle,
   BarChart3,
   Activity,
-  Percent
+  Percent,
 } from 'lucide-react';
 import { LogisticsService } from '@/services/logistics.service';
 
@@ -171,94 +167,93 @@ export default function FleetUtilizationPage() {
   });
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
-            <TrendingUp className="w-8 h-8 text-purple-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
             <span>Fleet Utilization</span>
           </h1>
           <p className="text-gray-600 mt-1">Analyze vehicle utilization, revenue, and profitability</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button onClick={() => router.push('/reports/logistics/fleet')} className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 flex items-center space-x-2">
-            <BarChart3 className="w-4 h-4" />
+          <Button onClick={() => router.push('/reports/logistics/fleet')}>
+            <BarChart3 />
             <span>View Analytics</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading vehicles…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Percent className="w-8 h-8 text-purple-600" />
-            <span className="text-2xl font-bold text-purple-900">{avgUtilization.toFixed(1)}%</span>
+            <Percent className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{avgUtilization.toFixed(1)}%</span>
           </div>
-          <div className="text-sm font-medium text-purple-700">Avg Utilization</div>
-          <div className="text-xs text-purple-600 mt-1">Fleet Average</div>
+          <div className="text-sm font-medium text-gray-600">Avg Utilization</div>
+          <div className="text-xs text-gray-600 mt-1">Fleet Average</div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <DollarSign className="w-8 h-8 text-green-600" />
-            <span className="text-2xl font-bold text-green-900">₹{(totalRevenue / 1000000).toFixed(1)}M</span>
+            <DollarSign className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">₹{(totalRevenue / 1000000).toFixed(1)}M</span>
           </div>
-          <div className="text-sm font-medium text-green-700">Total Revenue</div>
-          <div className="text-xs text-green-600 mt-1">₹{totalRevenue.toLocaleString()}</div>
+          <div className="text-sm font-medium text-gray-600">Total Revenue</div>
+          <div className="text-xs text-gray-600 mt-1">₹{totalRevenue.toLocaleString()}</div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <TrendingUp className="w-8 h-8 text-blue-600" />
-            <span className="text-2xl font-bold text-blue-900">₹{(totalProfitability / 1000000).toFixed(1)}M</span>
+            <TrendingUp className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">₹{(totalProfitability / 1000000).toFixed(1)}M</span>
           </div>
-          <div className="text-sm font-medium text-blue-700">Total Profit</div>
-          <div className="text-xs text-blue-600 mt-1">₹{totalProfitability.toLocaleString()}</div>
+          <div className="text-sm font-medium text-gray-600">Total Profit</div>
+          <div className="text-xs text-gray-600 mt-1">₹{totalProfitability.toLocaleString()}</div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Activity className="w-8 h-8 text-orange-600" />
-            <span className="text-2xl font-bold text-orange-900">{avgProfitMargin.toFixed(1)}%</span>
+            <Activity className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{avgProfitMargin.toFixed(1)}%</span>
           </div>
-          <div className="text-sm font-medium text-orange-700">Avg Profit Margin</div>
-          <div className="text-xs text-orange-600 mt-1">Fleet Average</div>
+          <div className="text-sm font-medium text-gray-600">Avg Profit Margin</div>
+          <div className="text-xs text-gray-600 mt-1">Fleet Average</div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow p-3">
+      <div className="bg-white rounded-lg p-3">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
           <div className="relative">
-            <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search vehicles..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="active">Active</option>
@@ -270,7 +265,7 @@ export default function FleetUtilizationPage() {
           <select
             value={selectedType}
             onChange={(e) => setSelectedType(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Vehicle Types</option>
             <option value="18-Ft Truck">18-Ft Truck</option>
@@ -284,7 +279,7 @@ export default function FleetUtilizationPage() {
           <select
             value={selectedPerformance}
             onChange={(e) => setSelectedPerformance(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Performance</option>
             <option value="excellent">Excellent</option>
@@ -296,33 +291,33 @@ export default function FleetUtilizationPage() {
       </div>
 
       {/* Utilization Table */}
-      <div className="bg-white rounded-lg shadow overflow-hidden">
+      <div className="bg-white rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Vehicle Details</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Utilization</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Days Breakdown</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Trips & Distance</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Revenue</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Costs</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Profitability</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Performance</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                <th>Vehicle Details</th>
+                <th>Utilization</th>
+                <th>Days Breakdown</th>
+                <th>Trips & Distance</th>
+                <th>Revenue</th>
+                <th>Costs</th>
+                <th>Profitability</th>
+                <th>Performance</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredData.map((vehicle) => (
-                <tr key={vehicle.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+                <tr key={vehicle.id}>
+                  <td>
                     <div className="font-medium text-gray-900">{vehicle.vehicleNumber}</div>
-                    <div className="text-sm text-gray-600">{vehicle.vehicleType}</div>
+                    <div className="text-gray-600">{vehicle.vehicleType}</div>
                     <div className="text-xs text-gray-500 mt-1">{vehicle.make} {vehicle.model}</div>
                     <div className="text-xs text-gray-500">{vehicle.driverName}</div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className={`text-2xl font-bold ${getUtilizationColor(vehicle.utilizationPercentage)}`}>
+                  <td>
+                    <div className={`text-xl font-semibold ${getUtilizationColor(vehicle.utilizationPercentage)}`}>
                       {Number(vehicle.utilizationPercentage ?? 0).toFixed(1)}%
                     </div>
                     <div className="flex-1 bg-gray-200 rounded-full h-2 w-24 mt-2">
@@ -337,113 +332,59 @@ export default function FleetUtilizationPage() {
                     </div>
                     <div className="text-xs text-gray-500 mt-1">Load: {vehicle.loadCapacityUtilization}%</div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm text-green-600">Active: {vehicle.activeDays} days</div>
-                    <div className="text-sm text-yellow-600">Idle: {vehicle.idleDays} days</div>
-                    <div className="text-sm text-orange-600">Maintenance: {vehicle.maintenanceDays} days</div>
+                  <td>
+                    <div className="text-green-600">Active: {vehicle.activeDays} days</div>
+                    <div className="text-yellow-600">Idle: {vehicle.idleDays} days</div>
+                    <div className="text-orange-600">Maintenance: {vehicle.maintenanceDays} days</div>
                     <div className="text-xs text-gray-500 mt-1">Total: {vehicle.totalDays} days</div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="text-sm font-medium text-gray-900">{vehicle.totalTrips} trips</div>
-                    <div className="text-sm text-gray-600">{(vehicle.totalDistance ?? 0).toLocaleString()} km</div>
+                  <td>
+                    <div className="font-medium text-gray-900">{vehicle.totalTrips} trips</div>
+                    <div className="text-gray-600">{(vehicle.totalDistance ?? 0).toLocaleString()} km</div>
                     <div className="text-xs text-gray-500 mt-1">Avg: {vehicle.avgTripDistance} km/trip</div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="text-sm font-bold text-gray-900">₹{(vehicle.totalRevenue ?? 0).toLocaleString()}</div>
+                  <td>
+                    <div className="font-semibold text-gray-900">₹{(vehicle.totalRevenue ?? 0).toLocaleString()}</div>
                     <div className="text-xs text-gray-600">₹{vehicle.revenuePerKm}/km</div>
                     <div className="text-xs text-gray-600">₹{vehicle.revenuePerDay}/day</div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="text-sm text-gray-900">₹{(vehicle.operatingCost ?? 0).toLocaleString()}</div>
+                  <td>
+                    <div className="text-gray-900">₹{(vehicle.operatingCost ?? 0).toLocaleString()}</div>
                     <div className="text-xs text-gray-600">Fuel: ₹{(vehicle.fuelCost ?? 0).toLocaleString()}</div>
                     <div className="text-xs text-gray-600">Maint: ₹{(vehicle.maintenanceCost ?? 0).toLocaleString()}</div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="text-sm font-bold text-green-600">₹{(vehicle.profitability ?? 0).toLocaleString()}</div>
-                    <div className={`text-sm font-medium ${getProfitMarginColor(vehicle.profitMargin)}`}>
+                  <td>
+                    <div className="font-semibold text-green-600">₹{(vehicle.profitability ?? 0).toLocaleString()}</div>
+                    <div className={`font-medium ${getProfitMarginColor(vehicle.profitMargin)}`}>
                       {Number(vehicle.profitMargin ?? 0).toFixed(1)}% margin
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getPerformanceColor(vehicle.performanceRating)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getPerformanceColor(vehicle.performanceRating)}`}>
                       {(vehicle.performanceRating ?? '').toUpperCase()}
                     </span>
                     <div className="mt-2">
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(vehicle.currentStatus)}`}>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(vehicle.currentStatus)}`}>
                         {(vehicle.currentStatus ?? '').toUpperCase()}
                       </span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm">
+                  <td>
                     <div className="flex items-center space-x-2">
-                      <button onClick={() => setDialog({ mode: 'view', record: rawOf.current.get(vehicle) })} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                        <Eye className="w-4 h-4 text-gray-600" />
+                      <Button variant="outline" size="sm" onClick={() => setDialog({ mode: 'view', record: rawOf.current.get(vehicle) })}>
+                        <Eye />
                         <span className="text-gray-700">View</span>
-                      </button>
-                      <button onClick={() => router.push('/reports/logistics/fleet')} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                        <BarChart3 className="w-4 h-4 text-gray-600" />
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={() => router.push('/reports/logistics/fleet')}>
+                        <BarChart3 />
                         <span className="text-gray-700">Analytics</span>
-                      </button>
+                      </Button>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Fleet Utilization Info Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <div className="bg-white rounded-lg shadow p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-purple-100 rounded-lg">
-              <Percent className="w-6 h-6 text-purple-600" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Utilization Analysis</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-3">
-            Track vehicle utilization percentage based on active days, idle days, and maintenance downtime.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Target: 80%+ utilization</div>
-            <div>• Active days vs total available days</div>
-            <div>• Load capacity utilization per trip</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg shadow p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-green-100 rounded-lg">
-              <DollarSign className="w-6 h-6 text-green-600" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Revenue & Profitability</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-3">
-            Monitor revenue per kilometer, operating costs, and profit margins for each vehicle.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Revenue per km and per day</div>
-            <div>• Operating cost breakdown</div>
-            <div>• Target: 25%+ profit margin</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg shadow p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-orange-100 rounded-lg">
-              <TrendingUp className="w-6 h-6 text-orange-600" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Performance Recommendations</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-3">
-            Get actionable recommendations to improve utilization, reduce idle time, and increase profitability.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Reduce idle and maintenance days</div>
-            <div>• Improve load capacity utilization</div>
-            <div>• Optimize route assignments</div>
-          </div>
+          </DataGrid>
         </div>
       </div>
       <RecordDialogHost

@@ -1,21 +1,20 @@
 'use client';
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { ProductionPlanningWiring } from '@/services/production/production-planning-wiring.service';
 import {
-    ArrowLeft,
-    CheckCircle,
-    XCircle,
-    AlertCircle,
-    FileText,
-    Package,
-    DollarSign,
-    Users,
-    Calendar,
-    ClipboardCheck,
-    Send,
+  ArrowLeft,
+  CheckCircle,
+  XCircle,
+  AlertCircle,
+  FileText,
+  Users,
+  Calendar,
+  ClipboardCheck,
+  Send,
 } from 'lucide-react';
 
 interface VerificationCheck {
@@ -122,11 +121,11 @@ export default function BOMVerificationPage() {
     const getCheckIcon = (status: string) => {
         switch (status) {
             case 'Pass':
-                return <CheckCircle className="w-5 h-5 text-green-600" />;
+                return <CheckCircle className="w-4 h-4 text-green-600" />;
             case 'Warning':
-                return <AlertCircle className="w-5 h-5 text-yellow-600" />;
+                return <AlertCircle className="w-4 h-4 text-yellow-600" />;
             case 'Fail':
-                return <XCircle className="w-5 h-5 text-red-600" />;
+                return <XCircle className="w-4 h-4 text-red-600" />;
             default:
                 return null;
         }
@@ -140,20 +139,20 @@ export default function BOMVerificationPage() {
     };
 
     return (
-        <div className="w-full h-screen overflow-y-auto overflow-x-hidden bg-gray-50">
-            <div className="px-3 py-2 space-y-3">
+        <div className="w-full h-screen overflow-y-auto overflow-x-hidden">
+            <div className="px-3 py-2 space-y-2">
                 {/* Header */}
                 <div className="bg-white rounded-lg border border-gray-200 p-3">
                     <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-2">
                             <Link
                                 href="/production/bom"
-                                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                                className={buttonVariants({ variant: 'ghost', size: 'icon' })}
                             >
-                                <ArrowLeft className="w-5 h-5" />
+                                <ArrowLeft />
                             </Link>
                             <div>
-                                <h1 className="text-3xl font-bold text-gray-900">
+                                <h1 className="text-xl font-semibold text-gray-900">
                                     BOM Verification & Completeness Check
                                 </h1>
                                 <p className="text-sm text-gray-600 mt-1">
@@ -165,18 +164,18 @@ export default function BOMVerificationPage() {
                 </div>
 
                 {loading && (
-                    <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+                    <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
                         Loading BOM verifications…
                     </div>
                 )}
                 {notice && (
-                    <div className="flex items-center justify-between rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+                    <div className="flex items-center justify-between rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
                         <span>{notice}</span>
                         <button onClick={() => setNotice(null)} className="text-blue-500 hover:text-blue-800">Dismiss</button>
                     </div>
                 )}
                 {error && !loading && (
-                    <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                         {error}
                     </div>
                 )}
@@ -187,36 +186,36 @@ export default function BOMVerificationPage() {
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-gray-600">Total BOMs</p>
-                                <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
+                                <p className="text-xl font-semibold text-gray-900">{stats.total}</p>
                             </div>
-                            <FileText className="w-8 h-8 text-gray-600" />
+                            <FileText className="w-5 h-5 text-gray-600" />
                         </div>
                     </div>
                     <div className="bg-white p-3 rounded-lg border border-gray-200">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-gray-600">Verified</p>
-                                <p className="text-2xl font-bold text-green-600">{stats.verified}</p>
+                                <p className="text-xl font-semibold text-green-600">{stats.verified}</p>
                             </div>
-                            <CheckCircle className="w-8 h-8 text-green-600" />
+                            <CheckCircle className="w-5 h-5 text-green-600" />
                         </div>
                     </div>
                     <div className="bg-white p-3 rounded-lg border border-gray-200">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-gray-600">In Review</p>
-                                <p className="text-2xl font-bold text-yellow-600">{stats.inReview}</p>
+                                <p className="text-xl font-semibold text-yellow-600">{stats.inReview}</p>
                             </div>
-                            <AlertCircle className="w-8 h-8 text-yellow-600" />
+                            <AlertCircle className="w-5 h-5 text-yellow-600" />
                         </div>
                     </div>
                     <div className="bg-white p-3 rounded-lg border border-gray-200">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-gray-600">Failed</p>
-                                <p className="text-2xl font-bold text-red-600">{stats.failed}</p>
+                                <p className="text-xl font-semibold text-red-600">{stats.failed}</p>
                             </div>
-                            <XCircle className="w-8 h-8 text-red-600" />
+                            <XCircle className="w-5 h-5 text-red-600" />
                         </div>
                     </div>
                 </div>
@@ -224,20 +223,20 @@ export default function BOMVerificationPage() {
                 {/* Verifications List */}
                 <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
                     <div className="px-3 py-2 border-b border-gray-200 bg-gray-50">
-                        <h2 className="text-lg font-semibold text-gray-900">BOM Verification Status</h2>
+                        <h2 className="text-base font-semibold text-gray-900">BOM Verification Status</h2>
                     </div>
                     <div className="divide-y divide-gray-200">
                         {verifications.map((verification) => (
-                            <div key={verification.id} className="p-6 hover:bg-gray-50">
+                            <div key={verification.id} className="p-3 hover:bg-gray-50">
                                 <div className="flex items-start justify-between">
                                     <div className="flex-1">
-                                        <div className="mb-3">
-                                            <h3 className="text-lg font-semibold text-gray-900">
+                                        <div className="mb-2">
+                                            <h3 className="text-sm font-semibold text-gray-900">
                                                 {verification.bomCode} - {verification.productName}
                                             </h3>
                                         </div>
 
-                                        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3 text-sm">
+                                        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2 text-sm">
                                             <div>
                                                 <p className="text-xs text-gray-500">Verification Date</p>
                                                 <p className="font-medium text-gray-900 flex items-center gap-1">
@@ -264,7 +263,7 @@ export default function BOMVerificationPage() {
                                             </div>
                                         </div>
 
-                                        <div className="mb-3">
+                                        <div className="mb-2">
                                             <div className="flex items-center justify-between text-sm mb-1">
                                                 <span className="text-gray-600">Verification Progress</span>
                                                 <span className="font-medium text-gray-900">{verification.completeness}%</span>
@@ -305,29 +304,30 @@ export default function BOMVerificationPage() {
                                     </div>
 
                                     <div className="ml-6 flex flex-col items-end gap-3">
-                                        <span className={`px-3 py-1 text-xs font-medium rounded-full ${getStatusColor(verification.status)}`}>
+                                        <span className={`px-1.5 py-0.5 text-xs font-medium rounded ${getStatusColor(verification.status)}`}>
                                             {verification.status}
                                         </span>
                                         <div className="flex items-center gap-2">
-                                            <button
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
                                                 onClick={() => {
                                                     setSelectedVerification(verification);
                                                     setShowDetailsModal(true);
                                                 }}
-                                                className="px-3 py-2 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 text-xs font-medium"
                                             >
-                                                <ClipboardCheck className="w-4 h-4 inline mr-1" />
+                                                <ClipboardCheck />
                                                 View Details
-                                            </button>
+                                            </Button>
                                             {verification.status === 'Verified' && !verification.submittedToProcurement && (
-                                                <button
+                                                <Button
+                                                    size="sm"
                                                     onClick={() => submitToProcurement(verification)}
                                                     disabled={submitting === verification.id}
-                                                    className="px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-xs font-medium disabled:opacity-50"
                                                 >
-                                                    <Send className="w-4 h-4 inline mr-1" />
+                                                    <Send />
                                                     Submit
-                                                </button>
+                                                </Button>
                                             )}
                                         </div>
                                     </div>
@@ -339,24 +339,24 @@ export default function BOMVerificationPage() {
 
                 {/* Details Modal */}
                 {showDetailsModal && selectedVerification && (
-                    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                        <div className="bg-white rounded-lg p-3 max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+                    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+                        <div className="bg-white rounded-lg p-3 max-w-3xl w-full mx-3 max-h-[90vh] overflow-y-auto">
                             <div className="flex items-center justify-between mb-2">
-                                <h2 className="text-2xl font-bold text-gray-900">Verification Checklist</h2>
-                                <button
+                                <h2 className="text-base font-semibold text-gray-900">Verification Checklist</h2>
+                                <Button
+                                    variant="ghost"
                                     onClick={() => setShowDetailsModal(false)}
-                                    className="p-2 hover:bg-gray-100 rounded-lg"
                                 >
                                     ✕
-                                </button>
+                                </Button>
                             </div>
 
                             <div className="mb-2">
-                                <h3 className="text-lg font-semibold text-gray-900">{selectedVerification.productName}</h3>
+                                <h3 className="text-sm font-semibold text-gray-900">{selectedVerification.productName}</h3>
                                 <p className="text-sm text-gray-600">{selectedVerification.bomCode}</p>
                             </div>
 
-                            <div className="space-y-3">
+                            <div className="space-y-2">
                                 {(selectedVerification.checks ?? []).map((check) => (
                                     <div
                                         key={check.id}
@@ -366,7 +366,7 @@ export default function BOMVerificationPage() {
                                         <div className="flex-1">
                                             <div className="flex items-center justify-between mb-1">
                                                 <h4 className="text-sm font-semibold text-gray-900">{check.checkName}</h4>
-                                                <span className={`text-xs px-2 py-1 rounded-full ${check.status === 'Pass' ? 'bg-green-100 text-green-800' :
+                                                <span className={`text-xs px-1.5 py-0.5 rounded ${check.status === 'Pass' ? 'bg-green-100 text-green-800' :
                                                         check.status === 'Warning' ? 'bg-yellow-100 text-yellow-800' :
                                                             'bg-red-100 text-red-800'
                                                     }`}>
@@ -380,21 +380,20 @@ export default function BOMVerificationPage() {
                                 ))}
                             </div>
 
-                            <div className="mt-6 flex justify-end gap-3">
-                                <button
+                            <div className="mt-3 flex justify-end gap-3">
+                                <Button
+                                    variant="outline"
                                     onClick={() => setShowDetailsModal(false)}
-                                    className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
                                 >
                                     Close
-                                </button>
+                                </Button>
                                 {selectedVerification.status === 'Verified' && !selectedVerification.submittedToProcurement && (
-                                    <button
+                                    <Button
                                         onClick={() => submitToProcurement(selectedVerification)}
                                         disabled={submitting === selectedVerification.id}
-                                        className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
                                     >
                                         Submit to Procurement
-                                    </button>
+                                    </Button>
                                 )}
                             </div>
                         </div>
@@ -404,7 +403,7 @@ export default function BOMVerificationPage() {
                 {/* Info Box */}
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
                     <div className="flex items-start gap-3">
-                        <AlertCircle className="w-5 h-5 text-blue-600 mt-0.5" />
+                        <AlertCircle className="w-4 h-4 text-blue-600 mt-0.5" />
                         <div>
                             <h3 className="text-sm font-medium text-blue-900">About BOM Verification</h3>
                             <p className="text-sm text-blue-700 mt-1">

@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { buttonVariants } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -56,33 +58,33 @@ export default function CPQContractsPage() {
   }, []);
 
   return (
-    <div className="w-full h-full px-4 py-2">
-      <div className="mb-3 flex justify-between items-center">
+    <div className="p-3">
+      <div className="mb-2 flex justify-between items-center">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Contracts</h2>
+          <h1 className="text-xl font-semibold text-gray-900">Contracts</h1>
           <p className="text-sm text-gray-600 mt-1">Manage contract lifecycle from generation to execution</p>
         </div>
         <Link
           href="/cpq/contracts/generate"
-          className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2"
+          className={buttonVariants()}
         >
-          <Plus className="h-4 w-4" />
+          <Plus />
           New Contract
         </Link>
       </div>
 
       {/* Child hub links */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 mb-2">
         {childLinks.map((link) => {
           const Icon = link.icon;
           return (
             <Link
               key={link.href}
               href={link.href}
-              className="group bg-white rounded-lg shadow-sm border border-gray-200 p-4 hover:shadow-md transition-all flex items-start gap-3"
+              className="group bg-white rounded-lg border border-gray-200 p-3 flex items-start gap-3"
             >
-              <div className={`${link.color} w-10 h-10 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform`}>
-                <Icon className="h-5 w-5 text-white" />
+              <div className="flex-shrink-0 text-gray-400">
+                <Icon className="h-4 w-4" />
               </div>
               <div>
                 <h3 className="font-semibold text-gray-900 group-hover:text-blue-600">{link.name}</h3>
@@ -94,60 +96,60 @@ export default function CPQContractsPage() {
       </div>
 
       {/* Contracts list */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-        <div className="px-4 py-3 border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900">All Contracts</h3>
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+        <div className="px-3 py-2 border-b border-gray-200">
+          <h3 className="text-sm font-semibold text-gray-900">All Contracts</h3>
         </div>
 
         {error && (
-          <div className="m-4 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="m-4 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             <AlertCircle className="h-4 w-4" />
             <span>{error}</span>
           </div>
         )}
 
         {loading ? (
-          <div className="flex items-center gap-2 text-gray-500 p-6">
+          <div className="flex items-center gap-2 text-gray-500 p-3">
             <Loader2 className="h-4 w-4 animate-spin" />
             <span className="text-sm">Loading contracts…</span>
           </div>
         ) : contracts.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-center">
-            <FileText className="h-10 w-10 text-gray-300 mb-2" />
+          <div className="flex flex-col items-center justify-center py-6 text-center">
+            <FileText className="h-5 w-5 text-gray-300 mb-2" />
             <p className="text-gray-500 text-sm">No contracts found.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b border-gray-200">
+            <DataGrid emptyText={null}>
+              <thead>
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Contract #</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Title</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Customer</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Type</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Value</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Status</th>
+                  <th>Contract #</th>
+                  <th>Title</th>
+                  <th>Customer</th>
+                  <th>Type</th>
+                  <th>Value</th>
+                  <th>Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody>
                 {contracts.map((c) => (
-                  <tr key={c.id} className="hover:bg-gray-50">
-                    <td className="px-4 py-3 text-sm font-medium text-blue-600"><Link href={`/cpq/contracts/${c.id}`} className="hover:underline">{c.contractNumber}</Link></td>
-                    <td className="px-4 py-3 text-sm text-gray-600">{c.name}</td>
-                    <td className="px-4 py-3 text-sm text-gray-600">{c.customerName}</td>
-                    <td className="px-4 py-3 text-sm text-gray-600 capitalize">{(c.contractType ?? '').replace(/_/g, ' ')}</td>
-                    <td className="px-4 py-3 text-sm text-gray-900">
+                  <tr key={c.id}>
+                    <td className="font-medium text-blue-600"><Link href={`/cpq/contracts/${c.id}`} className="hover:underline">{c.contractNumber}</Link></td>
+                    <td className="text-gray-600">{c.name}</td>
+                    <td className="text-gray-600">{c.customerName}</td>
+                    <td className="text-gray-600 capitalize">{(c.contractType ?? '').replace(/_/g, ' ')}</td>
+                    <td className="text-gray-900">
                       {c.currency} {Number(c.totalValue || 0).toLocaleString()}
                     </td>
-                    <td className="px-4 py-3">
-                      <span className={`inline-flex px-2 py-1 rounded-full text-xs font-medium border ${statusColor(c.status)}`}>
+                    <td>
+                      <span className={`inline-flex px-1.5 py-0.5 rounded text-xs font-medium border ${statusColor(c.status)}`}>
                         {c.status}
                       </span>
                     </td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         )}
       </div>

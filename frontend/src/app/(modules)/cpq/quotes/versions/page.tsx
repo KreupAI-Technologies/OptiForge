@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -11,13 +12,12 @@ import {
   Eye,
   Copy,
   FileText,
-  AlertCircle,
   TrendingUp,
   TrendingDown,
   GitCompare,
   Clock,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
 } from 'lucide-react'
 import { ViewVersionModal, CompareVersionsModal, VersionTimelineModal, FilterModal } from '@/components/cpq/QuoteVersionModals'
 import { cpqAnalyticsLiveService } from '@/services/cpq/cpq-analytics-live.service'
@@ -248,78 +248,78 @@ export default function CPQQuotesVersionsPage() {
   const avgVersionsPerQuote = totalVersions / (Object.keys(groupedVersions).length || 1)
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {/* Action Buttons */}
-      <div className="mb-3 flex justify-end">
+      <div className="mb-2 flex justify-end">
         <div className="flex items-center gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={() => setIsFilterModalOpen(true)}
-            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
           >
-            <Filter className="h-4 w-4" />
+            <Filter />
             Filter
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={handleExport}
-            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
           >
-            <Download className="h-4 w-4" />
+            <Download />
             Export
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total Versions</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{totalVersions}</p>
-              <p className="text-xs text-blue-700 mt-1">All quote revisions</p>
+              <p className="text-sm font-medium text-gray-600">Total Versions</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{totalVersions}</p>
+              <p className="text-xs text-gray-600 mt-1">All quote revisions</p>
             </div>
-            <GitBranch className="h-10 w-10 text-blue-600" />
+            <GitBranch className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-5 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Current Versions</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{currentVersions}</p>
-              <p className="text-xs text-green-700 mt-1">Active quotes</p>
+              <p className="text-sm font-medium text-gray-600">Current Versions</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{currentVersions}</p>
+              <p className="text-xs text-gray-600 mt-1">Active quotes</p>
             </div>
-            <FileText className="h-10 w-10 text-green-600" />
+            <FileText className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-5 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Avg Revisions</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{avgVersionsPerQuote.toFixed(1)}</p>
-              <p className="text-xs text-purple-700 mt-1">Per quote</p>
+              <p className="text-sm font-medium text-gray-600">Avg Revisions</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{avgVersionsPerQuote.toFixed(1)}</p>
+              <p className="text-xs text-gray-600 mt-1">Per quote</p>
             </div>
-            <GitBranch className="h-10 w-10 text-purple-600" />
+            <GitBranch className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-5 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Unique Quotes</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">
+              <p className="text-sm font-medium text-gray-600">Unique Quotes</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 {Object.keys(groupedVersions).length}
               </p>
-              <p className="text-xs text-orange-700 mt-1">With versions</p>
+              <p className="text-xs text-gray-600 mt-1">With versions</p>
             </div>
-            <FileText className="h-10 w-10 text-orange-600" />
+            <FileText className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Status Filter */}
-      <div className="mb-3 flex gap-3">
+      <div className="mb-2 flex gap-3">
         <button
           onClick={() => handleStatusFilter(null)}
           className={`px-4 py-2 ${
@@ -365,13 +365,13 @@ export default function CPQQuotesVersionsPage() {
       {/* Search Bar */}
       <div className="mb-3">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
           <input
             type="text"
             placeholder="Search by quote number, customer, version, or created by..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
       </div>
@@ -379,8 +379,8 @@ export default function CPQQuotesVersionsPage() {
       {/* Grouped Versions Display */}
       <div className="space-y-2">
         {Object.keys(groupedVersions).length === 0 ? (
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8 text-center">
-            <GitBranch className="h-12 w-12 text-gray-400 mb-3" />
+          <div className="bg-white rounded-lg border border-gray-200 p-3 text-center">
+            <GitBranch className="h-5 w-5 text-gray-400 mb-3" />
             <p className="text-gray-600">No versions found matching your filters</p>
           </div>
         ) : (
@@ -390,11 +390,11 @@ export default function CPQQuotesVersionsPage() {
             const versionCount = quoteVersions.length
 
             return (
-              <div key={quoteNumber} className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+              <div key={quoteNumber} className="bg-white rounded-lg border border-gray-200 overflow-hidden">
                 {/* Quote Header - Always Visible */}
                 <div
                   onClick={() => toggleQuoteExpansion(quoteNumber)}
-                  className="bg-gradient-to-r from-blue-50 to-indigo-50 px-3 py-2 cursor-pointer hover:from-blue-100 hover:to-indigo-100 transition-colors border-b border-gray-200"
+                  className="bg-white px-3 py-2 cursor-pointer transition-colors border-b border-gray-200"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
@@ -405,12 +405,12 @@ export default function CPQQuotesVersionsPage() {
                         }}
                         className="text-blue-600 hover:text-blue-800 transition-colors"
                       >
-                        {isExpanded ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
+                        {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                       </button>
                       <div>
                         <div className="flex items-center gap-3">
-                          <h3 className="text-lg font-semibold text-blue-900">{quoteNumber}</h3>
-                          <span className="px-2 py-1 text-xs font-medium bg-blue-100 text-blue-700 rounded-full">
+                          <h3 className="text-sm font-semibold text-blue-900">{quoteNumber}</h3>
+                          <span className="px-1.5 py-0.5 text-xs font-medium bg-blue-100 text-blue-700 rounded">
                             {versionCount} version{versionCount > 1 ? 's' : ''}
                           </span>
                         </div>
@@ -420,34 +420,36 @@ export default function CPQQuotesVersionsPage() {
                     <div className="flex items-center gap-2">
                       <div className="text-right">
                         <p className="text-sm text-gray-600">Current Version</p>
-                        <p className="text-lg font-bold text-gray-900">{currentVersion.version}</p>
+                        <p className="text-base font-semibold text-gray-900">{currentVersion.version}</p>
                       </div>
                       <div className="text-right">
                         <p className="text-sm text-gray-600">Current Value</p>
-                        <p className="text-lg font-bold text-gray-900">{money(currentVersion.value, currentVersion.currency)}</p>
+                        <p className="text-base font-semibold text-gray-900">{money(currentVersion.value, currentVersion.currency)}</p>
                       </div>
                       <div className="flex items-center gap-2">
-                        <button
+                        <Button
+                          variant="outline"
+                          size="sm"
                           onClick={(e) => {
                             e.stopPropagation()
                             handleShowTimeline(quoteNumber)
                           }}
-                          className="px-3 py-1.5 text-xs text-purple-700 bg-purple-100 hover:bg-purple-200 rounded-lg transition-colors flex items-center gap-1"
                         >
-                          <Clock className="h-3 w-3" />
+                          <Clock />
                           Timeline
-                        </button>
+                        </Button>
                         {versionCount > 1 && (
-                          <button
+                          <Button
+                            variant="outline"
+                            size="sm"
                             onClick={(e) => {
                               e.stopPropagation()
                               handleCompareVersions(quoteVersions[0], quoteVersions[1])
                             }}
-                            className="px-3 py-1.5 text-xs text-blue-700 bg-blue-100 hover:bg-blue-200 rounded-lg transition-colors flex items-center gap-1"
                           >
-                            <GitCompare className="h-3 w-3" />
+                            <GitCompare />
                             Compare
-                          </button>
+                          </Button>
                         )}
                       </div>
                     </div>
@@ -472,17 +474,17 @@ export default function CPQQuotesVersionsPage() {
                                 version.status === 'sent' ? 'bg-blue-100 border-2 border-blue-500' :
                                 'bg-gray-100 border-2 border-gray-300'
                               }`}>
-                                <span className="text-sm font-bold text-gray-900">{version.version}</span>
+                                <span className="text-sm font-semibold text-gray-900">{version.version}</span>
                               </div>
                             </div>
 
                             {/* Version Info */}
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-3 mb-2">
-                                <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border ${getStatusColor(version.status)}`}>
+                                <span className={`px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded border ${getStatusColor(version.status)}`}>
                                   {version.status}
                                 </span>
-                                <span className={`px-2 py-1 inline-flex items-center gap-1 text-xs leading-5 font-semibold rounded-full border ${getChangeTypeColor(version.changeType)}`}>
+                                <span className={`px-1.5 py-0.5 inline-flex items-center gap-1 text-xs leading-5 font-semibold rounded border ${getChangeTypeColor(version.changeType)}`}>
                                   {getChangeTypeIcon(version.changeType)}
                                   {(version.changeType ?? '').replace('-', ' ')}
                                 </span>
@@ -511,7 +513,7 @@ export default function CPQQuotesVersionsPage() {
                             {/* Value */}
                             <div className="text-right flex-shrink-0">
                               <p className="text-xs text-gray-600 mb-1">Value</p>
-                              <p className="text-lg font-bold text-gray-900">
+                              <p className="text-base font-semibold text-gray-900">
                                 {money(version.value, version.currency)}
                               </p>
                               {idx > 0 && (
@@ -532,37 +534,40 @@ export default function CPQQuotesVersionsPage() {
 
                             {/* Actions */}
                             <div className="flex items-center gap-2 flex-shrink-0">
-                              <button
+                              <Button
+                                variant="ghost"
+                                size="icon"
                                 onClick={(e) => {
                                   e.stopPropagation()
                                   handleViewVersion(version)
                                 }}
-                                className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                                 title="View details"
                               >
-                                <Eye className="h-4 w-4" />
-                              </button>
-                              <button
+                                <Eye />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="icon"
                                 onClick={(e) => {
                                   e.stopPropagation()
                                   void handleCopyVersion(version)
                                 }}
-                                className="p-2 text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
                                 title="Revise into a new version"
                               >
-                                <Copy className="h-4 w-4" />
-                              </button>
+                                <Copy />
+                              </Button>
                               {idx < quoteVersions.length - 1 && (
-                                <button
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
                                   onClick={(e) => {
                                     e.stopPropagation()
                                     handleCompareVersions(version, quoteVersions[idx + 1])
                                   }}
-                                  className="p-2 text-orange-600 hover:bg-orange-50 rounded-lg transition-colors"
                                   title="Compare with previous"
                                 >
-                                  <GitCompare className="h-4 w-4" />
-                                </button>
+                                  <GitCompare />
+                                </Button>
                               )}
                             </div>
                           </div>
@@ -575,20 +580,6 @@ export default function CPQQuotesVersionsPage() {
             )
           })
         )}
-      </div>
-
-      {/* Version Control Info */}
-      <div className="mt-6 bg-purple-50 border border-purple-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-purple-900 mb-2 flex items-center gap-2">
-          <AlertCircle className="h-4 w-4" />
-          Version Control Benefits:
-        </h3>
-        <ul className="text-xs text-purple-700 space-y-1">
-          <li><strong>Change Tracking:</strong> Complete audit trail of all quote modifications</li>
-          <li><strong>Version Comparison:</strong> Compare different versions to see what changed</li>
-          <li><strong>Rollback Capability:</strong> Revert to previous versions if needed</li>
-          <li><strong>Approval Workflow:</strong> Track which versions were sent and approved by customers</li>
-        </ul>
       </div>
 
       {/* Modals */}

@@ -1,8 +1,10 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { FileText, Edit2, Save, X, AlertCircle } from 'lucide-react';
+import { Edit2, Save, X, AlertCircle } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { amountOrNull, ExpenseCategory, ExpenseSettingsService } from '@/services/expense-settings.service';
 
@@ -87,16 +89,15 @@ export default function ExpensePoliciesPage() {
       min={0}
       value={draft?.[key] ?? ''}
       onChange={(e) => draft && setDraft({ ...draft, [key]: e.target.value === '' ? null : Number(e.target.value) })}
-      className="w-28 px-2 py-1 border border-gray-300 rounded focus:ring-2 focus:ring-purple-500 text-sm"
+      className="h-8 w-28 rounded border border-gray-300 px-2 text-sm"
       placeholder={placeholder}
     />
   );
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="p-3 space-y-3">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-          <FileText className="h-6 w-6 text-purple-600" />
+        <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
           Expense Policies
         </h1>
         <p className="text-sm text-gray-600 mt-1">
@@ -114,33 +115,33 @@ export default function ExpensePoliciesPage() {
       )}
       {rowError && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{rowError}</div>}
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-x-auto">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
+        <DataGrid>
+          <thead>
             <tr>
               {['Category', 'Cap per claim', 'Receipt required', 'Receipt only above', 'Submit within (days)', ''].map((h) => (
-                <th key={h} className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">{h}</th>
+                <th key={h}>{h}</th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200">
+          <tbody>
             {isLoading && (
-              <tr><td colSpan={6} className="px-3 py-6 text-center text-sm text-gray-500">Loading…</td></tr>
+              <tr><td colSpan={6} className="text-center text-gray-500">Loading…</td></tr>
             )}
             {!isLoading && !loadError && categories.length === 0 && (
-              <tr><td colSpan={6} className="px-3 py-6 text-center text-sm text-gray-500">No expense categories yet.</td></tr>
+              <tr><td colSpan={6} className="text-center text-gray-500">No expense categories yet.</td></tr>
             )}
             {categories.map((c) => {
               const editing = editingId === c.id && draft;
               const d = draftOf(c);
               return (
                 <tr key={c.id} className={c.isActive ? '' : 'opacity-60'}>
-                  <td className="px-3 py-2 text-sm font-medium text-gray-900">
+                  <td className="font-medium text-gray-900">
                     {c.name}
                     {!c.isActive && <span className="ml-2 text-xs text-gray-500">(inactive)</span>}
                   </td>
-                  <td className="px-3 py-2 text-sm">{editing ? num('maxAmount', 'No limit') : money(d.maxAmount, 'No limit')}</td>
-                  <td className="px-3 py-2 text-sm">
+                  <td>{editing ? num('maxAmount', 'No limit') : money(d.maxAmount, 'No limit')}</td>
+                  <td>
                     {editing ? (
                       <input
                         type="checkbox"
@@ -149,31 +150,31 @@ export default function ExpensePoliciesPage() {
                       />
                     ) : d.requiresReceipt ? 'Yes' : 'No'}
                   </td>
-                  <td className="px-3 py-2 text-sm">
+                  <td>
                     {editing ? num('receiptThreshold', 'Every claim') : d.requiresReceipt ? money(d.receiptThreshold, 'Every claim') : '—'}
                   </td>
-                  <td className="px-3 py-2 text-sm">
+                  <td>
                     {editing ? num('submissionWindowDays', 'No limit') : d.submissionWindowDays ?? 'No limit'}
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     {editing ? (
                       <div className="flex gap-2">
-                        <button onClick={() => save(c)} disabled={saving} className="flex items-center gap-1 px-3 py-1 bg-purple-600 text-white rounded text-sm disabled:opacity-50">
-                          <Save className="h-4 w-4" /> {saving ? 'Saving…' : 'Save'}
-                        </button>
-                        <button onClick={cancel} className="p-1 text-gray-600 hover:bg-gray-100 rounded" title="Cancel"><X className="h-4 w-4" /></button>
+                        <Button size="sm" onClick={() => save(c)} disabled={saving}>
+                          <Save /> {saving ? 'Saving…' : 'Save'}
+                        </Button>
+                        <Button variant="ghost" size="icon" onClick={cancel} className="h-7 w-7" title="Cancel"><X /></Button>
                       </div>
                     ) : (
-                      <button onClick={() => startEdit(c)} className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg" title="Edit policy">
-                        <Edit2 className="h-4 w-4" />
-                      </button>
+                      <Button variant="ghost" size="icon" onClick={() => startEdit(c)} className="h-7 w-7" title="Edit policy">
+                        <Edit2 />
+                      </Button>
                     )}
                   </td>
                 </tr>
               );
             })}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
     </div>
   );

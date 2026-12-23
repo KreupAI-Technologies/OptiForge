@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { AttachmentsService } from '@/services/attachments.service';
 import { apiErrorMessage, listProjectRefs, pmBoq } from '@/services/pm-execution.service';
@@ -17,8 +18,6 @@ import {
   X,
   Trash2,
   Edit2,
-  Eye,
-  Download,
 } from 'lucide-react';
 import { StepIndicator } from '@/components/ui/StepIndicator';
 import {
@@ -331,7 +330,7 @@ export default function UploadBOQEnhancedPage() {
       case 0:
         return (
           <div className="space-y-3">
-            <h2 className="text-xl font-semibold text-gray-900">Document Details</h2>
+            <h2 className="text-base font-semibold text-gray-900">Document Details</h2>
             <p className="text-sm text-gray-600">Enter project and document information</p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -365,7 +364,7 @@ export default function UploadBOQEnhancedPage() {
                   type="text"
                   value={formData.version}
                   onChange={(e) => updateFormData('version', e.target.value)}
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.version ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full px-4 py-2 border rounded-lg ${errors.version ? 'border-red-500' : 'border-gray-300'
                     }`}
                   placeholder="e.g., 1.0"
                 />
@@ -378,7 +377,7 @@ export default function UploadBOQEnhancedPage() {
                   type="text"
                   value="Bill of Quantities (BOQ)"
                   disabled
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-500"
+                  className="h-8 w-full bg-gray-50 text-gray-500 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -388,7 +387,7 @@ export default function UploadBOQEnhancedPage() {
                   value={formData.description}
                   onChange={(e) => updateFormData('description', e.target.value)}
                   rows={3}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Enter brief description of this BOQ version..."
                 />
               </div>
@@ -401,7 +400,7 @@ export default function UploadBOQEnhancedPage() {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-xl font-semibold text-gray-900">File Upload</h2>
+                <h2 className="text-base font-semibold text-gray-900">File Upload</h2>
                 <p className="text-sm text-gray-600">Upload your BOQ document</p>
               </div>
               <HelpIcon content={FIELD_HELP.fileFormat.content} title={FIELD_HELP.fileFormat.title} size="md" />
@@ -411,7 +410,7 @@ export default function UploadBOQEnhancedPage() {
               onDragOver={handleDragOver}
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
-              className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${isDragging
+              className={`border-2 border-dashed rounded-lg p-3 text-center transition-colors ${isDragging
                 ? 'border-blue-500 bg-blue-50'
                 : errors.file
                   ? 'border-red-300 bg-red-50'
@@ -426,7 +425,7 @@ export default function UploadBOQEnhancedPage() {
                 onChange={handleFileInputChange}
               />
               <label htmlFor="file-upload" className="cursor-pointer flex flex-col items-center gap-3">
-                <div className={`p-4 rounded-full ${isDragging ? 'bg-blue-100' : 'bg-gray-100'}`}>
+                <div className={`p-3 rounded-full ${isDragging ? 'bg-blue-100' : 'bg-gray-100'}`}>
                   <Upload className={`w-8 h-8 ${isDragging ? 'text-blue-600' : 'text-gray-500'}`} />
                 </div>
                 <div>
@@ -444,29 +443,30 @@ export default function UploadBOQEnhancedPage() {
             {formData.file && (
               <div className="flex items-center gap-2 p-3 bg-green-50 rounded-lg border border-green-200">
                 {isSpreadsheet(formData.fileName) ? (
-                  <FileSpreadsheet className="w-10 h-10 text-green-600" />
+                  <FileSpreadsheet className="w-5 h-5 text-green-600" />
                 ) : (
-                  <FileText className="w-10 h-10 text-blue-600" />
+                  <FileText className="w-5 h-5 text-blue-600" />
                 )}
                 <div className="flex-1">
                   <p className="font-medium text-gray-900">{formData.fileName}</p>
                   <p className="text-sm text-gray-500">{(formData.fileSize / 1024 / 1024).toFixed(2)} MB</p>
                 </div>
-                <CheckCircle className="w-6 h-6 text-green-600" />
-                <button
+                <CheckCircle className="w-4 h-4 text-green-600" />
+                <Button
+                  variant="ghost"
+                  size="icon"
                   type="button"
                   onClick={() => setFormData(prev => ({ ...prev, file: null, fileName: '', fileSize: 0, boqItems: [] }))}
-                  className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg"
                 >
-                  <Trash2 className="w-5 h-5" />
-                </button>
+                  <Trash2 />
+                </Button>
               </div>
             )}
 
             {formData.file && isSpreadsheet(formData.fileName) && (
               <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
                 <div className="flex items-center gap-2 text-blue-700">
-                  <CheckCircle className="w-5 h-5" />
+                  <CheckCircle className="w-4 h-4" />
                   <span className="font-medium">Spreadsheet</span>
                 </div>
                 <p className="text-sm text-blue-600 mt-1">
@@ -482,7 +482,7 @@ export default function UploadBOQEnhancedPage() {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-xl font-semibold text-gray-900">Preview & Validate</h2>
+                <h2 className="text-base font-semibold text-gray-900">Preview & Validate</h2>
                 <p className="text-sm text-gray-600">Review extracted BOQ items</p>
               </div>
               <HelpIcon content={FIELD_HELP.validation.content} title={FIELD_HELP.validation.title} size="md" />
@@ -491,102 +491,102 @@ export default function UploadBOQEnhancedPage() {
             {/* Summary Cards */}
             <div className="grid grid-cols-4 gap-2">
               <div className="bg-gray-50 rounded-lg p-3 text-center">
-                <p className="text-2xl font-bold text-gray-900">{totals.itemCount}</p>
+                <p className="text-xl font-semibold text-gray-900">{totals.itemCount}</p>
                 <p className="text-sm text-gray-500">Total Items</p>
               </div>
-              <div className="bg-green-50 rounded-lg p-3 text-center">
-                <p className="text-2xl font-bold text-green-600">{totals.validItems}</p>
-                <p className="text-sm text-green-700">Valid</p>
+              <div className="rounded-lg text-center px-3 py-2 bg-white border border-gray-200">
+                <p className="text-xl font-semibold text-gray-900">{totals.validItems}</p>
+                <p className="text-sm text-gray-600">Valid</p>
               </div>
-              <div className="bg-red-50 rounded-lg p-3 text-center">
-                <p className="text-2xl font-bold text-red-600">{totals.invalidItems}</p>
-                <p className="text-sm text-red-700">Issues</p>
+              <div className="rounded-lg text-center px-3 py-2 bg-white border border-gray-200">
+                <p className="text-xl font-semibold text-gray-900">{totals.invalidItems}</p>
+                <p className="text-sm text-gray-600">Issues</p>
               </div>
               <div className="bg-blue-50 rounded-lg p-3 text-center">
-                <p className="text-lg font-bold text-blue-600">{formatCurrency(totals.totalAmount)}</p>
+                <p className="text-base font-semibold text-blue-600">{formatCurrency(totals.totalAmount)}</p>
                 <p className="text-sm text-blue-700">Total Value</p>
               </div>
             </div>
 
             {errors.items && (
               <div className="flex items-center gap-2 p-3 bg-red-50 rounded-lg border border-red-200">
-                <AlertCircle className="w-5 h-5 text-red-600" />
+                <AlertCircle className="w-4 h-4 text-red-600" />
                 <p className="text-sm text-red-700">{errors.items}</p>
               </div>
             )}
 
             {/* BOQ Items Table */}
             <div className="border rounded-lg overflow-hidden">
-              <table className="w-full">
-                <thead className="bg-gray-50">
+              <table className="of-table">
+                <thead>
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Item</th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Description</th>
-                    <th className="px-4 py-3 text-center text-xs font-semibold text-gray-600 uppercase">Unit</th>
-                    <th className="px-4 py-3 text-right text-xs font-semibold text-gray-600 uppercase">Qty</th>
-                    <th className="px-4 py-3 text-right text-xs font-semibold text-gray-600 uppercase">Rate</th>
-                    <th className="px-4 py-3 text-right text-xs font-semibold text-gray-600 uppercase">Amount</th>
-                    <th className="px-4 py-3 text-center text-xs font-semibold text-gray-600 uppercase">Status</th>
-                    <th className="px-4 py-3 text-center text-xs font-semibold text-gray-600 uppercase">Actions</th>
+                    <th>Item</th>
+                    <th>Description</th>
+                    <th className="text-center">Unit</th>
+                    <th className="text-right">Qty</th>
+                    <th className="text-right">Rate</th>
+                    <th className="text-right">Amount</th>
+                    <th className="text-center">Status</th>
+                    <th className="text-center">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody>
                   {(formData.boqItems ?? []).map((item) => (
                     <tr key={item.id} className={`${!item.isValid ? 'bg-red-50' : ''}`}>
-                      <td className="px-4 py-3 text-sm font-medium text-gray-900">{item.item}</td>
-                      <td className="px-4 py-3 text-sm text-gray-700">
+                      <td className="font-medium text-gray-900">{item.item}</td>
+                      <td className="text-gray-700">
                         {editingItem === item.id ? (
                           <input
                             type="text"
                             value={item.description}
                             onChange={(e) => updateBOQItem(item.id, 'description', e.target.value)}
-                            className="w-full px-2 py-1 border border-gray-300 rounded"
+                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           />
                         ) : (
                           item.description
                         )}
                       </td>
-                      <td className="px-4 py-3 text-sm text-gray-600 text-center">{item.unit}</td>
-                      <td className="px-4 py-3 text-sm text-gray-900 text-right">
+                      <td className="text-gray-600 text-center">{item.unit}</td>
+                      <td className="text-gray-900 text-right">
                         {editingItem === item.id ? (
                           <input
                             type="number"
                             value={item.quantity}
                             onChange={(e) => updateBOQItem(item.id, 'quantity', parseFloat(e.target.value))}
-                            className="w-20 px-2 py-1 border border-gray-300 rounded text-right"
+                            className="h-8 w-20 text-right rounded border border-gray-300 px-2 text-sm"
                           />
                         ) : (
                           (item.quantity ?? 0).toLocaleString()
                         )}
                       </td>
-                      <td className="px-4 py-3 text-sm text-gray-900 text-right">
+                      <td className="text-gray-900 text-right">
                         {editingItem === item.id ? (
                           <input
                             type="number"
                             value={item.rate}
                             onChange={(e) => updateBOQItem(item.id, 'rate', parseFloat(e.target.value))}
-                            className="w-24 px-2 py-1 border border-gray-300 rounded text-right"
+                            className="h-8 w-24 text-right rounded border border-gray-300 px-2 text-sm"
                           />
                         ) : (
                           formatCurrency(item.rate)
                         )}
                       </td>
-                      <td className="px-4 py-3 text-sm font-semibold text-gray-900 text-right">
+                      <td className="font-semibold text-gray-900 text-right">
                         {formatCurrency(item.amount)}
                       </td>
-                      <td className="px-4 py-3 text-center">
+                      <td className="text-center">
                         {item.isValid ? (
-                          <CheckCircle className="w-5 h-5 text-green-600" />
+                          <CheckCircle className="w-4 h-4 text-green-600" />
                         ) : (
                           <div className="flex flex-col items-center">
-                            <AlertCircle className="w-5 h-5 text-red-600" />
+                            <AlertCircle className="w-4 h-4 text-red-600" />
                             {item.issues && (
                               <span className="text-xs text-red-600 mt-1">{item.issues[0]}</span>
                             )}
                           </div>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-center">
+                      <td className="text-center">
                         <button
                           type="button"
                           onClick={() => setEditingItem(editingItem === item.id ? null : item.id)}
@@ -600,10 +600,10 @@ export default function UploadBOQEnhancedPage() {
                 </tbody>
                 <tfoot className="bg-gray-50">
                   <tr>
-                    <td colSpan={5} className="px-4 py-3 text-sm font-semibold text-gray-900 text-right">
+                    <td colSpan={5} className="font-semibold text-gray-900 text-right">
                       Grand Total:
                     </td>
-                    <td className="px-4 py-3 text-sm font-bold text-gray-900 text-right">
+                    <td className="font-semibold text-gray-900 text-right">
                       {formatCurrency(totals.totalAmount)}
                     </td>
                     <td colSpan={2}></td>
@@ -618,14 +618,14 @@ export default function UploadBOQEnhancedPage() {
         return (
           <div className="space-y-3">
             <div className="flex items-center gap-2 mb-2">
-              <CheckCircle className="w-6 h-6 text-green-600" />
-              <h2 className="text-xl font-semibold text-gray-900">Confirm Submission</h2>
+              <CheckCircle className="w-4 h-4 text-green-600" />
+              <h2 className="text-base font-semibold text-gray-900">Confirm Submission</h2>
             </div>
 
             <div className="bg-gray-50 rounded-lg p-3 space-y-3">
               {/* Document Summary */}
               <div>
-                <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3">Document Information</h3>
+                <h3 className="text-sm font-semibold text-gray-500 mb-2">Document Information</h3>
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
                     <span className="text-gray-500">Project:</span>
@@ -643,25 +643,25 @@ export default function UploadBOQEnhancedPage() {
               </div>
 
               {/* BOQ Summary */}
-              <div className="border-t pt-4">
-                <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3">BOQ Summary</h3>
+              <div className="border-t pt-3">
+                <h3 className="text-sm font-semibold text-gray-500 mb-2">BOQ Summary</h3>
                 <div className="grid grid-cols-3 gap-2">
                   <div className="bg-white rounded-lg p-3 border">
-                    <p className="text-2xl font-bold text-gray-900">{totals.itemCount}</p>
+                    <p className="text-xl font-semibold text-gray-900">{totals.itemCount}</p>
                     <p className="text-sm text-gray-500">Line Items</p>
                   </div>
                   <div className="bg-white rounded-lg p-3 border">
-                    <p className="text-2xl font-bold text-green-600">{totals.validItems}</p>
+                    <p className="text-xl font-semibold text-green-600">{totals.validItems}</p>
                     <p className="text-sm text-gray-500">Validated Items</p>
                   </div>
                   <div className="bg-white rounded-lg p-3 border">
-                    <p className="text-xl font-bold text-blue-600">{formatCurrency(totals.totalAmount)}</p>
+                    <p className="text-xl font-semibold text-gray-900">{formatCurrency(totals.totalAmount)}</p>
                     <p className="text-sm text-gray-500">Total Value</p>
                   </div>
                 </div>
               </div>
 
-              <label className="flex items-center gap-2 border-t pt-4 text-sm text-gray-700">
+              <label className="flex items-center gap-2 border-t pt-3 text-sm text-gray-700">
                 <input
                   type="checkbox"
                   checked={sendForApproval && (formData.boqItems ?? []).length > 0}
@@ -674,7 +674,7 @@ export default function UploadBOQEnhancedPage() {
               {/* Approval Notice */}
               <div className="bg-yellow-50 rounded-lg p-3 border border-yellow-200">
                 <div className="flex items-start gap-3">
-                  <AlertCircle className="w-5 h-5 text-yellow-600 mt-0.5" />
+                  <AlertCircle className="w-4 h-4 text-yellow-600 mt-0.5" />
                   <div>
                     <p className="text-sm font-medium text-yellow-800">Approval Required</p>
                     <p className="text-sm text-yellow-700 mt-1">
@@ -693,19 +693,20 @@ export default function UploadBOQEnhancedPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       <div className="w-full px-3 py-2">
         {/* Header */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
           <div className="flex items-center gap-2 mb-2">
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => router.back()}
-              className="p-2 hover:bg-gray-100 rounded-lg"
             >
-              <ArrowLeft className="w-5 h-5 text-gray-600" />
-            </button>
+              <ArrowLeft />
+            </Button>
             <div className="flex-1">
-              <h1 className="text-2xl font-bold text-gray-900">Upload Bill of Quantities (BOQ)</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Upload Bill of Quantities (BOQ)</h1>
               <p className="text-sm text-gray-600 mt-1">Phase 1: Project Initiation</p>
             </div>
             <div className="flex items-center gap-2">
@@ -730,7 +731,7 @@ export default function UploadBOQEnhancedPage() {
         </div>
 
         {/* Step Indicator */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
           <StepIndicator
             steps={STEPS}
             currentStep={currentStep}
@@ -740,22 +741,22 @@ export default function UploadBOQEnhancedPage() {
         </div>
 
         {/* Form Content */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
           {renderStepContent()}
           {submitError && <p className="mt-3 text-sm text-red-600">{submitError}</p>}
         </div>
 
         {/* Navigation */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between">
-            <button
+            <Button
+              variant="ghost"
               type="button"
               onClick={() => router.push('/project-management/documents')}
-              className="flex items-center gap-2 px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg"
             >
-              <X className="w-5 h-5" />
+              <X />
               Cancel
-            </button>
+            </Button>
 
             <div className="flex items-center gap-3">
               <button
@@ -767,25 +768,23 @@ export default function UploadBOQEnhancedPage() {
                   : 'text-gray-700 hover:bg-gray-100'
                   }`}
               >
-                <ArrowLeft className="w-5 h-5" />
+                <ArrowLeft className="w-4 h-4" />
                 Previous
               </button>
 
               {currentStep < STEPS.length - 1 ? (
-                <button
+                <Button
                   type="button"
                   onClick={goToNextStep}
-                  className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                 >
                   Next
-                  <ArrowRight className="w-5 h-5" />
-                </button>
+                  <ArrowRight />
+                </Button>
               ) : (
-                <button
+                <Button
                   type="button"
                   onClick={handleSubmit}
                   disabled={isSubmitting}
-                  className="flex items-center gap-2 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
                 >
                   {isSubmitting ? (
                     <>
@@ -794,11 +793,11 @@ export default function UploadBOQEnhancedPage() {
                     </>
                   ) : (
                     <>
-                      <Save className="w-5 h-5" />
+                      <Save className="w-4 h-4" />
                       {sendForApproval && (formData.boqItems ?? []).length > 0 ? 'Save and send for approval' : 'Save draft BOQ'}
                     </>
                   )}
-                </button>
+                </Button>
               )}
             </div>
           </div>

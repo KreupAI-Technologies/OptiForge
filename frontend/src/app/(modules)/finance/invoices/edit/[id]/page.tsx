@@ -1,24 +1,11 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { InvoiceParty, InvoiceService, InvoiceStatus } from '@/services/invoice.service';
 import { InvoicePartyPicker } from '@/components/finance/InvoicePartyPicker';
-import {
-  ArrowLeft,
-  Save,
-  Receipt,
-  Building2,
-  Calendar,
-  Plus,
-  X,
-  Copy,
-  Trash2,
-  MapPin,
-  FileText,
-  IndianRupee,
-  Package,
-} from 'lucide-react';
+import { ArrowLeft, Save, Calendar, Plus, Copy, Trash2 } from 'lucide-react';
 
 interface LineItem {
   id: string;
@@ -68,7 +55,6 @@ const indianStates = [
 ];
 
 const paymentTermsOptions = ['Net 15', 'Net 30', 'Net 45', 'Net 60', 'Due on Receipt'];
-
 
 export default function EditInvoicePage() {
   const router = useRouter();
@@ -155,7 +141,6 @@ export default function EditInvoicePage() {
       cancelled = true;
     };
   }, [invoiceId]);
-
 
   const updateFormData = (field: keyof InvoiceFormData, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -308,47 +293,43 @@ export default function EditInvoicePage() {
   const totals = calculateTotals();
 
   return (
-    <div className="w-full h-screen flex flex-col bg-gray-50">
+    <div className="w-full h-screen flex flex-col">
       <div className="flex-1 overflow-y-auto">
-        <div className="w-full px-3 py-2 w-full max-w-full">
+        <div className="w-full px-3 py-2 max-w-full">
           {/* Header */}
-          <div className="mb-3">
+          <div className="mb-2">
             <button
               onClick={() => router.back()}
               className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 mb-2"
             >
-              <ArrowLeft className="h-5 w-5" />
+              <ArrowLeft className="h-4 w-4" />
               <span className="font-medium">Back to Invoice</span>
             </button>
 
-            <div className="flex items-center space-x-4">
-              <div className="h-12 w-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center">
-                <Receipt className="h-6 w-6 text-white" />
-              </div>
+            <div className="flex items-center space-x-3">
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">Edit Invoice</h1>
+                <h1 className="text-xl font-semibold text-gray-900">Edit Invoice</h1>
                 <p className="text-sm text-gray-600">Update invoice information and line items</p>
               </div>
             </div>
           </div>
 
           {isLoading && (
-            <div className="mb-3 bg-blue-50 border border-blue-200 rounded-lg p-2 text-sm text-blue-700">
+            <div className="mb-2 bg-blue-50 border border-blue-200 rounded-lg p-2 text-sm text-blue-700">
               Loading invoice…
             </div>
           )}
           {loadError && !isLoading && (
-            <div className="mb-3 bg-red-50 border border-red-200 rounded-lg p-2 text-sm text-red-700">
+            <div className="mb-2 bg-red-50 border border-red-200 rounded-lg p-2 text-sm text-red-700">
               {loadError}
             </div>
           )}
 
           {/* Form */}
-          <div className="space-y-3">
+          <div className="space-y-2">
             {/* Basic Invoice Details */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                <Receipt className="h-5 w-5 mr-2 text-blue-600" />
+              <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
                 Invoice Details
               </h2>
 
@@ -361,7 +342,7 @@ export default function EditInvoicePage() {
                     type="text"
                     value={formData.invoiceNumber}
                     onChange={(e) => updateFormData('invoiceNumber', e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="INV-2024-00001"
                   />
                 </div>
@@ -371,12 +352,12 @@ export default function EditInvoicePage() {
                     Invoice Date <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
-                    <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                    <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                     <input
                       type="date"
                       value={formData.invoiceDate}
                       onChange={(e) => updateFormData('invoiceDate', e.target.value)}
-                      className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
@@ -386,12 +367,12 @@ export default function EditInvoicePage() {
                     Due Date <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
-                    <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                    <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                     <input
                       type="date"
                       value={formData.dueDate}
                       onChange={(e) => updateFormData('dueDate', e.target.value)}
-                      className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
@@ -402,7 +383,7 @@ export default function EditInvoicePage() {
                     type="text"
                     value={formData.poReference}
                     onChange={(e) => updateFormData('poReference', e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="PO-2024-00001"
                   />
                 </div>
@@ -412,7 +393,7 @@ export default function EditInvoicePage() {
                   <select
                     value={formData.paymentTerms}
                     onChange={(e) => updateFormData('paymentTerms', e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     {paymentTermsOptions.map(term => (
                       <option key={term} value={term}>{term}</option>
@@ -424,8 +405,7 @@ export default function EditInvoicePage() {
 
             {/* Customer Details */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                <Building2 className="h-5 w-5 mr-2 text-blue-600" />
+              <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
                 {side} Details
               </h2>
 
@@ -443,7 +423,7 @@ export default function EditInvoicePage() {
                     type="text"
                     value={formData.customerGST}
                     onChange={(e) => updateFormData('customerGST', e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="27AAACT2727Q1ZV"
                   />
                 </div>
@@ -454,8 +434,7 @@ export default function EditInvoicePage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
               {/* Billing Address */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <MapPin className="h-5 w-5 mr-2 text-blue-600" />
+                <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
                   Billing Address
                 </h2>
 
@@ -466,7 +445,7 @@ export default function EditInvoicePage() {
                       type="text"
                       value={formData.billingAddress.street}
                       onChange={(e) => updateAddress('billingAddress', 'street', e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-2">
@@ -476,7 +455,7 @@ export default function EditInvoicePage() {
                         type="text"
                         value={formData.billingAddress.city}
                         onChange={(e) => updateAddress('billingAddress', 'city', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -485,7 +464,7 @@ export default function EditInvoicePage() {
                         type="text"
                         value={formData.billingAddress.pincode}
                         onChange={(e) => updateAddress('billingAddress', 'pincode', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -494,7 +473,7 @@ export default function EditInvoicePage() {
                     <select
                       value={formData.billingAddress.state}
                       onChange={(e) => updateAddress('billingAddress', 'state', e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       {indianStates.map(state => (
                         <option key={state} value={state}>{state}</option>
@@ -506,8 +485,7 @@ export default function EditInvoicePage() {
 
               {/* Shipping Address */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <MapPin className="h-5 w-5 mr-2 text-blue-600" />
+                <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
                   Shipping Address
                 </h2>
 
@@ -518,7 +496,7 @@ export default function EditInvoicePage() {
                       type="text"
                       value={formData.shippingAddress.street}
                       onChange={(e) => updateAddress('shippingAddress', 'street', e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-2">
@@ -528,7 +506,7 @@ export default function EditInvoicePage() {
                         type="text"
                         value={formData.shippingAddress.city}
                         onChange={(e) => updateAddress('shippingAddress', 'city', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -537,7 +515,7 @@ export default function EditInvoicePage() {
                         type="text"
                         value={formData.shippingAddress.pincode}
                         onChange={(e) => updateAddress('shippingAddress', 'pincode', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -546,7 +524,7 @@ export default function EditInvoicePage() {
                     <select
                       value={formData.shippingAddress.state}
                       onChange={(e) => updateAddress('shippingAddress', 'state', e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       {indianStates.map(state => (
                         <option key={state} value={state}>{state}</option>
@@ -560,17 +538,15 @@ export default function EditInvoicePage() {
             {/* Line Items */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="flex items-center justify-between mb-2">
-                <h2 className="text-lg font-bold text-gray-900 flex items-center">
-                  <Package className="h-5 w-5 mr-2 text-blue-600" />
+                <h2 className="text-base font-semibold text-gray-900 flex items-center">
                   Line Items
                 </h2>
-                <button
+                <Button
                   onClick={addLineItem}
-                  className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
                 >
-                  <Plus className="h-4 w-4" />
+                  <Plus />
                   <span>Add Item</span>
-                </button>
+                </Button>
               </div>
 
               <div className="space-y-2">
@@ -584,7 +560,7 @@ export default function EditInvoicePage() {
                           type="text"
                           value={item.item}
                           onChange={(e) => updateLineItem(index, 'item', e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="Product/Service name"
                         />
                       </div>
@@ -595,7 +571,7 @@ export default function EditInvoicePage() {
                           type="text"
                           value={item.description}
                           onChange={(e) => updateLineItem(index, 'description', e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="Item description"
                         />
                       </div>
@@ -606,7 +582,7 @@ export default function EditInvoicePage() {
                           type="text"
                           value={item.hsn}
                           onChange={(e) => updateLineItem(index, 'hsn', e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="7208"
                         />
                       </div>
@@ -617,7 +593,7 @@ export default function EditInvoicePage() {
                           type="number"
                           value={item.quantity}
                           onChange={(e) => updateLineItem(index, 'quantity', e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="1"
                         />
                       </div>
@@ -628,7 +604,7 @@ export default function EditInvoicePage() {
                           type="number"
                           value={item.unitPrice}
                           onChange={(e) => updateLineItem(index, 'unitPrice', e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="0.00"
                         />
                       </div>
@@ -638,7 +614,7 @@ export default function EditInvoicePage() {
                         <select
                           value={item.taxType}
                           onChange={(e) => updateLineItem(index, 'taxType', e.target.value as 'CGST+SGST' | 'IGST')}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         >
                           <option value="CGST+SGST">CGST + SGST</option>
                           <option value="IGST">IGST</option>
@@ -650,7 +626,7 @@ export default function EditInvoicePage() {
                         <select
                           value={item.taxRate}
                           onChange={(e) => updateLineItem(index, 'taxRate', e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         >
                           <option value="0">0%</option>
                           <option value="5">5%</option>
@@ -668,21 +644,24 @@ export default function EditInvoicePage() {
                       </div>
 
                       <div className="col-span-12 md:col-span-2 flex items-end space-x-2">
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => duplicateLineItem(index)}
-                          className="flex-1 p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-
+                          className="flex-1"
                         >
-                          <Copy className="h-5 w-5" />
-                        </button>
-                        <button
+                          <Copy />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => removeLineItem(index)}
-                          className="flex-1 p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                          className="text-red-700 flex-1"
 
                           disabled={(formData.lineItems ?? []).length === 1}
                         >
-                          <Trash2 className="h-5 w-5" />
-                        </button>
+                          <Trash2 />
+                        </Button>
                       </div>
                     </div>
                   </div>
@@ -690,7 +669,7 @@ export default function EditInvoicePage() {
               </div>
 
               {/* Totals */}
-              <div className="mt-6 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+              <div className="mt-3 bg-white rounded-lg p-3 border border-gray-200">
                 <div className="max-w-md ml-auto space-y-3">
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-700">Subtotal:</span>
@@ -723,7 +702,7 @@ export default function EditInvoicePage() {
                       <select
                         value={formData.discountType}
                         onChange={(e) => updateFormData('discountType', e.target.value)}
-                        className="px-2 py-1 border border-gray-300 rounded text-xs"
+                        className="h-8 rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="amount">₹</option>
                         <option value="percentage">%</option>
@@ -732,7 +711,7 @@ export default function EditInvoicePage() {
                         type="number"
                         value={formData.discountValue}
                         onChange={(e) => updateFormData('discountValue', e.target.value)}
-                        className="w-24 px-2 py-1 border border-gray-300 rounded text-sm"
+                        className="h-8 w-24 rounded border border-gray-300 px-2 text-sm"
                         placeholder="0"
                       />
                     </div>
@@ -740,8 +719,8 @@ export default function EditInvoicePage() {
 
                   <div className="border-t-2 border-blue-300 pt-3 mt-3">
                     <div className="flex justify-between items-center">
-                      <span className="text-base font-bold text-gray-900">Total Amount:</span>
-                      <span className="text-2xl font-bold text-blue-900">₹{(totals.total ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
+                      <span className="text-base font-semibold text-gray-900">Total Amount:</span>
+                      <span className="text-xl font-semibold text-gray-900">₹{(totals.total ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
                     </div>
                   </div>
                 </div>
@@ -751,29 +730,27 @@ export default function EditInvoicePage() {
             {/* Notes and Terms */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <FileText className="h-5 w-5 mr-2 text-blue-600" />
+                <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
                   Notes
                 </h2>
                 <textarea
                   value={formData.notes}
                   onChange={(e) => updateFormData('notes', e.target.value)}
                   rows={6}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Payment instructions, bank details, etc."
                 />
               </div>
 
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <FileText className="h-5 w-5 mr-2 text-blue-600" />
+                <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
                   Terms & Conditions
                 </h2>
                 <textarea
                   value={formData.termsConditions}
                   onChange={(e) => updateFormData('termsConditions', e.target.value)}
                   rows={6}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Terms and conditions..."
                 />
               </div>
@@ -783,22 +760,21 @@ export default function EditInvoicePage() {
       </div>
 
       {/* Fixed Footer */}
-      <div className="border-t border-gray-200 bg-white px-3 py-4 flex-shrink-0">
+      <div className="border-t border-gray-200 bg-white px-3 py-3 flex-shrink-0">
         <div className="flex items-center justify-between">
-          <button
+          <Button
+            variant="outline"
             onClick={() => router.back()}
-            className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
             disabled={isSubmitting}
-            className="flex items-center space-x-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
           >
-            <Save className="h-5 w-5" />
+            <Save />
             <span>Save Changes</span>
-          </button>
+          </Button>
         </div>
       </div>
     </div>

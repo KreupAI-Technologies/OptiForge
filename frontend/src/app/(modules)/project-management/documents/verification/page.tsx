@@ -13,7 +13,6 @@ import { useToast } from '@/hooks/use-toast';
 import { projectManagementService, Drawing, Project } from '@/services/ProjectManagementService';
 import { AttachmentsService } from '@/services/attachments.service';
 import { useSearchParams } from 'next/navigation';
-import { LayoutGrid, List } from 'lucide-react';
 
 export default function DrawingVerificationPage() {
   const router = useRouter();
@@ -114,26 +113,26 @@ export default function DrawingVerificationPage() {
 
   if (!projectId) {
     return (
-      <div className="w-full py-2 space-y-6">
-        <div className="flex items-center gap-2 mb-3">
+      <div className="w-full py-2 space-y-2">
+        <div className="flex items-center gap-2 mb-2">
           <Button variant="ghost" onClick={() => router.back()} className="p-0 hover:bg-transparent">
             <ArrowLeft className="w-6 h-6 text-gray-600" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Select Project for Verification</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Select Project for Verification</h1>
             <p className="text-sm text-gray-500">Choose a project to verify its layout drawings against BOQ</p>
           </div>
         </div>
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-20">
+          <div className="flex flex-col items-center justify-center py-6">
             <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
-            <p className="mt-4 text-gray-500">Loading projects...</p>
+            <p className="mt-3 text-gray-500">Loading projects...</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
             {projects.map((project) => (
-              <Card key={project.id} className="hover:shadow-md transition-shadow">
+              <Card key={project.id}>
                 <CardHeader className="pb-3">
                   <div className="flex justify-between items-start">
                     <Badge variant="outline" className="mb-2">{project.projectCode}</Badge>
@@ -173,14 +172,14 @@ export default function DrawingVerificationPage() {
   }
 
   return (
-    <div className="w-full py-2 space-y-3">
-      <div className="flex items-center justify-between mb-3">
+    <div className="p-3 space-y-3">
+      <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
           <Button variant="ghost" onClick={() => router.push('/project-management/documents/verification')} className="p-0 hover:bg-transparent">
             <ArrowLeft className="w-6 h-6 text-gray-600" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Drawing Verification</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Drawing Verification</h1>
             <p className="text-sm text-gray-500">
               {selectedProject?.name} • Step 2.1: Verify layout drawings against BOQ
             </p>
@@ -199,11 +198,11 @@ export default function DrawingVerificationPage() {
           </CardHeader>
           <CardContent>
             {loading ? (
-              <p className="text-center py-4">Loading drawings...</p>
+              <p className="text-center py-3">Loading drawings...</p>
             ) : (
               <div className="space-y-2">
                 {drawings.map((drawing) => (
-                  <div key={drawing.id} className="flex items-center justify-between p-3 border rounded-lg bg-white shadow-sm">
+                  <div key={drawing.id} className="flex items-center justify-between p-3 border rounded-lg bg-white">
                     <div className="flex items-center gap-2">
                       <div className="p-2 bg-blue-50 rounded-lg">
                         <FileText className="w-6 h-6 text-blue-600" />
@@ -226,7 +225,7 @@ export default function DrawingVerificationPage() {
                       {drawing.status === 'Pending' ? (
                         <>
                           <Button size="sm" variant="outline" onClick={() => setRejectingId(drawing.id)}>Reject</Button>
-                          <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white" onClick={() => handleVerify(drawing.id)}>Verify</Button>
+                          <Button size="sm"  onClick={() => handleVerify(drawing.id)}>Verify</Button>
                         </>
                       ) : (
                         <Badge variant={drawing.status === 'Verified' ? 'default' : 'destructive'}>
@@ -248,11 +247,11 @@ export default function DrawingVerificationPage() {
             </CardHeader>
             <CardContent className="flex flex-col items-center justify-center py-2 text-center space-y-2">
               {isComplete ? (
-                <div className="p-4 bg-green-100 rounded-full">
+                <div className="p-3 bg-green-100 rounded-full">
                   <CheckCircle className="w-8 h-8 text-green-600" />
                 </div>
               ) : (
-                <div className="p-4 bg-yellow-100 rounded-full">
+                <div className="p-3 bg-yellow-100 rounded-full">
                   <AlertTriangle className="w-8 h-8 text-yellow-600" />
                 </div>
               )}
@@ -289,7 +288,7 @@ export default function DrawingVerificationPage() {
                 />
                 <div className="flex gap-2">
                   <Button size="sm" variant="ghost" onClick={() => setRejectingId(null)}>Cancel</Button>
-                  <Button size="sm" className="bg-red-500 hover:bg-red-600 text-white" onClick={handleReject}>Confirm Rejection</Button>
+                  <Button size="sm"  onClick={handleReject}>Confirm Rejection</Button>
                 </div>
               </CardContent>
             </Card>

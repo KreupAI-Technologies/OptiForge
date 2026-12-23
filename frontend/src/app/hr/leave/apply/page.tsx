@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { AlertCircle, CheckCircle, Info, Send, X } from 'lucide-react';
@@ -118,24 +119,23 @@ export default function ApplyLeavePage() {
   };
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-3">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-          <Send className="w-7 h-7 text-blue-600" />
+        <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
           Apply for Leave
         </h1>
         <p className="text-gray-600 mt-1">Submit a leave application to your approver</p>
       </div>
 
       {loadError && (
-        <div className="bg-red-50 border border-red-200 text-red-800 rounded-lg px-4 py-2 text-sm">{loadError}</div>
+        <div className="bg-red-50 border border-red-200 text-red-800 rounded-lg px-3 py-2 text-sm">{loadError}</div>
       )}
       {submitError && (
-        <div className="bg-red-50 border border-red-200 text-red-800 rounded-lg px-4 py-2 text-sm">{submitError}</div>
+        <div className="bg-red-50 border border-red-200 text-red-800 rounded-lg px-3 py-2 text-sm">{submitError}</div>
       )}
       {submitted && (
         <div className="bg-green-50 border border-green-200 rounded-lg p-3 flex items-start gap-3">
-          <CheckCircle className="w-5 h-5 text-green-600 mt-0.5" />
+          <CheckCircle className="w-4 h-4 text-green-600 mt-0.5" />
           <div className="flex-1 text-sm text-green-800">
             Application {submitted} was submitted for approval.{' '}
             <Link href="/hr/leave/status" className="underline">
@@ -143,34 +143,34 @@ export default function ApplyLeavePage() {
             </Link>
           </div>
           <button onClick={() => setSubmitted(null)} className="text-green-600 hover:text-green-800">
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
       )}
 
       {profile && (
-        <div className="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg p-4 text-white grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="rounded-lg p-3 grid grid-cols-2 md:grid-cols-4 gap-2 border border-gray-200 bg-white">
           <div>
-            <div className="text-lg font-bold">{profile.fullName}</div>
-            <div className="text-sm text-blue-100">{profile.designation || '—'}</div>
+            <div className="text-base font-semibold">{profile.fullName}</div>
+            <div className="text-sm text-gray-600">{profile.designation || '—'}</div>
           </div>
           <div>
-            <div className="text-xs text-blue-100">Employee code</div>
+            <div className="text-xs text-gray-600">Employee code</div>
             <div className="font-mono font-semibold">{profile.employeeCode}</div>
           </div>
           <div>
-            <div className="text-xs text-blue-100">Department</div>
+            <div className="text-xs text-gray-600">Department</div>
             <div className="font-semibold">{profile.department || '—'}</div>
           </div>
           <div>
-            <div className="text-xs text-blue-100">Reporting manager</div>
+            <div className="text-xs text-gray-600">Reporting manager</div>
             <div className="font-semibold">{profile.reportingManager || '—'}</div>
           </div>
         </div>
       )}
 
       {leave && (leave.balances ?? []).length > 0 && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
           {(leave.balances ?? []).map((b) => (
             <button
               key={b.leaveTypeId}
@@ -181,7 +181,7 @@ export default function ApplyLeavePage() {
               }`}
             >
               <div className="text-sm font-semibold text-gray-900">{b.leaveType}</div>
-              <div className="text-2xl font-bold text-gray-900">{b.free}</div>
+              <div className="text-xl font-semibold text-gray-900">{b.free}</div>
               <div className="text-xs text-gray-500">
                 free of {b.allocated} · {b.used} used · {b.pending} pending
               </div>
@@ -190,14 +190,14 @@ export default function ApplyLeavePage() {
         </div>
       )}
 
-      <form onSubmit={submit} className="bg-white rounded-lg border border-gray-200 p-4 space-y-3">
+      <form onSubmit={submit} className="bg-white rounded-lg border border-gray-200 p-3 space-y-3">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <label className="block">
             <span className="text-sm font-medium text-gray-700">Leave type *</span>
             <select
               value={leaveTypeId}
               onChange={(e) => setLeaveTypeId(e.target.value)}
-              className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg"
+              className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="">Select a leave type</option>
               {leave?.types.map((t) => (
@@ -213,7 +213,7 @@ export default function ApplyLeavePage() {
             <select
               value={duration}
               onChange={(e) => setDuration(e.target.value as Duration)}
-              className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg"
+              className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="full-day">Full day(s)</option>
               {(!type || type.allowHalfDay) && <option value="half-day-first">First half</option>}
@@ -229,7 +229,7 @@ export default function ApplyLeavePage() {
                 setFromDate(e.target.value);
                 if (duration !== 'full-day' || !toDate) setToDate(e.target.value);
               }}
-              className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg"
+              className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </label>
           <label className="block">
@@ -240,7 +240,7 @@ export default function ApplyLeavePage() {
               min={fromDate || undefined}
               disabled={duration !== 'full-day'}
               onChange={(e) => setToDate(e.target.value)}
-              className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg disabled:bg-gray-50"
+              className="h-8 mt-1 w-full disabled:bg-gray-50 rounded border border-gray-300 px-2 text-sm"
             />
           </label>
         </div>
@@ -269,7 +269,7 @@ export default function ApplyLeavePage() {
             onChange={(e) => setReason(e.target.value)}
             rows={3}
             maxLength={2000}
-            className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg"
+            className="py-1.5 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
           />
         </label>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -279,7 +279,7 @@ export default function ApplyLeavePage() {
               value={contactPhone}
               onChange={(e) => setContactPhone(e.target.value)}
               maxLength={20}
-              className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg"
+              className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </label>
           <label className="block">
@@ -288,7 +288,7 @@ export default function ApplyLeavePage() {
               value={handoverTo}
               onChange={(e) => setHandoverTo(e.target.value)}
               maxLength={100}
-              className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg"
+              className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </label>
         </div>
@@ -305,17 +305,16 @@ export default function ApplyLeavePage() {
         </label>
 
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={reset} className="px-4 py-2 border border-gray-300 rounded-lg text-sm">
+          <Button variant="outline" type="button" onClick={reset}>
             Clear
-          </button>
-          <button
+          </Button>
+          <Button
             type="submit"
             disabled={!canSubmit}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm disabled:opacity-50 flex items-center gap-2"
           >
-            <Send className="w-4 h-4" />
+            <Send />
             {submitting ? 'Submitting…' : 'Submit application'}
-          </button>
+          </Button>
         </div>
       </form>
     </div>

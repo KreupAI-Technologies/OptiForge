@@ -5,6 +5,8 @@
  * (`/cpq/pricing/<resource>`): list, search, tabs, CSV export, create/edit
  * dialog, activate/deactivate and delete, all against the backend.
  */
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Download, Edit, Plus, Power, RefreshCw, Search, Trash2 } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
@@ -191,13 +193,13 @@ function SubRow({
   return (
     <>
       {columns.map((c) => (
-        <td key={c.key} className="px-1 py-1">
+        <td key={c.key}>
           {c.type === 'select' || c.type === 'product' ? (
             <select
               aria-label={c.label}
               value={value?.[c.key] ?? ''}
               onChange={(e) => onChange({ ...value, [c.key]: e.target.value })}
-              className="w-full rounded border border-gray-300 px-2 py-1 text-sm"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="">—</option>
               {(c.type === 'product'
@@ -216,7 +218,7 @@ function SubRow({
               step="any"
               value={value?.[c.key] ?? ''}
               onChange={(e) => onChange({ ...value, [c.key]: e.target.value })}
-              className="w-full rounded border border-gray-300 px-2 py-1 text-sm"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           )}
         </td>
@@ -392,11 +394,11 @@ function EditDialog({
                 + Add row
               </button>
             </div>
-            <table className="w-full text-xs">
+            <DataGrid>
               <thead>
-                <tr className="text-left text-gray-500">
+                <tr className="text-gray-500">
                   {(f.columns ?? []).map((c) => (
-                    <th key={c.key} className="px-1 font-medium">
+                    <th key={c.key}>
                       {c.label}
                     </th>
                   ))}
@@ -407,7 +409,7 @@ function EditDialog({
                 {rows.map((r, i) => (
                   <tr key={i}>
                     <SubRow products={products} columns={f.columns} value={r} onChange={(v) => update(rows.map((x, j) => (j === i ? v : x)))} />
-                    <td className="px-1">
+                    <td>
                       <button
                         type="button"
                         aria-label="Remove row"
@@ -421,13 +423,13 @@ function EditDialog({
                 ))}
                 {rows.length === 0 && (
                   <tr>
-                    <td colSpan={(f.columns ?? []).length + 1} className="px-1 py-2 text-gray-400">
+                    <td colSpan={(f.columns ?? []).length + 1} className="text-gray-400">
                       No rows yet.
                     </td>
                   </tr>
                 )}
               </tbody>
-            </table>
+            </DataGrid>
             {f.help && <p className="mt-1 text-xs text-gray-500">{f.help}</p>}
           </div>
         );
@@ -436,11 +438,11 @@ function EditDialog({
         return (
           <div key={f.key} className="sm:col-span-2">
             <span className="text-sm font-medium text-gray-700">{label}</span>
-            <table className="w-full text-xs">
+            <DataGrid emptyText={null}>
               <thead>
-                <tr className="text-left text-gray-500">
+                <tr className="text-gray-500">
                   {(f.columns ?? []).map((c) => (
-                    <th key={c.key} className="px-1 font-medium">
+                    <th key={c.key}>
                       {c.label}
                     </th>
                   ))}
@@ -451,7 +453,7 @@ function EditDialog({
                   <SubRow products={products} columns={f.columns} value={draft[f.key] ?? {}} onChange={(v) => set({ [f.key]: v })} />
                 </tr>
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         );
       default:
@@ -496,7 +498,7 @@ function EditDialog({
         }
       }}
     >
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{fields.map(render)}</div>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">{fields.map(render)}</div>
     </Shell>
   );
 }
@@ -559,34 +561,33 @@ export function PricingCrud<T extends Row>(props: PricingCrudProps<T>) {
 
   return (
     <div className="w-full p-3">
-      <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
+      <div className="mb-2 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
+          <h1 className="text-xl font-semibold text-gray-900">{title}</h1>
           <p className="text-sm text-gray-600">{subtitle}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button
+          <Button
+            variant="outline"
             type="button"
             onClick={() => load()}
-            className="flex items-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
           >
-            <RefreshCw className="h-4 w-4" /> Refresh
-          </button>
-          <button
+            <RefreshCw /> Refresh
+          </Button>
+          <Button
+            variant="outline"
             type="button"
             onClick={exportCsv}
             disabled={visible.length === 0}
-            className="flex items-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50"
           >
-            <Download className="h-4 w-4" /> Export CSV
-          </button>
-          <button
+            <Download /> Export CSV
+          </Button>
+          <Button
             type="button"
             onClick={() => setEditing({ row: { ...defaults }, isNew: true })}
-            className="flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-sm text-white hover:bg-blue-700"
           >
-            <Plus className="h-4 w-4" /> New {noun}
-          </button>
+            <Plus /> New {noun}
+          </Button>
         </div>
       </div>
 
@@ -594,11 +595,11 @@ export function PricingCrud<T extends Row>(props: PricingCrudProps<T>) {
       {props.toolbar}
 
       {stats && (
-        <div className="mb-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div className="mb-2 grid grid-cols-2 gap-2 md:grid-cols-4">
           {stats.map((s) => (
             <div key={s.label} className="rounded-lg border border-gray-200 bg-white p-3">
               <p className="text-xs text-gray-500">{s.label}</p>
-              <p className="text-xl font-bold text-gray-900">{s.value(rows)}</p>
+              <p className="text-xl font-semibold text-gray-900">{s.value(rows)}</p>
             </div>
           ))}
         </div>
@@ -611,7 +612,7 @@ export function PricingCrud<T extends Row>(props: PricingCrudProps<T>) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={`Search ${noun}s...`}
-            className="w-full rounded-lg border border-gray-300 py-2 pl-9 pr-3 text-sm"
+            className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
         {tabs && (
@@ -631,51 +632,51 @@ export function PricingCrud<T extends Row>(props: PricingCrudProps<T>) {
       </div>
 
       <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500">
+        <DataGrid>
+          <thead className="text-gray-500">
             <tr>
               {columns.map((c) => (
-                <th key={c.label} className="px-3 py-2 font-medium">
+                <th key={c.label}>
                   {c.label}
                 </th>
               ))}
-              {!props.noActive && <th className="px-3 py-2 font-medium">Status</th>}
-              <th className="px-3 py-2 text-right font-medium">Actions</th>
+              {!props.noActive && <th>Status</th>}
+              <th className="text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody>
             {loading && (
               <tr>
-                <td colSpan={columns.length + 2} className="px-3 py-6 text-center text-gray-500">
+                <td colSpan={columns.length + 2} className="text-center text-gray-500">
                   Loading…
                 </td>
               </tr>
             )}
             {!loading && visible.length === 0 && (
               <tr>
-                <td colSpan={columns.length + 2} className="px-3 py-6 text-center text-gray-500">
+                <td colSpan={columns.length + 2} className="text-center text-gray-500">
                   No {noun}s{query || (tabs && tab) ? ' match the current filter' : ' yet'}.
                 </td>
               </tr>
             )}
             {!loading &&
               visible.map((r) => (
-                <tr key={r.id} className="hover:bg-gray-50">
+                <tr key={r.id}>
                   {columns.map((c) => (
-                    <td key={c.label} className="px-3 py-2 align-top">
+                    <td key={c.label} className="align-top">
                       {c.render(r)}
                     </td>
                   ))}
 {!props.noActive && (
-                  <td className="px-3 py-2 align-top">
+                  <td className="align-top">
                     <span
-                      className={`rounded-full px-2 py-0.5 text-xs font-medium ${r.isActive ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}
+                      className={`rounded px-1.5 py-0.5 text-xs font-medium ${r.isActive ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}
                     >
                       {r.isActive ? 'Active' : 'Inactive'}
                     </span>
                   </td>
                   )}
-                  <td className="whitespace-nowrap px-3 py-2 text-right align-top">
+                  <td className="text-right align-top">
                     {props.rowActions?.(r).map((a) => (
                       <button
                         key={a.label}
@@ -723,7 +724,7 @@ export function PricingCrud<T extends Row>(props: PricingCrudProps<T>) {
                 </tr>
               ))}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
 
       {editing && (

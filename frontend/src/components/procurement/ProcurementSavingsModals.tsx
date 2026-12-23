@@ -1,14 +1,14 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Download } from 'lucide-react';
 import { ModalWrapper } from '@/components/ui/ModalWrapper';
 import {
   procurementSavingsService,
   type SavingsInitiative as ApiInitiative,
 } from '@/services/procurement-savings.service';
-import { exportToCsv } from '@/lib/export';
 import type { SavingsInitiative } from './ProcurementSavings';
 
 const money = (n: number) =>
@@ -85,14 +85,13 @@ export function SavingsBaselinesModal({
       size="xl"
       footer={
         <div className="flex justify-end gap-2">
-          <button onClick={onClose} className="px-4 py-2 border rounded-lg">Cancel</button>
-          <button
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button
             onClick={save}
             disabled={busy || Object.keys(edits).length === 0}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg disabled:opacity-50"
           >
             {busy ? 'Saving…' : 'Save and recalculate'}
-          </button>
+          </Button>
         </div>
       }
     >
@@ -100,9 +99,9 @@ export function SavingsBaselinesModal({
       {rows.length === 0 ? (
         <p className="text-sm text-gray-500">No savings initiatives yet.</p>
       ) : (
-        <table className="w-full text-sm">
+        <table className="of-table">
           <thead>
-            <tr className="text-left text-gray-500">
+            <tr className="text-gray-500">
               <th>Initiative</th><th>Baseline spend</th><th>Current spend</th><th>Realized savings</th>
             </tr>
           </thead>
@@ -111,28 +110,28 @@ export function SavingsBaselinesModal({
               const realized = Math.max(Number(value(r, 'baselineCost')) - Number(value(r, 'currentCost')), 0);
               return (
                 <tr key={r.id} className="border-t">
-                  <td className="py-2">{r.title}</td>
-                  <td className="py-2">
+                  <td>{r.title}</td>
+                  <td>
                     <input
                       type="number"
                       min={0}
                       value={value(r, 'baselineCost')}
                       onChange={(e) => setValue(r, 'baselineCost', e.target.value)}
-                      className="w-32 border rounded px-2 py-1"
+                      className="h-8 w-32 rounded border border-gray-300 px-2 text-sm"
                       aria-label={`Baseline spend for ${r.title}`}
                     />
                   </td>
-                  <td className="py-2">
+                  <td>
                     <input
                       type="number"
                       min={0}
                       value={value(r, 'currentCost')}
                       onChange={(e) => setValue(r, 'currentCost', e.target.value)}
-                      className="w-32 border rounded px-2 py-1"
+                      className="h-8 w-32 rounded border border-gray-300 px-2 text-sm"
                       aria-label={`Current spend for ${r.title}`}
                     />
                   </td>
-                  <td className="py-2">{money(realized)}</td>
+                  <td>{money(realized)}</td>
                 </tr>
               );
             })}
@@ -192,20 +191,6 @@ export function ComparePeriodsModal({
   );
   const change = (a: number, b: number) => (b ? `${percentText(a - b, b, 1)}%` : '—');
 
-  const exportCsv = () =>
-    exportToCsv(
-      `savings-${current.replace(' ', '-')}-vs-${previous.replace(' ', '-')}.csv`,
-      rows.map((r) => ({
-        type: r.type,
-        [`${current} savings`]: r.cur,
-        [`${current} target`]: r.curTarget,
-        [`${current} initiatives`]: r.curCount,
-        [`${previous} savings`]: r.prev,
-        [`${previous} target`]: r.prevTarget,
-        [`${previous} initiatives`]: r.prevCount,
-        change: change(r.cur, r.prev),
-      })),
-    );
 
   return (
     <ModalWrapper
@@ -215,18 +200,11 @@ export function ComparePeriodsModal({
       size="xl"
       footer={
         <div className="flex justify-end gap-2">
-          <button
-            onClick={exportCsv}
-            disabled={rows.length === 0}
-            className="inline-flex items-center gap-1 px-4 py-2 border rounded-lg disabled:opacity-50"
-          >
-            <Download className="h-4 w-4" /> Export
-          </button>
-          <button onClick={onClose} className="px-4 py-2 bg-gray-100 rounded-lg">Close</button>
+          <Button variant="outline" onClick={onClose}>Close</Button>
         </div>
       }
     >
-      <div className="mb-3 flex gap-2 text-sm">
+      <div className="mb-2 flex gap-2 text-sm">
         <button
           onClick={() => setMode('year')}
           className={`px-3 py-1 rounded ${mode === 'year' ? 'bg-blue-600 text-white' : 'bg-gray-100'}`}
@@ -245,29 +223,29 @@ export function ComparePeriodsModal({
           No initiatives end (or start) in {current} or {previous}.
         </p>
       ) : (
-        <table className="w-full text-sm">
+        <DataGrid emptyText={null}>
           <thead>
-            <tr className="text-left text-gray-500">
+            <tr className="text-gray-500">
               <th>Type</th><th>{current}</th><th>{previous}</th><th>Change</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.type} className="border-t">
-                <td className="py-1 capitalize">{(r.type ?? '').replace(/-/g, ' ')}</td>
-                <td className="py-1">{money(r.cur)} <span className="text-gray-500">({r.curCount})</span></td>
-                <td className="py-1">{money(r.prev)} <span className="text-gray-500">({r.prevCount})</span></td>
-                <td className="py-1">{change(r.cur, r.prev)}</td>
+                <td className="capitalize">{(r.type ?? '').replace(/-/g, ' ')}</td>
+                <td>{money(r.cur)} <span className="text-gray-500">({r.curCount})</span></td>
+                <td>{money(r.prev)} <span className="text-gray-500">({r.prevCount})</span></td>
+                <td>{change(r.cur, r.prev)}</td>
               </tr>
             ))}
             <tr className="border-t font-semibold">
-              <td className="py-1">Total</td>
-              <td className="py-1">{money(tot.cur)} ({tot.curCount})</td>
-              <td className="py-1">{money(tot.prev)} ({tot.prevCount})</td>
-              <td className="py-1">{change(tot.cur, tot.prev)}</td>
+              <td>Total</td>
+              <td>{money(tot.cur)} ({tot.curCount})</td>
+              <td>{money(tot.prev)} ({tot.prevCount})</td>
+              <td>{change(tot.cur, tot.prev)}</td>
             </tr>
           </tbody>
-        </table>
+        </DataGrid>
       )}
     </ModalWrapper>
   );

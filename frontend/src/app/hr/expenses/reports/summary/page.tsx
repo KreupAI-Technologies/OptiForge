@@ -1,8 +1,10 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
-import { BarChart3, Download, TrendingUp, TrendingDown, Calendar, Users, Receipt, DollarSign, AlertCircle } from 'lucide-react';
+import { Download, TrendingUp, TrendingDown, Calendar, Users, Receipt, DollarSign, AlertCircle } from 'lucide-react';
 import * as XLSX from '@/lib/xlsx-export';
 import { toast } from '@/hooks/use-toast';
 import { HrPagesService } from '@/services/hr-pages.service';
@@ -183,85 +185,83 @@ export default function ExpenseSummaryPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3 flex justify-between items-start">
+    <div className="p-3">
+      <div className="mb-2 flex justify-between items-start">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <BarChart3 className="h-7 w-7 text-purple-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             Expense Summary
           </h1>
-          <p className="text-sm text-gray-600 mt-1">Comprehensive expense analytics and trends</p>
+          <p className="text-sm text-gray-600 mt-1">Expense analytics and trends</p>
         </div>
-        <button
+        <Button
           onClick={handleExportToExcel}
-          className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-2 font-medium"
         >
-          <Download className="h-5 w-5" />
+          <Download />
           Export Report
-        </button>
+        </Button>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading expense summary…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Key Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg shadow-sm border border-purple-200 p-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm text-purple-700">Total Claims</p>
-            <Receipt className="h-8 w-8 text-purple-400" />
+            <p className="text-sm text-gray-600">Total Claims</p>
+            <Receipt className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-3xl font-bold text-purple-900">{yearlyTotals.totalClaims}</p>
-          <p className="text-xs text-purple-600 mt-1">Year to date</p>
+          <p className="text-xl font-semibold text-gray-900">{yearlyTotals.totalClaims}</p>
+          <p className="text-xs text-gray-600 mt-1">Year to date</p>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg shadow-sm border border-blue-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm text-blue-700">Total Amount</p>
-            <DollarSign className="h-8 w-8 text-blue-400" />
+            <p className="text-sm text-gray-600">Total Amount</p>
+            <DollarSign className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-3xl font-bold text-blue-900">₹{((Number(yearlyTotals.totalAmount) || 0) / 10000000).toFixed(2)}Cr</p>
-          <p className="text-xs text-blue-600 mt-1">All categories</p>
+          <p className="text-xl font-semibold text-gray-900">₹{((Number(yearlyTotals.totalAmount) || 0) / 10000000).toFixed(2)}Cr</p>
+          <p className="text-xs text-gray-600 mt-1">All categories</p>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg shadow-sm border border-green-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm text-green-700">Approval Rate</p>
-            <TrendingUp className="h-8 w-8 text-green-400" />
+            <p className="text-sm text-gray-600">Approval Rate</p>
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-3xl font-bold text-green-900">{approvalRate}%</p>
-          <p className="text-xs text-green-600 mt-1">₹{((Number(yearlyTotals.approvedAmount) || 0) / 100000).toFixed(1)}L approved</p>
+          <p className="text-xl font-semibold text-gray-900">{approvalRate}%</p>
+          <p className="text-xs text-gray-600 mt-1">₹{((Number(yearlyTotals.approvedAmount) || 0) / 100000).toFixed(1)}L approved</p>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg shadow-sm border border-orange-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm text-orange-700">Avg Claim</p>
-            <Users className="h-8 w-8 text-orange-400" />
+            <p className="text-sm text-gray-600">Avg Claim</p>
+            <Users className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-3xl font-bold text-orange-900">₹{(avgClaimAmount / 1000).toFixed(1)}k</p>
-          <p className="text-xs text-orange-600 mt-1">Per expense claim</p>
+          <p className="text-xl font-semibold text-gray-900">₹{(avgClaimAmount / 1000).toFixed(1)}k</p>
+          <p className="text-xs text-gray-600 mt-1">Per expense claim</p>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Year</label>
             <select
               value={selectedYear}
               onChange={(e) => setSelectedYear(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value={currentYear}>{currentYear}</option>
               <option value={currentYear - 1}>{currentYear - 1}</option>
@@ -274,7 +274,7 @@ export default function ExpenseSummaryPage() {
             <select
               value={selectedPeriod}
               onChange={(e) => setSelectedPeriod(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="yearly">Yearly</option>
               <option value="quarterly">Quarterly</option>
@@ -285,42 +285,41 @@ export default function ExpenseSummaryPage() {
       </div>
 
       {/* Monthly Trend */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
-        <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-          <Calendar className="h-5 w-5 text-purple-600" />
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
+        <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
           Monthly Expense Trend
         </h2>
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Month</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Claims</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Amount</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Approved</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rejected</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Pending</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Avg Amount</th>
+                <th>Month</th>
+                <th>Claims</th>
+                <th>Total Amount</th>
+                <th>Approved</th>
+                <th>Rejected</th>
+                <th>Pending</th>
+                <th>Avg Amount</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {monthlyData.map((month) => (
-                <tr key={month.month} className="hover:bg-gray-50">
-                  <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">{month.month}</td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-700">{month.totalClaims}</td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm font-semibold text-gray-900">
+                <tr key={month.month}>
+                  <td className="font-medium text-gray-900">{month.month}</td>
+                  <td className="text-gray-700">{month.totalClaims}</td>
+                  <td className="font-semibold text-gray-900">
                     ₹{((Number(month.totalAmount) || 0) / 100000).toFixed(1)}L
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-green-600">
+                  <td className="text-green-600">
                     ₹{((Number(month.approvedAmount) || 0) / 100000).toFixed(1)}L
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-red-600">
+                  <td className="text-red-600">
                     ₹{((Number(month.rejectedAmount) || 0) / 1000).toFixed(0)}k
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-orange-600">
+                  <td className="text-orange-600">
                     ₹{((Number(month.pendingAmount) || 0) / 1000).toFixed(0)}k
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-700">
+                  <td className="text-gray-700">
                     ₹{((Number(month.avgClaimAmount) || 0) / 1000).toFixed(1)}k
                   </td>
                 </tr>
@@ -328,33 +327,32 @@ export default function ExpenseSummaryPage() {
             </tbody>
             <tfoot className="bg-purple-50">
               <tr>
-                <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-purple-900">TOTAL</td>
-                <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-purple-900">{yearlyTotals.totalClaims}</td>
-                <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-purple-900">
+                <td className="font-semibold text-gray-900">TOTAL</td>
+                <td className="font-semibold text-gray-900">{yearlyTotals.totalClaims}</td>
+                <td className="font-semibold text-gray-900">
                   ₹{((Number(yearlyTotals.totalAmount) || 0) / 10000000).toFixed(2)}Cr
                 </td>
-                <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-green-700">
+                <td className="font-semibold text-green-700">
                   ₹{((Number(yearlyTotals.approvedAmount) || 0) / 10000000).toFixed(2)}Cr
                 </td>
-                <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-red-700">
+                <td className="font-semibold text-red-700">
                   ₹{((Number(yearlyTotals.rejectedAmount) || 0) / 100000).toFixed(1)}L
                 </td>
-                <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-orange-700">
+                <td className="font-semibold text-orange-700">
                   ₹{((Number(yearlyTotals.pendingAmount) || 0) / 100000).toFixed(1)}L
                 </td>
-                <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-purple-900">
+                <td className="font-semibold text-gray-900">
                   ₹{(avgClaimAmount / 1000).toFixed(1)}k
                 </td>
               </tr>
             </tfoot>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* Category Breakdown */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-        <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-          <BarChart3 className="h-5 w-5 text-purple-600" />
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
+        <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
           Expense by Category
         </h2>
         <div className="space-y-2">
@@ -372,7 +370,7 @@ export default function ExpenseSummaryPage() {
               </div>
               <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
                 <div
-                  className="bg-gradient-to-r from-purple-500 to-purple-600 h-full rounded-full"
+                  className="bg-primary-600 h-full rounded-full"
                   style={{ width: `${cat.percentageOfTotal}%` }}
                 />
               </div>
@@ -382,32 +380,32 @@ export default function ExpenseSummaryPage() {
       </div>
 
       {/* Status Summary */}
-      <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-2">
-        <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+      <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-sm font-semibold text-green-900">Approved</h3>
-            <TrendingUp className="h-5 w-5 text-green-600" />
+            <h3 className="text-sm font-semibold text-gray-600">Approved</h3>
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-green-900">₹{((Number(yearlyTotals.approvedAmount) || 0) / 10000000).toFixed(2)}Cr</p>
-          <p className="text-sm text-green-700 mt-1">{approvalRate}% of total claims</p>
+          <p className="text-xl font-semibold text-gray-900">₹{((Number(yearlyTotals.approvedAmount) || 0) / 10000000).toFixed(2)}Cr</p>
+          <p className="text-sm text-gray-600 mt-1">{approvalRate}% of total claims</p>
         </div>
 
-        <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-sm font-semibold text-red-900">Rejected</h3>
-            <TrendingDown className="h-5 w-5 text-red-600" />
+            <h3 className="text-sm font-semibold text-gray-600">Rejected</h3>
+            <TrendingDown className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-red-900">₹{((Number(yearlyTotals.rejectedAmount) || 0) / 100000).toFixed(1)}L</p>
-          <p className="text-sm text-red-700 mt-1">{rejectionRate}% of total claims</p>
+          <p className="text-xl font-semibold text-gray-900">₹{((Number(yearlyTotals.rejectedAmount) || 0) / 100000).toFixed(1)}L</p>
+          <p className="text-sm text-gray-600 mt-1">{rejectionRate}% of total claims</p>
         </div>
 
-        <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-sm font-semibold text-orange-900">Pending</h3>
-            <Calendar className="h-5 w-5 text-orange-600" />
+            <h3 className="text-sm font-semibold text-gray-600">Pending</h3>
+            <Calendar className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-orange-900">₹{((Number(yearlyTotals.pendingAmount) || 0) / 100000).toFixed(1)}L</p>
-          <p className="text-sm text-orange-700 mt-1">{yearlyTotals.totalAmount > 0 ? percentOf(yearlyTotals.pendingAmount, yearlyTotals.totalAmount) : 0}% of total claims</p>
+          <p className="text-xl font-semibold text-gray-900">₹{((Number(yearlyTotals.pendingAmount) || 0) / 100000).toFixed(1)}L</p>
+          <p className="text-sm text-gray-600 mt-1">{yearlyTotals.totalAmount > 0 ? percentOf(yearlyTotals.pendingAmount, yearlyTotals.totalAmount) : 0}% of total claims</p>
         </div>
       </div>
     </div>

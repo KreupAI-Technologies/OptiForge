@@ -1,8 +1,10 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
-import { File, Search, Download, CheckCircle, Clock, AlertCircle, FileText, User, Calendar, X, Mail, Printer, Eye, Send } from 'lucide-react';
+import { File, Search, Download, CheckCircle, Clock, AlertCircle, FileText, User, X, Mail, Printer, Send } from 'lucide-react';
 import { HrPayrollService } from '@/services/hr-payroll.service';
 import { lookup } from '@/lib/lookup';
 
@@ -204,104 +206,104 @@ export default function Form16Page() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900">Form 16 (Part A & B)</h1>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Form 16 (Part A & B)</h1>
         <p className="text-sm text-gray-600 mt-1">TDS Certificate for salary income - Financial Year {selectedFinancialYear}</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading Form 16 records…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {actionError && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {actionError}
         </div>
       )}
       {!isLoading && !loadError && form16Records.length === 0 && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No Form 16 records found.
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-3">
-        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg shadow-sm border border-blue-200 p-3">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium text-blue-700">Total Employees</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{stats.totalEmployees}</p>
+              <p className="text-xs font-medium text-gray-600">Total Employees</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalEmployees}</p>
             </div>
-            <User className="h-6 w-6 text-blue-600" />
+            <User className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-r from-cyan-50 to-blue-50 rounded-lg shadow-sm border border-cyan-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium text-cyan-700">Generated</p>
-              <p className="text-2xl font-bold text-cyan-900 mt-1">{stats.generated}</p>
+              <p className="text-xs font-medium text-gray-600">Generated</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.generated}</p>
             </div>
-            <FileText className="h-6 w-6 text-cyan-600" />
+            <FileText className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg shadow-sm border border-green-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium text-green-700">Issued</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{stats.issued}</p>
+              <p className="text-xs font-medium text-gray-600">Issued</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.issued}</p>
             </div>
-            <CheckCircle className="h-6 w-6 text-green-600" />
+            <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-r from-yellow-50 to-orange-50 rounded-lg shadow-sm border border-yellow-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium text-yellow-700">Draft</p>
-              <p className="text-2xl font-bold text-yellow-900 mt-1">{stats.draft}</p>
+              <p className="text-xs font-medium text-gray-600">Draft</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.draft}</p>
             </div>
-            <Clock className="h-6 w-6 text-yellow-600" />
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg shadow-sm border border-purple-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs font-medium text-purple-700">Total TDS</p>
-              <p className="text-lg font-bold text-purple-900 mt-1">{formatCurrency(stats.totalTDS)}</p>
+              <p className="text-base font-semibold text-purple-900 mt-1">{formatCurrency(stats.totalTDS)}</p>
             </div>
-            <File className="h-6 w-6 text-purple-600" />
+            <File className="h-4 w-4 text-purple-600" />
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
             <input
               type="text"
               placeholder="Search by employee name, ID, or PAN..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <select
             value={selectedFinancialYear}
             onChange={(e) => setSelectedFinancialYear(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             {financialYears.map(fy => (
               <option key={fy} value={fy}>
@@ -312,7 +314,7 @@ export default function Form16Page() {
           <select
             value={selectedDepartment}
             onChange={(e) => setSelectedDepartment(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             {departments.map(dept => (
               <option key={dept} value={dept}>
@@ -323,7 +325,7 @@ export default function Form16Page() {
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             {statuses.map(status => (
               <option key={status} value={status}>
@@ -331,13 +333,12 @@ export default function Form16Page() {
               </option>
             ))}
           </select>
-          <button
+          <Button
             onClick={handleBulkDownload}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
-            <Download className="h-4 w-4" />
+            <Download />
             Bulk Download
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -346,20 +347,20 @@ export default function Form16Page() {
           const StatusIcon = lookup(statusIcons, record.status);
 
           return (
-            <div key={record.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+            <div key={record.id} className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <h3 className="text-lg font-bold text-gray-900">{record.employeeName}</h3>
-                    <span className="px-3 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-700">
+                    <h3 className="text-sm font-semibold text-gray-900">{record.employeeName}</h3>
+                    <span className="px-1.5 py-0.5 text-xs font-semibold rounded bg-gray-100 text-gray-700">
                       {record.employeeId}
                     </span>
-                    <span className={`px-3 py-1 text-xs font-semibold rounded-full flex items-center gap-1 ${statusColors[record.status]}`}>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded flex items-center gap-1 ${statusColors[record.status]}`}>
                       <StatusIcon className="h-3 w-3" />
                       {(record.status ?? '').toUpperCase()}
                     </span>
                     {record.form16Number && (
-                      <span className="px-3 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-700">
+                      <span className="px-1.5 py-0.5 text-xs font-semibold rounded bg-blue-100 text-blue-700">
                         {record.form16Number}
                       </span>
                     )}
@@ -377,17 +378,17 @@ export default function Form16Page() {
                 </div>
                 <div className="text-right">
                   <p className="text-xs text-gray-500 mb-1">Total TDS Deducted</p>
-                  <p className="text-2xl font-bold text-green-600">{formatCurrency(record.totalTDS)}</p>
+                  <p className="text-xl font-semibold text-green-600">{formatCurrency(record.totalTDS)}</p>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
                 <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
-                  <h4 className="text-xs font-semibold text-blue-900 mb-3">Income Details</h4>
+                  <h4 className="text-sm font-semibold text-blue-900 mb-2">Income Details</h4>
                   <div className="space-y-2">
                     <div className="flex justify-between text-xs">
                       <span className="text-blue-700">Total Income</span>
-                      <span className="font-bold text-blue-900">{formatCurrency(record.totalIncome)}</span>
+                      <span className="font-semibold text-blue-900">{formatCurrency(record.totalIncome)}</span>
                     </div>
                     <div className="flex justify-between text-xs">
                       <span className="text-blue-700">Less: Deductions</span>
@@ -395,19 +396,19 @@ export default function Form16Page() {
                     </div>
                     <div className="pt-2 border-t border-blue-300">
                       <div className="flex justify-between text-xs">
-                        <span className="font-bold text-blue-900">Taxable Income</span>
-                        <span className="font-bold text-blue-900">{formatCurrency(record.taxableIncome)}</span>
+                        <span className="font-semibold text-blue-900">Taxable Income</span>
+                        <span className="font-semibold text-blue-900">{formatCurrency(record.taxableIncome)}</span>
                       </div>
                     </div>
                   </div>
                 </div>
 
                 <div className="bg-green-50 rounded-lg p-3 border border-green-200">
-                  <h4 className="text-xs font-semibold text-green-900 mb-3">TDS Details</h4>
+                  <h4 className="text-sm font-semibold text-green-900 mb-2">TDS Details</h4>
                   <div className="space-y-2">
                     <div className="flex justify-between text-xs">
                       <span className="text-green-700">Total TDS Deducted</span>
-                      <span className="font-bold text-green-900">{formatCurrency(record.totalTDS)}</span>
+                      <span className="font-semibold text-green-900">{formatCurrency(record.totalTDS)}</span>
                     </div>
                     <div className="flex justify-between text-xs">
                       <span className="text-green-700">Tax Relief (u/s 89)</span>
@@ -415,15 +416,15 @@ export default function Form16Page() {
                     </div>
                     <div className="pt-2 border-t border-green-300">
                       <div className="flex justify-between text-xs">
-                        <span className="font-bold text-green-900">Net Tax Payable</span>
-                        <span className="font-bold text-green-900">{formatCurrency(record.netTaxPayable)}</span>
+                        <span className="font-semibold text-green-900">Net Tax Payable</span>
+                        <span className="font-semibold text-green-900">{formatCurrency(record.netTaxPayable)}</span>
                       </div>
                     </div>
                   </div>
                 </div>
 
                 <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
-                  <h4 className="text-xs font-semibold text-purple-900 mb-3">Form 16 Parts</h4>
+                  <h4 className="text-sm font-semibold text-purple-900 mb-2">Form 16 Parts</h4>
                   <div className="space-y-2">
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-purple-700">Part A (Annexure)</span>
@@ -442,47 +443,54 @@ export default function Form16Page() {
                 </div>
 
                 <div className="bg-orange-50 rounded-lg p-3 border border-orange-200">
-                  <h4 className="text-xs font-semibold text-orange-900 mb-3">Actions</h4>
+                  <h4 className="text-sm font-semibold text-orange-900 mb-2">Actions</h4>
                   <div className="space-y-2">
                     {record.status === 'draft' && (
-                      <button
+                      <Button
+                        size="sm"
                         onClick={() => handleGenerateForm16(record)}
-                        className="w-full px-3 py-2 text-xs bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                        className="w-full"
                       >
                         Generate Form 16
-                      </button>
+                      </Button>
                     )}
                     {record.status === 'generated' && (
-                      <button
+                      <Button
+                        size="sm"
                         onClick={() => handleIssueToEmployee(record)}
-                        className="w-full px-3 py-2 text-xs bg-green-600 text-white rounded-lg hover:bg-green-700"
+                        className="w-full"
                       >
                         Issue to Employee
-                      </button>
+                      </Button>
                     )}
                     {['issued', 'downloaded'].includes(record.status) && (
                       <>
-                        <button
+                        <Button
+                          size="sm"
                           onClick={() => handleDownloadPDF(record)}
-                          className="w-full px-3 py-2 text-xs bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center justify-center gap-1"
+                          className="w-full"
                         >
-                          <Download className="h-3 w-3" />
+                          <Download />
                           Download PDF
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
                           onClick={() => handleSendEmail(record)}
-                          className="w-full px-3 py-2 text-xs border border-blue-300 text-blue-700 rounded-lg hover:bg-blue-50"
+                          className="w-full"
                         >
                           Send via Email
-                        </button>
+                        </Button>
                       </>
                     )}
-                    <button
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={() => handleViewDetails(record)}
-                      className="w-full px-3 py-2 text-xs border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
+                      className="w-full"
                     >
                       View Details
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </div>
@@ -491,7 +499,7 @@ export default function Form16Page() {
         })}
       </div>
 
-      <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-3">
+      <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
         <h3 className="text-sm font-semibold text-blue-900 mb-2">Form 16 Guidelines</h3>
         <ul className="text-sm text-blue-800 space-y-1">
           <li>• <strong>Form 16:</strong> TDS certificate issued by employer to employee for salary income (as per Section 203 of Income Tax Act)</li>
@@ -587,26 +595,26 @@ interface Form16DetailsModalProps {
 
 function Form16DetailsModal({ record, onClose, formatCurrency }: Form16DetailsModalProps) {
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-3 z-50">
-      <div className="bg-white rounded-lg shadow-xl  w-full max-h-[90vh] overflow-y-auto">
-        <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-2 flex items-center justify-between sticky top-0">
-          <h2 className="text-xl font-bold text-white">Form 16 - Complete Details</h2>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
-            <X className="h-6 w-6" />
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center p-3 z-50">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className="px-3 py-2 flex items-center justify-between sticky top-0 bg-white border-b border-gray-200 text-gray-900">
+          <h2 className="text-base font-semibold text-gray-900">Form 16 - Complete Details</h2>
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           {/* Header Section */}
-          <div className="text-center mb-3 pb-4 border-b-2 border-gray-200">
-            <h1 className="text-2xl font-bold text-gray-900">ManufacturingOS</h1>
+          <div className="text-center mb-2 pb-3 border-b-2 border-gray-200">
+            <h1 className="text-xl font-semibold text-gray-900">ManufacturingOS</h1>
             <p className="text-sm text-gray-600">Solution to manufacturers System</p>
             <p className="text-xs text-gray-500 mt-1">TDS Certificate - Form 16</p>
             <p className="text-xs text-gray-500">Financial Year: {record.financialYear}</p>
           </div>
 
           {/* Certificate Details */}
-          <div className="bg-blue-50 rounded-lg p-3 mb-3">
+          <div className="bg-blue-50 rounded-lg p-3 mb-2">
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <p className="text-xs text-blue-700">Certificate Number</p>
@@ -634,15 +642,15 @@ function Form16DetailsModal({ record, onClose, formatCurrency }: Form16DetailsMo
           </div>
 
           {/* Part A - Deductor & Deductee Details */}
-          <div className="mb-3">
-            <h3 className="text-lg font-bold text-gray-900 mb-3 bg-gray-100 px-4 py-2 rounded">
+          <div className="mb-2">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 bg-gray-100 px-4 py-2 rounded">
               Part A - Certificate Details
             </h3>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-2">
               {/* Deductor (Employer) Details */}
               <div className="bg-green-50 rounded-lg p-3">
-                <h4 className="font-semibold text-green-900 mb-3">Deductor (Employer) Details</h4>
+                <h4 className="font-semibold text-green-900 mb-2">Deductor (Employer) Details</h4>
                 <div className="space-y-2 text-sm">
                   <div>
                     <p className="text-xs text-green-700">Name</p>
@@ -661,7 +669,7 @@ function Form16DetailsModal({ record, onClose, formatCurrency }: Form16DetailsMo
 
               {/* Deductee (Employee) Details */}
               <div className="bg-purple-50 rounded-lg p-3">
-                <h4 className="font-semibold text-purple-900 mb-3">Deductee (Employee) Details</h4>
+                <h4 className="font-semibold text-purple-900 mb-2">Deductee (Employee) Details</h4>
                 <div className="space-y-2 text-sm">
                   <div>
                     <p className="text-xs text-purple-700">Name</p>
@@ -685,18 +693,18 @@ function Form16DetailsModal({ record, onClose, formatCurrency }: Form16DetailsMo
           </div>
 
           {/* Part B - Income & Tax Computation */}
-          <div className="mb-3">
-            <h3 className="text-lg font-bold text-gray-900 mb-3 bg-gray-100 px-4 py-2 rounded">
+          <div className="mb-2">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 bg-gray-100 px-4 py-2 rounded">
               Part B - Salary Details & Tax Computation
             </h3>
 
             {/* Income Details */}
             <div className="bg-blue-50 rounded-lg p-3 mb-2">
-              <h4 className="font-semibold text-blue-900 mb-3">Income from Salary</h4>
+              <h4 className="font-semibold text-blue-900 mb-2">Income from Salary</h4>
               <div className="space-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-blue-700">Gross Salary</span>
-                  <span className="font-bold text-blue-900">{formatCurrency(record.totalIncome)}</span>
+                  <span className="font-semibold text-blue-900">{formatCurrency(record.totalIncome)}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-blue-700">Less: Deductions under Chapter VI-A</span>
@@ -704,8 +712,8 @@ function Form16DetailsModal({ record, onClose, formatCurrency }: Form16DetailsMo
                 </div>
                 <div className="pt-2 border-t border-blue-300">
                   <div className="flex justify-between">
-                    <span className="font-bold text-blue-900">Total Taxable Income</span>
-                    <span className="font-bold text-blue-900">{formatCurrency(record.taxableIncome)}</span>
+                    <span className="font-semibold text-blue-900">Total Taxable Income</span>
+                    <span className="font-semibold text-blue-900">{formatCurrency(record.taxableIncome)}</span>
                   </div>
                 </div>
               </div>
@@ -713,11 +721,11 @@ function Form16DetailsModal({ record, onClose, formatCurrency }: Form16DetailsMo
 
             {/* Tax Computation */}
             <div className="bg-green-50 rounded-lg p-3">
-              <h4 className="font-semibold text-green-900 mb-3">Tax Computation</h4>
+              <h4 className="font-semibold text-green-900 mb-2">Tax Computation</h4>
               <div className="space-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-green-700">Total TDS Deducted</span>
-                  <span className="font-bold text-green-900">{formatCurrency(record.totalTDS)}</span>
+                  <span className="font-semibold text-green-900">{formatCurrency(record.totalTDS)}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-green-700">Tax Relief u/s 89(1)</span>
@@ -725,8 +733,8 @@ function Form16DetailsModal({ record, onClose, formatCurrency }: Form16DetailsMo
                 </div>
                 <div className="pt-2 border-t border-green-300">
                   <div className="flex justify-between">
-                    <span className="font-bold text-green-900">Net Tax Payable</span>
-                    <span className="font-bold text-green-900">{formatCurrency(record.netTaxPayable)}</span>
+                    <span className="font-semibold text-green-900">Net Tax Payable</span>
+                    <span className="font-semibold text-green-900">{formatCurrency(record.netTaxPayable)}</span>
                   </div>
                 </div>
               </div>
@@ -734,52 +742,52 @@ function Form16DetailsModal({ record, onClose, formatCurrency }: Form16DetailsMo
           </div>
 
           {/* Quarterly TDS Summary */}
-          <div className="mb-3">
-            <h3 className="text-lg font-bold text-gray-900 mb-3 bg-gray-100 px-4 py-2 rounded">
+          <div className="mb-2">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 bg-gray-100 px-4 py-2 rounded">
               Quarterly TDS Summary
             </h3>
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <DataGrid search={false}>
                 <thead>
-                  <tr className="bg-gray-100 border-b">
-                    <th className="text-left p-3">Quarter</th>
-                    <th className="text-right p-3">Receipt Number</th>
-                    <th className="text-right p-3">TDS Deposited</th>
-                    <th className="text-center p-3">Date of Deposit</th>
+                  <tr className="bg-gray-100">
+                    <th>Quarter</th>
+                    <th className="text-right">Receipt Number</th>
+                    <th className="text-right">TDS Deposited</th>
+                    <th className="text-center">Date of Deposit</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr className="border-b">
-                    <td className="p-3">Q1 (Apr-Jun)</td>
-                    <td className="p-3 text-right">BSR001234567</td>
-                    <td className="p-3 text-right font-semibold">{formatCurrency(record.totalTDS * 0.25)}</td>
-                    <td className="p-3 text-center">15-Jul-2024</td>
+                  <tr>
+                    <td>Q1 (Apr-Jun)</td>
+                    <td className="text-right">BSR001234567</td>
+                    <td className="text-right font-semibold">{formatCurrency(record.totalTDS * 0.25)}</td>
+                    <td className="text-center">15-Jul-2024</td>
                   </tr>
-                  <tr className="border-b">
-                    <td className="p-3">Q2 (Jul-Sep)</td>
-                    <td className="p-3 text-right">BSR001234568</td>
-                    <td className="p-3 text-right font-semibold">{formatCurrency(record.totalTDS * 0.25)}</td>
-                    <td className="p-3 text-center">15-Oct-2024</td>
+                  <tr>
+                    <td>Q2 (Jul-Sep)</td>
+                    <td className="text-right">BSR001234568</td>
+                    <td className="text-right font-semibold">{formatCurrency(record.totalTDS * 0.25)}</td>
+                    <td className="text-center">15-Oct-2024</td>
                   </tr>
-                  <tr className="border-b">
-                    <td className="p-3">Q3 (Oct-Dec)</td>
-                    <td className="p-3 text-right">BSR001234569</td>
-                    <td className="p-3 text-right font-semibold">{formatCurrency(record.totalTDS * 0.25)}</td>
-                    <td className="p-3 text-center">15-Jan-2025</td>
+                  <tr>
+                    <td>Q3 (Oct-Dec)</td>
+                    <td className="text-right">BSR001234569</td>
+                    <td className="text-right font-semibold">{formatCurrency(record.totalTDS * 0.25)}</td>
+                    <td className="text-center">15-Jan-2025</td>
                   </tr>
-                  <tr className="border-b bg-gray-50">
-                    <td className="p-3">Q4 (Jan-Mar)</td>
-                    <td className="p-3 text-right">BSR001234570</td>
-                    <td className="p-3 text-right font-semibold">{formatCurrency(record.totalTDS * 0.25)}</td>
-                    <td className="p-3 text-center">15-Apr-2025</td>
+                  <tr className="bg-gray-50">
+                    <td>Q4 (Jan-Mar)</td>
+                    <td className="text-right">BSR001234570</td>
+                    <td className="text-right font-semibold">{formatCurrency(record.totalTDS * 0.25)}</td>
+                    <td className="text-center">15-Apr-2025</td>
                   </tr>
-                  <tr className="bg-gray-100 font-bold">
-                    <td colSpan={2} className="p-3">Total TDS</td>
-                    <td className="p-3 text-right text-green-900">{formatCurrency(record.totalTDS)}</td>
+                  <tr className="bg-gray-100 font-semibold">
+                    <td colSpan={2}>Total TDS</td>
+                    <td className="text-right text-gray-900">{formatCurrency(record.totalTDS)}</td>
                     <td></td>
                   </tr>
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           </div>
 
@@ -795,20 +803,19 @@ function Form16DetailsModal({ record, onClose, formatCurrency }: Form16DetailsMo
         </div>
 
         <div className="px-3 py-2 bg-gray-50 flex justify-end gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={() => window.print()}
-            className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 flex items-center gap-2"
           >
-            <Printer className="h-4 w-4" />
+            <Printer />
             Print
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={onClose}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
           >
-            <Download className="h-4 w-4" />
+            <Download />
             Download PDF
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -844,16 +851,16 @@ function EmailForm16Modal({ record, onClose, onSent }: EmailForm16ModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-3 z-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-lg w-full">
-        <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-2 flex items-center justify-between">
-          <h2 className="text-xl font-bold text-white">Send Form 16 via Email</h2>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
-            <X className="h-6 w-6" />
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center p-3 z-50">
+      <div className="bg-white rounded-lg max-w-lg w-full">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
+          <h2 className="text-base font-semibold text-gray-900">Send Form 16 via Email</h2>
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           <div className="mb-2">
             <h3 className="font-semibold text-gray-900 mb-2">{record.employeeName}</h3>
             <p className="text-sm text-gray-600">{record.form16Number} • FY {record.financialYear}</p>
@@ -872,7 +879,7 @@ function EmailForm16Modal({ record, onClose, onSent }: EmailForm16ModalProps) {
                   value={emailAddress}
                   onChange={(e) => setEmailAddress(e.target.value)}
                   placeholder="Leave blank to use the employee's e-mail on file"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -881,7 +888,7 @@ function EmailForm16Modal({ record, onClose, onSent }: EmailForm16ModalProps) {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   rows={5}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
@@ -895,21 +902,20 @@ function EmailForm16Modal({ record, onClose, onSent }: EmailForm16ModalProps) {
         </div>
 
         <div className="px-3 py-2 bg-gray-50 flex justify-end gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100"
           >
             {sentTo ? 'Close' : 'Cancel'}
-          </button>
+          </Button>
           {!sentTo && (
-            <button
+            <Button
               onClick={send}
               disabled={sending}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:opacity-50"
             >
-              <Send className="h-4 w-4" />
+              <Send />
               {sending ? 'Sending...' : 'Send Email'}
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -945,73 +951,72 @@ function BulkDownloadModal({ records, onClose }: BulkDownloadModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-3 z-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full">
-        <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-2 flex items-center justify-between">
-          <h2 className="text-xl font-bold text-white">Bulk Download Form 16</h2>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
-            <X className="h-6 w-6" />
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center p-3 z-50">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
+          <h2 className="text-base font-semibold text-gray-900">Bulk Download Form 16</h2>
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6">
-          <p className="text-sm text-gray-600 mb-3">
+        <div className="p-3">
+          <p className="text-sm text-gray-600 mb-2">
             One PDF with a Part B certificate per page for every generated or issued Form 16 of the year.
           </p>
           {years.length > 1 && (
-            <select value={year} onChange={(e) => setYear(e.target.value)} className="mb-3 px-3 py-2 border border-gray-300 rounded-lg text-sm">
+            <select value={year} onChange={(e) => setYear(e.target.value)} className="h-8 mb-3 rounded border border-gray-300 px-2 text-sm">
               {years.map(y => (
                 <option key={y} value={y}>FY {y}</option>
               ))}
             </select>
           )}
 
-          <div className="bg-blue-50 rounded-lg p-3 mb-3 flex items-center justify-between">
-            <span className="text-sm font-medium text-blue-900">Certificates{year ? ` for FY ${year}` : ''}</span>
-            <span className="text-2xl font-bold text-blue-900">{inYear.length}</span>
+          <div className="rounded-lg mb-2 flex items-center justify-between px-3 py-2 bg-white border border-gray-200">
+            <span className="text-sm font-medium text-gray-600">Certificates{year ? ` for FY ${year}` : ''}</span>
+            <span className="text-xl font-semibold text-gray-900">{inYear.length}</span>
           </div>
 
           <div className="max-h-64 overflow-y-auto border border-gray-200 rounded-lg">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50 sticky top-0">
+            <DataGrid search={false} emptyText={null}>
+              <thead className="sticky top-0">
                 <tr>
-                  <th className="text-left p-3">Employee</th>
-                  <th className="text-left p-3">Certificate No.</th>
-                  <th className="text-left p-3">Status</th>
+                  <th>Employee</th>
+                  <th>Certificate No.</th>
+                  <th>Status</th>
                 </tr>
               </thead>
               <tbody>
                 {inYear.map(record => (
-                  <tr key={record.id} className="border-b hover:bg-gray-50">
-                    <td className="p-3">
+                  <tr key={record.id}>
+                    <td>
                       <p className="font-medium text-gray-900">{record.employeeName}</p>
                       <p className="text-xs text-gray-600">{record.employeeId}</p>
                     </td>
-                    <td className="p-3 text-gray-700">{record.form16Number || '—'}</td>
-                    <td className="p-3 text-gray-700 capitalize">{record.status}</td>
+                    <td className="text-gray-700">{record.form16Number || '—'}</td>
+                    <td className="text-gray-700 capitalize">{record.status}</td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
           {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
         </div>
 
         <div className="px-3 py-2 bg-gray-50 flex justify-end gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={download}
             disabled={busy || inYear.length === 0}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:opacity-50"
           >
-            <Download className="h-4 w-4" />
+            <Download />
             {busy ? 'Preparing...' : `Download PDF (${inYear.length})`}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1029,23 +1034,23 @@ interface GenerateForm16ModalProps {
 
 function GenerateForm16Modal({ record, onClose, onConfirm, busy, formatCurrency }: GenerateForm16ModalProps) {
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-3 z-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full">
-        <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-2 flex items-center justify-between">
-          <h2 className="text-xl font-bold text-white">Generate Form 16</h2>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
-            <X className="h-6 w-6" />
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center p-3 z-50">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
+          <h2 className="text-base font-semibold text-gray-900">Generate Form 16</h2>
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6">
-          <div className="mb-3">
+        <div className="p-3">
+          <div className="mb-2">
             <h3 className="font-semibold text-gray-900 mb-2">{record.employeeName}</h3>
             <p className="text-sm text-gray-600">{record.employeeId} • {record.designation}</p>
           </div>
 
-          <div className="bg-blue-50 rounded-lg p-3 mb-3">
-            <h4 className="font-semibold text-blue-900 mb-3">Form 16 Summary</h4>
+          <div className="bg-blue-50 rounded-lg p-3 mb-2">
+            <h4 className="font-semibold text-blue-900 mb-2">Form 16 Summary</h4>
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <p className="text-xs text-blue-700">Financial Year</p>
@@ -1074,8 +1079,8 @@ function GenerateForm16Modal({ record, onClose, onConfirm, busy, formatCurrency 
             </div>
           </div>
 
-          <div className="bg-green-50 rounded-lg p-3 mb-3">
-            <h4 className="font-semibold text-green-900 mb-3">Generation Process</h4>
+          <div className="bg-green-50 rounded-lg p-3 mb-2">
+            <h4 className="font-semibold text-green-900 mb-2">Generation Process</h4>
             <div className="space-y-2 text-sm">
               <div className="flex items-center gap-2">
                 <CheckCircle className="h-4 w-4 text-green-600" />
@@ -1104,20 +1109,19 @@ function GenerateForm16Modal({ record, onClose, onConfirm, busy, formatCurrency 
         </div>
 
         <div className="px-3 py-2 bg-gray-50 flex justify-end gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={onConfirm}
             disabled={busy}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:opacity-50"
           >
-            <FileText className="h-4 w-4" />
+            <FileText />
             {busy ? 'Generating…' : 'Generate Form 16'}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1137,17 +1141,17 @@ function IssueForm16Modal({ record, onClose, onConfirm, busy }: IssueForm16Modal
   const [emailAddress, setEmailAddress] = useState('');
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-3 z-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-lg w-full">
-        <div className="bg-gradient-to-r from-green-600 to-emerald-600 px-3 py-2 flex items-center justify-between">
-          <h2 className="text-xl font-bold text-white">Issue Form 16 to Employee</h2>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
-            <X className="h-6 w-6" />
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center p-3 z-50">
+      <div className="bg-white rounded-lg max-w-lg w-full">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
+          <h2 className="text-base font-semibold text-gray-900">Issue Form 16 to Employee</h2>
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6">
-          <div className="mb-3">
+        <div className="p-3">
+          <div className="mb-2">
             <h3 className="font-semibold text-gray-900 mb-2">{record.employeeName}</h3>
             <p className="text-sm text-gray-600">{record.form16Number} • FY {record.financialYear}</p>
           </div>
@@ -1171,7 +1175,7 @@ function IssueForm16Modal({ record, onClose, onConfirm, busy }: IssueForm16Modal
                     <p className="font-medium text-gray-900">Send via Email</p>
                     <p className="text-xs text-gray-600">Employee will receive Form 16 in their registered email</p>
                   </div>
-                  <Mail className="h-5 w-5 text-blue-600" />
+                  <Mail className="h-4 w-4 text-blue-600" />
                 </label>
 
                 <label className="flex items-center p-3 border-2 border-gray-200 rounded-lg cursor-pointer hover:bg-blue-50 transition-colors">
@@ -1187,7 +1191,7 @@ function IssueForm16Modal({ record, onClose, onConfirm, busy }: IssueForm16Modal
                     <p className="font-medium text-gray-900">Make Available on Employee Portal</p>
                     <p className="text-xs text-gray-600">Employee can download from their self-service portal</p>
                   </div>
-                  <User className="h-5 w-5 text-blue-600" />
+                  <User className="h-4 w-4 text-blue-600" />
                 </label>
               </div>
             </div>
@@ -1202,7 +1206,7 @@ function IssueForm16Modal({ record, onClose, onConfirm, busy }: IssueForm16Modal
                   value={emailAddress}
                   onChange={(e) => setEmailAddress(e.target.value)}
                   placeholder="employee@example.com"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             )}
@@ -1216,20 +1220,19 @@ function IssueForm16Modal({ record, onClose, onConfirm, busy }: IssueForm16Modal
         </div>
 
         <div className="px-3 py-2 bg-gray-50 flex justify-end gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => onConfirm(issueMethod)}
             disabled={busy}
-            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-2 disabled:opacity-50"
           >
-            <Send className="h-4 w-4" />
+            <Send />
             {busy ? 'Issuing…' : 'Issue Form 16'}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1260,22 +1263,22 @@ function DownloadPDFModal({ record, onClose }: DownloadPDFModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-3 z-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-lg w-full">
-        <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-2 flex items-center justify-between">
-          <h2 className="text-xl font-bold text-white">Download Form 16 PDF</h2>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
-            <X className="h-6 w-6" />
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center p-3 z-50">
+      <div className="bg-white rounded-lg max-w-lg w-full">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
+          <h2 className="text-base font-semibold text-gray-900">Download Form 16 PDF</h2>
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6">
-          <div className="mb-3">
+        <div className="p-3">
+          <div className="mb-2">
             <h3 className="font-semibold text-gray-900 mb-2">{record.employeeName}</h3>
             <p className="text-sm text-gray-600">{record.form16Number} • FY {record.financialYear}</p>
           </div>
 
-          <div className="bg-green-50 rounded-lg p-3 mb-3">
+          <div className="bg-green-50 rounded-lg p-3 mb-2">
             <h4 className="font-semibold text-green-900 mb-2">PDF contents</h4>
             <div className="space-y-1 text-xs text-green-800">
               <div className="flex items-center gap-2">
@@ -1298,20 +1301,19 @@ function DownloadPDFModal({ record, onClose }: DownloadPDFModalProps) {
         </div>
 
         <div className="px-3 py-2 bg-gray-50 flex justify-end gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={download}
             disabled={busy}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:opacity-50"
           >
-            <Download className="h-4 w-4" />
+            <Download />
             {busy ? 'Preparing...' : 'Download PDF'}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

@@ -1,5 +1,6 @@
 'use client'
 
+import { buttonVariants } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import {
@@ -14,7 +15,7 @@ import {
   Award
 } from 'lucide-react'
 import { KPICard, CardSkeleton } from '@/components/ui'
-import { salesOrderService, SalesOrder as ServiceSalesOrder, SalesOrderStatistics } from '@/services/sales-order.service'
+import { salesOrderService, SalesOrder as ServiceSalesOrder } from '@/services/sales-order.service'
 import { quotationService, type Quotation } from '@/services/quotation.service'
 import { salesConfigService, type SalesTargetDto } from '@/services/sales-config.service'
 
@@ -199,19 +200,19 @@ export default function SalesDashboard() {
   }
 
   return (
-    <div className="w-full min-h-screen bg-gradient-to-br from-slate-50 via-orange-50 to-amber-50 px-3 py-2">
-      <div className="w-full space-y-3">
+    <div className="p-3">
+      <div className="w-full space-y-2">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Sales Management</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Sales Management</h1>
             <p className="text-gray-600 mt-1">Sales orders, quotations, and customer management</p>
           </div>
           <Link
             href="/sales/orders/create"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-orange-600 to-amber-600 text-white rounded-lg hover:from-orange-700 hover:to-amber-700 transition-all shadow-md"
+            className={buttonVariants()}
           >
-            <ShoppingBag className="h-5 w-5" />
+            <ShoppingBag />
             <span>New Sales Order</span>
           </Link>
         </div>
@@ -264,12 +265,12 @@ export default function SalesDashboard() {
         </div>
 
         {/* Main Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
           {/* Recent Sales Orders */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-            <div className="p-6 border-b border-gray-200">
+          <div className="bg-white rounded-lg border border-gray-200">
+            <div className="p-3 border-b border-gray-200">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-gray-900">Recent Sales Orders</h2>
+                <h2 className="text-base font-semibold text-gray-900">Recent Sales Orders</h2>
                 <Link
                   href="/sales/orders"
                   className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1"
@@ -279,16 +280,16 @@ export default function SalesDashboard() {
                 </Link>
               </div>
             </div>
-            <div className="p-6">
+            <div className="p-3">
               <div className="space-y-2">
                 {recentOrders.map((order) => (
-                  <div key={order.id} className="p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow">
-                    <div className="flex items-start justify-between mb-3">
+                  <div key={order.id} className="p-3 rounded-lg border border-gray-200">
+                    <div className="flex items-start justify-between mb-2">
                       <div>
                         <p className="font-semibold text-gray-900">{order.id}</p>
                         <p className="text-sm text-gray-600 mt-1">{order.customer}</p>
                       </div>
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(order.status)}`}>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(order.status)}`}>
                         {(order.status ?? '').replace('_', ' ').toUpperCase()}
                       </span>
                     </div>
@@ -314,10 +315,10 @@ export default function SalesDashboard() {
           </div>
 
           {/* Top Customers */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-            <div className="p-6 border-b border-gray-200">
+          <div className="bg-white rounded-lg border border-gray-200">
+            <div className="p-3 border-b border-gray-200">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-gray-900">Top Customers</h2>
+                <h2 className="text-base font-semibold text-gray-900">Top Customers</h2>
                 <Link
                   href="/crm/customers"
                   className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1"
@@ -327,18 +328,18 @@ export default function SalesDashboard() {
                 </Link>
               </div>
             </div>
-            <div className="p-6">
+            <div className="p-3">
               <div className="space-y-2">
                 {topCustomers.map((customer) => (
-                  <div key={customer.id} className="p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow">
-                    <div className="flex items-start justify-between mb-3">
+                  <div key={customer.id} className="p-3 rounded-lg border border-gray-200">
+                    <div className="flex items-start justify-between mb-2">
                       <div>
                         <p className="font-semibold text-gray-900">{customer.name}</p>
                         <p className="text-sm text-gray-600 mt-1">{customer.industry}</p>
                       </div>
-                      <Award className="h-5 w-5 text-yellow-500" />
+                      <Award className="h-4 w-4 text-yellow-500" />
                     </div>
-                    <div className="grid grid-cols-2 gap-3 text-sm">
+                    <div className="grid grid-cols-2 gap-2 text-sm">
                       <div>
                         <p className="text-gray-600 text-xs">Total Revenue</p>
                         <p className="font-semibold text-gray-900">₹{((Number(customer.totalRevenue) || 0) / 10000000).toFixed(1)}Cr</p>

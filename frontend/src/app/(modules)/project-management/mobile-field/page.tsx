@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { MapPin, Camera, Clock, Wifi, WifiOff, Navigation, Image as ImageIcon, X } from 'lucide-react';
+import { MapPin, Camera, Clock, Wifi, WifiOff, Navigation, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { projectManagementService, FieldScheduleItem, FieldAttendance } from '@/services/ProjectManagementService';
 
@@ -193,9 +193,9 @@ export default function MobileFieldViewPage() {
   };
 
   return (
-    <div className="w-full py-2 space-y-3 max-w-2xl">
+    <div className="p-3 space-y-3 max-w-2xl">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold">Field View</h1>
+        <h1 className="text-xl font-semibold">Field View</h1>
         {!isOnline && (
           <Badge variant="destructive" className="flex items-center gap-1">
             <WifiOff className="h-3 w-3" /> Offline
@@ -212,7 +212,7 @@ export default function MobileFieldViewPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <MapPin className="h-5 w-5" />
+            <MapPin className="h-4 w-4" />
             GPS Tracking
           </CardTitle>
         </CardHeader>
@@ -238,7 +238,7 @@ export default function MobileFieldViewPage() {
             </Button>
           </div>
           {location && (
-            <div className="mt-4 h-32 bg-gray-100 rounded-lg flex items-center justify-center border border-gray-200">
+            <div className="mt-3 h-32 bg-gray-100 rounded-lg flex items-center justify-center border border-gray-200">
               <p className="text-xs text-gray-500">Map View Placeholder (Integration Required)</p>
             </div>
           )}
@@ -249,7 +249,7 @@ export default function MobileFieldViewPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Clock className="h-5 w-5" />
+            <Clock className="h-4 w-4" />
             Attendance
           </CardTitle>
         </CardHeader>
@@ -271,13 +271,13 @@ export default function MobileFieldViewPage() {
             {!isCheckedIn ? (
               <Button onClick={handleCheckIn} disabled={!isOnline || !!attendanceError}>Check In</Button>
             ) : (
-              <Button className="bg-red-500 hover:bg-red-600 text-white" onClick={handleCheckOut} disabled={!isOnline}>Check Out</Button>
+              <Button onClick={handleCheckOut} disabled={!isOnline}>Check Out</Button>
             )}
           </div>
           {!isCheckedIn ? (
             <select
               aria-label="Site"
-              className="w-full border rounded-md h-9 px-2 text-sm"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               value={siteProjectId}
               onChange={(e) => setSiteProjectId(e.target.value)}
             >
@@ -289,7 +289,7 @@ export default function MobileFieldViewPage() {
           ) : (
             <textarea
               aria-label="Work summary"
-              className="w-full border rounded-md p-2 text-sm"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               rows={2}
               placeholder="What was done on site (optional)"
               value={workSummary}
@@ -308,7 +308,7 @@ export default function MobileFieldViewPage() {
           {loading ? (
             <p className="text-center text-muted-foreground">Loading schedule...</p>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-2">
               {schedule.length === 0 && (
                 <p className="text-sm text-muted-foreground">You are not on any open project team.</p>
               )}
@@ -334,13 +334,13 @@ export default function MobileFieldViewPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Camera className="h-5 w-5" />
+            <Camera className="h-4 w-4" />
             Upload Site Photo
           </CardTitle>
         </CardHeader>
         <CardContent>
           {!photoPreview ? (
-            <div className="border-2 border-dashed rounded-lg p-8 text-center cursor-pointer hover:bg-gray-50 transition-colors relative">
+            <div className="border-2 border-dashed rounded-lg p-3 text-center cursor-pointer hover:bg-gray-50 transition-colors relative">
               <input
                 type="file"
                 accept="image/*"
@@ -348,7 +348,7 @@ export default function MobileFieldViewPage() {
                 className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                 onChange={handlePhotoSelect}
               />
-              <Camera className="h-12 w-12 text-muted-foreground mb-2" />
+              <Camera className="h-5 w-5 text-muted-foreground mb-2" />
               <p className="text-sm text-muted-foreground mb-1">Tap to take a photo</p>
               <p className="text-xs text-muted-foreground">or select from gallery</p>
             </div>
@@ -358,13 +358,13 @@ export default function MobileFieldViewPage() {
               <Button
                 variant="destructive"
                 size="icon"
-                className="absolute top-2 right-2 rounded-full"
+                className="absolute top-2 right-2"
                 onClick={clearPhoto}
               >
                 <X className="h-4 w-4" />
               </Button>
-              <div className="absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black/50 to-transparent">
-                <Button className="w-full bg-white text-black hover:bg-gray-100" onClick={handleUploadPhoto} disabled={uploadingPhoto}>
+              <div className="absolute bottom-0 left-0 right-0 p-3 bg-primary-900">
+                <Button className="w-full bg-white text-black" onClick={handleUploadPhoto} disabled={uploadingPhoto}>
                   {uploadingPhoto ? 'Uploading…' : 'Upload Photo'}
                 </Button>
               </div>

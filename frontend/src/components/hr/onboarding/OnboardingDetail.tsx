@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { CheckCircle2, Circle, MinusCircle, PauseCircle, X } from 'lucide-react';
 import {
@@ -98,13 +99,13 @@ export default function OnboardingDetail({
       : <Circle className="h-4 w-4 text-gray-400 shrink-0" />;
 
   return (
-    <aside className="w-[30rem] shrink-0 bg-white border rounded-lg p-4 space-y-3">
+    <aside className="w-[30rem] shrink-0 bg-white border rounded-lg p-3 space-y-3">
       <div className="flex justify-between items-start">
         <div>
           <h2 className="font-semibold text-gray-900">{p.candidateName}</h2>
           <p className="text-xs text-gray-500">{p.onboardingNumber} · {p.candidateEmail || '—'} · joining {day(p.actualJoiningDate ?? p.expectedJoiningDate)}{p.actualJoiningDate ? ' (joined)' : ''}</p>
         </div>
-        <button onClick={onClose} aria-label="Close" className="p-1 rounded hover:bg-gray-100"><X className="h-4 w-4" /></button>
+        <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close"><X /></Button>
       </div>
       <div className="flex items-center gap-2">
         <Badge value={STATUS_LABEL[p.status]} />

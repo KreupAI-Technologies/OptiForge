@@ -9,7 +9,6 @@ import {
   Clipboard,
   RefreshCw,
   Warehouse,
-  Sparkles,
   AlertTriangle,
   DollarSign,
 } from 'lucide-react';
@@ -85,15 +84,12 @@ export default function InventoryAdvancedFeaturesPage() {
   const ActiveComponent = tabs.find(tab => tab.id === activeTab)?.component || DemandPlanning;
 
   return (
-    <div className="w-full h-screen overflow-hidden bg-gradient-to-br from-gray-50 via-cyan-50 to-blue-50">
+    <div className="w-full h-screen overflow-hidden bg-white border border-gray-200">
       <div className="h-full flex flex-col px-2 py-2">
         <div className="mb-2">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 bg-gradient-to-br from-cyan-500 to-blue-500 rounded-lg flex items-center justify-center">
-              <Sparkles className="w-6 h-6 text-white" />
-            </div>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Inventory Advanced Features</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Inventory Advanced Features</h1>
               <p className="text-sm text-gray-600">WMS-grade inventory management capabilities</p>
             </div>
           </div>
@@ -117,31 +113,31 @@ export default function InventoryAdvancedFeaturesPage() {
                 <div className="flex items-center gap-2 text-gray-500 text-xs font-medium">
                   <Package className="w-4 h-4" /> Stocked SKUs
                 </div>
-                <div className="mt-1 text-xl font-bold text-gray-900">{(invStats.skus ?? 0).toLocaleString()}</div>
+                <div className="mt-1 text-xl font-semibold text-gray-900">{(invStats.skus ?? 0).toLocaleString()}</div>
               </div>
               <div className="rounded-lg border border-gray-200 bg-white p-3">
                 <div className="flex items-center gap-2 text-gray-500 text-xs font-medium">
                   <DollarSign className="w-4 h-4" /> Stock Value
                 </div>
-                <div className="mt-1 text-xl font-bold text-gray-900">₹{(invStats.totalValue ?? 0).toLocaleString()}</div>
+                <div className="mt-1 text-xl font-semibold text-gray-900">₹{(invStats.totalValue ?? 0).toLocaleString()}</div>
               </div>
               <div className="rounded-lg border border-gray-200 bg-white p-3">
                 <div className="flex items-center gap-2 text-gray-500 text-xs font-medium">
                   <AlertTriangle className="w-4 h-4" /> Below Reorder
                 </div>
-                <div className="mt-1 text-xl font-bold text-gray-900">{(invStats.belowReorder ?? 0).toLocaleString()}</div>
+                <div className="mt-1 text-xl font-semibold text-gray-900">{(invStats.belowReorder ?? 0).toLocaleString()}</div>
               </div>
               <div className="rounded-lg border border-gray-200 bg-white p-3">
                 <div className="flex items-center gap-2 text-gray-500 text-xs font-medium">
                   <TrendingUp className="w-4 h-4" /> Available Units
                 </div>
-                <div className="mt-1 text-xl font-bold text-gray-900">{(invStats.availableUnits ?? 0).toLocaleString()}</div>
+                <div className="mt-1 text-xl font-semibold text-gray-900">{(invStats.availableUnits ?? 0).toLocaleString()}</div>
               </div>
             </div>
           )}
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 mb-2">
+        <div className="bg-white rounded-lg border border-gray-200 mb-2">
           <div className="flex overflow-x-auto">
             {tabs.map((tab) => {
               const Icon = tab.icon;

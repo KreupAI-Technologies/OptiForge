@@ -1,14 +1,12 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { inventoryService } from '@/services/InventoryService';
 import { useToast } from '@/components/ui';
 import { movementEntry } from '@/components/inventory/movement-entry';
-import {
-  ArrowLeft, Save, Package, Calendar, MapPin, FileText,
-  Plus, Minus, AlertTriangle, Info, Search, Upload
-} from 'lucide-react';
+import { ArrowLeft, Save, Plus, Info, Search } from 'lucide-react';
 
 interface StockMovementForm {
   itemId: string;
@@ -133,7 +131,6 @@ export default function StockMovementAddPage() {
     return: ['Work Order Return', 'Customer Return', 'Vendor Return']
   };
 
-
   const handleInputChange = (field: keyof StockMovementForm, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));
     if (errors[field]) {
@@ -254,25 +251,26 @@ export default function StockMovementAddPage() {
   const balanceAfter = calculateBalanceAfter();
 
   return (
-    <div className="p-6 w-full">
+    <div className="p-3">
       {/* Header */}
-      <div className="flex items-center gap-2 mb-3">
-        <button
+      <div className="flex items-center gap-2 mb-2">
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={() => router.back()}
-          className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
         >
-          <ArrowLeft className="w-5 h-5 text-gray-600" />
-        </button>
+          <ArrowLeft />
+        </Button>
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Create Stock Movement</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Create Stock Movement</h1>
           <p className="text-gray-600 mt-1">Record a new stock transaction</p>
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-3">
+      <form onSubmit={handleSubmit} className="space-y-2">
         {/* Movement Type Selection */}
         <div className="bg-white p-3 rounded-lg border border-gray-200">
-          <h2 className="text-xl font-bold text-gray-900 mb-2">Movement Type</h2>
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Movement Type</h2>
           <div className="grid grid-cols-2 gap-2">
             {movementTypes.map((type) => (
               <button
@@ -282,7 +280,7 @@ export default function StockMovementAddPage() {
                   handleInputChange('movementType', type.value);
                   handleInputChange('referenceType', '');
                 }}
-                className={`p-4 border-2 rounded-lg text-left transition-all ${formData.movementType === type.value
+                className={`p-4 border-2 rounded-lg text-left ${formData.movementType === type.value
                     ? 'border-blue-500 bg-blue-50'
                     : 'border-gray-200 hover:border-gray-300'
                   }`}
@@ -301,8 +299,7 @@ export default function StockMovementAddPage() {
           <>
             {/* Basic Information */}
             <div className="bg-white p-3 rounded-lg border border-gray-200">
-              <h2 className="text-xl font-bold text-gray-900 mb-2 flex items-center gap-2">
-                <FileText className="w-5 h-5 text-blue-600" />
+              <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 Basic Information
               </h2>
               <div className="grid grid-cols-2 gap-3">
@@ -314,7 +311,7 @@ export default function StockMovementAddPage() {
                     type="date"
                     value={formData.movementDate}
                     onChange={(e) => handleInputChange('movementDate', e.target.value)}
-                    className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 ${errors.movementDate ? 'border-red-500 focus:ring-red-500' : 'border-gray-300 focus:ring-blue-500'
+                    className={`w-full px-4 py-2 border rounded-lg ${errors.movementDate ? 'border-red-500' : 'border-gray-300'
                       }`}
                   />
                   {errors.movementDate && (
@@ -329,7 +326,7 @@ export default function StockMovementAddPage() {
                   <select
                     value={formData.warehouse}
                     onChange={(e) => handleInputChange('warehouse', e.target.value)}
-                    className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 ${errors.warehouse ? 'border-red-500 focus:ring-red-500' : 'border-gray-300 focus:ring-blue-500'
+                    className={`w-full px-4 py-2 border rounded-lg ${errors.warehouse ? 'border-red-500' : 'border-gray-300'
                       }`}
                   >
                     <option value="">Select Warehouse</option>
@@ -349,7 +346,7 @@ export default function StockMovementAddPage() {
                   <select
                     value={formData.referenceType}
                     onChange={(e) => handleInputChange('referenceType', e.target.value)}
-                    className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 ${errors.referenceType ? 'border-red-500 focus:ring-red-500' : 'border-gray-300 focus:ring-blue-500'
+                    className={`w-full px-4 py-2 border rounded-lg ${errors.referenceType ? 'border-red-500' : 'border-gray-300'
                       }`}
                   >
                     <option value="">Select Reference Type</option>
@@ -370,7 +367,7 @@ export default function StockMovementAddPage() {
                     type="text"
                     value={formData.referenceNumber}
                     onChange={(e) => handleInputChange('referenceNumber', e.target.value)}
-                    className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 ${errors.referenceNumber ? 'border-red-500 focus:ring-red-500' : 'border-gray-300 focus:ring-blue-500'
+                    className={`w-full px-4 py-2 border rounded-lg ${errors.referenceNumber ? 'border-red-500' : 'border-gray-300'
                       }`}
                     placeholder="e.g., PO-2025-001"
                   />
@@ -383,36 +380,36 @@ export default function StockMovementAddPage() {
 
             {/* Item Selection */}
             <div className="bg-white p-3 rounded-lg border border-gray-200">
-              <h2 className="text-xl font-bold text-gray-900 mb-2 flex items-center gap-2">
-                <Package className="w-5 h-5 text-green-600" />
+              <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 Item Selection
               </h2>
 
               {!formData.itemCode ? (
                 <div>
-                  <button
+                  <Button
+                    variant="ghost"
                     type="button"
                     onClick={() => setShowItemSearch(true)}
-                    className="w-full px-4 py-3 border-2 border-dashed border-gray-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors"
+                    className="w-full h-auto py-2 whitespace-normal text-left"
                   >
                     <div className="flex items-center justify-center gap-2 text-blue-600">
-                      <Search className="w-5 h-5" />
+                      <Search className="w-4 h-4" />
                       <span className="font-medium">Search and Select Item</span>
                     </div>
-                  </button>
+                  </Button>
                   {errors.itemCode && (
                     <p className="mt-2 text-sm text-red-600">{errors.itemCode}</p>
                   )}
 
                   {showItemSearch && (
-                    <div className="mt-4 border border-gray-200 rounded-lg p-3">
+                    <div className="mt-3 border border-gray-200 rounded-lg p-3">
                       <div className="mb-3">
                         <input
                           type="text"
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
                           placeholder="Search by item code or name..."
-                          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           autoFocus
                         />
                       </div>
@@ -432,7 +429,7 @@ export default function StockMovementAddPage() {
                           </button>
                         ))}
                         {filteredItems.length === 0 && (
-                          <div className="text-center py-4 text-gray-500">No items found</div>
+                          <div className="text-center py-3 text-gray-500">No items found</div>
                         )}
                       </div>
                     </div>
@@ -440,10 +437,10 @@ export default function StockMovementAddPage() {
                 </div>
               ) : (
                 <div className="space-y-2">
-                  <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                  <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
-                        <div className="font-mono font-bold text-blue-900 mb-1">{formData.itemCode}</div>
+                        <div className="font-mono font-semibold text-blue-900 mb-1">{formData.itemCode}</div>
                         <div className="font-semibold text-gray-900 mb-2">{formData.itemName}</div>
                         <div className="grid grid-cols-3 gap-2 text-sm">
                           <div>
@@ -452,7 +449,7 @@ export default function StockMovementAddPage() {
                           </div>
                           <div>
                             <span className="text-gray-600">Current Stock:</span>
-                            <div className="font-bold text-blue-700">{formData.currentStock} {formData.uom}</div>
+                            <div className="font-semibold text-blue-700">{formData.currentStock} {formData.uom}</div>
                           </div>
                           <div>
                             <span className="text-gray-600">Unit Cost:</span>
@@ -483,7 +480,7 @@ export default function StockMovementAddPage() {
                         type="number"
                         value={formData.quantity}
                         onChange={(e) => handleInputChange('quantity', parseFloat(e.target.value) || 0)}
-                        className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 ${errors.quantity ? 'border-red-500 focus:ring-red-500' : 'border-gray-300 focus:ring-blue-500'
+                        className={`w-full px-4 py-2 border rounded-lg ${errors.quantity ? 'border-red-500' : 'border-gray-300'
                           }`}
                         placeholder="0"
                         min="0"
@@ -494,9 +491,9 @@ export default function StockMovementAddPage() {
                     </div>
 
                     <div className="flex items-end">
-                      <div className="w-full p-3 bg-green-50 rounded-lg border border-green-200">
-                        <div className="text-sm text-green-700 mb-1">Balance After Movement</div>
-                        <div className="text-2xl font-bold text-green-900">
+                      <div className="w-full rounded-lg px-3 py-2 bg-white border border-gray-200">
+                        <div className="text-sm text-gray-600 mb-1">Balance After Movement</div>
+                        <div className="text-xl font-semibold text-gray-900">
                           {balanceAfter.toLocaleString()} {formData.uom}
                         </div>
                       </div>
@@ -509,8 +506,7 @@ export default function StockMovementAddPage() {
             {/* Location Information */}
             {formData.itemCode && (
               <div className="bg-white p-3 rounded-lg border border-gray-200">
-                <h2 className="text-xl font-bold text-gray-900 mb-2 flex items-center gap-2">
-                  <MapPin className="w-5 h-5 text-orange-600" />
+                <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
                   Location Information
                 </h2>
                 <div className="grid grid-cols-2 gap-3">
@@ -521,7 +517,7 @@ export default function StockMovementAddPage() {
                         type="text"
                         value={formData.fromLocation}
                         onChange={(e) => handleInputChange('fromLocation', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="e.g., RM-A-01-AA-001"
                       />
                     </div>
@@ -533,7 +529,7 @@ export default function StockMovementAddPage() {
                         type="text"
                         value={formData.toLocation}
                         onChange={(e) => handleInputChange('toLocation', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="e.g., RM-A-01-AA-001"
                       />
                     </div>
@@ -545,7 +541,7 @@ export default function StockMovementAddPage() {
             {/* Tracking Information */}
             {formData.itemCode && formData.quantity > 0 && (
               <div className="bg-white p-3 rounded-lg border border-gray-200">
-                <h2 className="text-xl font-bold text-gray-900 mb-2">Tracking Information</h2>
+                <h2 className="text-base font-semibold text-gray-900 mb-2">Tracking Information</h2>
                 <div className="space-y-2">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Batch Number</label>
@@ -553,7 +549,7 @@ export default function StockMovementAddPage() {
                       type="text"
                       value={formData.batchNumber}
                       onChange={(e) => handleInputChange('batchNumber', e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="Enter batch number (optional)"
                     />
                   </div>
@@ -577,14 +573,14 @@ export default function StockMovementAddPage() {
                           ))}
                         </div>
                       )}
-                      <button
+                      <Button
+                        variant="outline"
                         type="button"
                         onClick={addSerialNumber}
-                        className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
                       >
-                        <Plus className="w-4 h-4" />
+                        <Plus />
                         Add Serial Number
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 </div>
@@ -593,7 +589,7 @@ export default function StockMovementAddPage() {
 
             {/* Reason & Remarks */}
             <div className="bg-white p-3 rounded-lg border border-gray-200">
-              <h2 className="text-xl font-bold text-gray-900 mb-2">Reason & Remarks</h2>
+              <h2 className="text-base font-semibold text-gray-900 mb-2">Reason & Remarks</h2>
               <div className="space-y-2">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -603,7 +599,7 @@ export default function StockMovementAddPage() {
                     type="text"
                     value={formData.reason}
                     onChange={(e) => handleInputChange('reason', e.target.value)}
-                    className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 ${errors.reason ? 'border-red-500 focus:ring-red-500' : 'border-gray-300 focus:ring-blue-500'
+                    className={`w-full px-4 py-2 border rounded-lg ${errors.reason ? 'border-red-500' : 'border-gray-300'
                       }`}
                     placeholder="Enter the reason for this movement"
                   />
@@ -618,7 +614,7 @@ export default function StockMovementAddPage() {
                     value={formData.remarks}
                     onChange={(e) => handleInputChange('remarks', e.target.value)}
                     rows={3}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="Enter any additional notes or comments..."
                   />
                 </div>
@@ -627,11 +623,11 @@ export default function StockMovementAddPage() {
 
             {/* Summary */}
             {formData.itemCode && formData.quantity > 0 && (
-              <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-3 rounded-lg border border-blue-200">
+              <div className="bg-white p-3 rounded-lg border border-gray-200">
                 <div className="flex items-start gap-3">
-                  <Info className="w-6 h-6 text-blue-600 mt-1 flex-shrink-0" />
+                  <Info className="w-4 h-4 text-blue-600 mt-1 flex-shrink-0" />
                   <div className="flex-1">
-                    <h3 className="font-bold text-blue-900 mb-3">Movement Summary</h3>
+                    <h3 className="font-semibold text-blue-900 mb-2">Movement Summary</h3>
                     <div className="grid grid-cols-2 gap-2 text-sm">
                       <div>
                         <span className="text-blue-700">Item:</span>
@@ -653,11 +649,11 @@ export default function StockMovementAddPage() {
                       </div>
                       <div>
                         <span className="text-blue-700">Balance After:</span>
-                        <div className="font-bold text-lg text-green-700">{balanceAfter} {formData.uom}</div>
+                        <div className="font-semibold text-base text-green-700">{balanceAfter} {formData.uom}</div>
                       </div>
                       <div>
                         <span className="text-blue-700">Total Value:</span>
-                        <div className="font-bold text-lg text-blue-900">
+                        <div className="font-semibold text-base text-blue-900">
                           ₹{(formData.quantity * formData.unitCost).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                         </div>
                       </div>
@@ -670,18 +666,17 @@ export default function StockMovementAddPage() {
         )}
 
         {/* Action Buttons */}
-        <div className="flex items-center justify-end gap-2 pt-6 border-t border-gray-200">
-          <button
+        <div className="flex items-center justify-end gap-2 pt-3 border-t border-gray-200">
+          <Button
+            variant="outline"
             type="button"
             onClick={handleCancel}
-            className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             type="submit"
             disabled={isSaving}
-            className="flex items-center gap-2 px-6 py-2 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-lg hover:from-blue-600 hover:to-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {isSaving ? (
               <>
@@ -694,7 +689,7 @@ export default function StockMovementAddPage() {
                 Create Movement
               </>
             )}
-          </button>
+          </Button>
         </div>
       </form>
     </div>

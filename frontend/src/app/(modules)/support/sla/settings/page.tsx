@@ -1,7 +1,8 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
-import { Save, Plus, Trash2, Clock, AlertTriangle, Bell, Calendar, Users, Settings as SettingsIcon } from 'lucide-react'
+import { Save, Plus, Trash2, Clock, AlertTriangle, Calendar, Settings as SettingsIcon } from 'lucide-react'
 import { SlaSettingsService } from '@/services/support.service'
 
 interface SLAConfig {
@@ -243,11 +244,11 @@ export default function SLASettings() {
   }
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">SLA Settings</h1>
+          <h1 className="text-xl font-semibold text-gray-900">SLA Settings</h1>
           <p className="text-gray-600 mt-1">Configure SLA parameters, business hours, and escalation rules</p>
         </div>
         <div className="flex gap-3">
@@ -257,32 +258,31 @@ export default function SLASettings() {
               Unsaved changes
             </span>
           )}
-          <button
+          <Button
             onClick={handleSave}
             disabled={isSaving}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:opacity-60"
           >
-            <Save className="h-4 w-4" />
+            <Save />
             {isSaving ? 'Saving…' : 'Save All Changes'}
-          </button>
+          </Button>
         </div>
       </div>
 
       {isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading SLA settings…
         </div>
       )}
       {loadError && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertTriangle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Tabs */}
-      <div className="bg-white rounded-lg shadow-sm border">
+      <div className="bg-white rounded-lg border">
         <div className="border-b">
           <nav className="flex">
             <button
@@ -329,18 +329,18 @@ export default function SLASettings() {
 
         {/* SLA Configuration Tab */}
         {activeTab === 'sla-config' && (
-          <div className="p-6 space-y-3">
+          <div className="p-3 space-y-2">
             <div className="flex justify-between items-center">
-              <h2 className="text-lg font-semibold text-gray-900">Priority-based SLA Targets</h2>
-              <button
+              <h2 className="text-base font-semibold text-gray-900">Priority-based SLA Targets</h2>
+              <Button
+                size="sm"
                 onClick={addPriorityLevel}
                 disabled={!missingPriorities.length}
                 title={missingPriorities.length ? `Add ${missingPriorities[0]} back with default targets` : 'All four priority levels are configured'}
-                className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:opacity-50"
               >
-                <Plus className="h-4 w-4" />
+                <Plus />
                 Add Priority Level
-              </button>
+              </Button>
             </div>
 
             <div className="space-y-2">
@@ -351,18 +351,19 @@ export default function SLASettings() {
                       <span className={`px-3 py-1 rounded text-sm font-medium ${getPriorityColor(config.priority)}`}>
                         {config.priority}
                       </span>
-                      <span className="text-lg font-semibold text-gray-900">
+                      <span className="text-base font-semibold text-gray-900">
                         {config.priority === 'P0' ? 'Critical' : config.priority === 'P1' ? 'High' : config.priority === 'P2' ? 'Medium' : 'Low'} Priority
                       </span>
                     </div>
-                    <button
+                    <Button
+                      variant="outline"
                       onClick={() => removePriorityLevel(config.id)}
                       title="Tickets of this priority fall back to the default targets"
-                      className="inline-flex items-center gap-1.5 px-3 py-2 text-red-600 hover:text-red-700 border border-red-300 rounded-lg hover:bg-red-50 text-sm"
+                      className="text-red-700"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 />
                       <span>Delete</span>
-                    </button>
+                    </Button>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -382,7 +383,7 @@ export default function SLASettings() {
                             setSlaConfigs(updated)
                             setUnsavedChanges(true)
                           }}
-                          className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                          className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                         />
                         <select
                           value={config.responseUnit}
@@ -393,7 +394,7 @@ export default function SLASettings() {
                             setSlaConfigs(updated)
                             setUnsavedChanges(true)
                           }}
-                          className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                          className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
                           <option value="minutes">Minutes</option>
                           <option value="hours">Hours</option>
@@ -412,12 +413,12 @@ export default function SLASettings() {
                           type="number"
                           value={config.resolutionTime}
                           onChange={(e) => setCfg(config.id, { resolutionTime: Number(e.target.value) || 0 })}
-                          className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                          className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                         />
                         <select
                           value={config.resolutionUnit}
                           onChange={(e) => setCfg(config.id, { resolutionUnit: e.target.value as SLAConfig['resolutionUnit'] })}
-                          className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                          className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
                           <option value="minutes">Minutes</option>
                           <option value="hours">Hours</option>
@@ -438,7 +439,7 @@ export default function SLASettings() {
                             type="number"
                             value={config.escalationLevel1}
                             onChange={(e) => setCfg(config.id, { escalationLevel1: Number(e.target.value) || 0 })}
-                            className="flex-1 px-2 py-1 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+                            className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                           />
                           <span className="text-xs text-gray-500">%</span>
                         </div>
@@ -448,7 +449,7 @@ export default function SLASettings() {
                             type="number"
                             value={config.escalationLevel2}
                             onChange={(e) => setCfg(config.id, { escalationLevel2: Number(e.target.value) || 0 })}
-                            className="flex-1 px-2 py-1 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+                            className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                           />
                           <span className="text-xs text-gray-500">%</span>
                         </div>
@@ -458,7 +459,7 @@ export default function SLASettings() {
                             type="number"
                             value={config.escalationLevel3}
                             onChange={(e) => setCfg(config.id, { escalationLevel3: Number(e.target.value) || 0 })}
-                            className="flex-1 px-2 py-1 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+                            className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                           />
                           <span className="text-xs text-gray-500">%</span>
                         </div>
@@ -467,14 +468,14 @@ export default function SLASettings() {
                   </div>
 
                   {/* Options */}
-                  <div className="mt-4 pt-4 border-t border-gray-300">
+                  <div className="mt-3 pt-3 border-t border-gray-300">
                     <div className="flex flex-wrap gap-2">
                       <label className="flex items-center gap-2 cursor-pointer">
                         <input
                           type="checkbox"
                           checked={config.businessHoursOnly}
                           onChange={(e) => setCfg(config.id, { businessHoursOnly: e.target.checked })}
-                          className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                          className="rounded border-gray-300 text-blue-600"
                         />
                         <span className="text-sm text-gray-700">Business hours only</span>
                       </label>
@@ -483,7 +484,7 @@ export default function SLASettings() {
                           type="checkbox"
                           checked={config.autoAssign}
                           onChange={(e) => setCfg(config.id, { autoAssign: e.target.checked })}
-                          className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                          className="rounded border-gray-300 text-blue-600"
                         />
                         <span className="text-sm text-gray-700">Auto-assign tickets</span>
                       </label>
@@ -492,7 +493,7 @@ export default function SLASettings() {
                           type="checkbox"
                           checked={config.notifyOnBreach}
                           onChange={(e) => setCfg(config.id, { notifyOnBreach: e.target.checked })}
-                          className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                          className="rounded border-gray-300 text-blue-600"
                         />
                         <span className="text-sm text-gray-700">Notify on SLA breach</span>
                       </label>
@@ -506,9 +507,9 @@ export default function SLASettings() {
 
         {/* Business Hours Tab */}
         {activeTab === 'business-hours' && (
-          <div className="p-6 space-y-3">
+          <div className="p-3 space-y-3">
             <div>
-              <h2 className="text-lg font-semibold text-gray-900 mb-1">Business Hours Configuration</h2>
+              <h2 className="text-base font-semibold text-gray-900 mb-1">Business Hours Configuration</h2>
               <p className="text-sm text-gray-600">Define working hours for SLA calculations when business hours mode is enabled</p>
             </div>
 
@@ -527,7 +528,7 @@ export default function SLASettings() {
                           setBusinessHours(updated)
                           setUnsavedChanges(true)
                         }}
-                        className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                        className="rounded border-gray-300 text-blue-600"
                       />
                       <span className="text-sm font-medium text-gray-900">{day.day}</span>
                     </label>
@@ -543,7 +544,7 @@ export default function SLASettings() {
                             setUnsavedChanges(true)
                           }}
                           disabled={!day.enabled}
-                          className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 disabled:text-gray-400"
+                          className="h-8 disabled:bg-gray-100 disabled:text-gray-400 rounded border border-gray-300 px-2 text-sm"
                         />
                       </div>
                       <span className="text-gray-400">to</span>
@@ -555,7 +556,7 @@ export default function SLASettings() {
                           setUnsavedChanges(true)
                         }}
                         disabled={!day.enabled}
-                        className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 disabled:text-gray-400"
+                        className="h-8 disabled:bg-gray-100 disabled:text-gray-400 rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
 
@@ -571,7 +572,7 @@ export default function SLASettings() {
 
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
               <div className="flex gap-3">
-                <SettingsIcon className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                <SettingsIcon className="h-4 w-4 text-blue-600 flex-shrink-0 mt-0.5" />
                 <div>
                   <h3 className="text-sm font-medium text-blue-900 mb-1">Holidays & Exceptions</h3>
                   <p className="text-sm text-blue-700">Configure public holidays and special exceptions in the System Settings to exclude them from SLA calculations.</p>
@@ -583,16 +584,16 @@ export default function SLASettings() {
 
         {/* Escalation Rules Tab */}
         {activeTab === 'escalation' && (
-          <div className="p-6 space-y-3">
+          <div className="p-3 space-y-3">
             <div className="flex justify-between items-center">
               <div>
-                <h2 className="text-lg font-semibold text-gray-900 mb-1">Escalation Rules</h2>
+                <h2 className="text-base font-semibold text-gray-900 mb-1">Escalation Rules</h2>
                 <p className="text-sm text-gray-600">Who a ticket goes to at each level. Tickets escalate when they use the level&apos;s share of the resolution time set per priority on the SLA Configuration tab (run from Support → SLA → Run SLA checks).</p>
               </div>
-              <button onClick={addRule} disabled={!freeLevel} title={freeLevel ? undefined : 'Levels 1-3 are all configured'} className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2">
-                <Plus className="h-4 w-4" />
+              <Button size="sm" onClick={addRule} disabled={!freeLevel} title={freeLevel ? undefined : 'Levels 1-3 are all configured'}>
+                <Plus />
                 Add Rule
-              </button>
+              </Button>
             </div>
 
             <div className="space-y-2">
@@ -608,18 +609,19 @@ export default function SLASettings() {
                           type="checkbox"
                           checked={rule.active}
                           onChange={(e) => setRule(rule.id, { active: e.target.checked })}
-                          className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                          className="rounded border-gray-300 text-blue-600"
                         />
                         <span className="text-sm text-gray-700">Active</span>
                       </label>
                     </div>
-                    <button
+                    <Button
+                      variant="outline"
                       onClick={() => removeRule(rule.id)}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 text-red-600 hover:text-red-700 border border-red-300 rounded-lg hover:bg-red-50 text-sm"
+                      className="text-red-700"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 />
                       <span>Delete</span>
-                    </button>
+                    </Button>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -632,12 +634,12 @@ export default function SLASettings() {
                           type="number"
                           value={rule.timeThreshold}
                           onChange={(e) => setRule(rule.id, { timeThreshold: Number(e.target.value) || 0 })}
-                          className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                          className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                         />
                         <select
                           value={rule.unit}
                           onChange={(e) => setRule(rule.id, { unit: e.target.value as EscalationRule['unit'] })}
-                          className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                          className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
                           <option value="minutes">Minutes</option>
                           <option value="hours">Hours</option>
@@ -652,7 +654,7 @@ export default function SLASettings() {
                       <select
                         value={rule.escalateTo}
                         onChange={(e) => setRule(rule.id, { escalateTo: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="Team Lead">Team Lead</option>
                         <option value="Manager">Manager</option>
@@ -672,7 +674,7 @@ export default function SLASettings() {
                               type="checkbox"
                               checked={rule.notifyChannels.includes(channel)}
                               onChange={(e) => setRule(rule.id, { notifyChannels: e.target.checked ? [...rule.notifyChannels, channel] : (rule.notifyChannels ?? []).filter((c) => c !== channel) })}
-                              className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                              className="rounded border-gray-300 text-blue-600"
                             />
                             <span className="text-sm text-gray-700">{channel}</span>
                           </label>

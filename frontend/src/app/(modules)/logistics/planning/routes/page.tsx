@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
@@ -13,11 +15,10 @@ import {
   Clock,
   DollarSign,
   TrendingUp,
-  Calendar,
   Truck,
   AlertCircle,
   Loader2,
-  RefreshCw
+  RefreshCw,
 } from 'lucide-react';
 import { routeService, Route as ServiceRoute, Trip, CreateRouteDto } from '@/services/route.service';
 import { toast } from '@/hooks/use-toast';
@@ -299,92 +300,90 @@ export default function RoutePlanningPage() {
   });
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
-            <Route className="w-8 h-8 text-blue-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
             <span>Route Planning</span>
           </h1>
           <p className="text-gray-600 mt-1">Manage transportation routes and optimize delivery paths</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button
+          <Button
+            variant="outline"
             onClick={handleRefresh}
             disabled={isLoading}
-            className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
             <span>{isLoading ? 'Loading...' : 'Refresh'}</span>
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleCreateRoute}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2"
           >
-            <Plus className="w-4 h-4" />
+            <Plus />
             <span>Create Route</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Route className="w-8 h-8 text-blue-600" />
-            <span className="text-2xl font-bold text-blue-900">{activeRoutes}</span>
+            <Route className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{activeRoutes}</span>
           </div>
-          <div className="text-sm font-medium text-blue-700">Active Routes</div>
-          <div className="text-xs text-blue-600 mt-1">In Operation</div>
+          <div className="text-sm font-medium text-gray-600">Active Routes</div>
+          <div className="text-xs text-gray-600 mt-1">In Operation</div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Truck className="w-8 h-8 text-green-600" />
-            <span className="text-2xl font-bold text-green-900">{totalActiveTrips}</span>
+            <Truck className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{totalActiveTrips}</span>
           </div>
-          <div className="text-sm font-medium text-green-700">Active Trips</div>
-          <div className="text-xs text-green-600 mt-1">In Transit</div>
+          <div className="text-sm font-medium text-gray-600">Active Trips</div>
+          <div className="text-xs text-gray-600 mt-1">In Transit</div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <TrendingUp className="w-8 h-8 text-purple-600" />
-            <span className="text-2xl font-bold text-purple-900">{avgReliability === null ? '—' : `${avgReliability}%`}</span>
+            <TrendingUp className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{avgReliability === null ? '—' : `${avgReliability}%`}</span>
           </div>
-          <div className="text-sm font-medium text-purple-700">Avg Reliability</div>
-          <div className="text-xs text-purple-600 mt-1">On-Time Performance</div>
+          <div className="text-sm font-medium text-gray-600">Avg Reliability</div>
+          <div className="text-xs text-gray-600 mt-1">On-Time Performance</div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Navigation className="w-8 h-8 text-orange-600" />
-            <span className="text-2xl font-bold text-orange-900">{totalDistance.toLocaleString()}</span>
+            <Navigation className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{totalDistance.toLocaleString()}</span>
           </div>
-          <div className="text-sm font-medium text-orange-700">Total Network</div>
-          <div className="text-xs text-orange-600 mt-1">Kilometers</div>
+          <div className="text-sm font-medium text-gray-600">Total Network</div>
+          <div className="text-xs text-gray-600 mt-1">Kilometers</div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow p-3">
+      <div className="bg-white rounded-lg p-3">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
           <div className="relative">
-            <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search routes..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
           <select
             value={selectedType}
             onChange={(e) => setSelectedType(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Route Types</option>
             <option value="primary">Primary Routes</option>
@@ -395,7 +394,7 @@ export default function RoutePlanningPage() {
           <select
             value={selectedMode}
             onChange={(e) => setSelectedMode(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Transport Modes</option>
             <option value="road">Road</option>
@@ -407,7 +406,7 @@ export default function RoutePlanningPage() {
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="active">Active</option>
@@ -418,39 +417,39 @@ export default function RoutePlanningPage() {
       </div>
 
       {/* Routes Table */}
-      <div className="bg-white rounded-lg shadow overflow-hidden">
+      <div className="bg-white rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Route Details</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Origin → Destination</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mode</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Distance</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Est. Time</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Cost</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Active Trips</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reliability</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                <th>Route Details</th>
+                <th>Origin → Destination</th>
+                <th>Type</th>
+                <th>Mode</th>
+                <th>Distance</th>
+                <th>Est. Time</th>
+                <th>Cost</th>
+                <th>Active Trips</th>
+                <th>Reliability</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {isLoading ? (
                 <tr>
-                  <td colSpan={11} className="px-6 py-12 text-center">
+                  <td colSpan={11} className="text-center">
                     <div className="flex flex-col items-center justify-center">
-                      <Loader2 className="w-8 h-8 text-blue-600 animate-spin mb-2" />
+                      <Loader2 className="w-5 h-5 text-blue-600 animate-spin mb-2" />
                       <span className="text-gray-500">Loading routes...</span>
                     </div>
                   </td>
                 </tr>
               ) : loadError ? (
                 <tr>
-                  <td colSpan={11} className="px-6 py-12 text-center">
+                  <td colSpan={11} className="text-center">
                     <div className="flex flex-col items-center justify-center">
-                      <AlertCircle className="w-8 h-8 text-red-500 mb-2" />
+                      <AlertCircle className="w-5 h-5 text-red-500 mb-2" />
                       <span className="text-red-500">{loadError}</span>
                       <button
                         onClick={handleRefresh}
@@ -463,46 +462,46 @@ export default function RoutePlanningPage() {
                 </tr>
               ) : filteredRoutes.length === 0 ? (
                 <tr>
-                  <td colSpan={11} className="px-6 py-12 text-center">
+                  <td colSpan={11} className="text-center">
                     <div className="flex flex-col items-center justify-center">
-                      <Route className="w-8 h-8 text-gray-400 mb-2" />
+                      <Route className="w-5 h-5 text-gray-400 mb-2" />
                       <span className="text-gray-500">No routes found</span>
                     </div>
                   </td>
                 </tr>
               ) : filteredRoutes.map((route) => (
-                <tr key={route.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+                <tr key={route.id}>
+                  <td>
                     <div className="font-medium text-gray-900">{route.routeCode}</div>
-                    <div className="text-sm text-gray-600">{route.routeName}</div>
+                    <div className="text-gray-600">{route.routeName}</div>
                     <div className="text-xs text-gray-500 mt-1">
                       {(route.waypoints ?? []).length > 0 && `Via: ${route.waypoints.slice(0, 2).join(', ')}${(route.waypoints ?? []).length > 2 ? '...' : ''}`}
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="flex items-center space-x-2 text-sm">
+                  <td>
+                    <div className="flex items-center space-x-2">
                       <MapPin className="w-4 h-4 text-green-500" />
                       <span className="text-gray-900">{route.origin}</span>
                     </div>
-                    <div className="flex items-center space-x-2 text-sm mt-1">
+                    <div className="flex items-center space-x-2 mt-1">
                       <MapPin className="w-4 h-4 text-red-500" />
                       <span className="text-gray-900">{route.destination}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getTypeColor(route.routeType)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getTypeColor(route.routeType)}`}>
                       {(route.routeType ?? '').toUpperCase()}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getModeColor(route.transportMode)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getModeColor(route.transportMode)}`}>
                       {(route.transportMode ?? '').toUpperCase()}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                  <td className="font-medium text-gray-900">
                     {(route.distance ?? 0).toLocaleString()} km
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                  <td className="text-gray-900">
                     <div className="flex items-center space-x-1">
                       <Clock className="w-4 h-4 text-gray-400" />
                       <span>{route.estimatedTime}h</span>
@@ -514,8 +513,8 @@ export default function RoutePlanningPage() {
                       </div>
                     )}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="flex items-center space-x-1 text-sm font-medium text-gray-900">
+                  <td>
+                    <div className="flex items-center space-x-1 font-medium text-gray-900">
                       <DollarSign className="w-4 h-4 text-gray-400" />
                       <span>₹{((Number(route.routeCost) || 0) / 1000).toFixed(1)}K</span>
                     </div>
@@ -523,13 +522,13 @@ export default function RoutePlanningPage() {
                       Fuel: ₹{((Number(route.fuelCost) || 0) / 1000).toFixed(1)}K | Toll: ₹{((Number(route.tollCost) || 0) / 1000).toFixed(1)}K
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-center">
+                  <td className="text-center">
                     <div className="flex items-center justify-center space-x-1">
                       <Truck className="w-4 h-4 text-gray-400" />
-                      <span className="text-sm font-bold text-gray-900">{route.activeTrips}</span>
+                      <span className="font-semibold text-gray-900">{route.activeTrips}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm">
+                  <td>
                     {route.reliability === null ? (
                       <span className="text-xs text-gray-500">No completed trips</span>
                     ) : (
@@ -544,111 +543,59 @@ export default function RoutePlanningPage() {
                           style={{ width: `${route.reliability}%` }}
                         />
                       </div>
-                      <span className={`font-bold ${getReliabilityColor(route.reliability)}`}>
+                      <span className={`font-semibold ${getReliabilityColor(route.reliability)}`}>
                         {route.reliability}%
                       </span>
                     </div>
                     )}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(route.status)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(route.status)}`}>
                       {(route.status ?? '').toUpperCase()}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm">
+                  <td>
                     <div className="flex items-center space-x-2">
-                      <button
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => handleViewRoute(route)}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                       >
-                        <Eye className="w-4 h-4 text-gray-600" />
+                        <Eye />
                         <span className="text-gray-700">View</span>
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => handleEditRoute(route)}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                       >
-                        <Edit2 className="w-4 h-4 text-gray-600" />
+                        <Edit2 />
                         <span className="text-gray-700">Edit</span>
-                      </button>
+                      </Button>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Route Performance Info Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <div className="bg-white rounded-lg shadow p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-blue-100 rounded-lg">
-              <Route className="w-6 h-6 text-blue-600" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Route Optimization</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-3">
-            Use AI-powered route planning to minimize distance, fuel costs, and delivery time.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Primary routes for regular shipments</div>
-            <div>• Alternate routes for contingency</div>
-            <div>• Emergency routes for urgent deliveries</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg shadow p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-green-100 rounded-lg">
-              <TrendingUp className="w-6 h-6 text-green-600" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Performance Tracking</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-3">
-            Monitor route reliability, average delays, and on-time delivery performance.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Reliability: % of on-time deliveries</div>
-            <div>• Avg Delay: Minutes behind schedule</div>
-            <div>• Active Trips: Current shipments in transit</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg shadow p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-orange-100 rounded-lg">
-              <DollarSign className="w-6 h-6 text-orange-600" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Cost Analysis</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-3">
-            Track total route costs including fuel, tolls, driver wages, and vehicle maintenance.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Fuel Cost: Major expense component</div>
-            <div>• Toll Cost: Highway and bridge fees</div>
-            <div>• Total Cost: Per trip or per kilometer</div>
-          </div>
+          </DataGrid>
         </div>
       </div>
 
       {/* Create / Edit Route Modal */}
       {showFormModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-            <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-indigo-700 text-white px-4 py-3 flex items-center justify-between rounded-t-xl z-10">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+            <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg z-10 bg-white border-b border-gray-200 text-gray-900">
               <div className="flex items-center gap-2">
-                <Route className="h-6 w-6" />
-                <h2 className="text-xl font-bold">{editingRouteId ? 'Edit Route' : 'Create New Route'}</h2>
+                <Route className="h-4 w-4" />
+                <h2 className="text-base font-semibold">{editingRouteId ? 'Edit Route' : 'Create New Route'}</h2>
               </div>
-              <button onClick={() => setShowFormModal(false)} className="text-white hover:bg-white/20 rounded-lg p-1">
-                <span className="text-2xl leading-none">&times;</span>
+              <button onClick={() => setShowFormModal(false)} className="text-gray-900 hover:bg-gray-100 rounded-lg p-1">
+                <span className="text-xl leading-none">&times;</span>
               </button>
             </div>
 
-            <form onSubmit={handleSubmitForm} className="p-6 space-y-4">
+            <form onSubmit={handleSubmitForm} className="p-3 space-y-2">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Route Code <span className="text-red-500">*</span></label>
@@ -656,7 +603,7 @@ export default function RoutePlanningPage() {
                     type="text"
                     value={formData.routeCode}
                     onChange={(e) => setFormData({ ...formData, routeCode: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="e.g., MUM-BLR-01"
                     required
                   />
@@ -667,7 +614,7 @@ export default function RoutePlanningPage() {
                     type="text"
                     value={formData.routeName}
                     onChange={(e) => setFormData({ ...formData, routeName: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="e.g., Mumbai to Bangalore Express"
                     required
                   />
@@ -679,7 +626,7 @@ export default function RoutePlanningPage() {
                 <textarea
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   rows={2}
                   placeholder="Optional route description"
                 />
@@ -692,7 +639,7 @@ export default function RoutePlanningPage() {
                     type="text"
                     value={formData.origin}
                     onChange={(e) => setFormData({ ...formData, origin: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="Origin location"
                     required
                   />
@@ -703,7 +650,7 @@ export default function RoutePlanningPage() {
                     type="text"
                     value={formData.originCity}
                     onChange={(e) => setFormData({ ...formData, originCity: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   />
                 </div>
@@ -713,7 +660,7 @@ export default function RoutePlanningPage() {
                     type="text"
                     value={formData.originState}
                     onChange={(e) => setFormData({ ...formData, originState: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   />
                 </div>
@@ -726,7 +673,7 @@ export default function RoutePlanningPage() {
                     type="text"
                     value={formData.destination}
                     onChange={(e) => setFormData({ ...formData, destination: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="Destination location"
                     required
                   />
@@ -737,7 +684,7 @@ export default function RoutePlanningPage() {
                     type="text"
                     value={formData.destinationCity}
                     onChange={(e) => setFormData({ ...formData, destinationCity: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   />
                 </div>
@@ -747,7 +694,7 @@ export default function RoutePlanningPage() {
                     type="text"
                     value={formData.destinationState}
                     onChange={(e) => setFormData({ ...formData, destinationState: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   />
                 </div>
@@ -761,7 +708,7 @@ export default function RoutePlanningPage() {
                     min={0}
                     value={formData.totalDistance}
                     onChange={(e) => setFormData({ ...formData, totalDistance: parseFloat(e.target.value) || 0 })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   />
                 </div>
@@ -772,7 +719,7 @@ export default function RoutePlanningPage() {
                     min={0}
                     value={formData.estimatedDuration}
                     onChange={(e) => setFormData({ ...formData, estimatedDuration: parseFloat(e.target.value) || 0 })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   />
                 </div>
@@ -781,7 +728,7 @@ export default function RoutePlanningPage() {
                   <select
                     value={formData.routeType}
                     onChange={(e) => setFormData({ ...formData, routeType: e.target.value as ServiceRoute['routeType'] })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="Direct">Direct</option>
                     <option value="Multi-stop">Multi-stop</option>
@@ -799,7 +746,7 @@ export default function RoutePlanningPage() {
                     min={0}
                     value={formData.tollCost}
                     onChange={(e) => setFormData({ ...formData, tollCost: parseFloat(e.target.value) || 0 })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -809,7 +756,7 @@ export default function RoutePlanningPage() {
                     min={0}
                     value={formData.fuelCostEstimate}
                     onChange={(e) => setFormData({ ...formData, fuelCostEstimate: parseFloat(e.target.value) || 0 })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -823,13 +770,13 @@ export default function RoutePlanningPage() {
                   {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
                   {isSubmitting ? 'Saving...' : editingRouteId ? 'Save Changes' : 'Create Route'}
                 </button>
-                <button
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={() => setShowFormModal(false)}
-                  className="px-6 py-2.5 border border-gray-300 rounded-lg hover:bg-gray-50 font-semibold"
                 >
                   Cancel
-                </button>
+                </Button>
               </div>
             </form>
           </div>
@@ -837,13 +784,13 @@ export default function RoutePlanningPage() {
       )}
 
       {viewingRoute && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setViewingRoute(null)}>
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <div className="px-5 py-3 border-b border-gray-200 flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-gray-900">{viewingRoute.routeCode}, {viewingRoute.routeName}</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" onClick={() => setViewingRoute(null)}>
+          <div className="bg-white rounded-lg w-full max-w-lg max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="px-3 py-2 border-b border-gray-200 flex items-center justify-between">
+              <h2 className="text-base font-semibold text-gray-900">{viewingRoute.routeCode}, {viewingRoute.routeName}</h2>
               <button onClick={() => setViewingRoute(null)} className="text-gray-400 hover:text-gray-600 text-xl leading-none">×</button>
             </div>
-            <dl className="p-5 grid grid-cols-3 gap-x-3 gap-y-1.5 text-sm">
+            <dl className="p-3 grid grid-cols-3 gap-x-3 gap-y-1.5 text-sm">
               {([
                 ['Status', (viewingRoute.status ?? '').replace('-', ' ')],
                 ['Origin', viewingRoute.origin],

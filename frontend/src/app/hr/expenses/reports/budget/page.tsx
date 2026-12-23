@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { PieChart, TrendingUp, TrendingDown, Download, Calendar, AlertCircle } from 'lucide-react';
@@ -173,94 +174,92 @@ export default function BudgetReportPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3 flex justify-between items-start">
+    <div className="p-3">
+      <div className="mb-2 flex justify-between items-start">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <PieChart className="h-7 w-7 text-purple-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             Budget vs Actual
           </h1>
           <p className="text-sm text-gray-600 mt-1">Department-wise budget utilization analysis</p>
         </div>
-        <button
+        <Button
           onClick={handleExportToExcel}
-          className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-2 font-medium"
         >
-          <Download className="h-5 w-5" />
+          <Download />
           Export Report
-        </button>
+        </Button>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading budget data…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Overall Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg shadow-sm border border-purple-200 p-3">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm text-purple-700">Total Budget</p>
-            <PieChart className="h-8 w-8 text-purple-400" />
+            <p className="text-sm text-gray-600">Total Budget</p>
+            <PieChart className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-purple-900">₹{((Number(totals.budget) || 0) / 100000).toFixed(1)}L</p>
-          <p className="text-xs text-purple-600 mt-1">{filteredData.length} departments</p>
+          <p className="text-xl font-semibold text-gray-900">₹{((Number(totals.budget) || 0) / 100000).toFixed(1)}L</p>
+          <p className="text-xs text-gray-600 mt-1">{filteredData.length} departments</p>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg shadow-sm border border-blue-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm text-blue-700">Total Spent</p>
-            <TrendingDown className="h-8 w-8 text-blue-400" />
+            <p className="text-sm text-gray-600">Total Spent</p>
+            <TrendingDown className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-blue-900">₹{((Number(totals.spent) || 0) / 100000).toFixed(1)}L</p>
-          <p className="text-xs text-blue-600 mt-1">{percentOf(totals.spent, totals.budget)}% of budget</p>
+          <p className="text-xl font-semibold text-gray-900">₹{((Number(totals.spent) || 0) / 100000).toFixed(1)}L</p>
+          <p className="text-xs text-gray-600 mt-1">{percentOf(totals.spent, totals.budget)}% of budget</p>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg shadow-sm border border-orange-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm text-orange-700">Pending</p>
-            <AlertCircle className="h-8 w-8 text-orange-400" />
+            <p className="text-sm text-gray-600">Pending</p>
+            <AlertCircle className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-orange-900">₹{((Number(totals.pending) || 0) / 100000).toFixed(1)}L</p>
-          <p className="text-xs text-orange-600 mt-1">{percentOf(totals.pending, totals.budget)}% of budget</p>
+          <p className="text-xl font-semibold text-gray-900">₹{((Number(totals.pending) || 0) / 100000).toFixed(1)}L</p>
+          <p className="text-xs text-gray-600 mt-1">{percentOf(totals.pending, totals.budget)}% of budget</p>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg shadow-sm border border-green-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm text-green-700">Available</p>
-            <TrendingUp className="h-8 w-8 text-green-400" />
+            <p className="text-sm text-gray-600">Available</p>
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-green-900">₹{((Number(totals.available) || 0) / 100000).toFixed(1)}L</p>
-          <p className="text-xs text-green-600 mt-1">{percentOf(totals.available, totals.budget)}% remaining</p>
+          <p className="text-xl font-semibold text-gray-900">₹{((Number(totals.available) || 0) / 100000).toFixed(1)}L</p>
+          <p className="text-xs text-gray-600 mt-1">{percentOf(totals.available, totals.budget)}% remaining</p>
         </div>
 
-        <div className={`bg-gradient-to-br rounded-lg shadow-sm border p-3 ${getUtilizationBgColor(overallUtilization)}`}>
+        <div className={`rounded-lg border p-3 ${getUtilizationBgColor(overallUtilization)}`}>
           <div className="flex items-center justify-between mb-2">
             <p className="text-sm font-medium">Utilization</p>
-            <Calendar className="h-8 w-8 opacity-40" />
+            <Calendar className="h-5 w-5 opacity-40" />
           </div>
-          <p className={`text-3xl font-bold ${getUtilizationColor(overallUtilization)}`}>{overallUtilization}%</p>
+          <p className={`text-xl font-semibold ${getUtilizationColor(overallUtilization)}`}>{overallUtilization}%</p>
           <p className="text-xs mt-1 opacity-75">Overall budget usage</p>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Financial Year</label>
             <select
               value={selectedYear}
               onChange={(e) => setSelectedYear(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value={currentYear}>{currentYear}-{String(currentYear + 1).slice(2)}</option>
               <option value={currentYear - 1}>{currentYear - 1}-{String(currentYear).slice(2)}</option>
@@ -273,7 +272,7 @@ export default function BudgetReportPage() {
             <select
               value={selectedQuarter}
               onChange={(e) => setSelectedQuarter(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Quarters</option>
               <option value="q1">Q1 (Apr-Jun)</option>
@@ -288,7 +287,7 @@ export default function BudgetReportPage() {
             <select
               value={selectedDepartment}
               onChange={(e) => setSelectedDepartment(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Departments</option>
               {budgetData.map(dept => (
@@ -302,14 +301,14 @@ export default function BudgetReportPage() {
       {/* Department Budget Cards */}
       <div className="space-y-2">
         {filteredData.map((dept) => (
-          <div key={dept.department} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div key={dept.department} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
               <div>
-                <h3 className="text-lg font-semibold text-gray-900">{dept.department}</h3>
+                <h3 className="text-sm font-semibold text-gray-900">{dept.department}</h3>
                 <p className="text-sm text-gray-500">Budget Utilization</p>
               </div>
-              <div className={`px-4 py-2 rounded-lg ${getUtilizationBgColor(dept.utilizationPercent)}`}>
-                <p className={`text-2xl font-bold ${getUtilizationColor(dept.utilizationPercent)}`}>
+              <div className={`px-3 py-2 rounded-lg ${getUtilizationBgColor(dept.utilizationPercent)}`}>
+                <p className={`text-xl font-semibold ${getUtilizationColor(dept.utilizationPercent)}`}>
                   {dept.utilizationPercent}%
                 </p>
               </div>
@@ -352,8 +351,8 @@ export default function BudgetReportPage() {
 
             {/* Category Breakdown */}
             <div>
-              <h4 className="text-sm font-semibold text-gray-700 mb-3">Category Breakdown</h4>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <h4 className="text-sm font-semibold text-gray-700 mb-2">Category Breakdown</h4>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 {(dept.categoryBreakdown ?? []).map((cat) => {
                   const catUtilization = percentOf(cat.spent, cat.budget);
                   return (
@@ -389,9 +388,9 @@ export default function BudgetReportPage() {
       </div>
 
       {/* Legend */}
-      <div className="mt-6 bg-purple-50 border border-purple-200 rounded-lg p-3">
+      <div className="mt-3 bg-purple-50 border border-purple-200 rounded-lg p-3">
         <h3 className="text-sm font-semibold text-purple-900 mb-2">Budget Utilization Guidelines</h3>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
           <div className="flex items-center gap-2">
             <div className="w-4 h-4 rounded bg-green-500"></div>
             <span className="text-gray-700">0-59%: Healthy</span>

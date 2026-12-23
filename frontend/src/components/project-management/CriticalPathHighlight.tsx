@@ -3,17 +3,14 @@
 import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
-  Clock,
   ArrowRight,
   Calendar,
   Target,
-  TrendingUp,
   ChevronDown,
   ChevronUp,
   Zap,
   Shield,
-  Filter,
-  Info
+  Info,
 } from 'lucide-react';
 
 // Types
@@ -111,8 +108,8 @@ export function CriticalPathHighlight({
     const duration = (task.endDate.getTime() - task.startDate.getTime()) / (1000 * 60 * 60 * 24);
 
     return {
-      left: (startOffset / timelineRange.totalDays) * 100,
-      width: (duration / timelineRange.totalDays) * 100,
+      left: (startOffset / (timelineRange.totalDays || 1)) * 100,
+      width: (duration / (timelineRange.totalDays || 1)) * 100,
     };
   };
 
@@ -134,16 +131,13 @@ export function CriticalPathHighlight({
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
+    <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
       {/* Header */}
-      <div className="p-6 border-b border-gray-200 dark:border-gray-700">
+      <div className="p-3 border-b border-gray-200 dark:border-gray-700">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
-              <Zap className="w-5 h-5 text-red-600" />
-            </div>
             <div>
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Critical Path Analysis</h2>
+              <h2 className="text-base font-semibold text-gray-900 dark:text-white">Critical Path Analysis</h2>
               <p className="text-sm text-gray-500 dark:text-gray-400">
                 {stats.criticalCount} critical tasks • {stats.totalDuration} days total duration
               </p>
@@ -152,7 +146,7 @@ export function CriticalPathHighlight({
 
           <div className="flex items-center gap-2">
             <select
-              className="px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300"
+              className="h-8 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded border border-gray-300 px-2 text-sm"
               value={highlightMode}
               onChange={(e) => setHighlightMode(e.target.value as typeof highlightMode)}
             >
@@ -165,44 +159,44 @@ export function CriticalPathHighlight({
 
         {/* Stats Cards */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
-          <div className="p-3 bg-red-50 dark:bg-red-900/20 rounded-lg">
+          <div className="dark:bg-red-900/20 rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center gap-2 mb-1">
-              <Zap className="w-4 h-4 text-red-500" />
-              <span className="text-xs font-medium text-red-700 dark:text-red-400">Critical Tasks</span>
+              <Zap className="h-4 w-4 text-gray-400" />
+              <span className="text-xs font-medium text-gray-600 dark:text-gray-600">Critical Tasks</span>
             </div>
-            <div className="text-2xl font-bold text-red-600">{stats.criticalCount}</div>
+            <div className="text-xl font-semibold text-gray-900">{stats.criticalCount}</div>
           </div>
 
-          <div className="p-3 bg-orange-50 dark:bg-orange-900/20 rounded-lg">
+          <div className="dark:bg-orange-900/20 rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center gap-2 mb-1">
-              <AlertTriangle className="w-4 h-4 text-orange-500" />
-              <span className="text-xs font-medium text-orange-700 dark:text-orange-400">Near Critical</span>
+              <AlertTriangle className="h-4 w-4 text-gray-400" />
+              <span className="text-xs font-medium text-gray-600 dark:text-gray-600">Near Critical</span>
             </div>
-            <div className="text-2xl font-bold text-orange-600">{stats.nearCriticalCount}</div>
+            <div className="text-xl font-semibold text-gray-900">{stats.nearCriticalCount}</div>
           </div>
 
-          <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+          <div className="dark:bg-blue-900/20 rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center gap-2 mb-1">
-              <Calendar className="w-4 h-4 text-blue-500" />
-              <span className="text-xs font-medium text-blue-700 dark:text-blue-400">Project Duration</span>
+              <Calendar className="h-4 w-4 text-gray-400" />
+              <span className="text-xs font-medium text-gray-600 dark:text-gray-600">Project Duration</span>
             </div>
-            <div className="text-2xl font-bold text-blue-600">{stats.totalDuration} days</div>
+            <div className="text-xl font-semibold text-gray-900">{stats.totalDuration} days</div>
           </div>
 
-          <div className="p-3 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
+          <div className="dark:bg-purple-900/20 rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center gap-2 mb-1">
-              <Target className="w-4 h-4 text-purple-500" />
-              <span className="text-xs font-medium text-purple-700 dark:text-purple-400">At Risk</span>
+              <Target className="h-4 w-4 text-gray-400" />
+              <span className="text-xs font-medium text-gray-600 dark:text-gray-600">At Risk</span>
             </div>
-            <div className="text-2xl font-bold text-purple-600">{stats.atRisk}</div>
+            <div className="text-xl font-semibold text-gray-900">{stats.atRisk}</div>
           </div>
 
-          <div className="p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+          <div className="dark:bg-green-900/20 rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center gap-2 mb-1">
-              <Shield className="w-4 h-4 text-green-500" />
-              <span className="text-xs font-medium text-green-700 dark:text-green-400">Total Float</span>
+              <Shield className="h-4 w-4 text-gray-400" />
+              <span className="text-xs font-medium text-gray-600 dark:text-gray-600">Total Float</span>
             </div>
-            <div className="text-2xl font-bold text-green-600">
+            <div className="text-xl font-semibold text-gray-900">
               {tasks.reduce((sum, t) => sum + (Number(t.slack) || 0), 0)} days
             </div>
           </div>
@@ -212,7 +206,7 @@ export function CriticalPathHighlight({
       {/* Critical Path Info Banner */}
       <div className="px-3 py-2 bg-red-50 dark:bg-red-900/10 border-b border-red-100 dark:border-red-900/30">
         <div className="flex items-start gap-3">
-          <Info className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
+          <Info className="w-4 h-4 text-red-500 flex-shrink-0 mt-0.5" />
           <div>
             <p className="text-sm text-red-800 dark:text-red-300">
               <strong>Critical Path:</strong> Tasks with zero slack that determine the minimum project duration.
@@ -224,7 +218,7 @@ export function CriticalPathHighlight({
 
       {/* Gantt Chart View */}
       {showGantt && (
-        <div className="p-6">
+        <div className="p-3">
           <div className="overflow-x-auto">
             <div className="min-w-[900px]">
               {/* Timeline Header */}
@@ -296,9 +290,9 @@ export function CriticalPathHighlight({
 
                         {/* Task Bar */}
                         <div
-                          className={`absolute top-1 h-8 rounded-md flex items-center overflow-hidden transition-all ${
+                          className={`absolute top-1 h-8 rounded-md flex items-center overflow-hidden ${
                             task.isCritical
-                              ? 'bg-red-500 shadow-sm shadow-red-200 dark:shadow-red-900/50'
+                              ? 'bg-red-500'
                               : task.slack <= 2
                               ? 'bg-orange-400'
                               : 'bg-blue-400'
@@ -338,7 +332,7 @@ export function CriticalPathHighlight({
               {filteredTasks.length !== tasks.length && (
                 <button
                   onClick={() => setExpandedView(!expandedView)}
-                  className="mt-4 flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700"
+                  className="mt-3 flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700"
                 >
                   {expandedView ? (
                     <>
@@ -359,8 +353,8 @@ export function CriticalPathHighlight({
       )}
 
       {/* Critical Path Chain */}
-      <div className="px-6 pb-6">
-        <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Critical Path Chain</h3>
+      <div className="px-3 pb-3">
+        <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Critical Path Chain</h3>
         <div className="flex items-center gap-2 overflow-x-auto pb-2">
           {tasks.filter(t => t.isCritical).map((task, idx, arr) => (
             <React.Fragment key={task.id}>
@@ -379,7 +373,7 @@ export function CriticalPathHighlight({
                 <div className="text-xs text-gray-500 mt-0.5">{task.duration} days</div>
               </button>
               {idx < arr.length - 1 && (
-                <ArrowRight className="w-5 h-5 text-red-400 flex-shrink-0" />
+                <ArrowRight className="w-4 h-4 text-red-400 flex-shrink-0" />
               )}
             </React.Fragment>
           ))}
@@ -388,11 +382,11 @@ export function CriticalPathHighlight({
 
       {/* Selected Task Details */}
       {selectedTask && (
-        <div className="px-6 pb-6">
+        <div className="px-3 pb-3">
           {tasks.filter(t => t.id === selectedTask).map(task => (
             <div
               key={task.id}
-              className={`p-4 rounded-lg border-l-4 ${
+              className={`p-3 rounded-lg border-l-4 ${
                 task.isCritical
                   ? 'border-red-500 bg-red-50 dark:bg-red-900/10'
                   : 'border-blue-500 bg-blue-50 dark:bg-blue-900/10'
@@ -408,7 +402,7 @@ export function CriticalPathHighlight({
                     {task.workOrderNumber} • {task.workCenter || 'General'}
                   </p>
                 </div>
-                <span className={`px-2 py-1 text-xs font-medium rounded-full ${
+                <span className={`px-1.5 py-0.5 text-xs font-medium rounded ${
                   task.status === 'completed' ? 'bg-green-100 text-green-700' :
                   task.status === 'in-progress' ? 'bg-blue-100 text-blue-700' :
                   task.status === 'delayed' ? 'bg-red-100 text-red-700' :
@@ -418,7 +412,7 @@ export function CriticalPathHighlight({
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mt-4">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mt-3">
                 <div>
                   <p className="text-xs text-gray-500">Duration</p>
                   <p className="text-sm font-medium text-gray-900 dark:text-white">{task.duration} days</p>
@@ -470,7 +464,7 @@ export function CriticalPathHighlight({
       )}
 
       {/* Legend */}
-      <div className="px-6 pb-6">
+      <div className="px-3 pb-3">
         <div className="flex flex-wrap gap-2 text-sm">
           <div className="flex items-center gap-2">
             <div className="w-4 h-4 rounded bg-red-500" />

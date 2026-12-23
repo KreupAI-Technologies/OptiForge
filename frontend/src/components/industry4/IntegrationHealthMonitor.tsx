@@ -62,7 +62,7 @@ export function IntegrationHealthMonitor({ integrations, loading = false, busyId
     <Card>
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center gap-2 text-base">
-          <Server className="w-5 h-5 text-emerald-600" />
+          <Server className="w-4 h-4 text-emerald-600" />
           Integration Health
         </CardTitle>
         <p className="text-xs text-gray-500">

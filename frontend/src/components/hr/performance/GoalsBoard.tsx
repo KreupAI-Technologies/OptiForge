@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { AlertTriangle, CheckCircle, Clock, Target, TrendingUp, X } from 'lucide-react';
@@ -76,42 +78,42 @@ function ProgressDialog({ goal, onClose, onSaved }: { goal: GoalView; onClose: (
     }
   };
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" role="dialog" aria-modal="true">
       <form
         onSubmit={(e) => {
           e.preventDefault();
           void save();
         }}
-        className="w-full max-w-md rounded-lg bg-white shadow-xl"
+        className="w-full max-w-md rounded-lg bg-white"
       >
-        <div className="flex items-start justify-between border-b px-5 py-3">
+        <div className="flex items-start justify-between border-b px-3 py-2">
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">Update progress</h2>
+            <h2 className="text-base font-semibold text-gray-900">Update progress</h2>
             <p className="text-sm text-gray-600">{goal.title}</p>
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="text-gray-400 hover:text-gray-700">
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="space-y-3 px-5 py-4">
+        <div className="space-y-3 px-3 py-3">
           {error && <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
           <label className="block text-sm font-medium text-gray-700">
             Progress (%)
-            <input type="number" min={0} max={100} step={1} value={progress} onChange={(e) => setProgress(e.target.value)} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" />
+            <input type="number" min={0} max={100} step={1} value={progress} onChange={(e) => setProgress(e.target.value)} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
           </label>
           <label className="block text-sm font-medium text-gray-700">
             Note {Number(progress) < goal.progress && <span className="text-red-600">(required when progress goes down)</span>}
-            <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" />
+            <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} className="py-1.5 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
           </label>
           <p className="text-xs text-gray-500">{goal.updates} earlier update{goal.updates === 1 ? '' : 's'}. 100% marks the goal completed.</p>
         </div>
-        <div className="flex justify-end gap-2 border-t px-5 py-3">
-          <button type="button" onClick={onClose} className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+        <div className="flex justify-end gap-2 border-t px-3 py-2">
+          <Button variant="outline" type="button" onClick={onClose}>
             Cancel
-          </button>
-          <button type="submit" disabled={busy} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
+          </Button>
+          <Button type="submit" disabled={busy}>
             {busy ? 'Saving…' : 'Save'}
-          </button>
+          </Button>
         </div>
       </form>
     </div>
@@ -134,22 +136,22 @@ export function GoalsBoard({ scope, title, subtitle, emptyText, hideSetLink }: {
   const showOwner = scope !== 'mine';
 
   return (
-    <div className="w-full space-y-4 px-3 py-2">
+    <div className="w-full space-y-2 px-3 py-2">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
+          <h1 className="text-xl font-semibold text-gray-900">{title}</h1>
           <p className="mt-1 text-sm text-gray-600">{subtitle}</p>
         </div>
         {!hideSetLink && (
-          <Link href="/hr/performance/goals/set" className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+          <Link href="/hr/performance/goals/set" className={buttonVariants()}>
             Set a goal
           </Link>
         )}
       </div>
 
-      {error && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>}
+      {error && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
         {[
           { label: 'Goals', value: goals.length, icon: Target, tone: 'text-blue-600' },
           { label: 'On track', value: count('on_track'), icon: TrendingUp, tone: 'text-green-600' },
@@ -157,11 +159,11 @@ export function GoalsBoard({ scope, title, subtitle, emptyText, hideSetLink }: {
           { label: 'Completed', value: count('completed'), icon: CheckCircle, tone: 'text-blue-600' },
           { label: 'Avg. progress', value: `${avgProgress}%`, icon: Clock, tone: 'text-purple-600' },
         ].map((c) => (
-          <div key={c.label} className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+          <div key={c.label} className="rounded-lg border border-gray-200 bg-white p-3">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">{c.label}</p>
-                <p className="text-2xl font-bold text-gray-900">{c.value}</p>
+                <p className="text-xl font-semibold text-gray-900">{c.value}</p>
               </div>
               <c.icon className={`h-8 w-8 ${c.tone}`} />
             </div>
@@ -175,7 +177,7 @@ export function GoalsBoard({ scope, title, subtitle, emptyText, hideSetLink }: {
             key={h}
             type="button"
             onClick={() => setHealth(h)}
-            className={`rounded-full px-3 py-1 text-sm ${health === h ? 'bg-blue-600 text-white' : 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50'}`}
+            className={`rounded px-1.5 py-0.5 text-xs ${health === h ? 'bg-blue-600 text-white' : 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50'}`}
           >
             {h === 'all' ? 'All' : HEALTH_LABEL[h]}
           </button>
@@ -183,53 +185,53 @@ export function GoalsBoard({ scope, title, subtitle, emptyText, hideSetLink }: {
         <span className="text-xs text-gray-500">At risk = progress trails the time elapsed by more than 25 points.</span>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-left text-gray-700">
+      <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+        <DataGrid>
+          <thead className="text-gray-700">
             <tr>
-              <th className="px-4 py-3">Goal</th>
-              {showOwner && <th className="px-4 py-3">Owner</th>}
-              <th className="px-4 py-3">Level</th>
-              <th className="px-4 py-3">Priority</th>
-              <th className="px-4 py-3">Due</th>
-              <th className="px-4 py-3">Weight</th>
-              <th className="px-4 py-3">Progress</th>
-              <th className="px-4 py-3">Health</th>
-              <th className="px-4 py-3" />
+              <th>Goal</th>
+              {showOwner && <th>Owner</th>}
+              <th>Level</th>
+              <th>Priority</th>
+              <th>Due</th>
+              <th>Weight</th>
+              <th>Progress</th>
+              <th>Health</th>
+              <th />
             </tr>
           </thead>
           <tbody>
             {loading && (
               <tr>
-                <td colSpan={9} className="px-4 py-6 text-center text-gray-500">Loading…</td>
+                <td colSpan={9} className="text-center text-gray-500">Loading…</td>
               </tr>
             )}
             {!loading && shown.length === 0 && (
               <tr>
-                <td colSpan={9} className="px-4 py-6 text-center text-gray-500">{goals.length ? 'No goals match this filter.' : emptyText}</td>
+                <td colSpan={9} className="text-center text-gray-500">{goals.length ? 'No goals match this filter.' : emptyText}</td>
               </tr>
             )}
             {!loading &&
               shown.map((g) => (
-                <tr key={g.id} className="border-t border-gray-100 align-top hover:bg-gray-50">
-                  <td className="px-4 py-3">
+                <tr key={g.id} className="border-t align-top">
+                  <td>
                     <div className="font-semibold text-gray-900">{g.title}</div>
                     {g.description && <div className="text-xs text-gray-500">{g.description}</div>}
                     {g.target && <div className="text-xs text-gray-500">Target: {g.target}</div>}
                   </td>
                   {showOwner && (
-                    <td className="px-4 py-3 text-gray-700">
+                    <td className="text-gray-700">
                       {g.owner ?? 'Unassigned'}
                       {g.department && <div className="text-xs text-gray-500">{g.department}</div>}
                     </td>
                   )}
-                  <td className="px-4 py-3 text-gray-700">{LEVEL_LABEL[g.level]}</td>
-                  <td className="px-4 py-3">
-                    <span className={`rounded-full px-2 py-1 text-xs font-semibold ${PRIORITY_TONE[g.priority] ?? 'bg-gray-100 text-gray-700'}`}>{g.priority}</span>
+                  <td className="text-gray-700">{LEVEL_LABEL[g.level]}</td>
+                  <td>
+                    <span className={`rounded px-1.5 py-0.5 text-xs font-semibold ${PRIORITY_TONE[g.priority] ?? 'bg-gray-100 text-gray-700'}`}>{g.priority}</span>
                   </td>
-                  <td className="px-4 py-3 text-gray-700">{g.dueDate ?? '—'}</td>
-                  <td className="px-4 py-3 text-gray-700">{g.weight !== null ? `${g.weight}%` : '—'}</td>
-                  <td className="px-4 py-3">
+                  <td className="text-gray-700">{g.dueDate ?? '—'}</td>
+                  <td className="text-gray-700">{g.weight !== null ? `${g.weight}%` : '—'}</td>
+                  <td>
                     <div className="flex items-center gap-2">
                       <div className="h-2 w-24 rounded-full bg-gray-200">
                         <div className={`h-2 rounded-full ${barTone(g.progress)}`} style={{ width: `${g.progress}%` }} />
@@ -237,12 +239,12 @@ export function GoalsBoard({ scope, title, subtitle, emptyText, hideSetLink }: {
                       <span className="text-gray-700">{g.progress}%</span>
                     </div>
                   </td>
-                  <td className="px-4 py-3">
-                    <span className={`rounded-full px-2 py-1 text-xs font-semibold ${HEALTH_TONE[g.health]}`}>{HEALTH_LABEL[g.health]}</span>
+                  <td>
+                    <span className={`rounded px-1.5 py-0.5 text-xs font-semibold ${HEALTH_TONE[g.health]}`}>{HEALTH_LABEL[g.health]}</span>
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="text-right">
                     {g.health !== 'completed' && g.health !== 'cancelled' && (
-                      <button type="button" onClick={() => setEditing(g)} className="text-sm font-medium text-blue-600 hover:text-blue-800">
+                      <button type="button" onClick={() => setEditing(g)} className="font-medium text-blue-600 hover:text-blue-800">
                         Update progress
                       </button>
                     )}
@@ -250,7 +252,7 @@ export function GoalsBoard({ scope, title, subtitle, emptyText, hideSetLink }: {
                 </tr>
               ))}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
 
       {editing && (
@@ -327,9 +329,9 @@ export function GoalSetForm({ onSaved }: { onSaved: () => void }) {
         e.preventDefault();
         void save('not_started');
       }}
-      className="space-y-3 rounded-lg border border-gray-200 bg-white p-4 shadow-sm"
+      className="space-y-3 rounded-lg border border-gray-200 bg-white p-3"
     >
-      <h2 className="text-lg font-semibold text-gray-900">New goal</h2>
+      <h2 className="text-base font-semibold text-gray-900">New goal</h2>
       {error && <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
       {saved && <div className="rounded border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{saved}</div>}
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -401,12 +403,12 @@ export function GoalSetForm({ onSaved }: { onSaved: () => void }) {
         </div>
       </div>
       <div className="flex justify-end gap-2">
-        <button type="button" disabled={busy} onClick={() => void save('draft')} className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50">
+        <Button variant="outline" type="button" disabled={busy} onClick={() => void save('draft')}>
           Save draft
-        </button>
-        <button type="submit" disabled={busy} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
+        </Button>
+        <Button type="submit" disabled={busy}>
           {busy ? 'Saving…' : 'Set goal'}
-        </button>
+        </Button>
       </div>
     </form>
   );

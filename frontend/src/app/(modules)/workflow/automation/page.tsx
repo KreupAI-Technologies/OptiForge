@@ -1,14 +1,33 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { workflowAutomationService } from '@/services/workflow-automation.service';
 import {
-  Plus, Search, Eye, Edit, Trash2, Play, Pause, Power,
-  Zap, Clock, CheckCircle, XCircle, AlertCircle, TrendingUp,
-  ChevronLeft, ChevronRight, Settings, RefreshCw, Calendar,
-  Activity, Filter, BarChart3, Target, Bot, Users, GitBranch
+  Plus,
+  Search,
+  Eye,
+  Edit,
+  Trash2,
+  Play,
+  Pause,
+  Zap,
+  Clock,
+  CheckCircle,
+  XCircle,
+  AlertCircle,
+  TrendingUp,
+  ChevronLeft,
+  ChevronRight,
+  RefreshCw,
+  Activity,
+  Filter,
+  Target,
+  Bot,
+  Users,
+  GitBranch,
 } from 'lucide-react';
 import { lookup } from '@/lib/lookup';
 
@@ -240,46 +259,42 @@ export default function WorkflowAutomationPage() {
   };
 
   return (
-    <div className="h-[calc(100vh-64px)] flex flex-col overflow-hidden bg-gray-50">
+    <div className="h-[calc(100vh-64px)] flex flex-col overflow-hidden">
       {/* Header */}
       <div className="px-3 py-2 bg-white border-b border-gray-200 flex-shrink-0">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl flex items-center justify-center shadow-lg">
-              <Bot className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Workflow Automation</h1>
-              <p className="text-gray-500 uppercase text-[10px] font-black tracking-widest leading-none">
+              <h1 className="text-xl font-semibold text-gray-900">Workflow Automation</h1>
+              <p className="text-gray-500 text-xs font-semibold leading-none">
                 Manage automation rules and scheduled tasks
               </p>
             </div>
           </div>
-          <button
+          <Button
             onClick={() => router.push('/workflow/automation/create')}
-            className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 flex items-center gap-2 shadow-md font-black uppercase text-[10px] tracking-widest"
           >
-            <Plus className="h-4 w-4" />
+            <Plus />
             New Automation
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 overflow-y-auto p-3 space-y-3">
+      <div className="flex-1 overflow-y-auto p-3 space-y-2">
         {isLoading && (
-          <div className="bg-white p-3 rounded-xl border border-gray-100 shadow-sm text-sm text-gray-500">
+          <div className="bg-white p-3 rounded-lg border border-gray-100 text-sm text-gray-500">
             Loading automation rules...
           </div>
         )}
         {loadError && !isLoading && (
-          <div className="bg-red-50 p-3 rounded-xl border border-red-100 text-sm text-red-700">
+          <div className="bg-red-50 p-3 rounded-lg border border-red-100 text-sm text-red-700">
             {loadError}
           </div>
         )}
         {actionFeedback && (
           <div
-            className={`flex items-center justify-between gap-2 rounded-xl border p-3 text-sm ${
+            className={`flex items-center justify-between gap-2 rounded-lg border p-3 text-sm ${
               actionFeedback.kind === 'success'
                 ? 'border-green-100 bg-green-50 text-green-700'
                 : 'border-red-100 bg-red-50 text-red-700'
@@ -304,74 +319,74 @@ export default function WorkflowAutomationPage() {
         )}
         {/* Stats Cards */}
         <div className="grid grid-cols-2 md:grid-cols-6 gap-2">
-          <div className="bg-white p-3 rounded-xl border border-gray-100 shadow-sm">
+          <div className="bg-white p-3 rounded-lg border border-gray-100">
             <div className="flex justify-between items-start">
               <div>
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Total Rules</p>
-                <p className="text-2xl font-black text-gray-900 mt-1 italic tracking-tighter">{stats.total}</p>
+                <p className="text-xs font-semibold text-gray-400">Total Rules</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1 italic">{stats.total}</p>
               </div>
-              <div className="p-2 bg-blue-50 rounded-lg">
-                <Bot className="w-5 h-5 text-blue-600" />
+              <div className="flex-shrink-0 text-gray-400">
+                <Bot className="h-4 w-4" />
               </div>
             </div>
           </div>
 
-          <div className="bg-white p-3 rounded-xl border border-green-100 shadow-sm">
+          <div className="bg-white p-3 rounded-lg border border-gray-200">
             <div className="flex justify-between items-start">
               <div>
-                <p className="text-[10px] font-black text-green-600 uppercase tracking-widest">Active</p>
-                <p className="text-2xl font-black text-green-600 mt-1 italic tracking-tighter">{stats.active}</p>
+                <p className="text-xs font-semibold text-green-600">Active</p>
+                <p className="text-xl font-semibold text-green-600 mt-1 italic">{stats.active}</p>
               </div>
-              <div className="p-2 bg-green-50 rounded-lg">
-                <CheckCircle className="w-5 h-5 text-green-600" />
+              <div className="flex-shrink-0 text-gray-400">
+                <CheckCircle className="h-4 w-4" />
               </div>
             </div>
           </div>
 
-          <div className="bg-white p-3 rounded-xl border border-yellow-100 shadow-sm">
+          <div className="bg-white p-3 rounded-lg border border-gray-200">
             <div className="flex justify-between items-start">
               <div>
-                <p className="text-[10px] font-black text-yellow-600 uppercase tracking-widest">Paused</p>
-                <p className="text-2xl font-black text-yellow-600 mt-1 italic tracking-tighter">{stats.paused}</p>
+                <p className="text-xs font-semibold text-yellow-600">Paused</p>
+                <p className="text-xl font-semibold text-yellow-600 mt-1 italic">{stats.paused}</p>
               </div>
-              <div className="p-2 bg-yellow-50 rounded-lg">
-                <Pause className="w-5 h-5 text-yellow-600" />
+              <div className="flex-shrink-0 text-gray-400">
+                <Pause className="h-4 w-4" />
               </div>
             </div>
           </div>
 
-          <div className="bg-white p-3 rounded-xl border border-red-100 shadow-sm">
+          <div className="bg-white p-3 rounded-lg border border-gray-200">
             <div className="flex justify-between items-start">
               <div>
-                <p className="text-[10px] font-black text-red-600 uppercase tracking-widest">Errors</p>
-                <p className="text-2xl font-black text-red-600 mt-1 italic tracking-tighter">{stats.error}</p>
+                <p className="text-xs font-semibold text-red-600">Errors</p>
+                <p className="text-xl font-semibold text-red-600 mt-1 italic">{stats.error}</p>
               </div>
-              <div className="p-2 bg-red-50 rounded-lg">
-                <XCircle className="w-5 h-5 text-red-600" />
+              <div className="flex-shrink-0 text-gray-400">
+                <XCircle className="h-4 w-4" />
               </div>
             </div>
           </div>
 
-          <div className="bg-white p-3 rounded-xl border border-purple-100 shadow-sm">
+          <div className="bg-white p-3 rounded-lg border border-gray-200">
             <div className="flex justify-between items-start">
               <div>
-                <p className="text-[10px] font-black text-purple-600 uppercase tracking-widest">Executions</p>
-                <p className="text-2xl font-black text-purple-600 mt-1 italic tracking-tighter">{(stats.totalExecutions ?? 0).toLocaleString()}</p>
+                <p className="text-xs font-semibold text-purple-600">Executions</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1 italic">{(stats.totalExecutions ?? 0).toLocaleString()}</p>
               </div>
-              <div className="p-2 bg-purple-50 rounded-lg">
-                <Activity className="w-5 h-5 text-purple-600" />
+              <div className="flex-shrink-0 text-gray-400">
+                <Activity className="h-4 w-4" />
               </div>
             </div>
           </div>
 
-          <div className="bg-gray-900 p-3 rounded-xl text-white shadow-xl">
+          <div className="p-3 rounded-lg border border-gray-200 bg-white">
             <div className="flex justify-between items-start">
               <div>
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Success Rate</p>
-                <p className="text-2xl font-black text-white mt-1 italic tracking-tighter">{stats.avgSuccessRate}%</p>
+                <p className="text-xs font-semibold text-gray-400">Success Rate</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1 italic">{stats.avgSuccessRate}%</p>
               </div>
-              <div className="p-2 bg-gray-800 rounded-lg">
-                <TrendingUp className="w-5 h-5 text-green-500" />
+              <div className="flex-shrink-0 text-gray-400">
+                <TrendingUp className="h-4 w-4" />
               </div>
             </div>
           </div>
@@ -381,13 +396,13 @@ export default function WorkflowAutomationPage() {
         <div className="mb-3 space-y-2">
           <div className="flex gap-2">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
                 type="text"
                 placeholder="Search automations by name, description, or action..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <button
@@ -395,7 +410,7 @@ export default function WorkflowAutomationPage() {
               className={`flex items-center space-x-2 px-4 py-2 border rounded-lg transition-colors ${showFilters ? 'bg-blue-50 border-blue-300 text-blue-700' : 'border-gray-300 text-gray-700 hover:bg-gray-50'
                 }`}
             >
-              <Filter className="h-5 w-5" />
+              <Filter className="h-4 w-4" />
               <span>Filters</span>
             </button>
           </div>
@@ -405,7 +420,7 @@ export default function WorkflowAutomationPage() {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Status</option>
                 <option value="active">Active</option>
@@ -416,7 +431,7 @@ export default function WorkflowAutomationPage() {
               <select
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Categories</option>
                 <option value="procurement">Procurement</option>
@@ -429,7 +444,7 @@ export default function WorkflowAutomationPage() {
               <select
                 value={priorityFilter}
                 onChange={(e) => setPriorityFilter(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Priorities</option>
                 <option value="low">Low</option>
@@ -442,36 +457,35 @@ export default function WorkflowAutomationPage() {
         </div>
 
         {/* Automation Rules Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mb-2">
           {paginatedAutomations.map((automation) => (
             <div
               key={automation.id}
-              className="bg-white rounded-lg border-2 border-gray-200 p-3 hover:shadow-lg transition-all"
+              className="bg-white rounded-lg border-2 border-gray-200 p-3"
             >
               {/* Automation Header */}
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
                   <div className="flex items-center space-x-2 mb-1">
-                    <h3 className="text-lg font-semibold text-gray-900">{automation.name}</h3>
-                    <span className={`px-2 py-0.5 text-xs font-semibold rounded-full ${statusColors[automation.status]}`}>
+                    <h3 className="text-sm font-semibold text-gray-900">{automation.name}</h3>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[automation.status]}`}>
                       {automation.status}
                     </span>
-                    <span className={`px-2 py-0.5 text-xs font-semibold rounded-full ${priorityColors[automation.priority]}`}>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${priorityColors[automation.priority]}`}>
                       {automation.priority}
                     </span>
                   </div>
                   <p className="text-sm text-gray-600 mb-2">{automation.description}</p>
                   <div className="flex items-center space-x-2 mb-2">
-                    <span className={`px-2 py-0.5 text-xs font-semibold rounded-full ${categoryColors[automation.category]}`}>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${categoryColors[automation.category]}`}>
                       {automation.category}
                     </span>
-                    <span className="text-xs text-gray-500">ID: {automation.id}</span>
                   </div>
                 </div>
               </div>
 
               {/* Trigger and Action Info */}
-              <div className="grid grid-cols-2 gap-3 mb-2">
+              <div className="grid grid-cols-2 gap-2 mb-2">
                 <div className="p-3 bg-blue-50 rounded-lg border border-blue-200">
                   <div className="flex items-center space-x-2 mb-1">
                     {getTriggerIcon(automation.trigger)}
@@ -490,7 +504,7 @@ export default function WorkflowAutomationPage() {
               </div>
 
               {/* Execution Stats */}
-              <div className="grid grid-cols-4 gap-3 mb-2 p-3 bg-gray-50 rounded-lg">
+              <div className="grid grid-cols-4 gap-2 mb-2 p-3 bg-gray-50 rounded-lg">
                 <div>
                   <p className="text-xs text-gray-500 mb-1">Executions</p>
                   <div className="flex items-center space-x-1">
@@ -553,36 +567,33 @@ export default function WorkflowAutomationPage() {
                     </>
                   )}
                 </button>
-                <button
+                <Button
+                  variant="ghost"
                   onClick={() => handleRunNow(automation)}
                   disabled={busyId === automation.id}
-                  className="flex items-center justify-center px-3 py-2 text-purple-600 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-
                 >
-                  <RefreshCw className="h-4 w-4" />
-                </button>
-                <button
+                  <RefreshCw />
+                </Button>
+                <Button
+                  variant="ghost"
                   onClick={() => router.push(`/workflow/automation/edit/${automation.id}`)}
-                  className="flex items-center justify-center px-3 py-2 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
-
                 >
-                  <Edit className="h-4 w-4" />
-                </button>
-                <button
+                  <Edit />
+                </Button>
+                <Button
+                  variant="ghost"
                   onClick={() => router.push(`/workflow/automation/view/${automation.id}`)}
-                  className="flex items-center justify-center px-3 py-2 text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors"
-
                 >
-                  <Eye className="h-4 w-4" />
-                </button>
-                <button
+                  <Eye />
+                </Button>
+                <Button
+                  variant="ghost"
                   onClick={() => handleDeleteAutomation(automation)}
                   disabled={busyId === automation.id}
-                  className="flex items-center justify-center px-3 py-2 text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-
+                  className="text-red-700"
                 >
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                  <Trash2 />
+                </Button>
               </div>
             </div>
           ))}
@@ -594,13 +605,14 @@ export default function WorkflowAutomationPage() {
             Showing {startIndex + 1} to {Math.min(startIndex + itemsPerPage, filteredAutomations.length)} of {filteredAutomations.length} automation rules
           </div>
           <div className="flex items-center space-x-2">
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
               disabled={currentPage === 1}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
+              <ChevronLeft />
+            </Button>
             <div className="flex items-center space-x-1">
               {Array.from({ length: totalPages }, (_, i) => i + 1)
                 .filter(page => {
@@ -623,13 +635,14 @@ export default function WorkflowAutomationPage() {
                   </div>
                 ))}
             </div>
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
               disabled={currentPage === totalPages}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <ChevronRight className="h-4 w-4" />
-            </button>
+              <ChevronRight />
+            </Button>
           </div>
         </div>
       </div>

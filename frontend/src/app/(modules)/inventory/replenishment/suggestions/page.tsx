@@ -1,25 +1,13 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { inventoryService } from '@/services/InventoryService';
-import { exportToCsv } from '@/lib/export';
 import { useToast } from '@/hooks/use-toast';
 import { apiErrorMessage } from '@/services/warehouse-task.service';
-import {
-    ArrowLeft,
-    Search,
-    TrendingUp,
-    AlertTriangle,
-    CheckCircle,
-    XCircle,
-    TrendingDown,
-    Calendar,
-    Plus,
-    ShoppingCart,
-    Filter,
-    Download
-} from 'lucide-react';
+import { ArrowLeft, Search, AlertTriangle, ShoppingCart, Filter } from 'lucide-react';
 
 interface ReplenishmentSuggestion {
     id: string;
@@ -75,21 +63,6 @@ const ReplenishmentSuggestionsPage = () => {
         if (ok) toast({ title: `${ok} purchase requisition(s) raised`, description: 'Procurement converts them into purchase orders.', variant: 'success' });
     };
 
-    const handleExport = () =>
-        exportToCsv('replenishment-suggestions', filteredSuggestions.map((i) => ({
-            itemCode: i.itemCode,
-            itemName: i.itemName,
-            currentStock: i.currentStock,
-            reorderPoint: i.reorderPoint,
-            suggestedQty: i.suggestedQty,
-            uom: i.uom,
-            location: i.location,
-            supplier: i.supplier,
-            leadTimeDays: i.leadTime,
-            avgDailyConsumption: i.avgConsumption,
-            status: i.status,
-            requisition: requested[i.id] ?? '',
-        })));
 
     useEffect(() => {
         let cancelled = false;
@@ -163,14 +136,14 @@ const ReplenishmentSuggestionsPage = () => {
 
 
     return (
-        <div className="w-full h-full p-3 space-y-3">
+        <div className="w-full h-full p-3 space-y-2">
             {loadError && (
-                <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+                <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                     {loadError}
                 </div>
             )}
             {isLoading && (
-                <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">
+                <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
                     Loading suggestions…
                 </div>
             )}
@@ -184,36 +157,31 @@ const ReplenishmentSuggestionsPage = () => {
                         <ArrowLeft className="w-4 h-4 mr-1" />
                         Back to Replenishment
                     </button>
-                    <h1 className="text-2xl font-bold text-gray-900">Replenishment Suggestions</h1>
+                    <h1 className="text-xl font-semibold text-gray-900">Replenishment Suggestions</h1>
                     <p className="text-gray-600">AI-driven stock replenishment recommendations based on consumption patterns</p>
                 </div>
                 <div className="flex gap-3">
-                    <button onClick={handleExport} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-700 bg-white shadow-sm transition-all">
-                        <Download className="w-4 h-4" />
-                        Export
-                    </button>
-                    <button
+                    <Button
                         onClick={() => handleCreateRequisitions(filteredSuggestions)}
                         disabled={busy || filteredSuggestions.length === 0}
                         title="Raise a purchase requisition for each listed suggestion"
-                        className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 shadow-sm transition-all disabled:opacity-50"
                     >
-                        <ShoppingCart className="w-4 h-4" />
+                        <ShoppingCart />
                         Create Requisitions
-                    </button>
+                    </Button>
                 </div>
             </div>
 
             {/* Filters */}
-            <div className="bg-white p-3 rounded-xl shadow-sm border border-gray-200 flex flex-col md:flex-row gap-2 items-center justify-between">
+            <div className="bg-white p-3 rounded-lg border border-gray-200 flex flex-col md:flex-row gap-2 items-center justify-between">
                 <div className="relative w-full md:w-96">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                     <input
                         type="text"
                         placeholder="Search items, codes, or suppliers..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                        className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                     />
                 </div>
 
@@ -223,7 +191,7 @@ const ReplenishmentSuggestionsPage = () => {
                         <select
                             value={statusFilter}
                             onChange={(e) => setStatusFilter(e.target.value)}
-                            className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
                             <option value="all">All Status</option>
                             <option value="critical">Critical</option>
@@ -235,41 +203,41 @@ const ReplenishmentSuggestionsPage = () => {
             </div>
 
             {/* Table */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
                 <div className="overflow-x-auto">
-                    <table className="w-full">
-                        <thead className="bg-gray-50 border-b border-gray-200">
+                    <DataGrid search={false} emptyText={null}>
+                        <thead>
                             <tr>
-                                <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                                <th>
                                     Item Details
                                 </th>
-                                <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                                <th>
                                     Stock Status
                                 </th>
-                                <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                                <th>
                                     Suggested Qty
                                 </th>
-                                <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                                <th>
                                     Supplier info
                                 </th>
-                                <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                                <th>
                                     Status
                                 </th>
-                                <th className="px-3 py-2 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                                <th className="text-right">
                                     Action
                                 </th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-200">
+                        <tbody>
                             {filteredSuggestions.map((item) => (
-                                <tr key={item.id} className="hover:bg-gray-50 transition-colors">
-                                    <td className="px-3 py-2">
+                                <tr key={item.id}>
+                                    <td>
                                         <div className="flex flex-col">
                                             <span className="font-medium text-gray-900">{item.itemName}</span>
                                             <span className="text-xs text-gray-500 text-nowrap">{item.itemCode}</span>
                                         </div>
                                     </td>
-                                    <td className="px-3 py-2">
+                                    <td>
                                         <div className="space-y-1">
                                             <div className="flex justify-between text-xs">
                                                 <span className="text-gray-500">Current:</span>
@@ -287,34 +255,34 @@ const ReplenishmentSuggestionsPage = () => {
                                             </div>
                                         </div>
                                     </td>
-                                    <td className="px-3 py-2">
+                                    <td>
                                         <div className="flex items-center gap-2">
-                                            <span className="text-lg font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-lg border border-blue-100">
+                                            <span className="text-base font-semibold text-blue-600 bg-blue-50 px-3 py-1 rounded-lg border border-blue-100">
                                                 {item.suggestedQty}
                                             </span>
-                                            <span className="text-sm text-gray-500">{item.uom}</span>
+                                            <span className="text-gray-500">{item.uom}</span>
                                         </div>
                                     </td>
-                                    <td className="px-3 py-2">
+                                    <td>
                                         <div className="flex flex-col">
-                                            <span className="text-sm font-medium text-gray-900">{item.supplier}</span>
+                                            <span className="font-medium text-gray-900">{item.supplier}</span>
                                             <span className="text-xs text-gray-500">Lead Time: {item.leadTime} days</span>
                                         </div>
                                     </td>
-                                    <td className="px-3 py-2">
-                                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatusColor(item.status)}`}>
+                                    <td>
+                                        <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(item.status)}`}>
                                             {item.status === 'critical' && <AlertTriangle className="w-3 h-3 mr-1" />}
                                             {(item.status ?? '').charAt(0).toUpperCase() + (item.status ?? '').slice(1)}
                                         </span>
                                     </td>
-                                    <td className="px-3 py-2 text-right">
+                                    <td className="text-right">
                                         {requested[item.id] ? (
                                             <span className="text-xs text-green-700">Requisition raised</span>
                                         ) : (
                                             <button
                                                 onClick={() => handleCreateRequisitions([item])}
                                                 disabled={busy}
-                                                className="text-blue-600 hover:text-blue-800 text-sm font-medium hover:underline"
+                                                className="text-blue-600 hover:text-blue-800 font-medium hover:underline"
                                             >
                                                 Create Requisition
                                             </button>
@@ -323,11 +291,11 @@ const ReplenishmentSuggestionsPage = () => {
                                 </tr>
                             ))}
                         </tbody>
-                    </table>
+                    </DataGrid>
                 </div>
 
                 {filteredSuggestions.length === 0 && (
-                    <div className="p-8 text-center text-gray-500">
+                    <div className="p-3 text-center text-gray-500">
                         <p>No replenishment suggestions found.</p>
                     </div>
                 )}

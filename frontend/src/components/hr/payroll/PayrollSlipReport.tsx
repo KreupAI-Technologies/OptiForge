@@ -1,8 +1,10 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Download, Printer, RefreshCw } from 'lucide-react';
-import { exportToCsv, printCurrentView } from '@/lib/export';
+import { Printer, RefreshCw } from 'lucide-react';
+import { printCurrentView } from '@/lib/export';
 import { apiError, PayrollRunsService, SalarySlip } from '@/services/payroll-runs.service';
 import { inr, monthName, printPayslips } from './payslip-print';
 
@@ -182,7 +184,7 @@ export function buildSlipReport(kind: SlipReportKind, slips: SalarySlip[]): Buil
           { key: 'net', label: 'Net paid', money: true },
         ],
         rows: [...by.values()]
-          .map((d) => ({ ...d, ctc: r2(d.gross + d.employer), avg: r2((d.gross + d.employer) / d.headcount) }))
+          .map((d) => ({ ...d, ctc: r2(d.gross + d.employer), avg: r2((d.gross + d.employer) / (d.headcount || 1)) }))
           .sort((a, b) => b.ctc - a.ctc),
       };
     }
@@ -230,38 +232,34 @@ export default function PayrollSlipReport({ kind, title, subtitle }: { kind: Sli
     return t;
   }, [report]);
 
-  const handleExport = () => exportToCsv(`payroll-${kind}-${year}-${String(month).padStart(2, '0')}`, report.rows);
 
   return (
     <div className="w-full h-full px-3 py-2 space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
+          <h1 className="text-xl font-semibold text-gray-900">{title}</h1>
           <p className="text-sm text-gray-600">{subtitle}</p>
         </div>
         <div className="flex flex-wrap gap-2 items-center">
-          <select aria-label="Month" className="border rounded-lg px-2 py-2 text-sm" value={month} onChange={(e) => setMonth(Number(e.target.value))}>
+          <select aria-label="Month" className="h-8 rounded border border-gray-300 px-2 text-sm" value={month} onChange={(e) => setMonth(Number(e.target.value))}>
             {Array.from({ length: 12 }, (_, i) => (
               <option key={i + 1} value={i + 1}>
                 {monthName(i + 1)}
               </option>
             ))}
           </select>
-          <input aria-label="Year" type="number" className="border rounded-lg px-2 py-2 text-sm w-24" value={year} onChange={(e) => setYear(Number(e.target.value))} />
-          <button onClick={load} className="px-3 py-2 text-sm border rounded-lg flex items-center gap-1">
-            <RefreshCw className="h-4 w-4" /> Refresh
-          </button>
-          <button onClick={handleExport} disabled={!report.rows.length} className="px-3 py-2 text-sm border rounded-lg flex items-center gap-1 disabled:opacity-50">
-            <Download className="h-4 w-4" /> Export CSV
-          </button>
+          <input aria-label="Year" type="number" className="h-8 w-24 rounded border border-gray-300 px-2 text-sm" value={year} onChange={(e) => setYear(Number(e.target.value))} />
+          <Button variant="outline" onClick={load}>
+            <RefreshCw /> Refresh
+          </Button>
           {kind === 'payslips' ? (
-            <button onClick={() => printPayslips(visible)} disabled={!visible.length} className="px-3 py-2 text-sm rounded-lg bg-blue-600 text-white flex items-center gap-1 disabled:opacity-50">
-              <Printer className="h-4 w-4" /> Print payslips
-            </button>
+            <Button onClick={() => printPayslips(visible)} disabled={!visible.length}>
+              <Printer /> Print payslips
+            </Button>
           ) : (
-            <button onClick={() => printCurrentView()} className="px-3 py-2 text-sm border rounded-lg flex items-center gap-1">
-              <Printer className="h-4 w-4" /> Print
-            </button>
+            <Button variant="outline" onClick={() => printCurrentView()}>
+              <Printer /> Print
+            </Button>
           )}
         </div>
       </div>
@@ -284,7 +282,7 @@ export default function PayrollSlipReport({ kind, title, subtitle }: { kind: Sli
 
       <input
         placeholder="Search employee, code or department"
-        className="w-full md:w-80 border rounded-lg px-3 py-2 text-sm"
+        className="h-8 w-full md:w-80 rounded border border-gray-300 px-2 text-sm"
         value={search}
         onChange={(e) => setSearch(e.target.value)}
       />
@@ -292,26 +290,26 @@ export default function PayrollSlipReport({ kind, title, subtitle }: { kind: Sli
       {error && <div className="p-2 text-sm rounded bg-red-50 text-red-700 border border-red-200">{error}</div>}
 
       <div className="bg-white border rounded-lg overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-gray-600 text-left">
+        <DataGrid search={false}>
+          <thead className="text-gray-600">
             <tr>
               {(report.columns ?? []).map((c) => (
                 <th key={c.key} className={`px-3 py-2 ${c.money ? 'text-right' : ''}`}>
                   {c.label}
                 </th>
               ))}
-              {kind === 'payslips' && <th className="px-3 py-2"></th>}
+              {kind === 'payslips' && <th></th>}
             </tr>
           </thead>
           <tbody>
             {loading && (
               <tr>
-                <td colSpan={(report.columns ?? []).length + 1} className="px-3 py-6 text-center text-gray-500">Loading…</td>
+                <td colSpan={(report.columns ?? []).length + 1} className="text-center text-gray-500">Loading…</td>
               </tr>
             )}
             {!loading && (report.rows ?? []).length === 0 && (
               <tr>
-                <td colSpan={(report.columns ?? []).length + 1} className="px-3 py-6 text-center text-gray-500">
+                <td colSpan={(report.columns ?? []).length + 1} className="text-center text-gray-500">
                   No processed payroll for {monthName(month)} {year}. Process a run under Payroll &gt; Run Payroll.
                 </td>
               </tr>
@@ -324,10 +322,10 @@ export default function PayrollSlipReport({ kind, title, subtitle }: { kind: Sli
                   </td>
                 ))}
                 {kind === 'payslips' && (
-                  <td className="px-3 py-2">
-                    <button className="px-2 py-1 text-xs border rounded" onClick={() => printPayslips([visible[i]])}>
+                  <td>
+                    <Button variant="outline" size="sm" onClick={() => printPayslips([visible[i]])}>
                       Payslip
-                    </button>
+                    </Button>
                   </td>
                 )}
               </tr>
@@ -343,7 +341,7 @@ export default function PayrollSlipReport({ kind, title, subtitle }: { kind: Sli
               </tr>
             )}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
     </div>
   );

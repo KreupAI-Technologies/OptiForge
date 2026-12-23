@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
@@ -152,15 +153,15 @@ export default function QuoteEditPage() {
 
   if (isLoading) {
     return (
-      <div className="p-8 text-center text-sm text-blue-700">Loading quote…</div>
+      <div className="p-3 text-center text-sm text-blue-700">Loading quote…</div>
     );
   }
 
   if (!existingQuote) {
     return (
-      <div className="p-8">
+      <div className="p-3">
         <div className="text-center">
-          <h2 className="text-2xl font-semibold text-gray-900 mb-2">Quote Not Found</h2>
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Quote Not Found</h2>
           <p className="text-gray-600 mb-2">
             {loadError ? loadError : "The quote you're trying to edit doesn't exist."}
           </p>
@@ -311,9 +312,9 @@ export default function QuoteEditPage() {
   };
 
   return (
-    <div className="p-8">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <button
           onClick={() => router.back()}
           className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-2"
@@ -324,19 +325,19 @@ export default function QuoteEditPage() {
 
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Edit Quote</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Edit Quote</h1>
             <p className="text-gray-600 mt-1">{existingQuote.quoteNumber ?? quoteId}</p>
           </div>
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-3">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+      <form onSubmit={handleSubmit} className="space-y-2">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
           {/* Main Form */}
-          <div className="lg:col-span-2 space-y-3">
+          <div className="lg:col-span-2 space-y-2">
             {/* Basic Information */}
-            <div className="bg-white rounded-xl border border-gray-200 p-3">
-              <h2 className="text-lg font-semibold text-gray-900 mb-2">Basic Information</h2>
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
+              <h2 className="text-base font-semibold text-gray-900 mb-2">Basic Information</h2>
 
               <div className="space-y-2">
                 {/* Quote Title */}
@@ -349,7 +350,7 @@ export default function QuoteEditPage() {
                     id="title"
                     value={formData.title}
                     onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                    className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                    className={`w-full px-4 py-2 border rounded-lg ${
                       errors.title ? 'border-red-500' : 'border-gray-300'
                     }`}
                     placeholder="Enter quote title"
@@ -369,7 +370,7 @@ export default function QuoteEditPage() {
                       id="customer"
                       value={formData.customer}
                       onChange={(e) => setFormData({ ...formData, customer: e.target.value })}
-                      className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                      className={`w-full px-4 py-2 border rounded-lg ${
                         errors.customer ? 'border-red-500' : 'border-gray-300'
                       }`}
                       disabled={customersLoading}
@@ -398,7 +399,7 @@ export default function QuoteEditPage() {
                       id="contact"
                       value={formData.contact}
                       onChange={(e) => setFormData({ ...formData, contact: e.target.value })}
-                      className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                      className={`w-full px-4 py-2 border rounded-lg ${
                         errors.contact ? 'border-red-500' : 'border-gray-300'
                       }`}
                       placeholder="Enter contact person"
@@ -419,7 +420,7 @@ export default function QuoteEditPage() {
                       id="status"
                       value={formData.status}
                       onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="draft">Draft</option>
                       <option value="sent">Sent</option>
@@ -440,7 +441,7 @@ export default function QuoteEditPage() {
                       id="validUntil"
                       value={formData.validUntil}
                       onChange={(e) => setFormData({ ...formData, validUntil: e.target.value })}
-                      className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                      className={`w-full px-4 py-2 border rounded-lg ${
                         errors.validUntil ? 'border-red-500' : 'border-gray-300'
                       }`}
                     />
@@ -461,7 +462,7 @@ export default function QuoteEditPage() {
                       max="100"
                       value={formData.probability}
                       onChange={(e) => setFormData({ ...formData, probability: parseInt(e.target.value) || 0 })}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
@@ -475,7 +476,7 @@ export default function QuoteEditPage() {
                     id="owner"
                     value={formData.owner}
                     onChange={(e) => setFormData({ ...formData, owner: e.target.value })}
-                    className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                    className={`w-full px-4 py-2 border rounded-lg ${
                       errors.owner ? 'border-red-500' : 'border-gray-300'
                     }`}
                     disabled={employeesLoading}
@@ -497,33 +498,34 @@ export default function QuoteEditPage() {
             </div>
 
             {/* Quote Items */}
-            <div className="bg-white rounded-xl border border-gray-200 p-3">
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="flex items-center justify-between mb-2">
-                <h2 className="text-lg font-semibold text-gray-900">Quote Items</h2>
+                <h2 className="text-base font-semibold text-gray-900">Quote Items</h2>
                 <div className="flex items-center gap-2">
                   {products.length > 0 && (
-                    <button
+                    <Button
+                      variant="outline"
+                      size="sm"
                       type="button"
                       onClick={() => setShowProductPicker(v => !v)}
-                      className="inline-flex items-center gap-2 px-3 py-1.5 text-sm border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
                     >
-                      <Plus className="w-4 h-4" />
+                      <Plus />
                       From Catalogue
-                    </button>
+                    </Button>
                   )}
-                  <button
+                  <Button
+                    size="sm"
                     type="button"
                     onClick={addItem}
-                    className="inline-flex items-center gap-2 px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                   >
-                    <Plus className="w-4 h-4" />
+                    <Plus />
                     Add Item
-                  </button>
+                  </Button>
                 </div>
               </div>
 
               {showProductPicker && products.length > 0 && (
-                <div className="mb-3 border border-gray-200 rounded-lg p-2 max-h-56 overflow-y-auto space-y-1">
+                <div className="mb-2 border border-gray-200 rounded-lg p-2 max-h-56 overflow-y-auto space-y-1">
                   {products.map((p) => (
                     <button
                       key={p.id}
@@ -550,16 +552,18 @@ export default function QuoteEditPage() {
               <div className="space-y-2">
                 {items.map((item, index) => (
                   <div key={item.id} className="border border-gray-200 rounded-lg p-3">
-                    <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-start justify-between mb-2">
                       <h3 className="font-semibold text-gray-900">Item {index + 1}</h3>
                       {items.length > 1 && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           type="button"
                           onClick={() => removeItem(item.id)}
-                          className="text-red-600 hover:bg-red-50 p-1 rounded"
+                          className="text-red-700"
                         >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                          <Trash2 />
+                        </Button>
                       )}
                     </div>
 
@@ -573,7 +577,7 @@ export default function QuoteEditPage() {
                           type="text"
                           value={item.product}
                           onChange={(e) => updateItem(item.id, 'product', e.target.value)}
-                          className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                          className={`w-full px-3 py-2 border rounded-lg ${
                             errors[`item_${index}_product`] ? 'border-red-500' : 'border-gray-300'
                           }`}
                           placeholder="Enter product name"
@@ -592,7 +596,7 @@ export default function QuoteEditPage() {
                           value={item.description}
                           onChange={(e) => updateItem(item.id, 'description', e.target.value)}
                           rows={2}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="Enter product description"
                         />
                       </div>
@@ -608,7 +612,7 @@ export default function QuoteEditPage() {
                             min="1"
                             value={item.quantity}
                             onChange={(e) => updateItem(item.id, 'quantity', parseInt(e.target.value) || 0)}
-                            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                            className={`w-full px-3 py-2 border rounded-lg ${
                               errors[`item_${index}_quantity`] ? 'border-red-500' : 'border-gray-300'
                             }`}
                           />
@@ -628,7 +632,7 @@ export default function QuoteEditPage() {
                             step="0.01"
                             value={item.unitPrice}
                             onChange={(e) => updateItem(item.id, 'unitPrice', parseFloat(e.target.value) || 0)}
-                            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                            className={`w-full px-3 py-2 border rounded-lg ${
                               errors[`item_${index}_unitPrice`] ? 'border-red-500' : 'border-gray-300'
                             }`}
                           />
@@ -648,7 +652,7 @@ export default function QuoteEditPage() {
                             step="0.01"
                             value={item.discount}
                             onChange={(e) => updateItem(item.id, 'discount', parseFloat(e.target.value) || 0)}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           />
                         </div>
 
@@ -668,7 +672,7 @@ export default function QuoteEditPage() {
               </div>
 
               {/* Totals Summary */}
-              <div className="mt-6 pt-6 border-t border-gray-200">
+              <div className="mt-3 pt-3 border-t border-gray-200">
                 <div className="flex justify-end">
                   <div className="w-full max-w-xs space-y-2">
                     <div className="flex items-center justify-between text-gray-700">
@@ -679,7 +683,7 @@ export default function QuoteEditPage() {
                       <span>Total Discount:</span>
                       <span className="font-semibold">-${(totals.totalDiscount ?? 0).toLocaleString()}</span>
                     </div>
-                    <div className="flex items-center justify-between text-xl font-bold text-gray-900 pt-2 border-t border-gray-300">
+                    <div className="flex items-center justify-between text-xl font-semibold text-gray-900 pt-2 border-t border-gray-300">
                       <span>Total:</span>
                       <span>${(totals.total ?? 0).toLocaleString()}</span>
                     </div>
@@ -690,10 +694,10 @@ export default function QuoteEditPage() {
           </div>
 
           {/* Sidebar */}
-          <div className="space-y-3">
+          <div className="space-y-2">
             {/* Quote Summary */}
-            <div className="bg-white rounded-xl border border-gray-200 p-3">
-              <h2 className="text-lg font-semibold text-gray-900 mb-2">Quote Summary</h2>
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
+              <h2 className="text-base font-semibold text-gray-900 mb-2">Quote Summary</h2>
 
               <div className="space-y-2">
                 <div>
@@ -713,36 +717,37 @@ export default function QuoteEditPage() {
                   <p className="text-sm font-medium text-gray-900">{items.length}</p>
                 </div>
 
-                <div className="pt-4 border-t border-gray-200">
+                <div className="pt-3 border-t border-gray-200">
                   <p className="text-sm text-gray-500 mb-1">Current Total</p>
-                  <p className="text-2xl font-bold text-green-600">${(totals.total ?? 0).toLocaleString()}</p>
+                  <p className="text-xl font-semibold text-green-600">${(totals.total ?? 0).toLocaleString()}</p>
                 </div>
               </div>
             </div>
 
             {/* Action Buttons */}
-            <div className="bg-white rounded-xl border border-gray-200 p-3">
-              <div className="space-y-3">
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
+              <div className="space-y-2">
                 {submitError && (
                   <p className="text-sm text-red-600">{submitError}</p>
                 )}
-                <button
+                <Button
                   type="submit"
                   disabled={saving}
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium disabled:opacity-60"
+                  className="w-full"
                 >
-                  <Save className="w-5 h-5" />
+                  <Save />
                   <span>{saving ? 'Saving…' : 'Save Changes'}</span>
-                </button>
+                </Button>
 
-                <button
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={handleCancel}
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium"
+                  className="w-full"
                 >
-                  <X className="w-5 h-5" />
+                  <X />
                   <span>Cancel</span>
-                </button>
+                </Button>
               </div>
             </div>
           </div>

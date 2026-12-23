@@ -1,24 +1,10 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useState, useEffect } from 'react';
 import { WarehouseOptions } from '@/components/ui/MasterOptions';
 import { inventoryService, AdjustmentReason } from '@/services/InventoryService';
-import {
-  TrendingUp,
-  TrendingDown,
-  Package,
-  Warehouse,
-  Calendar,
-  User,
-  FileText,
-  Search,
-  Filter,
-  Download,
-  Eye,
-  BarChart3,
-  AlertCircle
-} from 'lucide-react';
-import { exportToCsv } from '@/lib/export';
+import { TrendingUp, TrendingDown, Package, Warehouse, Calendar, FileText, Search, Eye, BarChart3, AlertCircle } from 'lucide-react';
 
 interface QuantityAdjustment {
   id: number;
@@ -204,75 +190,68 @@ export default function QuantityAdjustmentsPage() {
   });
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
-            <Package className="w-8 h-8 text-blue-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
             <span>Quantity Adjustments</span>
           </h1>
           <p className="text-gray-600 mt-1">Track inventory quantity adjustments and variances</p>
         </div>
-        <div className="flex items-center space-x-3">
-          <button onClick={() => exportToCsv('quantity-adjustments', filteredAdjustments)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
-            <Download className="w-4 h-4" />
-            <span>Export</span>
-          </button>
-        </div>
       </div>
 
       {isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading quantity adjustments…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {!isLoading && !loadError && adjustments.length === 0 && (
-        <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No quantity adjustments found.
         </div>
       )}
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Package className="w-8 h-8 text-blue-600" />
-            <span className="text-2xl font-bold text-blue-900">{totalAdjustments}</span>
+            <Package className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{totalAdjustments}</span>
           </div>
-          <div className="text-sm font-medium text-blue-700">Total Adjustments</div>
-          <div className="text-xs text-blue-600 mt-1">All Time</div>
+          <div className="text-sm font-medium text-gray-600">Total Adjustments</div>
+          <div className="text-xs text-gray-600 mt-1">All Time</div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <TrendingUp className="w-8 h-8 text-green-600" />
-            <span className="text-2xl font-bold text-green-900">+{totalIncreases}</span>
+            <TrendingUp className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">+{totalIncreases}</span>
           </div>
-          <div className="text-sm font-medium text-green-700">Total Increases</div>
-          <div className="text-xs text-green-600 mt-1">Units Added</div>
+          <div className="text-sm font-medium text-gray-600">Total Increases</div>
+          <div className="text-xs text-gray-600 mt-1">Units Added</div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <TrendingDown className="w-8 h-8 text-red-600" />
-            <span className="text-2xl font-bold text-red-900">-{totalDecreases}</span>
+            <TrendingDown className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">-{totalDecreases}</span>
           </div>
-          <div className="text-sm font-medium text-red-700">Total Decreases</div>
-          <div className="text-xs text-red-600 mt-1">Units Removed</div>
+          <div className="text-sm font-medium text-gray-600">Total Decreases</div>
+          <div className="text-xs text-gray-600 mt-1">Units Removed</div>
         </div>
 
-        <div className={`bg-gradient-to-br ${netValueImpact >= 0 ? 'from-purple-50 to-purple-100 border-purple-200' : 'from-orange-50 to-orange-100 border-orange-200'} rounded-lg p-3 border`}>
+        <div className={` ${netValueImpact >= 0 ? 'bg-primary-50 border-purple-200' : 'bg-orange-50 border-orange-200'} rounded-lg p-3 border`}>
           <div className="flex items-center justify-between mb-2">
             <BarChart3 className={`w-8 h-8 ${netValueImpact >= 0 ? 'text-purple-600' : 'text-orange-600'}`} />
-            <span className={`text-2xl font-bold ${netValueImpact >= 0 ? 'text-purple-900' : 'text-orange-900'}`}>
+            <span className={`text-xl font-semibold ${netValueImpact >= 0 ? 'text-purple-900' : 'text-orange-900'}`}>
               ₹{Math.abs(netValueImpact / 100000).toFixed(1)}L
             </span>
           </div>
@@ -284,23 +263,23 @@ export default function QuantityAdjustmentsPage() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow p-3">
+      <div className="bg-white rounded-lg p-3">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
           <div className="relative">
-            <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search adjustments..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
           <select
             value={selectedWarehouse}
             onChange={(e) => setSelectedWarehouse(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Warehouses</option>
             <WarehouseOptions valueKey="name" />
@@ -309,7 +288,7 @@ export default function QuantityAdjustmentsPage() {
           <select
             value={selectedType}
             onChange={(e) => setSelectedType(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Types</option>
             <option value="increase">Increases Only</option>
@@ -319,7 +298,7 @@ export default function QuantityAdjustmentsPage() {
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="draft">Draft</option>
@@ -330,78 +309,78 @@ export default function QuantityAdjustmentsPage() {
       </div>
 
       {/* Adjustments Table */}
-      <div className="bg-white rounded-lg shadow overflow-hidden">
+      <div className="bg-white rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid search={false} emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Adjustment #</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Item Details</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Warehouse</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Current Qty</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Adjusted Qty</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Adjustment</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Value Impact</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reason</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                <th>Adjustment #</th>
+                <th>Date</th>
+                <th>Item Details</th>
+                <th>Warehouse</th>
+                <th>Current Qty</th>
+                <th>Adjusted Qty</th>
+                <th>Adjustment</th>
+                <th>Value Impact</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredAdjustments.map((adj) => (
-                <tr key={adj.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                <tr key={adj.id}>
+                  <td className="font-medium text-gray-900">
                     {adj.adjustmentNumber}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">
+                  <td className="text-gray-600">
                     <div className="flex items-center space-x-1">
                       <Calendar className="w-4 h-4 text-gray-400" />
                       <span>{adj.date}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 text-sm text-gray-900">
+                  <td className="text-gray-900">
                     <div className="font-medium">{adj.itemName}</div>
                     <div className="text-xs text-gray-500">{adj.itemCode}</div>
                     {adj.batchNumber && (
                       <div className="text-xs text-blue-600 mt-1">Batch: {adj.batchNumber}</div>
                     )}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                  <td className="text-gray-900">
                     <div className="flex items-center space-x-1">
                       <Warehouse className="w-4 h-4 text-gray-400" />
                       <span>{adj.warehouse}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900 font-medium">
+                  <td className="text-gray-900 font-medium">
                     {adj.currentQty}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900 font-medium">
+                  <td className="text-gray-900 font-medium">
                     {adj.adjustedQty}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm">
-                    <div className={`flex items-center space-x-1 font-bold ${adj.adjustmentType === 'increase' ? 'text-green-600' : 'text-red-600'}`}>
-                      {adj.adjustmentType === 'increase' ? <TrendingUp className="w-5 h-5" /> : <TrendingDown className="w-5 h-5" />}
+                  <td>
+                    <div className={`flex items-center space-x-1 font-semibold ${adj.adjustmentType === 'increase' ? 'text-green-600' : 'text-red-600'}`}>
+                      {adj.adjustmentType === 'increase' ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
                       <span>{adj.adjustment >= 0 ? '+' : ''}{adj.adjustment}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm">
+                  <td>
                     <span className={`font-medium ${adj.valueImpact >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                       ₹{Math.abs((Number(adj.valueImpact) || 0) / 1000).toFixed(1)}K
                     </span>
                   </td>
-                  <td className="px-3 py-2 text-sm text-gray-900">
+                  <td className="text-gray-900">
                     <div className="flex items-center space-x-1">
                       <FileText className="w-4 h-4 text-gray-400" />
                       <span>{adj.reason}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(adj.status)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(adj.status)}`}>
                       {(adj.status ?? '').toUpperCase()}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm">
+                  <td>
                     <button
                       onClick={() => handleCreateAdjustment(adj)}
                       disabled={submittingId === adj.id}
@@ -414,12 +393,12 @@ export default function QuantityAdjustmentsPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         {filteredAdjustments.length === 0 && (
-          <div className="text-center py-12">
-            <Package className="w-12 h-12 text-gray-400 mb-2" />
+          <div className="text-center py-6">
+            <Package className="w-5 h-5 text-gray-400 mb-2" />
             <p className="text-gray-500">No quantity adjustments found matching your filters</p>
           </div>
         )}

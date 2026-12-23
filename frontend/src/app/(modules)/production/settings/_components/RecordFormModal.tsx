@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 
@@ -81,15 +82,15 @@ export default function RecordFormModal({
     'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="w-full max-w-lg rounded-xl bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b px-5 py-3">
-          <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
-          <button type="button" onClick={onClose} className="rounded p-1 hover:bg-gray-100" aria-label="Close">
-            <X className="h-5 w-5 text-gray-500" />
-          </button>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+      <div className="w-full max-w-lg rounded-lg bg-white">
+        <div className="flex items-center justify-between border-b px-3 py-2">
+          <h2 className="text-base font-semibold text-gray-900">{title}</h2>
+          <Button variant="ghost" size="icon" type="button" onClick={onClose} aria-label="Close">
+            <X />
+          </Button>
         </div>
-        <form onSubmit={submit} className="max-h-[70vh] space-y-3 overflow-y-auto px-5 py-4">
+        <form onSubmit={submit} className="max-h-[70vh] space-y-3 overflow-y-auto px-3 py-3">
           {fields.map((f) => (
             <div key={f.name}>
               <label className="mb-1 block text-sm font-medium text-gray-700">
@@ -133,16 +134,15 @@ export default function RecordFormModal({
           ))}
           {error && <p className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
           <div className="flex justify-end gap-2 border-t pt-3">
-            <button type="button" onClick={onClose} className="rounded-lg border px-4 py-2 text-sm hover:bg-gray-50">
+            <Button variant="outline" type="button" onClick={onClose}>
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
             >
               {saving ? 'Saving...' : submitLabel}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

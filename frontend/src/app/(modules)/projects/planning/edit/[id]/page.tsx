@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ui/button';
 import { use } from 'react';
 
 import { useState, useEffect } from 'react';
@@ -173,41 +174,42 @@ export default function EditProjectPlanPage({ params: paramsPromise }: { params:
     'w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500';
 
   return (
-    <div className="w-full min-h-screen px-4 py-4 max-w-4xl mx-auto">
-      <div className="mb-4 flex items-center gap-3">
-        <button
+    <div className="p-3 max-w-4xl">
+      <div className="mb-2 flex items-center gap-3">
+        <Button
+          variant="ghost"
+          size="icon"
           type="button"
           onClick={() => router.push('/projects/planning')}
-          className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
         >
-          <ChevronLeft className="h-5 w-5" />
-        </button>
+          <ChevronLeft />
+        </Button>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Edit Project Plan</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Edit Project Plan</h1>
           <p className="text-sm text-gray-600">Update project plan details and save.</p>
         </div>
       </div>
 
       {isLoading && (
-        <div className="mb-4 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <Loader2 className="h-4 w-4 animate-spin" /> Loading project plan...
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-4 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" /> {loadError}
         </div>
       )}
       {error && (
-        <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
       )}
       {success && (
-        <div className="mb-4 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{success}</div>
+        <div className="mb-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{success}</div>
       )}
 
       {!isLoading && !loadError && (
-        <form onSubmit={handleSubmit} className="bg-white rounded-lg border border-gray-200 p-5 space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <form onSubmit={handleSubmit} className="bg-white rounded-lg border border-gray-200 p-3 space-y-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Project Code</label>
               <input className={inputClass} value={form.projectCode} onChange={(e) => update('projectCode', e.target.value)} />
@@ -320,22 +322,21 @@ export default function EditProjectPlanPage({ params: paramsPromise }: { params:
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
-            <button
+            <Button
+              variant="outline"
               type="button"
               onClick={() => router.push('/projects/planning')}
-              className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
               disabled={submitting}
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               disabled={submitting}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60"
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
               {submitting ? 'Saving...' : 'Save Changes'}
-            </button>
+            </Button>
           </div>
         </form>
       )}

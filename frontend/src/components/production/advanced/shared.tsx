@@ -131,7 +131,7 @@ export function LoadState({
 }) {
   if (loading) {
     return (
-      <div className="flex items-center gap-2 py-6 text-sm text-gray-500">
+      <div className="flex items-center gap-2 py-3 text-sm text-gray-500">
         <Loader2 className="h-4 w-4 animate-spin" /> Loading…
       </div>
     );
@@ -144,7 +144,7 @@ export function LoadState({
     );
   }
   if (empty) {
-    return <div className="rounded-lg border border-dashed border-gray-300 px-3 py-6 text-center text-sm text-gray-500">{emptyText}</div>;
+    return <div className="rounded-lg border border-dashed border-gray-300 px-3 py-3 text-center text-sm text-gray-500">{emptyText}</div>;
   }
   return null;
 }
@@ -169,7 +169,7 @@ export function statusTone(status: unknown): keyof typeof STATUS_COLOURS {
 export function StatusBadge({ status }: { status: unknown }) {
   const label = status == null || status === '' ? '—' : String(status);
   return (
-    <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_COLOURS[statusTone(status)]}`}>
+    <span className={`inline-flex rounded px-1.5 py-0.5 text-xs font-medium ${STATUS_COLOURS[statusTone(status)]}`}>
       {label}
     </span>
   );
@@ -179,7 +179,7 @@ export function StatCard({ label, value, hint }: { label: string; value: React.R
   return (
     <div className="rounded-lg border border-gray-200 bg-white p-3">
       <p className="text-xs text-gray-500">{label}</p>
-      <p className="text-2xl font-bold text-gray-900">{value}</p>
+      <p className="text-xl font-semibold text-gray-900">{value}</p>
       {hint && <p className="mt-0.5 text-xs text-gray-400">{hint}</p>}
     </div>
   );

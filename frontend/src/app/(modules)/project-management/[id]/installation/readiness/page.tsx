@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
     Home,
@@ -183,108 +184,110 @@ export default function SiteReadinessPortal() {
     const allReady = checks.length > 0 && readyCount === checks.length;
 
     return (
-        <div className="w-full max-w-2xl mx-auto space-y-4 px-3 py-4">
+        <div className="p-3 max-w-2xl space-y-2">
             <input ref={fileInputRef} type="file" accept="image/*" capture="environment" multiple className="hidden" onChange={onPhotoChosen} />
 
             <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-3">
                     <button
                         onClick={() => router.push(`/project-management/${projectId}/dashboard`)}
                         aria-label="Back to project"
-                        className="p-2 hover:bg-slate-100 rounded-full transition-all text-slate-400"
+                        className="p-2 hover:bg-slate-100 rounded-full text-slate-400"
                     >
-                        <ArrowLeft className="w-5 h-5" />
+                        <ArrowLeft className="w-4 h-4" />
                     </button>
                     <div>
-                        <h1 className="text-xl font-black text-slate-900 leading-none italic uppercase tracking-tighter">Site Readiness</h1>
-                        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-1">Field Verification Portal | Phase 7.7</p>
+                        <h1 className="text-xl font-semibold text-slate-900 leading-none">Site Readiness</h1>
+                        <p className="text-xs text-slate-400 font-semibold mt-1">Field Verification Portal | Phase 7.7</p>
                     </div>
                 </div>
                 <div className="flex gap-2">
-                    <button
+                    <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => { setDialogError(null); setAddOpen(true); }}
                         aria-label="Add readiness check"
-                        className="p-2 bg-white border border-gray-100 rounded-xl shadow-sm text-slate-400"
                     >
-                        <Plus className="w-4 h-4" />
-                    </button>
-                    <button onClick={share} aria-label="Share readiness link" className="p-2 bg-white border border-gray-100 rounded-xl shadow-sm text-slate-400">
-                        <Share2 className="w-4 h-4" />
-                    </button>
+                        <Plus />
+                    </Button>
+                    <Button variant="ghost" size="icon" onClick={share} aria-label="Share readiness link">
+                        <Share2 />
+                    </Button>
                 </div>
             </div>
 
             {/* Overall Status Card */}
-            <div className="bg-slate-900 rounded-3xl p-6 text-white relative overflow-hidden">
+            <div className="rounded-lg p-3 relative overflow-hidden border border-gray-200 bg-white">
                 <div className="flex justify-between items-center relative z-10">
                     <div className="space-y-1">
-                        <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Global Site Status</div>
-                        <div className={`text-2xl font-black italic uppercase tracking-tighter ${allReady ? 'text-emerald-400' : 'text-amber-500'}`}>
+                        <div className="text-xs font-semibold text-slate-400">Global Site Status</div>
+                        <div className={`text-xl font-semibold italic uppercase ${allReady ? 'text-emerald-400' : 'text-amber-500'}`}>
                             {allReady ? 'Site Ready' : `Awaiting Readiness (${readyCount}/${checks.length})`}
                         </div>
                     </div>
-                    <div className="w-12 h-12 bg-slate-800 rounded-2xl flex items-center justify-center border border-slate-700">
-                        <Construction className="w-6 h-6 text-amber-400" />
+                    <div className="flex-shrink-0 text-gray-400">
+                        <Construction className="h-4 w-4" />
                     </div>
                 </div>
-                <p className="text-[10px] text-slate-400 font-bold mt-4 relative z-10 uppercase tracking-widest">
+                <p className="text-xs text-slate-400 font-semibold mt-3 relative z-10">
                     Dispatch [Phase 7.1] is locked until 100% readiness is achieved.
                 </p>
-                <div className="absolute top-0 right-0 p-8 opacity-5">
-                    <ShieldCheck className="w-24 h-24" />
+                <div className="absolute top-0 right-0 p-3">
+                    <ShieldCheck className="w-5 h-5" />
                 </div>
             </div>
 
             {isLoading && (
-                <div className="flex items-center gap-2 text-slate-400 text-xs font-black uppercase tracking-widest py-8 justify-center">
+                <div className="flex items-center gap-2 text-slate-400 text-xs font-semibold py-6 justify-center capitalize">
                     <Loader2 className="w-4 h-4 animate-spin" /> Loading readiness checks...
                 </div>
             )}
             {loadError && !isLoading && (
-                <div className="bg-rose-50 border border-rose-100 text-rose-600 rounded-2xl p-4 text-[10px] font-black uppercase tracking-widest">
+                <div className="bg-rose-50 border border-rose-100 text-rose-600 rounded-lg p-3 text-xs font-semibold capitalize">
                     {loadError}
                 </div>
             )}
             {!isLoading && !loadError && checks.length === 0 && (
-                <div className="bg-white border border-gray-100 text-slate-400 rounded-2xl p-6 text-center text-[10px] font-black uppercase tracking-widest">
+                <div className="bg-white border border-gray-100 text-slate-400 rounded-lg p-3 text-center text-xs font-semibold">
                     No readiness checks found
                 </div>
             )}
 
             {/* Readiness Checklist */}
-            <div className="space-y-4">
+            <div className="space-y-2">
                 {checks.map((check) => {
                     const ready = check.status === 'ready';
                     const busy = busyCheck === check.id;
                     return (
-                        <div key={check.id} className={`bg-white rounded-3xl border transition-all p-6 ${ready ? 'border-gray-100' : 'border-amber-200 bg-amber-50/20 shadow-lg shadow-amber-50'}`}>
-                            <div className="flex justify-between items-start mb-4">
-                                <div className="flex items-center gap-4">
-                                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${ready ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-100 text-amber-600'}`}>
-                                        {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : check.title.includes('Power') ? <Zap className="w-5 h-5" /> : <Home className="w-5 h-5" />}
+                        <div key={check.id} className={`bg-white rounded-lg border p-3 ${ready ? 'border-gray-100' : 'border-amber-200 bg-amber-50/20'}`}>
+                            <div className="flex justify-between items-start mb-2">
+                                <div className="flex items-center gap-3">
+                                    <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${ready ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-100 text-amber-600'}`}>
+                                        {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : check.title.includes('Power') ? <Zap className="w-4 h-4" /> : <Home className="w-4 h-4" />}
                                     </div>
                                     <div>
-                                        <h3 className="text-sm font-black text-slate-900 uppercase italic tracking-tight">{check.title}</h3>
-                                        <span className={`text-[8px] font-black uppercase inline-block px-1.5 py-0.5 rounded mt-1 ${ready ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-100 text-amber-700 font-black'}`}>
+                                        <h3 className="text-sm font-semibold text-slate-900 capitalize">{check.title}</h3>
+                                        <span className={`text-xs font-semibold uppercase inline-block px-1.5 py-0.5 rounded mt-1 ${ready ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-100 text-amber-700 font-semibold'}`}>
                                             {STATUS_LABEL[check.status] ?? check.status}
                                         </span>
                                         {ready && check.verifiedBy && (
-                                            <span className="text-[8px] font-bold text-slate-400 ml-2">by {check.verifiedBy}</span>
+                                            <span className="text-xs font-semibold text-slate-400 ml-2">by {check.verifiedBy}</span>
                                         )}
                                         {(check.photos ?? []).length > 0 && (
-                                            <span className="text-[8px] font-bold text-indigo-500 ml-2">{(check.photos ?? []).length} photo(s)</span>
+                                            <span className="text-xs font-semibold text-indigo-500 ml-2">{(check.photos ?? []).length} photo(s)</span>
                                         )}
                                     </div>
                                 </div>
                                 <div className="flex gap-2">
-                                    <button
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
                                         disabled={busy}
                                         onClick={() => pickPhoto(check)}
                                         aria-label="Add photo"
-                                        className="p-2 bg-slate-50 border border-gray-100 rounded-lg text-slate-400 disabled:opacity-50"
                                     >
-                                        <Camera className="w-4 h-4" />
-                                    </button>
+                                        <Camera />
+                                    </Button>
                                     <button
                                         disabled={busy}
                                         onClick={() => toggleReady(check)}
@@ -295,7 +298,7 @@ export default function SiteReadinessPortal() {
                                     </button>
                                 </div>
                             </div>
-                            {check.desc && <p className="text-[10px] text-slate-500 font-bold leading-relaxed">{check.desc}</p>}
+                            {check.desc && <p className="text-xs text-slate-500 font-semibold leading-relaxed">{check.desc}</p>}
                         </div>
                     );
                 })}
@@ -305,7 +308,7 @@ export default function SiteReadinessPortal() {
                 onClick={() => { setDialogError(null); setAttendOpen(true); }}
                 disabled={!allReady}
                 title={allReady ? undefined : 'Every readiness check must be ready first'}
-                className="w-full py-4 bg-slate-900 text-white rounded-2xl text-xs font-black uppercase tracking-widest shadow-xl shadow-slate-100 transition-all hover:bg-slate-800 disabled:opacity-50"
+                className="w-full py-4 bg-slate-900 text-white rounded-lg text-xs font-semibold hover:bg-slate-800 disabled:opacity-50"
             >
                 Confirm Site Attendance
             </button>
@@ -328,7 +331,7 @@ export default function SiteReadinessPortal() {
                             value={attend.manpowerCount}
                             onChange={(e) => setAttend({ ...attend, manpowerCount: e.target.value })}
                             placeholder="Defaults to the assigned team size"
-                            className="mt-1 w-full border rounded-lg px-3 py-2 text-sm"
+                            className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
                         />
                     </label>
                     <label className="block text-sm text-gray-700">
@@ -337,7 +340,7 @@ export default function SiteReadinessPortal() {
                             value={attend.notes}
                             onChange={(e) => setAttend({ ...attend, notes: e.target.value })}
                             rows={3}
-                            className="mt-1 w-full border rounded-lg px-3 py-2 text-sm"
+                            className="py-1.5 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
                         />
                     </label>
                 </Shell>
@@ -358,7 +361,7 @@ export default function SiteReadinessPortal() {
                             value={newItem}
                             onChange={(e) => setNewItem(e.target.value)}
                             placeholder="e.g. Ceiling height verified"
-                            className="mt-1 w-full border rounded-lg px-3 py-2 text-sm"
+                            className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
                             required
                         />
                     </label>

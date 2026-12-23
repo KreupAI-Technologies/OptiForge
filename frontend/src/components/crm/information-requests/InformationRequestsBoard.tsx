@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateText, dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -117,20 +119,20 @@ function Detail({ request, onClose, onChanged }: { request: InformationRequest; 
   };
 
   return (
-    <div className="fixed inset-0 z-40 flex justify-end bg-black/30" onClick={onClose}>
-      <aside className="w-full max-w-xl h-full bg-white shadow-xl overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-start justify-between border-b px-4 py-3">
+    <div className="fixed inset-0 z-40 flex justify-end bg-gray-950/40" onClick={onClose}>
+      <aside className="w-full max-w-xl h-full bg-white overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-start justify-between border-b px-3 py-2">
           <div>
             <p className="text-xs text-gray-500">{request.requestNumber}</p>
             <h2 className="font-semibold text-gray-900">{request.subject}</h2>
-            <span className={`inline-block mt-1 text-xs px-2 py-0.5 rounded-full ${STATUS_TONE[s]}`}>{IR_STATUS_LABEL[s]}</span>
+            <span className={`inline-block mt-1 text-xs px-1.5 py-0.5 rounded ${STATUS_TONE[s]}`}>{IR_STATUS_LABEL[s]}</span>
             {request.isOverdue && <span className="ml-2 text-xs text-red-600 font-medium">Overdue</span>}
           </div>
-          <button onClick={onClose} aria-label="Close" className="p-1 rounded hover:bg-gray-100">
-            <X className="h-5 w-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close">
+            <X />
+          </Button>
         </div>
-        <div className="p-4 space-y-4 text-sm">
+        <div className="p-3 space-y-2 text-sm">
           <div className="flex flex-wrap gap-2">
             {s === 'new' && <button className={btn} onClick={() => run(() => informationRequestService.start(request.id))}>Start work</button>}
             {s === 'awaiting_customer' && <button className={btn} onClick={() => run(() => informationRequestService.start(request.id))}>Customer replied, resume</button>}
@@ -264,21 +266,21 @@ export function InformationRequestsBoard({ initialId }: { initialId?: string | n
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Information Requests</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Information Requests</h1>
           <p className="text-sm text-gray-600">Questions from customers and leads, tracked until they are answered</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={load} className="px-3 py-2 text-sm border rounded-lg flex items-center gap-1">
+          <Button variant="outline" onClick={load}>
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
-          </button>
-          <button onClick={() => setCreating(true)} className="px-3 py-2 text-sm rounded-lg bg-blue-600 text-white flex items-center gap-1">
-            <Plus className="h-4 w-4" /> New request
-          </button>
+          </Button>
+          <Button onClick={() => setCreating(true)}>
+            <Plus /> New request
+          </Button>
         </div>
       </div>
 
       {stats && (
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
           {[
             ['Open', String(stats.open)],
             ['Overdue', String(stats.overdue)],
@@ -288,7 +290,7 @@ export function InformationRequestsBoard({ initialId }: { initialId?: string | n
           ].map(([k, v]) => (
             <div key={k} className="bg-white rounded-lg border p-3">
               <p className="text-xs text-gray-500">{k}</p>
-              <p className={`text-lg font-semibold ${k === 'Overdue' && v !== '0' ? 'text-red-600' : 'text-gray-900'}`}>{v}</p>
+              <p className={`text-base font-semibold ${k === 'Overdue' && v !== '0' ? 'text-red-600' : 'text-gray-900'}`}>{v}</p>
             </div>
           ))}
         </div>
@@ -309,16 +311,16 @@ export function InformationRequestsBoard({ initialId }: { initialId?: string | n
           </div>
           <div className="relative">
             <Search className="h-4 w-4 absolute left-2 top-2.5 text-gray-400" />
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search number, subject, customer…" className="pl-8 pr-3 py-2 text-sm border rounded-lg w-72" />
+            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search number, subject, customer…" className="h-8 pl-8 w-72 rounded border border-gray-300 px-2 text-sm" />
           </div>
         </div>
         {error && <p className="p-3 text-sm text-red-600">{error}</p>}
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <DataGrid search={false}>
             <thead>
-              <tr className="text-left text-xs text-gray-500 border-b bg-gray-50">
+              <tr className="text-gray-500 bg-gray-50">
                 {['Request', 'Subject', 'From', 'Type', 'Priority', 'Assigned', 'Due', 'Status'].map((h) => (
-                  <th key={h} className="px-3 py-2 font-medium">
+                  <th key={h}>
                     {h}
                   </th>
                 ))}
@@ -327,27 +329,27 @@ export function InformationRequestsBoard({ initialId }: { initialId?: string | n
             <tbody>
               {!loading && rows.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="px-3 py-8 text-center text-gray-500">
+                  <td colSpan={8} className="text-center text-gray-500">
                     No information requests here.
                   </td>
                 </tr>
               )}
               {rows.map((r) => (
-                <tr key={r.id} className="border-b hover:bg-gray-50 cursor-pointer" onClick={() => setSelected(r)}>
-                  <td className="px-3 py-2 font-medium text-blue-600">{r.requestNumber}</td>
-                  <td className="px-3 py-2">{r.subject}</td>
-                  <td className="px-3 py-2">{r.customerName ?? (r.leadName ? `Lead: ${r.leadName}` : '-')}</td>
-                  <td className="px-3 py-2">{typeLabel(r.requestType)}</td>
-                  <td className="px-3 py-2 capitalize">{r.priority}</td>
-                  <td className="px-3 py-2">{r.assignedTo ?? '-'}</td>
+                <tr key={r.id} className="cursor-pointer" onClick={() => setSelected(r)}>
+                  <td className="font-medium text-blue-600">{r.requestNumber}</td>
+                  <td>{r.subject}</td>
+                  <td>{r.customerName ?? (r.leadName ? `Lead: ${r.leadName}` : '-')}</td>
+                  <td>{typeLabel(r.requestType)}</td>
+                  <td className="capitalize">{r.priority}</td>
+                  <td>{r.assignedTo ?? '-'}</td>
                   <td className={`px-3 py-2 ${r.isOverdue ? 'text-red-600 font-medium' : ''}`}>{day(r.dueDate)}</td>
-                  <td className="px-3 py-2">
-                    <span className={`text-xs px-2 py-0.5 rounded-full ${STATUS_TONE[r.status]}`}>{IR_STATUS_LABEL[r.status]}</span>
+                  <td>
+                    <span className={`text-xs px-1.5 py-0.5 rounded ${STATUS_TONE[r.status]}`}>{IR_STATUS_LABEL[r.status]}</span>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 

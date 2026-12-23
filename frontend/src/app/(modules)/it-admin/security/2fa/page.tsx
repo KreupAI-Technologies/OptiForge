@@ -1,9 +1,11 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { AlertTriangle, CheckCircle2, Circle, KeyRound, Mail, RefreshCw, RotateCcw, Shield, Users } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Circle, Mail, RefreshCw, RotateCcw } from 'lucide-react';
 import {
   ItAdminService,
   type TwoFactorOverviewDto,
@@ -29,9 +31,9 @@ function StateBadge({ state }: { state: TwoFactorState }) {
 
 function Tile({ label, value, hint }: { label: string; value: number; hint: string }) {
   return (
-    <div className="bg-white border border-gray-200 rounded-lg p-4">
+    <div className="bg-white border border-gray-200 rounded-lg p-3">
       <div className="text-sm text-gray-600">{label}</div>
-      <div className="text-2xl font-semibold text-gray-900 mt-1">{value}</div>
+      <div className="text-xl font-semibold text-gray-900 mt-1">{value}</div>
       <div className="text-xs text-gray-500 mt-1">{hint}</div>
     </div>
   );
@@ -101,11 +103,10 @@ export default function TwoFactorPage() {
     });
 
   return (
-    <div className="w-full h-full px-3 py-2 space-y-4">
+    <div className="p-3 space-y-2">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Shield className="w-6 h-6 text-blue-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             Two-factor sign-in
           </h1>
           <p className="text-sm text-gray-600 mt-1">
@@ -113,13 +114,13 @@ export default function TwoFactorPage() {
             profile; here you can require it, remind people and clear a lost device.
           </p>
         </div>
-        <button
+        <Button
+          variant="outline"
           onClick={() => void load()}
-          className="inline-flex items-center gap-2 px-3 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50"
         >
-          <RefreshCw className="w-4 h-4" />
+          <RefreshCw />
           Refresh
-        </button>
+        </Button>
       </div>
 
       {error && (
@@ -139,16 +140,15 @@ export default function TwoFactorPage() {
 
       {data && (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
             <Tile label="Users" value={data.summary.users} hint="Accounts in this company" />
             <Tile label="Set up" value={data.summary.setUp} hint="Authenticator app linked" />
             <Tile label="Required, not set up" value={data.summary.requiredMissing} hint="Will be asked at next sign-in" />
             <Tile label="Few recovery codes" value={data.summary.lowRecoveryCodes} hint="Fewer than 3 codes left" />
           </div>
 
-          <div className="bg-white border border-gray-200 rounded-lg p-4 space-y-3">
+          <div className="bg-white border border-gray-200 rounded-lg p-3 space-y-3">
             <h2 className="font-semibold text-gray-900 flex items-center gap-2">
-              <KeyRound className="w-4 h-4" />
               Who must use it
             </h2>
             <div className="text-sm text-gray-700">
@@ -183,15 +183,14 @@ export default function TwoFactorPage() {
           </div>
 
           <div className="bg-white border border-gray-200 rounded-lg">
-            <div className="flex items-center justify-between p-4 border-b border-gray-200">
+            <div className="flex items-center justify-between p-3 border-b border-gray-200">
               <h2 className="font-semibold text-gray-900 flex items-center gap-2">
-                <Users className="w-4 h-4" />
                 People
               </h2>
               <select
                 value={filter}
                 onChange={(e) => setFilter(e.target.value as Filter)}
-                className="text-sm border border-gray-300 rounded-lg px-2 py-1"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">Everyone</option>
                 <option value="required_missing">Required, not set up</option>
@@ -200,21 +199,21 @@ export default function TwoFactorPage() {
               </select>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead className="bg-gray-50 text-gray-600">
+              <DataGrid>
+                <thead className="text-gray-600">
                   <tr>
-                    <th className="text-left px-4 py-2 font-medium">Person</th>
-                    <th className="text-left px-4 py-2 font-medium">Two-factor</th>
-                    <th className="text-left px-4 py-2 font-medium">Required</th>
-                    <th className="text-left px-4 py-2 font-medium">Recovery codes left</th>
-                    <th className="text-left px-4 py-2 font-medium">Last sign-in</th>
-                    <th className="text-right px-4 py-2 font-medium">Actions</th>
+                    <th>Person</th>
+                    <th>Two-factor</th>
+                    <th>Required</th>
+                    <th>Recovery codes left</th>
+                    <th>Last sign-in</th>
+                    <th className="text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody>
                   {rows.map((u) => (
                     <tr key={u.id}>
-                      <td className="px-4 py-2">
+                      <td>
                         <div className="font-medium text-gray-900">{u.name}</div>
                         <div className="text-xs text-gray-500">
                           {u.username}
@@ -222,13 +221,13 @@ export default function TwoFactorPage() {
                           {u.status !== 'Active' ? ` · ${u.status}` : ''}
                         </div>
                       </td>
-                      <td className="px-4 py-2">
+                      <td>
                         <StateBadge state={u.state} />
                       </td>
-                      <td className="px-4 py-2 text-gray-700">
+                      <td className="text-gray-700">
                         {u.required ? (u.requiredByRole ? 'Yes (role)' : 'Yes (everyone)') : 'No'}
                       </td>
-                      <td className="px-4 py-2 text-gray-700">
+                      <td className="text-gray-700">
                         {u.enrolled ? (
                           <span className={u.lowRecoveryCodes ? 'text-orange-700 font-medium' : ''}>
                             {u.recoveryCodesLeft}
@@ -238,69 +237,72 @@ export default function TwoFactorPage() {
                           '—'
                         )}
                       </td>
-                      <td className="px-4 py-2 text-gray-700">
+                      <td className="text-gray-700">
                         {u.lastLoginAt ? dateTimeText(u.lastLoginAt) : 'Never'}
                       </td>
-                      <td className="px-4 py-2 text-right whitespace-nowrap">
+                      <td className="text-right">
                         {!u.enrolled && (
-                          <button
+                          <Button
+                            variant="outline"
+                            size="sm"
                             onClick={() => void remind(u)}
                             disabled={!u.email || busy === `remind:${u.id}`}
                             title={u.email ? 'Email a reminder to set up two-factor' : 'No email address on this account'}
-                            className="inline-flex items-center gap-1 px-2 py-1 text-xs border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50"
                           >
-                            <Mail className="w-3.5 h-3.5" />
+                            <Mail />
                             Remind
-                          </button>
+                          </Button>
                         )}
                         {u.enrolled && (
-                          <button
+                          <Button
+                            variant="outline"
+                            size="sm"
                             onClick={() => setConfirmReset(u)}
-                            className="inline-flex items-center gap-1 px-2 py-1 text-xs border border-red-300 text-red-700 rounded hover:bg-red-50"
+                            className="text-red-700"
                           >
-                            <RotateCcw className="w-3.5 h-3.5" />
+                            <RotateCcw />
                             Reset
-                          </button>
+                          </Button>
                         )}
                       </td>
                     </tr>
                   ))}
                   {rows.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="px-4 py-6 text-center text-gray-500">
+                      <td colSpan={6} className="text-center text-gray-500">
                         Nobody matches this filter.
                       </td>
                     </tr>
                   )}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           </div>
         </>
       )}
 
       {confirmReset && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-5 w-full max-w-md space-y-3">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-3 w-full max-w-md space-y-2">
             <h3 className="font-semibold text-gray-900">Reset two-factor for {confirmReset.name}?</h3>
             <p className="text-sm text-gray-700">
               Their authenticator link and recovery codes stop working now. Use this when they lost their phone. If
               two-factor is required for them, they set it up again at their next sign-in.
             </p>
             <div className="flex justify-end gap-2">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setConfirmReset(null)}
-                className="px-3 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="destructive"
                 onClick={() => void reset(confirmReset)}
                 disabled={busy === `reset:${confirmReset.id}`}
-                className="px-3 py-2 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50"
               >
                 Reset two-factor
-              </button>
+              </Button>
             </div>
           </div>
         </div>

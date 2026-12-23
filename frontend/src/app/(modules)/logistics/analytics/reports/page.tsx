@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { LogisticsService } from '@/services/logistics.service';
 import {
@@ -7,18 +8,13 @@ import {
   Download,
   Eye,
   Calendar,
-  Filter,
   BarChart3,
   TrendingUp,
   Package,
   Truck,
   DollarSign,
-  Clock,
   Users,
   MapPin,
-  Send,
-  Share2,
-  RefreshCw
 } from 'lucide-react';
 
 import { exportReport } from '@/lib/report-export';
@@ -85,7 +81,7 @@ export default function ReportsPage() {
       reportName: 'Monthly Logistics Spend Report',
       reportType: 'Financial',
       category: 'Spend',
-      description: 'Comprehensive monthly spend analysis across all logistics categories',
+      description: 'Monthly spend analysis across all logistics categories',
       frequency: 'monthly',
       format: 'Excel',
       status: 'available',},
@@ -121,7 +117,7 @@ export default function ReportsPage() {
       reportName: 'Quarterly Logistics KPI Dashboard',
       reportType: 'KPI',
       category: 'Analytics',
-      description: 'Comprehensive quarterly review of all logistics KPIs and trends',
+      description: 'Quarterly review of all logistics KPIs and trends',
       frequency: 'quarterly',
       format: 'PDF',
       status: 'available',},
@@ -175,7 +171,7 @@ export default function ReportsPage() {
       reportName: 'Executive Logistics Summary',
       reportType: 'Executive',
       category: 'Management',
-      description: 'High-level executive summary of key logistics metrics and insights',
+      description: 'High-level executive summary of key logistics metrics',
       frequency: 'monthly',
       format: 'PDF',
       status: 'available',},
@@ -264,21 +260,20 @@ export default function ReportsPage() {
   });
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
-            <FileText className="w-8 h-8 text-blue-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
             <span>Logistics Reports</span>
           </h1>
-          <p className="text-gray-600 mt-1">Scheduled and on-demand reports for comprehensive logistics analysis</p>
+          <p className="text-gray-600 mt-1">Scheduled and on-demand reports for logistics analysis</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button onClick={() => router.push('/reports/custom?new=1')} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2">
-            <FileText className="w-4 h-4" />
+          <Button onClick={() => router.push('/reports/custom?new=1')}>
+            <FileText />
             <span>Create Custom Report</span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -299,7 +294,7 @@ export default function ReportsPage() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow p-3">
+      <div className="bg-white rounded-lg p-3">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
           <div className="relative">
             <input
@@ -307,14 +302,14 @@ export default function ReportsPage() {
               placeholder="Search reports..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
           <select
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Categories</option>
             {categories.map((cat, idx) => (
@@ -329,7 +324,7 @@ export default function ReportsPage() {
           <select
             value={selectedFrequency}
             onChange={(e) => setSelectedFrequency(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Frequencies</option>
             <option value="daily">Daily</option>
@@ -340,37 +335,37 @@ export default function ReportsPage() {
             <option value="on-demand">On-Demand</option>
           </select>
 
-          <button onClick={() => router.push('/reports/advanced-features?tab=export')} className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 flex items-center justify-center space-x-2">
-            <Calendar className="w-4 h-4" />
+          <Button variant="outline" onClick={() => router.push('/reports/advanced-features?tab=export')}>
+            <Calendar />
             <span>Schedule</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Reports Grid */}
       {downloadError && <p className="mb-2 text-sm text-red-600">{downloadError}</p>}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         {filteredReports.map((report) => (
-          <div key={report.id} className="bg-white rounded-lg shadow hover:shadow-lg transition-shadow">
-            <div className="p-6">
+          <div key={report.id} className="bg-white rounded-lg">
+            <div className="p-3">
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
                   <div className="flex items-center space-x-3 mb-2">
-                    <FileText className="w-6 h-6 text-blue-600" />
+                    <FileText className="w-4 h-4 text-blue-600" />
                     <h3 className="font-semibold text-gray-900">{report.reportName}</h3>
                   </div>
-                  <p className="text-sm text-gray-600 mb-3">{report.description}</p>
-                  <div className="flex flex-wrap gap-2 mb-3">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${getFrequencyColor(report.frequency)}`}>
+                  <p className="text-sm text-gray-600 mb-2">{report.description}</p>
+                  <div className="flex flex-wrap gap-2 mb-2">
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getFrequencyColor(report.frequency)}`}>
                       {(report.frequency ?? '').toUpperCase()}
                     </span>
-                    <span className="px-3 py-1 rounded-full text-xs font-medium text-indigo-600 bg-indigo-50">
+                    <span className="px-1.5 py-0.5 rounded text-xs font-medium text-indigo-600 bg-indigo-50">
                       {report.reportType}
                     </span>
-                    <span className="px-3 py-1 rounded-full text-xs font-medium text-teal-600 bg-teal-50">
+                    <span className="px-1.5 py-0.5 rounded text-xs font-medium text-teal-600 bg-teal-50">
                       {report.category}
                     </span>
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(report.status)}`}>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(report.status)}`}>
                       {(report.status ?? '').toUpperCase()}
                     </span>
                   </div>
@@ -383,76 +378,19 @@ export default function ReportsPage() {
                 <p className="mt-1 text-xs text-gray-500">Generated from live data when opened or downloaded.</p>
               </div>
 
-              <div className="flex items-center space-x-2 pt-4 border-t border-gray-200">
-                <button onClick={() => downloadReport(report)} className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center justify-center space-x-2">
-                  <Download className="w-4 h-4" />
+              <div className="flex items-center space-x-2 pt-3 border-t border-gray-200">
+                <Button onClick={() => downloadReport(report)} className="flex-1">
+                  <Download />
                   <span>Download</span>
-                </button>
-                <button onClick={() => router.push(liveReportHref(report))} className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
-                  <Eye className="w-4 h-4" />
+                </Button>
+                <Button variant="outline" onClick={() => router.push(liveReportHref(report))}>
+                  <Eye />
                   <span>View</span>
-                </button>
+                </Button>
               </div>
             </div>
           </div>
         ))}
-      </div>
-
-      {/* Info Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <div className="bg-white rounded-lg shadow p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-blue-100 rounded-lg">
-              <FileText className="w-6 h-6 text-blue-600" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Automated Reporting</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-3">
-            Schedule reports to be automatically generated and distributed to stakeholders on a regular basis.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Daily, weekly, monthly schedules</div>
-            <div>• Automatic email distribution</div>
-            <div>• Multiple format support</div>
-            <div>• Custom recipient lists</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg shadow p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-green-100 rounded-lg">
-              <BarChart3 className="w-6 h-6 text-green-600" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Custom Analytics</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-3">
-            Create custom reports with specific metrics, filters, and visualizations tailored to your needs.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Custom data selection</div>
-            <div>• Advanced filtering options</div>
-            <div>• Multiple visualization types</div>
-            <div>• Export in various formats</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg shadow p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-purple-100 rounded-lg">
-              <Share2 className="w-6 h-6 text-purple-600" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Report Sharing</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-3">
-            Share reports securely with team members, management, and external stakeholders with access controls.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Secure sharing links</div>
-            <div>• Role-based access control</div>
-            <div>• Email distribution lists</div>
-            <div>• Download permissions</div>
-          </div>
-        </div>
       </div>
     </div>
   );

@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateText, dateTimeText } from '@/lib/date-text';
 import React, { useState, useEffect, useRef } from 'react';
 import {
@@ -9,15 +11,11 @@ import {
   Eye,
   Search,
   Truck,
-  Calendar,
   Clock,
   MapPin,
   CheckCircle,
-  AlertTriangle,
   AlertCircle,
-  TrendingUp,
   Phone,
-  FileText
 } from 'lucide-react';
 import { LogisticsService } from '@/services/logistics.service';
 
@@ -182,94 +180,93 @@ export default function DriverAssignmentsPage() {
   });
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
-            <User className="w-8 h-8 text-blue-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
             <span>Driver Assignments</span>
           </h1>
           <p className="text-gray-600 mt-1">Manage driver-vehicle assignments and availability</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button onClick={() => setDialog({ mode: 'create' })} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2">
-            <Plus className="w-4 h-4" />
+          <Button onClick={() => setDialog({ mode: 'create' })}>
+            <Plus />
             <span>New Assignment</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading drivers…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <User className="w-8 h-8 text-blue-600" />
-            <span className="text-2xl font-bold text-blue-900">{totalAssignments}</span>
+            <User className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{totalAssignments}</span>
           </div>
-          <div className="text-sm font-medium text-blue-700">Total Assignments</div>
-          <div className="text-xs text-blue-600 mt-1">All Driver-Vehicle Pairs</div>
+          <div className="text-sm font-medium text-gray-600">Total Assignments</div>
+          <div className="text-xs text-gray-600 mt-1">All Driver-Vehicle Pairs</div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <CheckCircle className="w-8 h-8 text-green-600" />
-            <span className="text-2xl font-bold text-green-900">{activeAssignments}</span>
+            <CheckCircle className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{activeAssignments}</span>
           </div>
-          <div className="text-sm font-medium text-green-700">Active Assignments</div>
-          <div className="text-xs text-green-600 mt-1">Currently Operational</div>
+          <div className="text-sm font-medium text-gray-600">Active Assignments</div>
+          <div className="text-xs text-gray-600 mt-1">Currently Operational</div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Truck className="w-8 h-8 text-purple-600" />
-            <span className="text-2xl font-bold text-purple-900">{onTripDrivers}</span>
+            <Truck className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{onTripDrivers}</span>
           </div>
-          <div className="text-sm font-medium text-purple-700">On Trip</div>
-          <div className="text-xs text-purple-600 mt-1">Currently Driving</div>
+          <div className="text-sm font-medium text-gray-600">On Trip</div>
+          <div className="text-xs text-gray-600 mt-1">Currently Driving</div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Clock className="w-8 h-8 text-orange-600" />
-            <span className="text-2xl font-bold text-orange-900">{availableDrivers}</span>
+            <Clock className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{availableDrivers}</span>
           </div>
-          <div className="text-sm font-medium text-orange-700">Available</div>
-          <div className="text-xs text-orange-600 mt-1">Ready for Assignment</div>
+          <div className="text-sm font-medium text-gray-600">Available</div>
+          <div className="text-xs text-gray-600 mt-1">Ready for Assignment</div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow p-3">
+      <div className="bg-white rounded-lg p-3">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
           <div className="relative">
-            <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search assignments..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="active">Active</option>
@@ -281,7 +278,7 @@ export default function DriverAssignmentsPage() {
           <select
             value={selectedTripStatus}
             onChange={(e) => setSelectedTripStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Trip Status</option>
             <option value="available">Available</option>
@@ -294,7 +291,7 @@ export default function DriverAssignmentsPage() {
           <select
             value={selectedAssignmentType}
             onChange={(e) => setSelectedAssignmentType(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Assignment Types</option>
             <option value="permanent">Permanent</option>
@@ -306,26 +303,26 @@ export default function DriverAssignmentsPage() {
       </div>
 
       {/* Assignments Table */}
-      <div className="bg-white rounded-lg shadow overflow-hidden">
+      <div className="bg-white rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Assignment ID</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Driver Details</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Vehicle Assigned</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Assignment Type</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Current Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Performance</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Availability</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                <th>Assignment ID</th>
+                <th>Driver Details</th>
+                <th>Vehicle Assigned</th>
+                <th>Assignment Type</th>
+                <th>Current Status</th>
+                <th>Performance</th>
+                <th>Availability</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredAssignments.map((assignment) => (
-                <tr key={assignment.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2 whitespace-nowrap">
+                <tr key={assignment.id}>
+                  <td>
                     <div className="font-medium text-gray-900">{assignment.assignmentId}</div>
                     <div className="text-xs text-gray-500">
                       From: {dateText(assignment.validFrom)}
@@ -336,9 +333,9 @@ export default function DriverAssignmentsPage() {
                       </div>
                     )}
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="font-medium text-gray-900">{assignment.driverName}</div>
-                    <div className="text-sm text-gray-600">{assignment.driverId}</div>
+                    <div className="text-gray-600">{assignment.driverId}</div>
                     <div className="flex items-center space-x-1 text-xs text-gray-500 mt-1">
                       <Phone className="w-3 h-3" />
                       <span>{assignment.driverPhone}</span>
@@ -347,21 +344,21 @@ export default function DriverAssignmentsPage() {
                       License: {assignment.licenseNumber}
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="font-medium text-gray-900">{assignment.vehicleNumber}</div>
-                    <div className="text-sm text-gray-600">{assignment.vehicleType}</div>
+                    <div className="text-gray-600">{assignment.vehicleType}</div>
                     <div className="text-xs text-gray-500">{assignment.vehicleId}</div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${getAssignmentTypeColor(assignment.assignmentType)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getAssignmentTypeColor(assignment.assignmentType)}`}>
                       {(assignment.assignmentType ?? '').toUpperCase()}
                     </span>
                     <div className="text-xs text-gray-500 mt-1">{assignment.shiftType} shift</div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     {assignment.currentTrip ? (
                       <>
-                        <div className="text-sm font-medium text-blue-600">{assignment.currentTrip}</div>
+                        <div className="font-medium text-blue-600">{assignment.currentTrip}</div>
                         <div className="text-xs text-gray-600">Load: {assignment.currentLoad}</div>
                         <div className="flex items-center space-x-1 text-xs text-gray-500 mt-1">
                           <MapPin className="w-3 h-3" />
@@ -370,7 +367,7 @@ export default function DriverAssignmentsPage() {
                       </>
                     ) : (
                       <>
-                        <div className="text-sm text-gray-600">No active trip</div>
+                        <div className="text-gray-600">No active trip</div>
                         <div className="flex items-center space-x-1 text-xs text-gray-500 mt-1">
                           <MapPin className="w-3 h-3" />
                           <span>{assignment.currentLocation}</span>
@@ -383,96 +380,41 @@ export default function DriverAssignmentsPage() {
                       </>
                     )}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="text-sm text-gray-900">{assignment.totalTripsAssigned} trips</div>
+                  <td>
+                    <div className="text-gray-900">{assignment.totalTripsAssigned} trips</div>
                     <div className="text-xs text-green-600">✓ {assignment.completedTrips} completed</div>
                     <div className="text-xs text-gray-600">{(assignment.totalDistance ?? 0).toLocaleString()} km</div>
                     <div className="text-xs text-blue-600">₹{((Number(assignment.totalRevenue) || 0) / 1000).toFixed(0)}K revenue</div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="text-sm text-gray-900">{assignment.workingHours}h/week</div>
+                  <td>
+                    <div className="text-gray-900">{assignment.workingHours}h/week</div>
                     <div className="text-xs text-gray-600">Rest: {assignment.restHours}h</div>
-                    <span className={`px-2 py-0.5 rounded-full text-xs font-medium border ${getTripStatusColor(assignment.tripStatus)}`}>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getTripStatusColor(assignment.tripStatus)}`}>
                       {(assignment.tripStatus ?? '').replace('-', ' ').toUpperCase()}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(assignment.status)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(assignment.status)}`}>
                       {(assignment.status ?? '').replace('-', ' ').toUpperCase()}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm">
+                  <td>
                     <div className="flex items-center space-x-2">
-                      <button onClick={() => setDialog({ mode: 'view', record: rawOf.current.get(assignment) })} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                        <Eye className="w-4 h-4 text-gray-600" />
+                      <Button variant="outline" size="sm" onClick={() => setDialog({ mode: 'view', record: rawOf.current.get(assignment) })}>
+                        <Eye />
                         <span className="text-gray-700">View</span>
-                      </button>
-                      <button onClick={() => setDialog({ mode: 'edit', record: rawOf.current.get(assignment) })} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                        <Edit2 className="w-4 h-4 text-gray-600" />
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={() => setDialog({ mode: 'edit', record: rawOf.current.get(assignment) })}>
+                        <Edit2 />
                         <span className="text-gray-700">Edit</span>
-                      </button>
+                      </Button>
                       
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Driver Assignment Info Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <div className="bg-white rounded-lg shadow p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-blue-100 rounded-lg">
-              <User className="w-6 h-6 text-blue-600" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Assignment Types</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-3">
-            Manage different types of driver-vehicle assignments based on operational needs.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Permanent: Long-term fixed assignments</div>
-            <div>• Temporary: Short-term contract assignments</div>
-            <div>• Relief: Backup driver assignments</div>
-            <div>• Shared: Multiple drivers per vehicle</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg shadow p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-green-100 rounded-lg">
-              <TrendingUp className="w-6 h-6 text-green-600" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Performance Tracking</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-3">
-            Track driver performance with trip counts, distance covered, and revenue generated.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Total trips assigned and completed</div>
-            <div>• Distance covered and revenue</div>
-            <div>• Working hours and rest periods</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg shadow p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-orange-100 rounded-lg">
-              <Clock className="w-6 h-6 text-orange-600" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Availability Management</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-3">
-            Monitor driver availability, rest hours, and next available time for trip assignments.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Real-time availability status</div>
-            <div>• Rest hour compliance tracking</div>
-            <div>• Next available time prediction</div>
-          </div>
+          </DataGrid>
         </div>
       </div>
       <RecordDialogHost

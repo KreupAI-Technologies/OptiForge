@@ -1,17 +1,17 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect, useRef } from 'react';
 import {
-    FileText,
-    Download,
-    Eye,
-    History,
-    CheckCircle2,
-    ArrowLeft,
-    Layers,
-    Scissors,
-    Loader2
+  Download,
+  Eye,
+  History,
+  CheckCircle2,
+  ArrowLeft,
+  Layers,
+  Scissors,
+  Loader2,
 } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import { projectManagementService } from '@/services/ProjectManagementService';
@@ -120,63 +120,63 @@ export default function NestingGallery() {
     const history = historyOf ? assets.filter((a) => a.name === historyOf) : [];
 
     return (
-        <div className="w-full space-y-4 px-3 py-4">
-            <div className="flex items-center gap-4 mb-2">
-                <button onClick={() => router.back()} className="p-2 hover:bg-slate-100 rounded-full transition-all">
-                    <ArrowLeft className="w-5 h-5 text-slate-600" />
+        <div className="p-3 space-y-3">
+            <div className="flex items-center gap-3 mb-2">
+                <button onClick={() => router.back()} className="p-2 hover:bg-slate-100 rounded-full">
+                    <ArrowLeft className="w-4 h-4 text-slate-600" />
                 </button>
                 <div>
-                    <h1 className="text-xl font-black text-slate-900 leading-none uppercase italic tracking-tighter">Manufacturing Assets</h1>
-                    <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-1">Nesting & Fabrication Drawings | Phase 5.3</p>
+                    <h1 className="text-xl font-semibold text-slate-900 leading-none">Manufacturing Assets</h1>
+                    <p className="text-xs text-slate-400 font-semibold mt-1">Nesting & Fabrication Drawings | Phase 5.3</p>
                 </div>
             </div>
 
             {isLoading && (
-                <div className="flex items-center gap-2 text-slate-400 text-xs font-black uppercase tracking-widest py-8 justify-center">
+                <div className="flex items-center gap-2 text-slate-400 text-xs font-semibold py-6 justify-center capitalize">
                     <Loader2 className="w-4 h-4 animate-spin" /> Loading assets...
                 </div>
             )}
             {loadError && !isLoading && (
-                <div className="bg-rose-50 border border-rose-100 text-rose-600 rounded-2xl p-4 text-[10px] font-black uppercase tracking-widest">
+                <div className="bg-rose-50 border border-rose-100 text-rose-600 rounded-lg p-3 text-xs font-semibold capitalize">
                     {loadError}
                 </div>
             )}
             {!isLoading && !loadError && visible.length === 0 && (
-                <div className="bg-slate-50 border border-gray-100 text-slate-400 rounded-2xl p-6 text-center text-[10px] font-black uppercase tracking-widest">
+                <div className="bg-slate-50 border border-gray-100 text-slate-700 rounded-lg p-3 text-center text-xs font-semibold">
                     No manufacturing assets found
                 </div>
             )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 {visible.map((asset) => (
-                    <div key={asset.id} className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex items-start gap-4 hover:shadow-xl hover:shadow-slate-100 transition-all group">
-                        <div className="w-16 h-16 bg-slate-900 rounded-2xl flex items-center justify-center text-white shrink-0 group-hover:scale-110 transition-transform">
-                            {asset.type.includes('Laser') ? <Scissors className="w-8 h-8" /> : <Layers className="w-8 h-8" />}
+                    <div key={asset.id} className="bg-white p-3 rounded-lg border border-gray-100 flex items-start gap-3 group">
+                        <div className="w-16 h-16 bg-slate-900 rounded-lg flex items-center justify-center text-white shrink-0">
+                            {asset.type.includes('Laser') ? <Scissors className="w-5 h-5" /> : <Layers className="w-5 h-5" />}
                         </div>
-                        <div className="flex-1 space-y-3">
+                        <div className="flex-1 space-y-2">
                             <div>
                                 <div className="flex justify-between items-start">
-                                    <span className="text-[10px] font-black text-indigo-600 uppercase tracking-widest">{asset.type}</span>
-                                    <span className={`text-[8px] font-black uppercase px-2 py-0.5 rounded ${asset.status === 'Approved' ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'
+                                    <span className="text-xs font-semibold text-indigo-600 capitalize">{asset.type}</span>
+                                    <span className={`text-xs font-semibold uppercase px-2 py-0.5 rounded ${asset.status === 'Approved' ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'
                                         }`}>Rev {asset.rev} • {asset.status}</span>
                                 </div>
-                                <h3 className="text-sm font-black text-slate-900 truncate mt-1">{asset.name}</h3>
-                                <p className="text-[10px] text-slate-400 font-bold mt-1">Uploaded: {asset.date}</p>
+                                <h3 className="text-sm font-semibold text-slate-900 truncate mt-1">{asset.name}</h3>
+                                <p className="text-xs text-slate-400 font-semibold mt-1">Uploaded: {asset.date}</p>
                             </div>
 
                             <div className="flex gap-2">
-                                <button onClick={() => open(asset, false)} disabled={!asset.attachmentId} className="flex-1 py-2 bg-slate-50 text-slate-600 rounded-lg text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-slate-900 hover:text-white transition-all disabled:opacity-40">
+                                <button onClick={() => open(asset, false)} disabled={!asset.attachmentId} className="flex-1 py-2 bg-slate-50 text-slate-600 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 hover:bg-slate-900 hover:text-white disabled:opacity-40 capitalize">
                                     <Eye className="w-3.5 h-3.5" /> View
                                 </button>
-                                <button onClick={() => open(asset, true)} disabled={!asset.attachmentId} className="flex-1 py-2 bg-slate-50 text-slate-600 rounded-lg text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-slate-900 hover:text-white transition-all disabled:opacity-40">
+                                <button onClick={() => open(asset, true)} disabled={!asset.attachmentId} className="flex-1 py-2 bg-slate-50 text-slate-600 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 hover:bg-slate-900 hover:text-white disabled:opacity-40 capitalize">
                                     <Download className="w-3.5 h-3.5" /> Download
                                 </button>
                                 {asset.status === 'pending' && (
-                                    <button onClick={() => approve(asset)} title="Approve for production" className="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-lg flex items-center justify-center hover:bg-emerald-100 transition-all">
+                                    <button onClick={() => approve(asset)} title="Approve for production" className="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-lg flex items-center justify-center hover:bg-emerald-100">
                                         <CheckCircle2 className="w-4 h-4" />
                                     </button>
                                 )}
-                                <button onClick={() => setHistoryOf(asset.name)} title="Revision history" className="w-10 h-10 bg-slate-50 text-slate-400 rounded-lg flex items-center justify-center hover:bg-slate-100 transition-all">
+                                <button onClick={() => setHistoryOf(asset.name)} title="Revision history" className="w-10 h-10 bg-slate-50 text-slate-700 rounded-lg flex items-center justify-center hover:bg-slate-100">
                                     <History className="w-4 h-4" />
                                 </button>
                             </div>
@@ -186,25 +186,25 @@ export default function NestingGallery() {
             </div>
 
             {/* Sync Alert */}
-            <div className="bg-indigo-600 p-6 rounded-3xl text-white shadow-xl shadow-indigo-100 flex items-center justify-between">
+            <div className="p-3 rounded-lg flex items-center justify-between bg-white border border-gray-200 text-gray-900">
                 <div className="space-y-1">
-                    <h4 className="text-sm font-black uppercase italic tracking-tighter">Nesting Programs</h4>
-                    <p className="text-[10px] text-indigo-100 font-bold uppercase tracking-widest">Upload the nesting / fabrication file exported from the nesting station. Same file name = next revision.</p>
+                    <h4 className="text-sm font-semibold">Nesting Programs</h4>
+                    <p className="text-xs text-gray-600 font-semibold">Upload the nesting / fabrication file exported from the nesting station. Same file name = next revision.</p>
                 </div>
                 <input ref={fileInput} type="file" className="hidden" onChange={(e) => upload(e.target.files)} />
-                <button onClick={() => fileInput.current?.click()} disabled={busy} className="px-6 py-3 bg-white/20 hover:bg-white/30 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all disabled:opacity-50">
+                <Button variant="ghost" onClick={() => fileInput.current?.click()} disabled={busy}>
                     {busy ? 'Uploading…' : 'Upload File'}
-                </button>
+                </Button>
             </div>
             {historyOf && (
-                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
-                    <div className="bg-white rounded-2xl w-full max-w-md p-4 space-y-3">
+                <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+                    <div className="bg-white rounded-lg w-full max-w-md p-3 space-y-2">
                         <div className="flex justify-between items-center">
-                            <h2 className="text-sm font-black text-slate-900 uppercase">Revisions of {historyOf}</h2>
+                            <h2 className="text-base font-semibold text-slate-900 capitalize">Revisions of {historyOf}</h2>
                             <button onClick={() => setHistoryOf(null)} className="text-slate-400">✕</button>
                         </div>
                         {history.map((h) => (
-                            <div key={h.id} className="flex items-center justify-between text-xs font-bold border-t border-gray-100 pt-2">
+                            <div key={h.id} className="flex items-center justify-between text-xs font-semibold border-t border-gray-100 pt-2">
                                 <span>Rev {h.rev} · {h.status}</span>
                                 <span className="flex items-center gap-3 text-slate-400">
                                     {h.date ? dateText(h.date) : ''}

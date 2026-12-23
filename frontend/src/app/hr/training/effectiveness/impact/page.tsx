@@ -1,7 +1,8 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
-import { Download, TrendingUp } from 'lucide-react';
+import { Download } from 'lucide-react';
 import {
   Bar,
   BarChart,
@@ -25,16 +26,16 @@ const s = (n: number | null) => (n === null ? '—' : n.toFixed(2));
 
 function Compare({ title, trained, untrained, note }: { title: string; trained: string; untrained: string; note: string }) {
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm">
+    <div className="rounded-lg border border-gray-200 bg-white p-3">
       <h3 className="text-sm font-medium text-gray-500">{title}</h3>
       <div className="mt-2 grid grid-cols-2 gap-2">
         <div>
           <p className="text-xs text-purple-600">Completed training</p>
-          <p className="text-2xl font-bold text-gray-900">{trained}</p>
+          <p className="text-xl font-semibold text-gray-900">{trained}</p>
         </div>
         <div>
           <p className="text-xs text-gray-500">No training</p>
-          <p className="text-2xl font-bold text-gray-500">{untrained}</p>
+          <p className="text-xl font-semibold text-gray-500">{untrained}</p>
         </div>
       </div>
       <p className="mt-2 text-xs text-gray-400">{note}</p>
@@ -48,11 +49,10 @@ export default function ImpactPage() {
   const d = data;
 
   return (
-    <div className="space-y-3 p-6">
+    <div className="p-3 space-y-3">
       <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold text-gray-900">
-            <TrendingUp className="h-8 w-8 text-purple-600" />
+          <h1 className="flex items-center gap-2 text-xl font-semibold text-gray-900">
             Impact Analysis
           </h1>
           <p className="mt-1 text-gray-500">
@@ -60,18 +60,18 @@ export default function ImpactPage() {
           </p>
         </div>
         <div className="flex gap-3">
-          <select className="rounded-lg border border-gray-300 bg-white p-2.5 text-sm" value={department} onChange={(e) => setDepartment(e.target.value)}>
+          <select className="h-8 rounded border border-gray-300 px-2 text-sm" value={department} onChange={(e) => setDepartment(e.target.value)}>
             <option value="">All departments</option>
             {(d?.departments ?? []).map((x) => <option key={x} value={x}>{x}</option>)}
           </select>
-          <button
+          <Button
+            variant="outline"
             type="button"
             disabled={!d?.scatter.length}
             onClick={() => exportToCsv('training-impact', (d?.scatter ?? []).map((x) => ({ employeeId: x.employeeId, trainingHours: x.trainingHours, reviewScore: x.score })))}
-            className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
           >
-            <Download className="mr-2 h-4 w-4" /> Export
-          </button>
+            <Download /> Export
+          </Button>
         </div>
       </div>
 
@@ -87,8 +87,8 @@ export default function ImpactPage() {
         onRetry={retry}
       >
         {d && (
-          <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+          <div className="space-y-2">
+            <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
               <StatCard label={`Completions (${d.trainedEmployees} people)`} value={d.completions} />
               <StatCard label="Completion rate" value={p(d.completionRate)} />
               <StatCard label="Pass rate" value={p(d.passRate)} />
@@ -96,7 +96,7 @@ export default function ImpactPage() {
               <StatCard label={`Feedback (${d.feedback.responses}) · would recommend`} value={<>{s(d.feedback.avgRating)} <span className="text-sm text-gray-500">/ 5 · {p(d.feedback.recommendRate)}</span></>} />
             </div>
 
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
               <Compare
                 title="Retention"
                 trained={p(d.retention.trained.retention)}
@@ -117,9 +117,9 @@ export default function ImpactPage() {
               />
             </div>
 
-            <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-              <div className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm">
-                <h3 className="mb-3 font-bold text-gray-900">Training hours vs review score</h3>
+            <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
+              <div className="rounded-lg border border-gray-200 bg-white p-3">
+                <h3 className="mb-2 font-semibold text-gray-900">Training hours vs review score</h3>
                 <div className="h-72">
                   {(d.scatter ?? []).length === 0 ? (
                     <p className="text-sm text-gray-500">No performance reviews in the window.</p>
@@ -130,14 +130,14 @@ export default function ImpactPage() {
                         <XAxis type="number" dataKey="trainingHours" name="Training hours" unit="h" />
                         <YAxis type="number" dataKey="score" name="Review score" domain={[0, 5]} />
                         <Tooltip cursor={{ strokeDasharray: '3 3' }} />
-                        <Scatter data={d.scatter} fill="#8b5cf6" />
+                        <Scatter data={d.scatter} fill="var(--chart-3)" />
                       </ScatterChart>
                     </ResponsiveContainer>
                   )}
                 </div>
               </div>
-              <div className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm">
-                <h3 className="mb-3 font-bold text-gray-900">Average review score by training hours</h3>
+              <div className="rounded-lg border border-gray-200 bg-white p-3">
+                <h3 className="mb-2 font-semibold text-gray-900">Average review score by training hours</h3>
                 <div className="h-72">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={d.buckets}>
@@ -145,15 +145,15 @@ export default function ImpactPage() {
                       <XAxis dataKey="bucket" />
                       <YAxis domain={[0, 5]} />
                       <Tooltip formatter={(v: number, _k, item) => [`${v ?? '—'} (${item?.payload?.employees ?? 0} people)`, 'Avg score']} />
-                      <Bar dataKey="avgScore" fill="#06b6d4" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="avgScore" fill="var(--chart-7)" radius={[4, 4, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
               </div>
             </div>
 
-            <div className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm">
-              <h3 className="mb-3 font-bold text-gray-900">Spend and completions by month</h3>
+            <div className="rounded-lg border border-gray-200 bg-white p-3">
+              <h3 className="mb-2 font-semibold text-gray-900">Spend and completions by month</h3>
               <div className="h-72">
                 <ResponsiveContainer width="100%" height="100%">
                   <ComposedChart data={d.trend}>
@@ -163,8 +163,8 @@ export default function ImpactPage() {
                     <YAxis yAxisId="count" orientation="right" allowDecimals={false} />
                     <Tooltip formatter={(v: number, k: string) => (k === 'Spend' ? money(v) : v)} />
                     <Legend />
-                    <Bar yAxisId="spend" dataKey="spend" name="Spend" fill="#8b5cf6" radius={[4, 4, 0, 0]} />
-                    <Line yAxisId="count" type="monotone" dataKey="completions" name="Completions" stroke="#10b981" strokeWidth={2} />
+                    <Bar yAxisId="spend" dataKey="spend" name="Spend" fill="var(--chart-3)" radius={[4, 4, 0, 0]} />
+                    <Line yAxisId="count" type="monotone" dataKey="completions" name="Completions" stroke="var(--chart-4)" strokeWidth={2} />
                   </ComposedChart>
                 </ResponsiveContainer>
               </div>

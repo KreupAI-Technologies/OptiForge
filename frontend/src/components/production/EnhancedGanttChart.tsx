@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import type { JSX } from 'react';
 import React, { useState, useRef, useCallback, useMemo, useEffect } from 'react';
 import {
@@ -7,17 +8,8 @@ import {
   ChevronRight,
   ZoomIn,
   ZoomOut,
-  Calendar,
-  Filter,
-  Download,
-  Maximize2,
   GripVertical,
   Link,
-  AlertTriangle,
-  CheckCircle2,
-  Clock,
-  Pause,
-  MoreHorizontal
 } from 'lucide-react';
 
 export interface GanttTask {
@@ -217,11 +209,11 @@ export function EnhancedGanttChart({
 
   const getStatusBgColor = (status: GanttTask['status']) => {
     const colors = {
-      'not-started': '#9ca3af',
-      'in-progress': '#3b82f6',
-      'completed': '#22c55e',
-      'delayed': '#ef4444',
-      'paused': '#eab308'
+      'not-started': 'var(--chart-5)',
+      'in-progress': 'var(--chart-1)',
+      'completed': 'var(--chart-4)',
+      'delayed': 'var(--chart-6)',
+      'paused': 'var(--chart-2)'
     };
     return colors[status];
   };
@@ -229,10 +221,10 @@ export function EnhancedGanttChart({
   // Priority border
   const getPriorityBorder = (priority: GanttTask['priority']) => {
     const colors = {
-      urgent: 'border-l-4 border-l-red-500',
-      high: 'border-l-4 border-l-orange-500',
-      medium: 'border-l-4 border-l-blue-400',
-      low: 'border-l-4 border-l-gray-400'
+      urgent: 'border border-gray-200',
+      high: 'border border-gray-200',
+      medium: 'border border-gray-200',
+      low: 'border border-gray-200'
     };
     return colors[priority];
   };
@@ -348,7 +340,7 @@ export function EnhancedGanttChart({
             <path
               d={pathD}
               fill="none"
-              stroke={hoveredTask === task.id || hoveredTask === depId ? '#3b82f6' : '#9ca3af'}
+              stroke={hoveredTask === task.id || hoveredTask === depId ? 'var(--chart-1)' : 'var(--chart-5)'}
               strokeWidth={hoveredTask === task.id || hoveredTask === depId ? 2 : 1.5}
               strokeDasharray={hoveredTask === task.id || hoveredTask === depId ? '' : '4 2'}
               markerEnd="url(#arrowhead)"
@@ -373,7 +365,7 @@ export function EnhancedGanttChart({
             refY="3.5"
             orient="auto"
           >
-            <polygon points="0 0, 10 3.5, 0 7" fill="#9ca3af" />
+            <polygon points="0 0, 10 3.5, 0 7" fill="var(--chart-5)" />
           </marker>
         </defs>
         {arrows}
@@ -405,7 +397,7 @@ export function EnhancedGanttChart({
   let rowIndex = 0;
 
   return (
-    <div className={`bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden ${className}`}>
+    <div className={`bg-white rounded-lg border border-gray-200 overflow-hidden ${className}`}>
       {/* Toolbar */}
       <div className="flex items-center justify-between p-3 border-b border-gray-200 bg-gray-50">
         <div className="flex items-center gap-3">
@@ -427,44 +419,48 @@ export function EnhancedGanttChart({
 
           {/* Zoom */}
           <div className="flex items-center gap-1">
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => setZoom(prev => Math.max(0.5, prev - 0.25))}
-              className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg"
               title="Zoom out"
             >
-              <ZoomOut className="w-4 h-4" />
-            </button>
+              <ZoomOut />
+            </Button>
             <span className="text-sm text-gray-600 w-12 text-center">{Math.round(zoom * 100)}%</span>
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => setZoom(prev => Math.min(2, prev + 0.25))}
-              className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg"
               title="Zoom in"
             >
-              <ZoomIn className="w-4 h-4" />
-            </button>
+              <ZoomIn />
+            </Button>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
           {/* Navigation */}
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => navigateTimeline('prev')}
-            className="p-2 border border-gray-300 rounded-lg hover:bg-gray-100"
           >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-          <button
+            <ChevronLeft />
+          </Button>
+          <Button
+            variant="outline"
             onClick={() => setCurrentDate(new Date())}
-            className="px-4 py-2 text-sm font-medium border border-gray-300 rounded-lg hover:bg-gray-100"
           >
             Today
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => navigateTimeline('next')}
-            className="p-2 border border-gray-300 rounded-lg hover:bg-gray-100"
           >
-            <ChevronRight className="w-4 h-4" />
-          </button>
+            <ChevronRight />
+          </Button>
         </div>
       </div>
 
@@ -478,7 +474,7 @@ export function EnhancedGanttChart({
           {/* Task List */}
           <div className="w-72 flex-shrink-0 border-r border-gray-200 bg-white sticky left-0 z-20">
             {/* Header */}
-            <div className="h-12 px-4 flex items-center border-b border-gray-200 bg-gray-50 font-medium text-sm text-gray-700">
+            <div className="h-12 px-3 flex items-center border-b border-gray-200 bg-gray-50 font-medium text-sm text-gray-700">
               Task / Work Order
             </div>
 
@@ -489,11 +485,11 @@ export function EnhancedGanttChart({
                   {/* Group Header */}
                   {group && (
                     <div
-                      className="h-10 px-4 flex items-center gap-2 bg-gray-100 border-b border-gray-200 cursor-pointer hover:bg-gray-150"
+                      className="h-10 px-3 flex items-center gap-2 bg-gray-100 border-b border-gray-200 cursor-pointer hover:bg-gray-150"
                       onClick={() => toggleGroup(group.id)}
                     >
                       <ChevronRight
-                        className={`w-4 h-4 text-gray-500 transition-transform ${!collapsedGroups.has(group.id) ? 'rotate-90' : ''
+                        className={`w-4 h-4 text-gray-500 ${!collapsedGroups.has(group.id) ? 'rotate-90' : ''
                           }`}
                       />
                       <span className="font-medium text-sm text-gray-700">{group.name}</span>
@@ -506,7 +502,7 @@ export function EnhancedGanttChart({
                     groupTasks.map(task => (
                       <div
                         key={task.id}
-                        className={`h-12 px-4 flex items-center gap-3 border-b border-gray-100 cursor-pointer hover:bg-blue-50 transition-colors ${selectedTask === task.id ? 'bg-blue-50' : ''
+                        className={`h-12 px-3 flex items-center gap-3 border-b border-gray-100 cursor-pointer hover:bg-blue-50 transition-colors ${selectedTask === task.id ? 'bg-blue-50' : ''
                           } ${getPriorityBorder(task.priority)}`}
                         onClick={() => {
                           setSelectedTask(task.id);
@@ -601,7 +597,7 @@ export function EnhancedGanttChart({
                         <div key={task.id} className="h-12 relative">
                           {/* Task Bar */}
                           <div
-                            className={`absolute top-2 h-8 rounded-lg shadow-sm cursor-pointer transition-all ${isDragging ? 'opacity-70 shadow-lg' : ''
+                            className={`absolute top-2 h-8 rounded-lg cursor-pointer ${isDragging ? 'opacity-70' : ''
                               } ${isSelected || isHovered ? 'ring-2 ring-blue-400' : ''}`}
                             style={{
                               left: pos.left,
@@ -680,7 +676,7 @@ export function EnhancedGanttChart({
       </div>
 
       {/* Legend */}
-      <div className="px-4 py-3 border-t border-gray-200 bg-gray-50">
+      <div className="px-3 py-2 border-t border-gray-200 bg-gray-50">
         <div className="flex flex-wrap items-center gap-3 text-xs">
           <div className="flex items-center gap-2">
             <span className="font-medium text-gray-700">Status:</span>

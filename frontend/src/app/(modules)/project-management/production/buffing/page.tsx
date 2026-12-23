@@ -2,6 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
+import { DataGrid } from '@/components/data-grid';
 import { useState, useEffect } from 'react';
 import { printJobCard } from '@/services/pm-execution.service';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -143,49 +144,49 @@ export default function BuffingPage() {
   // View 1: Project Selection
   if (!projectId) {
     return (
-      <div className="w-full py-2 space-y-6 px-3">
-        <div className="flex items-center gap-2 mb-3">
+      <div className="w-full py-2 space-y-2 px-3">
+        <div className="flex items-center gap-2 mb-2">
           <Button variant="ghost" onClick={() => router.back()} className="p-0 hover:bg-transparent">
-            <ArrowLeft className="w-6 h-6 text-gray-600" />
+            <ArrowLeft className="w-4 h-4 text-gray-600" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Select Project for Buffing</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Select Project for Buffing</h1>
             <p className="text-sm text-gray-500 font-medium">Step 5.5: Manage surface finishing and buffing operations</p>
           </div>
         </div>
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-20">
+          <div className="flex flex-col items-center justify-center py-6">
             <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
-            <p className="mt-4 text-gray-500 font-medium">Loading projects...</p>
+            <p className="mt-3 text-gray-500 font-medium">Loading projects...</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
             {projects.map((project) => (
-              <Card key={project.id} className="hover:shadow-md transition-shadow group border-none shadow-sm ring-1 ring-gray-200 overflow-hidden">
+              <Card key={project.id} className="group border-none ring-1 ring-gray-200 overflow-hidden">
                 <CardHeader className="pb-3 bg-gray-50/50 border-b">
                   <div className="flex justify-between items-start">
-                    <Badge variant="outline" className="mb-2 font-bold tracking-tighter bg-white">{project.projectCode}</Badge>
+                    <Badge variant="outline" className="mb-2 font-semibold bg-white">{project.projectCode}</Badge>
                     <Badge className={project.status === 'In Progress' ? 'bg-blue-100 text-blue-700' : ''}>{project.status}</Badge>
                   </div>
-                  <CardTitle className="text-xl line-clamp-1 font-bold">{project.name}</CardTitle>
+                  <CardTitle className="text-xl line-clamp-1 font-semibold">{project.name}</CardTitle>
                   <CardDescription className="font-medium">{project.clientName}</CardDescription>
                 </CardHeader>
-                <CardContent className="pt-4">
+                <CardContent className="pt-3">
                   <div className="space-y-2 text-sm text-gray-600">
                     <div className="flex justify-between">
-                      <span className="text-gray-400 uppercase text-[10px] tracking-widest pt-0.5">Type</span>
+                      <span className="text-gray-400 text-xs pt-0.5">Type</span>
                       <span className="font-medium">{project.projectType}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-400 uppercase text-[10px] tracking-widest pt-0.5">Location</span>
+                      <span className="text-gray-400 text-xs pt-0.5">Location</span>
                       <span className="font-medium truncate ml-2 text-right">{project.location}</span>
                     </div>
                   </div>
                 </CardContent>
                 <CardFooter>
                   <Button
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold"
+                    className="w-full"
                     onClick={() => router.push(`${window.location.pathname}?projectId=${project.id}`)}
                   >
                     Select Project
@@ -201,15 +202,14 @@ export default function BuffingPage() {
 
   // View 2: Main Content
   return (
-    <div className="w-full py-2 space-y-4 px-3 font-sans">
-      <div className="flex items-center justify-between mb-3">
+    <div className="p-3 space-y-3 font-sans">
+      <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
           <Button variant="ghost" onClick={() => router.push(window.location.pathname)} className="p-0 hover:bg-transparent">
-            <ArrowLeft className="w-6 h-6 text-gray-600" />
+            <ArrowLeft className="w-4 h-4 text-gray-600" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 tracking-tight flex items-center gap-2">
-              <Sparkles className="h-6 w-6 text-orange-600" />
+            <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
               5.5 Buffing & Finishing
             </h1>
             <p className="text-sm text-gray-500 font-medium">{selectedProject?.name}</p>
@@ -224,66 +224,66 @@ export default function BuffingPage() {
       </div>
 
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-20">
+        <div className="flex flex-col items-center justify-center py-6">
           <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
-          <p className="mt-4 text-gray-500 font-medium">Loading buffing jobs...</p>
+          <p className="mt-3 text-gray-500 font-medium">Loading buffing jobs...</p>
         </div>
       ) : (
-        <Card className="border-none shadow-sm ring-1 ring-gray-200 overflow-hidden">
+        <Card className="border-none ring-1 ring-gray-200 overflow-hidden">
           <CardHeader className="bg-gray-50/50 border-b py-4">
             <div className="flex items-center gap-3">
-              <div className="bg-orange-100 p-2 rounded-lg">
-                <Sparkles className="w-5 h-5 text-orange-600" />
+              <div className="flex-shrink-0 text-gray-400">
+                <Sparkles className="h-4 w-4" />
               </div>
-              <CardTitle className="text-lg font-bold tracking-tight">Buffing Job Queue</CardTitle>
+              <CardTitle className="text-base font-semibold">Buffing Job Queue</CardTitle>
             </div>
           </CardHeader>
           <CardContent className="p-0">
-            <table className="w-full text-sm text-left">
-              <thead className="bg-gray-50/30 text-[10px] font-bold uppercase tracking-widest text-gray-500">
+            <DataGrid>
+              <thead className="font-semibold text-gray-500">
                 <tr>
-                  <th className="p-4">Job ID</th>
-                  <th className="p-4">Part Name</th>
-                  <th className="p-4">Finish Type</th>
-                  <th className="p-4">Qty</th>
-                  <th className="p-4">Surface Check</th>
-                  <th className="p-4">Status</th>
-                  <th className="p-4 text-right pr-6">Actions</th>
+                  <th>Job ID</th>
+                  <th>Part Name</th>
+                  <th>Finish Type</th>
+                  <th>Qty</th>
+                  <th>Surface Check</th>
+                  <th>Status</th>
+                  <th className="text-right pr-6">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {jobs.map((job) => (
-                  <tr key={job.id} className="border-t hover:bg-blue-50/20 transition-colors">
-                    <td className="p-4 font-bold text-gray-900">{job.jobCode}</td>
-                    <td className="p-4 font-medium">{job.partName}</td>
-                    <td className="p-4"><Badge variant="secondary" className="text-[10px] font-bold">{job.finishType}</Badge></td>
-                    <td className="p-4 font-medium">{job.quantity}</td>
-                    <td className="p-4">
+                  <tr key={job.id} className="border-t">
+                    <td className="font-semibold text-gray-900">{job.jobCode}</td>
+                    <td className="font-medium">{job.partName}</td>
+                    <td><Badge variant="secondary" className="text-xs font-semibold">{job.finishType}</Badge></td>
+                    <td className="font-medium">{job.quantity}</td>
+                    <td>
                       <div className="flex items-center gap-2">
                         <input
                           type="checkbox"
                           checked={job.surfaceCheck}
                           onChange={() => handleSurfaceCheckToggle(job.id)}
-                          className="h-4 w-4 rounded border-gray-300 text-orange-600 focus:ring-orange-500"
+                          className="h-4 w-4 rounded border-gray-300 text-orange-600"
                           id={`qc-${job.id}`}
                         />
-                        <label htmlFor={`qc-${job.id}`} className={`text-xs font-bold ${job.surfaceCheck ? 'text-green-600' : 'text-gray-500'}`}>
+                        <label htmlFor={`qc-${job.id}`} className={`text-xs font-semibold ${job.surfaceCheck ? 'text-green-600' : 'text-gray-500'}`}>
                           {job.surfaceCheck ? 'Verified' : 'Pending'}
                         </label>
                       </div>
                     </td>
-                    <td className="p-4">
+                    <td>
                       <Badge variant={
                         job.status === 'Completed' ? 'default' :
                           job.status === 'In Progress' ? 'secondary' : 'outline'
-                      } className={`text-[10px] font-bold ${job.status === 'Completed' ? 'bg-green-100 text-green-800' :
+                      } className={`text-xs font-semibold ${job.status === 'Completed' ? 'bg-green-100 text-green-800' :
                           job.status === 'In Progress' ? 'bg-blue-100 text-blue-800' : ''
                         }`}>{job.status}</Badge>
                     </td>
-                    <td className="p-4 text-right pr-6">
+                    <td className="text-right pr-6">
                       <div className="flex justify-end gap-2">
                         {job.status !== 'Completed' && (
-                          <Button size="sm" variant="outline" className="h-8 text-xs font-bold" disabled={savingId === job.id}
+                          <Button size="sm" variant="outline" className="text-xs" disabled={savingId === job.id}
                             onClick={() => handleStatusChange(job.id, job.status === 'Pending' ? 'In Progress' : 'Completed')}>
                             {savingId === job.id ? 'Saving…' : job.status === 'Pending' ? 'Start' : 'Complete'}
                           </Button>
@@ -296,7 +296,7 @@ export default function BuffingPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </CardContent>
         </Card>
       )}

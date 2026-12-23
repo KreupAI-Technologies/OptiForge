@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 
@@ -62,10 +63,10 @@ export default function ChangePasswordPage() {
         'appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm';
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-3">
-            <div className="max-w-md w-full space-y-6">
+        <div className="min-h-screen flex items-center justify-center bg-gray-50 py-6 px-3">
+            <div className="max-w-md w-full space-y-3">
                 <div>
-                    <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">Change your password</h2>
+                    <h1 className="text-xl font-semibold text-gray-900">Change your password</h1>
                     <p className="mt-2 text-center text-sm text-gray-600">
                         You need to set a new password before continuing. Use at least 8 characters with upper and
                         lower case letters, a number and a symbol.
@@ -103,13 +104,13 @@ export default function ChangePasswordPage() {
                         onChange={(e) => setConfirmPassword(e.target.value)}
                     />
                     {error && <div className="text-red-500 text-sm text-center">{error}</div>}
-                    <button
+                    <Button
                         type="submit"
                         disabled={saving}
-                        className="w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                        className="w-full"
                     >
                         {saving ? 'Saving…' : 'Change password'}
-                    </button>
+                    </Button>
                 </form>
             </div>
         </div>

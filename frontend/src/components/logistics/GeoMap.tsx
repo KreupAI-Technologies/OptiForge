@@ -81,13 +81,13 @@ export default function GeoMap({ path = [], markers = [], geofence, height = 380
         </defs>
         <rect width={W} height={H} fill="url(#geomap-grid)" />
         {geofence && (
-          <circle cx={x(geofence.longitude)} cy={y(geofence.latitude)} r={Math.max(fenceR, 6)} fill="#22c55e22" stroke="#16a34a" strokeDasharray="4 3" />
+          <circle cx={x(geofence.longitude)} cy={y(geofence.latitude)} r={Math.max(fenceR, 6)} fill="#22c55e22" stroke="var(--chart-4)" strokeDasharray="4 3" />
         )}
-        {path.length > 1 && <polyline points={line} fill="none" stroke="#2563eb" strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" />}
+        {path.length > 1 && <polyline points={line} fill="none" stroke="var(--chart-1)" strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" />}
         {path.map((p, i) =>
           i % step === 0 || i === path.length - 1 ? (
             <a key={`p${i}`} href={osmUrl(p.latitude, p.longitude)} target="_blank" rel="noopener noreferrer">
-              <circle cx={x(p.longitude)} cy={y(p.latitude)} r={3.5} fill="#1d4ed8">
+              <circle cx={x(p.longitude)} cy={y(p.latitude)} r={3.5} fill="var(--chart-1)">
                 <title>
                   {`${p.recordedAt ? dateTimeText(p.recordedAt) : ''} ${Number(p.latitude ?? 0).toFixed(5)}, ${Number(p.longitude ?? 0).toFixed(5)}${p.speed != null ? ` · ${Math.round(p.speed)} km/h` : ''}`}
                 </title>
@@ -98,7 +98,7 @@ export default function GeoMap({ path = [], markers = [], geofence, height = 380
         {markers.map((m) => {
           const cx = x(m.longitude);
           const cy = y(m.latitude);
-          const fill = m.color ?? (m.kind === 'origin' ? '#16a34a' : m.kind === 'destination' ? '#dc2626' : '#f59e0b');
+          const fill = m.color ?? (m.kind === 'origin' ? 'var(--chart-4)' : m.kind === 'destination' ? 'var(--chart-6)' : 'var(--chart-2)');
           const body = (
             <g>
               <circle cx={cx} cy={cy} r={m.kind === 'vehicle' || m.kind === 'current' ? 9 : 7} fill={fill} stroke="#fff" strokeWidth={2} />
@@ -115,7 +115,7 @@ export default function GeoMap({ path = [], markers = [], geofence, height = 380
           );
         })}
       </svg>
-      <div className="flex justify-between border-t border-gray-200 bg-white px-3 py-1 text-[11px] text-gray-500">
+      <div className="flex justify-between border-t border-gray-200 bg-white px-3 py-1 text-xs text-gray-500">
         <span>
           {minLat.toFixed(3)}..{maxLat.toFixed(3)} N, {minLng.toFixed(3)}..{maxLng.toFixed(3)} E
         </span>

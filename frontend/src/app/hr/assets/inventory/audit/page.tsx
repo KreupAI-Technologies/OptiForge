@@ -1,8 +1,9 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText, percentOf } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
-import { ClipboardCheck, Calendar, CheckCircle, AlertCircle, XCircle, Package, User } from 'lucide-react';
+import { ClipboardCheck, Calendar, CheckCircle, AlertCircle, XCircle, User } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
 
 interface AuditRecord {
@@ -175,51 +176,51 @@ export default function Page() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900">Asset Inventory Audit</h1>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Asset Inventory Audit</h1>
         <p className="text-sm text-gray-600 mt-1">Track and manage asset audits</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading asset audits…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-          <p className="text-sm font-medium text-blue-600">Total Audits</p>
-          <p className="text-2xl font-bold text-blue-900 mt-1">{stats.total}</p>
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Total Audits</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
         </div>
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
-          <p className="text-sm font-medium text-green-600">Completed</p>
-          <p className="text-2xl font-bold text-green-900 mt-1">{stats.completed}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Completed</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.completed}</p>
         </div>
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-          <p className="text-sm font-medium text-blue-600">In Progress</p>
-          <p className="text-2xl font-bold text-blue-900 mt-1">{stats.inProgress}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">In Progress</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.inProgress}</p>
         </div>
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
-          <p className="text-sm font-medium text-yellow-600">Pending</p>
-          <p className="text-2xl font-bold text-yellow-900 mt-1">{stats.pending}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Pending</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.pending}</p>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-            <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Status</option>
               <option value="pending">Pending</option>
               <option value="in_progress">In Progress</option>
@@ -229,7 +230,7 @@ export default function Page() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Audit Type</label>
-            <select value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Types</option>
               <option value="scheduled">Scheduled</option>
               <option value="surprise">Surprise</option>
@@ -238,9 +239,9 @@ export default function Page() {
             </select>
           </div>
           <div className="flex items-end">
-            <button onClick={() => setShowForm(true)} className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
+            <Button onClick={() => setShowForm(true)} className="w-full">
               Schedule New Audit
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -248,15 +249,15 @@ export default function Page() {
       {/* Audits List */}
       <div className="space-y-2">
         {filteredAudits.map(audit => (
-          <div key={audit.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div key={audit.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
-                  <div className="h-12 w-12 bg-indigo-50 rounded-lg flex items-center justify-center">
-                    <ClipboardCheck className="h-6 w-6 text-indigo-600" />
+                  <div className="flex-shrink-0 text-gray-400">
+                    <ClipboardCheck className="h-4 w-4" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-gray-900">{audit.auditId}</h3>
+                    <h3 className="text-sm font-semibold text-gray-900">{audit.auditId}</h3>
                     <p className="text-sm text-gray-600">{audit.location}</p>
                   </div>
                 </div>
@@ -264,37 +265,37 @@ export default function Page() {
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${typeColors[audit.auditType]}`}>
                     {(audit.auditType ?? '').charAt(0).toUpperCase() + (audit.auditType ?? '').slice(1)}
                   </span>
-                  <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[audit.status]}`}>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[audit.status]}`}>
                     {audit.status === 'in_progress' ? 'In Progress' : (audit.status ?? '').charAt(0).toUpperCase() + (audit.status ?? '').slice(1)}
                   </span>
                 </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2 py-4 border-y border-gray-200">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2 py-3 border-y border-gray-200">
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Auditor</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Auditor</p>
                 <p className="text-sm font-semibold text-gray-900 flex items-center gap-1">
                   <User className="h-4 w-4" />
                   {audit.auditor}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Audit Date</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Audit Date</p>
                 <p className="text-sm font-semibold text-gray-900 flex items-center gap-1">
                   <Calendar className="h-4 w-4" />
                   {dateText(audit.auditDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Total Assets</p>
-                <p className="text-2xl font-bold text-gray-900">{audit.totalAssets}</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Total Assets</p>
+                <p className="text-xl font-semibold text-gray-900">{audit.totalAssets}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Progress</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Progress</p>
                 <div className="flex items-center gap-2">
                   <div className="flex-1 bg-gray-200 rounded-full h-2">
-                    <div className="bg-blue-500 h-2 rounded-full" style={{ width: `${(audit.verified / audit.totalAssets) * 100}%` }}></div>
+                    <div className="bg-blue-500 h-2 rounded-full" style={{ width: `${(audit.verified / (audit.totalAssets || 1)) * 100}%` }}></div>
                   </div>
                   <span className="text-sm font-semibold text-gray-900">{percentOf(audit.verified, audit.totalAssets)}%</span>
                 </div>
@@ -302,54 +303,54 @@ export default function Page() {
             </div>
 
             <div className="grid grid-cols-3 gap-2 mb-2">
-              <div className="bg-green-50 rounded-lg p-3">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center gap-2 mb-1">
-                  <CheckCircle className="h-4 w-4 text-green-600" />
-                  <p className="text-xs text-green-600 uppercase font-medium">Verified</p>
+                  <CheckCircle className="h-4 w-4 text-gray-400" />
+                  <p className="text-xs text-gray-600 font-medium">Verified</p>
                 </div>
-                <p className="text-2xl font-bold text-green-900">{audit.verified}</p>
+                <p className="text-xl font-semibold text-gray-900">{audit.verified}</p>
               </div>
-              <div className="bg-orange-50 rounded-lg p-3">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center gap-2 mb-1">
-                  <AlertCircle className="h-4 w-4 text-orange-600" />
-                  <p className="text-xs text-orange-600 uppercase font-medium">Missing</p>
+                  <AlertCircle className="h-4 w-4 text-gray-400" />
+                  <p className="text-xs text-gray-600 font-medium">Missing</p>
                 </div>
-                <p className="text-2xl font-bold text-orange-900">{audit.missing}</p>
+                <p className="text-xl font-semibold text-gray-900">{audit.missing}</p>
               </div>
-              <div className="bg-red-50 rounded-lg p-3">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center gap-2 mb-1">
-                  <XCircle className="h-4 w-4 text-red-600" />
-                  <p className="text-xs text-red-600 uppercase font-medium">Damaged</p>
+                  <XCircle className="h-4 w-4 text-gray-400" />
+                  <p className="text-xs text-gray-600 font-medium">Damaged</p>
                 </div>
-                <p className="text-2xl font-bold text-red-900">{audit.damaged}</p>
+                <p className="text-xl font-semibold text-gray-900">{audit.damaged}</p>
               </div>
             </div>
 
             {audit.remarks && (
               <div className="bg-gray-50 rounded-lg p-3 mb-2">
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Remarks</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Remarks</p>
                 <p className="text-sm text-gray-700">{audit.remarks}</p>
               </div>
             )}
 
             <div className="flex gap-2">
-              <button onClick={() => setDetailAudit(audit)} className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">
+              <Button variant="outline" onClick={() => setDetailAudit(audit)}>
                 View Details
-              </button>
+              </Button>
               {audit.status === 'pending' && (
-                <button onClick={() => applyAuditStatus(audit, 'in_progress')} disabled={transitioningId === audit.id} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm disabled:opacity-50">
+                <Button onClick={() => applyAuditStatus(audit, 'in_progress')} disabled={transitioningId === audit.id}>
                   Start Audit
-                </button>
+                </Button>
               )}
               {audit.status === 'in_progress' && (
-                <button onClick={() => applyAuditStatus(audit, 'completed')} disabled={transitioningId === audit.id} className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium text-sm disabled:opacity-50">
+                <Button onClick={() => applyAuditStatus(audit, 'completed')} disabled={transitioningId === audit.id}>
                   Complete Audit
-                </button>
+                </Button>
               )}
               {audit.status === 'completed' && (
-                <button onClick={() => applyAuditStatus(audit, 'approved')} disabled={transitioningId === audit.id} className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium text-sm disabled:opacity-50">
+                <Button onClick={() => applyAuditStatus(audit, 'approved')} disabled={transitioningId === audit.id}>
                   Approve
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -357,89 +358,89 @@ export default function Page() {
       </div>
 
       {detailAudit && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="bg-gradient-to-r from-indigo-600 to-indigo-700 px-4 py-3 flex items-center justify-between rounded-t-xl">
-              <h2 className="text-lg font-bold text-white">Audit Details</h2>
-              <button onClick={() => setDetailAudit(null)} className="text-white hover:text-gray-200">
-                <XCircle className="h-6 w-6" />
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
+              <h2 className="text-base font-semibold text-gray-900">Audit Details</h2>
+              <button onClick={() => setDetailAudit(null)} className="text-gray-900 hover:text-gray-600">
+                <XCircle className="h-4 w-4" />
               </button>
             </div>
-            <div className="p-4">
-              <div className="grid grid-cols-2 gap-3 text-sm">
+            <div className="p-3">
+              <div className="grid grid-cols-2 gap-2 text-sm">
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Audit ID</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Audit ID</p>
                   <p className="font-semibold text-gray-900">{detailAudit.auditId}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Location</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Location</p>
                   <p className="font-semibold text-gray-900">{detailAudit.location}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Audit Type</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Audit Type</p>
                   <p className="font-semibold text-gray-900">{detailAudit.auditType}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Auditor</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Auditor</p>
                   <p className="font-semibold text-gray-900">{detailAudit.auditor}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Audit Date</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Audit Date</p>
                   <p className="font-semibold text-gray-900">{detailAudit.auditDate}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Status</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Status</p>
                   <p className="font-semibold text-gray-900">{detailAudit.status}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Total Assets</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Total Assets</p>
                   <p className="font-semibold text-gray-900">{detailAudit.totalAssets}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Verified</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Verified</p>
                   <p className="font-semibold text-gray-900">{detailAudit.verified}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Missing</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Missing</p>
                   <p className="font-semibold text-gray-900">{detailAudit.missing}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Damaged</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Damaged</p>
                   <p className="font-semibold text-gray-900">{detailAudit.damaged}</p>
                 </div>
                 {detailAudit.completionDate && (
                   <div>
-                    <p className="text-xs text-gray-500 uppercase font-medium mb-1">Completion Date</p>
+                    <p className="text-xs text-gray-500 font-medium mb-1">Completion Date</p>
                     <p className="font-semibold text-gray-900">{detailAudit.completionDate}</p>
                   </div>
                 )}
                 {detailAudit.remarks && (
                   <div className="col-span-2">
-                    <p className="text-xs text-gray-500 uppercase font-medium mb-1">Remarks</p>
+                    <p className="text-xs text-gray-500 font-medium mb-1">Remarks</p>
                     <p className="font-semibold text-gray-900">{detailAudit.remarks}</p>
                   </div>
                 )}
               </div>
-              <button onClick={() => setDetailAudit(null)} className="w-full mt-4 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 font-medium text-sm">
+              <Button variant="outline" onClick={() => setDetailAudit(null)} className="w-full mt-3">
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         </div>
       )}
 
       {showForm && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-4 py-3 flex items-center justify-between rounded-t-xl">
-              <h2 className="text-lg font-bold text-white">Schedule New Audit</h2>
-              <button onClick={() => setShowForm(false)} className="text-white hover:text-gray-200">
-                <XCircle className="h-6 w-6" />
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
+              <h2 className="text-base font-semibold text-gray-900">Schedule New Audit</h2>
+              <button onClick={() => setShowForm(false)} className="text-gray-900 hover:text-gray-600">
+                <XCircle className="h-4 w-4" />
               </button>
             </div>
-            <div className="p-4">
+            <div className="p-3">
               {submitError && (
-                <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                   <AlertCircle className="h-4 w-4" />
                   {submitError}
                 </div>
@@ -447,11 +448,11 @@ export default function Page() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Audit ID</label>
-                  <input value={form.auditId} onChange={(e) => setForm({ ...form, auditId: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input value={form.auditId} onChange={(e) => setForm({ ...form, auditId: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Audit Type</label>
-                  <select value={form.auditType} onChange={(e) => setForm({ ...form, auditType: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <select value={form.auditType} onChange={(e) => setForm({ ...form, auditType: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                     <option value="scheduled">Scheduled</option>
                     <option value="surprise">Surprise</option>
                     <option value="annual">Annual</option>
@@ -460,32 +461,32 @@ export default function Page() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Audit Date</label>
-                  <input type="date" value={form.auditDate} onChange={(e) => setForm({ ...form, auditDate: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input type="date" value={form.auditDate} onChange={(e) => setForm({ ...form, auditDate: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Auditor</label>
-                  <input value={form.auditor} onChange={(e) => setForm({ ...form, auditor: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input value={form.auditor} onChange={(e) => setForm({ ...form, auditor: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Location</label>
-                  <input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Total Assets</label>
-                  <input type="number" value={form.totalAssets} onChange={(e) => setForm({ ...form, totalAssets: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input type="number" value={form.totalAssets} onChange={(e) => setForm({ ...form, totalAssets: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div className="md:col-span-2">
                   <label className="block text-sm font-medium text-gray-700 mb-1">Remarks</label>
-                  <textarea value={form.remarks} onChange={(e) => setForm({ ...form, remarks: e.target.value })} rows={2} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <textarea value={form.remarks} onChange={(e) => setForm({ ...form, remarks: e.target.value })} rows={2} className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
               </div>
-              <div className="flex gap-2 mt-4">
-                <button onClick={handleSubmit} disabled={isSubmitting} className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm disabled:opacity-60">
+              <div className="flex gap-2 mt-3">
+                <Button onClick={handleSubmit} disabled={isSubmitting} className="flex-1">
                   {isSubmitting ? 'Scheduling…' : 'Schedule Audit'}
-                </button>
-                <button onClick={() => setShowForm(false)} className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 font-medium text-sm">
+                </Button>
+                <Button variant="outline" onClick={() => setShowForm(false)}>
                   Cancel
-                </button>
+                </Button>
               </div>
             </div>
           </div>

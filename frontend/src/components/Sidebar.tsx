@@ -1,5 +1,6 @@
 'use client';
 
+import { closestHref, menuHrefs } from '@/lib/menu-search';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -9,7 +10,6 @@ import { useProjectContextOptional } from '@/context/ProjectContext';
 import { SIDEBAR_PHASE_MAPPING, getPhaseWorkflowStatus, getStepByHref } from '@/lib/projectChecklistData';
 import {
   Users,
-  ShoppingCart,
   Package,
   Factory,
   DollarSign,
@@ -19,8 +19,9 @@ import {
   Truck,
   Headphones,
   Settings,
-  ChevronDown,
   ChevronRight,
+  PanelLeftClose,
+  PanelLeftOpen,
   Home,
   FileText,
   Wrench,
@@ -31,7 +32,6 @@ import {
   GitBranch,
   BarChart3,
   ClipboardCheck,
-  Palette,
   Search,
   HelpCircle,
   Lock,
@@ -54,9 +54,6 @@ export interface MenuItem {
   icon: LucideIcon;
   href?: string;
   description?: string;
-  color: string;
-  bgColor: string; // Background color for active state
-  hoverColor: string; // Hover background color
   permission?: string;
   subItems?: SubMenuItem[];
 }
@@ -67,17 +64,11 @@ export const menuItems: MenuItem[] = [
     name: 'Dashboard',
     icon: Home,
     href: '/dashboard',
-    color: 'text-white',
-    bgColor: 'bg-brand-red',
-    hoverColor: 'hover:bg-white/5',
   },
   {
     id: 'project-management',
     name: 'Projects Focus',
     icon: FolderKanban,
-    color: 'text-white',
-    bgColor: 'bg-brand-red',
-    hoverColor: 'hover:bg-white/5',
     subItems: [
       { id: 'pm-dashboard', name: 'Projects Dashboard', href: '/project-management', description: 'All projects overview' },
       { id: 'create-project', name: 'Create Project', href: '/project-management/create-enhanced', description: 'Start new project' },
@@ -88,7 +79,7 @@ export const menuItems: MenuItem[] = [
       { id: 'mobile-field', name: 'Mobile Field View', href: '/project-management/mobile-field', description: 'Field engineer access' },
       {
         id: 'manufacturing-workflow',
-        name: '🏭 Manufacturing Workflow',
+        name: 'Manufacturing Workflow',
         href: '#',
         description: '8-Phase workflow process',
         subItems: [
@@ -243,9 +234,6 @@ export const menuItems: MenuItem[] = [
     id: 'crm',
     name: 'CRM',
     icon: Users,
-    color: 'text-white',
-    bgColor: 'bg-brand-red',
-    hoverColor: 'hover:bg-white/5',
     subItems: [
       { id: 'crm-dashboard-summary', name: 'CRM Dashboard', href: '/crm', description: 'CRM overview' },
       {
@@ -393,11 +381,11 @@ export const menuItems: MenuItem[] = [
       },
       {
         id: 'crm-advanced-features',
-        name: '✨ Advanced Features',
+        name: 'Advanced Features',
         href: '/crm/advanced-features',
         description: 'Enterprise AI & Automation',
         subItems: [
-          { id: 'ai-lead-scoring', name: 'AI Lead Scoring', href: '/crm/advanced-features/ai-scoring', description: 'AI-powered lead scoring' },
+          { id: 'ai-lead-scoring', name: 'AI Lead Scoring', href: '/crm/advanced-features/ai-scoring', description: 'Lead scoring' },
           { id: 'lead-scoring-qualification', name: 'Lead Scoring & Qualification', href: '/crm/advanced-features/lead-scoring', description: 'Enterprise qualification framework' },
           { id: 'account-hierarchy', name: 'Account Hierarchy', href: '/crm/advanced-features/account-hierarchy', description: 'Visual org charts' },
           { id: 'account-contact-mgmt', name: 'Account & Contact Management', href: '/crm/advanced-features/accounts', description: 'Hierarchical account management' },
@@ -430,9 +418,6 @@ export const menuItems: MenuItem[] = [
     id: 'sales',
     name: 'Sales',
     icon: ShoppingBag,
-    color: 'text-white',
-    bgColor: 'bg-brand-red',
-    hoverColor: 'hover:bg-white/5',
     subItems: [
       { id: 'sales-dashboard', name: 'Sales Dashboard', href: '/sales', description: 'Sales overview' },
       {
@@ -485,24 +470,21 @@ export const menuItems: MenuItem[] = [
     id: 'finance',
     name: 'Finance',
     icon: DollarSign,
-    color: 'text-white',
-    bgColor: 'bg-brand-red',
-    hoverColor: 'hover:bg-white/5',
     permission: 'FINANCE_VIEW',
     subItems: [
       { id: 'finance-dashboard-main', name: 'Finance Dashboard', href: '/finance/dashboard', description: 'Financial overview' },
       {
         id: 'finance-advanced-features',
-        name: '✨ Advanced Features',
+        name: 'Advanced Features',
         href: '#',
         description: 'Enterprise finance tools',
         subItems: [
           { id: 'general-ledger-advanced', name: 'General Ledger & Journals', href: '/finance/advanced-features#general-ledger', description: 'Advanced GL operations' },
           { id: 'multi-entity-consolidation', name: 'Multi-Entity Consolidation', href: '/finance/advanced-features#consolidation', description: 'Group consolidation' },
-          { id: 'finance-audit-trail', name: 'Advanced Audit Trail', href: '/finance/advanced-features#audit-trail', description: 'Comprehensive audit logs' },
+          { id: 'finance-audit-trail', name: 'Advanced Audit Trail', href: '/finance/advanced-features#audit-trail', description: 'Audit logs' },
           { id: 'compliance-automation', name: 'Compliance Automation', href: '/finance/advanced-features#compliance', description: 'Automated compliance' },
           { id: 'treasury-management', name: 'Treasury Management', href: '/finance/advanced-features#treasury', description: 'Cash & investments' },
-          { id: 'predictive-forecasting', name: 'Predictive Cash Forecasting', href: '/finance/advanced-features#cash-forecast', description: 'AI-powered forecasts' },
+          { id: 'predictive-forecasting', name: 'Predictive Cash Forecasting', href: '/finance/advanced-features#cash-forecast', description: 'Forecasts' },
           { id: 'financial-controls-advanced', name: 'Financial Controls & SOD', href: '/finance/controls', description: 'Internal controls' },
           { id: 'all-advanced-features', name: '→ View All Features', href: '/finance/advanced-features', description: 'Complete feature showcase' },
         ],
@@ -701,14 +683,11 @@ export const menuItems: MenuItem[] = [
     id: 'rfq',
     name: 'RFQ Management',
     icon: FileText,
-    color: 'text-white',
-    bgColor: 'bg-brand-red',
-    hoverColor: 'hover:bg-white/5',
     subItems: [
       { id: 'rfq-list', name: 'RFQ List', href: '/rfq', description: 'All RFQs' },
       {
         id: 'rfq-advanced-features',
-        name: '✨ Advanced Features',
+        name: 'Advanced Features',
         href: '#',
         description: 'Enterprise RFQ capabilities',
         subItems: [
@@ -728,14 +707,11 @@ export const menuItems: MenuItem[] = [
     id: 'estimation',
     name: 'Estimation',
     icon: Calculator,
-    color: 'text-white',
-    bgColor: 'bg-brand-red',
-    hoverColor: 'hover:bg-white/5',
     subItems: [
       { id: 'estimation-dashboard', name: 'Estimation Dashboard', href: '/estimation', description: 'Overview of estimates' },
       {
         id: 'estimation-advanced-features',
-        name: '✨ Advanced Features',
+        name: 'Advanced Features',
         href: '#',
         description: 'Enterprise estimation tools',
         subItems: [
@@ -842,14 +818,11 @@ export const menuItems: MenuItem[] = [
     id: 'cpq',
     name: 'CPQ (Configure, Price, Quote)',
     icon: Layers,
-    color: 'text-white',
-    bgColor: 'bg-brand-red',
-    hoverColor: 'hover:bg-white/5',
     subItems: [
       { id: 'cpq-dashboard', name: 'CPQ Dashboard', href: '/cpq', description: 'CPQ overview' },
       {
         id: 'cpq-advanced-features',
-        name: '✨ Advanced Features',
+        name: 'Advanced Features',
         href: '#',
         description: 'Enterprise CPQ capabilities',
         subItems: [
@@ -996,9 +969,6 @@ export const menuItems: MenuItem[] = [
     id: 'production',
     name: 'Production',
     icon: Factory,
-    color: 'text-white',
-    bgColor: 'bg-brand-red',
-    hoverColor: 'hover:bg-white/5',
     permission: 'PRODUCTION_VIEW',
     subItems: [
       { id: 'production-dashboard', name: 'Production Dashboard', href: '/production', description: 'Production overview' },
@@ -1153,7 +1123,7 @@ export const menuItems: MenuItem[] = [
       },
       {
         id: 'industry4',
-        name: '🏭 Industry 4.0',
+        name: 'Industry 4.0',
         href: '#',
         description: 'Smart Manufacturing',
         subItems: [
@@ -1167,9 +1137,9 @@ export const menuItems: MenuItem[] = [
       },
       {
         id: 'smart-analytics',
-        name: '🤖 Smart Analytics & AI',
+        name: 'Smart Analytics & AI',
         href: '#',
-        description: 'AI-powered insights',
+        description: 'Insights',
         subItems: [
           { id: 'smart-analytics-dashboard', name: 'Analytics Dashboard', href: '/production/smart-analytics', description: 'AI insights overview' },
           { id: 'ai-insights', name: 'AI Insights Panel', href: '/production/smart-analytics?view=ai-insights', description: 'ML predictions' },
@@ -1181,7 +1151,7 @@ export const menuItems: MenuItem[] = [
       },
       {
         id: 'supply-chain',
-        name: '🔗 Connected Supply Chain',
+        name: 'Connected Supply Chain',
         href: '#',
         description: 'End-to-end visibility',
         subItems: [
@@ -1194,7 +1164,7 @@ export const menuItems: MenuItem[] = [
       },
       {
         id: 'support-automation',
-        name: '⚡ Automation & Integration',
+        name: 'Automation & Integration',
         href: '#',
         description: 'System integrations',
         subItems: [
@@ -1207,7 +1177,7 @@ export const menuItems: MenuItem[] = [
       },
       {
         id: 'human-centric',
-        name: '👥 Human-Centric Design',
+        name: 'Human-Centric Design',
         href: '#',
         description: 'Industry 5.0 people-first',
         subItems: [
@@ -1222,7 +1192,7 @@ export const menuItems: MenuItem[] = [
       },
       {
         id: 'sustainability',
-        name: '🌱 Sustainability',
+        name: 'Sustainability',
         href: '#',
         description: 'Industry 5.0 sustainable',
         subItems: [
@@ -1237,7 +1207,7 @@ export const menuItems: MenuItem[] = [
       },
       {
         id: 'resilience',
-        name: '🛡️ Resilience & Flexibility',
+        name: 'Resilience & Flexibility',
         href: '#',
         description: 'Industry 5.0 resilience',
         subItems: [
@@ -1250,7 +1220,7 @@ export const menuItems: MenuItem[] = [
       },
       {
         id: 'collaboration',
-        name: '🤝 Collaboration',
+        name: 'Collaboration',
         href: '#',
         description: 'Industry 5.0 collaboration',
         subItems: [
@@ -1264,7 +1234,7 @@ export const menuItems: MenuItem[] = [
       },
       {
         id: 'production-advanced-features',
-        name: '✨ Advanced Features',
+        name: 'Advanced Features',
         href: '#',
         description: 'MES-grade capabilities',
         subItems: [
@@ -1284,9 +1254,6 @@ export const menuItems: MenuItem[] = [
     id: 'quality',
     name: 'Quality',
     icon: ClipboardCheck,
-    color: 'text-white',
-    bgColor: 'bg-brand-red',
-    hoverColor: 'hover:bg-white/5',
     permission: 'QUALITY_VIEW',
     subItems: [
       { id: 'production-quality-dashboard', name: 'Quality Dashboard', href: '/quality', description: 'Quality overview' },
@@ -1329,14 +1296,11 @@ export const menuItems: MenuItem[] = [
     id: 'inventory',
     name: 'Inventory',
     icon: Package,
-    color: 'text-white',
-    bgColor: 'bg-brand-red',
-    hoverColor: 'hover:bg-white/5',
     subItems: [
       { id: 'inventory-dashboard', name: 'Inventory Dashboard', href: '/inventory', description: 'Inventory overview' },
       {
         id: 'inventory-advanced-features',
-        name: '✨ Advanced Features',
+        name: 'Advanced Features',
         href: '#',
         description: 'WMS-grade capabilities',
         subItems: [
@@ -1510,9 +1474,6 @@ export const menuItems: MenuItem[] = [
     id: 'procurement',
     name: 'Procurement',
     icon: ShoppingBag,
-    color: 'text-white',
-    bgColor: 'bg-brand-red',
-    hoverColor: 'hover:bg-white/5',
     subItems: [
       { id: 'procurement-dashboard', name: 'Procurement Dashboard', href: '/procurement', description: 'Overview & analytics' },
       { id: 'calendar', name: 'Procurement Calendar', href: '/procurement/calendar', description: 'Schedule & deadlines' },
@@ -1644,7 +1605,7 @@ export const menuItems: MenuItem[] = [
       },
       {
         id: 'procurement-advanced-features',
-        name: '✨ Advanced Features',
+        name: 'Advanced Features',
         href: '#',
         description: 'Enterprise procurement capabilities',
         subItems: [
@@ -1664,9 +1625,6 @@ export const menuItems: MenuItem[] = [
     id: 'projects',
     name: 'Projects',
     icon: FolderKanban,
-    color: 'text-white',
-    bgColor: 'bg-brand-red',
-    hoverColor: 'hover:bg-white/5',
     subItems: [
       { id: 'projects-dashboard-main', name: 'Projects Dashboard', href: '/project-management/dashboard', description: 'Overview of all projects' },
       { id: 'all-projects', name: 'All Projects', href: '/project-management', description: 'Project list' },
@@ -1771,9 +1729,9 @@ export const menuItems: MenuItem[] = [
       },
       {
         id: 'projects-advanced-features',
-        name: '✨ Advanced Features',
+        name: 'Advanced Features',
         href: '#',
-        description: 'Enterprise-grade capabilities',
+        description: 'Capabilities',
         subItems: [
           { id: 'project-health', name: 'Project Health Scoring', href: '/projects/advanced-features#health', description: 'Real-time health monitoring' },
           { id: 'dependencies', name: 'Cross-Project Dependencies', href: '/projects/advanced-features#dependencies', description: 'Dependency tracking' },
@@ -1791,14 +1749,11 @@ export const menuItems: MenuItem[] = [
     id: 'hr',
     name: 'HR',
     icon: UserCog,
-    color: 'text-white',
-    bgColor: 'bg-brand-red',
-    hoverColor: 'hover:bg-white/5',
     subItems: [
       { id: 'hr-dashboard', name: 'HR Dashboard', href: '/hr', description: 'HR overview' },
       {
         id: 'hr-advanced-features',
-        name: '✨ Advanced Features',
+        name: 'Advanced Features',
         href: '#',
         description: 'Enterprise HCM capabilities',
         subItems: [
@@ -2226,7 +2181,7 @@ export const menuItems: MenuItem[] = [
             href: '#',
             description: 'New joiners',
             subItems: [
-              { id: 'onboarding-dashboard', name: '📊 Onboarding Dashboard', href: '/hr/onboarding', description: 'Overview & tracking' },
+              { id: 'onboarding-dashboard', name: 'Onboarding Dashboard', href: '/hr/onboarding', description: 'Overview & tracking' },
               {
                 id: 'pre-joining',
                 name: 'Pre-joining',
@@ -2272,7 +2227,7 @@ export const menuItems: MenuItem[] = [
             href: '#',
             description: 'Probation period',
             subItems: [
-              { id: 'probation-dashboard', name: '📊 Probation Dashboard', href: '/hr/probation', description: 'Overview & tracking' },
+              { id: 'probation-dashboard', name: 'Probation Dashboard', href: '/hr/probation', description: 'Overview & tracking' },
               { id: 'probation-tracking', name: 'Probation Tracking', href: '/hr/probation/tracking', description: 'Monitor probation' },
               { id: 'review-schedule', name: 'Review Schedule', href: '/hr/probation/reviews', description: 'Performance reviews' },
               { id: 'feedback-collection', name: 'Feedback Collection', href: '/hr/probation/feedback', description: 'Gather feedback' },
@@ -2285,7 +2240,7 @@ export const menuItems: MenuItem[] = [
             href: '#',
             description: 'Employee exit',
             subItems: [
-              { id: 'offboarding-dashboard', name: '📊 Offboarding Dashboard', href: '/hr/offboarding', description: 'Overview & tracking' },
+              { id: 'offboarding-dashboard', name: 'Offboarding Dashboard', href: '/hr/offboarding', description: 'Overview & tracking' },
               {
                 id: 'resignations',
                 name: 'Resignations',
@@ -2956,9 +2911,6 @@ export const menuItems: MenuItem[] = [
     id: 'logistics',
     name: 'Logistics',
     icon: Truck,
-    color: 'text-white',
-    bgColor: 'bg-brand-red',
-    hoverColor: 'hover:bg-white/5',
     subItems: [
       { id: 'logistics-dashboard', name: 'Logistics Dashboard', href: '/logistics', description: 'Logistics overview' },
       { id: 'gate-pass', name: 'Gate Pass Manager', href: '/logistics/gate-pass', description: 'Security gate passes' },
@@ -3089,12 +3041,12 @@ export const menuItems: MenuItem[] = [
       },
       {
         id: 'logistics-advanced-features',
-        name: '✨ Advanced Features',
+        name: 'Advanced Features',
         href: '#',
         description: 'TMS-grade capabilities',
         subItems: [
           { id: 'live-telematics', name: 'Live Telematics', href: '/logistics/advanced-features#telematics', description: 'Real-time GPS tracking' },
-          { id: 'route-opt', name: 'Route Optimization', href: '/logistics/advanced-features#routing', description: 'AI-powered routing' },
+          { id: 'route-opt', name: 'Route Optimization', href: '/logistics/advanced-features#routing', description: 'Routing' },
           { id: 'carrier-mgmt', name: 'Carrier Management', href: '/logistics/advanced-features#carriers', description: 'Carrier performance' },
           { id: 'exception-handling', name: 'Exception Handling', href: '/logistics/advanced-features#exceptions', description: 'Shipment exceptions' },
           { id: 'dock-sched', name: 'Dock Scheduling', href: '/logistics/advanced-features#dock', description: 'Dock appointments' },
@@ -3109,14 +3061,11 @@ export const menuItems: MenuItem[] = [
     id: 'after-sales-service',
     name: 'After Sales Service',
     icon: Wrench,
-    color: 'text-white',
-    bgColor: 'bg-brand-red',
-    hoverColor: 'hover:bg-white/5',
     subItems: [
       { id: 'ass-main-dashboard', name: 'Service Overview', href: '/after-sales-service', description: 'Main dashboard' },
       {
         id: 'ass-advanced-features',
-        name: '✨ Advanced Features',
+        name: 'Advanced Features',
         href: '#',
         description: 'Enterprise field service',
         subItems: [
@@ -3265,14 +3214,11 @@ export const menuItems: MenuItem[] = [
     id: 'support-module',
     name: 'Support',
     icon: Headphones,
-    color: 'text-white',
-    bgColor: 'bg-brand-red',
-    hoverColor: 'hover:bg-white/5',
     subItems: [
       { id: 'support-dashboard', name: 'Support Dashboard', href: '/support', description: 'Support overview' },
       {
         id: 'support-advanced-features',
-        name: '✨ Advanced Features',
+        name: 'Advanced Features',
         href: '#',
         description: 'Enterprise service desk',
         subItems: [
@@ -3288,7 +3234,7 @@ export const menuItems: MenuItem[] = [
       },
       {
         id: 'omnichannel-support',
-        name: '🎧 Omnichannel Inbox',
+        name: 'Omnichannel Inbox',
         href: '/support/omnichannel',
         description: 'Unified multi-channel support',
       },
@@ -3425,15 +3371,12 @@ export const menuItems: MenuItem[] = [
     id: 'workflow',
     name: 'Workflow',
     icon: GitBranch,
-    color: 'text-white',
-    bgColor: 'bg-brand-red',
-    hoverColor: 'hover:bg-white/5',
     subItems: [
       { id: 'workflow-dashboard', name: 'Workflow Dashboard', href: '/workflow', description: 'Workflow overview' },
-      { id: 'task-inbox', name: '📥 My Task Inbox', href: '/workflow/inbox', description: 'Your pending tasks \u0026 approvals' },
+      { id: 'task-inbox', name: 'My Task Inbox', href: '/workflow/inbox', description: 'Your pending tasks \u0026 approvals' },
       {
         id: 'workflow-advanced-features',
-        name: '✨ Advanced Features',
+        name: 'Advanced Features',
         href: '#',
         description: 'Enterprise workflow automation',
         subItems: [
@@ -3484,9 +3427,6 @@ export const menuItems: MenuItem[] = [
     id: 'reports-module',
     name: 'Reports & Analytics',
     icon: BarChart3,
-    color: 'text-white',
-    bgColor: 'bg-brand-red',
-    hoverColor: 'hover:bg-white/5',
     subItems: [
       { id: 'reports-dashboard', name: 'Reports Overview', href: '/reports', description: 'Reporting dashboard' },
       { id: 'finance-reports-central', name: 'Finance Reports', href: '/reports/financial', description: 'Financial reporting' },
@@ -3501,12 +3441,10 @@ export const menuItems: MenuItem[] = [
     id: 'it-admin',
     name: 'IT Admin',
     icon: Settings,
-    color: 'text-white',
-    bgColor: 'bg-brand-red',
-    hoverColor: 'hover:bg-white/5',
     permission: 'ADMIN_VIEW',
     subItems: [
       { id: 'it-admin-dashboard', name: 'Admin Dashboard', href: '/it-admin', description: 'System overview' },
+      { id: 'style-guide', name: 'Style Guide', href: '/design-system', description: 'Colours, type and components' },
       {
         id: 'user-management',
         name: 'User Management',
@@ -3630,9 +3568,6 @@ export const menuItems: MenuItem[] = [
     id: 'common-masters',
     name: 'Common Masters',
     icon: Database,
-    color: 'text-white',
-    bgColor: 'bg-brand-red',
-    hoverColor: 'hover:bg-white/5',
     subItems: [
       {
         id: 'organization-masters',
@@ -3765,32 +3700,14 @@ export const menuItems: MenuItem[] = [
     id: 'support-help',
     name: 'Help & Support',
     icon: HelpCircle,
-    color: 'text-white',
-    bgColor: 'bg-brand-red',
-    hoverColor: 'hover:bg-white/5',
     subItems: [
       { id: 'documentation', name: 'Documentation', href: '/documentation', description: 'User manuals' },
       { id: 'help-center', name: 'Help Center', href: '/help', description: 'Support resources' },
     ],
   },
-  {
-    id: 'design-system',
-    name: 'Design System',
-    icon: Palette,
-    color: 'text-white',
-    bgColor: 'bg-brand-red',
-    hoverColor: 'hover:bg-white/5',
-    subItems: [
-      { id: 'ds-overview', name: 'Design System Overview', href: '/design-system', description: 'Full documentation' },
-      { id: 'ds-tokens', name: 'Design Tokens', href: '/design-system#tokens', description: 'Colors, spacing, typography' },
-      { id: 'ds-components', name: 'Component Matrix', href: '/design-system#components', description: 'Component states' },
-      { id: 'ds-icons', name: 'Icon Guide', href: '/design-system#icons', description: 'Icon sizes & usage' },
-      { id: 'ds-colors', name: 'Color Guidelines', href: '/design-system#colors', description: 'Semantic colors' },
-      { id: 'ds-theme', name: 'Theme Settings', href: '/design-system#theme', description: 'Light/dark mode' },
-      { id: 'ds-branding', name: 'Branding', href: '/design-system#branding', description: 'Logo & colors' },
-    ],
-  },
 ];
+
+const MENU_HREFS = menuHrefs(menuItems);
 
 interface SidebarProps {
   isOpen: boolean;
@@ -3801,7 +3718,7 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
   const { hasPermission, isLoading, user } = useAuth();
   const projectContext = useProjectContextOptional();
   const pathname = usePathname();
-  const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set(['project-management']));
+  const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set());
   const [expandedSubItems, setExpandedSubItems] = useState<Set<string>>(new Set());
 
   // Helper to get phase status icon for workflow phases
@@ -3815,11 +3732,11 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
 
     switch (status) {
       case 'completed':
-        return <CheckCircle2 className="w-3 h-3 text-green-500" />;
+        return <CheckCircle2 className="h-3 w-3 text-green-400" />;
       case 'in_progress':
-        return <Circle className="w-3 h-3 text-blue-500 fill-blue-200" />;
+        return <Circle className="h-3 w-3 text-primary-300" />;
       case 'not_applicable':
-        return <Lock className="w-3 h-3 text-gray-400" />;
+        return <Lock className="h-3 w-3 text-primary-400" />;
       default:
         return null;
     }
@@ -3999,205 +3916,173 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
     setExpandedSubItems(newExpanded);
   };
 
-  const renderSubMenu = (subItems: SubMenuItem[], parentId: string, level: number = 1) => {
-    return (
-      <div className={`${level === 1 ? 'bg-brand-blue/10' : 'bg-transparent'} border-l border-brand-lightBlue/30 ml-3`}>
-        {subItems.map((subItem) => {
-          const hasNestedItems = subItem.subItems && (subItem.subItems ?? []).length > 0;
-          const fullId = `${parentId}-${subItem.id}`;
-          const isExpanded = expandedSubItems.has(fullId);
-          const isActive = subItem.href !== '#' && (pathname === subItem.href || pathname?.startsWith(subItem.href + '/'));
-          const paddingLeft = `${(level + 1) * 0.75}rem`;
+  // Of the entries whose address the page sits under, only the closest is marked.
+  const activeHref = closestHref(MENU_HREFS, pathname);
 
+  const renderSubMenu = (subItems: SubMenuItem[], parentId: string, level: number = 1) => (
+    <ul className={level === 1 ? 'mb-1 mt-0.5' : ''}>
+      {subItems.map((subItem) => {
+        const nested = subItem.subItems ?? [];
+        const fullId = `${parentId}-${subItem.id}`;
+        const isExpanded = expandedSubItems.has(fullId);
+        const isActive = subItem.href !== '#' && subItem.href === activeHref;
+        const disabled = nested.length > 0 ? isPhaseDisabled(subItem.name) : isStepDisabled(subItem.name, subItem.href);
+        const style = { paddingLeft: `${2.25 + (level - 1) * 0.75}rem` };
+        const base = `relative flex w-full items-center gap-1.5 rounded py-1 pr-2 text-left text-[13px] leading-5 ${
+          disabled ? 'cursor-not-allowed opacity-50' : 'hover:bg-white/10 hover:text-white'
+        }`;
+
+        if (nested.length > 0) {
           return (
-            <div key={subItem.id}>
-              {hasNestedItems ? (
-                <button
-                  onClick={() => !isPhaseDisabled(subItem.name) && toggleSubItem(parentId, subItem.id)}
-                  className={`w-full flex items-center justify-between py-1.5 text-[13px] hover:bg-brand-blue/10 transition-all duration-200 group ${isExpanded || isActive ? 'bg-brand-red/10 text-brand-lightBlue font-medium' : 'text-white'
-                    } ${isPhaseDisabled(subItem.name) ? 'opacity-50 cursor-not-allowed' : ''}`}
-                  style={{ paddingLeft, paddingRight: '0.75rem' }}
-                  disabled={isPhaseDisabled(subItem.name)}
-                >
-                  <div className="flex items-center space-x-2">
-                    <ChevronRight className={`h-3 w-3 ${isExpanded || isActive ? 'text-brand-lightBlue' : 'text-brand-blue'} transition-transform duration-200 ${isExpanded ? 'rotate-90' : ''}`} />
-                    <span className="group-hover:translate-x-0.5 transition-transform duration-200">
-                      {subItem.name}
-                    </span>
-                    {getPhaseStatusIcon(subItem.name)}
-                  </div>
-                  <ChevronDown
-                    className={`h-3 w-3 ${isExpanded || isActive ? 'text-brand-lightBlue' : 'text-brand-blue'} transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''
-                      }`}
-                  />
-                </button>
-              ) : (
-                <Link
-                  href={subItem.href}
-                  className={`block py-1.5 text-[13px] ${isActive ? 'text-brand-lightBlue font-semibold bg-brand-red/10' : 'text-white'} hover:text-brand-lightBlue hover:bg-brand-red/10 transition-all duration-200 group ${isStepDisabled(subItem.name, subItem.href) ? 'opacity-50 cursor-not-allowed pointer-events-none' : ''}`}
-                  style={{ paddingLeft, paddingRight: '0.75rem' }}
-                  onClick={(e) => isStepDisabled(subItem.name, subItem.href) && e.preventDefault()}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="group-hover:translate-x-0.5 transition-transform duration-200">
-                      {subItem.name}
-                    </span>
-                  </div>
-                </Link>
-              )}
-
-              {hasNestedItems && isExpanded && isOpen && (
-                <div className="animate-slideDown">
-                  {renderSubMenu(subItem.subItems!, fullId, level + 1)}
-                </div>
-              )}
-            </div>
+            <li key={subItem.id}>
+              <button
+                type="button"
+                disabled={disabled}
+                aria-expanded={isExpanded}
+                onClick={() => toggleSubItem(parentId, subItem.id)}
+                className={`${base} ${isExpanded || isActive ? 'text-white' : 'text-primary-200'}`}
+                style={style}
+              >
+                <span className="min-w-0 flex-1 truncate">{subItem.name}</span>
+                {getPhaseStatusIcon(subItem.name)}
+                <ChevronRight className={`h-3 w-3 flex-shrink-0 opacity-60 ${isExpanded ? 'rotate-90' : ''}`} />
+              </button>
+              {isExpanded && isOpen && renderSubMenu(nested, fullId, level + 1)}
+            </li>
           );
-        })}
-      </div>
-    );
-  };
+        }
+
+        return (
+          <li key={subItem.id}>
+            <Link
+              href={subItem.href}
+              aria-current={isActive ? 'page' : undefined}
+              aria-disabled={disabled || undefined}
+              onClick={(e) => {
+                if (disabled) e.preventDefault();
+              }}
+              className={`${base} ${
+                isActive
+                  ? 'bg-white/10 font-medium text-white before:absolute before:inset-y-1 before:left-5 before:w-0.5 before:bg-brand-accent'
+                  : 'text-primary-200'
+              }`}
+              style={style}
+            >
+              <span className="truncate">{subItem.name}</span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
 
   return (
     <>
-      {isOpen && (
-        <div
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden"
-          onClick={onToggle}
-        />
-      )}
+      {isOpen && <div className="fixed inset-0 z-40 bg-gray-950/50 lg:hidden" onClick={onToggle} />}
 
       <aside
-        className={`fixed top-0 left-0 h-full bg-gradient-to-br from-brand-darkBlue via-[#001a33] to-brand-blue/30 text-white z-50 transition-all duration-300 ${isOpen ? 'w-[280px]' : 'w-0 lg:w-16'
-          } overflow-hidden flex flex-col shadow-2xl border-r border-white/10`}
+        className={`fixed left-0 top-0 z-50 flex h-full flex-col overflow-hidden bg-primary-950 text-primary-100 transition-[width] duration-200 ${
+          isOpen ? 'w-60' : 'w-0 lg:w-14'
+        }`}
       >
-        <div className="h-16 flex items-center justify-between px-4 border-b border-gray-100 bg-gradient-to-r from-white via-white to-brand-red/5">
+        <div
+          className={`flex h-12 flex-shrink-0 items-center border-b border-gray-200 bg-white ${
+            isOpen ? 'justify-between pl-4 pr-2' : 'justify-center'
+          }`}
+        >
           {isOpen && (
-            <div className="flex items-center justify-start w-full overflow-hidden h-14 pl-2">
-              <div className="relative w-10 h-10 transform scale-[2] origin-left">
-                <Image
-                  src="/optiforge-logo.png"
-                  alt="OptiForge Icon"
-                  fill
-                  className="object-contain"
-                />
-              </div>
-            </div>
+            <Link href="/dashboard" aria-label="OptiForge home">
+              <Image src="/optiforge-wordmark.png" alt="OptiForge" width={62} height={36} priority />
+            </Link>
           )}
           <button
+            type="button"
             onClick={onToggle}
-            className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-all duration-200"
+            aria-label={isOpen ? 'Collapse menu' : 'Expand menu'}
+            className="inline-flex h-8 w-8 items-center justify-center rounded text-gray-500 hover:bg-gray-100 hover:text-gray-800"
           >
-            <ChevronRight className={`h-5 w-5 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} />
+            {isOpen ? <PanelLeftClose className="h-[18px] w-[18px]" /> : <PanelLeftOpen className="h-[18px] w-[18px]" />}
           </button>
         </div>
 
-        {/* Search Box */}
         {isOpen && (
-          <div className="px-4 py-3 border-b border-brand-blue/20">
-            <div className="relative group">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-3.5 w-3.5 text-brand-lightBlue group-focus-within:text-brand-red transition-colors" />
+          <div className="px-2 pb-1 pt-2">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-primary-300" />
               <input
                 type="text"
-                placeholder="SEARCH MODULES..."
+                placeholder="Search the menu"
+                aria-label="Search the menu"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-brand-blue/10 border border-brand-blue/20 rounded-lg py-1.5 pl-9 pr-3 text-sm text-white placeholder:text-brand-lightBlue/50 focus:outline-none focus:ring-1 focus:ring-brand-red focus:border-brand-red transition-all font-bold tracking-wider"
+                className="h-8 w-full rounded border border-white/15 bg-white/5 pl-8 pr-2 text-[13px] text-white placeholder:text-primary-300 focus:border-primary-300 focus:outline-none"
               />
             </div>
           </div>
         )}
 
-        <nav className="flex-1 overflow-y-auto py-3 scrollbar-hide">
-          {filteredItems.length > 0 ? (
-            filteredItems.map((item) => {
-              const Icon = item.icon;
-              const isExpanded = expandedItems.has(item.id);
-              const isActive = item.href ? (pathname === item.href) : (item.subItems && (item.subItems ?? []).some(sub => pathname === sub.href || (sub.subItems && (sub.subItems ?? []).some(ss => pathname === ss.href))));
-              const hasSubItems = item.subItems && (item.subItems ?? []).length > 0;
+        <nav aria-label="Main menu" className="of-sidebar-scroll flex-1 overflow-y-auto px-2 py-1">
+          {filteredItems.map((item) => {
+            const Icon = item.icon;
+            const isExpanded = expandedItems.has(item.id);
+            const isActive = item.href
+              ? pathname === item.href
+              : (item.subItems ?? []).some(
+                  (sub) => sub.href === activeHref || (sub.subItems ?? []).some((ss) => ss.href === activeHref),
+                );
+            const hasSubItems = (item.subItems ?? []).length > 0;
+            const rowClass = `flex h-8 w-full items-center gap-2.5 rounded text-left text-[13px] font-medium hover:bg-white/10 hover:text-white ${
+              isOpen ? 'px-2' : 'justify-center'
+            } ${isActive ? 'bg-white/10 text-white' : 'text-primary-100'}`;
 
-              return (
-                <div key={item.id} className="px-2 mb-0.5">
-                  {hasSubItems ? (
-                    <button
-                      onClick={() => toggleItem(item.id)}
-                      className={`w-full flex items-center justify-between px-3 py-2 rounded-lg transition-all duration-200 group ${isExpanded || isActive
-                        ? 'bg-brand-red text-white shadow-lg shadow-brand-red/20'
-                        : 'text-white hover:bg-brand-blue/10 hover:text-brand-lightBlue'
-                        }`}
-                    >
-                      <div className="flex items-center space-x-3">
-                        <Icon className={`h-5 w-5 ${isExpanded || isActive ? 'text-white' : 'text-white'} group-hover:scale-110 transition-transform duration-200 group-hover:text-brand-lightBlue`} />
-                        {isOpen && (
-                          <span className="text-[14px] font-semibold transition-colors duration-200">
-                            {item.name}
-                          </span>
-                        )}
-                      </div>
-                      {isOpen && (
-                        <ChevronDown
-                          className={`h-3 w-3 ${isExpanded || isActive ? 'text-white' : 'text-brand-blue'} transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''
-                            }`}
-                        />
-                      )}
-                    </button>
-                  ) : (
-                    <Link
-                      href={item.href || '#'}
-                      className={`flex items-center space-x-3 px-3 py-2 rounded-lg transition-all duration-200 group border-l-2 ${isActive ? 'bg-brand-red text-white shadow-lg shadow-brand-red/20 border-white' : 'text-white hover:bg-brand-blue/10 hover:text-brand-lightBlue border-transparent hover:border-brand-lightBlue'}`}
-                    >
-                      <Icon className={`h-5 w-5 ${isActive ? 'text-white' : 'text-white'} group-hover:scale-110 group-hover:text-brand-lightBlue transition-transform duration-200`} />
-                      {isOpen && (
-                        <span className="text-[14px] font-semibold">{item.name}</span>
-                      )}
-                    </Link>
-                  )}
+            return (
+              <div key={item.id}>
+                {hasSubItems ? (
+                  <button
+                    type="button"
+                    title={isOpen ? undefined : item.name}
+                    aria-label={isOpen ? undefined : item.name}
+                    aria-expanded={isExpanded}
+                    onClick={() => {
+                      if (!isOpen) onToggle();
+                      if (isOpen || !isExpanded) toggleItem(item.id);
+                    }}
+                    className={rowClass}
+                  >
+                    <Icon className="h-4 w-4 flex-shrink-0 opacity-80" />
+                    {isOpen && <span className="min-w-0 flex-1 truncate">{item.name}</span>}
+                    {isOpen && (
+                      <ChevronRight className={`h-3.5 w-3.5 flex-shrink-0 opacity-60 ${isExpanded ? 'rotate-90' : ''}`} />
+                    )}
+                  </button>
+                ) : (
+                  <Link
+                    href={item.href || '#'}
+                    title={isOpen ? undefined : item.name}
+                    aria-label={isOpen ? undefined : item.name}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={rowClass}
+                  >
+                    <Icon className="h-4 w-4 flex-shrink-0 opacity-80" />
+                    {isOpen && <span className="truncate">{item.name}</span>}
+                  </Link>
+                )}
 
-                  {hasSubItems && isExpanded && isOpen && (
-                    <div className="mt-1">
-                      {renderSubMenu(item.subItems!, item.id)}
-                    </div>
-                  )}
-                </div>
-              );
-            })
-          ) : searchQuery && (
-            <div className="px-6 py-10 text-center">
-              <Search className="h-8 w-8 text-brand-blue/30 mb-3" />
-              <p className="text-sm text-brand-lightBlue/60 font-medium">No modules found matching "{searchQuery}"</p>
-            </div>
+                {hasSubItems && isExpanded && isOpen && renderSubMenu(item.subItems!, item.id)}
+              </div>
+            );
+          })}
+          {filteredItems.length === 0 && searchQuery && isOpen && (
+            <p className="px-2 py-4 text-[13px] text-primary-300">Nothing in the menu matches &ldquo;{searchQuery}&rdquo;.</p>
           )}
         </nav>
 
         {isOpen && (
-          <div className="p-4 bg-transparent border-t border-brand-blue/20">
-            <p className="text-[10px] text-brand-lightBlue text-center font-black uppercase tracking-widest">
-              OptiForge Manufacturing
-            </p>
-            <p className="text-[9px] text-brand-blue text-center mt-0.5 font-bold">
-              Powered by KreupAI Technologies
-            </p>
-          </div>
-        )
-        }
-      </aside >
-
-      <style jsx global>{`
-        .scrollbar-hide::-webkit-scrollbar {
-          display: none;
-        }
-        .scrollbar-hide {
-          -ms-overflow-style: none;
-          scrollbar-width: none;
-        }
-        @keyframes slideDown {
-          from { opacity: 0; transform: translateY(-4px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-slideDown {
-          animation: slideDown 0.2s ease-out forwards;
-        }
-      `}</style>
+          <p className="flex-shrink-0 border-t border-white/10 px-4 py-2 text-[11px] text-primary-300">
+            KreupAI Technologies LLC
+          </p>
+        )}
+      </aside>
     </>
   );
 }

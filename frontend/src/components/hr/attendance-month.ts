@@ -78,7 +78,7 @@ export function monthSummary(rows: Attendance[]) {
     punctualityPct: attended.length ? r1(((attended.length - late.length) / attended.length) * 100) : null,
     perfectDays: perfect.length,
     locations: [...locations.entries()]
-      .map(([location, days]) => ({ location, days, pct: r1((days / attended.length) * 100) }))
+      .map(([location, days]) => ({ location, days, pct: r1((days / (attended.length || 1)) * 100) }))
       .sort((a, b) => b.days - a.days || (a.location ?? '').localeCompare(b.location ?? '')),
     lateRuns,
     earlyLeaveDates: early.map((r) => ymd(new Date(r.date))),

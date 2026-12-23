@@ -1,8 +1,9 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
-import { Building, Search, TrendingUp, Users, Calendar, AlertCircle, Download, BarChart3 } from 'lucide-react';
+import { Building, Search, TrendingUp, Users, Calendar, AlertCircle, Download } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { DepartmentLeaveSummary } from '@/data/hr/leave-balances';
 import { LeaveService } from '@/services/leave.service';
@@ -151,7 +152,7 @@ export default function DepartmentLeaveBalancePage() {
       align: 'center',
       render: (value) => (
         <div>
-          <div className="text-lg font-bold text-gray-900">{value}</div>
+          <div className="text-base font-semibold text-gray-900">{value}</div>
           <div className="text-xs text-gray-500">days</div>
         </div>
       )
@@ -164,7 +165,7 @@ export default function DepartmentLeaveBalancePage() {
       align: 'center',
       render: (value) => (
         <div>
-          <div className="text-lg font-bold text-red-700">{value}</div>
+          <div className="text-base font-semibold text-red-700">{value}</div>
           <div className="text-xs text-gray-500">days</div>
         </div>
       )
@@ -177,7 +178,7 @@ export default function DepartmentLeaveBalancePage() {
       align: 'center',
       render: (value) => (
         <div>
-          <div className="text-lg font-bold text-yellow-700">{value}</div>
+          <div className="text-base font-semibold text-yellow-700">{value}</div>
           <div className="text-xs text-gray-500">days</div>
         </div>
       )
@@ -190,7 +191,7 @@ export default function DepartmentLeaveBalancePage() {
       align: 'center',
       render: (value) => (
         <div>
-          <div className="text-lg font-bold text-green-700">{value}</div>
+          <div className="text-base font-semibold text-green-700">{value}</div>
           <div className="text-xs text-gray-500">days</div>
         </div>
       )
@@ -222,7 +223,7 @@ export default function DepartmentLeaveBalancePage() {
             </div>
             <div className="h-2.5 bg-gray-100 rounded-full overflow-hidden">
               <div
-                className={`h-full ${colorClass} rounded-full transition-all`}
+                className={`h-full ${colorClass} rounded-full`}
                 style={{ width: `${value}%` }}
               />
             </div>
@@ -237,7 +238,7 @@ export default function DepartmentLeaveBalancePage() {
       sortable: true,
       align: 'center',
       render: (value) => (
-        <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700 font-mono">
+        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold bg-blue-100 text-blue-700 font-mono">
           {value}
         </span>
       )
@@ -249,7 +250,7 @@ export default function DepartmentLeaveBalancePage() {
       sortable: true,
       align: 'center',
       render: (value) => value > 0 ? (
-        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-700">
+        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium bg-red-100 text-red-700">
           <AlertCircle className="w-3 h-3" />
           {value}
         </span>
@@ -278,35 +279,34 @@ export default function DepartmentLeaveBalancePage() {
   ];
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-3">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Building className="w-7 h-7 text-purple-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             Department Leave Balance
           </h1>
           <p className="text-gray-600 mt-1">Organization-wide leave analytics and department comparison</p>
         </div>
         <div className="flex items-center gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={() => exportToCsv('department-leave-balance', filteredData)}
-            className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
           >
-            <Download className="w-4 h-4" />
+            <Download />
             <span>Export Report</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Loading / Error Banners */}
       {isLoading && (
-        <div className="bg-blue-50 border border-blue-200 text-blue-800 rounded-lg px-4 py-2 text-sm">
+        <div className="bg-blue-50 border border-blue-200 text-blue-800 rounded-lg px-3 py-2 text-sm">
           Loading department leave balances…
         </div>
       )}
       {loadError && (
-        <div className="bg-red-50 border border-red-200 text-red-800 rounded-lg px-4 py-2 text-sm">
+        <div className="bg-red-50 border border-red-200 text-red-800 rounded-lg px-3 py-2 text-sm">
           {loadError}
         </div>
       )}
@@ -316,63 +316,62 @@ export default function DepartmentLeaveBalancePage() {
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <div className="text-sm text-gray-600">Departments</div>
-            <Building className="w-5 h-5 text-gray-400" />
+            <Building className="w-4 h-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-gray-900">{departments.length}</div>
+          <div className="text-xl font-semibold text-gray-900">{departments.length}</div>
           <div className="text-xs text-gray-500 mt-1">total</div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg border border-blue-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <div className="text-sm text-blue-700 font-medium">Total Employees</div>
-            <Users className="w-5 h-5 text-blue-600" />
+            <div className="text-sm text-gray-600 font-medium">Total Employees</div>
+            <Users className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-blue-900">{totalEmployees}</div>
-          <div className="text-xs text-blue-600 mt-1">across org</div>
+          <div className="text-xl font-semibold text-gray-900">{totalEmployees}</div>
+          <div className="text-xs text-gray-600 mt-1">across org</div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg border border-green-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <div className="text-sm text-green-700 font-medium">Total Entitlement</div>
-            <Calendar className="w-5 h-5 text-green-600" />
+            <div className="text-sm text-gray-600 font-medium">Total Entitlement</div>
+            <Calendar className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-green-900">{totalEntitlement}</div>
-          <div className="text-xs text-green-600 mt-1">days</div>
+          <div className="text-xl font-semibold text-gray-900">{totalEntitlement}</div>
+          <div className="text-xs text-gray-600 mt-1">days</div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg border border-red-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <div className="text-sm text-red-700 font-medium">Total Taken</div>
-            <TrendingUp className="w-5 h-5 text-red-600" />
+            <div className="text-sm text-gray-600 font-medium">Total Taken</div>
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-red-900">{totalTaken}</div>
-          <div className="text-xs text-red-600 mt-1">{avgOrgUtilization}% utilized</div>
+          <div className="text-xl font-semibold text-gray-900">{totalTaken}</div>
+          <div className="text-xs text-gray-600 mt-1">{avgOrgUtilization}% utilized</div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg border border-orange-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <div className="text-sm text-orange-700 font-medium">On Leave Today</div>
-            <AlertCircle className="w-5 h-5 text-orange-600" />
+            <div className="text-sm text-gray-600 font-medium">On Leave Today</div>
+            <AlertCircle className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-orange-900">{totalOnLeave}</div>
-          <div className="text-xs text-orange-600 mt-1">{totalUpcoming} upcoming</div>
+          <div className="text-xl font-semibold text-gray-900">{totalOnLeave}</div>
+          <div className="text-xs text-gray-600 mt-1">{totalUpcoming} upcoming</div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg border border-red-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <div className="text-sm text-red-700 font-medium">Critical</div>
-            <AlertCircle className="w-5 h-5 text-red-600" />
+            <div className="text-sm text-gray-600 font-medium">Critical</div>
+            <AlertCircle className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-red-900">{totalCritical}</div>
-          <div className="text-xs text-red-600 mt-1">low balance</div>
+          <div className="text-xl font-semibold text-gray-900">{totalCritical}</div>
+          <div className="text-xs text-gray-600 mt-1">low balance</div>
         </div>
       </div>
 
       {/* Department Comparison Chart */}
       <div className="bg-white rounded-lg border border-gray-200 p-3">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-            <BarChart3 className="w-5 h-5 text-purple-600" />
+        <div className="flex items-center justify-between mb-2">
+          <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
             Department Leave Utilization Comparison
           </h2>
         </div>
@@ -395,7 +394,7 @@ export default function DepartmentLeaveBalancePage() {
               <div className="relative">
                 <div className="h-6 bg-gray-100 rounded-full overflow-hidden">
                   <div
-                    className={`h-full rounded-full transition-all ${
+                    className={`h-full rounded-full ${
                       dept.avgUtilization >= 75 ? 'bg-red-500' :
                       dept.avgUtilization >= 50 ? 'bg-yellow-500' :
                       'bg-green-500'
@@ -412,13 +411,13 @@ export default function DepartmentLeaveBalancePage() {
       {/* Search */}
       <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <input
             type="text"
             placeholder="Search departments..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
       </div>
@@ -443,7 +442,7 @@ export default function DepartmentLeaveBalancePage() {
       {/* Information Panel */}
       <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
         <h3 className="font-semibold text-purple-900 mb-2 flex items-center gap-2">
-          <AlertCircle className="w-5 h-5" />
+          <AlertCircle className="w-4 h-4" />
           Department Analytics Insights
         </h3>
         <ul className="text-sm text-purple-800 space-y-1 ml-7">

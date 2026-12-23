@@ -338,10 +338,10 @@ function getInitials(name: string): string {
 
 function getColorFromName(name: string): string {
   const colors = [
-    '#EF4444', '#F97316', '#F59E0B', '#84CC16',
-    '#22C55E', '#14B8A6', '#06B6D4', '#0EA5E9',
-    '#3B82F6', '#6366F1', '#8B5CF6', '#A855F7',
-    '#D946EF', '#EC4899', '#F43F5E',
+    'var(--chart-6)', 'var(--chart-2)', 'var(--chart-2)', '#84CC16',
+    'var(--chart-4)', 'var(--chart-7)', 'var(--chart-7)', 'var(--chart-7)',
+    'var(--chart-1)', 'var(--chart-3)', 'var(--chart-3)', 'var(--chart-3)',
+    '#D946EF', 'var(--chart-6)', 'var(--chart-6)',
   ];
   const hash = name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
   return colors[hash % colors.length];
@@ -359,16 +359,13 @@ export function AvatarImage({
   const [hasError, setHasError] = useState(false);
   const sizeConfig = avatarSizes[size];
   const initials = name ? getInitials(name) : '?';
-  const bgColor = fallbackColor || (name ? getColorFromName(name) : '#9CA3AF');
+  const bgColor = fallbackColor || (name ? getColorFromName(name) : 'var(--chart-5)');
 
   if (!src || hasError) {
     return (
       <div
         className={`
-          ${sizeConfig.container}
-          rounded-full flex items-center justify-center
-          text-white font-semibold
-          ${sizeConfig.text}
+          ${sizeConfig.container} rounded-full flex items-center justify-center text-white font-semibold ${sizeConfig.text}
           ${className}
         `}
         style={{ backgroundColor: bgColor }}
@@ -430,10 +427,7 @@ export function BackgroundImage({
     <div className={`relative overflow-hidden ${className}`}>
       {/* Background image */}
       <div
-        className={`
-          absolute inset-0
-          transition-opacity duration-500
-          ${isLoaded ? 'opacity-100' : 'opacity-0'}
+        className={`absolute inset-0 transition-opacity duration-500 ${isLoaded ? 'opacity-100' : 'opacity-0'}
         `}
         style={{
           backgroundImage: `url(${src})`,
@@ -512,7 +506,7 @@ export function ImageGallery({
         <button
           key={index}
           onClick={() => onImageClick?.(image, index)}
-          className="relative overflow-hidden rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+          className="relative overflow-hidden rounded-lg"
           style={{ aspectRatio }}
         >
           <OptimizedImage
@@ -521,7 +515,7 @@ export function ImageGallery({
             fit="cover"
             lazy
             rootMargin="100px"
-            className="w-full h-full transition-transform duration-300 hover:scale-105"
+            className="w-full h-full"
           />
         </button>
       ))}

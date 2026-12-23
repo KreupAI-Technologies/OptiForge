@@ -1,10 +1,12 @@
 'use client';
 
+import { cn } from '@/lib/utils';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { use } from 'react';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { AlertTriangle, ArrowLeft, CheckCircle2, ClipboardSignature, Eye, MapPin, Package, Phone, RefreshCw } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, CheckCircle2, ClipboardSignature, Eye, MapPin, Phone, RefreshCw } from 'lucide-react';
 import TraceView, { fmt } from '@/components/logistics/TraceView';
 import { gpsTrackingService, LogisticsShipment, osmUrl, toNum, Trace } from '@/services/gps-tracking.service';
 
@@ -47,18 +49,18 @@ export default function TrackingViewPage({ params: paramsPromise }: { params: Pr
   const podLng = toNum(s?.deliveryLongitude);
 
   return (
-    <div className="min-h-screen bg-gray-50 p-3">
-      {error && <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>}
+    <div className="p-3">
+      {error && <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <button onClick={() => router.push('/logistics/tracking')} className="rounded-lg p-2 hover:bg-white" aria-label="Back">
-            <ArrowLeft className="h-5 w-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={() => router.push('/logistics/tracking')} aria-label="Back">
+            <ArrowLeft />
+          </Button>
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-bold text-gray-900">Track Shipment</h1>
-              {trace && <span className="rounded-full bg-blue-100 px-3 py-1 text-sm font-medium text-blue-700">{trace.status}</span>}
-              {s?.priority && <span className="rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700">{s.priority}</span>}
+              <h1 className="text-xl font-semibold text-gray-900">Track Shipment</h1>
+              {trace && <span className="rounded bg-blue-100 px-1.5 py-0.5 text-xs font-medium text-blue-700">{trace.status}</span>}
+              {s?.priority && <span className="rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-700">{s.priority}</span>}
             </div>
             <p className="mt-1 text-gray-600">
               {trace?.number ?? '...'}
@@ -71,31 +73,31 @@ export default function TrackingViewPage({ params: paramsPromise }: { params: Pr
           <label className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm">
             <input type="checkbox" checked={autoRefresh} onChange={(e) => setAutoRefresh(e.target.checked)} /> Auto refresh
           </label>
-          <button onClick={load} disabled={loading} className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-700 hover:bg-gray-50 disabled:opacity-50">
+          <Button variant="outline" onClick={load} disabled={loading}>
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
-          </button>
-          <Link href={`/logistics/tracking/trace?shipmentId=${params.id}`} className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-700">
-            <MapPin className="h-4 w-4" /> Open in Full Screen
+          </Button>
+          <Link href={`/logistics/tracking/trace?shipmentId=${params.id}`} className={buttonVariants({ variant: 'outline' })}>
+            <MapPin /> Open in Full Screen
           </Link>
           {trace && MOVING.includes(trace.status) && (
-            <Link href={`/logistics/tracking/pod?shipmentId=${params.id}`} className="flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-white">
-              <ClipboardSignature className="h-4 w-4" /> Capture POD
+            <Link href={`/logistics/tracking/pod?shipmentId=${params.id}`} className={buttonVariants()}>
+              <ClipboardSignature /> Capture POD
             </Link>
           )}
-          <Link href={`/logistics/shipping/view/${params.id}`} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-white">
-            <Eye className="h-4 w-4" /> Full Details
+          <Link href={`/logistics/shipping/view/${params.id}`} className={buttonVariants()}>
+            <Eye /> Full Details
           </Link>
         </div>
       </div>
 
       {exceptions.length > 0 && (
-        <Link href="/logistics/tracking/exceptions" className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
-          <AlertTriangle className="h-4 w-4" /> {exceptions.length} open exception{exceptions.length > 1 ? 's' : ''}: {exceptions.map((e) => e.exceptionType).join(', ')}
+        <Link href="/logistics/tracking/exceptions" className={cn(buttonVariants({ variant: 'outline' }), 'text-red-700 mb-3')}>
+          <AlertTriangle /> {exceptions.length} open exception{exceptions.length > 1 ? 's' : ''}: {exceptions.map((e) => e.exceptionType).join(', ')}
         </Link>
       )}
 
       {s && (
-        <div className="mb-3 grid grid-cols-1 gap-3 md:grid-cols-3">
+        <div className="mb-2 grid grid-cols-1 gap-2 md:grid-cols-3">
           <div className="rounded-lg border border-gray-200 bg-white p-3 text-sm">
             <h3 className="mb-1 font-semibold text-gray-900">From</h3>
             <p>{s.originName || '-'}</p>
@@ -115,7 +117,7 @@ export default function TrackingViewPage({ params: paramsPromise }: { params: Pr
             )}
           </div>
           <div className="rounded-lg border border-gray-200 bg-white p-3 text-sm">
-            <h3 className="mb-1 flex items-center gap-1 font-semibold text-gray-900"><Package className="h-4 w-4" /> Load</h3>
+            <h3 className="mb-1 flex items-center gap-1 font-semibold text-gray-900"> Load</h3>
             <p>{s.totalPackages ?? 0} packages · {s.totalWeight ?? 0} {s.weightUnit ?? 'kg'}</p>
             <p className="text-gray-500">ETA {fmt(s.estimatedDeliveryDate || s.plannedDeliveryDate)}</p>
             {delivered && (
@@ -135,7 +137,7 @@ export default function TrackingViewPage({ params: paramsPromise }: { params: Pr
 
       {loading && !trace && <p className="text-sm text-gray-500">Loading...</p>}
       {trace && (
-        <div className="rounded-lg border border-gray-200 bg-white p-4">
+        <div className="rounded-lg border border-gray-200 bg-white p-3">
           <TraceView trace={trace} />
         </div>
       )}

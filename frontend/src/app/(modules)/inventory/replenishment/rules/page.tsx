@@ -1,5 +1,7 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Search, Settings, Plus, Edit, Trash2, ToggleLeft, ToggleRight, CheckCircle, AlertTriangle } from 'lucide-react';
@@ -232,38 +234,38 @@ export default function ReplenishmentRulesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2">
+    <div className="p-3">
       {loadError && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
       {isLoading && (
-        <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">
+        <div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           Loading rules…
         </div>
       )}
       {actionError && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {actionError}
         </div>
       )}
       {actionSuccess && (
-        <div className="mb-3 rounded-lg border border-green-200 bg-green-50 px-4 py-2 text-sm text-green-700">
+        <div className="mb-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">
           {actionSuccess}
         </div>
       )}
-      <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div className="mb-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="flex items-center gap-2">
-          <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={() => router.back()}>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Replenishment Rules</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Replenishment Rules</h1>
             <p className="text-sm text-gray-500 mt-1">Configure automated replenishment rules and policies</p>
           </div>
         </div>
-        <button
+        <Button
           onClick={() => {
             setShowNewRule((s) => (editingId ? true : !s));
             setEditingId(null);
@@ -275,32 +277,31 @@ export default function ReplenishmentRulesPage() {
             setActionError(null);
             setActionSuccess(null);
           }}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
         >
-          <Plus className="w-4 h-4" />
+          <Plus />
           <span>New Rule</span>
-        </button>
+        </Button>
       </div>
 
       {showNewRule && (
-        <form onSubmit={handleCreateRule} className="bg-white rounded-xl border border-gray-200 p-4 mb-3 space-y-3">
-          <h3 className="text-lg font-semibold text-gray-900">{editingId ? 'Edit Replenishment Rule' : 'New Replenishment Rule'}</h3>
+        <form onSubmit={handleCreateRule} className="bg-white rounded-lg border border-gray-200 p-3 mb-3 space-y-3">
+          <h3 className="text-sm font-semibold text-gray-900">{editingId ? 'Edit Replenishment Rule' : 'New Replenishment Rule'}</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Rule Name <span className="text-red-500">*</span></label>
-              <input type="text" value={newRule.ruleName} onChange={(e) => setNewRule({ ...newRule, ruleName: e.target.value })} required className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+              <input type="text" value={newRule.ruleName} onChange={(e) => setNewRule({ ...newRule, ruleName: e.target.value })} required className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Item Filter</label>
-              <input type="text" value={newRule.itemFilter} onChange={(e) => setNewRule({ ...newRule, itemFilter: e.target.value })} placeholder="e.g. RM-*" className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+              <input type="text" value={newRule.itemFilter} onChange={(e) => setNewRule({ ...newRule, itemFilter: e.target.value })} placeholder="e.g. RM-*" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div className="md:col-span-2">
               <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
-              <input type="text" value={newRule.description} onChange={(e) => setNewRule({ ...newRule, description: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+              <input type="text" value={newRule.description} onChange={(e) => setNewRule({ ...newRule, description: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-              <select value={newRule.category} onChange={(e) => setNewRule({ ...newRule, category: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg">
+              <select value={newRule.category} onChange={(e) => setNewRule({ ...newRule, category: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                 <option>Raw Materials</option>
                 <option>Components</option>
                 <option>Consumables</option>
@@ -311,7 +312,7 @@ export default function ReplenishmentRulesPage() {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Method</label>
-              <select value={newRule.method} onChange={(e) => setNewRule({ ...newRule, method: e.target.value as ReplenishmentRule['method'] })} className="w-full px-3 py-2 border border-gray-300 rounded-lg">
+              <select value={newRule.method} onChange={(e) => setNewRule({ ...newRule, method: e.target.value as ReplenishmentRule['method'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                 <option value="reorder-point">Reorder Point</option>
                 <option value="min-max">Min-Max</option>
                 <option value="consumption-based">Consumption Based</option>
@@ -320,7 +321,7 @@ export default function ReplenishmentRulesPage() {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-              <select value={newRule.priority} onChange={(e) => setNewRule({ ...newRule, priority: e.target.value as ReplenishmentRule['priority'] })} className="w-full px-3 py-2 border border-gray-300 rounded-lg">
+              <select value={newRule.priority} onChange={(e) => setNewRule({ ...newRule, priority: e.target.value as ReplenishmentRule['priority'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
                 <option value="high">High</option>
@@ -329,15 +330,15 @@ export default function ReplenishmentRulesPage() {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Supplier</label>
-              <input type="text" value={newRule.supplier} onChange={(e) => setNewRule({ ...newRule, supplier: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+              <input type="text" value={newRule.supplier} onChange={(e) => setNewRule({ ...newRule, supplier: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Lead Time (days)</label>
-              <input type="number" min="0" value={newRule.leadTimeDays} onChange={(e) => setNewRule({ ...newRule, leadTimeDays: Number(e.target.value) })} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+              <input type="number" min="0" value={newRule.leadTimeDays} onChange={(e) => setNewRule({ ...newRule, leadTimeDays: Number(e.target.value) })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Safety Stock (days)</label>
-              <input type="number" min="0" value={newRule.safetyStockDays} onChange={(e) => setNewRule({ ...newRule, safetyStockDays: Number(e.target.value) })} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+              <input type="number" min="0" value={newRule.safetyStockDays} onChange={(e) => setNewRule({ ...newRule, safetyStockDays: Number(e.target.value) })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div className="flex items-center gap-2">
               <input id="autoApprove" type="checkbox" checked={newRule.autoApprove} onChange={(e) => setNewRule({ ...newRule, autoApprove: e.target.checked })} />
@@ -345,80 +346,80 @@ export default function ReplenishmentRulesPage() {
             </div>
           </div>
           <div className="flex gap-2">
-            <button type="submit" disabled={creating} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+            <Button type="submit" disabled={creating}>
               {creating ? 'Saving…' : editingId ? 'Save Changes' : 'Create Rule'}
-            </button>
-            <button type="button" onClick={() => { setShowNewRule(false); setEditingId(null); }} className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+            </Button>
+            <Button variant="outline" type="button" onClick={() => { setShowNewRule(false); setEditingId(null); }}>
               Cancel
-            </button>
+            </Button>
           </div>
         </form>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total Rules</p>
-              <p className="text-3xl font-bold text-blue-900 mt-1">{rules.length}</p>
+              <p className="text-sm font-medium text-gray-600">Total Rules</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{rules.length}</p>
             </div>
-            <Settings className="w-6 h-6 text-blue-700" />
+            <Settings className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Active</p>
-              <p className="text-3xl font-bold text-green-900 mt-1">
+              <p className="text-sm font-medium text-gray-600">Active</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 {rules.filter(r => r.isActive).length}
               </p>
             </div>
-            <CheckCircle className="w-6 h-6 text-green-700" />
+            <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Auto-Approve</p>
-              <p className="text-3xl font-bold text-orange-900 mt-1">
+              <p className="text-sm font-medium text-gray-600">Auto-Approve</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 {rules.filter(r => r.autoApprove).length}
               </p>
             </div>
-            <AlertTriangle className="w-6 h-6 text-orange-700" />
+            <AlertTriangle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-3 border border-gray-200">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Inactive</p>
-              <p className="text-3xl font-bold text-gray-900 mt-1">
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 {rules.filter(r => !r.isActive).length}
               </p>
             </div>
-            <ToggleLeft className="w-6 h-6 text-gray-700" />
+            <ToggleLeft className="w-4 h-4 text-gray-700" />
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <div className="relative">
-            <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search rules..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <select
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Categories</option>
             <option value="Raw Materials">Raw Materials</option>
@@ -431,7 +432,7 @@ export default function ReplenishmentRulesPage() {
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="active">Active Only</option>
@@ -442,29 +443,29 @@ export default function ReplenishmentRulesPage() {
 
       <div className="space-y-2">
         {filteredRules.map((rule) => (
-          <div key={rule.id} className="bg-white rounded-xl border border-gray-200 p-3 hover:shadow-md transition-shadow">
+          <div key={rule.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
-                  <h3 className="text-lg font-semibold text-gray-900">{rule.ruleName}</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">{rule.ruleName}</h3>
                   {rule.isActive ? (
-                    <span className="inline-flex items-center gap-1 px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-green-100 text-green-700 rounded text-xs font-medium">
                       <CheckCircle className="w-3 h-3" />
                       Active
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 text-gray-700 rounded-full text-xs font-medium">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-gray-100 text-gray-700 rounded text-xs font-medium">
                       <ToggleLeft className="w-3 h-3" />
                       Inactive
                     </span>
                   )}
                   {rule.autoApprove && (
-                    <span className="px-2 py-1 bg-orange-100 text-orange-700 rounded-full text-xs font-medium">
+                    <span className="px-1.5 py-0.5 bg-orange-100 text-orange-700 rounded text-xs font-medium">
                       Auto-Approve
                     </span>
                   )}
                 </div>
-                <p className="text-sm text-gray-600 mb-3">{rule.description}</p>
+                <p className="text-sm text-gray-600 mb-2">{rule.description}</p>
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                   <div>
@@ -483,7 +484,7 @@ export default function ReplenishmentRulesPage() {
                   </div>
                   <div>
                     <p className="text-xs text-gray-500">Priority</p>
-                    <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium border ${getPriorityColor(rule.priority)}`}>
+                    <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium border ${getPriorityColor(rule.priority)}`}>
                       {rule.priority}
                     </span>
                   </div>
@@ -501,39 +502,41 @@ export default function ReplenishmentRulesPage() {
                   </div>
                   <div>
                     <p className="text-xs text-gray-500">Last Modified</p>
-                    <p className="text-sm text-gray-600">{rule.lastModified}</p>
+                    <p className="text-sm text-gray-600">{dateText(rule.lastModified)}</p>
                   </div>
                 </div>
               </div>
 
               <div className="flex gap-2 ml-4">
-                <button
+                <Button
+                  variant="ghost"
                   onClick={() => handleToggleActive(rule.id)}
                   disabled={busyRuleId === rule.id}
-                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors disabled:opacity-50"
                   title={rule.isActive ? 'Deactivate rule' : 'Activate rule'}
                 >
                   {rule.isActive ? (
-                    <ToggleRight className="w-5 h-5 text-green-600" />
+                    <ToggleRight className="w-4 h-4 text-green-600" />
                   ) : (
-                    <ToggleLeft className="w-5 h-5 text-gray-400" />
+                    <ToggleLeft className="w-4 h-4 text-gray-400" />
                   )}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => handleEditRule(rule.id)}
-                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
                   title="Edit rule"
                 >
-                  <Edit className="w-5 h-5 text-blue-600" />
-                </button>
-                <button
+                  <Edit />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => handleDeleteRule(rule.id)}
                   disabled={busyRuleId === rule.id}
-                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors disabled:opacity-50"
                   title="Delete rule"
                 >
-                  <Trash2 className="w-5 h-5 text-red-600" />
-                </button>
+                  <Trash2 />
+                </Button>
               </div>
             </div>
           </div>
@@ -541,16 +544,16 @@ export default function ReplenishmentRulesPage() {
       </div>
 
       {filteredRules.length === 0 && (
-        <div className="bg-white rounded-xl border border-gray-200 p-12 text-center">
-          <Settings className="w-12 h-12 text-gray-400 mb-3" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3 text-center">
+          <Settings className="w-5 h-5 text-gray-400 mb-3" />
           <p className="text-gray-500">No replenishment rules found</p>
           <p className="text-sm text-gray-400 mt-1">Create a new rule to get started</p>
         </div>
       )}
 
-      <div className="mt-6 bg-blue-50 border border-blue-200 rounded-xl p-3">
+      <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
         <h3 className="text-sm font-semibold text-blue-900 mb-2">Replenishment Methods:</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm text-blue-700">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-blue-700">
           <div>
             <strong>Reorder Point:</strong> Creates request when stock falls below reorder point
           </div>

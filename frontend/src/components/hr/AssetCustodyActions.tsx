@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useState } from 'react';
 import apiClient from '@/lib/api-client';
 import { Field, ReasonDialog, Shell, day, errText, input } from '@/components/hr/recruitment/ui';
@@ -161,31 +162,31 @@ function DetailsDialog({ item, label, onClose }: { item: CustodyItem; label: str
       {!rows && !error && <p className="text-sm text-gray-500">Loading…</p>}
       {rows && rows.length === 0 && <p className="text-sm text-gray-500">Never allocated.</p>}
       {rows && rows.length > 0 && (
-        <table className="w-full text-sm">
-          <thead className="text-left text-xs uppercase text-gray-500">
+        <DataGrid emptyText={null}>
+          <thead className="text-gray-500">
             <tr>
-              <th className="py-1">Allocation</th>
-              <th className="py-1">Employee</th>
-              <th className="py-1">From</th>
-              <th className="py-1">Returned</th>
-              <th className="py-1">Condition</th>
+              <th>Allocation</th>
+              <th>Employee</th>
+              <th>From</th>
+              <th>Returned</th>
+              <th>Condition</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.id} className="border-t border-gray-100">
-                <td className="py-1">{r.allocationId}</td>
-                <td className="py-1">
+              <tr key={r.id} className="border-t">
+                <td>{r.allocationId}</td>
+                <td>
                   {r.employeeName}
                   {r.employeeCode ? ` (${r.employeeCode})` : ''}
                 </td>
-                <td className="py-1">{day(r.allocationDate)}</td>
-                <td className="py-1">{r.status === 'active' ? 'With employee' : day(r.actualReturnDate)}</td>
-                <td className="py-1 capitalize">{r.condition ?? '—'}</td>
+                <td>{day(r.allocationDate)}</td>
+                <td>{r.status === 'active' ? 'With employee' : day(r.actualReturnDate)}</td>
+                <td className="capitalize">{r.condition ?? '—'}</td>
               </tr>
             ))}
           </tbody>
-        </table>
+        </DataGrid>
       )}
     </Shell>
   );

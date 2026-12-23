@@ -1,24 +1,13 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { inventoryService } from '@/services/InventoryService';
-import { exportToCsv } from '@/lib/export';
 import { Kit as KitRecord } from '@/services/kitting.service';
-import { KitFormDialog, KitViewDialog, componentsToText } from '../_components/KitDialogs';
-import {
-  Package,
-  Boxes,
-  Calendar,
-  User,
-  Search,
-  Filter,
-  Download,
-  Eye,
-  Edit2,
-  Plus,
-  CheckCircle,
-  BarChart3
-} from 'lucide-react';
+import { KitFormDialog, KitViewDialog } from '../_components/KitDialogs';
+import { Package, Boxes, Calendar, Search, Eye, Edit2, Plus, CheckCircle, BarChart3 } from 'lucide-react';
 
 interface Kit {
   id: string;
@@ -120,105 +109,82 @@ export default function KitsPage() {
   });
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
-            <Boxes className="w-8 h-8 text-blue-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
             <span>Kitting - Kit Definitions</span>
           </h1>
           <p className="text-gray-600 mt-1">Manage kit definitions and component lists</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button
-            onClick={() =>
-              exportToCsv(
-                'kits',
-                filteredKits.map((k) => ({
-                  kitNumber: k.kitNumber,
-                  kitName: k.kitName,
-                  category: k.category,
-                  components: componentsToText(recordOf(k.id)?.components).replace(/\n/g, ' | '),
-                  outputQuantity: k.outputQuantity,
-                  outputUOM: k.outputUOM,
-                  assemblies: k.assemblyCount,
-                  status: k.status,
-                })),
-              )
-            }
-            className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2"
-          >
-            <Download className="w-4 h-4" />
-            <span>Export</span>
-          </button>
-          <button
+          <Button
             onClick={() => setEditing('new')}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2"
           >
-            <Plus className="w-4 h-4" />
+            <Plus />
             <span>Create Kit</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Boxes className="w-8 h-8 text-blue-600" />
-            <span className="text-2xl font-bold text-blue-900">{totalKits}</span>
+            <Boxes className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{totalKits}</span>
           </div>
-          <div className="text-sm font-medium text-blue-700">Active Kits</div>
-          <div className="text-xs text-blue-600 mt-1">Total Definitions</div>
+          <div className="text-sm font-medium text-gray-600">Active Kits</div>
+          <div className="text-xs text-gray-600 mt-1">Total Definitions</div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <CheckCircle className="w-8 h-8 text-green-600" />
-            <span className="text-2xl font-bold text-green-900">{totalAssemblies}</span>
+            <CheckCircle className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{totalAssemblies}</span>
           </div>
-          <div className="text-sm font-medium text-green-700">Total Assemblies</div>
-          <div className="text-xs text-green-600 mt-1">All Time</div>
+          <div className="text-sm font-medium text-gray-600">Total Assemblies</div>
+          <div className="text-xs text-gray-600 mt-1">All Time</div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Package className="w-8 h-8 text-purple-600" />
-            <span className="text-2xl font-bold text-purple-900">{avgComponents}</span>
+            <Package className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{avgComponents}</span>
           </div>
-          <div className="text-sm font-medium text-purple-700">Avg Components</div>
-          <div className="text-xs text-purple-600 mt-1">Per Kit</div>
+          <div className="text-sm font-medium text-gray-600">Avg Components</div>
+          <div className="text-xs text-gray-600 mt-1">Per Kit</div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <BarChart3 className="w-8 h-8 text-orange-600" />
-            <span className="text-2xl font-bold text-orange-900">{mostUsedKit?.assemblyCount ?? 0}</span>
+            <BarChart3 className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{mostUsedKit?.assemblyCount ?? 0}</span>
           </div>
-          <div className="text-sm font-medium text-orange-700">Most Used Kit</div>
-          <div className="text-xs text-orange-600 mt-1 truncate">{mostUsedKit?.kitName ?? '—'}</div>
+          <div className="text-sm font-medium text-gray-600">Most Used Kit</div>
+          <div className="text-xs text-gray-600 mt-1 truncate">{mostUsedKit?.kitName ?? '—'}</div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow p-3">
+      <div className="bg-white rounded-lg p-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div className="relative">
-            <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search kits..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
           <select
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Categories</option>
             <option value="Sub-Assembly">Sub-Assembly</option>
@@ -232,7 +198,7 @@ export default function KitsPage() {
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="active">Active</option>
@@ -243,96 +209,98 @@ export default function KitsPage() {
       </div>
 
       {/* Kits Table */}
-      <div className="bg-white rounded-lg shadow overflow-hidden">
+      <div className="bg-white rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid search={false} emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kit Number</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kit Name</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Components</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Output</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Assembly Count</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Assembled</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                <th>Kit Number</th>
+                <th>Kit Name</th>
+                <th>Category</th>
+                <th>Components</th>
+                <th>Output</th>
+                <th>Assembly Count</th>
+                <th>Last Assembled</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredKits.map((kit) => (
-                <tr key={kit.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                <tr key={kit.id}>
+                  <td className="font-medium text-gray-900">
                     {kit.kitNumber}
                   </td>
-                  <td className="px-3 py-2 text-sm text-gray-900">
+                  <td className="text-gray-900">
                     <div className="font-medium">{kit.kitName}</div>
                     <div className="text-xs text-gray-500">
-                      Created by {kit.createdBy} on {kit.createdDate}
+                      Created by {kit.createdBy} on {dateText(kit.createdDate)}
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getCategoryColor(kit.category)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getCategoryColor(kit.category)}`}>
                       {kit.category}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                  <td className="text-gray-900">
                     <div className="flex items-center space-x-1">
                       <Package className="w-4 h-4 text-gray-400" />
                       <span className="font-medium">{kit.componentCount} items</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                  <td className="text-gray-900">
                     <span className="font-medium">{kit.outputQuantity} {kit.outputUOM}</span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm">
+                  <td>
                     <div className="flex items-center space-x-1">
                       <BarChart3 className="w-4 h-4 text-gray-400" />
                       <span className="font-medium text-gray-900">{kit.assemblyCount}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">
+                  <td className="text-gray-600">
                     {kit.lastAssembled ? (
                       <div className="flex items-center space-x-1">
                         <Calendar className="w-4 h-4 text-gray-400" />
-                        <span>{kit.lastAssembled}</span>
+                        <span>{dateText(kit.lastAssembled)}</span>
                       </div>
                     ) : (
                       <span className="text-gray-400">Never</span>
                     )}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(kit.status)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(kit.status)}`}>
                       {(kit.status ?? '').toUpperCase()}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm">
+                  <td>
                     <div className="flex items-center space-x-2">
-                      <button
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => setViewing(recordOf(kit.id))}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                       >
-                        <Eye className="w-4 h-4 text-gray-600" />
+                        <Eye />
                         <span className="text-gray-700">View</span>
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => setEditing(recordOf(kit.id))}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                       >
-                        <Edit2 className="w-4 h-4 text-gray-600" />
+                        <Edit2 />
                         <span className="text-gray-700">Edit</span>
-                      </button>
+                      </Button>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         {filteredKits.length === 0 && (
-          <div className="text-center py-12">
-            <Boxes className="w-12 h-12 text-gray-400 mb-2" />
+          <div className="text-center py-6">
+            <Boxes className="w-5 h-5 text-gray-400 mb-2" />
             <p className="text-gray-500">No kits found matching your filters</p>
           </div>
         )}

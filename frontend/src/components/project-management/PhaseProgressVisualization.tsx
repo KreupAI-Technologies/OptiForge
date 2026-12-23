@@ -8,18 +8,7 @@ import {
   AlertTriangle,
   ChevronDown,
   ChevronUp,
-  FileText,
-  Ruler,
-  Cog,
-  ShoppingCart,
-  Factory,
-  PackageCheck,
-  Truck,
-  Home,
-  Users,
-  Calendar,
-  TrendingUp,
-  ArrowRight
+  ArrowRight,
 } from 'lucide-react';
 
 // Types
@@ -90,7 +79,7 @@ export function PhaseProgressVisualization({
 
   if (phases.length === 0) {
     return (
-      <div className="rounded-lg border border-dashed border-gray-300 p-6 text-center text-sm text-gray-500">
+      <div className="rounded-lg border border-dashed border-gray-300 p-3 text-center text-sm text-gray-500">
         No phase progress recorded yet.
       </div>
     );
@@ -122,27 +111,26 @@ export function PhaseProgressVisualization({
   // Horizontal Timeline View
   if (variant === 'horizontal') {
     return (
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-3">
+      <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3">
         {/* Header */}
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center justify-between mb-2">
           <div>
-            <h2 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-              <TrendingUp className="w-5 h-5 text-blue-500" />
+            <h2 className="text-base font-semibold text-gray-900 dark:text-white flex items-center gap-2">
               Phase Progress
             </h2>
             <p className="text-sm text-gray-500 dark:text-gray-400">{projectName}</p>
           </div>
           <div className="text-right">
-            <div className="text-2xl font-bold text-gray-900 dark:text-white">{overallProgress}%</div>
+            <div className="text-xl font-semibold text-gray-900 dark:text-white">{overallProgress}%</div>
             <div className="text-sm text-gray-500">Overall Progress</div>
           </div>
         </div>
 
         {/* Overall Progress Bar */}
-        <div className="mb-8">
+        <div className="mb-2">
           <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-blue-500 via-purple-500 to-green-500 rounded-full transition-all duration-500"
+              className="h-full bg-primary-600 rounded-full"
               style={{ width: `${overallProgress}%` }}
             />
           </div>
@@ -153,7 +141,7 @@ export function PhaseProgressVisualization({
           {/* Connection Line */}
           <div className="absolute top-8 left-0 right-0 h-1 bg-gray-200 dark:bg-gray-700" />
           <div
-            className="absolute top-8 left-0 h-1 bg-gradient-to-r from-green-500 to-blue-500 transition-all duration-500"
+            className="absolute top-8 left-0 h-1 bg-green-600"
             style={{ width: `${((currentPhase - 1) / (phases.length - 1)) * 100}%` }}
           />
 
@@ -177,22 +165,22 @@ export function PhaseProgressVisualization({
                       onPhaseClick?.(phase.id);
                       togglePhase(phase.id);
                     }}
-                    className={`relative w-16 h-16 rounded-full flex items-center justify-center transition-all duration-300 ${
+                    className={`relative w-16 h-16 rounded-full flex items-center justify-center ${
                       isActive
                         ? `${colors.bg} text-white ring-4 ring-offset-2 ring-${phase.color}-300 scale-110`
                         : isPast
                         ? 'bg-green-500 text-white'
                         : 'bg-gray-200 dark:bg-gray-700 text-gray-500'
-                    } hover:scale-105 cursor-pointer`}
+                    } cursor-pointer`}
                   >
                     {isPast ? (
-                      <CheckCircle2 className="w-8 h-8" />
+                      <CheckCircle2 className="w-5 h-5" />
                     ) : (
-                      <PhaseIcon className="w-7 h-7" />
+                      <PhaseIcon className="w-4 h-4" />
                     )}
 
                     {/* Phase Number Badge */}
-                    <span className={`absolute -top-1 -right-1 w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center ${
+                    <span className={`absolute -top-1 -right-1 w-6 h-6 rounded-full text-xs font-semibold flex items-center justify-center ${
                       isActive || isPast ? 'bg-white text-gray-900' : 'bg-gray-300 text-gray-600'
                     }`}>
                       {phase.number}
@@ -213,7 +201,7 @@ export function PhaseProgressVisualization({
                   <div className="w-full max-w-[80px] mt-2">
                     <div className="h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
                       <div
-                        className={`h-full ${isPast ? 'bg-green-500' : colors.bg} rounded-full transition-all duration-500`}
+                        className={`h-full ${isPast ? 'bg-green-500' : colors.bg} rounded-full`}
                         style={{ width: `${phase.progress}%` }}
                       />
                     </div>
@@ -226,7 +214,7 @@ export function PhaseProgressVisualization({
 
         {/* Expanded Phase Details */}
         {showDetails && expandedPhase && (
-          <div className="mt-8 border-t border-gray-200 dark:border-gray-700 pt-6">
+          <div className="mt-3 border-t border-gray-200 dark:border-gray-700 pt-3">
             {phases
               .filter(p => p.id === expandedPhase)
               .map(phase => {
@@ -234,11 +222,11 @@ export function PhaseProgressVisualization({
                 const PhaseIcon = phase.icon;
 
                 return (
-                  <div key={phase.id} className={`rounded-lg border-l-4 ${colors.border} ${colors.light} dark:bg-gray-700/50 p-3`}>
+                  <div key={phase.id} className={`rounded-lg border ${colors.border} ${colors.light} dark:bg-gray-700/50 p-3`}>
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-3">
-                        <div className={`w-10 h-10 rounded-lg ${colors.bg} text-white flex items-center justify-center`}>
-                          <PhaseIcon className="w-5 h-5" />
+                        <div className="flex-shrink-0 text-gray-400">
+                          <PhaseIcon className="h-4 w-4" />
                         </div>
                         <div>
                           <h3 className="font-semibold text-gray-900 dark:text-white">
@@ -248,7 +236,7 @@ export function PhaseProgressVisualization({
                         </div>
                       </div>
                       <div className="text-right">
-                        <div className={`text-2xl font-bold ${colors.text}`}>{phase.progress}%</div>
+                        <div className={`text-xl font-semibold ${colors.text}`}>{phase.progress}%</div>
                         <div className="text-sm text-gray-500">
                           {(phase.tasks ?? []).filter(t => t.status === 'completed').length}/{(phase.tasks ?? []).length} tasks
                         </div>
@@ -256,12 +244,12 @@ export function PhaseProgressVisualization({
                     </div>
 
                     {/* Tasks Grid */}
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 mt-4">
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 mt-3">
                       {(phase.tasks ?? []).map(task => (
                         <button
                           key={task.id}
                           onClick={() => onTaskClick?.(phase.id, task.id)}
-                          className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-600 hover:border-blue-300 hover:shadow-sm transition-all text-left"
+                          className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-600 hover:border-blue-300 text-left"
                         >
                           <div className="flex items-center gap-2 mb-2">
                             {getStatusIcon(task.status, 'w-4 h-4')}
@@ -297,22 +285,22 @@ export function PhaseProgressVisualization({
         )}
 
         {/* Phase Status Summary */}
-        <div className="mt-6 grid grid-cols-4 gap-2">
-          <div className="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
-            <div className="text-2xl font-bold text-green-600">{phases.filter(p => p.status === 'completed').length}</div>
-            <div className="text-xs text-green-700 dark:text-green-400">Completed</div>
+        <div className="mt-3 grid grid-cols-4 gap-2">
+          <div className="text-center dark:bg-green-900/20 rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <div className="text-xl font-semibold text-gray-900">{phases.filter(p => p.status === 'completed').length}</div>
+            <div className="text-xs text-gray-600 dark:text-gray-600">Completed</div>
           </div>
-          <div className="text-center p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-            <div className="text-2xl font-bold text-blue-600">{phases.filter(p => p.status === 'in-progress').length}</div>
-            <div className="text-xs text-blue-700 dark:text-blue-400">In Progress</div>
+          <div className="text-center dark:bg-blue-900/20 rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <div className="text-xl font-semibold text-gray-900">{phases.filter(p => p.status === 'in-progress').length}</div>
+            <div className="text-xs text-gray-600 dark:text-gray-600">In Progress</div>
           </div>
           <div className="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-            <div className="text-2xl font-bold text-gray-600 dark:text-gray-300">{phases.filter(p => p.status === 'pending').length}</div>
+            <div className="text-xl font-semibold text-gray-600 dark:text-gray-300">{phases.filter(p => p.status === 'pending').length}</div>
             <div className="text-xs text-gray-600 dark:text-gray-400">Pending</div>
           </div>
-          <div className="text-center p-3 bg-red-50 dark:bg-red-900/20 rounded-lg">
-            <div className="text-2xl font-bold text-red-600">{phases.filter(p => p.status === 'blocked').length}</div>
-            <div className="text-xs text-red-700 dark:text-red-400">Blocked</div>
+          <div className="text-center dark:bg-red-900/20 rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <div className="text-xl font-semibold text-gray-900">{phases.filter(p => p.status === 'blocked').length}</div>
+            <div className="text-xs text-gray-600 dark:text-gray-600">Blocked</div>
           </div>
         </div>
       </div>
@@ -364,10 +352,10 @@ export function PhaseProgressVisualization({
 
   // Vertical View
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-3">
-      <div className="flex items-center justify-between mb-3">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Phase Progress</h2>
-        <span className="text-2xl font-bold text-blue-600">{overallProgress}%</span>
+    <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3">
+      <div className="flex items-center justify-between mb-2">
+        <h2 className="text-base font-semibold text-gray-900 dark:text-white">Phase Progress</h2>
+        <span className="text-xl font-semibold text-gray-900">{overallProgress}%</span>
       </div>
 
       <div className="space-y-2">
@@ -387,9 +375,9 @@ export function PhaseProgressVisualization({
 
               <button
                 onClick={() => togglePhase(phase.id)}
-                className={`w-full flex items-center gap-2 p-3 rounded-lg border transition-all ${
+                className={`w-full flex items-center gap-2 p-3 rounded-lg border ${
                   isExpanded
-                    ? `${colors.light} ${colors.border} border-l-4`
+                    ? `${colors.light} ${colors.border} border`
                     : 'border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700'
                 }`}
               >
@@ -399,9 +387,9 @@ export function PhaseProgressVisualization({
                   'bg-gray-200 dark:bg-gray-600 text-gray-500'
                 }`}>
                   {phase.status === 'completed' ? (
-                    <CheckCircle2 className="w-5 h-5" />
+                    <CheckCircle2 className="w-4 h-4" />
                   ) : (
-                    <PhaseIcon className="w-5 h-5" />
+                    <PhaseIcon className="w-4 h-4" />
                   )}
                 </div>
 
@@ -409,7 +397,7 @@ export function PhaseProgressVisualization({
                   <div className="flex items-center gap-2">
                     <span className="font-medium text-gray-900 dark:text-white">{phase.name}</span>
                     {phase.status === 'in-progress' && (
-                      <span className="px-2 py-0.5 text-xs bg-blue-100 text-blue-700 rounded-full">Active</span>
+                      <span className="px-1.5 py-0.5 text-xs bg-blue-100 text-blue-700 rounded">Active</span>
                     )}
                   </div>
                   <div className="flex items-center gap-2 mt-1">
@@ -426,9 +414,9 @@ export function PhaseProgressVisualization({
                 </div>
 
                 {isExpanded ? (
-                  <ChevronUp className="w-5 h-5 text-gray-400" />
+                  <ChevronUp className="w-4 h-4 text-gray-400" />
                 ) : (
-                  <ChevronDown className="w-5 h-5 text-gray-400" />
+                  <ChevronDown className="w-4 h-4 text-gray-400" />
                 )}
               </button>
 

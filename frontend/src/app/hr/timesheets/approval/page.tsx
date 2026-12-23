@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { CheckCircle, Clock, Check, X, Eye, AlertCircle, Search, Filter, Calendar } from 'lucide-react';
@@ -157,7 +158,7 @@ export default function TimesheetApprovalPage() {
         <div>
           <div className="flex items-center gap-1 text-blue-700">
             <Clock className="w-4 h-4" />
-            <span className="font-bold">{v} hrs</span>
+            <span className="font-semibold">{v} hrs</span>
           </div>
           {row.overtimeHours > 0 && (
             <div className="text-xs text-orange-600">OT: {row.overtimeHours} hrs</div>
@@ -180,105 +181,107 @@ export default function TimesheetApprovalPage() {
     { key: 'id', label: 'Actions', sortable: false,
       render: (_: unknown, row: TimesheetSubmission) => (
         <div className="flex gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => handleView(row)}
-            className="p-2 text-blue-600 hover:bg-blue-50 rounded transition-colors"
-           
           >
-            <Eye className="h-4 w-4" />
-          </button>
-          <button
+            <Eye />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => handleApprove(row)}
             disabled={actioningId === row.id}
-            className="p-2 text-green-600 hover:bg-green-50 rounded transition-colors disabled:opacity-40"
           >
-            <Check className="h-4 w-4" />
-          </button>
-          <button
+            <Check />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => handleReject(row)}
             disabled={actioningId === row.id}
-            className="p-2 text-red-600 hover:bg-red-50 rounded transition-colors disabled:opacity-40"
+            className="text-red-700"
           >
-            <X className="h-4 w-4" />
-          </button>
+            <X />
+          </Button>
         </div>
       )
     }
   ];
 
   return (
-    <div className="p-6">
+    <div className="p-3">
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading timesheets…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {actionError && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {actionError}
         </div>
       )}
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <CheckCircle className="h-8 w-8 text-blue-600" />
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Timesheet Approval
         </h1>
         <p className="text-gray-600 mt-2">Review and approve team timesheets</p>
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-white border-2 border-yellow-200 rounded-lg p-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Pending Approval</p>
-              <p className="text-2xl font-bold text-yellow-600">{stats.pending}</p>
+              <p className="text-xl font-semibold text-yellow-600">{stats.pending}</p>
             </div>
-            <Clock className="h-10 w-10 text-yellow-400" />
+            <Clock className="h-5 w-5 text-yellow-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-green-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Approved This Week</p>
-              <p className="text-2xl font-bold text-green-600">{stats.approvedThisWeek}</p>
+              <p className="text-xl font-semibold text-green-600">{stats.approvedThisWeek}</p>
             </div>
-            <CheckCircle className="h-10 w-10 text-green-400" />
+            <CheckCircle className="h-5 w-5 text-green-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Hours</p>
-              <p className="text-2xl font-bold text-blue-600">{stats.totalHours}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.totalHours}</p>
             </div>
-            <Clock className="h-10 w-10 text-blue-400" />
+            <Clock className="h-5 w-5 text-blue-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-orange-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Overtime Hours</p>
-              <p className="text-2xl font-bold text-orange-600">{stats.totalOvertimeHours}</p>
+              <p className="text-xl font-semibold text-orange-600">{stats.totalOvertimeHours}</p>
             </div>
-            <Calendar className="h-10 w-10 text-orange-400" />
+            <Calendar className="h-5 w-5 text-orange-400" />
           </div>
         </div>
       </div>
 
       {/* Alert */}
       {stats.pending > 0 && (
-        <div className="bg-yellow-50 border-l-4 border-yellow-500 rounded-lg p-3 mb-3">
+        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-2">
           <div className="flex items-center gap-3">
-            <AlertCircle className="w-6 h-6 text-yellow-600" />
+            <AlertCircle className="w-4 h-4 text-yellow-600" />
             <div>
               <h3 className="font-semibold text-yellow-900">Pending Approvals</h3>
               <p className="text-sm text-yellow-700">
@@ -290,16 +293,16 @@ export default function TimesheetApprovalPage() {
       )}
 
       {/* Action Bar */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
             <input
               type="text"
               placeholder="Search by employee name or code..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <button
@@ -314,13 +317,13 @@ export default function TimesheetApprovalPage() {
         </div>
 
         {showFilters && (
-          <div className="mt-4 pt-4 border-t">
+          <div className="mt-3 pt-3 border-t">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Department</label>
               <select
                 value={selectedDepartment}
                 onChange={(e) => setSelectedDepartment(e.target.value)}
-                className="w-full md:w-64 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full md:w-64 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Departments</option>
                 <option value="Production">Production</option>
@@ -337,32 +340,32 @@ export default function TimesheetApprovalPage() {
       </div>
 
       {/* Pending Timesheets */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="px-3 py-2 border-b border-gray-200 bg-gray-50">
-          <h3 className="text-lg font-semibold text-gray-900">Pending Timesheets ({filteredData.length})</h3>
+          <h3 className="text-sm font-semibold text-gray-900">Pending Timesheets ({filteredData.length})</h3>
         </div>
         <DataTable data={filteredData} columns={columns} />
       </div>
 
       {/* Detail Modal */}
       {showDetailModal && selectedTimesheet && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[80vh] overflow-y-auto">
-            <div className="p-6">
-              <div className="flex items-center justify-between mb-3">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg max-w-2xl w-full mx-3 max-h-[80vh] overflow-y-auto">
+            <div className="p-3">
+              <div className="flex items-center justify-between mb-2">
                 <div>
-                  <h3 className="text-xl font-semibold text-gray-900">Timesheet Details</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">Timesheet Details</h3>
                   <p className="text-sm text-gray-500">{selectedTimesheet.week} - {selectedTimesheet.weekPeriod}</p>
                 </div>
                 <button
                   onClick={() => setShowDetailModal(false)}
                   className="text-gray-400 hover:text-gray-600"
                 >
-                  <X className="h-6 w-6" />
+                  <X className="h-4 w-4" />
                 </button>
               </div>
 
-              <div className="space-y-2 mb-3">
+              <div className="space-y-2 mb-2">
                 <div className="flex justify-between border-b pb-2">
                   <span className="text-gray-600">Employee:</span>
                   <span className="font-medium text-gray-900">{selectedTimesheet.employeeName}</span>
@@ -402,32 +405,33 @@ export default function TimesheetApprovalPage() {
               </div>
 
               <div className="flex gap-3">
-                <button
+                <Button
                   onClick={async () => {
                     await handleApprove(selectedTimesheet);
                     setShowDetailModal(false);
                   }}
                   disabled={actioningId === selectedTimesheet.id}
-                  className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-60"
+                  className="flex-1"
                 >
                   {actioningId === selectedTimesheet.id ? 'Working…' : 'Approve'}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="destructive"
                   onClick={async () => {
                     await handleReject(selectedTimesheet);
                     setShowDetailModal(false);
                   }}
                   disabled={actioningId === selectedTimesheet.id}
-                  className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-60"
+                  className="flex-1"
                 >
                   Reject
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
                   onClick={() => setShowDetailModal(false)}
-                  className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
                 >
                   Close
-                </button>
+                </Button>
               </div>
             </div>
           </div>

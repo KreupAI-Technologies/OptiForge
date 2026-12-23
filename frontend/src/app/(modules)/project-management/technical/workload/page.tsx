@@ -1,20 +1,12 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { Shell } from '@/components/sales/DialogShell';
-import {
-    Clock,
-    User,
-    Calendar,
-    CheckCircle2,
-    AlertTriangle,
-    BarChart3,
-    ArrowUpRight,
-    Search,
-    Filter
-} from 'lucide-react';
+import { Clock, User, Calendar, CheckCircle2, AlertTriangle, ArrowUpRight, Search, Filter } from 'lucide-react';
 
 interface Task {
     id: string;
@@ -95,22 +87,19 @@ export default function DesignerWorkloadPage() {
     }, []);
 
     return (
-        <div className="w-full space-y-4 px-3 py-2">
+        <div className="p-3 space-y-2">
             {error && (
-                <div className="bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold px-4 py-2 rounded-lg">{error}</div>
+                <div className="bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold px-3 py-2 rounded-lg">{error}</div>
             )}
             {loading && (
-                <div className="bg-slate-50 border border-slate-200 text-slate-500 text-xs font-bold px-4 py-2 rounded-lg">Loading tasks…</div>
+                <div className="bg-slate-50 border border-slate-200 text-slate-500 text-xs font-semibold px-3 py-2 rounded-lg">Loading tasks…</div>
             )}
             {/* Header */}
-            <div className="flex items-center justify-between bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-                <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-rose-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-rose-100">
-                        <BarChart3 className="w-6 h-6" />
-                    </div>
+            <div className="flex items-center justify-between bg-white p-3 rounded-lg border border-gray-100">
+                <div className="flex items-center gap-3">
                     <div>
-                        <h1 className="text-xl font-black text-gray-900 leading-none">Engineering Workload</h1>
-                        <p className="text-xs text-gray-400 font-bold mt-1 tracking-widest uppercase">Global Design Capacity | Phase 3.6</p>
+                        <h1 className="text-xl font-semibold text-gray-900 leading-none">Engineering Workload</h1>
+                        <p className="text-xs text-gray-400 font-semibold mt-1">Global Design Capacity | Phase 3.6</p>
                     </div>
                 </div>
                 <div className="flex gap-2">
@@ -120,21 +109,22 @@ export default function DesignerWorkloadPage() {
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             placeholder="Search tasks or engineers..."
-                            className="pl-10 pr-4 py-2 bg-slate-50 border border-gray-100 rounded-lg text-xs font-bold focus:ring-2 focus:ring-rose-500 outline-none w-64"
+                            className="h-8 pl-8 bg-slate-50 w-64 rounded border border-gray-300 px-2 text-sm"
                         />
                     </div>
-                    <button
+                    <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => setShowFilter((v) => !v)}
                         title="Filter by status"
-                        className="p-2 bg-slate-100 text-slate-500 rounded-lg hover:bg-slate-200 transition-all border border-gray-200"
                     >
-                        <Filter className="w-5 h-5" />
-                    </button>
+                        <Filter />
+                    </Button>
                     {showFilter && (
                         <select
                             value={statusFilter}
                             onChange={(e) => setStatusFilter(e.target.value)}
-                            className="px-3 py-2 bg-white border border-gray-200 rounded-lg text-xs font-bold"
+                            className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
                             {['All', 'In Progress', 'Pending Review', 'Delayed', 'Completed'].map((s) => (
                                 <option key={s} value={s}>{s}</option>
@@ -145,112 +135,114 @@ export default function DesignerWorkloadPage() {
             </div>
 
             {/* Metrics Overview */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
                 {[
                     { label: 'Total Active Tasks', value: String(active.length), icon: CheckCircle2, color: 'text-blue-600', bg: 'bg-blue-50' },
                     { label: 'Delayed Tasks', value: String(tasks.filter((t) => t.status === 'Delayed').length), icon: AlertTriangle, color: 'text-rose-600', bg: 'bg-rose-50' },
                     { label: 'Avg. Load / Designer', value: assignees.size ? (active.length / assignees.size).toFixed(1) : '0', icon: User, color: 'text-indigo-600', bg: 'bg-indigo-50' },
                     { label: 'Completed', value: tasks.length ? `${percentOf(done, tasks.length)}%` : '0%', icon: Clock, color: 'text-emerald-600', bg: 'bg-emerald-50' },
                 ].map((stat, idx) => (
-                    <div key={idx} className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
+                    <div key={idx} className="bg-white p-3 rounded-lg border border-gray-100 flex items-center justify-between">
                         <div>
-                            <div className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{stat.label}</div>
-                            <div className={`text-2xl font-black mt-1 ${stat.color}`}>{stat.value}</div>
+                            <div className="text-xs font-semibold text-gray-400 capitalize">{stat.label}</div>
+                            <div className={`text-xl font-semibold mt-1 ${stat.color}`}>{stat.value}</div>
                         </div>
-                        <div className={`w-10 h-10 ${stat.bg} ${stat.color} rounded-xl flex items-center justify-center`}>
-                            <stat.icon className="w-5 h-5" />
+                        <div className="flex-shrink-0 text-gray-400">
+                            <stat.icon className="h-4 w-4" />
                         </div>
                     </div>
                 ))}
             </div>
 
             {/* Task Table */}
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                <div className="p-4 border-b border-gray-50 flex items-center justify-between">
-                    <h2 className="text-xs font-black uppercase tracking-[0.2em] text-slate-500">Live Task Stream</h2>
-                    <span className="text-[10px] font-black text-rose-600 bg-rose-50 px-2 py-1 rounded-full border border-rose-100 italic">Auto-Sync Active</span>
+            <div className="bg-white rounded-lg border border-gray-100 overflow-hidden">
+                <div className="p-3 border-b border-gray-50 flex items-center justify-between">
+                    <h2 className="text-base font-semibold text-slate-500">Live Task Stream</h2>
+                    <span className="text-xs font-semibold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-100 italic">Auto-Sync Active</span>
                 </div>
                 <div className="overflow-x-auto">
-                    <table className="w-full text-left">
+                    <DataGrid search={false}>
                         <thead>
-                            <tr className="bg-slate-50/50 border-b border-gray-100">
-                                <th className="p-4 text-[10px] font-black uppercase text-slate-500 tracking-widest">Task Details</th>
-                                <th className="p-4 text-[10px] font-black uppercase text-slate-500 tracking-widest">Assignee</th>
-                                <th className="p-4 text-[10px] font-black uppercase text-slate-500 tracking-widest">Progress</th>
-                                <th className="p-4 text-[10px] font-black uppercase text-slate-500 tracking-widest">Target Date</th>
-                                <th className="p-4 text-[10px] font-black uppercase text-slate-500 tracking-widest text-right">Action</th>
+                            <tr className="bg-slate-50/50">
+                                <th>Task Details</th>
+                                <th>Assignee</th>
+                                <th>Progress</th>
+                                <th>Target Date</th>
+                                <th className="text-right">Action</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-50">
+                        <tbody>
                             {visible.map(task => (
-                                <tr key={task.id} className="hover:bg-slate-50/50 transition-colors group">
-                                    <td className="p-4">
+                                <tr key={task.id} className="group">
+                                    <td>
                                         <div className="space-y-1">
-                                            <div className="text-xs font-bold text-gray-900 group-hover:text-rose-600 transition-colors">{task.name}</div>
-                                            <div className="text-[10px] text-gray-400 font-bold">{task.project}</div>
+                                            <div className="text-xs font-semibold text-gray-900 group-hover:text-rose-600 transition-colors">{task.name}</div>
+                                            <div className="text-xs text-gray-400 font-semibold">{task.project}</div>
                                         </div>
                                     </td>
-                                    <td className="p-4">
+                                    <td>
                                         <div className="flex items-center gap-2">
-                                            <div className="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center text-[10px] font-bold text-slate-500">
+                                            <div className="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center text-xs font-semibold text-slate-500">
                                                 {(task.assignee ?? '').split(' ').map(n => n[0]).join('')}
                                             </div>
-                                            <span className="text-xs font-bold text-gray-700">{task.assignee}</span>
+                                            <span className="text-xs font-semibold text-gray-700">{task.assignee}</span>
                                         </div>
                                     </td>
-                                    <td className="p-4 w-48">
+                                    <td className="w-48">
                                         <div className="space-y-2">
-                                            <div className="flex justify-between text-[8px] font-black uppercase text-gray-400">
+                                            <div className="flex justify-between text-xs font-semibold text-gray-400 capitalize">
                                                 <span>{task.status}</span>
                                                 <span>{task.progress}%</span>
                                             </div>
                                             <div className="h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
                                                 <div
-                                                    className={`h-full rounded-full transition-all duration-1000 ${task.status === 'Delayed' ? 'bg-rose-500' : 'bg-rose-500'
+                                                    className={`h-full rounded-full ${task.status === 'Delayed' ? 'bg-rose-500' : 'bg-rose-500'
                                                         }`}
                                                     style={{ width: `${task.progress}%` }}
                                                 />
                                             </div>
                                         </div>
                                     </td>
-                                    <td className="p-4">
-                                        <div className={`flex items-center gap-2 text-xs font-bold ${task.status === 'Delayed' ? 'text-rose-600 animate-pulse' : 'text-gray-600'}`}>
+                                    <td>
+                                        <div className={`flex items-center gap-2 text-xs font-semibold ${task.status === 'Delayed' ? 'text-rose-600 animate-pulse' : 'text-gray-600'}`}>
                                             <Calendar className="w-3.5 h-3.5" />
                                             {task.targetDate}
                                         </div>
                                     </td>
-                                    <td className="p-4 text-right">
-                                        <button
+                                    <td className="text-right">
+                                        <Button
+                                            variant="ghost"
+                                            size="icon"
                                             onClick={() => { setSaveError(null); setEditing(task); }}
                                             title="Update progress"
-                                            className="p-2 hover:bg-slate-100 rounded-lg text-slate-400 hover:text-slate-900 transition-all"
+                                            className="h-7 w-7"
                                         >
-                                            <ArrowUpRight className="w-4 h-4" />
-                                        </button>
+                                            <ArrowUpRight />
+                                        </Button>
                                     </td>
                                 </tr>
                             ))}
                             {!loading && visible.length === 0 && (
                                 <tr>
-                                    <td colSpan={5} className="p-10 text-center text-xs font-bold text-gray-400">No tasks found.</td>
+                                    <td colSpan={5} className="text-center font-semibold text-gray-400">No tasks found.</td>
                                 </tr>
                             )}
                         </tbody>
-                    </table>
+                    </DataGrid>
                 </div>
             </div>
             {editing && (
                 <Shell title="Update Task" subtitle={editing.name} onClose={() => setEditing(null)} onSubmit={saveTask} submitLabel="Save" busy={busy} error={saveError}>
                     <label className="block text-sm">Status
-                        <select className="w-full px-3 py-2 border rounded-lg" value={editing.status} onChange={(e) => setEditing({ ...editing, status: e.target.value as Task['status'] })}>
+                        <select className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={editing.status} onChange={(e) => setEditing({ ...editing, status: e.target.value as Task['status'] })}>
                             {['In Progress', 'Pending Review', 'Delayed', 'Completed'].map((s) => <option key={s} value={s}>{s}</option>)}
                         </select>
                     </label>
                     <label className="block text-sm">Progress (%)
-                        <input type="number" min={0} max={100} className="w-full px-3 py-2 border rounded-lg" value={editing.progress} onChange={(e) => setEditing({ ...editing, progress: Math.max(0, Math.min(100, Number(e.target.value))) })} />
+                        <input type="number" min={0} max={100} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={editing.progress} onChange={(e) => setEditing({ ...editing, progress: Math.max(0, Math.min(100, Number(e.target.value))) })} />
                     </label>
                     <label className="block text-sm">Target date
-                        <input type="date" className="w-full px-3 py-2 border rounded-lg" value={editing.targetDate?.slice(0, 10) ?? ''} onChange={(e) => setEditing({ ...editing, targetDate: e.target.value })} />
+                        <input type="date" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={editing.targetDate?.slice(0, 10) ?? ''} onChange={(e) => setEditing({ ...editing, targetDate: e.target.value })} />
                     </label>
                 </Shell>
             )}

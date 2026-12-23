@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
@@ -9,9 +10,14 @@ import { analyseDowntime } from '@/lib/downtime-analysis';
 import { downtimeToApi } from '@/lib/downtime-record';
 import { exportToCsv } from '@/lib/export';
 import {
-  LogDowntimeModal, ViewDowntimeDetailsModal, EditDowntimeEventModal,
-  ResolveDowntimeModal, DeleteDowntimeModal,
-  LogDowntimeData, DowntimeEvent as DowntimeEventModal, EditDowntimeData, ResolveDowntimeData
+  LogDowntimeModal,
+  ViewDowntimeDetailsModal,
+  EditDowntimeEventModal,
+  ResolveDowntimeModal,
+  DeleteDowntimeModal,
+  LogDowntimeData,
+  EditDowntimeData,
+  ResolveDowntimeData,
 } from '@/components/production/downtime/DowntimeEventModals';
 import { QuickAnalysisModal } from '@/components/production/downtime/DowntimeAnalysisModals';
 import { ExportDowntimeDataModal, ExportDowntimeConfig } from '@/components/production/downtime/DowntimeExportModals';
@@ -216,11 +222,11 @@ export default function DowntimeDashboardPage() {
 
   const getCategoryIcon = (category: string) => {
     switch (category) {
-      case 'breakdown': return <AlertTriangle className="w-5 h-5" />;
-      case 'maintenance': return <Wrench className="w-5 h-5" />;
-      case 'changeover': return <Activity className="w-5 h-5" />;
-      case 'power-outage': return <Zap className="w-5 h-5" />;
-      default: return <Clock className="w-5 h-5" />;
+      case 'breakdown': return <AlertTriangle className="w-4 h-4" />;
+      case 'maintenance': return <Wrench className="w-4 h-4" />;
+      case 'changeover': return <Activity className="w-4 h-4" />;
+      case 'power-outage': return <Zap className="w-4 h-4" />;
+      default: return <Clock className="w-4 h-4" />;
     }
   };
 
@@ -349,145 +355,146 @@ export default function DowntimeDashboardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2">
+    <div className="p-3">
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading downtime events…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertTriangle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {!isLoading && !loadError && downtimeEvents.length === 0 && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No downtime events found.
         </div>
       )}
       {/* Inline Header */}
-      <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div className="mb-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Downtime Dashboard</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Downtime Dashboard</h1>
             <p className="text-sm text-gray-500 mt-1">Track and analyze production downtime events</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="destructive"
             onClick={handleLogDowntime}
-            className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
           >
             Log Downtime
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={handleExport}
-            className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2"
           >
-            <Download className="w-4 h-4" />
+            <Download />
             <span>Export</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-xl p-3 border border-red-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-red-600">Ongoing Downtime</p>
-              <p className="text-2xl font-bold text-red-900 mt-1">{ongoingDowntime}</p>
-              <p className="text-xs text-red-600 mt-1">Requires immediate action</p>
+              <p className="text-sm font-medium text-gray-600">Ongoing Downtime</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{ongoingDowntime}</p>
+              <p className="text-xs text-gray-600 mt-1">Requires immediate action</p>
             </div>
-            <div className="p-3 bg-red-200 rounded-lg">
-              <AlertTriangle className="w-6 h-6 text-red-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <AlertTriangle className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Total Downtime (MTD)</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">{downtimeSummary.totalDowntime}h</p>
-              <p className="text-xs text-orange-600 mt-1">{downtimeSummary.unplannedDowntime}h unplanned</p>
+              <p className="text-sm font-medium text-gray-600">Total Downtime (MTD)</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{downtimeSummary.totalDowntime}h</p>
+              <p className="text-xs text-gray-600 mt-1">{downtimeSummary.unplannedDowntime}h unplanned</p>
             </div>
-            <div className="p-3 bg-orange-200 rounded-lg">
-              <Clock className="w-6 h-6 text-orange-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Clock className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Availability</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{downtimeSummary.availability}%</p>
-              <p className="text-xs text-blue-600 mt-1">MTBF: {downtimeSummary.mtbf}h</p>
+              <p className="text-sm font-medium text-gray-600">Availability</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{downtimeSummary.availability}%</p>
+              <p className="text-xs text-gray-600 mt-1">MTBF: {downtimeSummary.mtbf}h</p>
             </div>
-            <div className="p-3 bg-blue-200 rounded-lg">
-              <Activity className="w-6 h-6 text-blue-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Activity className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Production Loss</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{totalProductionLoss}</p>
-              <p className="text-xs text-purple-600 mt-1">units this month</p>
+              <p className="text-sm font-medium text-gray-600">Production Loss</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{totalProductionLoss}</p>
+              <p className="text-xs text-gray-600 mt-1">units this month</p>
             </div>
-            <div className="p-3 bg-purple-200 rounded-lg">
-              <TrendingDown className="w-6 h-6 text-purple-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <TrendingDown className="h-4 w-4" />
             </div>
           </div>
         </div>
       </div>
 
       {/* Downtime Breakdown */}
-      <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3">
-        <h3 className="text-lg font-bold text-gray-900 mb-2">Downtime Breakdown (MTD)</h3>
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Downtime Breakdown (MTD)</h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-          <div className="p-4 bg-red-50 rounded-lg">
-            <p className="text-sm text-red-600">Breakdown</p>
-            <p className="text-2xl font-bold text-red-900">{downtimeSummary.breakdownHours}h</p>
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <p className="text-sm text-gray-600">Breakdown</p>
+            <p className="text-xl font-semibold text-gray-900">{downtimeSummary.breakdownHours}h</p>
             <p className="text-xs text-gray-600">{downtimeSummary.totalDowntime > 0 ? percentText(downtimeSummary.breakdownHours, downtimeSummary.totalDowntime, 1) : '0.0'}% of total</p>
           </div>
-          <div className="p-4 bg-blue-50 rounded-lg">
-            <p className="text-sm text-blue-600">Maintenance</p>
-            <p className="text-2xl font-bold text-blue-900">{downtimeSummary.maintenanceHours}h</p>
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <p className="text-sm text-gray-600">Maintenance</p>
+            <p className="text-xl font-semibold text-gray-900">{downtimeSummary.maintenanceHours}h</p>
             <p className="text-xs text-gray-600">{downtimeSummary.totalDowntime > 0 ? percentText(downtimeSummary.maintenanceHours, downtimeSummary.totalDowntime, 1) : '0.0'}% of total</p>
           </div>
-          <div className="p-4 bg-green-50 rounded-lg">
-            <p className="text-sm text-green-600">Changeover</p>
-            <p className="text-2xl font-bold text-green-900">{downtimeSummary.changeoverHours}h</p>
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <p className="text-sm text-gray-600">Changeover</p>
+            <p className="text-xl font-semibold text-gray-900">{downtimeSummary.changeoverHours}h</p>
             <p className="text-xs text-gray-600">{downtimeSummary.totalDowntime > 0 ? percentText(downtimeSummary.changeoverHours, downtimeSummary.totalDowntime, 1) : '0.0'}% of total</p>
           </div>
-          <div className="p-4 bg-yellow-50 rounded-lg">
-            <p className="text-sm text-yellow-600">Other</p>
-            <p className="text-2xl font-bold text-yellow-900">{downtimeSummary.otherHours}h</p>
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <p className="text-sm text-gray-600">Other</p>
+            <p className="text-xl font-semibold text-gray-900">{downtimeSummary.otherHours}h</p>
             <p className="text-xs text-gray-600">{downtimeSummary.totalDowntime > 0 ? percentText(downtimeSummary.otherHours, downtimeSummary.totalDowntime, 1) : '0.0'}% of total</p>
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex items-center gap-2">
-          <Clock className="w-5 h-5 text-gray-400" />
+          <Clock className="w-4 h-4 text-gray-400" />
           <select
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Categories</option>
             <option value="breakdown">Breakdown</option>
@@ -501,7 +508,7 @@ export default function DowntimeDashboardPage() {
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="ongoing">Ongoing</option>
@@ -516,7 +523,7 @@ export default function DowntimeDashboardPage() {
           <div
             key={event.id}
             onClick={() => handleViewEvent(event)}
-            className={`bg-white rounded-xl border-2 p-3 cursor-pointer hover:shadow-lg transition-shadow ${getSeverityColor(event.severity)}`}
+            className={`bg-white rounded-lg border-2 p-3 cursor-pointer ${getSeverityColor(event.severity)}`}
           >
             <div className="flex items-start gap-2">
               {/* Icon */}
@@ -526,25 +533,25 @@ export default function DowntimeDashboardPage() {
 
               {/* Content */}
               <div className="flex-1">
-                <div className="flex items-start justify-between mb-3">
+                <div className="flex items-start justify-between mb-2">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <h3 className="text-lg font-bold text-gray-900">{event.eventNumber}</h3>
-                      <span className={`px-3 py-1 rounded-full text-xs font-medium ${getSeverityColor(event.severity)}`}>
+                      <h3 className="text-sm font-semibold text-gray-900">{event.eventNumber}</h3>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getSeverityColor(event.severity)}`}>
                         {event.severity}
                       </span>
-                      <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(event.status)}`}>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(event.status)}`}>
                         {event.status}
                       </span>
-                      <span className={`px-3 py-1 rounded-full text-xs font-medium ${getCategoryColor(event.category)}`}>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getCategoryColor(event.category)}`}>
                         {event.category}
                       </span>
                     </div>
                     <p className="text-gray-700 font-medium mb-2">{event.equipment}</p>
-                    <p className="text-sm text-gray-600 mb-3">{event.description}</p>
+                    <p className="text-sm text-gray-600 mb-2">{event.description}</p>
 
                     {/* Metadata Grid */}
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
                       <div>
                         <p className="text-gray-500">Location</p>
                         <p className="font-semibold text-gray-900">{event.location}</p>
@@ -591,28 +598,28 @@ export default function DowntimeDashboardPage() {
       </div>
 
       {/* Quick Links */}
-      <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-2">
+      <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-2">
         <button
           onClick={handleLogDowntime}
-          className="p-4 bg-white border-2 border-red-200 rounded-xl hover:bg-red-50 transition-colors text-left"
+          className="p-4 bg-white border-2 border-gray-200 rounded-lg hover:bg-red-50 transition-colors text-left"
         >
-          <Clock className="w-6 h-6 text-red-600 mb-2" />
+          <Clock className="w-4 h-4 text-red-600 mb-2" />
           <p className="font-semibold text-gray-900">Downtime Log</p>
           <p className="text-sm text-gray-500">Record new downtime event</p>
         </button>
         <button
           onClick={handleQuickAnalysis}
-          className="p-4 bg-white border-2 border-blue-200 rounded-xl hover:bg-blue-50 transition-colors text-left"
+          className="p-4 bg-white border-2 border-gray-200 rounded-lg hover:bg-blue-50 transition-colors text-left"
         >
-          <Activity className="w-6 h-6 text-blue-600 mb-2" />
+          <Activity className="w-4 h-4 text-blue-600 mb-2" />
           <p className="font-semibold text-gray-900">Downtime Analysis</p>
           <p className="text-sm text-gray-500">View trends and patterns</p>
         </button>
         <button
           onClick={() => router.push('/production/downtime/rca')}
-          className="p-4 bg-white border-2 border-purple-200 rounded-xl hover:bg-purple-50 transition-colors text-left"
+          className="p-4 bg-white border-2 border-gray-200 rounded-lg hover:bg-purple-50 transition-colors text-left"
         >
-          <AlertTriangle className="w-6 h-6 text-purple-600 mb-2" />
+          <AlertTriangle className="w-4 h-4 text-purple-600 mb-2" />
           <p className="font-semibold text-gray-900">Root Cause Analysis</p>
           <p className="text-sm text-gray-500">Investigate major events</p>
         </button>

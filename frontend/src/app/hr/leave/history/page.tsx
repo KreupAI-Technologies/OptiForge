@@ -1,9 +1,10 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { exportToCsv } from '@/lib/export';
 import React, { useState, useMemo, useEffect } from 'react';
-import { History, Search, Filter, Download, X, AlertCircle } from 'lucide-react';
+import { Search, Filter, Download, X, AlertCircle } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { LeaveService } from '@/services/leave.service';
@@ -172,67 +173,66 @@ export default function LeaveHistoryPage() {
   const activeFilterCount = [filterStatus !== 'all', filterType !== 'all', searchTerm !== ''].filter(Boolean).length;
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-3">
       {isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading leave history…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <History className="w-7 h-7 text-blue-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             Leave History
           </h1>
           <p className="text-gray-600 mt-1">View your complete leave records and history</p>
         </div>
-        <button
+        <Button
+          variant="outline"
           type="button"
           onClick={() => exportToCsv('leave-history.csv', filteredData)}
           disabled={!filteredData.length}
-          className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
         >
-          <Download className="w-4 h-4" />
+          <Download />
           Export
-        </button>
+        </Button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Total Applications</div>
-          <div className="text-2xl font-bold text-gray-900">{stats.total}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.total}</div>
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Approved</div>
-          <div className="text-2xl font-bold text-green-600">{stats.approved}</div>
+          <div className="text-xl font-semibold text-green-600">{stats.approved}</div>
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Rejected</div>
-          <div className="text-2xl font-bold text-red-600">{stats.rejected}</div>
+          <div className="text-xl font-semibold text-red-600">{stats.rejected}</div>
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Total Days Taken</div>
-          <div className="text-2xl font-bold text-blue-600">{stats.totalDays}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.totalDays}</div>
         </div>
       </div>
 
       <div className="bg-white rounded-lg border p-3">
         <div className="flex items-center gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search by leave type or reason..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <button
@@ -242,7 +242,7 @@ export default function LeaveHistoryPage() {
             <Filter className="w-4 h-4" />
             Filters
             {activeFilterCount > 0 && (
-              <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-blue-600 rounded-full">
+              <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-semibold text-white bg-blue-600 rounded-full">
                 {activeFilterCount}
               </span>
             )}
@@ -255,10 +255,10 @@ export default function LeaveHistoryPage() {
           )}
         </div>
         {showFilters && (
-          <div className="mt-4 pt-4 border-t grid md:grid-cols-2 gap-2">
+          <div className="mt-3 pt-3 border-t grid md:grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>
-              <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="w-full px-3 py-2 border rounded-lg">
+              <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                 <option value="all">All Status</option>
                 <option value="approved">Approved</option>
                 <option value="rejected">Rejected</option>
@@ -267,7 +267,7 @@ export default function LeaveHistoryPage() {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Leave Type</label>
-              <select value={filterType} onChange={(e) => setFilterType(e.target.value)} className="w-full px-3 py-2 border rounded-lg">
+              <select value={filterType} onChange={(e) => setFilterType(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                 <option value="all">All Types</option>
                 <option value="EL">Earned Leave</option>
                 <option value="CL">Casual Leave</option>
@@ -287,19 +287,6 @@ export default function LeaveHistoryPage() {
           sorting={{ enabled: true, defaultSort: { column: 'appliedOn', direction: 'desc' } }}
           emptyMessage="No leave history found"
         />
-      </div>
-
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="font-semibold text-blue-900 mb-2">
-          <History className="w-5 h-5 inline mr-2" />
-          Leave History Tracking
-        </h3>
-        <ul className="text-sm text-blue-800 space-y-1 ml-7">
-          <li>✓ Complete chronological history of all leave applications and their status</li>
-          <li>✓ Approval workflow tracking with approver details and timestamps</li>
-          <li>✓ Rejection reasons displayed for transparency and learning</li>
-          <li>✓ Export functionality for personal records and compliance</li>
-        </ul>
       </div>
     </div>
   );

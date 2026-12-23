@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { goodsReceiptService } from '@/services/goods-receipt.service';
@@ -7,41 +8,19 @@ import { purchaseOrderService } from '@/services/purchase-order.service';
 import { warehouseService } from '@/services/warehouse.service';
 import {
   Package,
-  FileText,
-  User,
-  Calendar,
   Save,
   X,
-  Plus,
   Trash2,
-  Upload,
-  Truck,
-  Building2,
   AlertCircle,
   CheckCircle,
   XCircle,
-  Search,
-  ChevronDown,
-  MapPin,
-  Hash,
-  Clock,
-  Receipt,
-  ShieldCheck,
-  Target,
   Edit,
-  Eye,
   Loader,
   ArrowLeft,
-  Info,
   FileCheck,
-  BarChart3,
   Send,
-  Filter,
-  ExternalLink,
   RefreshCw,
   ChevronRight,
-  Zap,
-  AlertTriangle
 } from 'lucide-react';
 
 // TypeScript Interfaces
@@ -546,32 +525,33 @@ const GRNAddPage = () => {
     <div className="min-h-screen bg-gray-50 p-3">
       <div className="w-full">
         {submitError && (
-          <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{submitError}</div>
+          <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{submitError}</div>
         )}
         {/* Header */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => router.push('/procurement/grn')}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
               >
-                <ArrowLeft className="w-5 h-5 text-gray-600" />
-              </button>
+                <ArrowLeft />
+              </Button>
               <div>
-                <h1 className="text-3xl font-bold text-gray-900">Create New GRN</h1>
+                <h1 className="text-xl font-semibold text-gray-900">Create New GRN</h1>
                 <p className="text-sm text-gray-600 mt-1">GRN Number: {formData.grn_number || 'assigned on save'}</p>
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <button
+              <Button
+                variant="outline"
                 onClick={handleCancel}
                 disabled={saving}
-                className="flex items-center gap-2 px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
               >
-                <X className="w-4 h-4" />
+                <X />
                 Cancel
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -580,7 +560,7 @@ const GRNAddPage = () => {
             <div className="flex items-center gap-2">
               <div className={`w-8 h-8 rounded-full flex items-center justify-center ${step === 'po_selection' ? 'bg-blue-600 text-white' : 'bg-green-500 text-white'
                 }`}>
-                {step === 'po_selection' ? '1' : <CheckCircle className="w-5 h-5" />}
+                {step === 'po_selection' ? '1' : <CheckCircle className="w-4 h-4" />}
               </div>
               <span className={`text-sm font-medium ${step === 'po_selection' ? 'text-blue-600' : 'text-gray-600'}`}>
                 Select PO
@@ -591,7 +571,7 @@ const GRNAddPage = () => {
               <div className={`w-8 h-8 rounded-full flex items-center justify-center ${step === 'grn_details' ? 'bg-blue-600 text-white' :
                   step === 'qc_setup' ? 'bg-green-500 text-white' : 'bg-gray-300 text-gray-600'
                 }`}>
-                {step === 'qc_setup' ? <CheckCircle className="w-5 h-5" /> : '2'}
+                {step === 'qc_setup' ? <CheckCircle className="w-4 h-4" /> : '2'}
               </div>
               <span className={`text-sm font-medium ${step === 'grn_details' ? 'text-blue-600' : 'text-gray-600'}`}>
                 GRN Details
@@ -612,9 +592,8 @@ const GRNAddPage = () => {
 
         {/* Step 1: PO Selection */}
         {step === 'po_selection' && (
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-            <h2 className="text-xl font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Search className="w-5 h-5 text-blue-600" />
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Search & Select Purchase Order
             </h2>
 
@@ -627,7 +606,7 @@ const GRNAddPage = () => {
                   value={filterVendor}
                   onChange={(e) => setFilterVendor(e.target.value)}
                   placeholder="Search vendor name..."
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -635,7 +614,7 @@ const GRNAddPage = () => {
                 <select
                   value={filterStatus}
                   onChange={(e) => setFilterStatus(e.target.value as any)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Status</option>
                   <option value="open">Open</option>
@@ -643,26 +622,26 @@ const GRNAddPage = () => {
                 </select>
               </div>
               <div className="flex items-end">
-                <button
+                <Button
+                  variant="outline"
                   onClick={() => { setFilterVendor(''); setFilterStatus('all'); }}
-                  className="flex items-center gap-2 px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
                 >
-                  <RefreshCw className="w-4 h-4" />
+                  <RefreshCw />
                   Reset Filters
-                </button>
+                </Button>
               </div>
             </div>
 
             {/* PO List */}
             {searchingPO ? (
-              <div className="flex items-center justify-center py-12">
-                <Loader className="w-8 h-8 text-blue-600 animate-spin" />
+              <div className="flex items-center justify-center py-6">
+                <Loader className="w-5 h-5 text-blue-600 animate-spin" />
               </div>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {filteredPOs.length === 0 ? (
-                  <div className="text-center py-12">
-                    <AlertCircle className="w-12 h-12 text-gray-400 mb-3" />
+                  <div className="text-center py-6">
+                    <AlertCircle className="w-5 h-5 text-gray-400 mb-3" />
                     <p className="text-gray-600">No purchase orders found matching the filters</p>
                   </div>
                 ) : (
@@ -670,16 +649,16 @@ const GRNAddPage = () => {
                     <div
                       key={po.id}
                       onClick={() => handlePOSelection(po)}
-                      className={`p-4 border rounded-lg cursor-pointer transition-all ${selectedPO?.id === po.id
-                          ? 'border-blue-500 bg-blue-50 shadow-md'
-                          : 'border-gray-200 hover:border-blue-300 hover:shadow-md'
+                      className={`p-3 border rounded-lg cursor-pointer ${selectedPO?.id === po.id
+                          ? 'border-blue-500 bg-blue-50'
+                          : 'border-gray-200 hover:border-blue-300'
                         }`}
                     >
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
                           <div className="flex items-center gap-3 mb-2">
-                            <h3 className="text-lg font-semibold text-gray-900">{po.po_number}</h3>
-                            <span className={`px-2 py-1 text-xs font-medium rounded-full ${po.status === 'open' ? 'bg-green-100 text-green-700' :
+                            <h3 className="text-sm font-semibold text-gray-900">{po.po_number}</h3>
+                            <span className={`px-1.5 py-0.5 text-xs font-medium rounded ${po.status === 'open' ? 'bg-green-100 text-green-700' :
                                 'bg-yellow-100 text-yellow-700'
                               }`}>
                               {(po.status ?? '').replace('_', ' ').toUpperCase()}
@@ -722,14 +701,13 @@ const GRNAddPage = () => {
             )}
 
             {selectedPO && (
-              <div className="mt-6 flex justify-end">
-                <button
+              <div className="mt-3 flex justify-end">
+                <Button
                   onClick={() => setStep('grn_details')}
-                  className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                 >
                   Continue
-                  <ChevronRight className="w-5 h-5" />
-                </button>
+                  <ChevronRight />
+                </Button>
               </div>
             )}
           </div>
@@ -737,12 +715,12 @@ const GRNAddPage = () => {
 
         {/* Step 2: GRN Details */}
         {step === 'grn_details' && (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {/* PO Summary */}
-            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-3 border border-blue-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Selected PO: {formData.po_number}</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Selected PO: {formData.po_number}</h3>
                   <div className="grid grid-cols-4 gap-2 text-sm">
                     <div>
                       <span className="text-gray-600">Vendor:</span>
@@ -762,20 +740,19 @@ const GRNAddPage = () => {
                     </div>
                   </div>
                 </div>
-                <button
+                <Button
+                  variant="outline"
                   onClick={() => setStep('po_selection')}
-                  className="flex items-center gap-2 px-4 py-2 text-blue-700 bg-white border border-blue-300 rounded-lg hover:bg-blue-50"
                 >
-                  <Edit className="w-4 h-4" />
+                  <Edit />
                   Change PO
-                </button>
+                </Button>
               </div>
             </div>
 
             {/* Receipt Details */}
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-              <h2 className="text-xl font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <Package className="w-5 h-5 text-green-600" />
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
+              <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 Receipt Details
               </h2>
 
@@ -788,7 +765,7 @@ const GRNAddPage = () => {
                     type="date"
                     value={formData.receipt_date}
                     onChange={(e) => handleInputChange('receipt_date', e.target.value)}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${errors.receipt_date ? 'border-red-500' : 'border-gray-300'
+                    className={`w-full px-3 py-2 border rounded-lg ${errors.receipt_date ? 'border-red-500' : 'border-gray-300'
                       }`}
                   />
                 </div>
@@ -798,7 +775,7 @@ const GRNAddPage = () => {
                     type="time"
                     value={formData.receipt_time}
                     onChange={(e) => handleInputChange('receipt_time', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -807,7 +784,7 @@ const GRNAddPage = () => {
                     type="text"
                     value={formData.received_by}
                     readOnly
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100"
+                    className="h-8 w-full bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -817,16 +794,15 @@ const GRNAddPage = () => {
                     value={formData.gate_entry_no}
                     onChange={(e) => handleInputChange('gate_entry_no', e.target.value)}
                     placeholder="Optional"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
             </div>
 
             {/* Invoice Details */}
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-              <h2 className="text-xl font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <Receipt className="w-5 h-5 text-purple-600" />
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
+              <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 Invoice Details
               </h2>
 
@@ -839,7 +815,7 @@ const GRNAddPage = () => {
                     type="text"
                     value={formData.invoice_number}
                     onChange={(e) => handleInputChange('invoice_number', e.target.value)}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${errors.invoice_number ? 'border-red-500' : 'border-gray-300'
+                    className={`w-full px-3 py-2 border rounded-lg ${errors.invoice_number ? 'border-red-500' : 'border-gray-300'
                       }`}
                   />
                 </div>
@@ -851,7 +827,7 @@ const GRNAddPage = () => {
                     type="date"
                     value={formData.invoice_date}
                     onChange={(e) => handleInputChange('invoice_date', e.target.value)}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${errors.invoice_date ? 'border-red-500' : 'border-gray-300'
+                    className={`w-full px-3 py-2 border rounded-lg ${errors.invoice_date ? 'border-red-500' : 'border-gray-300'
                       }`}
                   />
                 </div>
@@ -863,7 +839,7 @@ const GRNAddPage = () => {
                     type="number"
                     value={formData.invoice_value}
                     onChange={(e) => handleInputChange('invoice_value', parseFloat(e.target.value))}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${errors.invoice_value ? 'border-red-500' : 'border-gray-300'
+                    className={`w-full px-3 py-2 border rounded-lg ${errors.invoice_value ? 'border-red-500' : 'border-gray-300'
                       }`}
                   />
                 </div>
@@ -871,9 +847,8 @@ const GRNAddPage = () => {
             </div>
 
             {/* Transporter Details */}
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-              <h2 className="text-xl font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <Truck className="w-5 h-5 text-orange-600" />
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
+              <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 Transporter Details
               </h2>
 
@@ -884,7 +859,7 @@ const GRNAddPage = () => {
                     type="text"
                     value={formData.transporter_name}
                     onChange={(e) => handleInputChange('transporter_name', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -894,7 +869,7 @@ const GRNAddPage = () => {
                     value={formData.vehicle_number}
                     onChange={(e) => handleInputChange('vehicle_number', e.target.value)}
                     placeholder="MH-12-AB-1234"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -903,7 +878,7 @@ const GRNAddPage = () => {
                     type="text"
                     value={formData.driver_name}
                     onChange={(e) => handleInputChange('driver_name', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -913,7 +888,7 @@ const GRNAddPage = () => {
                     value={formData.driver_mobile}
                     onChange={(e) => handleInputChange('driver_mobile', e.target.value)}
                     placeholder="+91 98765 43210"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -922,7 +897,7 @@ const GRNAddPage = () => {
                     type="text"
                     value={formData.lr_number}
                     onChange={(e) => handleInputChange('lr_number', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -931,90 +906,89 @@ const GRNAddPage = () => {
                     type="date"
                     value={formData.lr_date}
                     onChange={(e) => handleInputChange('lr_date', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
             </div>
 
             {/* Line Items */}
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-              <h2 className="text-xl font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <BarChart3 className="w-5 h-5 text-indigo-600" />
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
+              <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 Line Items - Material Receipt
               </h2>
 
               {errors.line_items && (
                 <div className="mb-2 p-3 bg-red-50 border border-red-200 rounded-lg flex items-center gap-2">
-                  <AlertCircle className="w-5 h-5 text-red-600" />
+                  <AlertCircle className="w-4 h-4 text-red-600" />
                   <span className="text-sm text-red-700">{errors.line_items}</span>
                 </div>
               )}
 
               <div className="overflow-x-auto">
-                <table className="w-full border-collapse">
+                <table className="of-table">
                   <thead>
                     <tr className="bg-gray-100">
-                      <th className="text-left text-xs font-semibold text-gray-700 p-3 border-b">Item</th>
-                      <th className="text-center text-xs font-semibold text-gray-700 p-3 border-b">Unit</th>
-                      <th className="text-right text-xs font-semibold text-gray-700 p-3 border-b">Ordered</th>
-                      <th className="text-right text-xs font-semibold text-gray-700 p-3 border-b">Pending</th>
-                      <th className="text-right text-xs font-semibold text-gray-700 p-3 border-b">Receiving</th>
-                      <th className="text-left text-xs font-semibold text-gray-700 p-3 border-b">Batch No</th>
-                      <th className="text-left text-xs font-semibold text-gray-700 p-3 border-b">Lot No</th>
-                      <th className="text-left text-xs font-semibold text-gray-700 p-3 border-b">Storage</th>
-                      <th className="text-center text-xs font-semibold text-gray-700 p-3 border-b">Action</th>
+                      <th>Item</th>
+                      <th className="text-center">Unit</th>
+                      <th className="text-right">Ordered</th>
+                      <th className="text-right">Pending</th>
+                      <th className="text-right">Receiving</th>
+                      <th>Batch No</th>
+                      <th>Lot No</th>
+                      <th>Storage</th>
+                      <th className="text-center">Action</th>
                     </tr>
                   </thead>
                   <tbody>
                     {(formData.line_items ?? []).map((item, index) => (
                       <tr key={item.id} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-                        <td className="p-3 border-b">
+                        <td>
                           <div>
-                            <p className="text-sm font-medium text-gray-900">{item.item_code}</p>
+                            <p className="font-medium text-gray-900">{item.item_code}</p>
                             <p className="text-xs text-gray-500">{item.item_name}</p>
                           </div>
                         </td>
-                        <td className="p-3 border-b text-center text-sm">{item.unit}</td>
-                        <td className="p-3 border-b text-right text-sm">{(item.po_quantity ?? 0).toLocaleString()}</td>
-                        <td className="p-3 border-b text-right text-sm font-medium text-blue-700">
+                        <td className="text-center">{item.unit}</td>
+                        <td className="text-right">{(item.po_quantity ?? 0).toLocaleString()}</td>
+                        <td className="text-right font-medium text-blue-700">
                           {(item.pending_quantity ?? 0).toLocaleString()}
                         </td>
-                        <td className="p-3 border-b">
+                        <td>
                           <input
                             type="number"
                             value={item.receiving_now}
                             onChange={(e) => handleLineItemChange(index, 'receiving_now', parseFloat(e.target.value) || 0)}
                             max={item.pending_quantity}
-                            className={`w-24 px-2 py-1 border rounded text-sm text-right focus:ring-2 focus:ring-blue-500 ${errors[`line_item_${index}_receiving`] ? 'border-red-500' : 'border-gray-300'
+                            className={`w-24 px-2 py-1 border rounded text-right ${errors[`line_item_${index}_receiving`] ? 'border-red-500' : 'border-gray-300'
                               }`}
                           />
                         </td>
-                        <td className="p-3 border-b">
+                        <td>
                           <input
                             type="text"
                             value={item.batch_number}
                             onChange={(e) => handleLineItemChange(index, 'batch_number', e.target.value)}
                             placeholder="Batch..."
-                            className={`w-32 px-2 py-1 border rounded text-sm focus:ring-2 focus:ring-blue-500 ${errors[`line_item_${index}_batch`] ? 'border-red-500' : 'border-gray-300'
+                            className={`w-32 px-2 py-1 border rounded ${errors[`line_item_${index}_batch`] ? 'border-red-500' : 'border-gray-300'
                               }`}
                           />
                         </td>
-                        <td className="p-3 border-b">
+                        <td>
                           <input
                             type="text"
                             value={item.lot_number}
                             onChange={(e) => handleLineItemChange(index, 'lot_number', e.target.value)}
                             placeholder="Lot..."
-                            className={`w-32 px-2 py-1 border rounded text-sm focus:ring-2 focus:ring-blue-500 ${errors[`line_item_${index}_lot`] ? 'border-red-500' : 'border-gray-300'
+                            className={`w-32 px-2 py-1 border rounded ${errors[`line_item_${index}_lot`] ? 'border-red-500' : 'border-gray-300'
                               }`}
                           />
                         </td>
-                        <td className="p-3 border-b">
+                        <td>
                           <select
                             value={item.storage_location}
                             onChange={(e) => handleLineItemChange(index, 'storage_location', e.target.value)}
-                            className="w-full px-2 py-1 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-blue-500"
+                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           >
                             {(storageLocations.includes(item.storage_location)
                               ? storageLocations
@@ -1024,13 +998,12 @@ const GRNAddPage = () => {
                             ))}
                           </select>
                         </td>
-                        <td className="p-3 border-b text-center">
+                        <td className="text-center">
                           <div className="flex gap-1">
                             <button
                               onClick={() => handleLineItemChange(index, 'accept_reject', 'accept')}
                               className={`p-1 rounded ${item.accept_reject === 'accept' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'
                                 }`}
-
                             >
                               <CheckCircle className="w-4 h-4" />
                             </button>
@@ -1038,7 +1011,6 @@ const GRNAddPage = () => {
                               onClick={() => handleLineItemChange(index, 'accept_reject', 'reject')}
                               className={`p-1 rounded ${item.accept_reject === 'reject' ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-600'
                                 }`}
-
                             >
                               <XCircle className="w-4 h-4" />
                             </button>
@@ -1052,9 +1024,8 @@ const GRNAddPage = () => {
             </div>
 
             {/* Document Upload */}
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-              <h2 className="text-xl font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <Upload className="w-5 h-5 text-gray-600" />
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
+              <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 Documents
               </h2>
 
@@ -1096,12 +1067,14 @@ const GRNAddPage = () => {
                     {(formData.documents ?? []).map(doc => (
                       <div key={doc.id} className="flex items-center justify-between p-2 bg-gray-50 rounded border">
                         <span className="text-sm text-gray-700 truncate">{doc.document_name}</span>
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => removeDocument(doc.id)}
-                          className="p-1 text-red-600 hover:bg-red-50 rounded"
+                          className="text-red-700"
                         >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                          <Trash2 />
+                        </Button>
                       </div>
                     ))}
                   </div>
@@ -1110,9 +1083,9 @@ const GRNAddPage = () => {
             </div>
 
             {/* Notes */}
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-              <h2 className="text-xl font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <FileCheck className="w-5 h-5 text-gray-600" />
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
+              <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                <FileCheck className="w-4 h-4 text-gray-600" />
                 Notes
               </h2>
               <textarea
@@ -1120,44 +1093,42 @@ const GRNAddPage = () => {
                 onChange={(e) => handleInputChange('notes', e.target.value)}
                 rows={4}
                 placeholder="Add any additional notes or comments..."
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
             {/* Navigation Buttons */}
             <div className="flex items-center justify-between">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setStep('po_selection')}
-                className="flex items-center gap-2 px-3 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
               >
-                <ArrowLeft className="w-5 h-5" />
+                <ArrowLeft />
                 Back
-              </button>
+              </Button>
               <div className="flex gap-3">
-                <button
+                <Button
+                  variant="outline"
                   onClick={() => handleSubmit('draft')}
                   disabled={saving}
-                  className="flex items-center gap-2 px-3 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
                 >
-                  <Save className="w-5 h-5" />
+                  <Save />
                   Save Receipt
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={() => handleSubmit('inspection')}
                   disabled={saving}
-                  className="flex items-center gap-2 px-3 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 disabled:opacity-50"
                 >
-                  {saving ? <Loader className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
+                  {saving ? <Loader className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                   Save & Inspect
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={() => handleSubmit('accept_post')}
                   disabled={saving}
-                  className="flex items-center gap-2 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
                 >
-                  {saving ? <Loader className="w-5 h-5 animate-spin" /> : <CheckCircle className="w-5 h-5" />}
+                  {saving ? <Loader className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
                   Accept & Post
-                </button>
+                </Button>
               </div>
             </div>
           </div>

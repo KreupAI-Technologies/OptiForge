@@ -1,8 +1,9 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
-import { Key, User, Calendar, AlertCircle, CheckCircle } from 'lucide-react';
+import { Key, Calendar, AlertCircle, CheckCircle } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
 
 function parseAccessZones(raw: unknown): string[] {
@@ -226,53 +227,53 @@ export default function Page() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900">Access Cards Management</h1>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Access Cards Management</h1>
         <p className="text-sm text-gray-600 mt-1">Manage and track access control cards</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading access cards…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-          <p className="text-sm font-medium text-blue-600">Total Cards</p>
-          <p className="text-2xl font-bold text-blue-900 mt-1">{stats.total}</p>
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Total Cards</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
         </div>
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
-          <p className="text-sm font-medium text-green-600">Active</p>
-          <p className="text-2xl font-bold text-green-900 mt-1">{stats.active}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Active</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.active}</p>
         </div>
-        <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg p-3 border border-gray-200">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <p className="text-sm font-medium text-gray-600">Inactive</p>
-          <p className="text-2xl font-bold text-gray-900 mt-1">{stats.inactive}</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.inactive}</p>
         </div>
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
-          <p className="text-sm font-medium text-red-600">Lost</p>
-          <p className="text-2xl font-bold text-red-900 mt-1">{stats.lost}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Lost</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.lost}</p>
         </div>
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
-          <p className="text-sm font-medium text-orange-600">Expired</p>
-          <p className="text-2xl font-bold text-orange-900 mt-1">{stats.expired}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Expired</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.expired}</p>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-            <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Status</option>
               <option value="active">Active</option>
               <option value="inactive">Inactive</option>
@@ -282,7 +283,7 @@ export default function Page() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Card Type</label>
-            <select value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Types</option>
               <option value="employee">Employee</option>
               <option value="contractor">Contractor</option>
@@ -292,7 +293,7 @@ export default function Page() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Access Level</label>
-            <select value={selectedAccessLevel} onChange={(e) => setSelectedAccessLevel(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select value={selectedAccessLevel} onChange={(e) => setSelectedAccessLevel(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Levels</option>
               <option value="basic">Basic</option>
               <option value="standard">Standard</option>
@@ -301,9 +302,9 @@ export default function Page() {
             </select>
           </div>
           <div className="flex items-end">
-            <button onClick={() => setShowAdd(true)} className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
+            <Button onClick={() => setShowAdd(true)} className="w-full">
               Issue New Card
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -314,15 +315,15 @@ export default function Page() {
           const expiringSoon = daysUntilExpiry !== null && daysUntilExpiry <= 30 && daysUntilExpiry > 0;
 
           return (
-            <div key={card.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+            <div key={card.id} className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <div className="h-12 w-12 bg-blue-50 rounded-lg flex items-center justify-center">
-                      <Key className="h-6 w-6 text-blue-600" />
+                    <div className="flex-shrink-0 text-gray-400">
+                      <Key className="h-4 w-4" />
                     </div>
                     <div>
-                      <h3 className="text-lg font-bold text-gray-900">{card.issuedTo}</h3>
+                      <h3 className="text-sm font-semibold text-gray-900">{card.issuedTo}</h3>
                       <p className="text-sm text-gray-600">Card: {card.cardNumber} • {card.employeeCode}</p>
                     </div>
                   </div>
@@ -333,7 +334,7 @@ export default function Page() {
                     <span className={`px-2 py-1 text-xs font-semibold rounded ${accessLevelColors[card.accessLevel]}`}>
                       {(card.accessLevel ?? '').charAt(0).toUpperCase() + (card.accessLevel ?? '').slice(1)} Access
                     </span>
-                    <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[card.status]}`}>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[card.status]}`}>
                       {(card.status ?? '').charAt(0).toUpperCase() + (card.status ?? '').slice(1)}
                     </span>
                     {expiringSoon && (
@@ -346,39 +347,39 @@ export default function Page() {
                 </div>
                 {card.expiryDate && (
                   <div className="text-right">
-                    <p className="text-xs text-gray-500 uppercase font-medium mb-1">Expires On</p>
-                    <p className="text-lg font-bold text-blue-600">{dateText(card.expiryDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
+                    <p className="text-xs text-gray-500 font-medium mb-1">Expires On</p>
+                    <p className="text-base font-semibold text-blue-600">{dateText(card.expiryDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
                   </div>
                 )}
               </div>
 
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2 py-4 border-y border-gray-200">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2 py-3 border-y border-gray-200">
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Department</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Department</p>
                   <p className="text-sm font-semibold text-gray-900">{card.department}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Designation</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Designation</p>
                   <p className="text-sm font-semibold text-gray-900">{card.designation}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Issue Date</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Issue Date</p>
                   <p className="text-sm font-semibold text-gray-900 flex items-center gap-1">
                     <Calendar className="h-4 w-4 text-gray-500" />
                     {dateText(card.issueDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Location</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Location</p>
                   <p className="text-sm font-semibold text-gray-900">{card.location}</p>
                 </div>
               </div>
 
               <div className="mb-2">
-                <p className="text-xs text-gray-500 uppercase font-medium mb-2">Access Zones</p>
+                <p className="text-xs text-gray-500 font-medium mb-2">Access Zones</p>
                 <div className="flex flex-wrap gap-2">
                   {(card.accessZones ?? []).map((zone, idx) => (
-                    <span key={idx} className="flex items-center gap-1 px-3 py-1 bg-green-50 text-green-700 text-xs rounded-full border border-green-200">
+                    <span key={idx} className="flex items-center gap-1 px-1.5 py-0.5 bg-green-50 text-green-700 text-xs rounded border border-green-200">
                       <CheckCircle className="h-3 w-3" />
                       {zone}
                     </span>
@@ -388,14 +389,14 @@ export default function Page() {
 
               {card.lastUsed && (
                 <div className="bg-gray-50 rounded-lg p-3 mb-2">
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Last Used</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Last Used</p>
                   <p className="text-sm font-semibold text-gray-900">{card.lastUsed}</p>
                 </div>
               )}
 
               {card.remarks && (
                 <div className="bg-yellow-50 rounded-lg p-3 mb-2 border border-yellow-200">
-                  <p className="text-xs text-yellow-700 uppercase font-medium mb-1 flex items-center gap-1">
+                  <p className="text-xs text-yellow-700 font-medium mb-1 flex items-center gap-1 capitalize">
                     <AlertCircle className="h-3 w-3" />
                     Remarks
                   </p>
@@ -406,27 +407,27 @@ export default function Page() {
               <div className="flex gap-2">
                 {card.status === 'active' && (
                   <>
-                    <button onClick={() => setSelected(card)} className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">
+                    <Button variant="outline" onClick={() => setSelected(card)}>
                       View Access Log
-                    </button>
-                    <button onClick={() => handleDeactivate(card)} className="px-4 py-2 border border-red-300 text-red-700 rounded-lg hover:bg-red-50 font-medium text-sm">
+                    </Button>
+                    <Button variant="outline" onClick={() => handleDeactivate(card)} className="text-red-700">
                       Deactivate
-                    </button>
+                    </Button>
                   </>
                 )}
                 {card.status === 'lost' && (
-                  <button onClick={() => handleReplace(card)} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
+                  <Button onClick={() => handleReplace(card)}>
                     Issue Replacement
-                  </button>
+                  </Button>
                 )}
                 {card.status === 'expired' && (
-                  <button onClick={() => handleRenew(card)} className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium text-sm">
+                  <Button onClick={() => handleRenew(card)}>
                     Renew Card
-                  </button>
+                  </Button>
                 )}
-                <button onClick={() => setSelected(card)} className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">
+                <Button variant="outline" onClick={() => setSelected(card)}>
                   View Details
-                </button>
+                </Button>
               </div>
             </div>
           );
@@ -434,114 +435,114 @@ export default function Page() {
       </div>
 
       {selected && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setSelected(null)}>
-          <div className="bg-white rounded-lg shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-start justify-between mb-4">
-              <h2 className="text-xl font-bold text-gray-900">Access Card Details</h2>
-              <button onClick={() => setSelected(null)} className="text-gray-400 hover:text-gray-600 text-2xl leading-none">×</button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" onClick={() => setSelected(null)}>
+          <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto p-3" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start justify-between mb-2">
+              <h2 className="text-base font-semibold text-gray-900">Access Card Details</h2>
+              <button onClick={() => setSelected(null)} className="text-gray-400 hover:text-gray-600 text-xl leading-none">×</button>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Issued To</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Issued To</p>
                 <p className="text-sm font-semibold text-gray-900">{selected.issuedTo}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Card Number</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Card Number</p>
                 <p className="text-sm font-semibold text-gray-900">{selected.cardNumber}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Employee Code</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Employee Code</p>
                 <p className="text-sm font-semibold text-gray-900">{selected.employeeCode}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Card Type</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Card Type</p>
                 <p className="text-sm font-semibold text-gray-900">{selected.cardType}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Access Level</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Access Level</p>
                 <p className="text-sm font-semibold text-gray-900">{selected.accessLevel}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Department</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Department</p>
                 <p className="text-sm font-semibold text-gray-900">{selected.department}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Designation</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Designation</p>
                 <p className="text-sm font-semibold text-gray-900">{selected.designation}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Status</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Status</p>
                 <p className="text-sm font-semibold text-gray-900">{selected.status}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Issue Date</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Issue Date</p>
                 <p className="text-sm font-semibold text-gray-900">{selected.issueDate}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Expiry Date</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Expiry Date</p>
                 <p className="text-sm font-semibold text-gray-900">{selected.expiryDate || '—'}</p>
               </div>
               <div className="md:col-span-2">
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Access Zones</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Access Zones</p>
                 <p className="text-sm font-semibold text-gray-900">{(selected.accessZones ?? []).join(', ') || '—'}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Last Used</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Last Used</p>
                 <p className="text-sm font-semibold text-gray-900">{selected.lastUsed || '—'}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Location</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Location</p>
                 <p className="text-sm font-semibold text-gray-900">{selected.location}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Issued By</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Issued By</p>
                 <p className="text-sm font-semibold text-gray-900">{selected.issuedBy}</p>
               </div>
               <div className="md:col-span-2">
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Remarks</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Remarks</p>
                 <p className="text-sm font-semibold text-gray-900">{selected.remarks || '—'}</p>
               </div>
             </div>
-            <div className="flex justify-end mt-5">
-              <button onClick={() => setSelected(null)} className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">
+            <div className="flex justify-end mt-3">
+              <Button variant="outline" onClick={() => setSelected(null)}>
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         </div>
       )}
 
       {showAdd && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setShowAdd(false)}>
-          <div className="bg-white rounded-lg shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-start justify-between mb-4">
-              <h2 className="text-xl font-bold text-gray-900">Issue New Card</h2>
-              <button onClick={() => setShowAdd(false)} className="text-gray-400 hover:text-gray-600 text-2xl leading-none">×</button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" onClick={() => setShowAdd(false)}>
+          <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto p-3" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start justify-between mb-2">
+              <h2 className="text-base font-semibold text-gray-900">Issue New Card</h2>
+              <button onClick={() => setShowAdd(false)} className="text-gray-400 hover:text-gray-600 text-xl leading-none">×</button>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Issued To</label>
-                <input value={addForm.issuedTo} onChange={(e) => setAddForm({ ...addForm, issuedTo: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <input value={addForm.issuedTo} onChange={(e) => setAddForm({ ...addForm, issuedTo: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Card Number</label>
-                <input value={addForm.cardNumber} onChange={(e) => setAddForm({ ...addForm, cardNumber: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <input value={addForm.cardNumber} onChange={(e) => setAddForm({ ...addForm, cardNumber: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Employee Code</label>
-                <input value={addForm.employeeCode} onChange={(e) => setAddForm({ ...addForm, employeeCode: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <input value={addForm.employeeCode} onChange={(e) => setAddForm({ ...addForm, employeeCode: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>
-                <input value={addForm.department} onChange={(e) => setAddForm({ ...addForm, department: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <input value={addForm.department} onChange={(e) => setAddForm({ ...addForm, department: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Designation</label>
-                <input value={addForm.designation} onChange={(e) => setAddForm({ ...addForm, designation: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <input value={addForm.designation} onChange={(e) => setAddForm({ ...addForm, designation: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Card Type</label>
-                <select value={addForm.cardType} onChange={(e) => setAddForm({ ...addForm, cardType: e.target.value as AccessCard['cardType'] })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <select value={addForm.cardType} onChange={(e) => setAddForm({ ...addForm, cardType: e.target.value as AccessCard['cardType'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                   <option value="employee">Employee</option>
                   <option value="contractor">Contractor</option>
                   <option value="visitor">Visitor</option>
@@ -550,7 +551,7 @@ export default function Page() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Access Level</label>
-                <select value={addForm.accessLevel} onChange={(e) => setAddForm({ ...addForm, accessLevel: e.target.value as AccessCard['accessLevel'] })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <select value={addForm.accessLevel} onChange={(e) => setAddForm({ ...addForm, accessLevel: e.target.value as AccessCard['accessLevel'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                   <option value="basic">Basic</option>
                   <option value="standard">Standard</option>
                   <option value="elevated">Elevated</option>
@@ -559,25 +560,25 @@ export default function Page() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Location</label>
-                <input value={addForm.location} onChange={(e) => setAddForm({ ...addForm, location: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <input value={addForm.location} onChange={(e) => setAddForm({ ...addForm, location: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Issued By</label>
-                <input value={addForm.issuedBy} onChange={(e) => setAddForm({ ...addForm, issuedBy: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <input value={addForm.issuedBy} onChange={(e) => setAddForm({ ...addForm, issuedBy: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div className="md:col-span-2">
                 <label className="block text-sm font-medium text-gray-700 mb-1">Access Zones</label>
-                <input value={addForm.accessZones} onChange={(e) => setAddForm({ ...addForm, accessZones: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <input value={addForm.accessZones} onChange={(e) => setAddForm({ ...addForm, accessZones: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 <p className="text-xs text-gray-500 mt-1">Comma-separated list of zones (e.g. Lobby, Floor 2, Server Room)</p>
               </div>
             </div>
-            <div className="flex justify-end gap-2 mt-5">
-              <button onClick={() => setShowAdd(false)} className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">
+            <div className="flex justify-end gap-2 mt-3">
+              <Button variant="outline" onClick={() => setShowAdd(false)}>
                 Cancel
-              </button>
-              <button onClick={handleAdd} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
+              </Button>
+              <Button onClick={handleAdd}>
                 Save
-              </button>
+              </Button>
             </div>
           </div>
         </div>

@@ -45,7 +45,7 @@ const TONE: Record<string, string> = {
   cancelled: 'bg-gray-100 text-gray-600',
 };
 const Status = ({ s }: { s: string }) => (
-  <span className={`px-2 py-0.5 rounded-full text-xs whitespace-nowrap ${TONE[s] ?? 'bg-gray-100 text-gray-700'}`}>{s}</span>
+  <span className={`px-1.5 py-0.5 rounded text-xs whitespace-nowrap ${TONE[s] ?? 'bg-gray-100 text-gray-700'}`}>{s}</span>
 );
 
 const inr = (v: unknown) => `₹${(Number(v) || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
@@ -256,9 +256,9 @@ export default function SalaryRevisionBoard({ view, title, subtitle }: { view: R
     });
 
   return (
-    <div className="w-full h-full px-3 py-2 space-y-3">
+    <div className="w-full h-full px-3 py-2 space-y-2">
       <BoardHeader
-        icon={<TrendingUp className="h-6 w-6 text-green-600" />}
+        icon={<TrendingUp className="h-4 w-4 text-green-600" />}
         title={title}
         subtitle={subtitle}
         onRefresh={load}
@@ -271,7 +271,7 @@ export default function SalaryRevisionBoard({ view, title, subtitle }: { view: R
       <div className="flex flex-wrap gap-2 items-center">
         <SearchBox value={search} onChange={setSearch} />
         {view !== 'assignments' && (
-          <select className="border rounded-lg px-2 py-2 text-sm" value={status} onChange={(e) => setStatus(e.target.value)}>
+          <select className="h-8 rounded border border-gray-300 px-2 text-sm" value={status} onChange={(e) => setStatus(e.target.value)}>
             {(view === 'letters' ? ['all', 'pending', 'sent'] : ['all', 'proposed', 'approved', 'implemented', 'cancelled']).map((s) => (
               <option key={s} value={s}>
                 {s === 'all' ? 'All' : s === 'pending' ? 'Not sent' : s}
@@ -292,21 +292,21 @@ export default function SalaryRevisionBoard({ view, title, subtitle }: { view: R
             const open = openByEmployee.get(e.id);
             return (
               <tr key={e.id} className="border-t">
-                <td className="px-3 py-2">
+                <td>
                   <input type="checkbox" aria-label={`Select ${empName(e)}`} checked={picked.has(e.id)} onChange={() => togglePick(e.id)} />
                 </td>
-                <td className="px-3 py-2">
+                <td>
                   <div className="font-medium">{empName(e)}</div>
                   <div className="text-xs text-gray-500">
                     {e.employeeCode} · {e.designation?.title ?? e.designation?.name ?? ''}
                   </div>
                 </td>
-                <td className="px-3 py-2">{e.department?.name ?? '—'}</td>
-                <td className="px-3 py-2">{inr(e.basicSalary)}</td>
-                <td className="px-3 py-2">{Number(e.grossSalary) > 0 ? inr(e.grossSalary) : <span className="text-red-600">not set</span>}</td>
-                <td className="px-3 py-2">{inr(e.ctc)}</td>
-                <td className="px-3 py-2">{open ? <span>{inr(open.revisedSalary)} from {open.effectiveDate} <Status s={open.status} /></span> : '—'}</td>
-                <td className="px-3 py-2">
+                <td>{e.department?.name ?? '—'}</td>
+                <td>{inr(e.basicSalary)}</td>
+                <td>{Number(e.grossSalary) > 0 ? inr(e.grossSalary) : <span className="text-red-600">not set</span>}</td>
+                <td>{inr(e.ctc)}</td>
+                <td>{open ? <span>{inr(open.revisedSalary)} from {open.effectiveDate} <Status s={open.status} /></span> : '—'}</td>
+                <td>
                   <div className="flex gap-1">
                     <button className={btnPrimary} disabled={!!open || !(Number(e.grossSalary) > 0)} onClick={() => setDialog({ kind: 'propose', employee: e })}>
                       Revise
@@ -329,16 +329,16 @@ export default function SalaryRevisionBoard({ view, title, subtitle }: { view: R
           {shown.map((r) =>
             view === 'letters' ? (
               <tr key={r.id} className="border-t">
-                <td className="px-3 py-2 font-mono text-xs">{r.details?.letterNumber ?? '—'}</td>
-                <td className="px-3 py-2">
+                <td className="font-mono">{r.details?.letterNumber ?? '—'}</td>
+                <td>
                   <div className="font-medium">{r.employeeName}</div>
                   <div className="text-xs text-gray-500">{r.employeeCode}</div>
                 </td>
-                <td className="px-3 py-2">{r.effectiveDate}</td>
-                <td className="px-3 py-2">{inr(r.revisedSalary)}</td>
-                <td className="px-3 py-2">{Number(r.incrementPercent).toFixed(2)}%</td>
-                <td className="px-3 py-2">{r.details?.letterSentAt ? fmtDate(r.details.letterSentAt) : <span className="text-amber-700">not sent</span>}</td>
-                <td className="px-3 py-2">
+                <td>{r.effectiveDate}</td>
+                <td>{inr(r.revisedSalary)}</td>
+                <td>{Number(r.incrementPercent).toFixed(2)}%</td>
+                <td>{r.details?.letterSentAt ? fmtDate(r.details.letterSentAt) : <span className="text-amber-700">not sent</span>}</td>
+                <td>
                   <div className="flex flex-wrap gap-1">
                     <button className={btn} onClick={() => setDialog({ kind: 'letter', row: r })}>
                       Preview
@@ -357,21 +357,21 @@ export default function SalaryRevisionBoard({ view, title, subtitle }: { view: R
               </tr>
             ) : (
               <tr key={r.id} className="border-t">
-                <td className="px-3 py-2">
+                <td>
                   <div className="font-medium">{r.employeeName}</div>
                   <div className="text-xs text-gray-500">
                     {r.employeeCode} · {r.department ?? ''}
                   </div>
                 </td>
-                <td className="px-3 py-2 capitalize">{r.details?.revisionType ?? '—'}</td>
-                <td className="px-3 py-2">{r.effectiveDate}</td>
-                <td className="px-3 py-2">{inr(r.currentSalary)}</td>
-                <td className="px-3 py-2">{inr(r.revisedSalary)}</td>
-                <td className="px-3 py-2">{Number(r.incrementPercent).toFixed(2)}%</td>
-                <td className="px-3 py-2">
+                <td className="capitalize">{r.details?.revisionType ?? '—'}</td>
+                <td>{r.effectiveDate}</td>
+                <td>{inr(r.currentSalary)}</td>
+                <td>{inr(r.revisedSalary)}</td>
+                <td>{Number(r.incrementPercent).toFixed(2)}%</td>
+                <td>
                   <Status s={r.status} />
                 </td>
-                <td className="px-3 py-2">{actions(r)}</td>
+                <td>{actions(r)}</td>
               </tr>
             ),
           )}

@@ -81,8 +81,6 @@ export type { TabPanelProps, Tab, TabContentProps } from './TabPanel';
 export { StepIndicator } from './StepIndicator';
 export type { StepIndicatorProps, Step } from './StepIndicator';
 
-export { BreadcrumbTrail } from './BreadcrumbTrail';
-export type { BreadcrumbTrailProps, BreadcrumbItem } from './BreadcrumbTrail';
 
 // ============================================================================
 // Phase 2 Components - Omnichannel Components
@@ -117,8 +115,6 @@ export type { TimelineViewProps, TimelineEvent } from './TimelineView';
 // Phase 3 Components - Mobile & Touch Optimization
 // ============================================================================
 
-export { ResponsiveDataTable } from './ResponsiveDataTable';
-export type { ResponsiveDataTableProps, Column as ResponsiveColumn } from './ResponsiveDataTable';
 
 export { TouchButton, IconButton, FloatingActionButton } from './TouchButton';
 export type { TouchButtonProps, IconButtonProps, FABProps } from './TouchButton';

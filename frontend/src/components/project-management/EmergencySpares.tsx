@@ -212,7 +212,7 @@ const EmergencySpares: React.FC<EmergencySparesProps> = ({ projectId }) => {
                                             {request.status === 'Pending Approval' && rejectingId !== request.id && (
                                                 <div className="flex gap-2">
                                                     <Button size="sm" variant="outline" disabled={busyId === request.id} onClick={() => handleAction(request.id, 'Approved')}>Approve</Button>
-                                                    <Button size="sm" className="bg-red-500 hover:bg-red-600 text-white" disabled={busyId === request.id} onClick={() => { setRejectingId(request.id); setRejectReason(''); }}>Reject</Button>
+                                                    <Button size="sm"  disabled={busyId === request.id} onClick={() => { setRejectingId(request.id); setRejectReason(''); }}>Reject</Button>
                                                 </div>
                                             )}
                                             {rejectingId === request.id && (
@@ -223,7 +223,7 @@ const EmergencySpares: React.FC<EmergencySparesProps> = ({ projectId }) => {
                                                         placeholder="Reason"
                                                         className="h-8 w-40"
                                                     />
-                                                    <Button size="sm" className="bg-red-500 hover:bg-red-600 text-white" disabled={!rejectReason.trim() || busyId === request.id} onClick={() => handleAction(request.id, 'Rejected', rejectReason.trim())}>Confirm</Button>
+                                                    <Button size="sm"  disabled={!rejectReason.trim() || busyId === request.id} onClick={() => handleAction(request.id, 'Rejected', rejectReason.trim())}>Confirm</Button>
                                                     <Button size="sm" variant="outline" onClick={() => setRejectingId(null)}>Cancel</Button>
                                                 </div>
                                             )}

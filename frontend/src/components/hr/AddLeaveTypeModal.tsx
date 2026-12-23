@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { X, Save, Calendar, AlertCircle } from 'lucide-react';
 
@@ -35,7 +36,7 @@ export function AddLeaveTypeModal({ isOpen, onClose, onSubmit, editData }: AddLe
     editData || {
       code: '',
       name: '',
-      icon: '🏖️',
+      icon: '',
       description: '',
       maxDaysPerYear: 0,
       maxConsecutiveDays: 0,
@@ -67,30 +68,28 @@ export function AddLeaveTypeModal({ isOpen, onClose, onSubmit, editData }: AddLe
     onClose();
   };
 
-  const leaveIcons = ['🏖️', '🏥', '👶', '🎉', '⚰️', '📚', '🏠', '💼', '🔄', '🌴'];
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl  w-full max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-green-600 to-teal-600 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-2">
-            <Calendar className="w-6 h-6" />
-            <h2 className="text-xl font-bold">{editData ? 'Edit' : 'Add New'} Leave Type</h2>
+            <Calendar className="w-4 h-4" />
+            <h2 className="text-base font-semibold">{editData ? 'Edit' : 'Add New'} Leave Type</h2>
           </div>
           <button
             onClick={onClose}
-            className="text-white hover:bg-white/20 p-1 rounded transition-colors"
+            className="text-gray-900 hover:bg-gray-100 p-1 rounded transition-colors"
           >
-            <X className="h-6 w-6" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
           {/* Basic Information */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Basic Information</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Basic Information</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -102,7 +101,7 @@ export function AddLeaveTypeModal({ isOpen, onClose, onSubmit, editData }: AddLe
                   onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
                   placeholder="e.g., EL, SL, CL"
                   maxLength={5}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent uppercase"
+                  className="h-8 w-full uppercase rounded border border-gray-300 px-2 text-sm"
                 />
                 <p className="text-xs text-gray-500 mt-1">Short code for this leave type (max 5 chars)</p>
               </div>
@@ -116,7 +115,7 @@ export function AddLeaveTypeModal({ isOpen, onClose, onSubmit, editData }: AddLe
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="e.g., Earned Leave"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -129,37 +128,15 @@ export function AddLeaveTypeModal({ isOpen, onClose, onSubmit, editData }: AddLe
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   rows={2}
                   placeholder="Brief description of this leave type..."
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Icon
-                </label>
-                <div className="grid grid-cols-10 gap-2">
-                  {leaveIcons.map((icon) => (
-                    <button
-                      key={icon}
-                      type="button"
-                      onClick={() => setFormData({ ...formData, icon })}
-                      className={`text-2xl p-2 rounded-lg border-2 transition-all ${
-                        formData.icon === icon
-                          ? 'border-green-500 bg-green-50'
-                          : 'border-gray-200 hover:border-gray-300'
-                      }`}
-                    >
-                      {icon}
-                    </button>
-                  ))}
-                </div>
               </div>
             </div>
           </div>
 
           {/* Entitlement */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Entitlement & Limits</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Entitlement & Limits</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -171,7 +148,7 @@ export function AddLeaveTypeModal({ isOpen, onClose, onSubmit, editData }: AddLe
                   onChange={(e) => setFormData({ ...formData, maxDaysPerYear: parseInt(e.target.value) || 0 })}
                   min="0"
                   max="365"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -184,7 +161,7 @@ export function AddLeaveTypeModal({ isOpen, onClose, onSubmit, editData }: AddLe
                   value={formData.maxConsecutiveDays}
                   onChange={(e) => setFormData({ ...formData, maxConsecutiveDays: parseInt(e.target.value) || 0 })}
                   min="0"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
                 <p className="text-xs text-gray-500 mt-1">0 = No limit</p>
               </div>
@@ -193,7 +170,7 @@ export function AddLeaveTypeModal({ isOpen, onClose, onSubmit, editData }: AddLe
 
           {/* Accrual */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Accrual Settings</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Accrual Settings</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -202,7 +179,7 @@ export function AddLeaveTypeModal({ isOpen, onClose, onSubmit, editData }: AddLe
                 <select
                   value={formData.accrualType}
                   onChange={(e) => setFormData({ ...formData, accrualType: e.target.value as any })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="none">No Accrual (Fixed Allocation)</option>
                   <option value="monthly">Monthly Accrual</option>
@@ -221,7 +198,7 @@ export function AddLeaveTypeModal({ isOpen, onClose, onSubmit, editData }: AddLe
                     onChange={(e) => setFormData({ ...formData, accrualRate: parseFloat(e.target.value) || 0 })}
                     step="0.5"
                     min="0"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               )}
@@ -230,7 +207,7 @@ export function AddLeaveTypeModal({ isOpen, onClose, onSubmit, editData }: AddLe
 
           {/* Features */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Leave Features</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Leave Features</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div className="flex items-start gap-3">
                 <input
@@ -238,7 +215,7 @@ export function AddLeaveTypeModal({ isOpen, onClose, onSubmit, editData }: AddLe
                   id="paidLeave"
                   checked={formData.paidLeave}
                   onChange={(e) => setFormData({ ...formData, paidLeave: e.target.checked })}
-                  className="mt-1 w-4 h-4 text-green-600 rounded focus:ring-green-500"
+                  className="mt-1 w-4 h-4 text-green-600 rounded"
                 />
                 <div className="flex-1">
                   <label htmlFor="paidLeave" className="font-medium text-gray-900 cursor-pointer">
@@ -254,7 +231,7 @@ export function AddLeaveTypeModal({ isOpen, onClose, onSubmit, editData }: AddLe
                   id="carryForward"
                   checked={formData.carryForward}
                   onChange={(e) => setFormData({ ...formData, carryForward: e.target.checked })}
-                  className="mt-1 w-4 h-4 text-green-600 rounded focus:ring-green-500"
+                  className="mt-1 w-4 h-4 text-green-600 rounded"
                 />
                 <div className="flex-1">
                   <label htmlFor="carryForward" className="font-medium text-gray-900 cursor-pointer">
@@ -274,7 +251,7 @@ export function AddLeaveTypeModal({ isOpen, onClose, onSubmit, editData }: AddLe
                     value={formData.carryForwardLimit}
                     onChange={(e) => setFormData({ ...formData, carryForwardLimit: parseInt(e.target.value) || 0 })}
                     min="0"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               )}
@@ -285,7 +262,7 @@ export function AddLeaveTypeModal({ isOpen, onClose, onSubmit, editData }: AddLe
                   id="encashable"
                   checked={formData.encashable}
                   onChange={(e) => setFormData({ ...formData, encashable: e.target.checked })}
-                  className="mt-1 w-4 h-4 text-green-600 rounded focus:ring-green-500"
+                  className="mt-1 w-4 h-4 text-green-600 rounded"
                 />
                 <div className="flex-1">
                   <label htmlFor="encashable" className="font-medium text-gray-900 cursor-pointer">
@@ -305,7 +282,7 @@ export function AddLeaveTypeModal({ isOpen, onClose, onSubmit, editData }: AddLe
                     value={formData.encashmentLimit}
                     onChange={(e) => setFormData({ ...formData, encashmentLimit: parseInt(e.target.value) || 0 })}
                     min="0"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               )}
@@ -316,7 +293,7 @@ export function AddLeaveTypeModal({ isOpen, onClose, onSubmit, editData }: AddLe
                   id="requiresApproval"
                   checked={formData.requiresApproval}
                   onChange={(e) => setFormData({ ...formData, requiresApproval: e.target.checked })}
-                  className="mt-1 w-4 h-4 text-green-600 rounded focus:ring-green-500"
+                  className="mt-1 w-4 h-4 text-green-600 rounded"
                 />
                 <div className="flex-1">
                   <label htmlFor="requiresApproval" className="font-medium text-gray-900 cursor-pointer">
@@ -332,7 +309,7 @@ export function AddLeaveTypeModal({ isOpen, onClose, onSubmit, editData }: AddLe
                   id="requiresDocumentation"
                   checked={formData.requiresDocumentation}
                   onChange={(e) => setFormData({ ...formData, requiresDocumentation: e.target.checked })}
-                  className="mt-1 w-4 h-4 text-green-600 rounded focus:ring-green-500"
+                  className="mt-1 w-4 h-4 text-green-600 rounded"
                 />
                 <div className="flex-1">
                   <label htmlFor="requiresDocumentation" className="font-medium text-gray-900 cursor-pointer">
@@ -346,7 +323,7 @@ export function AddLeaveTypeModal({ isOpen, onClose, onSubmit, editData }: AddLe
 
           {/* Applicability */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Applicability</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Applicability</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -355,7 +332,7 @@ export function AddLeaveTypeModal({ isOpen, onClose, onSubmit, editData }: AddLe
                 <select
                   value={formData.applicableFor}
                   onChange={(e) => setFormData({ ...formData, applicableFor: e.target.value as any })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Employees</option>
                   <option value="permanent">Permanent Only</option>
@@ -371,7 +348,7 @@ export function AddLeaveTypeModal({ isOpen, onClose, onSubmit, editData }: AddLe
                 <select
                   value={formData.isActive ? 'active' : 'inactive'}
                   onChange={(e) => setFormData({ ...formData, isActive: e.target.value === 'active' })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="active">Active</option>
                   <option value="inactive">Inactive</option>
@@ -383,7 +360,7 @@ export function AddLeaveTypeModal({ isOpen, onClose, onSubmit, editData }: AddLe
           {/* Info Box */}
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
             <div className="flex gap-3">
-              <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+              <AlertCircle className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
               <div className="text-sm text-blue-800">
                 <p className="font-semibold mb-1">Important Notes</p>
                 <ul className="list-disc ml-4 space-y-1 text-xs">
@@ -399,12 +376,12 @@ export function AddLeaveTypeModal({ isOpen, onClose, onSubmit, editData }: AddLe
 
         {/* Footer */}
         <div className="sticky bottom-0 bg-gray-50 px-3 py-2 flex justify-end gap-3 border-t border-gray-200 rounded-b-lg">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 font-medium transition-colors"
           >
             Cancel
-          </button>
+          </Button>
           <button
             onClick={handleSubmit}
             disabled={!isFormValid}

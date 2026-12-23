@@ -1,11 +1,12 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { Download, RefreshCw, Search } from 'lucide-react'
+import { RefreshCw, Search } from 'lucide-react';
 import { estimationPricingService, type PricingStatus } from '@/services/estimation-pricing.service'
 import { byCustomer, marginRow, totals, type MarginRow, type MarginStatus } from '@/components/estimation/margin-insights'
-import { exportToCsv } from '@/lib/export'
 
 const STATUSES: Array<PricingStatus | 'all'> = ['all', 'Draft', 'Pending Approval', 'Approved', 'Sent to Customer', 'Accepted', 'Declined', 'Rejected']
 
@@ -21,9 +22,9 @@ const pct = (n: number) => `${n.toFixed(1)}%`
 
 function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-3">
+    <div className="bg-white rounded-lg border border-gray-200 p-3">
       <p className="text-sm text-gray-600">{label}</p>
-      <p className="text-2xl font-bold text-gray-900">{value}</p>
+      <p className="text-xl font-semibold text-gray-900">{value}</p>
       {note && <p className="text-xs text-gray-500 mt-0.5">{note}</p>}
     </div>
   )
@@ -67,45 +68,23 @@ export default function PricingMarginsPage() {
   const customers = byCustomer(shown)
 
   return (
-    <div className="w-full min-h-screen bg-gray-50 px-3 py-2 space-y-3">
+    <div className="p-3 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Pricing margins</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Pricing margins</h1>
           <p className="text-sm text-gray-600">
             Margin on cost of each price quote, after discount, against the target margin set on the quote. Markups come from{' '}
             <Link href="/estimation/pricing/markup" className="text-blue-600 hover:underline">markup rules</Link>.
           </p>
         </div>
         <div className="flex gap-2">
-          <button onClick={() => void load()} className="inline-flex items-center gap-1 px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white hover:bg-gray-50">
+          <Button variant="outline" onClick={() => void load()}>
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
-          </button>
-          <button
-            onClick={() =>
-              exportToCsv(
-                'pricing-margins',
-                shown.map((r) => ({
-                  Quote: r.pricingNumber,
-                  Title: r.title,
-                  Customer: r.customer,
-                  Status: r.status,
-                  Cost: r.cost,
-                  'Price before tax': r.price,
-                  Margin: r.margin,
-                  'Margin %': Number(r.marginPercent ?? 0).toFixed(2),
-                  'Target %': r.targetPercent ?? '',
-                })),
-              )
-            }
-            disabled={!shown.length}
-            className="inline-flex items-center gap-1 px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white hover:bg-gray-50 disabled:opacity-50"
-          >
-            <Download className="w-4 h-4" /> Export
-          </button>
+          </Button>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
         <Tile label="Quotes" value={String(t.quotes)} />
         <Tile label="Cost" value={money(t.cost)} />
         <Tile label="Margin" value={money(t.margin)} note={`${pct(t.marginPercent)} on cost`} />
@@ -119,10 +98,10 @@ export default function PricingMarginsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Quote, title or customer"
-            className="pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm"
+            className="h-8 pl-9 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
-        <select value={status} onChange={(e) => setStatus(e.target.value as PricingStatus | 'all')} className="px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white">
+        <select value={status} onChange={(e) => setStatus(e.target.value as PricingStatus | 'all')} className="h-8 rounded border border-gray-300 px-2 text-sm">
           {STATUSES.map((s) => (
             <option key={s} value={s}>{s === 'all' ? 'All statuses' : s}</option>
           ))}
@@ -132,49 +111,49 @@ export default function PricingMarginsPage() {
       {error && <div className="p-3 rounded-lg border border-red-200 bg-red-50 text-sm text-red-700">{error}</div>}
 
       {!loading && !error && shown.length === 0 ? (
-        <div className="bg-white rounded-xl border border-gray-200 p-6 text-sm text-gray-600">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 text-sm text-gray-600">
           No price quotes yet. Create one under <Link href="/estimation/pricing/add" className="text-blue-600 hover:underline">Pricing</Link>.
         </div>
       ) : (
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-3">
-          <section className="bg-white rounded-xl border border-gray-200 p-3 xl:col-span-2 overflow-x-auto">
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-2">
+          <section className="bg-white rounded-lg border border-gray-200 p-3 xl:col-span-2 overflow-x-auto">
             <h2 className="font-semibold text-gray-900 mb-2">By quote</h2>
-            <table className="w-full text-sm">
+            <DataGrid emptyText={null}>
               <thead>
-                <tr className="text-left text-xs text-gray-500 border-b border-gray-200">
-                  <th className="py-2 pr-3">Quote</th>
-                  <th className="py-2 pr-3">Customer</th>
-                  <th className="py-2 pr-3">Status</th>
-                  <th className="py-2 pr-3 text-right">Cost</th>
-                  <th className="py-2 pr-3 text-right">Margin</th>
-                  <th className="py-2 pr-3 text-right">Margin %</th>
-                  <th className="py-2 pr-3 text-right">Target</th>
-                  <th className="py-2 pr-3" />
+                <tr className="text-gray-500">
+                  <th className="pr-3">Quote</th>
+                  <th className="pr-3">Customer</th>
+                  <th className="pr-3">Status</th>
+                  <th className="pr-3 text-right">Cost</th>
+                  <th className="pr-3 text-right">Margin</th>
+                  <th className="pr-3 text-right">Margin %</th>
+                  <th className="pr-3 text-right">Target</th>
+                  <th className="pr-3" />
                 </tr>
               </thead>
               <tbody>
                 {shown.map((r) => (
-                  <tr key={r.id} className="border-b border-gray-100">
-                    <td className="py-2 pr-3">
+                  <tr key={r.id}>
+                    <td className="pr-3">
                       <Link href={`/estimation/pricing/view/${r.id}`} className="font-medium text-blue-600 hover:underline">{r.pricingNumber}</Link>
                       <div className="text-xs text-gray-500">{r.title}</div>
                     </td>
-                    <td className="py-2 pr-3 text-gray-700">{r.customer}</td>
-                    <td className="py-2 pr-3 text-gray-700">{r.status}</td>
-                    <td className="py-2 pr-3 text-right tabular-nums">{money(r.cost)}</td>
-                    <td className="py-2 pr-3 text-right tabular-nums">{money(r.margin)}</td>
-                    <td className="py-2 pr-3 text-right tabular-nums">{pct(r.marginPercent)}</td>
-                    <td className="py-2 pr-3 text-right tabular-nums">{r.targetPercent === null ? '-' : pct(r.targetPercent)}</td>
-                    <td className="py-2 pr-3">
+                    <td className="pr-3 text-gray-700">{r.customer}</td>
+                    <td className="pr-3 text-gray-700">{r.status}</td>
+                    <td className="pr-3 text-right tabular-nums">{money(r.cost)}</td>
+                    <td className="pr-3 text-right tabular-nums">{money(r.margin)}</td>
+                    <td className="pr-3 text-right tabular-nums">{pct(r.marginPercent)}</td>
+                    <td className="pr-3 text-right tabular-nums">{r.targetPercent === null ? '-' : pct(r.targetPercent)}</td>
+                    <td className="pr-3">
                       <span className={`text-xs px-2 py-0.5 rounded border whitespace-nowrap ${HEALTH[r.health].cls}`}>{HEALTH[r.health].label}</span>
                     </td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </section>
 
-          <section className="bg-white rounded-xl border border-gray-200 p-3">
+          <section className="bg-white rounded-lg border border-gray-200 p-3">
             <h2 className="font-semibold text-gray-900 mb-2">By customer</h2>
             <ul className="space-y-2">
               {customers.map((c) => (

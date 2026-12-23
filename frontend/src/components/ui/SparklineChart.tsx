@@ -57,12 +57,12 @@ export const SparklineChart: React.FC<SparklineChartProps> = ({
     : pathData
 
   const colorClasses = {
-    blue: { stroke: '#3B82F6', fill: 'rgba(59, 130, 246, 0.1)' },
-    green: { stroke: '#10B981', fill: 'rgba(16, 185, 129, 0.1)' },
-    yellow: { stroke: '#F59E0B', fill: 'rgba(245, 158, 11, 0.1)' },
-    red: { stroke: '#EF4444', fill: 'rgba(239, 68, 68, 0.1)' },
-    purple: { stroke: '#8B5CF6', fill: 'rgba(139, 92, 246, 0.1)' },
-    indigo: { stroke: '#6366F1', fill: 'rgba(99, 102, 241, 0.1)' }
+    blue: { stroke: 'var(--chart-1)', fill: 'rgba(59, 130, 246, 0.1)' },
+    green: { stroke: 'var(--chart-4)', fill: 'rgba(16, 185, 129, 0.1)' },
+    yellow: { stroke: 'var(--chart-2)', fill: 'rgba(245, 158, 11, 0.1)' },
+    red: { stroke: 'var(--chart-6)', fill: 'rgba(239, 68, 68, 0.1)' },
+    purple: { stroke: 'var(--chart-3)', fill: 'rgba(139, 92, 246, 0.1)' },
+    indigo: { stroke: 'var(--chart-3)', fill: 'rgba(99, 102, 241, 0.1)' }
   }
 
   const colors = colorClasses[color]

@@ -1,11 +1,25 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
-  Cpu, Plus, Search, Filter, Edit2, Trash2, MoreVertical,
-  Factory, Gauge, Clock, Users, Wrench, Zap, Activity,
-  TrendingUp, AlertTriangle, CheckCircle2, XCircle, AlertCircle,
-  Calendar, DollarSign, Package, Settings, Shield, BarChart2
+  Cpu,
+  Plus,
+  Search,
+  Edit2,
+  Trash2,
+  Factory,
+  Gauge,
+  Clock,
+  Users,
+  Wrench,
+  AlertTriangle,
+  CheckCircle2,
+  XCircle,
+  AlertCircle,
+  Package,
+  Shield,
 } from 'lucide-react';
 import { manufacturingMastersService, WorkCenter as BackendWorkCenter } from '../../services/manufacturing-masters.service';
 import { lookup } from '@/lib/lookup';
@@ -258,7 +272,7 @@ export default function WorkCenterMaster() {
     const config = lookup(statusConfig, status);
     const Icon = config.icon;
     return (
-      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
+      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${config.bg} ${config.text}`}>
         <Icon className="h-3 w-3" />
         {status}
       </span>
@@ -276,7 +290,7 @@ export default function WorkCenterMaster() {
     const config = lookup(typeConfig, type);
     const Icon = config.icon;
     return (
-      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
+      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${config.bg} ${config.text}`}>
         <Icon className="h-3 w-3" />
         {type}
       </span>
@@ -311,9 +325,9 @@ export default function WorkCenterMaster() {
 
   if (isLoading) {
     return (
-      <div className="p-6 flex items-center justify-center min-h-[300px]">
+      <div className="p-3 flex items-center justify-center min-h-[300px]">
         <div className="flex items-center gap-3 text-gray-500">
-          <Clock className="h-5 w-5 animate-spin" />
+          <Clock className="h-4 w-4 animate-spin" />
           <span>Loading work centers...</span>
         </div>
       </div>
@@ -322,9 +336,9 @@ export default function WorkCenterMaster() {
 
   if (error) {
     return (
-      <div className="p-6">
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-center gap-3 text-red-700">
-          <AlertCircle className="h-5 w-5" />
+      <div className="p-3">
+        <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-center gap-3 text-red-700">
+          <AlertCircle className="h-4 w-4" />
           <span>{error}</span>
         </div>
       </div>
@@ -332,21 +346,21 @@ export default function WorkCenterMaster() {
   }
 
   return (
-    <div className="p-6 ">
-      <div className="mb-3">
-        <h2 className="text-2xl font-bold mb-2">Work Center Master</h2>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Work Center Master</h1>
         <p className="text-gray-600">Manage production work centers and resources</p>
       </div>
 
       {workCenters.length === 0 && (
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-3 flex items-center gap-3 text-blue-700">
-          <Factory className="h-5 w-5" />
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-2 flex items-center gap-3 text-blue-700">
+          <Factory className="h-4 w-4" />
           <span>No work centers found.</span>
         </div>
       )}
 
-      <div className="bg-white rounded-lg shadow">
-        <div className="p-4 border-b border-gray-200">
+      <div className="bg-white rounded-lg">
+        <div className="p-3 border-b border-gray-200">
           <div className="flex flex-col sm:flex-row gap-2 items-start sm:items-center justify-between">
             <div className="flex flex-1 gap-2">
               <div className="relative flex-1 max-w-md">
@@ -356,13 +370,13 @@ export default function WorkCenterMaster() {
                   placeholder="Search work centers..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 pl-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <select
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Types</option>
                 <option value="Production">Production</option>
@@ -374,7 +388,7 @@ export default function WorkCenterMaster() {
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Status</option>
                 <option value="Active">Active</option>
@@ -383,61 +397,60 @@ export default function WorkCenterMaster() {
                 <option value="Breakdown">Breakdown</option>
               </select>
             </div>
-            <button
+            <Button
               onClick={openCreateModal}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               Add Work Center
-            </button>
+            </Button>
           </div>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid importer="work-centers" search={false} emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Work Center
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Type & Location
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Capacity
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Performance
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Resources
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Status
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredWorkCenters.map((wc) => (
-                <tr key={wc.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+                <tr key={wc.id}>
+                  <td>
                     <div>
-                      <div className="text-sm font-medium text-gray-900">{wc.name}</div>
-                      <div className="text-sm text-gray-500">{wc.code}</div>
+                      <div className="font-medium text-gray-900">{wc.name}</div>
+                      <div className="text-gray-500">{wc.code}</div>
                       <div className="text-xs text-gray-400">{wc.department}</div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="space-y-1">
                       {getTypeBadge(wc.type)}
-                      <div className="text-sm text-gray-600">{wc.location}</div>
+                      <div className="text-gray-600">{wc.location}</div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm">
+                  <td>
+                    <div>
                       <div className="flex items-center gap-1">
                         <Gauge className="h-3 w-3 text-gray-400" />
                         <span>{wc.capacity.dailyCapacity} {wc.capacity.unitOfMeasure}/day</span>
@@ -450,8 +463,8 @@ export default function WorkCenterMaster() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm">
+                  <td>
+                    <div>
                       <div className={`font-medium ${getOEEColor(wc.performance.oee)}`}>
                         OEE: {wc.performance.oee}%
                       </div>
@@ -460,8 +473,8 @@ export default function WorkCenterMaster() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm">
+                  <td>
+                    <div>
                       <div className="flex items-center gap-1">
                         <Users className="h-3 w-3 text-gray-400" />
                         <span>{wc.resources.operators} operators</span>
@@ -472,10 +485,10 @@ export default function WorkCenterMaster() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     {getStatusBadge(wc.status)}
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => handleEdit(wc)}
@@ -494,15 +507,15 @@ export default function WorkCenterMaster() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg w-full  max-h-[90vh] overflow-hidden">
-            <div className="p-4 border-b border-gray-200">
-              <h3 className="text-lg font-semibold">
+            <div className="p-3 border-b border-gray-200">
+              <h3 className="text-sm font-semibold">
                 {selectedWorkCenter ? 'Edit Work Center' : 'Add New Work Center'}
               </h3>
             </div>
@@ -522,7 +535,7 @@ export default function WorkCenterMaster() {
               ))}
             </div>
 
-            <div className="p-6 overflow-y-auto max-h-[calc(90vh-180px)]" onChange={onFieldChange}>
+            <div className="p-3 overflow-y-auto max-h-[calc(90vh-180px)]" onChange={onFieldChange}>
               {currentTab === 'basic' && (
                 <div className="space-y-2">
                   <div className="grid grid-cols-2 gap-2">
@@ -534,7 +547,7 @@ export default function WorkCenterMaster() {
                         type="text"
                         value={form.code}
                         onChange={(e) => setForm({ ...form, code: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="WC-XXX-000"
                       />
                     </div>
@@ -546,7 +559,7 @@ export default function WorkCenterMaster() {
                         type="text"
                         value={form.name}
                         onChange={(e) => setForm({ ...form, name: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Enter work center name"
                       />
                     </div>
@@ -559,7 +572,7 @@ export default function WorkCenterMaster() {
                       </label>
                       <select value={form.type}
                         onChange={(e) => setForm({ ...form, type: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                         <option value="Production">Production</option>
                         <option value="Assembly">Assembly</option>
                         <option value="Quality">Quality</option>
@@ -573,7 +586,7 @@ export default function WorkCenterMaster() {
                       </label>
                       <select value={form.status}
                         onChange={(e) => setForm({ ...form, status: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                         <option value="Active">Active</option>
                         <option value="Inactive">Inactive</option>
                         <option value="Maintenance">Maintenance</option>
@@ -591,7 +604,7 @@ export default function WorkCenterMaster() {
                         type="text"
                         value={form.department}
                         onChange={(e) => setForm({ ...form, department: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="e.g., Manufacturing"
                       />
                     </div>
@@ -603,7 +616,7 @@ export default function WorkCenterMaster() {
                         type="text"
                         value={form.location}
                         onChange={(e) => setForm({ ...form, location: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="e.g., Factory Floor - Zone A"
                       />
                     </div>
@@ -616,7 +629,7 @@ export default function WorkCenterMaster() {
                     <textarea
                       data-field="operations" data-list
                       defaultValue={draft?.operations.join(', ')}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                       rows={2}
                       placeholder="Enter operations (comma-separated)"
                     />
@@ -635,7 +648,7 @@ export default function WorkCenterMaster() {
                         type="number"
                         value={form.dailyCapacity}
                         onChange={(e) => setForm({ ...form, dailyCapacity: Number(e.target.value) })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -646,7 +659,7 @@ export default function WorkCenterMaster() {
                         type="text"
                         value={form.unitOfMeasure}
                         onChange={(e) => setForm({ ...form, unitOfMeasure: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="e.g., pieces, units, kg"
                       />
                     </div>
@@ -661,7 +674,7 @@ export default function WorkCenterMaster() {
                         type="number"
                         data-field="capacity.shiftCapacity"
                         defaultValue={draft?.capacity.shiftCapacity}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -674,7 +687,7 @@ export default function WorkCenterMaster() {
                         max="100"
                         value={form.efficiency}
                         onChange={(e) => setForm({ ...form, efficiency: Number(e.target.value) })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -689,7 +702,7 @@ export default function WorkCenterMaster() {
                       max="100"
                       data-field="capacity.utilization"
                       defaultValue={draft?.capacity.utilization}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
@@ -706,7 +719,7 @@ export default function WorkCenterMaster() {
                         type="number"
                         data-field="resources.machines"
                         defaultValue={draft?.resources.machines}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -717,7 +730,7 @@ export default function WorkCenterMaster() {
                         type="number"
                         data-field="resources.operators"
                         defaultValue={draft?.resources.operators}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -731,7 +744,7 @@ export default function WorkCenterMaster() {
                         type="number"
                         data-field="resources.helpers"
                         defaultValue={draft?.resources.helpers}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -742,7 +755,7 @@ export default function WorkCenterMaster() {
                         type="number"
                         data-field="resources.supervisors"
                         defaultValue={draft?.resources.supervisors}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -762,7 +775,7 @@ export default function WorkCenterMaster() {
                         max="100"
                         data-field="performance.oee"
                         defaultValue={draft?.performance.oee}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -775,7 +788,7 @@ export default function WorkCenterMaster() {
                         max="100"
                         data-field="performance.availability"
                         defaultValue={draft?.performance.availability}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -791,7 +804,7 @@ export default function WorkCenterMaster() {
                         max="100"
                         data-field="performance.performance"
                         defaultValue={draft?.performance.performance}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -804,7 +817,7 @@ export default function WorkCenterMaster() {
                         max="100"
                         data-field="performance.quality"
                         defaultValue={draft?.performance.quality}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -818,7 +831,7 @@ export default function WorkCenterMaster() {
                         type="number"
                         data-field="performance.mtbf"
                         defaultValue={draft?.performance.mtbf}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Mean Time Between Failures"
                       />
                     </div>
@@ -831,7 +844,7 @@ export default function WorkCenterMaster() {
                         step="0.1"
                         data-field="performance.mttr"
                         defaultValue={draft?.performance.mttr}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Mean Time To Repair"
                       />
                     </div>
@@ -851,7 +864,7 @@ export default function WorkCenterMaster() {
                         step="0.01"
                         data-field="costs.hourlyRate"
                         defaultValue={draft?.costs.hourlyRate}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -859,7 +872,7 @@ export default function WorkCenterMaster() {
                         Currency
                       </label>
                       <select data-field="costs.currency" defaultValue={draft?.costs.currency || 'INR'}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                         <option value="USD">USD</option>
                         <option value="EUR">EUR</option>
                         <option value="GBP">GBP</option>
@@ -879,7 +892,7 @@ export default function WorkCenterMaster() {
                         step="0.01"
                         data-field="costs.setupCost"
                         defaultValue={draft?.costs.setupCost}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -891,7 +904,7 @@ export default function WorkCenterMaster() {
                         step="0.01"
                         data-field="costs.maintenanceCost"
                         defaultValue={draft?.costs.maintenanceCost}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -905,7 +918,7 @@ export default function WorkCenterMaster() {
                       step="0.1"
                       data-field="costs.overheadRate"
                       defaultValue={draft?.costs.overheadRate}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
@@ -921,7 +934,7 @@ export default function WorkCenterMaster() {
                       type="text"
                       data-field="schedule.workingHours"
                       defaultValue={draft?.schedule.workingHours}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="e.g., 24/7, 8 hours, 16 hours"
                     />
                   </div>
@@ -953,7 +966,7 @@ export default function WorkCenterMaster() {
                       type="text"
                       data-field="schedule.maintenanceWindow"
                       defaultValue={draft?.schedule.maintenanceWindow}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="e.g., Sunday 06:00-12:00"
                     />
                   </div>
@@ -967,12 +980,12 @@ export default function WorkCenterMaster() {
                       step="0.5"
                       data-field="schedule.plannedDowntime"
                       defaultValue={draft?.schedule.plannedDowntime}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
 
-                  <div className="border-t pt-4">
-                    <h4 className="font-medium mb-3">Specifications</h4>
+                  <div className="border-t pt-3">
+                    <h4 className="font-medium mb-2">Specifications</h4>
                     <div className="grid grid-cols-2 gap-2">
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -982,7 +995,7 @@ export default function WorkCenterMaster() {
                           type="number"
                           data-field="specifications.maxWeight"
                           defaultValue={draft?.specifications?.maxWeight}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         />
                       </div>
                       <div>
@@ -993,13 +1006,13 @@ export default function WorkCenterMaster() {
                           type="text"
                           data-field="specifications.maxSize"
                           defaultValue={draft?.specifications?.maxSize}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="e.g., 2000x1000x800mm"
                         />
                       </div>
                     </div>
 
-                    <div className="mt-4">
+                    <div className="mt-3">
                       <label className="block text-sm font-medium text-gray-700 mb-1">
                         Power Requirement
                       </label>
@@ -1007,7 +1020,7 @@ export default function WorkCenterMaster() {
                         type="text"
                         data-field="specifications.powerRequirement"
                         defaultValue={draft?.specifications?.powerRequirement}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="e.g., 415V, 3-phase, 50Hz"
                       />
                     </div>
@@ -1016,20 +1029,19 @@ export default function WorkCenterMaster() {
               )}
             </div>
 
-            <div className="p-4 border-t border-gray-200 flex justify-end gap-2">
-              <button
+            <div className="p-3 border-t border-gray-200 flex justify-end gap-2">
+              <Button
+                variant="outline"
                 onClick={() => setIsModalOpen(false)}
-                className="px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSave}
                 disabled={isSaving}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
               >
                 {isSaving ? 'Saving...' : `${selectedWorkCenter ? 'Update' : 'Create'} Work Center`}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

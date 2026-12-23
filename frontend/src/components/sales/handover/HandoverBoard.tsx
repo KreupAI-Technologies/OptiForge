@@ -1,9 +1,10 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Download, Plus, RefreshCw, Search } from 'lucide-react';
-import { exportToCsv } from '@/lib/export';
+import { ArrowLeft, Plus, RefreshCw, Search } from 'lucide-react';
 import {
   HANDOVER_STATUS_LABEL,
   Handover,
@@ -120,61 +121,40 @@ export default function HandoverBoard({
     }
   };
 
-  const exportRows = () =>
-    exportToCsv(
-      `sales-handovers-${new Date().toISOString().slice(0, 10)}`,
-      visible.map((h) => ({
-        handover: h.handoverNumber,
-        order: h.orderNumber ?? '',
-        project: h.projectName,
-        projectNumber: h.projectNumber ?? '',
-        customer: h.customer ?? '',
-        salesPerson: h.salesPerson ?? '',
-        projectManager: h.projectManager ?? '',
-        status: HANDOVER_STATUS_LABEL[h.status] ?? h.status,
-        documents: `${h.documentsAttached}/${h.requiredDocuments}`,
-        submitted: day(h.submittedAt),
-        accepted: day(h.approvedAt),
-        value: Number(h.contractValue) || '',
-      })),
-    );
 
   const btn = 'px-2.5 py-1 text-xs rounded-lg disabled:opacity-50 whitespace-nowrap';
 
   return (
-    <div className="w-full min-h-screen bg-gray-50 px-3 py-2 space-y-3">
+    <div className="w-full min-h-screen bg-gray-50 px-3 py-2 space-y-2">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-2">
-          <Link href="/sales" className="p-2 hover:bg-white rounded-lg" aria-label="Back to sales">
-            <ArrowLeft className="w-5 h-5 text-gray-700" />
+          <Link href="/sales" className={buttonVariants({ variant: 'ghost', size: 'icon' })} aria-label="Back to sales">
+            <ArrowLeft />
           </Link>
           <div>
-            <h1 className="text-xl font-bold text-gray-900">{title}</h1>
+            <h1 className="text-xl font-semibold text-gray-900">{title}</h1>
             <p className="text-sm text-gray-600">{subtitle}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={load} className="px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm hover:bg-gray-50 flex items-center gap-1">
-            <RefreshCw className="w-4 h-4" /> Refresh
-          </button>
-          <button onClick={exportRows} disabled={!visible.length} className="px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm hover:bg-gray-50 flex items-center gap-1 disabled:opacity-50">
-            <Download className="w-4 h-4" /> Export
-          </button>
-          <button onClick={() => setDialog({ kind: 'new' })} className="px-3 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 flex items-center gap-1">
-            <Plus className="w-4 h-4" /> New handover
-          </button>
+          <Button variant="outline" onClick={load}>
+            <RefreshCw /> Refresh
+          </Button>
+          <Button onClick={() => setDialog({ kind: 'new' })}>
+            <Plus /> New handover
+          </Button>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <p className="text-sm text-gray-600">Handovers</p>
-          <p className="text-2xl font-bold text-gray-900">{rows.length}</p>
+          <p className="text-xl font-semibold text-gray-900">{rows.length}</p>
         </div>
         {statuses.map((s) => (
           <div key={s} className="bg-white rounded-lg border border-gray-200 p-3">
             <p className="text-sm text-gray-600">{HANDOVER_STATUS_LABEL[s]}</p>
-            <p className="text-2xl font-bold text-gray-900">{count(s)}</p>
+            <p className="text-xl font-semibold text-gray-900">{count(s)}</p>
           </div>
         ))}
       </div>
@@ -202,7 +182,7 @@ export default function HandoverBoard({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search handover, order, project or customer"
-              className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm"
+              className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           {showFilter &&
@@ -217,46 +197,46 @@ export default function HandoverBoard({
             ))}
         </div>
         {loading ? (
-          <p className="p-6 text-sm text-gray-600">Loading handovers…</p>
+          <p className="p-3 text-sm text-gray-600">Loading handovers…</p>
         ) : !visible.length ? (
-          <p className="p-6 text-sm text-gray-600 text-center">{emptyText}</p>
+          <p className="p-3 text-sm text-gray-600 text-center">{emptyText}</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-gray-600 text-xs uppercase">
+            <DataGrid search={false}>
+              <thead className="text-gray-600">
                 <tr>
-                  <th className="text-left px-3 py-2">Handover</th>
-                  <th className="text-left px-3 py-2">Project</th>
-                  <th className="text-left px-3 py-2">Team</th>
-                  <th className="text-left px-3 py-2">Documents</th>
-                  <th className="text-left px-3 py-2">Status</th>
-                  <th className="text-right px-3 py-2">Actions</th>
+                  <th>Handover</th>
+                  <th>Project</th>
+                  <th>Team</th>
+                  <th>Documents</th>
+                  <th>Status</th>
+                  <th className="text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y">
+              <tbody>
                 {visible.map((h) => {
                   const busy = busyId === h.id;
                   const ready = h.completionPercentage >= 100;
                   return (
-                    <tr key={h.id} className="hover:bg-gray-50 align-top">
-                      <td className="px-3 py-2">
+                    <tr key={h.id} className="align-top">
+                      <td>
                         <Link href={`/sales/handover/package?id=${h.id}`} className="font-medium text-blue-700 hover:underline">
                           {h.handoverNumber}
                         </Link>
                         <div className="text-xs text-gray-500">Order {h.orderNumber || '—'}</div>
                         <div className="text-xs text-gray-500">{money(h.contractValue)}</div>
                       </td>
-                      <td className="px-3 py-2">
+                      <td>
                         <div className="font-medium text-gray-900">{h.projectName}</div>
                         <div className="text-xs text-gray-500">{h.customer}</div>
                         {h.projectNumber && <div className="text-xs text-gray-500">Project {h.projectNumber}</div>}
                       </td>
-                      <td className="px-3 py-2 text-xs text-gray-700">
+                      <td className="text-gray-700">
                         <div>Sales: {h.salesPerson || '—'}</div>
                         <div>PM: {h.projectManager || '—'}</div>
                         {h.clientRequestDate && <div>Client date: {day(h.clientRequestDate)}</div>}
                       </td>
-                      <td className="px-3 py-2 w-40">
+                      <td className="w-40">
                         <div className="text-xs text-gray-700">
                           {h.documentsAttached} attached · {h.completionPercentage}% of required
                         </div>
@@ -264,7 +244,7 @@ export default function HandoverBoard({
                           <div className="bg-blue-600 h-1.5 rounded-full" style={{ width: `${Math.min(100, h.completionPercentage)}%` }} />
                         </div>
                       </td>
-                      <td className="px-3 py-2">
+                      <td>
                         <span className={`px-2 py-0.5 rounded text-xs ${TONE[h.status] ?? 'bg-gray-100 text-gray-700'}`}>
                           {HANDOVER_STATUS_LABEL[h.status] ?? h.status}
                         </span>
@@ -274,7 +254,7 @@ export default function HandoverBoard({
                         {h.status === 'Submitted' && <div className="text-xs text-gray-500 mt-1">by {h.submittedBy} on {day(h.submittedAt)}</div>}
                         {h.status === 'Accepted' && <div className="text-xs text-gray-500 mt-1">by {h.approvedBy} on {day(h.approvedAt)}</div>}
                       </td>
-                      <td className="px-3 py-2">
+                      <td>
                         <div className="flex justify-end gap-1 flex-wrap">
                           {(h.status === 'Pending' || h.status === 'Rejected') && (
                             <button
@@ -324,7 +304,7 @@ export default function HandoverBoard({
                   );
                 })}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         )}
       </div>

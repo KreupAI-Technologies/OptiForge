@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { MasterDataService, mdLabel, MDVendor } from '@/services/master-data.service';
@@ -10,17 +11,11 @@ import {
   X,
   Plus,
   Trash2,
-  Building2,
-  Package,
-  DollarSign,
   FileText,
   Search,
   Upload,
-  Users,
-  Calendar,
   AlertCircle,
   CheckCircle,
-  Info,
 } from 'lucide-react';
 
 // TypeScript Interfaces
@@ -307,55 +302,53 @@ export default function EditRFQPage() {
   const evaluationTotal = Object.values(formData.evaluationCriteria).reduce((sum, val) => sum + val, 0);
 
   return (
-    <div className="w-full min-h-screen bg-gray-50 px-3 py-2">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <button
           onClick={handleCancel}
           className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 mb-2"
         >
-          <ArrowLeft className="h-5 w-5" />
+          <ArrowLeft className="h-4 w-4" />
           <span className="font-medium">Back to RFQ</span>
         </button>
 
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-start justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">Edit Request for Quotation</h1>
+              <h1 className="text-xl font-semibold text-gray-900 mb-2">Edit Request for Quotation</h1>
               <p className="text-sm text-gray-600">{formData.rfqNumber}</p>
             </div>
             <div className="flex items-center space-x-2">
-              <button
+              <Button
+                variant="outline"
                 onClick={handleCancel}
-                className="flex items-center space-x-2 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
               >
-                <X className="h-4 w-4" />
+                <X />
                 <span>Cancel</span>
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSubmit}
                 disabled={isSubmitting}
-                className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
               >
-                <Save className="h-4 w-4" />
+                <Save />
                 <span>{isSubmitting ? 'Saving…' : 'Save Changes'}</span>
-              </button>
+              </Button>
             </div>
           </div>
         </div>
         {submitError && (
-          <div className="mt-3 flex items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mt-3 flex items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             <span>{submitError}</span>
             <button onClick={() => setSubmitError(null)} className="text-red-500 hover:text-red-700">×</button>
           </div>
         )}
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-3">
+      <form onSubmit={handleSubmit} className="space-y-2">
         {/* RFQ Details */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center">
-            <FileText className="h-6 w-6 mr-2 text-blue-600" />
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
             RFQ Details
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -367,7 +360,7 @@ export default function EditRFQPage() {
                 type="text"
                 value={formData.title}
                 onChange={(e) => updateFormData('title', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 required
               />
             </div>
@@ -379,7 +372,7 @@ export default function EditRFQPage() {
               <select
                 value={formData.category}
                 onChange={(e) => updateFormData('category', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 required
               >
                 <option value="">Select Category</option>
@@ -397,7 +390,7 @@ export default function EditRFQPage() {
                 type="text"
                 value={formData.linkedPR}
                 onChange={(e) => updateFormData('linkedPR', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="Optional - PR Number"
               />
             </div>
@@ -410,7 +403,7 @@ export default function EditRFQPage() {
                 type="date"
                 value={formData.issueDate}
                 onChange={(e) => updateFormData('issueDate', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 required
               />
             </div>
@@ -423,7 +416,7 @@ export default function EditRFQPage() {
                 type="date"
                 value={formData.closingDate}
                 onChange={(e) => updateFormData('closingDate', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 required
                 min={formData.issueDate}
               />
@@ -438,7 +431,7 @@ export default function EditRFQPage() {
                 type="number"
                 value={formData.validityPeriod}
                 onChange={(e) => updateFormData('validityPeriod', parseInt(e.target.value))}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 required
                 min="1"
               />
@@ -448,8 +441,7 @@ export default function EditRFQPage() {
 
         {/* Line Items */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center">
-            <Package className="h-6 w-6 mr-2 text-blue-600" />
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
             Line Items ({(formData.items ?? []).length})
           </h2>
 
@@ -458,13 +450,13 @@ export default function EditRFQPage() {
             {(formData.items ?? []).map((item, index) => (
               <div key={item.id} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
                 <div className="flex items-start justify-between mb-2">
-                  <h4 className="text-sm font-bold text-gray-900">Item {index + 1}</h4>
+                  <h4 className="text-sm font-semibold text-gray-900">Item {index + 1}</h4>
                   <button
                     type="button"
                     onClick={() => removeItem(index)}
                     className="text-red-600 hover:text-red-800"
                   >
-                    <Trash2 className="h-5 w-5" />
+                    <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
 
@@ -475,7 +467,7 @@ export default function EditRFQPage() {
                       type="text"
                       value={item.itemCode}
                       onChange={(e) => updateItem(index, 'itemCode', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
 
@@ -485,7 +477,7 @@ export default function EditRFQPage() {
                       type="text"
                       value={item.description}
                       onChange={(e) => updateItem(index, 'description', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
 
@@ -496,13 +488,13 @@ export default function EditRFQPage() {
                         type="number"
                         value={item.quantity}
                         onChange={(e) => updateItem(index, 'quantity', parseFloat(e.target.value))}
-                        className="w-2/3 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-2/3 rounded border border-gray-300 px-2 text-sm"
                         min="0"
                       />
                       <select
                         value={item.unit}
                         onChange={(e) => updateItem(index, 'unit', e.target.value)}
-                        className="w-1/3 px-2 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-1/3 rounded border border-gray-300 px-2 text-sm"
                       >
                         {units.map((u) => (
                           <option key={u} value={u}>{u}</option>
@@ -517,7 +509,7 @@ export default function EditRFQPage() {
                       type="number"
                       value={item.targetPrice}
                       onChange={(e) => updateItem(index, 'targetPrice', parseFloat(e.target.value))}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       min="0"
                     />
                   </div>
@@ -528,7 +520,7 @@ export default function EditRFQPage() {
                       type="text"
                       value={item.specifications}
                       onChange={(e) => updateItem(index, 'specifications', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
@@ -538,7 +530,7 @@ export default function EditRFQPage() {
 
           {/* Add New Item */}
           <div className="border-2 border-dashed border-blue-300 rounded-lg p-3 bg-blue-50">
-            <h4 className="text-sm font-bold text-gray-900 mb-2">Add New Item</h4>
+            <h4 className="text-sm font-semibold text-gray-900 mb-2">Add New Item</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
               <div>
                 <label className="block text-xs font-medium text-gray-700 mb-1">Item Code</label>
@@ -546,7 +538,7 @@ export default function EditRFQPage() {
                   type="text"
                   value={newItem.itemCode}
                   onChange={(e) => setNewItem({ ...newItem, itemCode: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -556,7 +548,7 @@ export default function EditRFQPage() {
                   type="text"
                   value={newItem.description}
                   onChange={(e) => setNewItem({ ...newItem, description: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -567,13 +559,13 @@ export default function EditRFQPage() {
                     type="number"
                     value={newItem.quantity}
                     onChange={(e) => setNewItem({ ...newItem, quantity: parseFloat(e.target.value) || 0 })}
-                    className="w-2/3 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-2/3 rounded border border-gray-300 px-2 text-sm"
                     min="0"
                   />
                   <select
                     value={newItem.unit}
                     onChange={(e) => setNewItem({ ...newItem, unit: e.target.value })}
-                    className="w-1/3 px-2 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-1/3 rounded border border-gray-300 px-2 text-sm"
                   >
                     {units.map((u) => (
                       <option key={u} value={u}>{u}</option>
@@ -588,7 +580,7 @@ export default function EditRFQPage() {
                   type="number"
                   value={newItem.targetPrice}
                   onChange={(e) => setNewItem({ ...newItem, targetPrice: parseFloat(e.target.value) || 0 })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   min="0"
                 />
               </div>
@@ -599,28 +591,26 @@ export default function EditRFQPage() {
                   type="text"
                   value={newItem.specifications}
                   onChange={(e) => setNewItem({ ...newItem, specifications: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
 
-            <div className="mt-4">
-              <button
+            <div className="mt-3">
+              <Button
                 type="button"
                 onClick={addItem}
-                className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
               >
-                <Plus className="h-5 w-5" />
+                <Plus />
                 <span>Add Item</span>
-              </button>
+              </Button>
             </div>
           </div>
         </div>
 
         {/* Vendor Selection */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center">
-            <Users className="h-6 w-6 mr-2 text-blue-600" />
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
             Vendor Selection ({(formData.selectedVendors ?? []).length} selected)
             {isLoadingVendors && <span className="ml-3 text-xs text-gray-400">Loading…</span>}
           </h2>
@@ -631,10 +621,10 @@ export default function EditRFQPage() {
                 type="text"
                 value={vendorFilter}
                 onChange={(e) => setVendorFilter(e.target.value)}
-                className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full pr-10 rounded border border-gray-300 px-2 text-sm"
                 placeholder="Filter by vendor name or category..."
               />
-              <Search className="absolute right-3 top-2.5 h-5 w-5 text-gray-400" />
+              <Search className="absolute right-3 top-2.5 h-4 w-4 text-gray-400" />
             </div>
             {(formData.selectedVendors ?? []).length < 3 && (
               <p className="text-xs text-red-500 mt-1">Minimum 3 vendors required</p>
@@ -646,7 +636,7 @@ export default function EditRFQPage() {
               <div
                 key={vendor.id}
                 onClick={() => toggleVendor(vendor.id)}
-                className={`border-2 rounded-lg p-3 cursor-pointer transition-all ${
+                className={`border-2 rounded-lg p-3 cursor-pointer ${
                   formData.selectedVendors.includes(vendor.id)
                     ? 'border-blue-500 bg-blue-50'
                     : 'border-gray-200 hover:border-gray-300'
@@ -660,7 +650,7 @@ export default function EditRFQPage() {
                       onChange={() => toggleVendor(vendor.id)}
                       className="h-4 w-4 text-blue-600 rounded"
                     />
-                    <label className="ml-2 font-bold text-gray-900">{vendor.vendorName}</label>
+                    <label className="ml-2 font-semibold text-gray-900">{vendor.vendorName}</label>
                   </div>
                   <span className="text-xs font-semibold text-yellow-600">★ {vendor.rating}</span>
                 </div>
@@ -676,8 +666,7 @@ export default function EditRFQPage() {
 
         {/* Commercial Terms */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center">
-            <DollarSign className="h-6 w-6 mr-2 text-blue-600" />
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
             Commercial Terms
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -686,7 +675,7 @@ export default function EditRFQPage() {
               <select
                 value={formData.commercialTerms.paymentTerms}
                 onChange={(e) => updateCommercialTerms('paymentTerms', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 {paymentTermsOptions.map((term) => (
                   <option key={term} value={term}>{term}</option>
@@ -699,7 +688,7 @@ export default function EditRFQPage() {
               <select
                 value={formData.commercialTerms.deliveryTerms}
                 onChange={(e) => updateCommercialTerms('deliveryTerms', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 {deliveryTermsOptions.map((term) => (
                   <option key={term} value={term}>{term}</option>
@@ -712,7 +701,7 @@ export default function EditRFQPage() {
               <select
                 value={formData.commercialTerms.incoterms}
                 onChange={(e) => updateCommercialTerms('incoterms', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 {incotermsOptions.map((term) => (
                   <option key={term} value={term}>{term}</option>
@@ -726,7 +715,7 @@ export default function EditRFQPage() {
                 type="text"
                 value={formData.commercialTerms.inspectionRequirements}
                 onChange={(e) => updateCommercialTerms('inspectionRequirements', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
@@ -734,8 +723,8 @@ export default function EditRFQPage() {
 
         {/* Evaluation Criteria */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center">
-            <CheckCircle className="h-6 w-6 mr-2 text-blue-600" />
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
+            <CheckCircle className="h-4 w-4 mr-2 text-blue-600" />
             Evaluation Criteria (Weighted %)
           </h2>
           <div className="space-y-2">
@@ -745,7 +734,7 @@ export default function EditRFQPage() {
                   <label className="text-sm font-medium text-gray-700 capitalize">
                     {key.replace(/([A-Z])/g, ' $1').trim()}
                   </label>
-                  <span className="text-sm font-bold text-blue-600">{value}%</span>
+                  <span className="text-sm font-semibold text-blue-600">{value}%</span>
                 </div>
                 <input
                   type="range"
@@ -757,7 +746,7 @@ export default function EditRFQPage() {
                 />
               </div>
             ))}
-            <div className={`mt-4 p-3 rounded-lg ${evaluationTotal === 100 ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
+            <div className={`mt-3 p-3 rounded-lg ${evaluationTotal === 100 ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
               <p className={`text-sm font-semibold ${evaluationTotal === 100 ? 'text-green-700' : 'text-red-700'}`}>
                 Total: {evaluationTotal}% {evaluationTotal !== 100 && '(Must equal 100%)'}
               </p>
@@ -767,62 +756,58 @@ export default function EditRFQPage() {
 
         {/* Terms & Conditions */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center">
-            <FileText className="h-6 w-6 mr-2 text-blue-600" />
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
             Terms & Conditions
           </h2>
           <textarea
             value={formData.termsAndConditions}
             onChange={(e) => updateFormData('termsAndConditions', e.target.value)}
             rows={8}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-sm"
+            className="py-1.5 w-full font-mono rounded border border-gray-300 px-2 text-sm"
             placeholder="Enter terms and conditions..."
           />
         </div>
 
         {/* Notes to Vendors */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center">
-            <Info className="h-6 w-6 mr-2 text-blue-600" />
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
             Notes to Vendors
           </h2>
           <textarea
             value={formData.notesToVendors}
             onChange={(e) => updateFormData('notesToVendors', e.target.value)}
             rows={3}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             placeholder="Special instructions or requirements..."
           />
         </div>
 
         {/* Attachments */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center">
-            <Upload className="h-6 w-6 mr-2 text-blue-600" />
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
             Technical Specifications & Attachments
           </h2>
           <div className="border-2 border-dashed border-gray-300 rounded-lg p-3 text-center">
-            <Upload className="h-12 w-12 text-gray-400 mb-3" />
+            <Upload className="h-5 w-5 text-gray-400 mb-3" />
             <p className="text-sm text-gray-600 mb-2">Upload drawings, specifications, or additional documents</p>
-            <button
+            <Button
               type="button"
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
             >
               Browse Files
-            </button>
+            </Button>
           </div>
           {(formData.attachments ?? []).length > 0 && (
-            <div className="mt-4 space-y-2">
+            <div className="mt-3 space-y-2">
               {(formData.attachments ?? []).map((file, index) => (
                 <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded border border-gray-200">
                   <div className="flex items-center space-x-2">
-                    <FileText className="h-5 w-5 text-blue-600" />
+                    <FileText className="h-4 w-4 text-blue-600" />
                     <span className="text-sm text-gray-900">{file}</span>
                   </div>
-                  <button type="button" className="inline-flex items-center gap-1.5 px-3 py-2 text-red-600 hover:text-red-800 border border-red-300 rounded-lg hover:bg-red-50 text-sm">
-                    <Trash2 className="h-4 w-4" />
+                  <Button variant="outline" type="button" className="text-red-700">
+                    <Trash2 />
                     <span>Delete</span>
-                  </button>
+                  </Button>
                 </div>
               ))}
             </div>
@@ -837,21 +822,20 @@ export default function EditRFQPage() {
               Ensure all required fields are filled before saving
             </div>
             <div className="flex items-center space-x-3">
-              <button
+              <Button
+                variant="outline"
                 type="button"
                 onClick={handleCancel}
-                className="px-3 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors font-semibold"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex items-center space-x-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold disabled:opacity-50"
               >
-                <Save className="h-5 w-5" />
+                <Save />
                 <span>{isSubmitting ? 'Saving…' : 'Save Changes'}</span>
-              </button>
+              </Button>
             </div>
           </div>
         </div>

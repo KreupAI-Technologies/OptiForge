@@ -1,13 +1,24 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { estimationBOQService } from '@/services/estimation-boq.service';
 import { stageState } from '@/lib/stage-progress';
 import {
-  ArrowLeft, Edit, FileText, Calendar, TrendingUp, DollarSign,
-  CheckCircle, Clock, Activity, User, Building2, Package,
-  MoreVertical, Download, Send, Copy, AlertCircle
+  ArrowLeft,
+  Edit,
+  FileText,
+  TrendingUp,
+  DollarSign,
+  CheckCircle,
+  Activity,
+  Package,
+  Download,
+  Send,
+  Copy,
+  AlertCircle,
 } from 'lucide-react';
 import { exportReport } from '@/lib/report-export';
 import { lookup } from '@/lib/lookup';
@@ -218,48 +229,45 @@ export default function ViewBOQPage() {
   ];
 
   return (
-    <div className="w-full min-h-screen bg-gray-50 px-3 py-2">
+    <div className="p-3">
       {isLoading && (
-        <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
+        <div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           Loading BOQ...
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
       {actionMsg && (
-        <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-800" onClick={() => setActionMsg(null)}>
+        <div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-800" onClick={() => setActionMsg(null)}>
           {actionMsg}
         </div>
       )}
       {!isLoading && !boq ? (
-        <div className="p-6 text-gray-500">BOQ not found.</div>
+        <div className="p-3 text-gray-500">BOQ not found.</div>
       ) : !boq ? null : (
       <>
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <button
           onClick={() => router.push('/estimation/boq')}
           className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 mb-2"
         >
-          <ArrowLeft className="h-5 w-5" />
+          <ArrowLeft className="h-4 w-4" />
           <span className="font-medium">Back to BOQ List</span>
         </button>
 
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           {/* BOQ Header Info */}
-          <div className="flex items-start justify-between mb-3">
-            <div className="flex items-start space-x-4">
-              <div className="h-16 w-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center">
-                <FileText className="h-8 w-8 text-white" />
-              </div>
+          <div className="flex items-start justify-between mb-2">
+            <div className="flex items-start space-x-3">
               <div>
-                <h1 className="text-3xl font-bold text-gray-900">{boq.boqNumber}</h1>
-                <p className="text-lg text-gray-600 mt-1">{boq.projectName}</p>
-                <div className="flex items-center space-x-4 mt-2">
-                  <span className={`px-3 py-1 text-sm font-semibold rounded-full ${statusColors[boq.status]}`}>
+                <h1 className="text-xl font-semibold text-gray-900">{boq.boqNumber}</h1>
+                <p className="text-base text-gray-600 mt-1">{boq.projectName}</p>
+                <div className="flex items-center space-x-3 mt-2">
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[boq.status]}`}>
                     {(boq.status ?? '').replace('_', ' ').charAt(0).toUpperCase() + (boq.status ?? '').replace('_', ' ').slice(1)}
                   </span>
                   <span className="text-sm text-gray-500">Revision: {boq.revisionNumber}</span>
@@ -269,47 +277,42 @@ export default function ViewBOQPage() {
             </div>
 
             <div className="flex items-center space-x-2">
-              <button
+              <Button
                 onClick={() => router.push(`/estimation/boq/edit/${boqId}`)}
-                className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
               >
-                <Edit className="h-4 w-4" />
+                <Edit />
                 <span>Edit</span>
-              </button>
-              <button onClick={() => boq && exportReport(`BOQ ${boq.boqNumber}`, { ...boq, items: boqItems })} className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
-                <Download className="h-4 w-4" />
-                <span>Export</span>
-              </button>
-              <button onClick={handleSend} className="flex items-center space-x-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
-                <Send className="h-4 w-4" />
+              </Button>
+              <Button onClick={handleSend}>
+                <Send />
                 <span>Send</span>
-              </button>
+              </Button>
             </div>
           </div>
 
           {/* Quick Stats */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-            <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-              <p className="text-xs font-medium text-blue-600 uppercase mb-1">Estimated Value</p>
-              <p className="text-2xl font-bold text-blue-900">₹{((Number(boq.estimatedValue) || 0) / 10000000).toFixed(2)}Cr</p>
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <p className="text-xs font-medium text-gray-600 mb-1">Estimated Value</p>
+              <p className="text-xl font-semibold text-gray-900">₹{((Number(boq.estimatedValue) || 0) / 10000000).toFixed(2)}Cr</p>
             </div>
-            <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
-              <p className="text-xs font-medium text-purple-600 uppercase mb-1">Total Items</p>
-              <p className="text-lg font-semibold text-purple-900">{boq.totalItems} Items</p>
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
+              <p className="text-xs font-medium text-purple-600 mb-1">Total Items</p>
+              <p className="text-base font-semibold text-purple-900">{boq.totalItems} Items</p>
             </div>
-            <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
-              <p className="text-xs font-medium text-green-600 uppercase mb-1">Client</p>
-              <p className="text-lg font-semibold text-green-900">{boq.clientName}</p>
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
+              <p className="text-xs font-medium text-green-600 mb-1">Client</p>
+              <p className="text-base font-semibold text-green-900">{boq.clientName}</p>
             </div>
-            <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
-              <p className="text-xs font-medium text-orange-600 uppercase mb-1">Duration</p>
-              <p className="text-lg font-semibold text-orange-900">{boq.projectDuration}</p>
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
+              <p className="text-xs font-medium text-orange-600 mb-1">Duration</p>
+              <p className="text-base font-semibold text-orange-900">{boq.projectDuration}</p>
             </div>
           </div>
 
           {/* Progress Tracker */}
-          <div className="bg-gradient-to-br from-gray-50 to-blue-50 rounded-lg p-3 border border-gray-200">
-            <h3 className="text-sm font-bold text-gray-700 uppercase mb-2">BOQ Progress</h3>
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
+            <h3 className="text-sm font-semibold text-gray-700 mb-2">BOQ Progress</h3>
             <div className="relative">
               <div className="flex items-center justify-between">
                 {getBOQStages(boq).map((stage, index) => {
@@ -320,7 +323,7 @@ export default function ViewBOQPage() {
                     <div key={stage.id} className="flex items-center flex-1">
                       <div className="flex flex-col items-center relative z-10">
                         {/* Stage Icon */}
-                        <div className={`h-12 w-12 rounded-full flex items-center justify-center border-2 transition-all ${
+                        <div className={`h-12 w-12 rounded-full flex items-center justify-center border-2 ${
                           stage.status === 'completed'
                             ? 'bg-green-500 border-green-600'
                             : stage.status === 'current'
@@ -363,9 +366,9 @@ export default function ViewBOQPage() {
       </div>
 
       {/* Tabs */}
-      <div className="mb-3">
+      <div className="mb-2">
         <div className="border-b border-gray-200 bg-white rounded-t-lg">
-          <nav className="flex space-x-8 px-6">
+          <nav className="flex space-x-3 px-3">
             {tabs.map((tab) => {
               const TabIcon = tab.icon;
               return (
@@ -378,7 +381,7 @@ export default function ViewBOQPage() {
                       : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                   }`}
                 >
-                  <TabIcon className="h-5 w-5" />
+                  <TabIcon className="h-4 w-4" />
                   <span>{tab.name}</span>
                 </button>
               );
@@ -391,28 +394,27 @@ export default function ViewBOQPage() {
       <div className="bg-white rounded-lg border border-gray-200 p-3">
         {/* Overview Tab */}
         {activeTab === 'overview' && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
             {/* Project Information */}
             <div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                <Building2 className="h-5 w-5 mr-2 text-blue-600" />
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                 Project Information
               </h3>
-              <div className="bg-gray-50 rounded-lg p-3 space-y-3">
+              <div className="bg-gray-50 rounded-lg p-3 space-y-2">
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Project Name</p>
+                  <p className="text-xs font-medium text-gray-500 mb-1">Project Name</p>
                   <p className="text-sm font-semibold text-gray-900">{boq.projectName}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Client</p>
+                  <p className="text-xs font-medium text-gray-500 mb-1">Client</p>
                   <p className="text-sm font-semibold text-gray-900">{boq.clientName}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Location</p>
+                  <p className="text-xs font-medium text-gray-500 mb-1">Location</p>
                   <p className="text-sm text-gray-900">{boq.projectLocation}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Duration</p>
+                  <p className="text-xs font-medium text-gray-500 mb-1">Duration</p>
                   <p className="text-sm text-gray-900">{boq.projectDuration}</p>
                 </div>
               </div>
@@ -420,25 +422,24 @@ export default function ViewBOQPage() {
 
             {/* BOQ Details */}
             <div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                <FileText className="h-5 w-5 mr-2 text-blue-600" />
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                 BOQ Details
               </h3>
-              <div className="bg-gray-50 rounded-lg p-3 space-y-3">
+              <div className="bg-gray-50 rounded-lg p-3 space-y-2">
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">BOQ Number</p>
+                  <p className="text-xs font-medium text-gray-500 mb-1">BOQ Number</p>
                   <p className="text-sm font-semibold text-gray-900">{boq.boqNumber}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Revision</p>
+                  <p className="text-xs font-medium text-gray-500 mb-1">Revision</p>
                   <p className="text-sm font-semibold text-gray-900">Revision {boq.revisionNumber}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Total Items</p>
+                  <p className="text-xs font-medium text-gray-500 mb-1">Total Items</p>
                   <p className="text-sm text-gray-900">{boq.totalItems} items</p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Linked Estimation</p>
+                  <p className="text-xs font-medium text-gray-500 mb-1">Linked Estimation</p>
                   <p className="text-sm text-blue-600 font-semibold">{boq.linkedEstimation || 'Not Linked'}</p>
                 </div>
               </div>
@@ -446,21 +447,20 @@ export default function ViewBOQPage() {
 
             {/* Financial Summary */}
             <div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                <DollarSign className="h-5 w-5 mr-2 text-blue-600" />
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                 Financial Summary
               </h3>
-              <div className="bg-gray-50 rounded-lg p-3 space-y-3">
+              <div className="bg-gray-50 rounded-lg p-3 space-y-2">
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Estimated Value</p>
-                  <p className="text-xl font-bold text-blue-900">₹{(boq.estimatedValue ?? 0).toLocaleString()}</p>
+                  <p className="text-xs font-medium text-gray-500 mb-1">Estimated Value</p>
+                  <p className="text-xl font-semibold text-gray-900">₹{(boq.estimatedValue ?? 0).toLocaleString()}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Currency</p>
+                  <p className="text-xs font-medium text-gray-500 mb-1">Currency</p>
                   <p className="text-sm font-semibold text-gray-900">{boq.currency}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Total Quantity</p>
+                  <p className="text-xs font-medium text-gray-500 mb-1">Total Quantity</p>
                   <p className="text-sm text-gray-900">{(boq.totalQuantity ?? 0).toLocaleString()} units</p>
                 </div>
               </div>
@@ -468,25 +468,24 @@ export default function ViewBOQPage() {
 
             {/* Key Dates */}
             <div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                <Clock className="h-5 w-5 mr-2 text-blue-600" />
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                 Key Dates
               </h3>
-              <div className="bg-gray-50 rounded-lg p-3 space-y-3">
+              <div className="bg-gray-50 rounded-lg p-3 space-y-2">
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Created Date</p>
+                  <p className="text-xs font-medium text-gray-500 mb-1">Created Date</p>
                   <p className="text-sm font-semibold text-gray-900">{boq.createdDate}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Created By</p>
+                  <p className="text-xs font-medium text-gray-500 mb-1">Created By</p>
                   <p className="text-sm text-gray-900">{boq.createdBy}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Approved Date</p>
+                  <p className="text-xs font-medium text-gray-500 mb-1">Approved Date</p>
                   <p className="text-sm font-semibold text-gray-900">{boq.approvedDate || 'Pending'}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Approved By</p>
+                  <p className="text-xs font-medium text-gray-500 mb-1">Approved By</p>
                   <p className="text-sm text-gray-900">{boq.approvedBy || 'Pending'}</p>
                 </div>
               </div>
@@ -497,57 +496,57 @@ export default function ViewBOQPage() {
         {/* BOQ Items Tab */}
         {activeTab === 'items' && (
           <div>
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xl font-bold text-gray-900">BOQ Items Breakdown</h3>
-              <button onClick={() => boq && exportReport(`BOQ ${boq.boqNumber} items`, boqItems)} className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-                <Download className="h-4 w-4" />
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-sm font-semibold text-gray-900">BOQ Items Breakdown</h3>
+              <Button onClick={() => boq && exportReport(`BOQ ${boq.boqNumber} items`, boqItems)}>
+                <Download />
                 <span>Export Items</span>
-              </button>
+              </Button>
             </div>
 
             {/* Items Table */}
             <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200">
+              <DataGrid emptyText={null}>
+                <thead>
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Item No</th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Description</th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Category</th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Unit</th>
-                    <th className="px-4 py-3 text-right text-xs font-semibold text-gray-700 uppercase">Quantity</th>
-                    <th className="px-4 py-3 text-right text-xs font-semibold text-gray-700 uppercase">Unit Rate</th>
-                    <th className="px-4 py-3 text-right text-xs font-semibold text-gray-700 uppercase">Total Amount</th>
+                    <th>Item No</th>
+                    <th>Description</th>
+                    <th>Category</th>
+                    <th>Unit</th>
+                    <th className="text-right">Quantity</th>
+                    <th className="text-right">Unit Rate</th>
+                    <th className="text-right">Total Amount</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody>
                   {boqItems.map((item) => (
-                    <tr key={item.id} className="hover:bg-gray-50 transition-colors">
-                      <td className="px-4 py-3 text-sm font-medium text-gray-900">{item.itemNo}</td>
-                      <td className="px-4 py-3">
-                        <p className="text-sm font-medium text-gray-900">{item.description}</p>
+                    <tr key={item.id}>
+                      <td className="font-medium text-gray-900">{item.itemNo}</td>
+                      <td>
+                        <p className="font-medium text-gray-900">{item.description}</p>
                         <p className="text-xs text-gray-500">{item.specifications}</p>
                       </td>
-                      <td className="px-4 py-3">
-                        <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
+                      <td>
+                        <span className="px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs font-medium">
                           {item.category}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-sm text-gray-900">{item.unit}</td>
-                      <td className="px-4 py-3 text-sm text-right font-semibold text-gray-900">{(item.quantity ?? 0).toLocaleString()}</td>
-                      <td className="px-4 py-3 text-sm text-right text-gray-900">₹{(item.unitRate ?? 0).toLocaleString()}</td>
-                      <td className="px-4 py-3 text-sm text-right font-bold text-blue-900">₹{(item.totalAmount ?? 0).toLocaleString()}</td>
+                      <td className="text-gray-900">{item.unit}</td>
+                      <td className="text-right font-semibold text-gray-900">{(item.quantity ?? 0).toLocaleString()}</td>
+                      <td className="text-right text-gray-900">₹{(item.unitRate ?? 0).toLocaleString()}</td>
+                      <td className="text-right font-semibold text-gray-900">₹{(item.totalAmount ?? 0).toLocaleString()}</td>
                     </tr>
                   ))}
                 </tbody>
                 <tfoot className="bg-gray-50 border-t-2 border-gray-300">
                   <tr>
-                    <td colSpan={6} className="px-4 py-3 text-right text-sm font-bold text-gray-900">Grand Total:</td>
-                    <td className="px-4 py-3 text-right text-lg font-bold text-blue-900">
+                    <td colSpan={6} className="text-right font-semibold text-gray-900">Grand Total:</td>
+                    <td className="text-right text-base font-semibold text-gray-900">
                       ₹{boqItems.reduce((sum, item) => sum + (Number(item.totalAmount) || 0), 0).toLocaleString()}
                     </td>
                   </tr>
                 </tfoot>
-              </table>
+              </DataGrid>
             </div>
           </div>
         )}
@@ -555,12 +554,12 @@ export default function ViewBOQPage() {
         {/* Activity Timeline Tab */}
         {activeTab === 'activity' && (
           <div>
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xl font-bold text-gray-900">Activity Timeline</h3>
-              <button onClick={handleAddNote} className="flex items-center space-x-2 px-4 py-2 bg-yellow-50 text-yellow-600 hover:bg-yellow-100 rounded-lg transition-colors">
-                <FileText className="h-4 w-4" />
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-sm font-semibold text-gray-900">Activity Timeline</h3>
+              <Button variant="outline" onClick={handleAddNote}>
+                <FileText />
                 <span>Add Note</span>
-              </button>
+              </Button>
             </div>
 
             {/* Activities List */}
@@ -582,22 +581,22 @@ export default function ViewBOQPage() {
                         <div className="absolute left-5 top-12 bottom-0 w-0.5 bg-gray-300"></div>
                       )}
 
-                      <div className="flex items-start space-x-4">
-                        <div className={`h-10 w-10 rounded-full flex items-center justify-center border-2 flex-shrink-0 ${activityColors[activity.type]}`}>
-                          <ActivityIcon className="h-5 w-5" />
+                      <div className="flex items-start space-x-3">
+                        <div className="flex-shrink-0 text-gray-400">
+                          <ActivityIcon className="h-4 w-4" />
                         </div>
 
-                        <div className="flex-1 bg-gray-50 rounded-lg p-3 border border-gray-200 hover:shadow-md transition-shadow">
+                        <div className="flex-1 bg-gray-50 rounded-lg p-3 border border-gray-200">
                           <div className="flex items-start justify-between mb-2">
                             <div>
-                              <h4 className="text-base font-bold text-gray-900">{activity.title}</h4>
+                              <h4 className="text-sm font-semibold text-gray-900">{activity.title}</h4>
                               <p className="text-sm text-gray-500 mt-1">
                                 by {activity.performedBy} • {activity.timestamp}
                               </p>
                             </div>
                           </div>
 
-                          <p className="text-sm text-gray-700 mb-3">{activity.description}</p>
+                          <p className="text-sm text-gray-700 mb-2">{activity.description}</p>
 
                           {activity.metadata && (
                             <div className="flex flex-wrap gap-2 text-xs text-gray-600">

@@ -1,5 +1,7 @@
 'use client';
 
+import { cn } from '@/lib/utils';
+import { cardLink } from '@/components/ui/button';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { FileText, Package, ArrowRight, Bell, CreditCard, ShoppingCart, Loader2, AlertCircle } from 'lucide-react';
@@ -62,19 +64,19 @@ export default function CustomerPortalPage() {
     };
 
     return (
-        <div className="w-full min-h-screen bg-gray-50 p-3">
-            <div className="mb-8 flex items-center justify-between">
+        <div className="p-3">
+            <div className="mb-2 flex items-center justify-between">
                 <div>
-                    <h1 className="text-3xl font-bold text-gray-900">Welcome back</h1>
+                    <h1 className="text-xl font-semibold text-gray-900">Welcome back</h1>
                     <p className="text-gray-600 mt-1">Here's what's happening with your projects</p>
                 </div>
                 <div className="flex items-center gap-2">
                     <Link href="/notifications" title="Notifications" className="p-2 bg-white rounded-full border border-gray-200 text-gray-600 hover:text-blue-600 hover:border-blue-200 transition-colors relative">
-                        <Bell className="w-5 h-5" />
+                        <Bell className="w-4 h-4" />
                         {orders.length > 0 && <span className="absolute top-0 right-0 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white"></span>}
                     </Link>
-                    <div className="flex items-center gap-3 bg-white px-4 py-2 rounded-full border border-gray-200">
-                        <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold">
+                    <div className="flex items-center gap-3 bg-white px-3 py-2 rounded-full border border-gray-200">
+                        <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-semibold">
                             AC
                         </div>
                         <span className="text-sm font-medium text-gray-900">Customer Portal</span>
@@ -83,13 +85,13 @@ export default function CustomerPortalPage() {
             </div>
 
             {error && (
-                <div className="flex items-center gap-2 p-3 mb-4 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
+                <div className="flex items-center gap-2 p-3 mb-2 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
                     <AlertCircle className="w-4 h-4" /> {error}
                 </div>
             )}
 
             {/* Quick Actions */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-8">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
                 {[
                     { label: 'Track Orders', icon: Package, href: '/portal/orders', color: 'bg-blue-500', badge: loading ? '' : `${orders.length}` },
                     { label: 'View Documents', icon: FileText, href: '/portal/documents', color: 'bg-purple-500', badge: loading ? '' : `${docs.length}` },
@@ -99,14 +101,14 @@ export default function CustomerPortalPage() {
                     <Link
                         key={i}
                         href={action.href}
-                        className="bg-white rounded-xl p-3 shadow-sm border border-gray-200 hover:shadow-md transition-all group"
+                        className={cn(cardLink, 'block group')}
                     >
                         <div className="flex items-center justify-between">
-                            <div className={`w-12 h-12 ${action.color} rounded-lg flex items-center justify-center text-white mb-2 group-hover:scale-110 transition-transform`}>
-                                <action.icon className="w-6 h-6" />
+                            <div className={`w-12 h-12 ${action.color} rounded-lg flex items-center justify-center text-white mb-2`}>
+                                <action.icon className="w-4 h-4" />
                             </div>
                             {action.badge && (
-                                <span className="text-xs font-bold text-gray-500 bg-gray-100 rounded-full px-2 py-0.5">{action.badge}</span>
+                                <span className="text-xs font-semibold text-gray-500 bg-gray-100 rounded px-1.5 py-0.5">{action.badge}</span>
                             )}
                         </div>
                         <h3 className="font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">{action.label}</h3>
@@ -114,28 +116,28 @@ export default function CustomerPortalPage() {
                 ))}
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
                 {/* Recent Orders */}
-                <div className="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-                    <div className="flex items-center justify-between mb-3">
-                        <h2 className="text-lg font-bold text-gray-900">Recent Orders</h2>
+                <div className="lg:col-span-2 bg-white rounded-lg border border-gray-200 p-3">
+                    <div className="flex items-center justify-between mb-2">
+                        <h2 className="text-base font-semibold text-gray-900">Recent Orders</h2>
                         <Link href="/portal/orders" className="text-sm text-blue-600 hover:underline flex items-center gap-1">
                             View All <ArrowRight className="w-4 h-4" />
                         </Link>
                     </div>
                     {loading ? (
-                        <div className="flex items-center justify-center py-10 text-gray-400">
-                            <Loader2 className="w-5 h-5 animate-spin mr-2" /> Loading orders…
+                        <div className="flex items-center justify-center py-6 text-gray-400">
+                            <Loader2 className="w-4 h-4 animate-spin mr-2" /> Loading orders…
                         </div>
                     ) : recentOrders.length === 0 ? (
-                        <div className="py-10 text-center text-sm text-gray-500">No orders yet.</div>
+                        <div className="py-6 text-center text-sm text-gray-500">No orders yet.</div>
                     ) : (
                         <div className="space-y-2">
                             {recentOrders.map((order) => (
                                 <div key={order.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-100">
                                     <div className="flex items-center gap-2">
-                                        <div className="p-2 bg-white rounded border border-gray-200">
-                                            <Package className="w-5 h-5 text-gray-500" />
+                                        <div className="flex-shrink-0 text-gray-400">
+                                            <Package className="h-4 w-4" />
                                         </div>
                                         <div>
                                             <p className="font-medium text-gray-900">{order.orderNumber || order.id}</p>
@@ -144,7 +146,7 @@ export default function CustomerPortalPage() {
                                     </div>
                                     <div className="flex items-center gap-3">
                                         <span className="font-medium text-gray-900">{fmtMoney(order.totalAmount, order.currency)}</span>
-                                        <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${statusClass(order.status)}`}>
+                                        <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${statusClass(order.status)}`}>
                                             {order.status || 'Pending'}
                                         </span>
                                     </div>
@@ -155,23 +157,23 @@ export default function CustomerPortalPage() {
                 </div>
 
                 {/* Recent Documents */}
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-                    <div className="flex items-center justify-between mb-3">
-                        <h2 className="text-lg font-bold text-gray-900">Recent Documents</h2>
+                <div className="bg-white rounded-lg border border-gray-200 p-3">
+                    <div className="flex items-center justify-between mb-2">
+                        <h2 className="text-base font-semibold text-gray-900">Recent Documents</h2>
                         <Link href="/portal/documents" className="text-sm text-blue-600 hover:underline">View All</Link>
                     </div>
                     {loading ? (
-                        <div className="flex items-center justify-center py-10 text-gray-400">
-                            <Loader2 className="w-5 h-5 animate-spin" />
+                        <div className="flex items-center justify-center py-6 text-gray-400">
+                            <Loader2 className="w-4 h-4 animate-spin" />
                         </div>
                     ) : recentDocs.length === 0 ? (
-                        <div className="py-10 text-center text-sm text-gray-500">No documents yet.</div>
+                        <div className="py-6 text-center text-sm text-gray-500">No documents yet.</div>
                     ) : (
                         <div className="space-y-2">
                             {recentDocs.map((doc) => (
                                 <div key={doc.id} className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg transition-colors cursor-pointer">
-                                    <div className="p-2 bg-red-50 text-red-600 rounded border border-red-100">
-                                        <FileText className="w-5 h-5" />
+                                    <div className="flex-shrink-0 text-gray-400">
+                                        <FileText className="h-4 w-4" />
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <p className="text-sm font-medium text-gray-900 truncate">{doc.name || 'Document'}</p>
@@ -181,7 +183,7 @@ export default function CustomerPortalPage() {
                             ))}
                         </div>
                     )}
-                    <Link href="/portal/documents" className="block text-center w-full mt-6 py-2 border border-dashed border-gray-300 rounded-lg text-sm text-gray-500 hover:border-blue-500 hover:text-blue-600 transition-colors">
+                    <Link href="/portal/documents" className="block text-center w-full mt-3 py-2 border border-dashed border-gray-300 rounded-lg text-sm text-gray-500 hover:border-blue-500 hover:text-blue-600 transition-colors">
                         View All Documents
                     </Link>
                 </div>

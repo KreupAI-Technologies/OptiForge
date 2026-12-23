@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { FileText, Plus, Edit, Eye, Clock, Calendar, AlertCircle, CheckCircle, Users, Settings } from 'lucide-react';
@@ -94,14 +95,14 @@ export default function AttendancePoliciesPage() {
 
   const getTypeIcon = (type: string) => {
     const icons = {
-      working_hours: <Clock className="w-5 h-5 text-blue-600" />,
-      late_arrival: <AlertCircle className="w-5 h-5 text-orange-600" />,
-      early_departure: <AlertCircle className="w-5 h-5 text-yellow-600" />,
-      grace_period: <CheckCircle className="w-5 h-5 text-green-600" />,
-      half_day: <Calendar className="w-5 h-5 text-purple-600" />,
-      overtime: <Clock className="w-5 h-5 text-indigo-600" />
+      working_hours: <Clock className="w-4 h-4 text-blue-600" />,
+      late_arrival: <AlertCircle className="w-4 h-4 text-orange-600" />,
+      early_departure: <AlertCircle className="w-4 h-4 text-yellow-600" />,
+      grace_period: <CheckCircle className="w-4 h-4 text-green-600" />,
+      half_day: <Calendar className="w-4 h-4 text-purple-600" />,
+      overtime: <Clock className="w-4 h-4 text-indigo-600" />
     };
-    return icons[type as keyof typeof icons] || <Settings className="w-5 h-5 text-gray-600" />;
+    return icons[type as keyof typeof icons] || <Settings className="w-4 h-4 text-gray-600" />;
   };
 
   const getTypeColor = (type: string) => {
@@ -117,93 +118,91 @@ export default function AttendancePoliciesPage() {
   };
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <FileText className="h-8 w-8 text-blue-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Attendance Policies
         </h1>
         <p className="text-gray-600 mt-2">Configure and manage attendance rules and policies</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading attendance policies…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Policies</p>
-              <p className="text-2xl font-bold text-blue-600">{policies.length}</p>
+              <p className="text-xl font-semibold text-gray-900">{policies.length}</p>
             </div>
-            <FileText className="h-8 w-8 text-blue-400" />
+            <FileText className="h-5 w-5 text-blue-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-green-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Active Policies</p>
-              <p className="text-2xl font-bold text-green-600">
+              <p className="text-xl font-semibold text-green-600">
                 {policies.filter(p => p.status === 'active').length}
               </p>
             </div>
-            <CheckCircle className="h-8 w-8 text-green-400" />
+            <CheckCircle className="h-5 w-5 text-green-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-yellow-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Draft Policies</p>
-              <p className="text-2xl font-bold text-yellow-600">
+              <p className="text-xl font-semibold text-yellow-600">
                 {policies.filter(p => p.status === 'draft').length}
               </p>
             </div>
-            <Edit className="h-8 w-8 text-yellow-400" />
+            <Edit className="h-5 w-5 text-yellow-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Coverage</p>
-              <p className="text-2xl font-bold text-gray-700">100%</p>
+              <p className="text-xl font-semibold text-gray-700">100%</p>
               <p className="text-xs text-gray-500 mt-1">All employees</p>
             </div>
-            <Users className="h-8 w-8 text-gray-400" />
+            <Users className="h-5 w-5 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Action Bar */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex justify-between items-center">
-          <h2 className="text-lg font-semibold text-gray-700">All Policies</h2>
-          <button
+          <h2 className="text-base font-semibold text-gray-700">All Policies</h2>
+          <Button
             onClick={() => setIsCreateModalOpen(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
           >
-            <Plus className="h-4 w-4" />
+            <Plus />
             Create New Policy
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Policies Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
         {policies.map((policy) => (
           <div
             key={policy.id}
-            className="bg-white rounded-lg shadow-sm border-2 border-gray-200 p-3 hover:shadow-md transition-all hover:border-blue-300"
+            className="bg-white rounded-lg border-2 border-gray-200 p-3 hover:border-blue-300"
           >
             <div className="flex items-start justify-between mb-2">
               <div className="flex items-start gap-3 flex-1">
@@ -211,7 +210,7 @@ export default function AttendancePoliciesPage() {
                   {getTypeIcon(policy.type)}
                 </div>
                 <div className="flex-1">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-1">{policy.name}</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-1">{policy.name}</h3>
                   <p className="text-sm text-gray-600 mb-2">{policy.description}</p>
                   <div className={`inline-block px-2 py-1 rounded-md text-xs font-medium border ${getTypeColor(policy.type)}`}>
                     {(policy.type ?? '').replace('_', ' ').toUpperCase()}
@@ -221,8 +220,8 @@ export default function AttendancePoliciesPage() {
               <StatusBadge status={policy.status} />
             </div>
 
-            <div className="border-t border-gray-200 pt-4 mb-2">
-              <div className="grid grid-cols-2 gap-3 text-sm mb-3">
+            <div className="border-t border-gray-200 pt-3 mb-2">
+              <div className="grid grid-cols-2 gap-2 text-sm mb-2">
                 <div>
                   <span className="text-gray-500">Applicable To:</span>
                   <p className="font-medium text-gray-900">{policy.applicableTo}</p>
@@ -237,7 +236,7 @@ export default function AttendancePoliciesPage() {
                 </div>
               </div>
 
-              <div className="bg-gray-50 rounded-lg p-3 mb-3">
+              <div className="bg-gray-50 rounded-lg p-3 mb-2">
                 <p className="text-xs font-medium text-gray-700 mb-2">Key Rules:</p>
                 <div className="space-y-1">
                   {policy.rules.slice(0, 3).map((rule, idx) => (
@@ -261,20 +260,22 @@ export default function AttendancePoliciesPage() {
             </div>
 
             <div className="flex gap-2">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setSelectedPolicy(policy)}
-                className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 text-sm font-medium transition-colors"
+                className="flex-1"
               >
-                <Eye className="h-4 w-4" />
+                <Eye />
                 View Details
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
                 onClick={() => { setEditing(policy); setIsCreateModalOpen(true); }}
-                className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-gray-50 text-gray-700 rounded-lg hover:bg-gray-100 text-sm font-medium transition-colors"
+                className="flex-1"
               >
-                <Edit className="h-4 w-4" />
+                <Edit />
                 Edit Policy
-              </button>
+              </Button>
             </div>
           </div>
         ))}
@@ -282,12 +283,12 @@ export default function AttendancePoliciesPage() {
 
       {/* Policy Detail Modal */}
       {selectedPolicy && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
           <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
             <div className="sticky top-0 bg-white border-b border-gray-200 p-3">
               <div className="flex items-start justify-between">
                 <div>
-                  <h2 className="text-2xl font-bold text-gray-900">{selectedPolicy.name}</h2>
+                  <h2 className="text-base font-semibold text-gray-900">{selectedPolicy.name}</h2>
                   <p className="text-gray-600 mt-1">{selectedPolicy.description}</p>
                 </div>
                 <button
@@ -301,7 +302,7 @@ export default function AttendancePoliciesPage() {
               </div>
             </div>
 
-            <div className="p-6 space-y-3">
+            <div className="p-3 space-y-2">
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Policy ID</p>
@@ -326,11 +327,11 @@ export default function AttendancePoliciesPage() {
               </div>
 
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-3">Policy Rules</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Policy Rules</h3>
                 <div className="space-y-2">
                   {(selectedPolicy.rules ?? []).map((rule, idx) => (
                     <div key={idx} className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
-                      <CheckCircle className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" />
+                      <CheckCircle className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
                       <div className="flex-1">
                         <p className="font-medium text-gray-900">{rule.key}</p>
                         <p className="text-sm text-gray-600 mt-1">{rule.value}</p>
@@ -340,7 +341,7 @@ export default function AttendancePoliciesPage() {
                 </div>
               </div>
 
-              <div className="border-t border-gray-200 pt-4">
+              <div className="border-t border-gray-200 pt-3">
                 <p className="text-sm text-gray-500">
                   Created by {selectedPolicy.createdBy} • Last modified on{' '}
                   {dateText(selectedPolicy.lastModified, 'en-IN', {

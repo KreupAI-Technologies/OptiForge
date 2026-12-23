@@ -1,7 +1,8 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
 import { useState, useEffect } from 'react'
-import { Clock, AlertTriangle, CheckCircle, TrendingUp, Target, Zap } from 'lucide-react'
+import { AlertTriangle, CheckCircle, Target, Zap } from 'lucide-react';
 import { SlaPolicyService, type SlaPolicyRecord, type SlaDashboardRecord } from '@/services/support.service'
 
 export type SLAStatus = 'met' | 'at-risk' | 'breached';
@@ -102,12 +103,11 @@ export default function SLAAutomation() {
   const complianceRate = dashboard?.complianceRate ?? 0;
 
   return (
-    <div className="space-y-3">
-      <div className="bg-white shadow-lg p-3">
-        <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
-          <Clock className="h-8 w-8 text-blue-600" />
+    <div className="space-y-2">
+      <div className="bg-white p-3">
+        <h1 className="text-xl font-semibold text-gray-900">
           SLA Automation
-        </h2>
+        </h1>
         <p className="text-gray-600 mt-1">Automated SLA tracking, escalation, and compliance monitoring</p>
       </div>
 
@@ -118,94 +118,94 @@ export default function SLAAutomation() {
       )}
 
       {/* Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div className="bg-white shadow-lg border border-gray-200 rounded-lg p-3">
-          <Target className="h-8 w-8 text-blue-600 mb-3" />
-          <div className="text-3xl font-bold text-gray-900 mb-1">{loading ? '…' : `${complianceRate.toFixed(1)}%`}</div>
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+        <div className="bg-white border border-gray-200 rounded-lg p-3">
+          <Target className="h-5 w-5 text-blue-600 mb-3" />
+          <div className="text-xl font-semibold text-gray-900 mb-1">{loading ? '…' : `${complianceRate.toFixed(1)}%`}</div>
           <div className="text-sm text-gray-600">Compliance (30d)</div>
         </div>
-        <div className="bg-white shadow-lg border border-gray-200 rounded-lg p-3">
-          <CheckCircle className="h-8 w-8 text-green-600 mb-3" />
-          <div className="text-3xl font-bold text-green-600 mb-1">{loading ? '…' : (dashboard?.totalTickets ?? 0)}</div>
+        <div className="bg-white border border-gray-200 rounded-lg p-3">
+          <CheckCircle className="h-5 w-5 text-green-600 mb-3" />
+          <div className="text-xl font-semibold text-green-600 mb-1">{loading ? '…' : (dashboard?.totalTickets ?? 0)}</div>
           <div className="text-sm text-gray-600">Tickets (30d)</div>
         </div>
-        <div className="bg-white shadow-lg border border-gray-200 rounded-lg p-3">
-          <AlertTriangle className="h-8 w-8 text-yellow-600 mb-3" />
-          <div className="text-3xl font-bold text-yellow-600 mb-1">{loading ? '…' : (dashboard?.breachedTickets ?? 0)}</div>
+        <div className="bg-white border border-gray-200 rounded-lg p-3">
+          <AlertTriangle className="h-5 w-5 text-yellow-600 mb-3" />
+          <div className="text-xl font-semibold text-yellow-600 mb-1">{loading ? '…' : (dashboard?.breachedTickets ?? 0)}</div>
           <div className="text-sm text-gray-600">Breached</div>
         </div>
-        <div className="bg-white shadow-lg border border-gray-200 rounded-lg p-3">
-          <Zap className="h-8 w-8 text-purple-600 mb-3" />
-          <div className="text-3xl font-bold text-purple-600 mb-1">{loading ? '…' : (dashboard?.activePolicies ?? policies.length)}</div>
+        <div className="bg-white border border-gray-200 rounded-lg p-3">
+          <Zap className="h-5 w-5 text-purple-600 mb-3" />
+          <div className="text-xl font-semibold text-gray-900 mb-1">{loading ? '…' : (dashboard?.activePolicies ?? policies.length)}</div>
           <div className="text-sm text-gray-600">Active Policies</div>
         </div>
       </div>
 
       {/* SLA Policies */}
-      <div className="bg-white shadow-lg border border-gray-200 rounded-lg overflow-hidden">
-        <div className="p-6 bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900">SLA Policies</h3>
+      <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+        <div className="p-3 bg-white border-b border-gray-200">
+          <h3 className="text-sm font-semibold text-gray-900">SLA Policies</h3>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50">
+          <DataGrid>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase">Policy</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase">Priority</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase">First Response</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase">Resolution</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase">Compliance (30d)</th>
+                <th>Policy</th>
+                <th>Priority</th>
+                <th>First Response</th>
+                <th>Resolution</th>
+                <th>Compliance (30d)</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody>
               {loading && (
                 <tr>
-                  <td colSpan={5} className="px-3 py-6 text-center text-gray-500">Loading SLA policies…</td>
+                  <td colSpan={5} className="text-center text-gray-500">Loading SLA policies…</td>
                 </tr>
               )}
               {!loading && policies.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-3 py-6 text-center text-gray-500">No SLA policies configured</td>
+                  <td colSpan={5} className="text-center text-gray-500">No SLA policies configured</td>
                 </tr>
               )}
               {!loading && policies.map((policy) => (
-                <tr key={policy.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2 whitespace-nowrap font-medium text-gray-900">{policy.name}</td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium text-white ${getPriorityColor(policy.priority)}`}>
+                <tr key={policy.id}>
+                  <td className="font-medium text-gray-900">{policy.name}</td>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium text-white ${getPriorityColor(policy.priority)}`}>
                       {(policy.priority ?? '').toUpperCase()}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-gray-900">{policy.firstResponseTime}m</td>
-                  <td className="px-3 py-2 whitespace-nowrap text-gray-900">{policy.resolutionTime / 60}h</td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td className="text-gray-900">{policy.firstResponseTime}m</td>
+                  <td className="text-gray-900">{policy.resolutionTime / 60}h</td>
+                  <td>
                     <div className="flex items-center gap-2">
                       <div className="flex-1 bg-gray-200 rounded-full h-2 w-24">
                         <div className={`h-2 rounded-full ${policy.complianceRate >= 90 ? 'bg-green-600' : 'bg-yellow-600'}`} style={{ width: `${policy.complianceRate}%` }}></div>
                       </div>
-                      <span className="text-sm font-medium text-gray-900">{policy.complianceRate}%</span>
+                      <span className="font-medium text-gray-900">{policy.complianceRate}%</span>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* At-Risk Tickets */}
-      <div className="bg-white shadow-lg border border-gray-200 rounded-lg overflow-hidden">
-        <div className="p-6 bg-gradient-to-r from-yellow-50 to-orange-50 border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900">SLA Tracking - Live</h3>
+      <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+        <div className="p-3 bg-white border-b border-gray-200">
+          <h3 className="text-sm font-semibold text-gray-900">SLA Tracking - Live</h3>
         </div>
         <div className="divide-y divide-gray-200">
           {tickets.map((ticket) => (
-            <div key={ticket.id} className="p-6 hover:bg-gray-50">
+            <div key={ticket.id} className="p-3 hover:bg-gray-50">
               <div className="flex items-center justify-between">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
                     <h4 className="font-semibold text-gray-900">{ticket.subject}</h4>
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium text-white ${getPriorityColor(ticket.priority)}`}>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium text-white ${getPriorityColor(ticket.priority)}`}>
                       {(ticket.priority ?? '').toUpperCase()}
                     </span>
                     <span className={`px-3 py-1 rounded border ${getSLAStatusColor(ticket.slaStatus)}`}>
@@ -215,7 +215,7 @@ export default function SLAAutomation() {
                   <div className="grid grid-cols-3 gap-2 text-sm">
                     <div>
                       <div className="text-gray-600">Time Remaining</div>
-                      <div className="font-bold text-gray-900">{ticket.timeRemaining}m</div>
+                      <div className="font-semibold text-gray-900">{ticket.timeRemaining}m</div>
                     </div>
                     <div>
                       <div className="text-gray-600">First Response Due</div>

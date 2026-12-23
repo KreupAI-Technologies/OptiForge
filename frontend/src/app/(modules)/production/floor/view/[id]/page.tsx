@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
@@ -17,34 +19,23 @@ import {
   Pause,
   AlertTriangle,
   Clock,
-  TrendingUp,
   CheckCircle2,
-  XCircle,
-  Timer,
   Target,
-  Zap,
   CircleDot,
   User,
-  Award,
   BookOpen,
-  BarChart3,
   Box,
   AlertCircle,
   PackageCheck,
-  Boxes,
   TrendingDown,
   DollarSign,
   Settings,
   RefreshCw,
   Calendar,
-  FileText,
-  Bell,
   Radio,
-  Shield,
   Gauge,
   Factory,
   ClipboardList,
-  MessageSquare,
 } from 'lucide-react';
 
 // TypeScript Interfaces
@@ -517,7 +508,7 @@ export default function ProductionFloorViewPage() {
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-          <p className="mt-4 text-gray-600">Loading production floor data...</p>
+          <p className="mt-3 text-gray-600">Loading production floor data...</p>
         </div>
       </div>
     );
@@ -541,19 +532,20 @@ export default function ProductionFloorViewPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-3">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <div className="flex items-center justify-between mb-2">
-          <div className="flex items-center space-x-4">
-            <button
+          <div className="flex items-center space-x-3">
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => router.push('/production/floor')}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
             >
-              <ArrowLeft className="w-5 h-5" />
-            </button>
+              <ArrowLeft />
+            </Button>
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">{floorData.floorName}</h1>
+              <h1 className="text-xl font-semibold text-gray-900">{floorData.floorName}</h1>
               <p className="text-gray-600">{floorData.workCenterName}</p>
             </div>
           </div>
@@ -571,17 +563,16 @@ export default function ProductionFloorViewPage() {
                 {autoRefresh ? 'Auto-Refresh ON' : 'Auto-Refresh OFF'}
               </span>
             </button>
-            <button
+            <Button
               onClick={() => router.push(`/production/floor/edit/${floorId}`)}
-              className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
             >
-              <Edit className="w-4 h-4" />
+              <Edit />
               <span>Record Production</span>
-            </button>
-            <button onClick={handleExportReport} className="flex items-center space-x-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors">
-              <Download className="w-4 h-4" />
+            </Button>
+            <Button variant="outline" onClick={handleExportReport}>
+              <Download />
               <span>Export Report</span>
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -591,22 +582,22 @@ export default function ProductionFloorViewPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Shift</p>
-                <p className="text-lg font-semibold text-gray-900">{floorData.shift}</p>
+                <p className="text-base font-semibold text-gray-900">{floorData.shift}</p>
                 <p className="text-xs text-gray-500">
                   {floorData.shiftStartTime} - {floorData.shiftEndTime}
                 </p>
               </div>
-              <Clock className="w-8 h-8 text-blue-600" />
+              <Clock className="w-5 h-5 text-blue-600" />
             </div>
           </div>
           <div className="bg-white p-3 rounded-lg border">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Date</p>
-                <p className="text-lg font-semibold text-gray-900">{floorData.date}</p>
+                <p className="text-base font-semibold text-gray-900">{floorData.date}</p>
                 <p className="text-xs text-gray-500">Supervisor: {floorData.supervisor}</p>
               </div>
-              <Calendar className="w-8 h-8 text-purple-600" />
+              <Calendar className="w-5 h-5 text-purple-600" />
             </div>
           </div>
           <div className="bg-white p-3 rounded-lg border">
@@ -615,7 +606,7 @@ export default function ProductionFloorViewPage() {
                 <p className="text-sm text-gray-600">Status</p>
                 <div className="flex items-center space-x-2 mt-1">
                   <span
-                    className={`px-3 py-1 rounded-full text-sm font-medium border ${getStatusColor(
+                    className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(
                       floorData.status
                     )}`}
                   >
@@ -623,76 +614,76 @@ export default function ProductionFloorViewPage() {
                   </span>
                 </div>
               </div>
-              <Activity className="w-8 h-8 text-green-600" />
+              <Activity className="w-5 h-5 text-green-600" />
             </div>
           </div>
           <div className="bg-white p-3 rounded-lg border">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Operators</p>
-                <p className="text-lg font-semibold text-gray-900">
+                <p className="text-base font-semibold text-gray-900">
                   {floorData.activeOperators}/{floorData.totalOperators}
                 </p>
                 <p className="text-xs text-gray-500">Active on floor</p>
               </div>
-              <Users className="w-8 h-8 text-orange-600" />
+              <Users className="w-5 h-5 text-orange-600" />
             </div>
           </div>
         </div>
 
         {/* Quick Stats */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-          <div className="bg-gradient-to-br from-blue-500 to-blue-600 p-3 rounded-lg text-white">
+          <div className="p-3 rounded-lg border border-gray-200 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-blue-100">Active Work Orders</p>
-                <p className="text-3xl font-bold">{floorData.activeWorkOrders}</p>
+                <p className="text-sm text-gray-600">Active Work Orders</p>
+                <p className="text-xl font-semibold">{floorData.activeWorkOrders}</p>
               </div>
-              <ClipboardList className="w-12 h-12 text-blue-200" />
+              <ClipboardList className="w-5 h-5 text-gray-400" />
             </div>
           </div>
-          <div className="bg-gradient-to-br from-green-500 to-green-600 p-3 rounded-lg text-white">
+          <div className="p-3 rounded-lg border border-gray-200 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-green-100">Output Today</p>
-                <p className="text-3xl font-bold">{floorData.outputToday}</p>
-                <p className="text-xs text-green-100">
+                <p className="text-sm text-gray-600">Output Today</p>
+                <p className="text-xl font-semibold">{floorData.outputToday}</p>
+                <p className="text-xs text-gray-600">
                   Target: {floorData.outputTarget} ({percentText(floorData.outputToday, floorData.outputTarget, 1)}%)
                 </p>
               </div>
-              <Target className="w-12 h-12 text-green-200" />
+              <Target className="w-5 h-5 text-gray-400" />
             </div>
           </div>
-          <div className="bg-gradient-to-br from-purple-500 to-purple-600 p-3 rounded-lg text-white">
+          <div className="p-3 rounded-lg border border-gray-200 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-purple-100">OEE %</p>
-                <p className="text-3xl font-bold">{floorData.oee}%</p>
-                <div className="text-xs text-purple-100 mt-1">
+                <p className="text-sm text-gray-600">OEE %</p>
+                <p className="text-xl font-semibold">{floorData.oee}%</p>
+                <div className="text-xs text-gray-600 mt-1">
                   <div>A: {floorData.availability}% | P: {floorData.performance}%</div>
                   <div>Q: {floorData.quality}%</div>
                 </div>
               </div>
-              <Gauge className="w-12 h-12 text-purple-200" />
+              <Gauge className="w-5 h-5 text-gray-400" />
             </div>
           </div>
-          <div className="bg-gradient-to-br from-red-500 to-red-600 p-3 rounded-lg text-white">
+          <div className="p-3 rounded-lg border border-gray-200 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-red-100">Downtime Hours</p>
-                <p className="text-3xl font-bold">{floorData.downtimeHours}</p>
-                <p className="text-xs text-red-100">
+                <p className="text-sm text-gray-600">Downtime Hours</p>
+                <p className="text-xl font-semibold">{floorData.downtimeHours}</p>
+                <p className="text-xs text-gray-600">
                   Planned: {floorData.plannedDowntime}h | Unplanned: {floorData.unplannedDowntime}h
                 </p>
               </div>
-              <AlertTriangle className="w-12 h-12 text-red-200" />
+              <AlertTriangle className="w-5 h-5 text-gray-400" />
             </div>
           </div>
         </div>
 
         {/* Last Refresh */}
         {lastRefreshTime && (
-          <div className="mt-4 text-sm text-gray-600 flex items-center space-x-2">
+          <div className="mt-3 text-sm text-gray-600 flex items-center space-x-2">
             <RefreshCw className="w-4 h-4" />
             <span>Last updated: {lastRefreshTime}</span>
           </div>
@@ -700,7 +691,7 @@ export default function ProductionFloorViewPage() {
       </div>
 
       {/* Tabs */}
-      <div className="bg-white rounded-lg border mb-3">
+      <div className="bg-white rounded-lg border mb-2">
         <div className="border-b">
           <div className="flex space-x-1 p-1">
             <button
@@ -711,7 +702,7 @@ export default function ProductionFloorViewPage() {
                   : 'text-gray-600 hover:bg-gray-50'
               }`}
             >
-              <Factory className="w-5 h-5" />
+              <Factory className="w-4 h-4" />
               <span>Floor Status</span>
             </button>
             <button
@@ -722,7 +713,7 @@ export default function ProductionFloorViewPage() {
                   : 'text-gray-600 hover:bg-gray-50'
               }`}
             >
-              <Users className="w-5 h-5" />
+              <Users className="w-4 h-4" />
               <span>Operator Performance</span>
             </button>
             <button
@@ -733,7 +724,7 @@ export default function ProductionFloorViewPage() {
                   : 'text-gray-600 hover:bg-gray-50'
               }`}
             >
-              <Package className="w-5 h-5" />
+              <Package className="w-4 h-4" />
               <span>Material Consumption</span>
             </button>
             <button
@@ -744,20 +735,20 @@ export default function ProductionFloorViewPage() {
                   : 'text-gray-600 hover:bg-gray-50'
               }`}
             >
-              <Wrench className="w-5 h-5" />
+              <Wrench className="w-4 h-4" />
               <span>Wrench & Die Tracking</span>
             </button>
           </div>
         </div>
 
         {/* Tab Content */}
-        <div className="p-6">
+        <div className="p-3">
           {/* Floor Status Tab */}
           {activeTab === 'floor' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               {/* Work Center Cards */}
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Live Work Center Status</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Live Work Center Status</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                   {(floorData.floorActivities ?? []).map((activity) => (
                     <div
@@ -769,7 +760,7 @@ export default function ProductionFloorViewPage() {
                       }`}
                     >
                       {/* Header */}
-                      <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center justify-between mb-2">
                         <h4 className="font-semibold text-gray-900">{activity.workCenter}</h4>
                         <div
                           className={`w-4 h-4 rounded-full ${getMachineStatusColor(
@@ -779,9 +770,9 @@ export default function ProductionFloorViewPage() {
                       </div>
 
                       {/* Status Badge */}
-                      <div className="flex items-center space-x-2 mb-3">
+                      <div className="flex items-center space-x-2 mb-2">
                         <span
-                          className={`flex items-center space-x-1 px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(
+                          className={`flex items-center space-x-1 px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(
                             activity.status
                           )}`}
                         >
@@ -792,13 +783,13 @@ export default function ProductionFloorViewPage() {
                       </div>
 
                       {/* WO and Product */}
-                      <div className="mb-3">
+                      <div className="mb-2">
                         <p className="text-sm text-gray-600">WO: {activity.currentWO}</p>
                         <p className="font-medium text-gray-900">{activity.product}</p>
                       </div>
 
                       {/* Progress */}
-                      <div className="mb-3">
+                      <div className="mb-2">
                         <div className="flex items-center justify-between text-sm mb-1">
                           <span className="text-gray-600">Progress</span>
                           <span className="font-semibold text-gray-900">
@@ -821,7 +812,7 @@ export default function ProductionFloorViewPage() {
                       </div>
 
                       {/* Cycle Time */}
-                      <div className="mb-3 grid grid-cols-2 gap-2">
+                      <div className="mb-2 grid grid-cols-2 gap-2">
                         <div className="bg-blue-50 p-2 rounded">
                           <p className="text-xs text-blue-600">Planned Cycle</p>
                           <p className="text-sm font-semibold text-blue-900">
@@ -857,7 +848,7 @@ export default function ProductionFloorViewPage() {
                       </div>
 
                       {/* Operator */}
-                      <div className="mb-3">
+                      <div className="mb-2">
                         <div className="flex items-center space-x-2">
                           <User className="w-4 h-4 text-gray-400" />
                           <div>
@@ -868,7 +859,7 @@ export default function ProductionFloorViewPage() {
                       </div>
 
                       {/* Time Info */}
-                      <div className="grid grid-cols-2 gap-2 mb-3">
+                      <div className="grid grid-cols-2 gap-2 mb-2">
                         <div>
                           <p className="text-xs text-gray-600">Start Time</p>
                           <p className="text-sm font-medium text-gray-900">{activity.startTime}</p>
@@ -900,14 +891,14 @@ export default function ProductionFloorViewPage() {
               </div>
 
               {/* Alerts Section */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
                 {/* Downtime Alerts */}
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center space-x-2">
-                    <AlertTriangle className="w-5 h-5 text-red-600" />
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center space-x-2">
+                    <AlertTriangle className="w-4 h-4 text-red-600" />
                     <span>Downtime Alerts</span>
                   </h3>
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {(floorData.downtimeAlerts ?? []).map((alert) => (
                       <div
                         key={alert.id}
@@ -921,7 +912,7 @@ export default function ProductionFloorViewPage() {
                             <p className="text-sm text-gray-600">{alert.reason}</p>
                           </div>
                           <span
-                            className={`px-2 py-1 rounded-full text-xs font-medium ${getSeverityColor(
+                            className={`px-1.5 py-0.5 rounded text-xs font-medium ${getSeverityColor(
                               alert.severity
                             )}`}
                           >
@@ -939,7 +930,7 @@ export default function ProductionFloorViewPage() {
                         )}
                         <div className="mt-2">
                           <span
-                            className={`px-2 py-1 rounded-full text-xs font-medium ${
+                            className={`px-1.5 py-0.5 rounded text-xs font-medium ${
                               alert.status === 'ongoing'
                                 ? 'bg-red-100 text-red-800'
                                 : 'bg-green-100 text-green-800'
@@ -955,11 +946,11 @@ export default function ProductionFloorViewPage() {
 
                 {/* Material Requests */}
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center space-x-2">
-                    <PackageCheck className="w-5 h-5 text-orange-600" />
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center space-x-2">
+                    <PackageCheck className="w-4 h-4 text-orange-600" />
                     <span>Material Call-off Requests</span>
                   </h3>
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {(floorData.materialRequests ?? []).map((request) => (
                       <div key={request.id} className="bg-white border rounded-lg p-3">
                         <div className="flex items-start justify-between mb-2">
@@ -969,7 +960,7 @@ export default function ProductionFloorViewPage() {
                             <p className="text-xs text-gray-500">{request.materialCode}</p>
                           </div>
                           <span
-                            className={`px-2 py-1 rounded-full text-xs font-medium ${getUrgencyColor(
+                            className={`px-1.5 py-0.5 rounded text-xs font-medium ${getUrgencyColor(
                               request.urgency
                             )}`}
                           >
@@ -983,7 +974,7 @@ export default function ProductionFloorViewPage() {
                         <div className="flex items-center justify-between">
                           <p className="text-xs text-gray-500">By: {request.requestedBy}</p>
                           <span
-                            className={`px-2 py-1 rounded-full text-xs font-medium ${
+                            className={`px-1.5 py-0.5 rounded text-xs font-medium ${
                               request.status === 'pending'
                                 ? 'bg-yellow-100 text-yellow-800'
                                 : request.status === 'approved'
@@ -1003,16 +994,15 @@ export default function ProductionFloorViewPage() {
               </div>
 
               {/* Quality Alerts & Shift Handover */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
                 {/* Quality Alerts */}
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center space-x-2">
-                    <Shield className="w-5 h-5 text-purple-600" />
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center space-x-2">
                     <span>Quality Alerts</span>
                   </h3>
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {(floorData.qualityAlerts ?? []).map((alert) => (
-                      <div key={alert.id} className="bg-white border-l-4 border-purple-500 rounded-lg p-3">
+                      <div key={alert.id} className="bg-white border border-gray-200 rounded-lg p-3">
                         <div className="flex items-start justify-between mb-2">
                           <div>
                             <p className="font-semibold text-gray-900">{alert.workCenter}</p>
@@ -1020,7 +1010,7 @@ export default function ProductionFloorViewPage() {
                             <p className="text-xs text-gray-500">WO: {alert.woNumber}</p>
                           </div>
                           <span
-                            className={`px-2 py-1 rounded-full text-xs font-medium ${getSeverityColor(
+                            className={`px-1.5 py-0.5 rounded text-xs font-medium ${getSeverityColor(
                               alert.severity
                             )}`}
                           >
@@ -1037,7 +1027,7 @@ export default function ProductionFloorViewPage() {
                         </div>
                         <div className="mt-2">
                           <span
-                            className={`px-2 py-1 rounded-full text-xs font-medium ${
+                            className={`px-1.5 py-0.5 rounded text-xs font-medium ${
                               alert.status === 'open'
                                 ? 'bg-red-100 text-red-800'
                                 : alert.status === 'under_investigation'
@@ -1055,13 +1045,12 @@ export default function ProductionFloorViewPage() {
 
                 {/* Shift Handover Notes */}
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center space-x-2">
-                    <MessageSquare className="w-5 h-5 text-blue-600" />
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center space-x-2">
                     <span>Shift Handover Notes</span>
                   </h3>
                   {(floorData.shiftHandoverNotes ?? []).map((note) => (
                     <div key={note.id} className="bg-white border rounded-lg p-3">
-                      <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center justify-between mb-2">
                         <div>
                           <p className="font-semibold text-gray-900">
                             {note.fromShift} → {note.toShift}
@@ -1069,13 +1058,13 @@ export default function ProductionFloorViewPage() {
                           <p className="text-sm text-gray-600">{note.date}</p>
                         </div>
                         {note.acknowledgedBy && (
-                          <CheckCircle2 className="w-6 h-6 text-green-600" />
+                          <CheckCircle2 className="w-4 h-4 text-green-600" />
                         )}
                       </div>
-                      <div className="mb-3">
+                      <div className="mb-2">
                         <p className="text-sm text-gray-700">{note.notes}</p>
                       </div>
-                      <div className="mb-3">
+                      <div className="mb-2">
                         <p className="text-sm font-medium text-gray-900 mb-2">Pending Issues:</p>
                         <ul className="space-y-1">
                           {(note.pendingIssues ?? []).map((issue, index) => (
@@ -1086,14 +1075,14 @@ export default function ProductionFloorViewPage() {
                           ))}
                         </ul>
                       </div>
-                      <div className="grid grid-cols-2 gap-2 mb-3">
+                      <div className="grid grid-cols-2 gap-2 mb-2">
                         <div className="bg-green-50 p-2 rounded">
                           <p className="text-xs text-green-600">Completed WOs</p>
-                          <p className="text-lg font-semibold text-green-900">{note.completedWOs}</p>
+                          <p className="text-base font-semibold text-green-900">{note.completedWOs}</p>
                         </div>
                         <div className="bg-blue-50 p-2 rounded">
                           <p className="text-xs text-blue-600">Ongoing WOs</p>
-                          <p className="text-lg font-semibold text-blue-900">{note.ongoingWOs}</p>
+                          <p className="text-base font-semibold text-blue-900">{note.ongoingWOs}</p>
                         </div>
                       </div>
                       <div className="text-xs text-gray-500 space-y-1">
@@ -1112,14 +1101,13 @@ export default function ProductionFloorViewPage() {
 
               {/* Activity Timeline */}
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center space-x-2">
-                  <Clock className="w-5 h-5 text-blue-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center space-x-2">
                   <span>Activity Timeline</span>
                 </h3>
                 <div className="bg-white border rounded-lg p-3">
                   <div className="space-y-2">
                     {(floorData.activityTimeline ?? []).map((activity, index) => (
-                      <div key={activity.id} className="flex items-start space-x-4">
+                      <div key={activity.id} className="flex items-start space-x-3">
                         <div className="flex flex-col items-center">
                           <div
                             className={`w-3 h-3 rounded-full ${getTimelineSeverityColor(
@@ -1152,11 +1140,10 @@ export default function ProductionFloorViewPage() {
 
           {/* Operator Performance Tab */}
           {activeTab === 'operators' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               {/* Top Performers */}
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center space-x-2">
-                  <Award className="w-5 h-5 text-yellow-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center space-x-2">
                   <span>Top Performers Today</span>
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
@@ -1166,15 +1153,15 @@ export default function ProductionFloorViewPage() {
                     .map((operator, index) => (
                       <div
                         key={operator.id}
-                        className={`bg-gradient-to-br ${
+                        className={` ${
                           index === 0
-                            ? 'from-yellow-100 to-yellow-200 border-yellow-400'
+                            ? 'bg-amber-50 border-yellow-400'
                             : index === 1
-                            ? 'from-gray-100 to-gray-200 border-gray-400'
-                            : 'from-orange-100 to-orange-200 border-orange-400'
+                            ? 'bg-gray-50 border-gray-400'
+                            : 'bg-orange-50 border-orange-400'
                         } border-2 rounded-lg p-3`}
                       >
-                        <div className="flex items-center space-x-3 mb-3">
+                        <div className="flex items-center space-x-3 mb-2">
                           <div
                             className={`w-12 h-12 rounded-full ${
                               index === 0
@@ -1182,7 +1169,7 @@ export default function ProductionFloorViewPage() {
                                 : index === 1
                                 ? 'bg-gray-500'
                                 : 'bg-orange-500'
-                            } flex items-center justify-center text-white font-bold text-xl`}
+                            } flex items-center justify-center text-white font-semibold text-xl`}
                           >
                             #{index + 1}
                           </div>
@@ -1194,16 +1181,16 @@ export default function ProductionFloorViewPage() {
                         <div className="grid grid-cols-2 gap-2">
                           <div className="text-center bg-white rounded p-2">
                             <p className="text-xs text-gray-600">Efficiency</p>
-                            <p className="text-lg font-bold text-gray-900">{operator.efficiency}%</p>
+                            <p className="text-base font-semibold text-gray-900">{operator.efficiency}%</p>
                           </div>
                           <div className="text-center bg-white rounded p-2">
                             <p className="text-xs text-gray-600">Quality</p>
-                            <p className="text-lg font-bold text-gray-900">{operator.qualityScore}%</p>
+                            <p className="text-base font-semibold text-gray-900">{operator.qualityScore}%</p>
                           </div>
                         </div>
                         <div className="mt-2 text-center bg-white rounded p-2">
                           <p className="text-xs text-gray-600">Produced Today</p>
-                          <p className="text-lg font-bold text-gray-900">{operator.quantityProduced}</p>
+                          <p className="text-base font-semibold text-gray-900">{operator.quantityProduced}</p>
                         </div>
                       </div>
                     ))}
@@ -1212,15 +1199,15 @@ export default function ProductionFloorViewPage() {
 
               {/* Operator Performance Cards */}
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">All Operators</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">All Operators</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                   {(floorData.operatorPerformance ?? []).map((operator) => (
                     <div key={operator.id} className="bg-white border rounded-lg p-3">
                       {/* Header */}
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center space-x-3">
-                          <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-                            <User className="w-6 h-6 text-blue-600" />
+                          <div className="flex-shrink-0 text-gray-400">
+                            <User className="h-4 w-4" />
                           </div>
                           <div>
                             <p className="font-semibold text-gray-900">{operator.operatorName}</p>
@@ -1229,7 +1216,7 @@ export default function ProductionFloorViewPage() {
                           </div>
                         </div>
                         <span
-                          className={`px-3 py-1 rounded-full text-xs font-medium ${getPerformanceRatingColor(
+                          className={`px-1.5 py-0.5 rounded text-xs font-medium ${getPerformanceRatingColor(
                             operator.performanceRating
                           )}`}
                         >
@@ -1238,18 +1225,18 @@ export default function ProductionFloorViewPage() {
                       </div>
 
                       {/* Performance Metrics */}
-                      <div className="grid grid-cols-3 gap-3 mb-2">
+                      <div className="grid grid-cols-3 gap-2 mb-2">
                         <div className="bg-blue-50 p-3 rounded text-center">
                           <p className="text-xs text-blue-600 mb-1">Operations</p>
-                          <p className="text-lg font-bold text-blue-900">{operator.operationsCompleted}</p>
+                          <p className="text-base font-semibold text-blue-900">{operator.operationsCompleted}</p>
                         </div>
                         <div className="bg-green-50 p-3 rounded text-center">
                           <p className="text-xs text-green-600 mb-1">Efficiency</p>
-                          <p className="text-lg font-bold text-green-900">{operator.efficiency}%</p>
+                          <p className="text-base font-semibold text-green-900">{operator.efficiency}%</p>
                         </div>
                         <div className="bg-purple-50 p-3 rounded text-center">
                           <p className="text-xs text-purple-600 mb-1">Quality</p>
-                          <p className="text-lg font-bold text-purple-900">{operator.qualityScore}%</p>
+                          <p className="text-base font-semibold text-purple-900">{operator.qualityScore}%</p>
                         </div>
                       </div>
 
@@ -1275,7 +1262,7 @@ export default function ProductionFloorViewPage() {
                       </div>
 
                       {/* Time Info */}
-                      <div className="grid grid-cols-2 gap-3 mb-2">
+                      <div className="grid grid-cols-2 gap-2 mb-2">
                         <div>
                           <p className="text-xs text-gray-600">Login Time</p>
                           <p className="text-sm font-medium text-gray-900">{operator.loginTime}</p>
@@ -1356,134 +1343,134 @@ export default function ProductionFloorViewPage() {
 
           {/* Material Consumption Tab */}
           {activeTab === 'materials' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               {/* Summary Cards */}
               <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-blue-600">Total Materials</p>
-                      <p className="text-2xl font-bold text-blue-900">
+                      <p className="text-sm text-gray-600">Total Materials</p>
+                      <p className="text-xl font-semibold text-gray-900">
                         {(floorData.materialConsumption ?? []).length}
                       </p>
                     </div>
-                    <Box className="w-8 h-8 text-blue-600" />
+                    <Box className="h-4 w-4 text-gray-400" />
                   </div>
                 </div>
-                <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-green-600">Total Cost</p>
-                      <p className="text-2xl font-bold text-green-900">
+                      <p className="text-sm text-gray-600">Total Cost</p>
+                      <p className="text-xl font-semibold text-gray-900">
                         ₹
                         {floorData.materialConsumption
                           .reduce((sum, mat) => sum + (Number(mat.totalCost) || 0), 0)
                           .toLocaleString()}
                       </p>
                     </div>
-                    <DollarSign className="w-8 h-8 text-green-600" />
+                    <DollarSign className="h-4 w-4 text-gray-400" />
                   </div>
                 </div>
-                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-yellow-600">Avg Scrap %</p>
-                      <p className="text-2xl font-bold text-yellow-900">
+                      <p className="text-sm text-gray-600">Avg Scrap %</p>
+                      <p className="text-xl font-semibold text-gray-900">
                         {(
                           (floorData.materialConsumption ?? []).reduce(
                             (sum, mat) => sum + mat.scrapPercent,
                             0
-                          ) / (floorData.materialConsumption ?? []).length
+                          ) / ((floorData.materialConsumption ?? []).length || 1)
                         ).toFixed(1)}
                         %
                       </p>
                     </div>
-                    <TrendingDown className="w-8 h-8 text-yellow-600" />
+                    <TrendingDown className="h-4 w-4 text-gray-400" />
                   </div>
                 </div>
-                <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-red-600">Critical Items</p>
-                      <p className="text-2xl font-bold text-red-900">
+                      <p className="text-sm text-gray-600">Critical Items</p>
+                      <p className="text-xl font-semibold text-gray-900">
                         {(floorData.materialConsumption ?? []).filter((mat) => mat.status === 'critical').length}
                       </p>
                     </div>
-                    <AlertCircle className="w-8 h-8 text-red-600" />
+                    <AlertCircle className="h-4 w-4 text-gray-400" />
                   </div>
                 </div>
               </div>
 
               {/* Material Consumption Table */}
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Material Consumption Details</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Material Consumption Details</h3>
                 <div className="bg-white border rounded-lg overflow-hidden">
                   <div className="overflow-x-auto">
-                    <table className="w-full">
-                      <thead className="bg-gray-50 border-b">
+                    <DataGrid emptyText={null}>
+                      <thead>
                         <tr>
-                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-700 uppercase">
+                          <th>
                             Material
                           </th>
-                          <th className="px-4 py-3 text-center text-xs font-medium text-gray-700 uppercase">
+                          <th className="text-center">
                             Required
                           </th>
-                          <th className="px-4 py-3 text-center text-xs font-medium text-gray-700 uppercase">
+                          <th className="text-center">
                             Issued
                           </th>
-                          <th className="px-4 py-3 text-center text-xs font-medium text-gray-700 uppercase">
+                          <th className="text-center">
                             Consumed
                           </th>
-                          <th className="px-4 py-3 text-center text-xs font-medium text-gray-700 uppercase">
+                          <th className="text-center">
                             Balance
                           </th>
-                          <th className="px-4 py-3 text-center text-xs font-medium text-gray-700 uppercase">
+                          <th className="text-center">
                             Variance
                           </th>
-                          <th className="px-4 py-3 text-center text-xs font-medium text-gray-700 uppercase">
+                          <th className="text-center">
                             Scrap
                           </th>
-                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-700 uppercase">
+                          <th>
                             Batch/Lot
                           </th>
-                          <th className="px-4 py-3 text-center text-xs font-medium text-gray-700 uppercase">
+                          <th className="text-center">
                             Total Cost
                           </th>
-                          <th className="px-4 py-3 text-center text-xs font-medium text-gray-700 uppercase">
+                          <th className="text-center">
                             Status
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-gray-200">
+                      <tbody>
                         {(floorData.materialConsumption ?? []).map((material) => (
-                          <tr key={material.id} className="hover:bg-gray-50">
-                            <td className="px-4 py-3">
+                          <tr key={material.id}>
+                            <td>
                               <div>
                                 <p className="font-medium text-gray-900">{material.materialCode}</p>
-                                <p className="text-sm text-gray-600">{material.materialDescription}</p>
+                                <p className="text-gray-600">{material.materialDescription}</p>
                                 <p className="text-xs text-gray-500">{material.storageLocation}</p>
                               </div>
                             </td>
-                            <td className="px-4 py-3 text-center">
+                            <td className="text-center">
                               <p className="font-medium text-gray-900">{material.requiredQuantity}</p>
                             </td>
-                            <td className="px-4 py-3 text-center">
-                              <p className="font-medium text-blue-900">{material.issuedQuantity}</p>
+                            <td className="text-center">
+                              <p className="font-medium text-gray-900">{material.issuedQuantity}</p>
                             </td>
-                            <td className="px-4 py-3 text-center">
-                              <p className="font-medium text-green-900">{material.consumedQuantity}</p>
+                            <td className="text-center">
+                              <p className="font-medium text-gray-900">{material.consumedQuantity}</p>
                             </td>
-                            <td className="px-4 py-3 text-center">
+                            <td className="text-center">
                               <p className="font-medium text-gray-900">{material.balanceQuantity}</p>
                             </td>
-                            <td className="px-4 py-3 text-center">
+                            <td className="text-center">
                               <div>
                                 <p
                                   className={`font-medium ${
                                     material.variance > 0
-                                      ? 'text-red-900'
+                                      ? 'text-gray-900'
                                       : material.variance < 0
-                                      ? 'text-green-900'
+                                      ? 'text-gray-900'
                                       : 'text-gray-900'
                                   }`}
                                 >
@@ -1504,14 +1491,14 @@ export default function ProductionFloorViewPage() {
                                 </p>
                               </div>
                             </td>
-                            <td className="px-4 py-3 text-center">
+                            <td className="text-center">
                               <div>
                                 <p className="font-medium text-gray-900">{material.scrapQuantity}</p>
                                 <p className="text-xs text-gray-600">({Number(material.scrapPercent ?? 0).toFixed(1)}%)</p>
                               </div>
                             </td>
-                            <td className="px-4 py-3">
-                              <div className="text-sm">
+                            <td>
+                              <div>
                                 <p className="text-gray-900">{material.batchNumber}</p>
                                 <p className="text-gray-600">{material.lotNumber}</p>
                                 {material.expiryDate !== 'N/A' && (
@@ -1519,7 +1506,7 @@ export default function ProductionFloorViewPage() {
                                 )}
                               </div>
                             </td>
-                            <td className="px-4 py-3 text-center">
+                            <td className="text-center">
                               <p className="font-medium text-gray-900">
                                 ₹{(material.totalCost ?? 0).toLocaleString()}
                               </p>
@@ -1527,9 +1514,9 @@ export default function ProductionFloorViewPage() {
                                 @₹{material.unitCost}/unit
                               </p>
                             </td>
-                            <td className="px-4 py-3 text-center">
+                            <td className="text-center">
                               <span
-                                className={`px-2 py-1 rounded-full text-xs font-medium ${getMaterialStatusColor(
+                                className={`px-1.5 py-0.5 rounded text-xs font-medium ${getMaterialStatusColor(
                                   material.status
                                 )}`}
                               >
@@ -1539,7 +1526,7 @@ export default function ProductionFloorViewPage() {
                           </tr>
                         ))}
                       </tbody>
-                    </table>
+                    </DataGrid>
                   </div>
                 </div>
               </div>
@@ -1548,61 +1535,61 @@ export default function ProductionFloorViewPage() {
 
           {/* Wrench & Die Tracking Tab */}
           {activeTab === 'tools' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               {/* Summary Cards */}
               <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-                <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-green-600">Active Tools</p>
-                      <p className="text-2xl font-bold text-green-900">
+                      <p className="text-sm text-gray-600">Active Tools</p>
+                      <p className="text-xl font-semibold text-gray-900">
                         {(floorData.toolTracking ?? []).filter((tool) => tool.status === 'active').length}
                       </p>
                     </div>
-                    <CheckCircle2 className="w-8 h-8 text-green-600" />
+                    <CheckCircle2 className="h-4 w-4 text-gray-400" />
                   </div>
                 </div>
-                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-yellow-600">Due for Maintenance</p>
-                      <p className="text-2xl font-bold text-yellow-900">
+                      <p className="text-sm text-gray-600">Due for Maintenance</p>
+                      <p className="text-xl font-semibold text-gray-900">
                         {
                           (floorData.toolTracking ?? []).filter((tool) => tool.status === 'due_for_maintenance')
                             .length
                         }
                       </p>
                     </div>
-                    <Settings className="w-8 h-8 text-yellow-600" />
+                    <Settings className="h-4 w-4 text-gray-400" />
                   </div>
                 </div>
-                <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-red-600">Replacement Due</p>
-                      <p className="text-2xl font-bold text-red-900">
+                      <p className="text-sm text-gray-600">Replacement Due</p>
+                      <p className="text-xl font-semibold text-gray-900">
                         {(floorData.toolTracking ?? []).filter((tool) => tool.status === 'replacement_due').length}
                       </p>
                     </div>
-                    <AlertTriangle className="w-8 h-8 text-red-600" />
+                    <AlertTriangle className="h-4 w-4 text-gray-400" />
                   </div>
                 </div>
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-blue-600">Total Tools</p>
-                      <p className="text-2xl font-bold text-blue-900">
+                      <p className="text-sm text-gray-600">Total Tools</p>
+                      <p className="text-xl font-semibold text-gray-900">
                         {(floorData.toolTracking ?? []).length}
                       </p>
                     </div>
-                    <Wrench className="w-8 h-8 text-blue-600" />
+                    <Wrench className="h-4 w-4 text-gray-400" />
                   </div>
                 </div>
               </div>
 
               {/* Wrench Cards */}
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Active Tools & Dies</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Active Tools & Dies</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                   {(floorData.toolTracking ?? []).map((tool) => (
                     <div
@@ -1616,36 +1603,36 @@ export default function ProductionFloorViewPage() {
                       }`}
                     >
                       {/* Header */}
-                      <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center justify-between mb-2">
                         <div>
                           <p className="font-semibold text-gray-900">{tool.toolId}</p>
                           <p className="text-sm text-gray-600">{tool.toolDescription}</p>
                         </div>
-                        <Wrench className="w-6 h-6 text-gray-400" />
+                        <Wrench className="w-4 h-4 text-gray-400" />
                       </div>
 
                       {/* Status Badge */}
-                      <div className="mb-3">
+                      <div className="mb-2">
                         <span
-                          className={`px-2 py-1 rounded-full text-xs font-medium ${getToolStatusColor(
+                          className={`px-1.5 py-0.5 rounded text-xs font-medium ${getToolStatusColor(
                             tool.status
                           )}`}
                         >
                           {(tool.status ?? '').replace('_', ' ').toUpperCase()}
                         </span>
-                        <span className="ml-2 px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                        <span className="ml-2 px-1.5 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800">
                           {(tool.toolType ?? '').toUpperCase()}
                         </span>
                       </div>
 
                       {/* Work Center */}
-                      <div className="mb-3">
+                      <div className="mb-2">
                         <p className="text-sm text-gray-600">Work Center</p>
                         <p className="font-medium text-gray-900">{tool.workCenter}</p>
                       </div>
 
                       {/* Wrench Life Progress */}
-                      <div className="mb-3">
+                      <div className="mb-2">
                         <div className="flex items-center justify-between text-sm mb-1">
                           <span className="text-gray-600">Wrench Life Remaining</span>
                           <span className="font-semibold text-gray-900">{tool.toolLife}%</span>
@@ -1669,7 +1656,7 @@ export default function ProductionFloorViewPage() {
                       </div>
 
                       {/* Usage Stats */}
-                      <div className="grid grid-cols-2 gap-2 mb-3">
+                      <div className="grid grid-cols-2 gap-2 mb-2">
                         <div className="bg-blue-50 p-2 rounded">
                           <p className="text-xs text-blue-600">Used Life</p>
                           <p className="text-sm font-semibold text-blue-900">
@@ -1683,7 +1670,7 @@ export default function ProductionFloorViewPage() {
                       </div>
 
                       {/* Maintenance Info */}
-                      <div className="mb-3 text-sm">
+                      <div className="mb-2 text-sm">
                         <div className="flex items-center justify-between mb-1">
                           <span className="text-gray-600">Last Maintenance:</span>
                           <span className="text-gray-900">{tool.lastMaintenanceDate}</span>

@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
@@ -178,84 +179,84 @@ export default function PendingWorkOrdersPage() {
   };
 
   return (
-    <div className="w-full px-3 py-2">
-      {isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
-      {loadError && !isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</div>)}
-      {actionError && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{actionError}</div>)}
+    <div className="p-3">
+      {isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
+      {loadError && !isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
+      {actionError && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>)}
       {/* Inline Header */}
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-2 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <button
             onClick={() => router.back()}
             className="flex items-center gap-2 text-gray-600 hover:text-gray-900"
           >
-            <ArrowLeft className="h-5 w-5" />
+            <ArrowLeft className="h-4 w-4" />
             <span>Back</span>
           </button>
           <div className="h-6 w-px bg-gray-300" />
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Pending Work Orders</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Pending Work Orders</h1>
             <p className="text-sm text-gray-600">Work orders awaiting production start</p>
           </div>
         </div>
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-blue-900">Total Pending</span>
-            <Clock className="h-5 w-5 text-blue-600" />
+            <span className="text-sm font-medium text-gray-600">Total Pending</span>
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-blue-900">{totalPending}</div>
-          <div className="text-xs text-blue-700 mt-1">Work orders</div>
+          <div className="text-xl font-semibold text-gray-900">{totalPending}</div>
+          <div className="text-xs text-gray-600 mt-1">Work orders</div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-green-900">Ready to Start</span>
-            <CheckCircle2 className="h-5 w-5 text-green-600" />
+            <span className="text-sm font-medium text-gray-600">Ready to Start</span>
+            <CheckCircle2 className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-green-900">{readyToStart}</div>
-          <div className="text-xs text-green-700 mt-1">Can begin now</div>
+          <div className="text-xl font-semibold text-gray-900">{readyToStart}</div>
+          <div className="text-xs text-gray-600 mt-1">Can begin now</div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-red-900">Urgent Orders</span>
-            <AlertTriangle className="h-5 w-5 text-red-600" />
+            <span className="text-sm font-medium text-gray-600">Urgent Orders</span>
+            <AlertTriangle className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-red-900">{urgentOrders}</div>
-          <div className="text-xs text-red-700 mt-1">Need immediate attention</div>
+          <div className="text-xl font-semibold text-gray-900">{urgentOrders}</div>
+          <div className="text-xs text-gray-600 mt-1">Need immediate attention</div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-purple-900">Total Value</span>
-            <Package className="h-5 w-5 text-purple-600" />
+            <span className="text-sm font-medium text-gray-600">Total Value</span>
+            <Package className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-purple-900">₹{(totalValue / 100000).toFixed(1)}L</div>
-          <div className="text-xs text-purple-700 mt-1">Pending production</div>
+          <div className="text-xl font-semibold text-gray-900">₹{(totalValue / 100000).toFixed(1)}L</div>
+          <div className="text-xs text-gray-600 mt-1">Pending production</div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col sm:flex-row gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search work orders..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <select
             value={filterPriority}
             onChange={(e) => setFilterPriority(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             {priorities.map(pri => (
               <option key={pri} value={pri}>
@@ -266,7 +267,7 @@ export default function PendingWorkOrdersPage() {
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             {statuses.map(status => (
               <option key={status} value={status}>
@@ -288,18 +289,18 @@ export default function PendingWorkOrdersPage() {
           const isDueSoon = order.daysUntilDue >= 0 && order.daysUntilDue <= 7;
 
           return (
-            <div key={order.id} className="bg-white rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
-              <div className="p-5">
+            <div key={order.id} className="bg-white rounded-lg border border-gray-200">
+              <div className="p-3">
                 {/* Header */}
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
-                      <h3 className="text-lg font-semibold text-gray-900">{order.workOrderNumber}</h3>
-                      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium border ${priorityInfo.color}`}>
+                      <h3 className="text-sm font-semibold text-gray-900">{order.workOrderNumber}</h3>
+                      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium border ${priorityInfo.color}`}>
                         <PriorityIcon className="h-3 w-3" />
                         {(order.priority ?? '').toUpperCase()}
                       </span>
-                      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${statusInfo.color}`}>
+                      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${statusInfo.color}`}>
                         <StatusIcon className="h-3 w-3" />
                         {statusInfo.label}
                       </span>
@@ -328,7 +329,7 @@ export default function PendingWorkOrdersPage() {
                 {/* Product Info */}
                 <div className="bg-blue-50 rounded-lg p-3 mb-2">
                   <div className="flex items-start gap-3">
-                    <Package className="h-5 w-5 text-blue-600 mt-1" />
+                    <Package className="h-4 w-4 text-blue-600 mt-1" />
                     <div className="flex-1">
                       <h4 className="font-semibold text-gray-900">{order.productName}</h4>
                       <div className="flex items-center gap-2 mt-1 text-sm text-gray-600">
@@ -341,13 +342,13 @@ export default function PendingWorkOrdersPage() {
                     </div>
                     <div className="text-right">
                       <div className="text-sm text-gray-600">Est. Cost</div>
-                      <div className="text-lg font-bold text-blue-900">₹{(order.estimatedCost ?? 0).toLocaleString()}</div>
+                      <div className="text-base font-semibold text-blue-900">₹{(order.estimatedCost ?? 0).toLocaleString()}</div>
                     </div>
                   </div>
                 </div>
 
                 {/* Readiness Indicators */}
-                <div className="grid grid-cols-4 gap-3 mb-2">
+                <div className="grid grid-cols-4 gap-2 mb-2">
                   <div className="bg-gray-50 rounded-lg p-3">
                     <div className="text-xs text-gray-600 mb-1">Materials</div>
                     <div className="flex items-center gap-2">
@@ -399,27 +400,26 @@ export default function PendingWorkOrdersPage() {
                 )}
 
                 {/* Actions */}
-                <div className="flex items-center justify-between pt-4 border-t border-gray-200">
+                <div className="flex items-center justify-between pt-3 border-t border-gray-200">
                   <div className="text-xs text-gray-500">
                     Created {order.createdDate} by {order.createdBy}
                   </div>
                   <div className="flex items-center gap-2">
-                    <button
+                    <Button
+                      variant="outline"
                       onClick={() => handleViewDetails(order.id)}
-                      className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 text-sm flex items-center gap-2"
                     >
-                      <Eye className="h-4 w-4" />
+                      <Eye />
                       View Details
-                    </button>
+                    </Button>
                     {order.status === 'ready-to-start' && (
-                      <button
+                      <Button
                         onClick={() => handleStartProduction(order)}
                         disabled={startingId === order.id}
-                        className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                       >
-                        <Play className="h-4 w-4" />
+                        <Play />
                         {startingId === order.id ? 'Starting…' : 'Start Production'}
-                      </button>
+                      </Button>
                     )}
                     <WorkOrderActions
                       workOrder={{ id: order.id, woNumber: order.workOrderNumber, rawStatus: order.rawStatus, producedQuantity: order.producedQuantity, quantity: order.quantity }}
@@ -436,7 +436,7 @@ export default function PendingWorkOrdersPage() {
       </div>
 
       {/* Footer Info */}
-      <div className="mt-6 text-sm text-gray-600">
+      <div className="mt-3 text-sm text-gray-600">
         Showing {filteredOrders.length} of {totalPending} pending work orders
       </div>
     </div>

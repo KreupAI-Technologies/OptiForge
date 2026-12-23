@@ -1,20 +1,19 @@
 'use client';
 
+import { buttonVariants } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
-    MapPin,
-    User,
-    Clock,
-    Phone,
-    Mail,
-    Calendar,
-    Truck,
-    Send,
-    CheckCircle,
-    ArrowLeft,
-    MessageSquare,
-    AlertCircle,
+  MapPin,
+  User,
+  Clock,
+  Phone,
+  Mail,
+  Calendar,
+  Truck,
+  CheckCircle,
+  ArrowLeft,
+  AlertCircle,
 } from 'lucide-react';
 import { LogisticsService } from '@/services/logistics.service';
 
@@ -133,16 +132,16 @@ export default function DeliveryCoordinationPage() {
     };
 
     return (
-        <div className="w-full h-screen overflow-y-auto bg-gray-50">
-            <div className="px-3 py-2 space-y-3">
+        <div className="w-full h-screen overflow-y-auto">
+            <div className="px-3 py-2 space-y-2">
                 {/* Header */}
                 <div className="bg-white rounded-lg border p-3">
                     <div className="flex items-center gap-2">
-                        <Link href="/logistics/tracking" className="p-2 hover:bg-gray-100 rounded-lg">
-                            <ArrowLeft className="w-5 h-5" />
+                        <Link href="/logistics/tracking" className={buttonVariants({ variant: 'ghost', size: 'icon' })}>
+                            <ArrowLeft />
                         </Link>
                         <div>
-                            <h1 className="text-3xl font-bold text-gray-900">Delivery Coordination</h1>
+                            <h1 className="text-xl font-semibold text-gray-900">Delivery Coordination</h1>
                             <p className="text-sm text-gray-600 mt-1">
                                 Site details, contact info, timing, and notifications (Steps 7.5-7.9)
                             </p>
@@ -151,13 +150,13 @@ export default function DeliveryCoordinationPage() {
                 </div>
 
                 {isLoading && (
-                    <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+                    <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
                         <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
                         Loading delivery coordinations…
                     </div>
                 )}
                 {loadError && !isLoading && (
-                    <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                         <AlertCircle className="h-4 w-4" />
                         {loadError}
                     </div>
@@ -169,27 +168,27 @@ export default function DeliveryCoordinationPage() {
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-gray-600">Total Deliveries</p>
-                                <p className="text-2xl font-bold">{stats.total}</p>
+                                <p className="text-xl font-semibold">{stats.total}</p>
                             </div>
-                            <Truck className="w-8 h-8 text-gray-600" />
+                            <Truck className="w-5 h-5 text-gray-600" />
                         </div>
                     </div>
                     <div className="bg-white p-3 rounded-lg border">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-green-600">Ready</p>
-                                <p className="text-2xl font-bold text-green-900">{stats.ready}</p>
+                                <p className="text-xl font-semibold text-green-900">{stats.ready}</p>
                             </div>
-                            <CheckCircle className="w-8 h-8 text-green-600" />
+                            <CheckCircle className="w-5 h-5 text-green-600" />
                         </div>
                     </div>
                     <div className="bg-white p-3 rounded-lg border">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-yellow-600">Pending</p>
-                                <p className="text-2xl font-bold text-yellow-900">{stats.pending}</p>
+                                <p className="text-xl font-semibold text-yellow-900">{stats.pending}</p>
                             </div>
-                            <Clock className="w-8 h-8 text-yellow-600" />
+                            <Clock className="w-5 h-5 text-yellow-600" />
                         </div>
                     </div>
                 </div>
@@ -199,7 +198,7 @@ export default function DeliveryCoordinationPage() {
                     <select
                         value={filterStatus}
                         onChange={(e) => setFilterStatus(e.target.value)}
-                        className="px-4 py-2 border rounded-lg"
+                        className="h-8 rounded border border-gray-300 px-2 text-sm"
                     >
                         <option value="all">All Status</option>
                         <option value="Pending">Pending</option>
@@ -211,7 +210,7 @@ export default function DeliveryCoordinationPage() {
                 </div>
 
                 {!isLoading && !loadError && filteredCoordinations.length === 0 && (
-                    <div className="rounded-lg border border-gray-200 bg-white px-4 py-8 text-center text-sm text-gray-600">
+                    <div className="rounded-lg border border-gray-200 bg-white px-3 py-6 text-center text-sm text-gray-600">
                         No delivery coordinations found.
                     </div>
                 )}
@@ -219,24 +218,24 @@ export default function DeliveryCoordinationPage() {
                 {/* Coordinations List */}
                 <div className="grid gap-2">
                     {filteredCoordinations.map((coord) => (
-                        <div key={coord.id} className="bg-white rounded-lg border p-3 hover:shadow-lg transition">
+                        <div key={coord.id} className="bg-white rounded-lg border p-3 transition">
                             <div className="flex items-start gap-2">
                                 <div className={`w-16 h-16 rounded-lg ${coord.status === 'Ready' ? 'bg-green-500' : 'bg-blue-500'} flex items-center justify-center`}>
-                                    <Truck className="w-8 h-8 text-white" />
+                                    <Truck className="w-5 h-5 text-white" />
                                 </div>
                                 <div className="flex-1">
                                     <div className="flex items-start justify-between mb-2">
                                         <div>
-                                            <h3 className="text-xl font-bold">{coord.customerName}</h3>
+                                            <h3 className="text-sm font-semibold">{coord.customerName}</h3>
                                             <p className="text-sm text-gray-600">{coord.woNumber}</p>
                                         </div>
-                                        <span className={`px-3 py-1 text-xs font-medium rounded-full border ${getStatusColor(coord.status)}`}>
+                                        <span className={`px-1.5 py-0.5 text-xs font-medium rounded border ${getStatusColor(coord.status)}`}>
                                             {coord.status}
                                         </span>
                                     </div>
 
                                     {/* Site Location */}
-                                    <div className="bg-blue-50 border border-blue-200 rounded p-3 mb-3">
+                                    <div className="bg-blue-50 border border-blue-200 rounded p-3 mb-2">
                                         <div className="flex items-start gap-2 mb-2">
                                             <MapPin className="w-4 h-4 text-blue-600 mt-0.5" />
                                             <div className="flex-1">
@@ -249,7 +248,7 @@ export default function DeliveryCoordinationPage() {
                                     </div>
 
                                     {/* Site Contact */}
-                                    <div className="bg-purple-50 border border-purple-200 rounded p-3 mb-3">
+                                    <div className="bg-purple-50 border border-purple-200 rounded p-3 mb-2">
                                         <div className="flex items-start gap-2 mb-2">
                                             <User className="w-4 h-4 text-purple-600 mt-0.5" />
                                             <div className="flex-1">
@@ -270,7 +269,7 @@ export default function DeliveryCoordinationPage() {
                                     </div>
 
                                     {/* Delivery Timing */}
-                                    <div className="bg-amber-50 border border-amber-200 rounded p-3 mb-3">
+                                    <div className="bg-amber-50 border border-amber-200 rounded p-3 mb-2">
                                         <div className="flex items-start gap-2">
                                             <Clock className="w-4 h-4 text-amber-600 mt-0.5" />
                                             <div className="flex-1">
@@ -288,7 +287,7 @@ export default function DeliveryCoordinationPage() {
                                     </div>
 
                                     {/* Transport & Notifications */}
-                                    <div className="grid grid-cols-2 gap-3">
+                                    <div className="grid grid-cols-2 gap-2">
                                         <div className="bg-gray-50 border border-gray-200 rounded p-2 text-sm">
                                             <p className="text-xs text-gray-500">Transport Method</p>
                                             <p className="font-medium">{coord.transportMethod}</p>

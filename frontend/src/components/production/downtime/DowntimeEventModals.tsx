@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react'
 import {
@@ -319,39 +320,37 @@ export const LogDowntimeModal: React.FC<LogDowntimeModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
       <div
-        className="fixed inset-0 bg-black bg-opacity-50 transition-opacity"
+        className="fixed inset-0 bg-gray-950/40 transition-opacity"
         onClick={onClose}
       />
 
       <div className="flex min-h-full items-center justify-center p-3">
-        <div className="relative bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="relative bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
           {/* Header */}
-          <div className="sticky top-0 z-10 bg-gradient-to-r from-red-600 to-orange-600 px-3 py-2 rounded-t-lg">
+          <div className="sticky top-0 z-10 px-3 py-2 rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-3">
-                <div className="p-2 bg-white/20 rounded-lg backdrop-blur-sm">
-                  <AlertTriangle className="w-6 h-6 text-white" />
-                </div>
                 <div>
-                  <h2 className="text-xl font-bold text-white">
+                  <h2 className="text-base font-semibold text-gray-900">
                     Log Downtime Event
                   </h2>
-                  <p className="text-sm text-white/90">
+                  <p className="text-sm text-gray-600">
                     Report a new equipment downtime incident
                   </p>
                 </div>
               </div>
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={onClose}
-                className="p-2 hover:bg-white/20 rounded-lg transition-colors"
               >
-                <X className="w-5 h-5 text-white" />
-              </button>
+                <X />
+              </Button>
             </div>
           </div>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="p-6 space-y-3">
+          <form onSubmit={handleSubmit} className="p-3 space-y-3">
             {/* Equipment Selection */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -360,7 +359,7 @@ export const LogDowntimeModal: React.FC<LogDowntimeModalProps> = ({
               <select
                 value={formData.equipment}
                 onChange={(e) => handleChange('equipment', e.target.value)}
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent ${
+                className={`w-full px-4 py-2 border rounded-lg ${
                   errors.equipment ? 'border-red-300' : 'border-gray-300'
                 }`}
               >
@@ -385,7 +384,7 @@ export const LogDowntimeModal: React.FC<LogDowntimeModalProps> = ({
                 <select
                   value={formData.category}
                   onChange={(e) => handleChange('category', e.target.value)}
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.category ? 'border-red-300' : 'border-gray-300'
                   }`}
                 >
@@ -408,7 +407,7 @@ export const LogDowntimeModal: React.FC<LogDowntimeModalProps> = ({
                 <select
                   value={formData.severity}
                   onChange={(e) => handleChange('severity', e.target.value)}
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.severity ? 'border-red-300' : 'border-gray-300'
                   }`}
                 >
@@ -435,7 +434,7 @@ export const LogDowntimeModal: React.FC<LogDowntimeModalProps> = ({
                   type="datetime-local"
                   value={formData.startTime}
                   onChange={(e) => handleChange('startTime', e.target.value)}
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.startTime ? 'border-red-300' : 'border-gray-300'
                   }`}
                 />
@@ -457,7 +456,7 @@ export const LogDowntimeModal: React.FC<LogDowntimeModalProps> = ({
                     handleChange('estimatedDuration', parseInt(e.target.value) || 0)
                   }
                   placeholder="e.g., 120"
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.estimatedDuration
                       ? 'border-red-300'
                       : 'border-gray-300'
@@ -481,7 +480,7 @@ export const LogDowntimeModal: React.FC<LogDowntimeModalProps> = ({
                 onChange={(e) => handleChange('description', e.target.value)}
                 rows={4}
                 placeholder="Provide a detailed description of the downtime incident..."
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent ${
+                className={`w-full px-4 py-2 border rounded-lg ${
                   errors.description ? 'border-red-300' : 'border-gray-300'
                 }`}
               />
@@ -509,7 +508,7 @@ export const LogDowntimeModal: React.FC<LogDowntimeModalProps> = ({
                 value={formData.affectedWO}
                 onChange={(e) => handleChange('affectedWO', e.target.value)}
                 placeholder="e.g., WO-2025-001, WO-2025-002"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
               <p className="mt-1 text-sm text-gray-500">
                 Comma-separated list of work order IDs
@@ -526,7 +525,7 @@ export const LogDowntimeModal: React.FC<LogDowntimeModalProps> = ({
                 value={formData.reportedBy}
                 onChange={(e) => handleChange('reportedBy', e.target.value)}
                 placeholder="Enter your name"
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent ${
+                className={`w-full px-4 py-2 border rounded-lg ${
                   errors.reportedBy ? 'border-red-300' : 'border-gray-300'
                 }`}
               />
@@ -536,21 +535,21 @@ export const LogDowntimeModal: React.FC<LogDowntimeModalProps> = ({
             </div>
 
             {/* Action Buttons */}
-            <div className="flex justify-end space-x-3 pt-4 border-t">
-              <button
+            <div className="flex justify-end space-x-3 pt-3 border-t">
+              <Button
+                variant="outline"
                 type="button"
                 onClick={onClose}
-                className="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="destructive"
                 type="submit"
-                className="px-6 py-2 bg-gradient-to-r from-red-600 to-orange-600 text-white rounded-lg hover:from-red-700 hover:to-orange-700 transition-colors flex items-center space-x-2"
               >
-                <Plus className="w-4 h-4" />
+                <Plus />
                 <span>Log Downtime Event</span>
-              </button>
+              </Button>
             </div>
           </form>
         </div>
@@ -575,44 +574,42 @@ export const ViewDowntimeDetailsModal: React.FC<
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
       <div
-        className="fixed inset-0 bg-black bg-opacity-50 transition-opacity"
+        className="fixed inset-0 bg-gray-950/40 transition-opacity"
         onClick={onClose}
       />
 
       <div className="flex min-h-full items-center justify-center p-3">
-        <div className="relative bg-white rounded-lg shadow-xl  w-full max-h-[90vh] overflow-y-auto">
+        <div className="relative bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
           {/* Header */}
-          <div className="sticky top-0 z-10 bg-gradient-to-r from-indigo-600 to-indigo-700 px-3 py-2 rounded-t-lg">
+          <div className="sticky top-0 z-10 px-3 py-2 rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-3">
-                <div className="p-2 bg-white/20 rounded-lg backdrop-blur-sm">
-                  <FileText className="w-6 h-6 text-white" />
-                </div>
                 <div>
-                  <h2 className="text-xl font-bold text-white">
+                  <h2 className="text-base font-semibold text-gray-900">
                     Downtime Event Details
                   </h2>
-                  <p className="text-sm text-white/90">{event.eventNumber}</p>
+                  <p className="text-sm text-gray-600">{event.eventNumber}</p>
                 </div>
               </div>
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={onClose}
-                className="p-2 hover:bg-white/20 rounded-lg transition-colors"
               >
-                <X className="w-5 h-5 text-white" />
-              </button>
+                <X />
+              </Button>
             </div>
           </div>
 
           {/* Content */}
-          <div className="p-6 space-y-3">
+          <div className="p-3 space-y-2">
             {/* Header Section - Status and Severity */}
             <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-              <div className="flex items-center space-x-4">
+              <div className="flex items-center space-x-3">
                 <div>
                   <p className="text-sm text-gray-600 mb-1">Status</p>
                   <span
-                    className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium border ${getStatusBadgeColor(
+                    className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusBadgeColor(
                       event.status
                     )}`}
                   >
@@ -627,7 +624,7 @@ export const ViewDowntimeDetailsModal: React.FC<
                 <div>
                   <p className="text-sm text-gray-600 mb-1">Severity</p>
                   <span
-                    className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium border ${getSeverityBadgeColor(
+                    className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium border ${getSeverityBadgeColor(
                       event.severity
                     )}`}
                   >
@@ -638,7 +635,7 @@ export const ViewDowntimeDetailsModal: React.FC<
                 </div>
                 <div>
                   <p className="text-sm text-gray-600 mb-1">Category</p>
-                  <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800 border border-blue-200">
+                  <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800 border border-blue-200">
                     {getCategoryLabel(event.category)}
                   </span>
                 </div>
@@ -646,23 +643,23 @@ export const ViewDowntimeDetailsModal: React.FC<
             </div>
 
             {/* Equipment & Location */}
-            <div className="grid grid-cols-2 gap-3">
-              <div className="p-4 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg border border-blue-200">
+            <div className="grid grid-cols-2 gap-2">
+              <div className="p-3 bg-white rounded-lg border border-gray-200">
                 <div className="flex items-center space-x-2 mb-2">
-                  <Zap className="w-5 h-5 text-blue-600" />
+                  <Zap className="w-4 h-4 text-blue-600" />
                   <h3 className="font-semibold text-gray-900">Equipment</h3>
                 </div>
-                <p className="text-lg font-medium text-gray-900">
+                <p className="text-base font-medium text-gray-900">
                   {event.equipment}
                 </p>
               </div>
 
-              <div className="p-4 bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg border border-purple-200">
+              <div className="p-3 bg-white rounded-lg border border-gray-200">
                 <div className="flex items-center space-x-2 mb-2">
-                  <MapPin className="w-5 h-5 text-purple-600" />
+                  <MapPin className="w-4 h-4 text-purple-600" />
                   <h3 className="font-semibold text-gray-900">Location</h3>
                 </div>
-                <p className="text-lg font-medium text-gray-900">
+                <p className="text-base font-medium text-gray-900">
                   {event.location}
                 </p>
               </div>
@@ -671,7 +668,7 @@ export const ViewDowntimeDetailsModal: React.FC<
             {/* Timing Details */}
             <div className="border border-gray-200 rounded-lg p-3">
               <div className="flex items-center space-x-2 mb-2">
-                <Clock className="w-5 h-5 text-indigo-600" />
+                <Clock className="w-4 h-4 text-indigo-600" />
                 <h3 className="font-semibold text-gray-900">Timing Details</h3>
               </div>
               <div className="grid grid-cols-3 gap-2">
@@ -701,28 +698,28 @@ export const ViewDowntimeDetailsModal: React.FC<
             {/* Impact Metrics */}
             <div className="border border-gray-200 rounded-lg p-3">
               <div className="flex items-center space-x-2 mb-2">
-                <TrendingDown className="w-5 h-5 text-red-600" />
+                <TrendingDown className="w-4 h-4 text-red-600" />
                 <h3 className="font-semibold text-gray-900">Impact Metrics</h3>
               </div>
               <div className="grid grid-cols-3 gap-2">
-                <div className="p-3 bg-red-50 rounded-lg border border-red-200">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <p className="text-sm text-gray-600 mb-1">Production Loss</p>
-                  <p className="text-2xl font-bold text-red-600">
+                  <p className="text-xl font-semibold text-gray-900">
                     {event.productionLoss}
                   </p>
                   <p className="text-xs text-gray-500">units</p>
                 </div>
-                <div className="p-3 bg-orange-50 rounded-lg border border-orange-200">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <p className="text-sm text-gray-600 mb-1">Cost Impact</p>
-                  <p className="text-2xl font-bold text-orange-600 flex items-center">
-                    <DollarSign className="w-5 h-5" />
+                  <p className="text-xl font-semibold text-gray-900 flex items-center">
+                    <DollarSign className="h-4 w-4 text-gray-400" />
                     {(event.costImpact ?? 0).toLocaleString()}
                   </p>
                   <p className="text-xs text-gray-500">estimated</p>
                 </div>
-                <div className="p-3 bg-yellow-50 rounded-lg border border-yellow-200">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <p className="text-sm text-gray-600 mb-1">Affected Work Orders</p>
-                  <p className="text-2xl font-bold text-yellow-600">
+                  <p className="text-xl font-semibold text-gray-900">
                     {event.affectedWO.length}
                   </p>
                   <p className="text-xs text-gray-500">work orders</p>
@@ -730,7 +727,7 @@ export const ViewDowntimeDetailsModal: React.FC<
               </div>
 
               {event.affectedWO.length > 0 && (
-                <div className="mt-4">
+                <div className="mt-3">
                   <p className="text-sm font-medium text-gray-700 mb-2">
                     Affected Work Orders:
                   </p>
@@ -738,7 +735,7 @@ export const ViewDowntimeDetailsModal: React.FC<
                     {event.affectedWO.map((wo) => (
                       <span
                         key={wo}
-                        className="px-3 py-1 bg-blue-100 text-blue-800 text-sm rounded-full border border-blue-200"
+                        className="px-1.5 py-0.5 bg-blue-100 text-blue-800 text-xs rounded border border-blue-200"
                       >
                         {wo}
                       </span>
@@ -750,8 +747,8 @@ export const ViewDowntimeDetailsModal: React.FC<
 
             {/* Description */}
             <div className="border border-gray-200 rounded-lg p-3">
-              <div className="flex items-center space-x-2 mb-3">
-                <FileText className="w-5 h-5 text-gray-600" />
+              <div className="flex items-center space-x-2 mb-2">
+                <FileText className="w-4 h-4 text-gray-600" />
                 <h3 className="font-semibold text-gray-900">Description</h3>
               </div>
               <p className="text-gray-700 whitespace-pre-wrap">
@@ -762,13 +759,13 @@ export const ViewDowntimeDetailsModal: React.FC<
             {/* Resolution Details (if resolved) */}
             {event.status === 'resolved' && event.resolutionDescription && (
               <div className="border border-green-200 bg-green-50 rounded-lg p-3">
-                <div className="flex items-center space-x-2 mb-3">
-                  <CheckCircle className="w-5 h-5 text-green-600" />
+                <div className="flex items-center space-x-2 mb-2">
+                  <CheckCircle className="w-4 h-4 text-green-600" />
                   <h3 className="font-semibold text-gray-900">
                     Resolution Details
                   </h3>
                 </div>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div>
                     <p className="text-sm font-medium text-gray-700 mb-1">
                       Resolution Description:
@@ -793,8 +790,8 @@ export const ViewDowntimeDetailsModal: React.FC<
 
             {/* Assignment */}
             <div className="border border-gray-200 rounded-lg p-3">
-              <div className="flex items-center space-x-2 mb-3">
-                <Users className="w-5 h-5 text-gray-600" />
+              <div className="flex items-center space-x-2 mb-2">
+                <Users className="w-4 h-4 text-gray-600" />
                 <h3 className="font-semibold text-gray-900">Assignment</h3>
               </div>
               <div className="grid grid-cols-3 gap-2">
@@ -824,10 +821,10 @@ export const ViewDowntimeDetailsModal: React.FC<
             {/* Status Timeline */}
             <div className="border border-gray-200 rounded-lg p-3">
               <div className="flex items-center space-x-2 mb-2">
-                <Calendar className="w-5 h-5 text-gray-600" />
+                <Calendar className="w-4 h-4 text-gray-600" />
                 <h3 className="font-semibold text-gray-900">Status Timeline</h3>
               </div>
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {event.createdAt && (
                   <div className="flex items-center space-x-3">
                     <div className="w-2 h-2 bg-blue-600 rounded-full" />
@@ -870,9 +867,9 @@ export const ViewDowntimeDetailsModal: React.FC<
             {event.status === 'resolved' &&
               shouldRequireRCA &&
               !event.hasRCA && (
-                <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
                   <div className="flex items-start space-x-3">
-                    <Info className="w-5 h-5 text-yellow-600 mt-0.5" />
+                    <Info className="w-4 h-4 text-yellow-600 mt-0.5" />
                     <div>
                       <p className="font-medium text-yellow-900">
                         Root Cause Analysis Required
@@ -894,41 +891,38 @@ export const ViewDowntimeDetailsModal: React.FC<
           <div className="sticky bottom-0 bg-gray-50 px-3 py-2 border-t flex justify-between rounded-b-lg">
             <div className="flex space-x-3">
               {event.status === 'ongoing' && onEdit && (
-                <button
+                <Button
                   onClick={() => onEdit(event)}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
                 >
-                  <Edit className="w-4 h-4" />
+                  <Edit />
                   <span>Edit</span>
-                </button>
+                </Button>
               )}
               {event.status === 'ongoing' && onResolve && (
-                <button
+                <Button
                   onClick={() => onResolve(event)}
-                  className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center space-x-2"
                 >
-                  <CheckCircle className="w-4 h-4" />
+                  <CheckCircle />
                   <span>Resolve</span>
-                </button>
+                </Button>
               )}
               {event.status === 'resolved' &&
                 !event.hasRCA &&
                 onInitiateRCA && (
-                  <button
+                  <Button
                     onClick={() => onInitiateRCA(event)}
-                    className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors flex items-center space-x-2"
                   >
-                    <FileText className="w-4 h-4" />
+                    <FileText />
                     <span>Initiate RCA</span>
-                  </button>
+                  </Button>
                 )}
             </div>
-            <button
+            <Button
+              variant="outline"
               onClick={onClose}
-              className="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-white transition-colors"
             >
               Close
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -1019,39 +1013,37 @@ export const EditDowntimeEventModal: React.FC<EditDowntimeEventModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
       <div
-        className="fixed inset-0 bg-black bg-opacity-50 transition-opacity"
+        className="fixed inset-0 bg-gray-950/40 transition-opacity"
         onClick={onClose}
       />
 
       <div className="flex min-h-full items-center justify-center p-3">
-        <div className="relative bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="relative bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
           {/* Header */}
-          <div className="sticky top-0 z-10 bg-gradient-to-r from-blue-600 to-blue-700 px-3 py-2 rounded-t-lg">
+          <div className="sticky top-0 z-10 px-3 py-2 rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-3">
-                <div className="p-2 bg-white/20 rounded-lg backdrop-blur-sm">
-                  <Edit className="w-6 h-6 text-white" />
-                </div>
                 <div>
-                  <h2 className="text-xl font-bold text-white">
+                  <h2 className="text-base font-semibold text-gray-900">
                     Edit Downtime Event
                   </h2>
-                  <p className="text-sm text-white/90">{event.eventNumber}</p>
+                  <p className="text-sm text-gray-600">{event.eventNumber}</p>
                 </div>
               </div>
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={onClose}
-                className="p-2 hover:bg-white/20 rounded-lg transition-colors"
               >
-                <X className="w-5 h-5 text-white" />
-              </button>
+                <X />
+              </Button>
             </div>
           </div>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="p-6 space-y-3">
+          <form onSubmit={handleSubmit} className="p-3 space-y-3">
             {/* Event Info */}
-            <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+            <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-gray-600">Equipment</p>
@@ -1075,7 +1067,7 @@ export const EditDowntimeEventModal: React.FC<EditDowntimeEventModalProps> = ({
                 <select
                   value={formData.category}
                   onChange={(e) => handleChange('category', e.target.value)}
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.category ? 'border-red-300' : 'border-gray-300'
                   }`}
                 >
@@ -1097,7 +1089,7 @@ export const EditDowntimeEventModal: React.FC<EditDowntimeEventModalProps> = ({
                 <select
                   value={formData.severity}
                   onChange={(e) => handleChange('severity', e.target.value)}
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.severity ? 'border-red-300' : 'border-gray-300'
                   }`}
                 >
@@ -1122,7 +1114,7 @@ export const EditDowntimeEventModal: React.FC<EditDowntimeEventModalProps> = ({
                 value={formData.description}
                 onChange={(e) => handleChange('description', e.target.value)}
                 rows={4}
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                className={`w-full px-4 py-2 border rounded-lg ${
                   errors.description ? 'border-red-300' : 'border-gray-300'
                 }`}
               />
@@ -1141,7 +1133,7 @@ export const EditDowntimeEventModal: React.FC<EditDowntimeEventModalProps> = ({
                 value={formData.assignedTo}
                 onChange={(e) => handleChange('assignedTo', e.target.value)}
                 placeholder="Enter technician name"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
@@ -1155,7 +1147,7 @@ export const EditDowntimeEventModal: React.FC<EditDowntimeEventModalProps> = ({
                 value={formData.affectedWO}
                 onChange={(e) => handleChange('affectedWO', e.target.value)}
                 placeholder="e.g., WO-2025-001, WO-2025-002"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
               <p className="mt-1 text-sm text-gray-500">
                 Comma-separated list of work order IDs
@@ -1171,7 +1163,7 @@ export const EditDowntimeEventModal: React.FC<EditDowntimeEventModalProps> = ({
                 type="datetime-local"
                 value={formData.endTime}
                 onChange={(e) => handleChange('endTime', e.target.value)}
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                className={`w-full px-4 py-2 border rounded-lg ${
                   errors.endTime ? 'border-red-300' : 'border-gray-300'
                 }`}
               />
@@ -1193,7 +1185,7 @@ export const EditDowntimeEventModal: React.FC<EditDowntimeEventModalProps> = ({
                 onChange={(e) => handleChange('notes', e.target.value)}
                 rows={3}
                 placeholder="Describe what changes you made and why..."
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                className={`w-full px-4 py-2 border rounded-lg ${
                   errors.notes ? 'border-red-300' : 'border-gray-300'
                 }`}
               />
@@ -1203,21 +1195,20 @@ export const EditDowntimeEventModal: React.FC<EditDowntimeEventModalProps> = ({
             </div>
 
             {/* Action Buttons */}
-            <div className="flex justify-end space-x-3 pt-4 border-t">
-              <button
+            <div className="flex justify-end space-x-3 pt-3 border-t">
+              <Button
+                variant="outline"
                 type="button"
                 onClick={onClose}
-                className="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 type="submit"
-                className="px-6 py-2 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg hover:from-blue-700 hover:to-blue-800 transition-colors flex items-center space-x-2"
               >
-                <CheckCircle className="w-4 h-4" />
+                <CheckCircle />
                 <span>Save Changes</span>
-              </button>
+              </Button>
             </div>
           </form>
         </div>
@@ -1335,42 +1326,40 @@ export const ResolveDowntimeModal: React.FC<ResolveDowntimeModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
       <div
-        className="fixed inset-0 bg-black bg-opacity-50 transition-opacity"
+        className="fixed inset-0 bg-gray-950/40 transition-opacity"
         onClick={onClose}
       />
 
       <div className="flex min-h-full items-center justify-center p-3">
-        <div className="relative bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="relative bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
           {/* Header */}
-          <div className="sticky top-0 z-10 bg-gradient-to-r from-green-600 to-green-700 px-3 py-2 rounded-t-lg">
+          <div className="sticky top-0 z-10 px-3 py-2 rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-3">
-                <div className="p-2 bg-white/20 rounded-lg backdrop-blur-sm">
-                  <CheckCircle className="w-6 h-6 text-white" />
-                </div>
                 <div>
-                  <h2 className="text-xl font-bold text-white">
+                  <h2 className="text-base font-semibold text-gray-900">
                     Resolve Downtime Event
                   </h2>
-                  <p className="text-sm text-white/90">
+                  <p className="text-sm text-gray-600">
                     Mark event as resolved and record details
                   </p>
                 </div>
               </div>
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={onClose}
-                className="p-2 hover:bg-white/20 rounded-lg transition-colors"
               >
-                <X className="w-5 h-5 text-white" />
-              </button>
+                <X />
+              </Button>
             </div>
           </div>
 
           {/* Form */}
-          <form className="p-6 space-y-3">
+          <form className="p-3 space-y-2">
             {/* Summary Section */}
-            <div className="p-4 bg-gradient-to-r from-green-50 to-green-100 border border-green-200 rounded-lg">
-              <h3 className="font-semibold text-gray-900 mb-3">
+            <div className="p-3 bg-white border border-gray-200 rounded-lg">
+              <h3 className="font-semibold text-gray-900 mb-2">
                 Event Summary
               </h3>
               <div className="grid grid-cols-3 gap-2">
@@ -1395,9 +1384,9 @@ export const ResolveDowntimeModal: React.FC<ResolveDowntimeModalProps> = ({
 
             {/* RCA Warning */}
             {shouldRequireRCA && (
-              <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+              <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
                 <div className="flex items-start space-x-3">
-                  <AlertTriangle className="w-5 h-5 text-yellow-600 mt-0.5" />
+                  <AlertTriangle className="w-4 h-4 text-yellow-600 mt-0.5" />
                   <div>
                     <p className="font-medium text-yellow-900">
                       Root Cause Analysis Recommended
@@ -1421,7 +1410,7 @@ export const ResolveDowntimeModal: React.FC<ResolveDowntimeModalProps> = ({
                 type="datetime-local"
                 value={formData.endTime}
                 onChange={(e) => handleChange('endTime', e.target.value)}
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
+                className={`w-full px-4 py-2 border rounded-lg ${
                   errors.endTime ? 'border-red-300' : 'border-gray-300'
                 }`}
               />
@@ -1445,7 +1434,7 @@ export const ResolveDowntimeModal: React.FC<ResolveDowntimeModalProps> = ({
                 }
                 rows={4}
                 placeholder="Describe how the issue was resolved..."
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
+                className={`w-full px-4 py-2 border rounded-lg ${
                   errors.resolutionDescription
                     ? 'border-red-300'
                     : 'border-gray-300'
@@ -1468,7 +1457,7 @@ export const ResolveDowntimeModal: React.FC<ResolveDowntimeModalProps> = ({
                 onChange={(e) => handleChange('actionsTaken', e.target.value)}
                 rows={4}
                 placeholder="List the specific actions taken to resolve the issue..."
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
+                className={`w-full px-4 py-2 border rounded-lg ${
                   errors.actionsTaken ? 'border-red-300' : 'border-gray-300'
                 }`}
               />
@@ -1493,7 +1482,7 @@ export const ResolveDowntimeModal: React.FC<ResolveDowntimeModalProps> = ({
                     handleChange('productionLoss', parseFloat(e.target.value) || 0)
                   }
                   placeholder="0"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -1510,7 +1499,7 @@ export const ResolveDowntimeModal: React.FC<ResolveDowntimeModalProps> = ({
                     handleChange('costImpact', parseFloat(e.target.value) || 0)
                   }
                   placeholder="0.00"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -1525,7 +1514,7 @@ export const ResolveDowntimeModal: React.FC<ResolveDowntimeModalProps> = ({
                 value={formData.resolvedBy}
                 onChange={(e) => handleChange('resolvedBy', e.target.value)}
                 placeholder="Enter your name"
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
+                className={`w-full px-4 py-2 border rounded-lg ${
                   errors.resolvedBy ? 'border-red-300' : 'border-gray-300'
                 }`}
               />
@@ -1541,7 +1530,7 @@ export const ResolveDowntimeModal: React.FC<ResolveDowntimeModalProps> = ({
                 id="requireRCA"
                 checked={formData.requireRCA}
                 onChange={(e) => handleChange('requireRCA', e.target.checked)}
-                className="mt-1 w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                className="mt-1 w-4 h-4 text-purple-600 border-gray-300 rounded"
               />
               <label htmlFor="requireRCA" className="flex-1">
                 <p className="font-medium text-gray-900">
@@ -1556,33 +1545,31 @@ export const ResolveDowntimeModal: React.FC<ResolveDowntimeModalProps> = ({
             </div>
 
             {/* Action Buttons */}
-            <div className="flex justify-end space-x-3 pt-4 border-t">
-              <button
+            <div className="flex justify-end space-x-3 pt-3 border-t">
+              <Button
+                variant="outline"
                 type="button"
                 onClick={onClose}
-                className="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
               >
                 Cancel
-              </button>
+              </Button>
               {!formData.requireRCA && (
-                <button
+                <Button
                   type="button"
                   onClick={handleSubmit(false)}
-                  className="px-6 py-2 bg-gradient-to-r from-green-600 to-green-700 text-white rounded-lg hover:from-green-700 hover:to-green-800 transition-colors flex items-center space-x-2"
                 >
-                  <CheckCircle className="w-4 h-4" />
+                  <CheckCircle />
                   <span>Resolve & Close</span>
-                </button>
+                </Button>
               )}
               {formData.requireRCA && (
-                <button
+                <Button
                   type="button"
                   onClick={handleSubmit(true)}
-                  className="px-6 py-2 bg-gradient-to-r from-purple-600 to-purple-700 text-white rounded-lg hover:from-purple-700 hover:to-purple-800 transition-colors flex items-center space-x-2"
                 >
-                  <FileText className="w-4 h-4" />
+                  <FileText />
                   <span>Resolve & Create RCA</span>
-                </button>
+                </Button>
               )}
             </div>
           </form>
@@ -1626,42 +1613,40 @@ export const DeleteDowntimeModal: React.FC<DeleteDowntimeModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
       <div
-        className="fixed inset-0 bg-black bg-opacity-50 transition-opacity"
+        className="fixed inset-0 bg-gray-950/40 transition-opacity"
         onClick={onClose}
       />
 
       <div className="flex min-h-full items-center justify-center p-3">
-        <div className="relative bg-white rounded-lg shadow-xl max-w-lg w-full">
+        <div className="relative bg-white rounded-lg max-w-lg w-full">
           {/* Header */}
-          <div className="bg-gradient-to-r from-red-700 to-red-800 px-3 py-2 rounded-t-lg">
+          <div className="px-3 py-2 rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-3">
-                <div className="p-2 bg-white/20 rounded-lg backdrop-blur-sm">
-                  <Trash className="w-6 h-6 text-white" />
-                </div>
                 <div>
-                  <h2 className="text-xl font-bold text-white">
+                  <h2 className="text-base font-semibold text-gray-900">
                     Delete Downtime Event
                   </h2>
-                  <p className="text-sm text-white/90">
+                  <p className="text-sm text-gray-600">
                     Permanently remove this event
                   </p>
                 </div>
               </div>
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={onClose}
-                className="p-2 hover:bg-white/20 rounded-lg transition-colors"
               >
-                <X className="w-5 h-5 text-white" />
-              </button>
+                <X />
+              </Button>
             </div>
           </div>
 
           {/* Content */}
-          <div className="p-6 space-y-3">
+          <div className="p-3 space-y-3">
             {/* Event Details Summary */}
-            <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
-              <h3 className="font-semibold text-gray-900 mb-3">
+            <div className="p-3 bg-red-50 border border-red-200 rounded-lg">
+              <h3 className="font-semibold text-gray-900 mb-2">
                 Event Details
               </h3>
               <div className="space-y-2">
@@ -1702,9 +1687,9 @@ export const DeleteDowntimeModal: React.FC<DeleteDowntimeModalProps> = ({
             </div>
 
             {/* Warning Message */}
-            <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+            <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
               <div className="flex items-start space-x-3">
-                <AlertTriangle className="w-5 h-5 text-yellow-600 mt-0.5" />
+                <AlertTriangle className="w-4 h-4 text-yellow-600 mt-0.5" />
                 <div>
                   <p className="font-medium text-yellow-900">Warning</p>
                   <p className="text-sm text-yellow-800 mt-1">
@@ -1729,7 +1714,7 @@ export const DeleteDowntimeModal: React.FC<DeleteDowntimeModalProps> = ({
                 }}
                 rows={3}
                 placeholder="Provide a detailed reason for deleting this event..."
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent ${
+                className={`w-full px-4 py-2 border rounded-lg ${
                   error ? 'border-red-300' : 'border-gray-300'
                 }`}
               />
@@ -1742,19 +1727,19 @@ export const DeleteDowntimeModal: React.FC<DeleteDowntimeModalProps> = ({
 
           {/* Action Buttons */}
           <div className="bg-gray-50 px-3 py-2 border-t flex justify-end space-x-3 rounded-b-lg">
-            <button
+            <Button
+              variant="outline"
               onClick={onClose}
-              className="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-white transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="destructive"
               onClick={handleConfirm}
-              className="px-6 py-2 bg-gradient-to-r from-red-700 to-red-800 text-white rounded-lg hover:from-red-800 hover:to-red-900 transition-colors flex items-center space-x-2"
             >
-              <Trash className="w-4 h-4" />
+              <Trash />
               <span>Delete Event</span>
-            </button>
+            </Button>
           </div>
         </div>
       </div>

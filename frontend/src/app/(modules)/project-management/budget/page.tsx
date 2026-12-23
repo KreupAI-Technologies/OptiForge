@@ -1,5 +1,7 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import { exportToCsv } from '@/lib/export'
 import Link from 'next/link'
@@ -20,16 +22,15 @@ import {
  Cell,
 } from 'recharts'
 import {
- DollarSign,
- TrendingUp,
- TrendingDown,
- AlertTriangle,
- CheckCircle,
- Download,
- Plus,
- Calendar,
+  DollarSign,
+  TrendingUp,
+  TrendingDown,
+  AlertTriangle,
+  CheckCircle,
+  Download,
+  Plus,
 } from 'lucide-react'
-import { projectManagementService, Project, ProjectBudget } from '@/services/ProjectManagementService'
+import { projectManagementService, Project } from '@/services/ProjectManagementService'
 
 interface BudgetCategory {
  category: string
@@ -48,11 +49,11 @@ interface SpendingTrend {
 }
 
 const COLORS = {
- labor: '#3b82f6',
- materials: '#10b981',
- equipment: '#f59e0b',
- subcontractor: '#8b5cf6',
- other: '#6b7280',
+ labor: 'var(--chart-1)',
+ materials: 'var(--chart-4)',
+ equipment: 'var(--chart-2)',
+ subcontractor: 'var(--chart-3)',
+ other: 'var(--chart-5)',
 }
 
 export default function BudgetManagementPage() {
@@ -170,18 +171,18 @@ export default function BudgetManagementPage() {
  }
 
  return (
-  <div className="p-6 space-y-3">
+  <div className="p-3 space-y-2">
    {/* Header */}
    <div className="flex justify-between items-start">
     <div>
-     <h1 className="text-2xl font-bold text-gray-900">Budget Management</h1>
+     <h1 className="text-xl font-semibold text-gray-900">Budget Management</h1>
      <p className="text-gray-500 mt-1">Cost tracking, variance analysis, and forecasting</p>
     </div>
     <div className="flex gap-2 items-center">
      <select
       value={selectedProjectId}
       onChange={(e) => setSelectedProjectId(e.target.value)}
-      className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 mr-4"
+      className="h-8 text-gray-700 hover:bg-gray-50 mr-4 rounded border border-gray-300 px-2 text-sm"
      >
       {projects.map((project) => (
        <option key={project.id} value={project.id}>
@@ -189,17 +190,17 @@ export default function BudgetManagementPage() {
        </option>
       ))}
      </select>
-     <Link href="/project-management/project-costing" className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
-      <Plus className="h-4 w-4" />
+     <Link href="/project-management/project-costing" className={buttonVariants({ variant: 'outline' })}>
+      <Plus />
       Add Expense
      </Link>
-     <button
+     <Button
+      variant="outline"
       onClick={() => exportToCsv(`budget-${projects.find((p) => p.id === selectedProjectId)?.name ?? 'project'}`, budgetData as unknown as Record<string, unknown>[])}
-      disabled={budgetData.length === 0}
-      className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2 disabled:opacity-50">
-      <Download className="h-4 w-4" />
+      disabled={budgetData.length === 0}>
+      <Download />
       Export Report
-     </button>
+     </Button>
     </div>
    </div>
 
@@ -209,13 +210,13 @@ export default function BudgetManagementPage() {
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-500">Total Budget</p>
-       <p className="text-3xl font-bold text-gray-900 mt-2">
+       <p className="text-xl font-semibold text-gray-900 mt-2">
         ${(totalBudget / 1000).toFixed(0)}k
        </p>
        <p className="text-sm text-gray-500 mt-1">Allocated</p>
       </div>
-      <div className="p-3 bg-blue-100 rounded-full">
-       <DollarSign className="h-8 w-8 text-blue-600" />
+      <div className="flex-shrink-0 text-gray-400">
+       <DollarSign className="h-4 w-4" />
       </div>
      </div>
     </div>
@@ -224,15 +225,15 @@ export default function BudgetManagementPage() {
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-500">Total Spent</p>
-       <p className="text-3xl font-bold text-gray-900 mt-2">
+       <p className="text-xl font-semibold text-gray-900 mt-2">
         ${(totalSpent / 1000).toFixed(0)}k
        </p>
        <p className="text-sm text-gray-500 mt-1">
         {utilizationPercent.toFixed(1)}% utilized
        </p>
       </div>
-      <div className="p-3 bg-green-100 rounded-full">
-       <DollarSign className="h-8 w-8 text-green-600" />
+      <div className="flex-shrink-0 text-gray-400">
+       <DollarSign className="h-4 w-4" />
       </div>
      </div>
     </div>
@@ -245,7 +246,7 @@ export default function BudgetManagementPage() {
       <div>
        <p className="text-sm text-gray-500">Variance</p>
        <p
-        className={`text-3xl font-bold mt-2 ${totalVariance < 0 ? 'text-red-600' : 'text-green-600'
+        className={`text-xl font-semibold mt-2 ${totalVariance < 0 ? 'text-red-600' : 'text-green-600'
          }`}
        >
         ${Math.abs(totalVariance / 1000).toFixed(1)}k
@@ -260,9 +261,9 @@ export default function BudgetManagementPage() {
       </div>
       <div className={`p-3 rounded-full ${totalVariance < 0 ? 'bg-red-100' : 'bg-green-100'}`}>
        {totalVariance < 0 ? (
-        <AlertTriangle className="h-8 w-8 text-red-600" />
+        <AlertTriangle className="h-5 w-5 text-red-600" />
        ) : (
-        <CheckCircle className="h-8 w-8 text-green-600" />
+        <CheckCircle className="h-5 w-5 text-green-600" />
        )}
       </div>
      </div>
@@ -272,23 +273,23 @@ export default function BudgetManagementPage() {
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-500">Forecast (EAC)</p>
-       <p className="text-3xl font-bold text-gray-900 mt-2">
+       <p className="text-xl font-semibold text-gray-900 mt-2">
         ${(totalForecast / 1000).toFixed(0)}k
        </p>
        <p className="text-sm text-gray-500 mt-1">Estimate at completion</p>
       </div>
-      <div className="p-3 bg-purple-100 rounded-full">
-       <TrendingUp className="h-8 w-8 text-purple-600" />
+      <div className="flex-shrink-0 text-gray-400">
+       <TrendingUp className="h-4 w-4" />
       </div>
      </div>
     </div>
    </div>
 
    {/* Charts Row 1 */}
-   <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+   <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
     {/* Budget Allocation Pie Chart */}
     <div className="bg-white p-3 rounded-lg border border-gray-200">
-     <h3 className="text-lg font-semibold text-gray-900 mb-2">Budget Allocation by Category</h3>
+     <h3 className="text-sm font-semibold text-gray-900 mb-2">Budget Allocation by Category</h3>
      <ResponsiveContainer width="100%" height={300}>
       <PieChart>
        <Pie
@@ -298,11 +299,11 @@ export default function BudgetManagementPage() {
         labelLine={false}
         label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
         outerRadius={100}
-        fill="#8884d8"
+        fill="var(--chart-3)"
         dataKey="value"
        >
         {pieData.map((entry, index) => (
-         <Cell key={`cell-${index}`} fill={COLORS[(entry.name ?? '').toLowerCase() as keyof typeof COLORS] || '#8884d8'} />
+         <Cell key={`cell-${index}`} fill={COLORS[(entry.name ?? '').toLowerCase() as keyof typeof COLORS] || 'var(--chart-3)'} />
         ))}
        </Pie>
        <Tooltip formatter={(value: number) => `$${value.toLocaleString()}`} />
@@ -312,7 +313,7 @@ export default function BudgetManagementPage() {
 
     {/* Planned vs Actual Bar Chart */}
     <div className="bg-white p-3 rounded-lg border border-gray-200">
-     <h3 className="text-lg font-semibold text-gray-900 mb-2">Planned vs Actual by Category</h3>
+     <h3 className="text-sm font-semibold text-gray-900 mb-2">Planned vs Actual by Category</h3>
      <ResponsiveContainer width="100%" height={300}>
       <BarChart data={varianceData}>
        <CartesianGrid strokeDasharray="3 3" />
@@ -320,8 +321,8 @@ export default function BudgetManagementPage() {
        <YAxis />
        <Tooltip formatter={(value: number) => `$${value.toLocaleString()}`} />
        <Legend />
-       <Bar dataKey="planned" fill="#3b82f6" name="Planned" />
-       <Bar dataKey="actual" fill="#10b981" name="Actual" />
+       <Bar dataKey="planned" fill="var(--chart-1)" name="Planned" />
+       <Bar dataKey="actual" fill="var(--chart-4)" name="Actual" />
       </BarChart>
      </ResponsiveContainer>
     </div>
@@ -329,7 +330,7 @@ export default function BudgetManagementPage() {
 
    {/* Spending Trend */}
    <div className="bg-white p-3 rounded-lg border border-gray-200">
-    <h3 className="text-lg font-semibold text-gray-900 mb-2">Budget Burndown & Forecast</h3>
+    <h3 className="text-sm font-semibold text-gray-900 mb-2">Budget Burndown & Forecast</h3>
     <ResponsiveContainer width="100%" height={300}>
      <LineChart data={spendingTrend}>
       <CartesianGrid strokeDasharray="3 3" />
@@ -337,19 +338,19 @@ export default function BudgetManagementPage() {
       <YAxis />
       <Tooltip formatter={(value: number) => `$${value.toLocaleString()}`} />
       <Legend />
-      <Line type="monotone" dataKey="planned" stroke="#3b82f6" strokeWidth={2} name="Planned" />
-      <Line type="monotone" dataKey="actual" stroke="#10b981" strokeWidth={2} name="Actual" />
+      <Line type="monotone" dataKey="planned" stroke="var(--chart-1)" strokeWidth={2} name="Planned" />
+      <Line type="monotone" dataKey="actual" stroke="var(--chart-4)" strokeWidth={2} name="Actual" />
       <Line
        type="monotone"
        dataKey="forecast"
-       stroke="#f59e0b"
+       stroke="var(--chart-2)"
        strokeWidth={2}
        strokeDasharray="5 5"
        name="Forecast"
       />
      </LineChart>
     </ResponsiveContainer>
-    <div className="mt-4 flex items-center justify-center gap-3 text-sm">
+    <div className="mt-3 flex items-center justify-center gap-3 text-sm">
      <div className="flex items-center gap-2">
       <div className="w-4 h-1 bg-blue-500"></div>
       <span className="text-gray-700">Planned Spend</span>
@@ -367,79 +368,79 @@ export default function BudgetManagementPage() {
 
    {/* Detailed Budget Table */}
    <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-    <div className="p-6 border-b border-gray-200">
-     <h3 className="text-lg font-semibold text-gray-900">Budget Variance Analysis</h3>
+    <div className="p-3 border-b border-gray-200">
+     <h3 className="text-sm font-semibold text-gray-900">Budget Variance Analysis</h3>
      <p className="text-sm text-gray-500 mt-1">Detailed breakdown by category</p>
     </div>
     <div className="overflow-x-auto">
-     <table className="min-w-full">
-      <thead className="bg-gray-50">
+     <DataGrid>
+      <thead>
        <tr>
-        <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th>
          Category
         </th>
-        <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th>
          Budget Allocated
         </th>
-        <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th>
          Budget Spent
         </th>
-        <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th>
          Variance
         </th>
-        <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th>
          Variance %
         </th>
-        <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th>
          Forecast (EAC)
         </th>
-        <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <th>
          Status
         </th>
        </tr>
       </thead>
-      <tbody className="bg-white divide-y divide-gray-200">
+      <tbody>
        {budgetData.map((cat, index) => (
-        <tr key={index} className="hover:bg-gray-50">
-         <td className="px-3 py-2 whitespace-nowrap">
+        <tr key={index}>
+         <td>
           <div className="flex items-center gap-2">
            <div
             className="w-3 h-3 rounded"
-            style={{ backgroundColor: COLORS[(cat.category ?? '').toLowerCase() as keyof typeof COLORS] || '#8884d8' }}
+            style={{ backgroundColor: COLORS[(cat.category ?? '').toLowerCase() as keyof typeof COLORS] || 'var(--chart-3)' }}
            ></div>
-           <span className="text-sm font-medium text-gray-900">{cat.category}</span>
+           <span className="font-medium text-gray-900">{cat.category}</span>
           </div>
          </td>
-         <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+         <td className="text-gray-900">
           ${(cat.budgetAllocated ?? 0).toLocaleString()}
          </td>
-         <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+         <td className="text-gray-900">
           ${(cat.budgetSpent ?? 0).toLocaleString()}
          </td>
-         <td className="px-3 py-2 whitespace-nowrap">
+         <td>
           <span
-           className={`text-sm font-medium ${cat.variance > 0 ? 'text-green-600' : cat.variance < 0 ? 'text-red-600' : 'text-gray-600'
+           className={`font-medium ${cat.variance > 0 ? 'text-green-600' : cat.variance < 0 ? 'text-red-600' : 'text-gray-600'
             }`}
           >
            ${Math.abs(cat.variance).toLocaleString()}
           </span>
          </td>
-         <td className="px-3 py-2 whitespace-nowrap">
+         <td>
           <div className="flex items-center gap-1">
            {getVarianceIcon(cat.variance)}
            <span
-            className={`text-sm font-medium ${cat.variance > 0 ? 'text-green-600' : cat.variance < 0 ? 'text-red-600' : 'text-gray-600'
+            className={`font-medium ${cat.variance > 0 ? 'text-green-600' : cat.variance < 0 ? 'text-red-600' : 'text-gray-600'
              }`}
            >
             {Math.abs(cat.variancePercent).toFixed(1)}%
            </span>
           </div>
          </td>
-         <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+         <td className="text-gray-900">
           ${(cat.forecast ?? 0).toLocaleString()}
          </td>
-         <td className="px-3 py-2 whitespace-nowrap">
-          <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getVarianceColor(cat.variance)}`}>
+         <td>
+          <span className={`inline-flex px-1.5 py-0.5 text-xs font-semibold rounded ${getVarianceColor(cat.variance)}`}>
            {cat.variance > 0 ? 'Under Budget' : cat.variance < 0 ? 'Over Budget' : 'On Track'}
           </span>
          </td>
@@ -447,68 +448,42 @@ export default function BudgetManagementPage() {
        ))}
        {/* Total Row */}
        <tr className="bg-gray-50 font-semibold">
-        <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">TOTAL</td>
-        <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+        <td className="text-gray-900">TOTAL</td>
+        <td className="text-gray-900">
          ${totalBudget.toLocaleString()}
         </td>
-        <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+        <td className="text-gray-900">
          ${totalSpent.toLocaleString()}
         </td>
-        <td className="px-3 py-2 whitespace-nowrap">
+        <td>
          <span
-          className={`text-sm font-medium ${totalVariance > 0 ? 'text-green-600' : totalVariance < 0 ? 'text-red-600' : 'text-gray-600'
+          className={`font-medium ${totalVariance > 0 ? 'text-green-600' : totalVariance < 0 ? 'text-red-600' : 'text-gray-600'
            }`}
          >
           ${Math.abs(totalVariance).toLocaleString()}
          </span>
         </td>
-        <td className="px-3 py-2 whitespace-nowrap">
+        <td>
          <span
-          className={`text-sm font-medium ${totalVariance > 0 ? 'text-green-600' : totalVariance < 0 ? 'text-red-600' : 'text-gray-600'
+          className={`font-medium ${totalVariance > 0 ? 'text-green-600' : totalVariance < 0 ? 'text-red-600' : 'text-gray-600'
            }`}
          >
           {totalBudget > 0 ? percentText(totalVariance, totalBudget, 1) : 0}%
          </span>
         </td>
-        <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+        <td className="text-gray-900">
          ${totalForecast.toLocaleString()}
         </td>
-        <td className="px-3 py-2 whitespace-nowrap">
+        <td>
          <span
-          className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getVarianceColor(totalVariance)}`}
+          className={`inline-flex px-1.5 py-0.5 text-xs font-semibold rounded ${getVarianceColor(totalVariance)}`}
          >
           {totalVariance > 0 ? 'Under Budget' : totalVariance < 0 ? 'Over Budget' : 'On Track'}
          </span>
         </td>
        </tr>
       </tbody>
-     </table>
-    </div>
-   </div>
-
-   {/* Insights */}
-   <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-3 rounded-lg border border-blue-200">
-    <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-     <DollarSign className="h-5 w-5 text-blue-600" />
-     Budget Insights & Recommendations
-    </h3>
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-     <div className="bg-white p-3 rounded-lg">
-      <h4 className="font-medium text-gray-900 mb-2">✅ Performing Well</h4>
-      <ul className="text-sm text-gray-600 space-y-1">
-       <li>• Labor costs 10% under budget</li>
-       <li>• Equipment spending on track</li>
-       <li>• Overall utilization at 96%</li>
-      </ul>
-     </div>
-     <div className="bg-white p-3 rounded-lg">
-      <h4 className="font-medium text-gray-900 mb-2">⚠️ Needs Attention</h4>
-      <ul className="text-sm text-gray-600 space-y-1">
-       <li>• Materials 6.7% over budget</li>
-       <li>• Other category showing 16% savings (review allocation)</li>
-       <li>• Forecast trending 4.8% over total budget</li>
-      </ul>
-     </div>
+     </DataGrid>
     </div>
    </div>
   </div>

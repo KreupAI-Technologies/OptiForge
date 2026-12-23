@@ -120,9 +120,9 @@ export default function DiesToolsManagerPage() {
     };
 
     return (
-        <div className="w-full py-2 space-y-3">
+        <div className="p-3 space-y-3">
             <div className="flex justify-between items-center">
-                <h1 className="text-3xl font-bold">Dies & Tools Management</h1>
+                <h1 className="text-xl font-semibold">Dies & Tools Management</h1>
                 <Dialog open={createOpen} onOpenChange={setCreateOpen}>
                     <DialogTrigger asChild>
                         <Button>Add New Tool</Button>
@@ -180,13 +180,13 @@ export default function DiesToolsManagerPage() {
                         </TableHeader>
                         <TableBody>
                             {isLoading && (
-                                <TableRow><TableCell colSpan={7} className="text-center text-sm text-gray-500 py-6">Loading dies &amp; tools...</TableCell></TableRow>
+                                <TableRow><TableCell colSpan={7} className="text-center text-gray-500">Loading dies &amp; tools...</TableCell></TableRow>
                             )}
                             {!isLoading && loadError && (
-                                <TableRow><TableCell colSpan={7} className="text-center text-sm text-red-600 py-6">{loadError}</TableCell></TableRow>
+                                <TableRow><TableCell colSpan={7} className="text-center text-red-600">{loadError}</TableCell></TableRow>
                             )}
                             {!isLoading && !loadError && tools.length === 0 && (
-                                <TableRow><TableCell colSpan={7} className="text-center text-sm text-gray-500 py-6">No dies or tools found.</TableCell></TableRow>
+                                <TableRow><TableCell colSpan={7} className="text-center text-gray-500">No dies or tools found.</TableCell></TableRow>
                             )}
                             {!isLoading && !loadError && tools.map((tool) => (
                                 <TableRow key={tool.id}>
@@ -198,7 +198,7 @@ export default function DiesToolsManagerPage() {
                                     </TableCell>
                                     <TableCell>
                                         <div className="space-y-1">
-                                            <div className="text-sm">{tool.lifeUsed} / {tool.maxLife}</div>
+                                            <div>{tool.lifeUsed} / {tool.maxLife}</div>
                                             <div className="w-24 h-2 bg-gray-200 rounded-full overflow-hidden">
                                                 <div
                                                     className={`h-full ${tool.lifeUsed / tool.maxLife > 0.8 ? 'bg-red-500' : 'bg-green-500'}`}

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { crmService } from '@/services/crm.service';
-import { BarChart3, TrendingUp, TrendingDown, Activity, Phone, Mail, Users, MessageSquare, Calendar, Clock, Target, Award, AlertCircle, PieChart } from 'lucide-react';
+import { TrendingUp, TrendingDown, Activity, Phone, Mail, Users, MessageSquare, Clock, Target, Award } from 'lucide-react';
 
 interface AnalyticsData {
   period: string;
@@ -115,60 +115,60 @@ export default function InteractionsAnalysisPage() {
   const getPercentage = (count: number) => (totalInteractions ? (count / totalInteractions) * 100 : 0).toFixed(1);
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
-      {error && (<div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>)}
-      <div className="mb-8">
+    <div className="p-3">
+      {error && (<div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>)}
+      <div className="mb-2">
         {/* Key Metrics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
-              <div className="p-3 bg-blue-100 rounded-lg">
-                <Activity className="w-6 h-6 text-blue-600" />
+              <div className="flex-shrink-0 text-gray-400">
+                <Activity className="h-4 w-4" />
               </div>
               <div className={`flex items-center gap-1 text-sm font-medium ${totalInteractionsTrend >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                 {totalInteractionsTrend >= 0 ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
                 {Math.abs(totalInteractionsTrend).toFixed(1)}%
               </div>
             </div>
-            <div className="text-3xl font-bold text-gray-900 mb-1">{currentPeriod?.totalInteractions ?? 0}</div>
+            <div className="text-xl font-semibold text-gray-900 mb-1">{currentPeriod?.totalInteractions ?? 0}</div>
             <div className="text-sm text-gray-600">Total Interactions</div>
           </div>
 
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
-              <div className="p-3 bg-green-100 rounded-lg">
-                <Target className="w-6 h-6 text-green-600" />
+              <div className="flex-shrink-0 text-gray-400">
+                <Target className="h-4 w-4" />
               </div>
               <div className={`flex items-center gap-1 text-sm font-medium ${responseRateTrend >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                 {responseRateTrend >= 0 ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
                 {Math.abs(responseRateTrend).toFixed(1)}%
               </div>
             </div>
-            <div className="text-3xl font-bold text-gray-900 mb-1">{currentPeriod?.responseRate ?? 0}%</div>
+            <div className="text-xl font-semibold text-gray-900 mb-1">{currentPeriod?.responseRate ?? 0}%</div>
             <div className="text-sm text-gray-600">Response Rate</div>
           </div>
 
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
-              <div className="p-3 bg-orange-100 rounded-lg">
-                <Clock className="w-6 h-6 text-orange-600" />
+              <div className="flex-shrink-0 text-gray-400">
+                <Clock className="h-4 w-4" />
               </div>
               <div className={`flex items-center gap-1 text-sm font-medium ${avgResponseTimeTrend <= 0 ? 'text-green-600' : 'text-red-600'}`}>
                 {avgResponseTimeTrend <= 0 ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
                 {Math.abs(avgResponseTimeTrend).toFixed(1)}%
               </div>
             </div>
-            <div className="text-3xl font-bold text-gray-900 mb-1">{currentPeriod?.avgResponseTime ?? 0}h</div>
+            <div className="text-xl font-semibold text-gray-900 mb-1">{currentPeriod?.avgResponseTime ?? 0}h</div>
             <div className="text-sm text-gray-600">Avg Response Time</div>
           </div>
 
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
-              <div className="p-3 bg-purple-100 rounded-lg">
-                <Award className="w-6 h-6 text-purple-600" />
+              <div className="flex-shrink-0 text-gray-400">
+                <Award className="h-4 w-4" />
               </div>
             </div>
-            <div className="text-3xl font-bold text-gray-900 mb-1">
+            <div className="text-xl font-semibold text-gray-900 mb-1">
               {(interactionMetrics.length ? interactionMetrics.reduce((sum, m) => sum + (Number(m.successRate) || 0), 0) / (interactionMetrics.length || 1) : 0).toFixed(1)}%
             </div>
             <div className="text-sm text-gray-600">Avg Success Rate</div>
@@ -176,16 +176,16 @@ export default function InteractionsAnalysisPage() {
         </div>
 
         {/* Interaction Trends Chart */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 mb-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-2 mb-2">
           <div className="lg:col-span-2 bg-white rounded-lg border border-gray-200 p-3">
-            <h2 className="text-xl font-bold text-gray-900 mb-3">Interaction Trends</h2>
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Interaction Trends</h2>
             <div className="space-y-2">
               {/* Simplified bar chart visualization */}
               {analyticsData.slice(-6).map((data, index) => (
                 <div key={index}>
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-sm font-medium text-gray-700">{data.period}</span>
-                    <span className="text-sm font-bold text-gray-900">{data.totalInteractions} interactions</span>
+                    <span className="text-sm font-semibold text-gray-900">{data.totalInteractions} interactions</span>
                   </div>
                   <div className="relative w-full h-8 bg-gray-100 rounded-lg overflow-hidden">
                     <div className="absolute inset-y-0 left-0 flex">
@@ -219,7 +219,7 @@ export default function InteractionsAnalysisPage() {
               ))}
             </div>
 
-            <div className="flex justify-center gap-3 mt-6 pt-6 border-t border-gray-100">
+            <div className="flex justify-center gap-3 mt-3 pt-3 border-t border-gray-100">
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 bg-green-500 rounded"></div>
                 <span className="text-sm text-gray-600">Calls</span>
@@ -241,7 +241,7 @@ export default function InteractionsAnalysisPage() {
 
           {/* Interaction Distribution */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h2 className="text-xl font-bold text-gray-900 mb-3">Distribution by Type</h2>
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Distribution by Type</h2>
             <div className="space-y-2">
               <div>
                 <div className="flex items-center justify-between mb-2">
@@ -249,7 +249,7 @@ export default function InteractionsAnalysisPage() {
                     <Phone className="w-4 h-4 text-green-600" />
                     <span className="text-sm font-medium text-gray-700">Calls</span>
                   </div>
-                  <span className="text-sm font-bold text-gray-900">{getPercentage(interactionsByType.calls)}%</span>
+                  <span className="text-sm font-semibold text-gray-900">{getPercentage(interactionsByType.calls)}%</span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
                   <div
@@ -266,7 +266,7 @@ export default function InteractionsAnalysisPage() {
                     <Mail className="w-4 h-4 text-orange-600" />
                     <span className="text-sm font-medium text-gray-700">Emails</span>
                   </div>
-                  <span className="text-sm font-bold text-gray-900">{getPercentage(interactionsByType.emails)}%</span>
+                  <span className="text-sm font-semibold text-gray-900">{getPercentage(interactionsByType.emails)}%</span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
                   <div
@@ -283,7 +283,7 @@ export default function InteractionsAnalysisPage() {
                     <Users className="w-4 h-4 text-purple-600" />
                     <span className="text-sm font-medium text-gray-700">Meetings</span>
                   </div>
-                  <span className="text-sm font-bold text-gray-900">{getPercentage(interactionsByType.meetings)}%</span>
+                  <span className="text-sm font-semibold text-gray-900">{getPercentage(interactionsByType.meetings)}%</span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
                   <div
@@ -300,7 +300,7 @@ export default function InteractionsAnalysisPage() {
                     <MessageSquare className="w-4 h-4 text-blue-600" />
                     <span className="text-sm font-medium text-gray-700">Notes</span>
                   </div>
-                  <span className="text-sm font-bold text-gray-900">{getPercentage(interactionsByType.notes)}%</span>
+                  <span className="text-sm font-semibold text-gray-900">{getPercentage(interactionsByType.notes)}%</span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
                   <div
@@ -315,34 +315,34 @@ export default function InteractionsAnalysisPage() {
         </div>
 
         {/* Interaction Metrics */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
           {interactionMetrics.map((metric) => (
             <div key={metric.type} className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="flex items-center justify-between mb-2">
-                <h3 className="text-lg font-semibold text-gray-900">{metric.type}</h3>
+                <h3 className="text-sm font-semibold text-gray-900">{metric.type}</h3>
                 <div className={`flex items-center gap-1 text-sm font-medium ${metric.trend >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                   {metric.trend >= 0 ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
                   {Math.abs(metric.trend).toFixed(1)}%
                 </div>
               </div>
 
-              <div className="space-y-3">
+              <div className="space-y-2">
                 <div>
                   <div className="text-sm text-gray-600 mb-1">Total Count</div>
-                  <div className="text-2xl font-bold text-gray-900">{(metric.count ?? 0).toLocaleString()}</div>
+                  <div className="text-xl font-semibold text-gray-900">{(metric.count ?? 0).toLocaleString()}</div>
                 </div>
 
                 {metric.avgDuration && (
                   <div>
                     <div className="text-sm text-gray-600 mb-1">Avg Duration</div>
-                    <div className="text-xl font-bold text-gray-900">{metric.avgDuration} min</div>
+                    <div className="text-xl font-semibold text-gray-900">{metric.avgDuration} min</div>
                   </div>
                 )}
 
                 <div>
                   <div className="text-sm text-gray-600 mb-1">Success Rate</div>
                   <div className="flex items-center gap-2">
-                    <div className="text-xl font-bold text-green-600">{Number(metric.successRate ?? 0).toFixed(1)}%</div>
+                    <div className="text-xl font-semibold text-green-600">{Number(metric.successRate ?? 0).toFixed(1)}%</div>
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-2 mt-2">
                     <div
@@ -358,11 +358,11 @@ export default function InteractionsAnalysisPage() {
 
         {/* Top Performers */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-3">Top Performers</h2>
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Top Performers</h2>
           <div className="space-y-2">
             {topPerformers.map((performer, index) => (
               <div key={performer.name} className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg">
-                <div className="flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 text-white font-bold text-lg">
+                <div className="flex items-center justify-center w-12 h-12 rounded-full font-semibold text-base bg-primary-100 text-primary-800">
                   #{index + 1}
                 </div>
 
@@ -371,26 +371,26 @@ export default function InteractionsAnalysisPage() {
                   <div className="grid grid-cols-4 gap-2 text-sm">
                     <div>
                       <span className="text-gray-600">Interactions: </span>
-                      <span className="font-bold text-gray-900">{performer.interactions}</span>
+                      <span className="font-semibold text-gray-900">{performer.interactions}</span>
                     </div>
                     <div>
                       <span className="text-gray-600">Conversions: </span>
-                      <span className="font-bold text-green-600">{performer.conversions}</span>
+                      <span className="font-semibold text-green-600">{performer.conversions}</span>
                     </div>
                     <div>
                       <span className="text-gray-600">Avg Response: </span>
-                      <span className="font-bold text-blue-600">{performer.avgResponseTime}h</span>
+                      <span className="font-semibold text-blue-600">{performer.avgResponseTime}h</span>
                     </div>
                     <div>
                       <span className="text-gray-600">Satisfaction: </span>
-                      <span className="font-bold text-purple-600">{performer.satisfactionScore}/10</span>
+                      <span className="font-semibold text-purple-600">{performer.satisfactionScore}/10</span>
                     </div>
                   </div>
                 </div>
 
                 <div className="text-right">
                   <div className="text-xs text-gray-600 mb-1">Conversion Rate</div>
-                  <div className="text-lg font-bold text-green-600">
+                  <div className="text-base font-semibold text-green-600">
                     {(performer.interactions ? (performer.conversions / performer.interactions) * 100 : 0).toFixed(1)}%
                   </div>
                 </div>

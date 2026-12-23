@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, AlertCircle, Plus, X } from 'lucide-react';
@@ -86,10 +87,10 @@ export default function CreateTicketPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
+    <div className="p-3">
       <div className="w-full">
         {/* Header */}
-        <div className="mb-8">
+        <div className="mb-2">
           <button
             onClick={() => router.back()}
             className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-2"
@@ -97,24 +98,24 @@ export default function CreateTicketPage() {
             <ArrowLeft className="w-4 h-4" />
             Back to Tickets
           </button>
-          <h1 className="text-3xl font-bold text-gray-900">Create Support Ticket</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Create Support Ticket</h1>
           <p className="text-gray-600 mt-2">Log a new customer support request</p>
         </div>
 
         {submitError && (
-          <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             <AlertCircle className="h-4 w-4" />
             {submitError}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-3">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <form onSubmit={handleSubmit} className="space-y-2">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
             {/* Main Form */}
-            <div className="lg:col-span-2 space-y-3">
+            <div className="lg:col-span-2 space-y-2">
               {/* Ticket Information */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-semibold text-gray-900 mb-2">Ticket Information</h2>
+                <h2 className="text-base font-semibold text-gray-900 mb-2">Ticket Information</h2>
                 <div className="space-y-2">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -124,7 +125,7 @@ export default function CreateTicketPage() {
                       type="text"
                       value={formData.subject}
                       onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                      className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                      className={`w-full px-3 py-2 border rounded-lg ${
                         errors.subject ? 'border-red-500' : 'border-gray-300'
                       }`}
                       placeholder="Brief description of the issue"
@@ -140,7 +141,7 @@ export default function CreateTicketPage() {
                       value={formData.description}
                       onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                       rows={6}
-                      className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                      className={`w-full px-3 py-2 border rounded-lg ${
                         errors.description ? 'border-red-500' : 'border-gray-300'
                       }`}
                       placeholder="Detailed description of the issue, steps to reproduce, etc."
@@ -156,7 +157,7 @@ export default function CreateTicketPage() {
                       <select
                         value={formData.priority}
                         onChange={(e) => setFormData({ ...formData, priority: e.target.value as any })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="low">Low</option>
                         <option value="medium">Medium</option>
@@ -172,7 +173,7 @@ export default function CreateTicketPage() {
                       <select
                         value={formData.category}
                         onChange={(e) => setFormData({ ...formData, category: e.target.value as any })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="technical">Technical</option>
                         <option value="billing">Billing</option>
@@ -189,7 +190,7 @@ export default function CreateTicketPage() {
 
               {/* Customer Information */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-semibold text-gray-900 mb-2">Customer Information</h2>
+                <h2 className="text-base font-semibold text-gray-900 mb-2">Customer Information</h2>
                 <div className="space-y-2">
                   <div className="grid grid-cols-2 gap-2">
                     <div>
@@ -200,7 +201,7 @@ export default function CreateTicketPage() {
                         type="text"
                         value={formData.customerCompany}
                         onChange={(e) => setFormData({ ...formData, customerCompany: e.target.value })}
-                        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                        className={`w-full px-3 py-2 border rounded-lg ${
                           errors.customerCompany ? 'border-red-500' : 'border-gray-300'
                         }`}
                         placeholder="Acme Corporation"
@@ -216,7 +217,7 @@ export default function CreateTicketPage() {
                         type="text"
                         value={formData.customer}
                         onChange={(e) => setFormData({ ...formData, customer: e.target.value })}
-                        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                        className={`w-full px-3 py-2 border rounded-lg ${
                           errors.customer ? 'border-red-500' : 'border-gray-300'
                         }`}
                         placeholder="John Smith"
@@ -234,7 +235,7 @@ export default function CreateTicketPage() {
                         type="email"
                         value={formData.contactEmail}
                         onChange={(e) => setFormData({ ...formData, contactEmail: e.target.value })}
-                        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                        className={`w-full px-3 py-2 border rounded-lg ${
                           errors.contactEmail ? 'border-red-500' : 'border-gray-300'
                         }`}
                         placeholder="john.smith@acme.com"
@@ -250,7 +251,7 @@ export default function CreateTicketPage() {
                         type="tel"
                         value={formData.contactPhone}
                         onChange={(e) => setFormData({ ...formData, contactPhone: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="+1 555-0123"
                       />
                     </div>
@@ -260,7 +261,7 @@ export default function CreateTicketPage() {
 
               {/* Assignment & Related Information */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-semibold text-gray-900 mb-2">Assignment & Related Info</h2>
+                <h2 className="text-base font-semibold text-gray-900 mb-2">Assignment & Related Info</h2>
                 <div className="space-y-2">
                   <div className="grid grid-cols-2 gap-2">
                     <div>
@@ -271,7 +272,7 @@ export default function CreateTicketPage() {
                         type="text"
                         value={formData.assignedTo}
                         onChange={(e) => setFormData({ ...formData, assignedTo: e.target.value })}
-                        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                        className={`w-full px-3 py-2 border rounded-lg ${
                           errors.assignedTo ? 'border-red-500' : 'border-gray-300'
                         }`}
                         placeholder="Sarah Johnson"
@@ -286,7 +287,7 @@ export default function CreateTicketPage() {
                       <select
                         value={formData.status}
                         onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="open">Open</option>
                         <option value="in_progress">In Progress</option>
@@ -306,7 +307,7 @@ export default function CreateTicketPage() {
                       type="text"
                       value={formData.relatedContract}
                       onChange={(e) => setFormData({ ...formData, relatedContract: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="CNT-2024-001"
                     />
                   </div>
@@ -316,7 +317,7 @@ export default function CreateTicketPage() {
               {/* Tags */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
                 <div className="flex items-center justify-between mb-2">
-                  <h2 className="text-lg font-semibold text-gray-900">Tags</h2>
+                  <h2 className="text-base font-semibold text-gray-900">Tags</h2>
                   <button
                     type="button"
                     onClick={addTag}
@@ -333,17 +334,19 @@ export default function CreateTicketPage() {
                         type="text"
                         value={tag}
                         onChange={(e) => updateTag(index, e.target.value)}
-                        className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                         placeholder="e.g., Dashboard"
                       />
                       {tags.length > 1 && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           type="button"
                           onClick={() => removeTag(index)}
-                          className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                          className="text-red-700"
                         >
-                          <X className="w-5 h-5" />
-                        </button>
+                          <X />
+                        </Button>
                       )}
                     </div>
                   ))}
@@ -352,29 +355,30 @@ export default function CreateTicketPage() {
 
               {/* Action Buttons */}
               <div className="flex gap-2">
-                <button
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={() => router.back()}
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 font-medium"
+                  className="flex-1"
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex-1 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="flex-1"
                 >
                   {isSubmitting ? 'Creating…' : 'Create Ticket'}
-                </button>
+                </Button>
               </div>
             </div>
 
             {/* Sidebar */}
-            <div className="space-y-3">
+            <div className="space-y-2">
               {/* Quick Tips */}
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
                 <div className="flex items-start gap-3 mb-2">
-                  <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                  <AlertCircle className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
                   <div>
                     <h3 className="font-semibold text-blue-900 mb-1">Ticket Tips</h3>
                     <p className="text-sm text-blue-700">
@@ -386,7 +390,7 @@ export default function CreateTicketPage() {
 
               {/* Ticket Summary */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Ticket Summary</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Ticket Summary</h3>
                 <div className="space-y-2">
                   <div>
                     <div className="text-sm text-gray-600 mb-1">Priority</div>
@@ -420,8 +424,8 @@ export default function CreateTicketPage() {
 
               {/* Priority Guidelines */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Priority Guidelines</h3>
-                <div className="space-y-3 text-sm">
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Priority Guidelines</h3>
+                <div className="space-y-2 text-sm">
                   <div>
                     <div className="font-medium text-red-700">Critical</div>
                     <div className="text-gray-600">System down, major data loss</div>

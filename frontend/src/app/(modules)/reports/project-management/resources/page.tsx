@@ -1,10 +1,11 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Download, Users } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow';
 import { fetchReportDataset } from '@/services/reports-management.service';
@@ -59,10 +60,10 @@ export default function ResourceAllocationReport() {
     }, []);
 
     return (
-        <div className="w-full p-3">
-            <div className="flex justify-between items-center mb-3">
+        <div className="p-3">
+            <div className="flex justify-between items-center mb-2">
                 <div>
-                    <h1 className="text-3xl font-bold mb-2">Resource Allocation Report</h1>
+                    <h1 className="text-xl font-semibold mb-2">Resource Allocation Report</h1>
                     <p className="text-gray-600">Project resource distribution</p>
                 </div>
                 <Button variant="outline" onClick={() => exportReport('Resource Allocation Report', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
@@ -71,7 +72,7 @@ export default function ResourceAllocationReport() {
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
             {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
                 <ClickableKPICard
                     title="Total Resources"
                     value={data.totalResources.toString()}
@@ -100,36 +101,36 @@ export default function ResourceAllocationReport() {
             <Card>
                 <CardHeader><CardTitle>Resource Allocation by Project</CardTitle></CardHeader>
                 <CardContent className="p-0">
-                    <table className="w-full">
-                        <thead className="bg-gray-50">
+                    <DataGrid>
+                        <thead>
                             <tr>
-                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Project</th>
-                                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500">Resources</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Hours Allocated</th>
-                                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500">Utilization</th>
+                                <th>Project</th>
+                                <th className="text-center">Resources</th>
+                                <th className="text-right">Hours Allocated</th>
+                                <th className="text-center">Utilization</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y">
+                        <tbody>
                             {(data.byProject ?? []).map((proj) => (
                                 <ClickableTableRow
                                     key={proj.id}
                                     onClick={() => router.push(`/project-management/${proj.id}`)}
                                 >
-                                    <td className="px-4 py-3 text-sm font-medium text-blue-600">{proj.project}</td>
-                                    <td className="px-4 py-3 text-center text-sm">{proj.resources}</td>
-                                    <td className="px-4 py-3 text-sm text-right">{(proj.hours ?? 0).toLocaleString()} hrs</td>
-                                    <td className="px-4 py-3 text-center">
+                                    <td className="font-medium text-blue-600">{proj.project}</td>
+                                    <td className="text-center">{proj.resources}</td>
+                                    <td className="text-right">{(proj.hours ?? 0).toLocaleString()} hrs</td>
+                                    <td className="text-center">
                                         <div className="flex items-center justify-center gap-2">
                                             <div className="w-16 bg-gray-200 rounded-full h-2">
                                                 <div className={`h-2 rounded-full ${proj.utilization >= 90 ? 'bg-green-600' : proj.utilization >= 80 ? 'bg-blue-600' : 'bg-orange-600'}`} style={{ width: `${proj.utilization}%` }} />
                                             </div>
-                                            <span className="text-sm font-semibold">{proj.utilization}%</span>
+                                            <span className="font-semibold">{proj.utilization}%</span>
                                         </div>
                                     </td>
                                 </ClickableTableRow>
                             ))}
                         </tbody>
-                    </table>
+                    </DataGrid>
                 </CardContent>
             </Card>
         </div>

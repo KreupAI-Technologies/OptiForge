@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
@@ -185,10 +186,10 @@ export default function EditContractPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
+    <div className="p-3">
       <div className="w-full">
         {/* Header */}
-        <div className="mb-8">
+        <div className="mb-2">
           <button
             onClick={() => router.back()}
             className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-2"
@@ -196,17 +197,17 @@ export default function EditContractPage() {
             <ArrowLeft className="w-4 h-4" />
             Back to Contract
           </button>
-          <h1 className="text-3xl font-bold text-gray-900">Edit Contract</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Edit Contract</h1>
           <p className="text-gray-600 mt-2">Update contract information and terms</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <form onSubmit={handleSubmit} className="space-y-2">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
             {/* Main Form */}
-            <div className="lg:col-span-2 space-y-3">
+            <div className="lg:col-span-2 space-y-2">
               {/* Basic Information */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-semibold text-gray-900 mb-2">Basic Information</h2>
+                <h2 className="text-base font-semibold text-gray-900 mb-2">Basic Information</h2>
                 <div className="space-y-2">
                   <div className="grid grid-cols-2 gap-2">
                     <div>
@@ -217,7 +218,7 @@ export default function EditContractPage() {
                         type="text"
                         value={formData.contractNumber}
                         onChange={(e) => setFormData({ ...formData, contractNumber: e.target.value })}
-                        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                        className={`w-full px-3 py-2 border rounded-lg ${
                           errors.contractNumber ? 'border-red-500' : 'border-gray-300'
                         }`}
                         placeholder="CNT-2024-001"
@@ -232,7 +233,7 @@ export default function EditContractPage() {
                       <select
                         value={formData.status}
                         onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="draft">Draft</option>
                         <option value="active">Active</option>
@@ -252,7 +253,7 @@ export default function EditContractPage() {
                       type="text"
                       value={formData.title}
                       onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                      className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                      className={`w-full px-3 py-2 border rounded-lg ${
                         errors.title ? 'border-red-500' : 'border-gray-300'
                       }`}
                       placeholder="e.g., Enterprise Software License Agreement"
@@ -267,7 +268,7 @@ export default function EditContractPage() {
                     <select
                       value={formData.type}
                       onChange={(e) => setFormData({ ...formData, type: e.target.value as any })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="service">Service</option>
                       <option value="subscription">Subscription</option>
@@ -282,7 +283,7 @@ export default function EditContractPage() {
 
               {/* Customer Information */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-semibold text-gray-900 mb-2">Customer Information</h2>
+                <h2 className="text-base font-semibold text-gray-900 mb-2">Customer Information</h2>
                 <div className="space-y-2">
                   <div className="grid grid-cols-2 gap-2">
                     <div>
@@ -293,7 +294,7 @@ export default function EditContractPage() {
                         type="text"
                         value={formData.customerCompany}
                         onChange={(e) => setFormData({ ...formData, customerCompany: e.target.value })}
-                        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                        className={`w-full px-3 py-2 border rounded-lg ${
                           errors.customerCompany ? 'border-red-500' : 'border-gray-300'
                         }`}
                         placeholder="Acme Corporation"
@@ -309,7 +310,7 @@ export default function EditContractPage() {
                         type="text"
                         value={formData.customer}
                         onChange={(e) => setFormData({ ...formData, customer: e.target.value })}
-                        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                        className={`w-full px-3 py-2 border rounded-lg ${
                           errors.customer ? 'border-red-500' : 'border-gray-300'
                         }`}
                         placeholder="John Smith"
@@ -327,7 +328,7 @@ export default function EditContractPage() {
                         type="email"
                         value={formData.customerEmail}
                         onChange={(e) => setFormData({ ...formData, customerEmail: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="email@example.com"
                       />
                     </div>
@@ -340,7 +341,7 @@ export default function EditContractPage() {
                         type="tel"
                         value={formData.customerPhone}
                         onChange={(e) => setFormData({ ...formData, customerPhone: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="+1 (555) 123-4567"
                       />
                     </div>
@@ -354,7 +355,7 @@ export default function EditContractPage() {
                       value={formData.customerAddress}
                       onChange={(e) => setFormData({ ...formData, customerAddress: e.target.value })}
                       rows={2}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="123 Business St, San Francisco, CA 94105"
                     />
                   </div>
@@ -363,7 +364,7 @@ export default function EditContractPage() {
 
               {/* Financial Details */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-semibold text-gray-900 mb-2">Financial Details</h2>
+                <h2 className="text-base font-semibold text-gray-900 mb-2">Financial Details</h2>
                 <div className="space-y-2">
                   <div className="grid grid-cols-2 gap-2">
                     <div>
@@ -376,7 +377,7 @@ export default function EditContractPage() {
                         onChange={(e) => setFormData({ ...formData, value: e.target.value })}
                         min="0"
                         step="0.01"
-                        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                        className={`w-full px-3 py-2 border rounded-lg ${
                           errors.value ? 'border-red-500' : 'border-gray-300'
                         }`}
                         placeholder="450000"
@@ -394,7 +395,7 @@ export default function EditContractPage() {
                         onChange={(e) => setFormData({ ...formData, recurringValue: e.target.value })}
                         min="0"
                         step="0.01"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="90000"
                       />
                     </div>
@@ -408,7 +409,7 @@ export default function EditContractPage() {
                       <select
                         value={formData.billingCycle}
                         onChange={(e) => setFormData({ ...formData, billingCycle: e.target.value as any })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="monthly">Monthly</option>
                         <option value="quarterly">Quarterly</option>
@@ -425,7 +426,7 @@ export default function EditContractPage() {
                         type="text"
                         value={formData.paymentTerms}
                         onChange={(e) => setFormData({ ...formData, paymentTerms: e.target.value })}
-                        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                        className={`w-full px-3 py-2 border rounded-lg ${
                           errors.paymentTerms ? 'border-red-500' : 'border-gray-300'
                         }`}
                         placeholder="Net 30"
@@ -438,7 +439,7 @@ export default function EditContractPage() {
 
               {/* Contract Period */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-semibold text-gray-900 mb-2">Contract Period</h2>
+                <h2 className="text-base font-semibold text-gray-900 mb-2">Contract Period</h2>
                 <div className="space-y-2">
                   <div className="grid grid-cols-3 gap-2">
                     <div>
@@ -449,7 +450,7 @@ export default function EditContractPage() {
                         type="date"
                         value={formData.startDate}
                         onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                        className={`w-full px-3 py-2 border rounded-lg ${
                           errors.startDate ? 'border-red-500' : 'border-gray-300'
                         }`}
                       />
@@ -464,7 +465,7 @@ export default function EditContractPage() {
                         type="date"
                         value={formData.endDate}
                         onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-                        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                        className={`w-full px-3 py-2 border rounded-lg ${
                           errors.endDate ? 'border-red-500' : 'border-gray-300'
                         }`}
                       />
@@ -479,7 +480,7 @@ export default function EditContractPage() {
                         type="date"
                         value={formData.signedDate}
                         onChange={(e) => setFormData({ ...formData, signedDate: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -494,7 +495,7 @@ export default function EditContractPage() {
                         value={formData.renewalNoticeDays}
                         onChange={(e) => setFormData({ ...formData, renewalNoticeDays: e.target.value })}
                         min="0"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="90"
                       />
                     </div>
@@ -505,7 +506,7 @@ export default function EditContractPage() {
                           type="checkbox"
                           checked={formData.autoRenew}
                           onChange={(e) => setFormData({ ...formData, autoRenew: e.target.checked })}
-                          className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+                          className="w-4 h-4 text-blue-600 rounded"
                         />
                         <span className="text-sm text-gray-700">Auto-renew contract</span>
                       </label>
@@ -516,7 +517,7 @@ export default function EditContractPage() {
 
               {/* Assignment */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-semibold text-gray-900 mb-2">Assignment</h2>
+                <h2 className="text-base font-semibold text-gray-900 mb-2">Assignment</h2>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     Assigned To *
@@ -525,7 +526,7 @@ export default function EditContractPage() {
                     type="text"
                     value={formData.assignedTo}
                     onChange={(e) => setFormData({ ...formData, assignedTo: e.target.value })}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                    className={`w-full px-3 py-2 border rounded-lg ${
                       errors.assignedTo ? 'border-red-500' : 'border-gray-300'
                     }`}
                     placeholder="Sarah Johnson"
@@ -537,7 +538,7 @@ export default function EditContractPage() {
               {/* Deliverables */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
                 <div className="flex items-center justify-between mb-2">
-                  <h2 className="text-lg font-semibold text-gray-900">Deliverables & Services</h2>
+                  <h2 className="text-base font-semibold text-gray-900">Deliverables & Services</h2>
                   <button
                     type="button"
                     onClick={addDeliverable}
@@ -554,17 +555,19 @@ export default function EditContractPage() {
                         type="text"
                         value={deliverable}
                         onChange={(e) => updateDeliverable(index, e.target.value)}
-                        className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                         placeholder="e.g., 24/7 premium support"
                       />
                       {deliverables.length > 1 && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           type="button"
                           onClick={() => removeDeliverable(index)}
-                          className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                          className="text-red-700"
                         >
-                          <X className="w-5 h-5" />
-                        </button>
+                          <X />
+                        </Button>
                       )}
                     </div>
                   ))}
@@ -573,24 +576,24 @@ export default function EditContractPage() {
 
               {/* Terms & Conditions */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-semibold text-gray-900 mb-2">Terms & Conditions</h2>
+                <h2 className="text-base font-semibold text-gray-900 mb-2">Terms & Conditions</h2>
                 <textarea
                   value={formData.termsAndConditions}
                   onChange={(e) => setFormData({ ...formData, termsAndConditions: e.target.value })}
                   rows={6}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Enter the terms and conditions of the contract..."
                 />
               </div>
 
               {/* Internal Notes */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-semibold text-gray-900 mb-2">Internal Notes</h2>
+                <h2 className="text-base font-semibold text-gray-900 mb-2">Internal Notes</h2>
                 <textarea
                   value={formData.notes}
                   onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                   rows={4}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Internal notes about the contract..."
                 />
               </div>
@@ -598,7 +601,7 @@ export default function EditContractPage() {
               {/* Tags */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
                 <div className="flex items-center justify-between mb-2">
-                  <h2 className="text-lg font-semibold text-gray-900">Tags</h2>
+                  <h2 className="text-base font-semibold text-gray-900">Tags</h2>
                   <button
                     type="button"
                     onClick={addTag}
@@ -615,17 +618,19 @@ export default function EditContractPage() {
                         type="text"
                         value={tag}
                         onChange={(e) => updateTag(index, e.target.value)}
-                        className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                         placeholder="e.g., Enterprise"
                       />
                       {tags.length > 1 && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           type="button"
                           onClick={() => removeTag(index)}
-                          className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                          className="text-red-700"
                         >
-                          <X className="w-5 h-5" />
-                        </button>
+                          <X />
+                        </Button>
                       )}
                     </div>
                   ))}
@@ -634,41 +639,42 @@ export default function EditContractPage() {
 
               {/* Action Buttons */}
               <div className="flex gap-2">
-                <button
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={() => router.back()}
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 font-medium"
+                  className="flex-1"
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
                   disabled={submitting || loading}
-                  className="flex-1 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium disabled:opacity-60"
+                  className="flex-1"
                 >
                   {submitting ? 'Saving...' : 'Save Changes'}
-                </button>
+                </Button>
               </div>
             </div>
 
             {/* Sidebar */}
-            <div className="space-y-3">
+            <div className="space-y-2">
               {/* Current Performance */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Current Status</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Current Status</h3>
                 <div className="space-y-2">
-                  <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3">
-                    <div className="flex items-center gap-2 text-purple-700 mb-1">
-                      <DollarSign className="w-4 h-4" />
+                  <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                    <div className="flex items-center gap-2 text-gray-600 mb-1">
+                      <DollarSign className="h-4 w-4 text-gray-400" />
                       <span className="text-sm font-medium">Total Invoiced</span>
                     </div>
-                    <div className="text-2xl font-bold text-purple-900">
+                    <div className="text-xl font-semibold text-gray-900">
                       ${((Number(stats.totalInvoiced) || 0) / 1000).toFixed(0)}K
                     </div>
                   </div>
 
-                  <div className={`bg-gradient-to-br rounded-lg p-3 ${
-                    stats.outstandingAmount > 0 ? 'from-red-50 to-red-100' : 'from-gray-50 to-gray-100'
+                  <div className={`rounded-lg p-3 ${
+                    stats.outstandingAmount > 0 ? 'bg-red-50' : 'bg-gray-50'
                   }`}>
                     <div className={`flex items-center gap-2 mb-1 ${
                       stats.outstandingAmount > 0 ? 'text-red-700' : 'text-gray-700'
@@ -676,14 +682,14 @@ export default function EditContractPage() {
                       <CheckCircle className="w-4 h-4" />
                       <span className="text-sm font-medium">Outstanding</span>
                     </div>
-                    <div className={`text-2xl font-bold ${
+                    <div className={`text-xl font-semibold ${
                       stats.outstandingAmount > 0 ? 'text-red-900' : 'text-gray-900'
                     }`}>
                       ${((Number(stats.outstandingAmount) || 0) / 1000).toFixed(1)}K
                     </div>
                   </div>
 
-                  <div className="pt-4 border-t border-gray-200">
+                  <div className="pt-3 border-t border-gray-200">
                     <div className="text-sm text-gray-600 mb-1">Created</div>
                     <div className="text-gray-900">
                       {dateText(stats.createdDate)}
@@ -694,7 +700,7 @@ export default function EditContractPage() {
 
               {/* Contract Summary */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Contract Summary</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Contract Summary</h3>
                 <div className="space-y-2">
                   <div>
                     <div className="text-sm text-gray-600 mb-1">Total Value</div>

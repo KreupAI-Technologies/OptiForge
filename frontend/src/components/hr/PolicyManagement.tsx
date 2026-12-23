@@ -1,5 +1,6 @@
 'use client';
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { FileText, BookOpen, CheckCircle, Clock, AlertTriangle, Download, Eye, Edit, Users, Calendar } from 'lucide-react';
@@ -144,68 +145,68 @@ export default function PolicyManagement() {
   };
 
   return (
-    <div className="w-full h-full bg-gradient-to-br from-gray-50 via-pink-50 to-rose-50 p-3">
+    <div className="w-full h-full bg-white border border-gray-200 p-3">
       <div>
-        <div className="mb-3">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Policy Management System</h1>
+        <div className="mb-2">
+          <h1 className="text-xl font-semibold text-gray-900 mb-2">Policy Management System</h1>
           <p className="text-gray-600">Centralized policy documentation and employee acknowledgments</p>
         </div>
 
         {/* Summary Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-          <div className="bg-white rounded-xl shadow-lg p-3 border border-gray-200">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
             <div className="flex items-center gap-3 mb-2">
-              <FileText className="w-5 h-5 text-blue-600" />
+              <FileText className="w-4 h-4 text-blue-600" />
               <p className="text-sm font-medium text-gray-700">Total Policies</p>
             </div>
-            <p className="text-2xl font-bold text-blue-600">{policies.length}</p>
+            <p className="text-xl font-semibold text-gray-900">{policies.length}</p>
           </div>
 
-          <div className="bg-white rounded-xl shadow-lg p-3 border border-gray-200">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
             <div className="flex items-center gap-3 mb-2">
-              <CheckCircle className="w-5 h-5 text-green-600" />
+              <CheckCircle className="w-4 h-4 text-green-600" />
               <p className="text-sm font-medium text-gray-700">Active</p>
             </div>
-            <p className="text-2xl font-bold text-green-600">{policies.filter(p => p.status === 'active').length}</p>
+            <p className="text-xl font-semibold text-green-600">{policies.filter(p => p.status === 'active').length}</p>
           </div>
 
-          <div className="bg-white rounded-xl shadow-lg p-3 border border-gray-200">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
             <div className="flex items-center gap-3 mb-2">
-              <Clock className="w-5 h-5 text-yellow-600" />
+              <Clock className="w-4 h-4 text-yellow-600" />
               <p className="text-sm font-medium text-gray-700">Under Review</p>
             </div>
-            <p className="text-2xl font-bold text-yellow-600">{policies.filter(p => p.status === 'under-review').length}</p>
+            <p className="text-xl font-semibold text-yellow-600">{policies.filter(p => p.status === 'under-review').length}</p>
           </div>
 
-          <div className="bg-white rounded-xl shadow-lg p-3 border border-gray-200">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
             <div className="flex items-center gap-3 mb-2">
-              <Users className="w-5 h-5 text-purple-600" />
+              <Users className="w-4 h-4 text-purple-600" />
               <p className="text-sm font-medium text-gray-700">Requires Action</p>
             </div>
-            <p className="text-2xl font-bold text-purple-600">
+            <p className="text-xl font-semibold text-gray-900">
               {policies.filter(p => p.requiresAcknowledgment && p.acknowledgedCount !== p.totalEmployees).length}
             </p>
           </div>
         </div>
 
         {/* Policies List */}
-        <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-2">Company Policies</h2>
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Company Policies</h2>
           {error && <p className="mb-2 text-sm text-red-600">{error}</p>}
           {!error && policies.length === 0 && <p className="text-sm text-gray-500">No policies yet. Add them under HR documents, policies.</p>}
 
           <div className="space-y-2">
             {policies.map((policy) => (
               <div key={policy.id} className="bg-gray-50 rounded-lg p-3 border border-gray-200 hover:border-blue-300 transition-colors">
-                <div className="flex items-start justify-between mb-3">
+                <div className="flex items-start justify-between mb-2">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
-                      <BookOpen className="w-5 h-5 text-gray-600" />
+                      <BookOpen className="w-4 h-4 text-gray-600" />
                       <h3 className="font-semibold text-gray-900">{policy.title}</h3>
                       <span className={`px-2 py-1 rounded text-xs font-medium ${getCategoryColor(policy.category)}`}>
                         {(policy.category ?? '').toUpperCase()}
                       </span>
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(policy.status)}`}>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(policy.status)}`}>
                         {(policy.status ?? '').replace('-', ' ').toUpperCase()}
                       </span>
                       <span className="px-2 py-1 rounded bg-gray-200 text-gray-700 text-xs font-medium">
@@ -227,19 +228,19 @@ export default function PolicyManagement() {
                     {getAcknowledgmentProgress(policy)}
                   </div>
                   <div className="flex gap-2">
-                    <button onClick={() => setOpenId(openId === policy.id ? null : policy.id)} aria-label="Read policy" className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
-                      <Eye className="w-4 h-4" />
-                    </button>
-                    <button onClick={() => downloadPolicy(policy)} aria-label="Download policy" className="p-2 text-gray-600 hover:bg-gray-200 rounded-lg transition-colors">
-                      <Download className="w-4 h-4" />
-                    </button>
+                    <Button variant="ghost" size="icon" onClick={() => setOpenId(openId === policy.id ? null : policy.id)} aria-label="Read policy">
+                      <Eye />
+                    </Button>
+                    <Button variant="ghost" size="icon" onClick={() => downloadPolicy(policy)} aria-label="Download policy">
+                      <Download />
+                    </Button>
                     {policy.status !== 'archived' && (
                       <Link
                         href={`/hr/documents/policies/${POLICY_PAGES.includes(String(policy.category).toLowerCase()) ? String(policy.category).toLowerCase() : 'other'}`}
                         aria-label="Edit policy"
-                        className="p-2 text-gray-600 hover:bg-gray-200 rounded-lg transition-colors"
+                        className={buttonVariants({ variant: 'ghost', size: 'icon' })}
                       >
-                        <Edit className="w-4 h-4" />
+                        <Edit />
                       </Link>
                     )}
                   </div>

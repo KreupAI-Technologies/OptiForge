@@ -74,7 +74,7 @@ export default function InspectionDetailPage() {
               )}
               {i.status === InspectionStatus.PENDING_REVIEW && (
                 <>
-                  <Button className="bg-green-600 hover:bg-green-700" disabled={busy} onClick={() => decide(true)}>
+                  <Button disabled={busy} onClick={() => decide(true)}>
                     <CheckCircle className="w-4 h-4 mr-1" /> Approve
                   </Button>
                   <Button variant="outline" className="text-red-600 border-red-300" disabled={busy} onClick={() => decide(false)}>

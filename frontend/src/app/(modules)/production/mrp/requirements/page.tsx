@@ -1,10 +1,11 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Download, RefreshCw, Filter, Calendar, Package, AlertTriangle, CheckCircle } from 'lucide-react';
+import { ArrowLeft, RefreshCw, Filter, Calendar, Package, AlertTriangle, CheckCircle } from 'lucide-react';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
-import { exportToCsv } from '@/lib/export';
 import { describeRun, runMrp } from '../_lib/run-mrp';
 
 interface MaterialRequirement {
@@ -135,123 +136,112 @@ export default function MRPRequirementsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2">
+    <div className="p-3">
       {notice && (
-        <div className="mb-3 flex items-center justify-between gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <span>{notice}</span>
           <button onClick={() => setNotice(null)} className="text-blue-500 hover:text-blue-800">Dismiss</button>
         </div>
       )}
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading material requirements…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertTriangle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {!isLoading && !loadError && requirements.length === 0 && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No material requirements found.
         </div>
       )}
       {/* Inline Header */}
-      <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div className="mb-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Material Requirements</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Material Requirements</h1>
             <p className="text-sm text-gray-500 mt-1">MRP - Net requirements calculation and planning</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={handleRunMrp} disabled={busy} className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2 disabled:opacity-50">
+          <Button variant="outline" onClick={handleRunMrp} disabled={busy}>
             <RefreshCw className={`w-4 h-4 ${busy ? 'animate-spin' : ''}`} />
             <span>{busy ? 'Running...' : 'Run MRP'}</span>
-          </button>
-          <button
-            onClick={() =>
-              exportToCsv(
-                'material-requirements',
-                filteredRequirements.map((r) => ({ ...r, relatedWorkOrders: (r.relatedWorkOrders ?? []).join(' ') })),
-              )
-            }
-            className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2"
-          >
-            <Download className="w-4 h-4" />
-            <span>Export</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total Materials</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{requirements.length}</p>
+              <p className="text-sm font-medium text-gray-600">Total Materials</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{requirements.length}</p>
             </div>
-            <div className="p-3 bg-blue-200 rounded-lg">
-              <Package className="w-6 h-6 text-blue-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Package className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Net Requirement</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{totalNetRequirement.toLocaleString()}</p>
+              <p className="text-sm font-medium text-gray-600">Net Requirement</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{totalNetRequirement.toLocaleString()}</p>
             </div>
-            <div className="p-3 bg-purple-200 rounded-lg">
-              <Calendar className="w-6 h-6 text-purple-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Calendar className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-xl p-3 border border-red-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-red-600">Critical Items</p>
-              <p className="text-2xl font-bold text-red-900 mt-1">{criticalItems}</p>
+              <p className="text-sm font-medium text-gray-600">Critical Items</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{criticalItems}</p>
             </div>
-            <div className="p-3 bg-red-200 rounded-lg">
-              <AlertTriangle className="w-6 h-6 text-red-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <AlertTriangle className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-xl p-3 border border-yellow-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-yellow-600">Shortage Items</p>
-              <p className="text-2xl font-bold text-yellow-900 mt-1">{shortageItems}</p>
+              <p className="text-sm font-medium text-gray-600">Shortage Items</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{shortageItems}</p>
             </div>
-            <div className="p-3 bg-yellow-200 rounded-lg">
-              <AlertTriangle className="w-6 h-6 text-yellow-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <AlertTriangle className="h-4 w-4" />
             </div>
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex items-center gap-2">
-          <Filter className="w-5 h-5 text-gray-400" />
+          <Filter className="w-4 h-4 text-gray-400" />
           <select
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Categories</option>
             <option value="Raw Material">Raw Material</option>
@@ -260,7 +250,7 @@ export default function MRPRequirementsPage() {
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="sufficient">Sufficient</option>
@@ -272,68 +262,68 @@ export default function MRPRequirementsPage() {
       </div>
 
       {/* Requirements Table */}
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Material</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
-                <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Gross Req.</th>
-                <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Scheduled</th>
-                <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">On Hand</th>
-                <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Net Req.</th>
-                <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Planned Order</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Required Date</th>
-                <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Lead Time</th>
-                <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                <th>Material</th>
+                <th>Category</th>
+                <th className="text-right">Gross Req.</th>
+                <th className="text-right">Scheduled</th>
+                <th className="text-right">On Hand</th>
+                <th className="text-right">Net Req.</th>
+                <th className="text-right">Planned Order</th>
+                <th>Required Date</th>
+                <th className="text-center">Lead Time</th>
+                <th className="text-center">Status</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredRequirements.map((req) => (
-                <tr key={req.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+                <tr key={req.id}>
+                  <td>
                     <div>
-                      <div className="text-sm font-medium text-gray-900">{req.materialCode}</div>
-                      <div className="text-sm text-gray-500">{req.materialName}</div>
+                      <div className="font-medium text-gray-900">{req.materialCode}</div>
+                      <div className="text-gray-500">{req.materialName}</div>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className="text-sm text-gray-700">{req.category}</span>
+                  <td>
+                    <span className="text-gray-700">{req.category}</span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-right">
-                    <span className="text-sm font-medium text-gray-900">{(req.grossRequirement ?? 0).toLocaleString()}</span>
+                  <td className="text-right">
+                    <span className="font-medium text-gray-900">{(req.grossRequirement ?? 0).toLocaleString()}</span>
                     <span className="text-xs text-gray-500 ml-1">{req.uom}</span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-right">
-                    <span className="text-sm text-gray-700">{(req.scheduledReceipts ?? 0).toLocaleString()}</span>
+                  <td className="text-right">
+                    <span className="text-gray-700">{(req.scheduledReceipts ?? 0).toLocaleString()}</span>
                     <span className="text-xs text-gray-500 ml-1">{req.uom}</span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-right">
-                    <span className="text-sm text-gray-700">{(req.onHandInventory ?? 0).toLocaleString()}</span>
+                  <td className="text-right">
+                    <span className="text-gray-700">{(req.onHandInventory ?? 0).toLocaleString()}</span>
                     <span className="text-xs text-gray-500 ml-1">{req.uom}</span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-right">
-                    <span className={`text-sm font-medium ${req.netRequirement > 0 ? 'text-orange-600' : 'text-green-600'}`}>
+                  <td className="text-right">
+                    <span className={`font-medium ${req.netRequirement > 0 ? 'text-orange-600' : 'text-green-600'}`}>
                       {(req.netRequirement ?? 0).toLocaleString()}
                     </span>
                     <span className="text-xs text-gray-500 ml-1">{req.uom}</span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-right">
-                    <span className="text-sm font-medium text-blue-600">{(req.plannedOrderQuantity ?? 0).toLocaleString()}</span>
+                  <td className="text-right">
+                    <span className="font-medium text-blue-600">{(req.plannedOrderQuantity ?? 0).toLocaleString()}</span>
                     <span className="text-xs text-gray-500 ml-1">{req.uom}</span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="flex items-center gap-1 text-sm text-gray-700">
+                  <td>
+                    <div className="flex items-center gap-1 text-gray-700">
                       <Calendar className="w-4 h-4 text-gray-400" />
                       {req.requiredDate}
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-center">
-                    <span className="text-sm text-gray-700">{req.leadTimeDays} days</span>
+                  <td className="text-center">
+                    <span className="text-gray-700">{req.leadTimeDays} days</span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-center">
-                    <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(req.status)}`}>
+                  <td className="text-center">
+                    <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(req.status)}`}>
                       {getStatusIcon(req.status)}
                       {req.status}
                     </span>
@@ -341,7 +331,7 @@ export default function MRPRequirementsPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
     </div>

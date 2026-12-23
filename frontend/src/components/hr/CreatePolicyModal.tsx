@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { X, Save, Plus, Trash2, AlertCircle } from 'lucide-react';
 
@@ -92,25 +93,25 @@ export function CreatePolicyModal({ isOpen, onClose, onSubmit, initial }: Create
   ];
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div>
-            <h2 className="text-xl font-bold">Create New Attendance Policy</h2>
-            <p className="text-sm text-blue-100 mt-1">Step {currentStep} of 3</p>
+            <h2 className="text-base font-semibold">Create New Attendance Policy</h2>
+            <p className="text-sm text-gray-600 mt-1">Step {currentStep} of 3</p>
           </div>
           <button
             onClick={onClose}
-            className="text-white hover:bg-white/20 p-1 rounded transition-colors"
+            className="text-gray-900 hover:bg-gray-100 p-1 rounded transition-colors"
           >
-            <X className="h-6 w-6" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Progress Bar */}
-        <div className="px-6 pt-4">
-          <div className="flex items-center justify-between mb-3">
+        <div className="px-3 pt-3">
+          <div className="flex items-center justify-between mb-2">
             <div className="flex items-center flex-1">
               <div className={`flex items-center justify-center w-8 h-8 rounded-full ${currentStep >= 1 ? 'bg-blue-600 text-white' : 'bg-gray-300 text-gray-600'}`}>
                 1
@@ -130,11 +131,11 @@ export function CreatePolicyModal({ isOpen, onClose, onSubmit, initial }: Create
         </div>
 
         {/* Body */}
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
           {/* Step 1: Basic Information */}
           {currentStep === 1 && (
             <div className="space-y-2">
-              <h3 className="text-lg font-semibold text-gray-900">Basic Information</h3>
+              <h3 className="text-sm font-semibold text-gray-900">Basic Information</h3>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -145,7 +146,7 @@ export function CreatePolicyModal({ isOpen, onClose, onSubmit, initial }: Create
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="e.g., Regular Working Hours Policy"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -153,12 +154,12 @@ export function CreatePolicyModal({ isOpen, onClose, onSubmit, initial }: Create
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Policy Type <span className="text-red-500">*</span>
                 </label>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                   {policyTypes.map((type) => (
                     <button
                       key={type.value}
                       onClick={() => setFormData({ ...formData, type: type.value as any })}
-                      className={`p-3 border-2 rounded-lg text-left transition-all ${
+                      className={`p-3 border-2 rounded-lg text-left ${
                         formData.type === type.value
                           ? 'border-blue-500 bg-blue-50'
                           : 'border-gray-200 hover:border-gray-300'
@@ -180,7 +181,7 @@ export function CreatePolicyModal({ isOpen, onClose, onSubmit, initial }: Create
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   placeholder="Brief description of the policy..."
                   rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -189,7 +190,7 @@ export function CreatePolicyModal({ isOpen, onClose, onSubmit, initial }: Create
           {/* Step 2: Applicability */}
           {currentStep === 2 && (
             <div className="space-y-2">
-              <h3 className="text-lg font-semibold text-gray-900">Applicability & Status</h3>
+              <h3 className="text-sm font-semibold text-gray-900">Applicability & Status</h3>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -198,7 +199,7 @@ export function CreatePolicyModal({ isOpen, onClose, onSubmit, initial }: Create
                 <select
                   value={formData.applicableTo}
                   onChange={(e) => setFormData({ ...formData, applicableTo: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="All Employees">All Employees</option>
                   <option value="Production Staff">Production Staff</option>
@@ -219,7 +220,7 @@ export function CreatePolicyModal({ isOpen, onClose, onSubmit, initial }: Create
                   type="date"
                   value={formData.effectiveFrom}
                   onChange={(e) => setFormData({ ...formData, effectiveFrom: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
                 <p className="text-xs text-gray-500 mt-1">Date from which this policy becomes active</p>
               </div>
@@ -228,10 +229,10 @@ export function CreatePolicyModal({ isOpen, onClose, onSubmit, initial }: Create
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Policy Status
                 </label>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-3 gap-2">
                   <button
                     onClick={() => setFormData({ ...formData, status: 'draft' })}
-                    className={`p-3 border-2 rounded-lg transition-all ${
+                    className={`p-3 border-2 rounded-lg ${
                       formData.status === 'draft'
                         ? 'border-yellow-500 bg-yellow-50 text-yellow-700'
                         : 'border-gray-200 text-gray-700 hover:border-gray-300'
@@ -242,7 +243,7 @@ export function CreatePolicyModal({ isOpen, onClose, onSubmit, initial }: Create
                   </button>
                   <button
                     onClick={() => setFormData({ ...formData, status: 'active' })}
-                    className={`p-3 border-2 rounded-lg transition-all ${
+                    className={`p-3 border-2 rounded-lg ${
                       formData.status === 'active'
                         ? 'border-green-500 bg-green-50 text-green-700'
                         : 'border-gray-200 text-gray-700 hover:border-gray-300'
@@ -253,7 +254,7 @@ export function CreatePolicyModal({ isOpen, onClose, onSubmit, initial }: Create
                   </button>
                   <button
                     onClick={() => setFormData({ ...formData, status: 'inactive' })}
-                    className={`p-3 border-2 rounded-lg transition-all ${
+                    className={`p-3 border-2 rounded-lg ${
                       formData.status === 'inactive'
                         ? 'border-gray-500 bg-gray-50 text-gray-700'
                         : 'border-gray-200 text-gray-700 hover:border-gray-300'
@@ -271,14 +272,13 @@ export function CreatePolicyModal({ isOpen, onClose, onSubmit, initial }: Create
           {currentStep === 3 && (
             <div className="space-y-2">
               <div className="flex justify-between items-center">
-                <h3 className="text-lg font-semibold text-gray-900">Policy Rules</h3>
-                <button
+                <h3 className="text-sm font-semibold text-gray-900">Policy Rules</h3>
+                <Button
                   onClick={addRule}
-                  className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
                 >
-                  <Plus className="h-4 w-4" />
+                  <Plus />
                   Add Rule
-                </button>
+                </Button>
               </div>
 
               <div className="space-y-3 max-h-96 overflow-y-auto">
@@ -290,23 +290,25 @@ export function CreatePolicyModal({ isOpen, onClose, onSubmit, initial }: Create
                         value={rule.key}
                         onChange={(e) => updateRule(index, 'key', e.target.value)}
                         placeholder="Rule name (e.g., Start Time, Grace Period)"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                       <input
                         type="text"
                         value={rule.value}
                         onChange={(e) => updateRule(index, 'value', e.target.value)}
                         placeholder="Rule value (e.g., 09:00 AM, 15 minutes)"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     {rules.length > 1 && (
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => removeRule(index)}
-                        className="p-2 text-red-600 hover:bg-red-50 rounded transition-colors self-start"
+                        className="text-red-700 self-start"
                       >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+                        <Trash2 />
+                      </Button>
                     )}
                   </div>
                 ))}
@@ -314,7 +316,7 @@ export function CreatePolicyModal({ isOpen, onClose, onSubmit, initial }: Create
 
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
                 <div className="flex gap-3">
-                  <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                  <AlertCircle className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
                   <div className="text-sm text-blue-800">
                     <p className="font-semibold mb-1">Example Rules</p>
                     <ul className="list-disc ml-4 space-y-1 text-xs">
@@ -331,7 +333,8 @@ export function CreatePolicyModal({ isOpen, onClose, onSubmit, initial }: Create
 
         {/* Footer */}
         <div className="sticky bottom-0 bg-gray-50 px-3 py-2 flex justify-between gap-3 border-t border-gray-200 rounded-b-lg">
-          <button
+          <Button
+            variant="outline"
             onClick={() => {
               if (currentStep > 1) {
                 setCurrentStep(currentStep - 1);
@@ -339,10 +342,9 @@ export function CreatePolicyModal({ isOpen, onClose, onSubmit, initial }: Create
                 onClose();
               }
             }}
-            className="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 font-medium transition-colors"
           >
             {currentStep === 1 ? 'Cancel' : 'Previous'}
-          </button>
+          </Button>
           <button
             onClick={() => {
               if (currentStep < 3) {

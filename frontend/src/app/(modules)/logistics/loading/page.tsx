@@ -4,19 +4,17 @@ export const dynamic = 'force-dynamic';
 
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
-import Link from 'next/link';
 import {
-    Package,
-    CheckCircle,
-    User,
-    Calendar,
-    ArrowLeft,
-    FileText,
-    Truck,
-    Search,
-    FolderKanban,
-    Building2,
-    Loader2,
+  Package,
+  CheckCircle,
+  User,
+  Calendar,
+  FileText,
+  Truck,
+  Search,
+  FolderKanban,
+  Building2,
+  Loader2,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -159,14 +157,11 @@ export default function LoadingDispatchPage() {
     if (!selectedProject) {
         return (
             <div className="w-full h-screen overflow-y-auto bg-gray-50">
-                <div className="px-4 py-4 space-y-4">
-                    <div className="bg-white rounded-lg border p-4">
+                <div className="px-3 py-3 space-y-3">
+                    <div className="bg-white rounded-lg border p-3">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                                <Truck className="h-5 w-5 text-blue-600" />
-                            </div>
                             <div>
-                                <h1 className="text-2xl font-bold text-gray-900">Loading & Dispatch</h1>
+                                <h1 className="text-xl font-semibold text-gray-900">Loading & Dispatch</h1>
                                 <p className="text-sm text-gray-600">Select a project to view loading jobs</p>
                             </div>
                         </div>
@@ -179,23 +174,23 @@ export default function LoadingDispatchPage() {
                             placeholder="Search projects..."
                             value={projectSearch}
                             onChange={(e) => setProjectSearch(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                         />
                     </div>
 
                     {isLoadingProjects ? (
-                        <div className="flex items-center justify-center py-12">
-                            <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+                        <div className="flex items-center justify-center py-6">
+                            <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
                             <span className="ml-2 text-gray-600">Loading projects...</span>
                         </div>
                     ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                             {filteredProjects.map((project) => (
-                                <Card key={project.id} className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => handleProjectSelect(project)}>
+                                <Card key={project.id} className="cursor-pointer" onClick={() => handleProjectSelect(project)}>
                                     <CardHeader className="pb-2">
                                         <div className="flex items-start justify-between">
                                             <div className="flex items-center gap-2">
-                                                <FolderKanban className="h-5 w-5 text-blue-600" />
+                                                <FolderKanban className="h-4 w-4 text-blue-600" />
                                                 <CardTitle className="text-base">{project.name}</CardTitle>
                                             </div>
                                             <Badge variant="outline" className="capitalize">{project.status}</Badge>
@@ -208,7 +203,7 @@ export default function LoadingDispatchPage() {
                                         </div>
                                     </CardContent>
                                     <CardFooter>
-                                        <Button className="w-full bg-blue-600 hover:bg-blue-700" onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }}>Select Project</Button>
+                                        <Button className="w-full" onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }}>Select Project</Button>
                                     </CardFooter>
                                 </Card>
                             ))}
@@ -221,17 +216,14 @@ export default function LoadingDispatchPage() {
 
     // Main Content View
     return (
-        <div className="w-full h-screen overflow-y-auto bg-gray-50">
-            <div className="px-3 py-2 space-y-3">
+        <div className="w-full h-screen overflow-y-auto">
+            <div className="px-3 py-2 space-y-2">
                 {/* Header */}
                 <div className="bg-white rounded-lg border p-3">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                            <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                                <Truck className="w-5 h-5 text-blue-600" />
-                            </div>
                             <div>
-                                <h1 className="text-xl font-bold text-gray-900">Loading & Dispatch</h1>
+                                <h1 className="text-xl font-semibold text-gray-900">Loading & Dispatch</h1>
                                 <p className="text-sm text-gray-600">{selectedProject.name} • {selectedProject.clientName}</p>
                             </div>
                         </div>
@@ -245,27 +237,27 @@ export default function LoadingDispatchPage() {
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-gray-600">Total Jobs</p>
-                                <p className="text-2xl font-bold">{stats.total}</p>
+                                <p className="text-xl font-semibold">{stats.total}</p>
                             </div>
-                            <Package className="w-8 h-8 text-gray-600" />
+                            <Package className="w-5 h-5 text-gray-600" />
                         </div>
                     </div>
                     <div className="bg-white p-3 rounded-lg border">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-blue-600">Loading</p>
-                                <p className="text-2xl font-bold text-blue-900">{stats.loading}</p>
+                                <p className="text-xl font-semibold text-gray-900">{stats.loading}</p>
                             </div>
-                            <Truck className="w-8 h-8 text-blue-600" />
+                            <Truck className="w-5 h-5 text-blue-600" />
                         </div>
                     </div>
                     <div className="bg-white p-3 rounded-lg border">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-purple-600">Dispatched</p>
-                                <p className="text-2xl font-bold text-purple-900">{stats.dispatched}</p>
+                                <p className="text-xl font-semibold text-gray-900">{stats.dispatched}</p>
                             </div>
-                            <CheckCircle className="w-8 h-8 text-purple-600" />
+                            <CheckCircle className="w-5 h-5 text-purple-600" />
                         </div>
                     </div>
                 </div>
@@ -275,7 +267,7 @@ export default function LoadingDispatchPage() {
                     <select
                         value={filterStatus}
                         onChange={(e) => setFilterStatus(e.target.value)}
-                        className="px-4 py-2 border rounded-lg"
+                        className="h-8 rounded border border-gray-300 px-2 text-sm"
                     >
                         <option value="all">All Status</option>
                         <option value="Pending">Pending</option>
@@ -290,26 +282,26 @@ export default function LoadingDispatchPage() {
                     {filteredJobs.map((job) => {
                         const checkedCount = (job.checklist ?? []).filter((c) => c.checked).length;
                         const totalChecks = (job.checklist ?? []).length;
-                        const progress = (checkedCount / totalChecks) * 100;
+                        const progress = (checkedCount / (totalChecks || 1)) * 100;
 
                         return (
-                            <div key={job.id} className="bg-white rounded-lg border p-3 hover:shadow-lg transition">
+                            <div key={job.id} className="bg-white rounded-lg border p-3 transition">
                                 <div className="flex items-start gap-2">
                                     <div className={`w-16 h-16 rounded-lg ${job.status === 'Dispatched' ? 'bg-purple-500' : 'bg-blue-500'} flex items-center justify-center`}>
-                                        <Truck className="w-8 h-8 text-white" />
+                                        <Truck className="w-5 h-5 text-white" />
                                     </div>
                                     <div className="flex-1">
-                                        <div className="flex items-start justify-between mb-3">
+                                        <div className="flex items-start justify-between mb-2">
                                             <div>
-                                                <h3 className="text-xl font-bold">{job.productName}</h3>
+                                                <h3 className="text-sm font-semibold">{job.productName}</h3>
                                                 <p className="text-sm text-gray-600">{job.woNumber} - {job.quantity} units</p>
                                             </div>
-                                            <span className={`px-3 py-1 text-xs font-medium rounded-full border ${getStatusColor(job.status)}`}>
+                                            <span className={`px-1.5 py-0.5 text-xs font-medium rounded border ${getStatusColor(job.status)}`}>
                                                 {job.status}
                                             </span>
                                         </div>
 
-                                        <div className="grid grid-cols-3 gap-2 mb-3 text-sm">
+                                        <div className="grid grid-cols-3 gap-2 mb-2 text-sm">
                                             <div>
                                                 <p className="text-xs text-gray-500">Supervisor</p>
                                                 <p className="font-medium flex items-center gap-1">
@@ -334,7 +326,7 @@ export default function LoadingDispatchPage() {
                                         </div>
 
                                         {/* Progress */}
-                                        <div className="mb-3">
+                                        <div className="mb-2">
                                             <div className="flex items-center justify-between text-xs mb-1">
                                                 <span className="font-semibold text-gray-700">
                                                     Loading Checklist: {checkedCount}/{totalChecks} items ({progress.toFixed(0)}%)

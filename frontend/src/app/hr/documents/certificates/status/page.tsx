@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Clock, Download, FileText, CheckCircle, XCircle, AlertCircle, X } from 'lucide-react';
@@ -152,83 +153,83 @@ ${deliveredOn ? `<p>Delivered on: ${esc(deliveredOn)}</p>` : ''}
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900">Certificate Request Status</h1>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Certificate Request Status</h1>
         <p className="text-sm text-gray-600 mt-1">Track all your certificate requests</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading certificate requests…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total Requests</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{stats.total}</p>
+              <p className="text-sm font-medium text-gray-600">Total Requests</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
             </div>
-            <FileText className="h-8 w-8 text-blue-600" />
+            <FileText className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-yellow-600">Pending</p>
-              <p className="text-2xl font-bold text-yellow-900 mt-1">{stats.pending}</p>
+              <p className="text-sm font-medium text-gray-600">Pending</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.pending}</p>
             </div>
-            <Clock className="h-8 w-8 text-yellow-600" />
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Approved</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{stats.approved}</p>
+              <p className="text-sm font-medium text-gray-600">Approved</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.approved}</p>
             </div>
-            <CheckCircle className="h-8 w-8 text-blue-600" />
+            <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Generated</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{stats.generated}</p>
+              <p className="text-sm font-medium text-gray-600">Generated</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.generated}</p>
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Delivered</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{stats.delivered}</p>
+              <p className="text-sm font-medium text-gray-600">Delivered</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.delivered}</p>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2">
           <div className="flex-1">
             <label className="block text-sm font-medium text-gray-700 mb-1">Certificate Type</label>
             <select
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Types</option>
               <option value="experience">Experience Certificate</option>
@@ -241,7 +242,7 @@ ${deliveredOn ? `<p>Delivered on: ${esc(deliveredOn)}</p>` : ''}
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Status</option>
               <option value="pending">Pending</option>
@@ -256,40 +257,40 @@ ${deliveredOn ? `<p>Delivered on: ${esc(deliveredOn)}</p>` : ''}
 
       <div className="space-y-2">
         {filteredRequests.map(request => (
-          <div key={request.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div key={request.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
-                  <h3 className="text-lg font-bold text-gray-900">{typeLabels[request.type]}</h3>
-                  <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[request.status]}`}>
+                  <h3 className="text-sm font-semibold text-gray-900">{typeLabels[request.type]}</h3>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[request.status]}`}>
                     {(request.status ?? '').charAt(0).toUpperCase() + (request.status ?? '').slice(1)}
                   </span>
                 </div>
-                <p className="text-sm text-gray-600">Request ID: {request.id} • {request.purpose}</p>
+                <p className="text-sm text-gray-600">{request.purpose}</p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Request Date</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Request Date</p>
                 <p className="text-sm font-semibold text-gray-900">
                   {dateText(request.requestDate, 'en-IN')}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Delivery Mode</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Delivery Mode</p>
                 <p className="text-sm font-semibold text-gray-900 capitalize">{request.deliveryMode}</p>
               </div>
               {request.approvedBy && (
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Approved By</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Approved By</p>
                   <p className="text-sm font-semibold text-gray-900">{request.approvedBy}</p>
                   <p className="text-xs text-gray-500">{dateText(request.approvedOn!, 'en-IN')}</p>
                 </div>
               )}
               {request.generatedOn && (
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Generated On</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Generated On</p>
                   <p className="text-sm font-semibold text-gray-900">
                     {dateText(request.generatedOn, 'en-IN')}
                   </p>
@@ -300,7 +301,7 @@ ${deliveredOn ? `<p>Delivered on: ${esc(deliveredOn)}</p>` : ''}
             {request.status === 'pending' && (
               <div className="bg-yellow-50 border border-yellow-200 rounded p-3 mb-2">
                 <div className="flex items-start gap-2">
-                  <Clock className="h-5 w-5 text-yellow-600 mt-0.5" />
+                  <Clock className="h-4 w-4 text-yellow-600 mt-0.5" />
                   <div>
                     <p className="text-sm font-medium text-yellow-900">Pending Approval</p>
                     <p className="text-xs text-yellow-700 mt-1">Your request is being reviewed by HR department</p>
@@ -312,7 +313,7 @@ ${deliveredOn ? `<p>Delivered on: ${esc(deliveredOn)}</p>` : ''}
             {request.status === 'approved' && (
               <div className="bg-blue-50 border border-blue-200 rounded p-3 mb-2">
                 <div className="flex items-start gap-2">
-                  <CheckCircle className="h-5 w-5 text-blue-600 mt-0.5" />
+                  <CheckCircle className="h-4 w-4 text-blue-600 mt-0.5" />
                   <div>
                     <p className="text-sm font-medium text-blue-900">Approved - Being Generated</p>
                     <p className="text-xs text-blue-700 mt-1">Certificate is being prepared and will be ready soon</p>
@@ -324,7 +325,7 @@ ${deliveredOn ? `<p>Delivered on: ${esc(deliveredOn)}</p>` : ''}
             {request.status === 'generated' && (
               <div className="bg-green-50 border border-green-200 rounded p-3 mb-2">
                 <div className="flex items-start gap-2">
-                  <CheckCircle className="h-5 w-5 text-green-600 mt-0.5" />
+                  <CheckCircle className="h-4 w-4 text-green-600 mt-0.5" />
                   <div>
                     <p className="text-sm font-medium text-green-900">Certificate Generated</p>
                     <p className="text-xs text-green-700 mt-1">
@@ -340,7 +341,7 @@ ${deliveredOn ? `<p>Delivered on: ${esc(deliveredOn)}</p>` : ''}
             {request.status === 'delivered' && (
               <div className="bg-purple-50 border border-purple-200 rounded p-3 mb-2">
                 <div className="flex items-start gap-2">
-                  <CheckCircle className="h-5 w-5 text-purple-600 mt-0.5" />
+                  <CheckCircle className="h-4 w-4 text-purple-600 mt-0.5" />
                   <div>
                     <p className="text-sm font-medium text-purple-900">Delivered</p>
                     <p className="text-xs text-purple-700 mt-1">
@@ -354,7 +355,7 @@ ${deliveredOn ? `<p>Delivered on: ${esc(deliveredOn)}</p>` : ''}
             {request.rejectedReason && (
               <div className="bg-red-50 border border-red-200 rounded p-3 mb-2">
                 <div className="flex items-start gap-2">
-                  <XCircle className="h-5 w-5 text-red-600 mt-0.5" />
+                  <XCircle className="h-4 w-4 text-red-600 mt-0.5" />
                   <div>
                     <p className="text-sm font-medium text-red-900">Request Rejected</p>
                     <p className="text-xs text-red-700 mt-1">{request.rejectedReason}</p>
@@ -363,100 +364,82 @@ ${deliveredOn ? `<p>Delivered on: ${esc(deliveredOn)}</p>` : ''}
               </div>
             )}
 
-            <div className="flex gap-2 pt-4 border-t border-gray-200">
+            <div className="flex gap-2 pt-3 border-t border-gray-200">
               {(request.status === 'delivered' || request.status === 'generated') && (
-                <button
+                <Button
+                  variant="ghost"
                   onClick={() => handleDownloadCertificate(request)}
-                  className="flex items-center gap-2 px-4 py-2 text-blue-600 hover:bg-blue-50 rounded-lg font-medium text-sm"
                 >
-                  <Download className="h-4 w-4" />
+                  <Download />
                   Download Certificate
-                </button>
+                </Button>
               )}
               {request.status === 'pending' && (
-                <button
+                <Button
+                  variant="ghost"
                   onClick={() => handleCancel(request.id)}
-                  className="px-4 py-2 text-red-600 hover:bg-red-50 rounded-lg font-medium text-sm"
+                  className="text-red-700"
                 >
                   Cancel Request
-                </button>
+                </Button>
               )}
-              <button
+              <Button
+                variant="ghost"
                 onClick={() => setDetailRequest(request)}
-                className="px-4 py-2 text-gray-600 hover:bg-gray-50 rounded-lg font-medium text-sm"
               >
                 View Details
-              </button>
+              </Button>
             </div>
           </div>
         ))}
       </div>
 
       {filteredRequests.length === 0 && (
-        <div className="text-center py-12 bg-white rounded-lg shadow-sm border border-gray-200">
-          <FileText className="h-12 w-12 text-gray-400 mb-2" />
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">No requests found</h3>
+        <div className="text-center py-6 bg-white rounded-lg border border-gray-200">
+          <FileText className="h-5 w-5 text-gray-400 mb-2" />
+          <h3 className="text-sm font-semibold text-gray-900 mb-2">No requests found</h3>
           <p className="text-gray-600">No certificate requests match the selected filters</p>
         </div>
       )}
 
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-6">
-        <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-          <AlertCircle className="h-5 w-5" />
-          Request Processing Timeline
-        </h3>
-        <ul className="text-sm text-blue-800 space-y-1 ml-7">
-          <li>• <strong>Pending:</strong> Request submitted and awaiting HR approval (1-2 days)</li>
-          <li>• <strong>Approved:</strong> Request approved and certificate being prepared (1 day)</li>
-          <li>• <strong>Generated:</strong> Certificate ready for delivery</li>
-          <li>• <strong>Delivered:</strong> Certificate sent via email or available for physical collection</li>
-          <li>• Average processing time: 2-3 working days</li>
-          <li>• For urgent requests, contact HR department at hr@company.com</li>
-        </ul>
-      </div>
-
       {detailRequest && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-lg rounded-lg bg-white p-6 shadow-xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-gray-900">Certificate Request Details</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="w-full max-w-lg rounded-lg bg-white p-3 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-2">
+              <h2 className="text-base font-semibold text-gray-900">Certificate Request Details</h2>
               <button onClick={() => setDetailRequest(null)} className="text-gray-400 hover:text-gray-600">
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="space-y-3">
-              <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Request ID</p>
-                  <p className="text-sm font-semibold text-gray-900">{detailRequest.id}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Type</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Type</p>
                   <p className="text-sm font-semibold text-gray-900">{typeLabels[detailRequest.type]}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Status</p>
-                  <span className={`px-2 py-1 text-xs font-semibold rounded-full ${statusColors[detailRequest.status]}`}>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Status</p>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[detailRequest.status]}`}>
                     {(detailRequest.status ?? '').charAt(0).toUpperCase() + (detailRequest.status ?? '').slice(1)}
                   </span>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Delivery Mode</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Delivery Mode</p>
                   <p className="text-sm font-semibold text-gray-900 capitalize">{detailRequest.deliveryMode}</p>
                 </div>
                 <div className="col-span-2">
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Purpose</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Purpose</p>
                   <p className="text-sm text-gray-900">{detailRequest.purpose || '—'}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Request Date</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Request Date</p>
                   <p className="text-sm font-semibold text-gray-900">
                     {detailRequest.requestDate ? dateText(detailRequest.requestDate, 'en-IN') : '—'}
                   </p>
                 </div>
                 {detailRequest.approvedBy && (
                   <div>
-                    <p className="text-xs text-gray-500 uppercase font-medium mb-1">Approved By</p>
+                    <p className="text-xs text-gray-500 font-medium mb-1">Approved By</p>
                     <p className="text-sm font-semibold text-gray-900">{detailRequest.approvedBy}</p>
                     {detailRequest.approvedOn && (
                       <p className="text-xs text-gray-500">{dateText(detailRequest.approvedOn, 'en-IN')}</p>
@@ -465,40 +448,39 @@ ${deliveredOn ? `<p>Delivered on: ${esc(deliveredOn)}</p>` : ''}
                 )}
                 {detailRequest.generatedOn && (
                   <div>
-                    <p className="text-xs text-gray-500 uppercase font-medium mb-1">Generated On</p>
+                    <p className="text-xs text-gray-500 font-medium mb-1">Generated On</p>
                     <p className="text-sm font-semibold text-gray-900">{dateText(detailRequest.generatedOn, 'en-IN')}</p>
                   </div>
                 )}
                 {detailRequest.deliveredOn && (
                   <div>
-                    <p className="text-xs text-gray-500 uppercase font-medium mb-1">Delivered On</p>
+                    <p className="text-xs text-gray-500 font-medium mb-1">Delivered On</p>
                     <p className="text-sm font-semibold text-gray-900">{dateText(detailRequest.deliveredOn, 'en-IN')}</p>
                   </div>
                 )}
                 {detailRequest.rejectedReason && (
                   <div className="col-span-2">
-                    <p className="text-xs text-gray-500 uppercase font-medium mb-1">Rejection Reason</p>
+                    <p className="text-xs text-gray-500 font-medium mb-1">Rejection Reason</p>
                     <p className="text-sm text-red-700">{detailRequest.rejectedReason}</p>
                   </div>
                 )}
               </div>
             </div>
-            <div className="mt-5 flex justify-end gap-2">
+            <div className="mt-3 flex justify-end gap-2">
               {(detailRequest.status === 'delivered' || detailRequest.status === 'generated') && (
-                <button
+                <Button
                   onClick={() => { handleDownloadCertificate(detailRequest); setDetailRequest(null); }}
-                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700"
                 >
-                  <Download className="h-4 w-4" />
+                  <Download />
                   Download
-                </button>
+                </Button>
               )}
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setDetailRequest(null)}
-                className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50"
               >
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         </div>

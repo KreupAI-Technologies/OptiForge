@@ -1,8 +1,8 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText, percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
 import {
   Users,
   Calendar,
@@ -11,14 +11,10 @@ import {
   TrendingDown,
   Clock,
   CheckCircle,
-  XCircle,
   AlertTriangle,
-  Briefcase,
   UserPlus,
   FileText,
-  BarChart3,
   Award,
-  Building
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { KPICard, CardSkeleton } from '@/components/ui';
@@ -114,12 +110,12 @@ export default function HRDashboardPage() {
 
         // Transform department data for display
         const colors = [
-          'from-blue-500 to-blue-600',
-          'from-green-500 to-green-600',
-          'from-purple-500 to-purple-600',
-          'from-orange-500 to-orange-600',
-          'from-cyan-500 to-cyan-600',
-          'from-pink-500 to-pink-600'
+          'bg-primary-600',
+          'bg-green-600',
+          'bg-primary-600',
+          'bg-orange-600',
+          'bg-primary-600',
+          'bg-primary-600'
         ];
         const deptStats = departmentData
           .filter(dept => dept.employeeCount > 0)
@@ -186,41 +182,40 @@ export default function HRDashboardPage() {
 
   const getStatusBadge = (status: string) => {
     const styles = {
-      pending: 'bg-yellow-500/20 text-yellow-400',
-      approved: 'bg-green-500/20 text-green-400',
-      completed: 'bg-blue-500/20 text-blue-400',
-      rejected: 'bg-red-500/20 text-red-400'
+      pending: 'bg-yellow-50 text-yellow-700',
+      approved: 'bg-green-50 text-green-700',
+      completed: 'bg-blue-50 text-blue-700',
+      rejected: 'bg-red-50 text-red-700'
     };
 
     return (
-      <span className={`px-2 py-1 rounded-full text-xs font-medium ${styles[status as keyof typeof styles]}`}>
+      <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${styles[status as keyof typeof styles]}`}>
         {status.charAt(0).toUpperCase() + status.slice(1)}
       </span>
     );
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-indigo-900 to-gray-900 px-2 py-4">
-      <div className="w-full space-y-3">
+    <div className="p-3 bg-white">
+      <div className="w-full space-y-2">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-white mb-2">Human Resources Dashboard</h1>
-            <p className="text-gray-400">Manage workforce, payroll, and employee lifecycle</p>
+            <h1 className="text-xl font-semibold text-gray-900 mb-2">Human Resources Dashboard</h1>
+            <p className="text-gray-600">Manage workforce, payroll, and employee lifecycle</p>
           </div>
           <div className="flex gap-3">
-            <button
+            <Button
               onClick={() => router.push('/hr/employees/add')}
-              className="flex items-center gap-2 px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-colors shadow-lg"
             >
-              <UserPlus className="w-5 h-5" />
+              <UserPlus />
               Add Employee
-            </button>
+            </Button>
           </div>
         </div>
 
         {/* Main Statistics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
           {isLoading ? (
             <>
               <CardSkeleton />
@@ -267,76 +262,75 @@ export default function HRDashboardPage() {
         </div>
 
         {/* Secondary Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div className="bg-gray-800/50 backdrop-blur-sm rounded-xl p-3 border border-gray-700">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-cyan-500/20 rounded-lg flex items-center justify-center">
-                  <UserPlus className="w-6 h-6 text-cyan-400" />
+                <div className="flex-shrink-0 text-gray-600">
+                  <UserPlus className="h-4 w-4" />
                 </div>
                 <div>
-                  <div className="text-2xl font-bold text-white">{stats.newHiresThisMonth}</div>
-                  <div className="text-sm text-gray-400">New Hires</div>
+                  <div className="text-xl font-semibold text-gray-900">{stats.newHiresThisMonth}</div>
+                  <div className="text-sm text-gray-600">New Hires</div>
                 </div>
               </div>
-              <TrendingUp className="w-5 h-5 text-green-400" />
+              <TrendingUp className="w-4 h-4 text-green-700" />
             </div>
             <div className="text-xs text-gray-500">This month</div>
           </div>
 
-          <div className="bg-gray-800/50 backdrop-blur-sm rounded-xl p-3 border border-gray-700">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-red-500/20 rounded-lg flex items-center justify-center">
-                  <TrendingDown className="w-6 h-6 text-red-400" />
+                <div className="flex-shrink-0 text-gray-600">
+                  <TrendingDown className="h-4 w-4" />
                 </div>
                 <div>
-                  <div className="text-2xl font-bold text-white">{stats.attritionRate}%</div>
-                  <div className="text-sm text-gray-400">Attrition Rate</div>
+                  <div className="text-xl font-semibold text-gray-900">{stats.attritionRate}%</div>
+                  <div className="text-sm text-gray-600">Attrition Rate</div>
                 </div>
               </div>
-              <TrendingDown className="w-5 h-5 text-red-400" />
+              <TrendingDown className="w-4 h-4 text-red-700" />
             </div>
             <div className="text-xs text-gray-500">Last 12 months</div>
           </div>
 
-          <div className="bg-gray-800/50 backdrop-blur-sm rounded-xl p-3 border border-gray-700">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-purple-500/20 rounded-lg flex items-center justify-center">
-                  <Award className="w-6 h-6 text-purple-400" />
+                <div className="flex-shrink-0 text-gray-600">
+                  <Award className="h-4 w-4" />
                 </div>
                 <div>
-                  <div className="text-2xl font-bold text-white">
+                  <div className="text-xl font-semibold text-gray-900">
                     {percentText(stats.activeEmployees, stats.totalEmployees, 1)}%
                   </div>
-                  <div className="text-sm text-gray-400">Active Rate</div>
+                  <div className="text-sm text-gray-600">Active Rate</div>
                 </div>
               </div>
-              <CheckCircle className="w-5 h-5 text-green-400" />
+              <CheckCircle className="w-4 h-4 text-green-700" />
             </div>
             <div className="text-xs text-gray-500">Currently active</div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
           {/* Department Distribution */}
-          <div className="bg-gray-800/50 backdrop-blur-sm rounded-xl p-3 border border-gray-700">
-            <h3 className="text-xl font-bold text-white mb-2 flex items-center gap-2">
-              <Building className="w-5 h-5" />
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Department Distribution
             </h3>
             <div className="space-y-2">
               {departmentStats.map((dept, index) => (
                 <div key={index} className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-white text-sm font-medium">{dept.name}</span>
-                    <span className="text-gray-400 text-sm">{dept.count} employees</span>
+                    <span className="text-gray-900 text-sm font-medium">{dept.name}</span>
+                    <span className="text-gray-600 text-sm">{dept.count} employees</span>
                   </div>
-                  <div className="w-full bg-gray-700 rounded-full h-2">
+                  <div className="w-full bg-gray-100 rounded-full h-2">
                     <div
-                      className={`bg-gradient-to-r ${dept.color} h-2 rounded-full transition-all`}
-                      style={{ width: `${(dept.count / stats.totalEmployees) * 100}%` }}
+                      className={` ${dept.color} h-2 rounded-full`}
+                      style={{ width: `${(dept.count / (stats.totalEmployees || 1)) * 100}%` }}
                     />
                   </div>
                   <div className="text-xs text-gray-500">
@@ -348,9 +342,8 @@ export default function HRDashboardPage() {
           </div>
 
           {/* Recent Activities */}
-          <div className="bg-gray-800/50 backdrop-blur-sm rounded-xl p-3 border border-gray-700">
-            <h3 className="text-xl font-bold text-white mb-2 flex items-center gap-2">
-              <FileText className="w-5 h-5" />
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Recent Activities
             </h3>
             <div className="space-y-2">
@@ -359,17 +352,17 @@ export default function HRDashboardPage() {
                 return (
                   <div
                     key={activity.id}
-                    className="flex items-start gap-3 p-3 bg-gray-900/50 rounded-lg hover:bg-gray-900/70 transition-colors"
+                    className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg hover:bg-gray-50 transition-colors"
                   >
-                    <div className="w-10 h-10 bg-indigo-500/20 rounded-lg flex items-center justify-center flex-shrink-0">
-                      <Icon className="w-5 h-5 text-indigo-400" />
+                    <div className="flex-shrink-0 text-gray-600">
+                      <Icon className="h-4 w-4" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between mb-1">
-                        <h4 className="text-white text-sm font-medium">{activity.title}</h4>
+                        <h4 className="text-gray-900 text-sm font-medium">{activity.title}</h4>
                         {getStatusBadge(activity.status)}
                       </div>
-                      <p className="text-gray-400 text-xs mb-1">{activity.description}</p>
+                      <p className="text-gray-600 text-xs mb-1">{activity.description}</p>
                       <span className="text-gray-500 text-xs">{activity.timestamp}</span>
                     </div>
                   </div>
@@ -380,60 +373,59 @@ export default function HRDashboardPage() {
         </div>
 
         {/* Quick Actions */}
-        <div className="bg-gray-800/50 backdrop-blur-sm rounded-xl p-3 border border-gray-700">
-          <h3 className="text-xl font-bold text-white mb-2">Quick Actions</h3>
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
+          <h3 className="text-sm font-semibold text-gray-900 mb-2">Quick Actions</h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
             <button
               onClick={() => router.push('/hr/employees')}
-              className="flex flex-col items-center gap-3 p-3 bg-gray-900/50 rounded-lg hover:bg-gray-900/70 transition-colors"
+              className="flex flex-col items-center gap-3 p-3 bg-gray-50 rounded-lg hover:bg-gray-50 transition-colors"
             >
-              <Users className="w-8 h-8 text-blue-400" />
-              <span className="text-white text-sm font-medium">Manage Employees</span>
+              <Users className="w-4 h-4 text-blue-700" />
+              <span className="text-gray-900 text-sm font-medium">Manage Employees</span>
             </button>
             <button
               onClick={() => router.push('/hr/attendance')}
-              className="flex flex-col items-center gap-3 p-3 bg-gray-900/50 rounded-lg hover:bg-gray-900/70 transition-colors"
+              className="flex flex-col items-center gap-3 p-3 bg-gray-50 rounded-lg hover:bg-gray-50 transition-colors"
             >
-              <Clock className="w-8 h-8 text-green-400" />
-              <span className="text-white text-sm font-medium">Attendance</span>
+              <Clock className="w-4 h-4 text-green-700" />
+              <span className="text-gray-900 text-sm font-medium">Attendance</span>
             </button>
             <button
               onClick={() => router.push('/hr/leave')}
-              className="flex flex-col items-center gap-3 p-3 bg-gray-900/50 rounded-lg hover:bg-gray-900/70 transition-colors"
+              className="flex flex-col items-center gap-3 p-3 bg-gray-50 rounded-lg hover:bg-gray-50 transition-colors"
             >
-              <Calendar className="w-8 h-8 text-purple-400" />
-              <span className="text-white text-sm font-medium">Leave Management</span>
+              <Calendar className="w-4 h-4 text-purple-700" />
+              <span className="text-gray-900 text-sm font-medium">Leave Management</span>
             </button>
             <button
               onClick={() => router.push('/hr/payroll')}
-              className="flex flex-col items-center gap-3 p-3 bg-gray-900/50 rounded-lg hover:bg-gray-900/70 transition-colors"
+              className="flex flex-col items-center gap-3 p-3 bg-gray-50 rounded-lg hover:bg-gray-50 transition-colors"
             >
-              <DollarSign className="w-8 h-8 text-orange-400" />
-              <span className="text-white text-sm font-medium">Payroll</span>
+              <DollarSign className="w-4 h-4 text-orange-700" />
+              <span className="text-gray-900 text-sm font-medium">Payroll</span>
             </button>
           </div>
         </div>
 
         {/* Upcoming Events */}
-        <div className="bg-gray-800/50 backdrop-blur-sm rounded-xl p-3 border border-gray-700">
-          <h3 className="text-xl font-bold text-white mb-2 flex items-center gap-2">
-            <Calendar className="w-5 h-5" />
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
+          <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
             Upcoming Events
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
             {upcomingEvents.length === 0 && (
-              <div className="text-sm text-gray-400">No upcoming holidays, trainings or review deadlines.</div>
+              <div className="text-sm text-gray-600">No upcoming holidays, trainings or review deadlines.</div>
             )}
             {upcomingEvents.map((event, index) => (
               <div
                 key={index}
-                className="p-4 bg-gray-900/50 rounded-lg border border-gray-700 hover:border-indigo-500/50 transition-colors"
+                className="p-3 bg-gray-50 rounded-lg border border-gray-200 hover:border-indigo-200 transition-colors"
               >
-                <div className="text-indigo-400 text-xs font-medium mb-2">
+                <div className="text-indigo-700 text-xs font-medium mb-2">
                   {dateText(event.date)}
                 </div>
-                <h4 className="text-white font-medium mb-1">{event.title}</h4>
-                <div className="text-gray-400 text-xs capitalize">{event.type}</div>
+                <h4 className="text-gray-900 font-medium mb-1">{event.title}</h4>
+                <div className="text-gray-600 text-xs capitalize">{event.type}</div>
               </div>
             ))}
           </div>

@@ -9,7 +9,6 @@ import {
   UserPlus,
   Award,
   FileText,
-  Sparkles,
   UserCheck,
   Target,
   CalendarClock,
@@ -132,16 +131,13 @@ export default function HRAdvancedFeaturesPage() {
   ];
 
   return (
-    <div className="w-full h-screen overflow-hidden bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50">
+    <div className="w-full h-screen overflow-hidden bg-white border border-gray-200">
       <div className="h-full flex flex-col px-2 py-2">
         {/* Header */}
         <div className="mb-2">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
-              <Sparkles className="w-6 h-6 text-white" />
-            </div>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">HR Advanced Features</h1>
+              <h1 className="text-xl font-semibold text-gray-900">HR Advanced Features</h1>
               <p className="text-sm text-gray-600">Enterprise HCM capabilities for modern workforce management</p>
             </div>
           </div>
@@ -150,7 +146,7 @@ export default function HRAdvancedFeaturesPage() {
         {/* Live HR Summary KPIs */}
         <div className="mb-2">
           {summaryError ? (
-            <div className="bg-white rounded-xl shadow-sm border border-red-200 p-3 flex items-center gap-2 text-sm text-red-700">
+            <div className="bg-white rounded-lg border border-gray-200 p-3 flex items-center gap-2 text-sm text-red-700">
               <AlertCircle className="w-4 h-4 flex-shrink-0" />
               <span>Unable to load live HR summary: {summaryError}</span>
             </div>
@@ -159,17 +155,17 @@ export default function HRAdvancedFeaturesPage() {
               {kpiCards.map((card) => {
                 const Icon = card.icon;
                 return (
-                  <div key={card.key} className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+                  <div key={card.key} className="bg-white rounded-lg border border-gray-200 p-3">
                     <div className="flex items-center gap-2 mb-1">
-                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${card.bg}`}>
-                        <Icon className={`w-4 h-4 ${card.color}`} />
+                      <div className="flex-shrink-0 text-gray-400">
+                        <Icon className="h-4 w-4" />
                       </div>
                       <span className="text-xs text-gray-500 leading-tight">{card.label}</span>
                     </div>
                     {summaryLoading ? (
                       <div className="h-7 w-12 bg-gray-100 rounded animate-pulse" />
                     ) : (
-                      <p className="text-2xl font-bold text-gray-900">{(card.value ?? 0).toLocaleString()}</p>
+                      <p className="text-xl font-semibold text-gray-900">{(card.value ?? 0).toLocaleString()}</p>
                     )}
                   </div>
                 );
@@ -179,7 +175,7 @@ export default function HRAdvancedFeaturesPage() {
         </div>
 
         {/* Tab Navigation */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 mb-2">
+        <div className="bg-white rounded-lg border border-gray-200 mb-2">
           <div className="flex overflow-x-auto">
             {tabs.map((tab) => {
               const Icon = tab.icon;

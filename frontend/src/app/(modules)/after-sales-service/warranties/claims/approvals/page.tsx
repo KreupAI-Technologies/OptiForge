@@ -4,7 +4,7 @@ import { ClaimsBoard } from '@/components/after-sales-service/warranty/ClaimsBoa
 
 export default function ClaimApprovalsPage() {
   return (
-    <div className="p-4 bg-gray-50 min-h-screen">
+    <div className="p-3">
       <ClaimsBoard approvals />
     </div>
   );

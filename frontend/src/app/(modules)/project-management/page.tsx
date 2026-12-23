@@ -1,32 +1,32 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { cn } from '@/lib/utils';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { dateText, percentOf } from '@/lib/date-text';
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { exportToCsv } from '@/lib/export';
 import {
-    Search,
-    Filter,
-    Plus,
-    FolderKanban,
-    Calendar,
-    Users,
-    DollarSign,
-    AlertCircle,
-    CheckCircle,
-    Clock,
-    TrendingUp,
-    Eye,
-    Edit,
-    MoreVertical,
-    Package,
-    MapPin,
-    Download,
-    Copy,
-    Archive,
-    UserPlus,
-    StickyNote,
-    BarChart3,
+  Search,
+  Filter,
+  Plus,
+  FolderKanban,
+  Calendar,
+  Users,
+  DollarSign,
+  AlertCircle,
+  CheckCircle,
+  Clock,
+  Eye,
+  Edit,
+  MoreVertical,
+  Download,
+  Copy,
+  Archive,
+  UserPlus,
+  StickyNote,
+  BarChart3,
 } from 'lucide-react';
 import { useProjectContext } from '@/context/ProjectContext';
 import {
@@ -89,8 +89,6 @@ export default function ProjectsListPage() {
     const [statusFilter, setStatusFilter] = useState('All');
     const [typeFilter, setTypeFilter] = useState('All');
     const [priorityFilter, setPriorityFilter] = useState('All');
-    const [currentPage, setCurrentPage] = useState(1);
-    const itemsPerPage = 10;
 
     const [scope, setScope] = useState<'active' | 'archived'>('active');
     const [error, setError] = useState<string | null>(null);
@@ -234,9 +232,6 @@ export default function ProjectsListPage() {
     });
 
     // Pagination
-    const totalPages = Math.ceil(filteredProjects.length / itemsPerPage);
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    const paginatedProjects = filteredProjects.slice(startIndex, startIndex + itemsPerPage);
 
     const getStatusColor = (status: string) => {
         switch (status) {
@@ -289,7 +284,6 @@ export default function ProjectsListPage() {
     // Modal handlers: each one calls the projects API.
     const handleAdvancedFilter = (filters: any) => {
         setAdvanced(filters);
-        setCurrentPage(1);
         setShowAdvancedFilter(false);
     };
 
@@ -404,7 +398,7 @@ export default function ProjectsListPage() {
     };
 
     return (
-        <div className="w-full min-h-screen px-3 py-2 space-y-3">
+        <div className="p-3 space-y-2">
             {error && <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2">{error}</div>}
             {notice && (
                 <div className="flex justify-between text-sm bg-green-50 border border-green-200 text-green-800 rounded px-3 py-2">
@@ -413,16 +407,16 @@ export default function ProjectsListPage() {
                 </div>
             )}
             {/* One-Line Header: Actions & Filters */}
-            <div className="flex flex-wrap items-center gap-2 bg-white p-2 rounded-lg border border-gray-200 shadow-sm relative z-10">
+            <div className="flex flex-wrap items-center gap-2 bg-white p-2 rounded-lg border border-gray-200 relative z-10">
                 {/* Search */}
                 <div className="relative flex-1 min-w-[200px]">
-                    <Search className="absolute left-2.5 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-600 w-4 h-4" />
                     <input
                         type="text"
                         placeholder="Search projects..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full pl-8 pr-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                     />
                 </div>
 
@@ -430,7 +424,7 @@ export default function ProjectsListPage() {
                 <select
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value)}
-                    className="px-2 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                     <option value="All">All Status</option>
                     <option value="Planning">Planning</option>
@@ -444,7 +438,7 @@ export default function ProjectsListPage() {
                 <select
                     value={typeFilter}
                     onChange={(e) => setTypeFilter(e.target.value)}
-                    className="px-2 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                     <option value="All">All Types</option>
                     <option value="Commercial Kitchen">Kitchen</option>
@@ -457,7 +451,7 @@ export default function ProjectsListPage() {
                 <select
                     value={priorityFilter}
                     onChange={(e) => setPriorityFilter(e.target.value)}
-                    className="px-2 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                     <option value="All">All Priority</option>
                     <option value="P1">P1 - High</option>
@@ -468,115 +462,118 @@ export default function ProjectsListPage() {
                 <div className="flex items-center gap-1.5 ml-auto">
                     <button
                         onClick={() => setScope(scope === 'active' ? 'archived' : 'active')}
-                        className={`flex items-center gap-1.5 border px-2.5 py-1.5 text-sm rounded-lg transition-colors ${scope === 'archived' ? 'bg-gray-800 text-white border-gray-800' : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'}`}
+                        className={`flex items-center gap-1.5 border px-2.5 py-1.5 text-sm rounded-lg transition-colors ${scope === 'archived' ? 'bg-white text-gray-900 border-gray-200' : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'}`}
                         title="Show archived projects"
                     >
                         <Archive className="w-4 h-4" />
                         <span className="hidden xl:inline">{scope === 'archived' ? 'Archived' : 'Active'}</span>
                     </button>
                     {advanced && (
-                        <button
+                        <Button
+                            variant="outline"
+                            size="sm"
                             onClick={() => setAdvanced(null)}
-                            className="px-2.5 py-1.5 text-sm rounded-lg bg-blue-50 text-blue-700 border border-blue-200"
                             title="Clear advanced filters"
                         >
                             Filters on ✕
-                        </button>
+                        </Button>
                     )}
-                    <button
+                    <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => setShowAdvancedFilter(true)}
-                        className="flex items-center gap-1.5 bg-white border border-gray-300 text-gray-700 px-2.5 py-1.5 text-sm rounded-lg hover:bg-gray-50 transition-colors"
                         title="Advanced Filters"
                     >
-                        <Filter className="w-4 h-4" />
+                        <Filter />
                         <span className="hidden xl:inline">Filters</span>
-                    </button>
+                    </Button>
 
-                    <button
+                    <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => setShowExport(true)}
-                        className="flex items-center gap-1.5 bg-white border border-gray-300 text-gray-700 px-2.5 py-1.5 text-sm rounded-lg hover:bg-gray-50 transition-colors"
                         title="Export"
                     >
-                        <Download className="w-4 h-4" />
+                        <Download />
                         <span className="hidden xl:inline">Export</span>
-                    </button>
+                    </Button>
 
                     {selectedProjects.length > 0 && (
-                        <button
+                        <Button
+                            size="sm"
                             onClick={() => setShowBulkUpdate(true)}
-                            className="flex items-center gap-1.5 bg-purple-600 text-white px-2.5 py-1.5 text-sm rounded-lg hover:bg-purple-700 transition-colors"
                         >
-                            <Edit className="w-4 h-4" />
+                            <Edit />
                             <span>Update ({selectedProjects.length})</span>
-                        </button>
+                        </Button>
                     )}
 
                     <Link
                         href="/project-management/create-enhanced"
-                        className="flex items-center gap-1.5 bg-blue-600 text-white px-3 py-1.5 text-sm font-semibold rounded-lg hover:bg-blue-700 transition-colors shadow-sm"
+                        className={buttonVariants({ size: 'sm' })}
                     >
-                        <Plus className="w-4 h-4" />
+                        <Plus />
                         <span>New Project</span>
                     </Link>
                 </div>
             </div>
 
             {/* Statistics Cards */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+                <div className="bg-white rounded-lg border border-gray-200 p-3">
                     <div className="flex items-center justify-between">
                         <div>
-                            <p className="text-[11px] font-bold text-gray-500 uppercase tracking-tight">Total Projects</p>
-                            <p className="text-xl font-black text-gray-900 leading-none mt-1">{stats.total}</p>
+                            <p className="text-xs font-semibold text-gray-500">Total Projects</p>
+                            <p className="text-xl font-semibold text-gray-900 leading-none mt-1">{stats.total}</p>
                         </div>
-                        <div className="w-8 h-8 bg-blue-50 rounded flex items-center justify-center">
-                            <FolderKanban className="w-4 h-4 text-blue-600" />
+                        <div className="flex-shrink-0 text-gray-600">
+                            <FolderKanban className="h-4 w-4" />
                         </div>
                     </div>
                 </div>
 
-                <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+                <div className="bg-white rounded-lg border border-gray-200 p-3">
                     <div className="flex items-center justify-between">
                         <div>
-                            <p className="text-[11px] font-bold text-gray-500 uppercase tracking-tight">In Progress</p>
-                            <p className="text-xl font-black text-blue-900 leading-none mt-1">{stats.inProgress}</p>
+                            <p className="text-xs font-semibold text-gray-500">In Progress</p>
+                            <p className="text-xl font-semibold text-gray-900 leading-none mt-1">{stats.inProgress}</p>
                         </div>
-                        <div className="w-8 h-8 bg-blue-50 rounded flex items-center justify-center">
-                            <Clock className="w-4 h-4 text-blue-600" />
+                        <div className="flex-shrink-0 text-gray-600">
+                            <Clock className="h-4 w-4" />
                         </div>
                     </div>
-                    <p className="text-[10px] text-red-500 font-bold mt-1">{stats.delayed} delayed items</p>
+                    <p className="text-xs text-red-500 font-semibold mt-1">{stats.delayed} delayed items</p>
                 </div>
 
-                <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+                <div className="bg-white rounded-lg border border-gray-200 p-3">
                     <div className="flex items-center justify-between">
                         <div>
-                            <p className="text-[11px] font-bold text-gray-500 uppercase tracking-tight">Total Budget</p>
-                            <p className="text-xl font-black text-emerald-700 leading-none mt-1">{formatCurrency(stats.totalBudget)}</p>
+                            <p className="text-xs font-semibold text-gray-500">Total Budget</p>
+                            <p className="text-xl font-semibold text-emerald-700 leading-none mt-1">{formatCurrency(stats.totalBudget)}</p>
                         </div>
-                        <div className="w-8 h-8 bg-emerald-50 rounded flex items-center justify-center">
-                            <DollarSign className="w-4 h-4 text-emerald-600" />
+                        <div className="flex-shrink-0 text-gray-600">
+                            <DollarSign className="h-4 w-4" />
                         </div>
                     </div>
                 </div>
 
-                <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+                <div className="bg-white rounded-lg border border-gray-200 p-3">
                     <div className="flex items-center justify-between">
                         <div>
-                            <p className="text-[11px] font-bold text-gray-500 uppercase tracking-tight">Completion</p>
-                            <p className="text-xl font-black text-green-900 leading-none mt-1">
+                            <p className="text-xs font-semibold text-gray-500">Completion</p>
+                            <p className="text-xl font-semibold text-green-900 leading-none mt-1">
                                 {percentOf(stats.completed, stats.total)}%
                             </p>
                         </div>
-                        <div className="w-8 h-8 bg-green-50 rounded flex items-center justify-center">
-                            <CheckCircle className="w-4 h-4 text-green-600" />
+                        <div className="flex-shrink-0 text-gray-600">
+                            <CheckCircle className="h-4 w-4" />
                         </div>
                     </div>
                 </div>
             </div>
 
             {/* Workflow Quick Actions - Enhanced Forms Navigation */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
                 <div className="lg:col-span-2">
                     <WorkflowQuickActions variant="compact" />
                 </div>
@@ -585,38 +582,37 @@ export default function ProjectsListPage() {
                 </div>
             </div>
 
-
             {/* Projects Table */}
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden relative z-0">
+            <div className="bg-white rounded-lg border border-gray-200 overflow-hidden relative z-0">
                 <div className="overflow-x-auto">
-                    <table className="w-full">
-                        <thead className="bg-gray-50 border-b border-gray-200">
+                    <DataGrid search={false}>
+                        <thead>
                             <tr>
-                                <th className="px-3 py-2 w-8">
+                                <th className="w-8">
                                     <input
                                         type="checkbox"
                                         aria-label="Select all on this page"
-                                        checked={paginatedProjects.length > 0 && paginatedProjects.every((p) => selectedProjects.some((s) => s.id === p.id))}
+                                        checked={filteredProjects.length > 0 && filteredProjects.every((p) => selectedProjects.some((s) => s.id === p.id))}
                                         onChange={(e) =>
                                             setSelectedProjects(e.target.checked
-                                                ? [...selectedProjects, ...paginatedProjects.filter((p) => !selectedProjects.some((s) => s.id === p.id))]
-                                                : selectedProjects.filter((s) => !paginatedProjects.some((p) => p.id === s.id)))
+                                                ? [...selectedProjects, ...filteredProjects.filter((p) => !selectedProjects.some((s) => s.id === p.id))]
+                                                : selectedProjects.filter((s) => !filteredProjects.some((p) => p.id === s.id)))
                                         }
                                     />
                                 </th>
-                                <th className="px-3 py-2 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider">Project Details</th>
-                                <th className="px-3 py-2 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider">Client & PM</th>
-                                <th className="px-3 py-2 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider">Schedule</th>
-                                <th className="px-3 py-2 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider">Status & Progress</th>
-                                <th className="px-3 py-2 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider">Handover Gate</th>
-                                <th className="px-3 py-2 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider">Financials</th>
-                                <th className="px-3 py-2 text-right text-[10px] font-bold text-gray-500 uppercase tracking-wider">Actions</th>
+                                <th>Project Details</th>
+                                <th>Client & PM</th>
+                                <th>Schedule</th>
+                                <th>Status & Progress</th>
+                                <th>Handover Gate</th>
+                                <th>Financials</th>
+                                <th className="text-right">Actions</th>
                             </tr>
                         </thead>
-                        <tbody className="bg-white divide-y divide-gray-200">
-                            {paginatedProjects.map((project) => (
-                                <tr key={project.id} className="hover:bg-gray-50">
-                                    <td className="px-3 py-2">
+                        <tbody>
+                            {filteredProjects.map((project) => (
+                                <tr key={project.id}>
+                                    <td>
                                         <input
                                             type="checkbox"
                                             aria-label={`Select ${project.projectName}`}
@@ -624,116 +620,115 @@ export default function ProjectsListPage() {
                                             onChange={() => toggleSelected(project)}
                                         />
                                     </td>
-                                    <td className="px-3 py-2">
+                                    <td>
                                         <div className="flex items-center gap-3">
-                                            <div className="w-8 h-8 bg-blue-50 rounded flex items-center justify-center flex-shrink-0">
-                                                <Package className="w-4 h-4 text-blue-600" />
-                                            </div>
                                             <div>
-                                                <div className="text-sm font-bold text-gray-900 leading-tight truncate max-w-[200px]">{project.projectName}</div>
+                                                <div className="font-semibold text-gray-900 leading-tight truncate max-w-[200px]">{project.projectName}</div>
                                                 <div className="flex items-center gap-1.5 mt-0.5">
-                                                    <span className="text-[10px] font-black text-gray-400">{project.projectNumber}</span>
-                                                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${getPriorityColor(project.priority)}`}>{project.priority}</span>
+                                                    <span className="text-xs font-semibold text-gray-600">{project.projectNumber}</span>
+                                                    <span className={`text-xs font-semibold px-1.5 py-0.5 rounded ${getPriorityColor(project.priority)}`}>{project.priority}</span>
                                                 </div>
                                             </div>
                                         </div>
                                     </td>
-                                    <td className="px-3 py-2">
-                                        <div className="text-sm font-semibold text-gray-800 leading-tight">{project.customer}</div>
-                                        <div className="text-[10px] text-gray-500 font-medium">PM: {project.projectManager}</div>
+                                    <td>
+                                        <div className="font-semibold text-gray-800 leading-tight">{project.customer}</div>
+                                        <div className="text-xs text-gray-500 font-medium">PM: {project.projectManager}</div>
                                     </td>
-                                    <td className="px-3 py-2">
-                                        <div className="text-xs font-bold text-gray-700">{formatDate(project.startDate)}</div>
-                                        <div className="text-[10px] text-gray-400 uppercase font-black tracking-tighter">to {formatDate(project.endDate)}</div>
+                                    <td>
+                                        <div className="text-xs font-semibold text-gray-700">{formatDate(project.startDate)}</div>
+                                        <div className="text-xs text-gray-600 font-semibold capitalize">to {formatDate(project.endDate)}</div>
                                         {project.awardDate && (
-                                            <div className="mt-1 text-[10px] text-blue-600 font-bold bg-blue-50 px-1.5 py-0.5 rounded-sm inline-block">
+                                            <div className="mt-1 text-xs text-blue-600 font-semibold bg-blue-50 px-1.5 py-0.5 rounded-sm inline-block">
                                                 Awarded: {formatDate(project.awardDate)}
                                             </div>
                                         )}
                                     </td>
-                                    <td className="px-3 py-2">
+                                    <td>
                                         <div className="flex items-center gap-2">
-                                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${getStatusColor(project.status)}`}>
+                                            <span className={`px-1.5 py-0.5 rounded text-xs font-semibold uppercase ${getStatusColor(project.status)}`}>
                                                 {project.status}
                                             </span>
-                                            <span className="text-xs font-black text-gray-900">{project.progress}%</span>
+                                            <span className="text-xs font-semibold text-gray-900">{project.progress}%</span>
                                         </div>
                                         <div className="w-24 bg-gray-100 rounded-full h-1 mt-1">
                                             <div className="bg-blue-600 h-1 rounded-full" style={{ width: `${project.progress}%` }}></div>
                                         </div>
                                     </td>
-                                    <td className="px-3 py-2">
-                                        <div className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-black uppercase ${getHandoverStatusColor(project.handoverStatus || 'pending')}`}>
+                                    <td>
+                                        <div className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border text-xs font-semibold uppercase ${getHandoverStatusColor(project.handoverStatus || 'pending')}`}>
                                             {project.handoverStatus === 'approved' && <CheckCircle className="w-2.5 h-2.5" />}
                                             {project.handoverStatus || 'pending'}
                                         </div>
                                     </td>
-                                    <td className="px-3 py-2">
-                                        <div className="text-xs font-black text-emerald-700">{formatCurrency(project.budget)}</div>
-                                        <div className="text-[10px] text-gray-500 font-bold">{formatCurrency(project.actualCost)} spent</div>
+                                    <td>
+                                        <div className="text-xs font-semibold text-emerald-700">{formatCurrency(project.budget)}</div>
+                                        <div className="text-xs text-gray-500 font-semibold">{formatCurrency(project.actualCost)} spent</div>
                                     </td>
-                                    <td className="px-3 py-2 text-right">
+                                    <td className="text-right">
                                         <div className="flex items-center justify-end gap-1">
-                                            <button onClick={() => openQuickView(project)} className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-md transition-colors" title="Quick View">
-                                                <Eye className="w-3.5 h-3.5" />
-                                            </button>
-                                            <Link href={`/project-management/edit/${project.id}`} className="p-1.5 text-gray-600 hover:bg-gray-100 rounded-md transition-colors" title="Edit">
-                                                <Edit className="w-3.5 h-3.5" />
+                                            <Button variant="ghost" size="icon" onClick={() => openQuickView(project)} className="h-7 w-7" title="Quick View">
+                                                <Eye />
+                                            </Button>
+                                            <Link href={`/project-management/edit/${project.id}`} className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'h-7 w-7')} title="Edit">
+                                                <Edit />
                                             </Link>
-                                            <button onClick={() => openTimelineModal(project)} className="p-1.5 text-purple-600 hover:bg-purple-50 rounded-md transition-colors" title="Timeline">
-                                                <Calendar className="w-3.5 h-3.5" />
-                                            </button>
-                                            <button onClick={() => openTeamMembersModal(project)} className="p-1.5 text-orange-600 hover:bg-orange-50 rounded-md transition-colors" title="Team">
-                                                <Users className="w-3.5 h-3.5" />
-                                            </button>
+                                            <Button variant="ghost" size="icon" onClick={() => openTimelineModal(project)} className="h-7 w-7" title="Timeline">
+                                                <Calendar />
+                                            </Button>
+                                            <Button variant="ghost" size="icon" onClick={() => openTeamMembersModal(project)} className="h-7 w-7" title="Team">
+                                                <Users />
+                                            </Button>
                                             <div className="relative group">
-                                                <button
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
                                                     onClick={(e) => (e.currentTarget as HTMLButtonElement).focus()}
-                                                    className="p-1.5 text-gray-400 hover:bg-gray-100 rounded-md transition-colors"
+                                                    className="h-7 w-7"
                                                     title="More actions"
                                                 >
-                                                    <MoreVertical className="w-3.5 h-3.5" />
-                                                </button>
+                                                    <MoreVertical />
+                                                </Button>
                                                 {/* Action Dropdown */}
-                                                <div className="absolute right-0 top-full mt-1 w-48 bg-white rounded-xl shadow-2xl border border-slate-200 py-1.5 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all z-50">
+                                                <div className="absolute right-0 top-full mt-1 w-48 bg-white rounded-lg shadow-xl border border-slate-200 py-1.5 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible z-50">
                                                     <button
                                                         onClick={() => openRoadmapModal(project)}
-                                                        className="w-full text-left px-4 py-2 text-xs font-bold text-slate-700 hover:bg-blue-50 hover:text-blue-600 flex items-center gap-2"
+                                                        className="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-600 flex items-center gap-2"
                                                     >
                                                         <BarChart3 className="w-3.5 h-3.5" />
                                                         Interactive Roadmap
                                                     </button>
                                                     <button
                                                         onClick={() => openTimelineModal(project)}
-                                                        className="w-full text-left px-4 py-2 text-xs font-bold text-slate-700 hover:bg-purple-50 hover:text-purple-600 flex items-center gap-2"
+                                                        className="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-purple-50 hover:text-purple-600 flex items-center gap-2"
                                                     >
                                                         <Calendar className="w-3.5 h-3.5" />
                                                         Schedule View
                                                     </button>
                                                     <button
                                                         onClick={() => openTeamMembersModal(project)}
-                                                        className="w-full text-left px-4 py-2 text-xs font-bold text-slate-700 hover:bg-orange-50 hover:text-orange-600 flex items-center gap-2"
+                                                        className="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-orange-50 hover:text-orange-600 flex items-center gap-2"
                                                     >
                                                         <UserPlus className="w-3.5 h-3.5" />
                                                         Assign Resources
                                                     </button>
                                                     <button
                                                         onClick={() => openAssignManager(project)}
-                                                        className="w-full text-left px-4 py-2 text-xs font-bold text-slate-700 hover:bg-orange-50 hover:text-orange-600 flex items-center gap-2"
+                                                        className="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-orange-50 hover:text-orange-600 flex items-center gap-2"
                                                     >
                                                         <Users className="w-3.5 h-3.5" />
                                                         Assign Manager
                                                     </button>
                                                     <button
                                                         onClick={() => openCloneModal(project)}
-                                                        className="w-full text-left px-4 py-2 text-xs font-bold text-slate-700 hover:bg-blue-50 hover:text-blue-600 flex items-center gap-2"
+                                                        className="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-600 flex items-center gap-2"
                                                     >
                                                         <Copy className="w-3.5 h-3.5" />
                                                         Clone Project
                                                     </button>
                                                     <button
                                                         onClick={() => openQuickNotesModal(project)}
-                                                        className="w-full text-left px-4 py-2 text-xs font-bold text-slate-700 hover:bg-yellow-50 hover:text-yellow-700 flex items-center gap-2"
+                                                        className="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-yellow-50 hover:text-yellow-700 flex items-center gap-2"
                                                     >
                                                         <StickyNote className="w-3.5 h-3.5" />
                                                         Notes
@@ -741,7 +736,7 @@ export default function ProjectsListPage() {
                                                     {project.rawStatus === 'archived' ? (
                                                         <button
                                                             onClick={() => handleRestore(project)}
-                                                            className="w-full text-left px-4 py-2 text-xs font-bold text-slate-700 hover:bg-green-50 hover:text-green-700 flex items-center gap-2"
+                                                            className="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-green-50 hover:text-green-700 flex items-center gap-2"
                                                         >
                                                             <Archive className="w-3.5 h-3.5" />
                                                             Restore
@@ -749,7 +744,7 @@ export default function ProjectsListPage() {
                                                     ) : (
                                                         <button
                                                             onClick={() => openArchiveModal(project)}
-                                                            className="w-full text-left px-4 py-2 text-xs font-bold text-slate-700 hover:bg-gray-100 flex items-center gap-2"
+                                                            className="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-gray-100 flex items-center gap-2"
                                                         >
                                                             <Archive className="w-3.5 h-3.5" />
                                                             Archive / Close
@@ -758,7 +753,7 @@ export default function ProjectsListPage() {
                                                     {project.rawStatus === 'planning' && (
                                                         <button
                                                             onClick={() => handleDelete(project)}
-                                                            className="w-full text-left px-4 py-2 text-xs font-bold text-red-600 hover:bg-red-50 flex items-center gap-2"
+                                                            className="w-full text-left px-4 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 flex items-center gap-2"
                                                         >
                                                             <AlertCircle className="w-3.5 h-3.5" />
                                                             Delete
@@ -770,38 +765,16 @@ export default function ProjectsListPage() {
                                     </td>
                                 </tr>
                             ))}
-                            {!loading && paginatedProjects.length === 0 && (
+                            {!loading && filteredProjects.length === 0 && (
                                 <tr>
-                                    <td colSpan={9} className="px-3 py-10 text-center text-sm font-bold text-gray-400">No projects found.</td>
+                                    <td colSpan={9} className="text-center font-semibold text-gray-600">No projects found.</td>
                                 </tr>
                             )}
                         </tbody>
-                    </table>
+                    </DataGrid>
                 </div>
 
                 {/* Pagination */}
-                <div className="bg-gray-50 px-3 py-2 border-t border-gray-200 flex items-center justify-between">
-                    <div className="text-sm text-gray-700">
-                        Showing {startIndex + 1} to {Math.min(startIndex + itemsPerPage, filteredProjects.length)} of{' '}
-                        {filteredProjects.length} projects
-                    </div>
-                    <div className="flex gap-2">
-                        <button
-                            onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-                            disabled={currentPage === 1}
-                            className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                            Previous
-                        </button>
-                        <button
-                            onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-                            disabled={currentPage === totalPages}
-                            className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                            Next
-                        </button>
-                    </div>
-                </div>
             </div>
 
             {/* Modals */}

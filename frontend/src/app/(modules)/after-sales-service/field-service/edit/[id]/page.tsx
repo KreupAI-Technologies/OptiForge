@@ -14,7 +14,7 @@ export default function FieldServiceEditPage() {
     fieldService.get(id).then(setJob).catch((e) => setError(e.message));
   }, [id]);
   return (
-    <div className="p-4 bg-gray-50 min-h-screen">
+    <div className="p-3">
       {error && <p className="text-red-600">{error}</p>}
       {job && <FieldJobForm existing={job} />}
     </div>

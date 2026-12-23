@@ -1,12 +1,13 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Download, Mail, FileText, Check, X, Calendar, User, DollarSign, AlertTriangle, CheckCircle2, Clock } from 'lucide-react';
+import { ArrowLeft, Download, Mail, Calendar, Clock } from 'lucide-react';
 import { quotationService, Quotation } from '@/services/quotation.service';
 
 const CURRENCY_SYMBOLS: Record<string, string> = {
@@ -77,8 +78,8 @@ export default function QuotationDetailPage() {
 
     if (error || !quote) {
         return (
-            <div className="p-8 text-center">
-                <p className="text-red-600 font-medium mb-4">{error || 'Quotation not found'}</p>
+            <div className="p-3 text-center">
+                <p className="text-red-600 font-medium mb-2">{error || 'Quotation not found'}</p>
                 <Button onClick={handleBack}>Go Back</Button>
             </div>
         );
@@ -87,9 +88,9 @@ export default function QuotationDetailPage() {
     const currencySymbol = CURRENCY_SYMBOLS[quote.currency] || quote.currency;
 
     return (
-        <div className="w-full px-4 py-4 max-w-7xl mx-auto">
+        <div className="p-3">
             {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-2">
                 <div>
                     <Button
                         variant="ghost"
@@ -100,13 +101,12 @@ export default function QuotationDetailPage() {
                         Back to Quotations
                     </Button>
                     <div className="flex items-center gap-3">
-                        <h1 className="text-2xl font-black text-gray-900">{quote.quotationNumber}</h1>
+                        <h1 className="text-xl font-semibold text-gray-900">{quote.quotationNumber}</h1>
                         <Badge className={`
                           ${status === 'draft' ? 'bg-gray-100 text-gray-700' :
                                 status === 'sent' ? 'bg-blue-100 text-blue-700' :
                                     status === 'accepted' || status === 'converted' ? 'bg-green-100 text-green-700' :
-                                        'bg-red-100 text-red-700'} border-none px-3 py-1 font-bold
-                        `}>
+                                        'bg-red-100 text-red-700'} border-none px-3 py-1 font-semibold`}>
                             {status.replace(/_/g, ' ').toUpperCase()}
                         </Badge>
                     </div>
@@ -122,7 +122,7 @@ export default function QuotationDetailPage() {
                         </Button>
                     )}
                     {status === 'accepted' && (
-                        <Button className="bg-blue-600 hover:bg-blue-700 font-bold" disabled={acting} onClick={convert}>
+                        <Button disabled={acting} onClick={convert}>
                             Convert to Order
                         </Button>
                     )}
@@ -136,15 +136,14 @@ export default function QuotationDetailPage() {
             </div>
 
             {/* Main Content */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
                 {/* Quotation Body */}
-                <div className="lg:col-span-2 space-y-6">
-                    <Card className="border-gray-200 shadow-sm overflow-hidden">
-                        <div className="bg-gray-50/50 px-6 py-4 border-b border-gray-100 flex justify-between items-center">
-                            <h3 className="font-bold text-gray-900">Items & Details</h3>
+                <div className="lg:col-span-2 space-y-2">
+                    <Card className="border-gray-200 overflow-hidden">
+                        <div className="bg-gray-50/50 px-3 py-3 border-b border-gray-100 flex justify-between items-center">
+                            <h3 className="font-semibold text-gray-900">Items & Details</h3>
                             <div className="flex items-center gap-2">
-                                <span className={`text-[10px] font-black px-2 py-1 rounded-full border
-                                ${quote.marginStatus === 'Healthy' ? 'bg-green-50 text-green-700 border-green-100' :
+                                <span className={`text-xs font-semibold px-1.5 py-0.5 rounded border ${quote.marginStatus === 'Healthy' ? 'bg-green-50 text-green-700 border-green-100' :
                                         quote.marginStatus === 'Warning' ? 'bg-orange-50 text-orange-700 border-orange-100' :
                                             'bg-red-50 text-red-700 border-red-100'}
                               `}>
@@ -153,57 +152,57 @@ export default function QuotationDetailPage() {
                             </div>
                         </div>
                         <CardContent className="p-0">
-                            <table className="w-full">
-                                <thead className="bg-gray-50/30 border-b border-gray-100">
+                            <DataGrid>
+                                <thead>
                                     <tr>
-                                        <th className="px-6 py-4 text-left text-[10px] font-bold text-gray-400 tracking-widest uppercase">Description</th>
-                                        <th className="px-6 py-4 text-center text-[10px] font-bold text-gray-400 tracking-widest uppercase">Qty</th>
-                                        <th className="px-6 py-4 text-right text-[10px] font-bold text-gray-400 tracking-widest uppercase">Price</th>
-                                        <th className="px-6 py-4 text-right text-[10px] font-bold text-gray-400 tracking-widest uppercase">Total</th>
+                                        <th>Description</th>
+                                        <th className="text-center">Qty</th>
+                                        <th className="text-right">Price</th>
+                                        <th className="text-right">Total</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-gray-50">
+                                <tbody>
                                     {(quote.items ?? []).map((item, idx) => (
-                                        <tr key={idx} className="hover:bg-gray-50 transition-colors">
-                                            <td className="px-6 py-4">
-                                                <div className="font-bold text-gray-900 text-sm">{item.productName}</div>
+                                        <tr key={idx}>
+                                            <td>
+                                                <div className="font-semibold text-gray-900">{item.productName}</div>
                                                 <div className="text-xs text-gray-500 mt-1">{item.description}</div>
                                             </td>
-                                            <td className="px-6 py-4 text-center text-sm font-medium text-gray-700">
+                                            <td className="text-center font-medium text-gray-700">
                                                 {item.quantity} {item.uom}
                                             </td>
-                                            <td className="px-6 py-4 text-right text-sm font-medium text-gray-700">
+                                            <td className="text-right font-medium text-gray-700">
                                                 {currencySymbol}{(item.unitPrice ?? 0).toLocaleString()}
                                             </td>
-                                            <td className="px-6 py-4 text-right">
-                                                <div className="text-sm font-bold text-gray-900">{currencySymbol}{(item.totalPrice ?? 0).toLocaleString()}</div>
+                                            <td className="text-right">
+                                                <div className="font-semibold text-gray-900">{currencySymbol}{(item.totalPrice ?? 0).toLocaleString()}</div>
                                                 {item.discount > 0 && (
-                                                    <div className="text-[10px] text-orange-600 font-bold">-{item.discount}% OFF</div>
+                                                    <div className="text-xs text-orange-600 font-semibold">-{item.discount}% OFF</div>
                                                 )}
                                             </td>
                                         </tr>
                                     ))}
                                 </tbody>
-                            </table>
+                            </DataGrid>
 
-                            <div className="p-6 bg-gray-50/30 border-t border-gray-100">
+                            <div className="p-3 bg-gray-50/30 border-t border-gray-100">
                                 <div className="flex flex-col items-end gap-2">
                                     <div className="flex justify-between w-64 text-sm">
                                         <span className="text-gray-500 font-medium">Subtotal</span>
-                                        <span className="font-bold text-gray-900">{currencySymbol}{(quote.subtotal ?? 0).toLocaleString()}</span>
+                                        <span className="font-semibold text-gray-900">{currencySymbol}{(quote.subtotal ?? 0).toLocaleString()}</span>
                                     </div>
                                     <div className="flex justify-between w-64 text-sm text-orange-600">
                                         <span className="font-medium">Total Discount</span>
-                                        <span className="font-bold">-{currencySymbol}{(quote.discountAmount ?? 0).toLocaleString()}</span>
+                                        <span className="font-semibold">-{currencySymbol}{(quote.discountAmount ?? 0).toLocaleString()}</span>
                                     </div>
                                     <div className="flex justify-between w-64 text-sm text-gray-700">
                                         <span className="font-medium">Tax</span>
-                                        <span className="font-bold">+{currencySymbol}{(quote.taxAmount ?? 0).toLocaleString()}</span>
+                                        <span className="font-semibold">+{currencySymbol}{(quote.taxAmount ?? 0).toLocaleString()}</span>
                                     </div>
                                     <div className="w-64 border-t border-gray-200 my-2 pt-2">
                                         <div className="flex justify-between items-center">
-                                            <span className="text-base font-black text-gray-900">Grand Total</span>
-                                            <span className="text-xl font-black text-blue-600">
+                                            <span className="text-base font-semibold text-gray-900">Grand Total</span>
+                                            <span className="text-xl font-semibold text-gray-900">
                                                 {currencySymbol}{(quote.totalAmount ?? 0).toLocaleString()}
                                             </span>
                                         </div>
@@ -214,9 +213,9 @@ export default function QuotationDetailPage() {
                     </Card>
 
                     {quote.notes && (
-                        <Card className="border-gray-200 shadow-sm">
+                        <Card className="border-gray-200">
                             <CardHeader className="py-4">
-                                <CardTitle className="text-sm font-bold text-gray-900">Additional Notes</CardTitle>
+                                <CardTitle className="text-sm font-semibold text-gray-900">Additional Notes</CardTitle>
                             </CardHeader>
                             <CardContent>
                                 <p className="text-sm text-gray-600 whitespace-pre-wrap">{quote.notes}</p>
@@ -226,19 +225,19 @@ export default function QuotationDetailPage() {
                 </div>
 
                 {/* Sidebar Info */}
-                <div className="space-y-6">
-                    <Card className="border-gray-200 shadow-sm">
+                <div className="space-y-2">
+                    <Card className="border-gray-200">
                         <CardHeader className="bg-gray-50/50 py-4 border-b border-gray-100">
-                            <CardTitle className="text-sm font-bold text-gray-900">Customer Info</CardTitle>
+                            <CardTitle className="text-sm font-semibold text-gray-900">Customer Info</CardTitle>
                         </CardHeader>
-                        <CardContent className="pt-6 space-y-4">
+                        <CardContent className="pt-3 space-y-2">
                             <div>
-                                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Customer</p>
-                                <p className="font-bold text-gray-900">{quote.customerName}</p>
+                                <p className="text-xs font-semibold text-gray-400 mb-1">Customer</p>
+                                <p className="font-semibold text-gray-900">{quote.customerName}</p>
                             </div>
                             {quote.contactPerson && (
                                 <div>
-                                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Contact Person</p>
+                                    <p className="text-xs font-semibold text-gray-400 mb-1">Contact Person</p>
                                     <p className="text-sm font-medium text-gray-700">{quote.contactPerson}</p>
                                 </div>
                             )}
@@ -254,38 +253,38 @@ export default function QuotationDetailPage() {
                         </CardContent>
                     </Card>
 
-                    <Card className="border-gray-200 shadow-sm">
+                    <Card className="border-gray-200">
                         <CardHeader className="bg-gray-50/50 py-4 border-b border-gray-100">
-                            <CardTitle className="text-sm font-bold text-gray-900">Key Dates</CardTitle>
+                            <CardTitle className="text-sm font-semibold text-gray-900">Key Dates</CardTitle>
                         </CardHeader>
-                        <CardContent className="pt-6 space-y-4">
+                        <CardContent className="pt-3 space-y-2">
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2 text-sm text-gray-600">
                                     <Calendar className="h-4 w-4 text-gray-400" /> Quotation Date
                                 </div>
-                                <span className="text-sm font-bold text-gray-900">{dateText(quote.quotationDate)}</span>
+                                <span className="text-sm font-semibold text-gray-900">{dateText(quote.quotationDate)}</span>
                             </div>
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2 text-sm text-gray-600">
                                     <Clock className="h-4 w-4 text-blue-400" /> Valid Until
                                 </div>
-                                <span className="text-sm font-bold text-blue-600">{dateText(quote.validUntil)}</span>
+                                <span className="text-sm font-semibold text-blue-600">{dateText(quote.validUntil)}</span>
                             </div>
                         </CardContent>
                     </Card>
 
                     <Card className="border-orange-50 bg-orange-50/20 shadow-none border">
                         <CardHeader className="py-4">
-                            <CardTitle className="text-sm font-bold text-orange-900">Payment & Terms</CardTitle>
+                            <CardTitle className="text-sm font-semibold text-orange-900">Payment & Terms</CardTitle>
                         </CardHeader>
-                        <CardContent className="space-y-4">
+                        <CardContent className="space-y-2">
                             <div>
-                                <p className="text-[10px] font-bold text-orange-700/60 uppercase tracking-widest mb-1">Payment Terms</p>
-                                <p className="text-sm font-bold text-orange-900">{quote.paymentTerms}</p>
+                                <p className="text-xs font-semibold text-orange-700/60 mb-1">Payment Terms</p>
+                                <p className="text-sm font-semibold text-orange-900">{quote.paymentTerms}</p>
                             </div>
                             <div>
-                                <p className="text-[10px] font-bold text-orange-700/60 uppercase tracking-widest mb-1">Delivery Terms</p>
-                                <p className="text-sm font-bold text-orange-900">{quote.deliveryTerms}</p>
+                                <p className="text-xs font-semibold text-orange-700/60 mb-1">Delivery Terms</p>
+                                <p className="text-sm font-semibold text-orange-900">{quote.deliveryTerms}</p>
                             </div>
                         </CardContent>
                     </Card>

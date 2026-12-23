@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -51,17 +53,14 @@ import {
   ArrowLeft,
   Search,
   CheckCircle2,
-  Calendar,
   Package,
-  User,
   Clock,
   TrendingUp,
   TrendingDown,
   Eye,
   Download,
   Award,
-  XCircle,
-  AlertTriangle
+  AlertTriangle,
 } from 'lucide-react';
 
 interface CompletedWorkOrder {
@@ -154,7 +153,7 @@ export default function CompletedWorkOrdersPage() {
 
   // Summary stats
   const totalCompleted = completedOrders.length;
-  const avgSuccessRate = completedOrders.reduce((sum, o) => sum + (Number(o.successRate) || 0), 0) / totalCompleted;
+  const avgSuccessRate = completedOrders.reduce((sum, o) => sum + (Number(o.successRate) || 0), 0) / (totalCompleted || 1);
   const onTimeDelivery = completedOrders.filter(o => o.varianceDays <= 0).length;
   const underBudget = completedOrders.filter(o => o.costVariance <= 0).length;
 
@@ -167,90 +166,89 @@ export default function CompletedWorkOrdersPage() {
   };
 
   return (
-    <div className="w-full px-3 py-2">
-      {isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
-      {loadError && !isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</div>)}
+    <div className="p-3">
+      {isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
+      {loadError && !isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
       {/* Inline Header */}
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-2 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <button
             onClick={() => router.back()}
             className="flex items-center gap-2 text-gray-600 hover:text-gray-900"
           >
-            <ArrowLeft className="h-5 w-5" />
+            <ArrowLeft className="h-4 w-4" />
             <span>Back</span>
           </button>
           <div className="h-6 w-px bg-gray-300" />
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Completed Work Orders</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Completed Work Orders</h1>
             <p className="text-sm text-gray-600">Successfully finished production work orders</p>
           </div>
         </div>
-        <button
+        <Button
           onClick={handleExportReport}
-          className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
         >
-          <Download className="h-4 w-4" />
+          <Download />
           Export Report
-        </button>
+        </Button>
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-green-900">Completed</span>
-            <CheckCircle2 className="h-5 w-5 text-green-600" />
+            <span className="text-sm font-medium text-gray-600">Completed</span>
+            <CheckCircle2 className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-green-900">{totalCompleted}</div>
-          <div className="text-xs text-green-700 mt-1">Last 30 days</div>
+          <div className="text-xl font-semibold text-gray-900">{totalCompleted}</div>
+          <div className="text-xs text-gray-600 mt-1">Last 30 days</div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-blue-900">Avg Success Rate</span>
-            <Award className="h-5 w-5 text-blue-600" />
+            <span className="text-sm font-medium text-gray-600">Avg Success Rate</span>
+            <Award className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-blue-900">{avgSuccessRate.toFixed(1)}%</div>
-          <div className="text-xs text-blue-700 mt-1">Quality metric</div>
+          <div className="text-xl font-semibold text-gray-900">{avgSuccessRate.toFixed(1)}%</div>
+          <div className="text-xs text-gray-600 mt-1">Quality metric</div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-purple-900">On-Time Delivery</span>
-            <Clock className="h-5 w-5 text-purple-600" />
+            <span className="text-sm font-medium text-gray-600">On-Time Delivery</span>
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-purple-900">{onTimeDelivery}</div>
-          <div className="text-xs text-purple-700 mt-1">{percentText(onTimeDelivery, totalCompleted, 0)}% of orders</div>
+          <div className="text-xl font-semibold text-gray-900">{onTimeDelivery}</div>
+          <div className="text-xs text-gray-600 mt-1">{percentText(onTimeDelivery, totalCompleted, 0)}% of orders</div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-orange-900">Under Budget</span>
-            <TrendingUp className="h-5 w-5 text-orange-600" />
+            <span className="text-sm font-medium text-gray-600">Under Budget</span>
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-orange-900">{underBudget}</div>
-          <div className="text-xs text-orange-700 mt-1">{percentText(underBudget, totalCompleted, 0)}% of orders</div>
+          <div className="text-xl font-semibold text-gray-900">{underBudget}</div>
+          <div className="text-xs text-gray-600 mt-1">{percentText(underBudget, totalCompleted, 0)}% of orders</div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col sm:flex-row gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search completed orders..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <select
             value={filterDelivery}
             onChange={(e) => setFilterDelivery(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             {deliveryStatuses.map(status => (
               <option key={status} value={status}>
@@ -261,7 +259,7 @@ export default function CompletedWorkOrdersPage() {
           <select
             value={filterPeriod}
             onChange={(e) => setFilterPeriod(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             {periods.map(period => (
               <option key={period} value={period}>
@@ -273,79 +271,79 @@ export default function CompletedWorkOrdersPage() {
       </div>
 
       {/* Work Orders Table */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Work Order
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Product
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Output
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Success Rate
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Duration
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Cost Variance
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Quality
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Delivery Status
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredOrders.map((order) => {
                 const deliveryInfo = getDeliveryBadge(order.deliveryStatus);
                 const DeliveryIcon = deliveryInfo.icon;
                 return (
-                  <tr key={order.id} className="hover:bg-gray-50">
-                    <td className="px-4 py-4">
+                  <tr key={order.id}>
+                    <td>
                       <div>
-                        <div className="text-sm font-medium text-gray-900">{order.workOrderNumber}</div>
+                        <div className="font-medium text-gray-900">{order.workOrderNumber}</div>
                         <div className="text-xs text-gray-500">{order.customerName}</div>
                       </div>
                     </td>
-                    <td className="px-4 py-4">
+                    <td>
                       <div>
-                        <div className="text-sm font-medium text-gray-900">{order.productName}</div>
+                        <div className="font-medium text-gray-900">{order.productName}</div>
                         <div className="text-xs text-gray-500">{order.productCode}</div>
                       </div>
                     </td>
-                    <td className="px-4 py-4">
+                    <td>
                       <div>
-                        <div className="text-sm font-medium text-green-900">{order.produced} {order.unit}</div>
+                        <div className="font-medium text-gray-900">{order.produced} {order.unit}</div>
                         <div className="text-xs text-gray-500">{order.quantity} ordered</div>
                         {order.rejected > 0 && (
                           <div className="text-xs text-red-600">{order.rejected} rejected</div>
                         )}
                       </div>
                     </td>
-                    <td className="px-4 py-4">
-                      <div className={`text-sm font-medium ${
-                        order.successRate >= 95 ? 'text-green-900' :
-                        order.successRate >= 90 ? 'text-blue-900' :
-                        'text-orange-900'
+                    <td>
+                      <div className={`font-medium ${
+                        order.successRate >= 95 ? 'text-gray-900' :
+                        order.successRate >= 90 ? 'text-gray-900' :
+                        'text-gray-900'
                       }`}>
                         {Number(order.successRate ?? 0).toFixed(1)}%
                       </div>
                     </td>
-                    <td className="px-4 py-4">
+                    <td>
                       <div>
-                        <div className="text-sm text-gray-900">{order.actualDuration} days</div>
+                        <div className="text-gray-900">{order.actualDuration} days</div>
                         <div className={`text-xs flex items-center gap-1 ${
                           order.varianceDays < 0 ? 'text-green-600' :
                           order.varianceDays === 0 ? 'text-gray-600' :
@@ -359,31 +357,31 @@ export default function CompletedWorkOrdersPage() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-4">
-                      <div className={`text-sm font-medium ${order.costVariance <= 0 ? 'text-green-900' : 'text-red-900'}`}>
+                    <td>
+                      <div className={`font-medium ${order.costVariance <= 0 ? 'text-gray-900' : 'text-gray-900'}`}>
                         {order.costVariance <= 0 ? '-' : '+'}₹{Math.abs(order.costVariance).toLocaleString()}
                       </div>
                       <div className="text-xs text-gray-500">
                         {percentText(Math.abs(order.costVariance), order.plannedCost, 1)}%
                       </div>
                     </td>
-                    <td className="px-4 py-4">
+                    <td>
                       <div className="flex items-center gap-1">
                         <Award className={`h-4 w-4 ${
                           order.qualityRating >= 4.8 ? 'text-yellow-500' :
                           order.qualityRating >= 4.5 ? 'text-blue-500' :
                           'text-gray-400'
                         }`} />
-                        <span className="text-sm font-medium text-gray-900">{Number(order.qualityRating ?? 0).toFixed(1)}</span>
+                        <span className="font-medium text-gray-900">{Number(order.qualityRating ?? 0).toFixed(1)}</span>
                       </div>
                     </td>
-                    <td className="px-4 py-4">
-                      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${deliveryInfo.color}`}>
+                    <td>
+                      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${deliveryInfo.color}`}>
                         <DeliveryIcon className="h-3 w-3" />
                         {deliveryInfo.label}
                       </span>
                     </td>
-                    <td className="px-4 py-4">
+                    <td>
                       <button
                         onClick={() => handleViewDetails(order.id)}
                         className="text-blue-600 hover:text-blue-900"
@@ -401,12 +399,12 @@ export default function CompletedWorkOrdersPage() {
                 );
               })}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* Footer Info */}
-      <div className="mt-4 text-sm text-gray-600">
+      <div className="mt-3 text-sm text-gray-600">
         Showing {filteredOrders.length} of {totalCompleted} completed work orders
       </div>
     </div>

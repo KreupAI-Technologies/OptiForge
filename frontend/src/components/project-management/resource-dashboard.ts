@@ -39,7 +39,7 @@ export function resourceDashboard(
   for (const l of loads) roles.set(l.role, [...(roles.get(l.role) ?? []), l.pct]);
   const byRole = [...roles.entries()]
     .map(([name, pcts]) => {
-      const allocated = r1(pcts.reduce((a, b) => a + b, 0) / pcts.length);
+      const allocated = r1(pcts.reduce((a, b) => a + b, 0) / (pcts.length || 1));
       return { name, people: pcts.length, allocated: Math.min(100, allocated), over: r1(Math.max(0, allocated - 100)), available: r1(Math.max(0, 100 - allocated)) };
     })
     .sort((a, b) => b.people - a.people);

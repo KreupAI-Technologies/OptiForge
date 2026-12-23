@@ -1,9 +1,27 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { LeaveService } from '@/services/leave.service';
 import { useRouter } from 'next/navigation';
-import { Plus, Search, Eye, Edit, Trash2, User, Users, Briefcase, Calendar, Mail, Phone, MapPin, TrendingUp, Download, ChevronLeft, ChevronRight, Award, Clock, Loader2 } from 'lucide-react';
+import {
+  Plus,
+  Search,
+  Eye,
+  Edit,
+  Trash2,
+  Users,
+  Calendar,
+  Mail,
+  Phone,
+  MapPin,
+  TrendingUp,
+  Download,
+  Award,
+  Clock,
+  Loader2,
+} from 'lucide-react';
 import { ExportEmployeesModal } from '@/components/hr/EmployeeDirectoryModals';
 import { exportToCsv } from '@/lib/export';
 import {
@@ -99,7 +117,6 @@ const employmentTypeLabels = {
   intern: 'Intern',
 };
 
-
 export default function EmployeesPage() {
   const router = useRouter();
   const [employees, setEmployees] = useState<Employee[]>([]);
@@ -108,8 +125,6 @@ export default function EmployeesPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [departmentFilter, setDepartmentFilter] = useState<string>('all');
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
 
   // Modal states
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
@@ -157,9 +172,6 @@ export default function EmployeesPage() {
     return matchesSearch && matchesStatus && matchesDepartment;
   });
 
-  const totalPages = Math.ceil(filteredEmployees.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedEmployees = filteredEmployees.slice(startIndex, startIndex + itemsPerPage);
 
   const stats = {
     totalEmployees: employees.length,
@@ -189,9 +201,9 @@ export default function EmployeesPage() {
   // Show loading state
   if (loading) {
     return (
-      <div className="w-full h-full px-3 py-2 w-full max-w-full flex items-center justify-center">
+      <div className="w-full h-full px-3 py-2 max-w-full flex items-center justify-center">
         <div className="flex flex-col items-center gap-2">
-          <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+          <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
           <p className="text-gray-600">Loading employees...</p>
         </div>
       </div>
@@ -201,91 +213,90 @@ export default function EmployeesPage() {
   // Show error state
   if (error) {
     return (
-      <div className="w-full h-full px-3 py-2 w-full max-w-full flex items-center justify-center">
+      <div className="w-full h-full px-3 py-2 max-w-full flex items-center justify-center">
         <div className="flex flex-col items-center gap-2 text-center">
-          <div className="text-red-500 text-lg font-medium">{error}</div>
-          <button
+          <div className="text-red-500 text-base font-medium">{error}</div>
+          <Button
             onClick={() => window.location.reload()}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
             Retry
-          </button>
+          </Button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="w-full h-full px-3 py-2 w-full max-w-full">
+    <div className="p-3">
       {/* Stats */}
-      <div className="mb-3 flex items-start gap-2">
+      <div className="mb-2 flex items-start gap-2">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2 flex-1">
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-blue-600">Total Employees</p>
-                <p className="text-2xl font-bold text-blue-900 mt-1">{stats.totalEmployees}</p>
+                <p className="text-sm font-medium text-gray-600">Total Employees</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalEmployees}</p>
               </div>
-              <Users className="h-8 w-8 text-blue-600" />
+              <Users className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-green-600">Active</p>
-                <p className="text-2xl font-bold text-green-900 mt-1">{stats.activeEmployees}</p>
+                <p className="text-sm font-medium text-gray-600">Active</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.activeEmployees}</p>
               </div>
-              <TrendingUp className="h-8 w-8 text-green-600" />
+              <TrendingUp className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-yellow-600">On Leave</p>
-                <p className="text-2xl font-bold text-yellow-900 mt-1">{stats.onLeave}</p>
+                <p className="text-sm font-medium text-gray-600">On Leave</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.onLeave}</p>
               </div>
-              <Calendar className="h-8 w-8 text-yellow-600" />
+              <Calendar className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-purple-600">New This Month</p>
-                <p className="text-2xl font-bold text-purple-900 mt-1">{stats.newThisMonth}</p>
+                <p className="text-sm font-medium text-gray-600">New This Month</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.newThisMonth}</p>
               </div>
-              <Award className="h-8 w-8 text-purple-600" />
+              <Award className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>
 
-        <button
+        <Button
           onClick={() => router.push('/hr/employees/add')}
-          className="flex items-center space-x-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors h-fit flex-shrink-0"
+          className="flex-shrink-0"
         >
-          <Plus className="h-5 w-5" />
+          <Plus />
           <span>Add Employee</span>
-        </button>
+        </Button>
       </div>
 
       {/* Filters */}
       <div className="flex gap-2 mb-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
           <input
             type="text"
             placeholder="Search by name, ID, email, position..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
         <select
           value={departmentFilter}
           onChange={(e) => setDepartmentFilter(e.target.value)}
-          className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="h-8 rounded border border-gray-300 px-2 text-sm"
         >
           <option value="all">All Departments</option>
           {departments.map((dept) => (
@@ -297,7 +308,7 @@ export default function EmployeesPage() {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="h-8 rounded border border-gray-300 px-2 text-sm"
         >
           <option value="all">All Status</option>
           <option value="active">Active</option>
@@ -305,44 +316,41 @@ export default function EmployeesPage() {
           <option value="inactive">Inactive</option>
           <option value="terminated">Terminated</option>
         </select>
-        <button
+        <Button
+          variant="outline"
           onClick={() => setIsExportModalOpen(true)}
-          className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
         >
-          <Download className="h-4 w-4" />
+          <Download />
           <span>Export</span>
-        </button>
+        </Button>
       </div>
 
       {/* Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid importer="employees" search={false}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Employee</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Contact</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Position</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Salary</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Leave Balance</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                <th>Employee</th>
+                <th>Contact</th>
+                <th>Position</th>
+                <th>Type</th>
+                <th>Salary</th>
+                <th>Leave Balance</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
-              {paginatedEmployees.map((emp) => (
-                <tr key={emp.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+            <tbody>
+              {filteredEmployees.map((emp) => (
+                <tr key={emp.id}>
+                  <td>
                     <div className="flex items-start space-x-3">
-                      <div className="h-10 w-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center flex-shrink-0">
-                        <User className="h-5 w-5 text-white" />
-                      </div>
                       <div>
                         <div className="font-semibold text-gray-900">
                           {emp.firstName} {emp.lastName}
                         </div>
-                        <div className="text-sm text-gray-500">{emp.employeeId}</div>
+                        <div className="text-gray-500">{emp.employeeId}</div>
                         <div className="text-xs text-gray-400 mt-0.5 flex items-center">
                           <MapPin className="h-3 w-3 mr-1" />
                           {emp.location}
@@ -350,7 +358,7 @@ export default function EmployeesPage() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="text-xs text-gray-500 flex items-center">
                       <Mail className="h-3 w-3 mr-1" />
                       {emp.email}
@@ -363,110 +371,71 @@ export default function EmployeesPage() {
                       Joined: {emp.joinDate}
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="font-medium text-gray-900">{emp.position}</div>
-                    <div className="text-sm text-gray-600">{emp.department}</div>
+                    <div className="text-gray-600">{emp.department}</div>
                     <div className="text-xs text-gray-500 mt-1">
                       Reports to: {emp.manager}
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <span className={`px-2.5 py-1 text-xs font-semibold rounded-full ${employmentTypeColors[emp.employmentType]}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${employmentTypeColors[emp.employmentType]}`}>
                       {employmentTypeLabels[emp.employmentType]}
                     </span>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm font-semibold text-gray-900">
+                  <td>
+                    <div className="font-semibold text-gray-900">
                       {emp.salary > 0 ? `₹${(emp.salary ?? 0).toLocaleString('en-IN')}` : '—'}
                     </div>
                     <div className="text-xs text-gray-500 mt-1">CTC</div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex items-center space-x-1">
                       <Clock className="h-4 w-4 text-blue-500" />
-                      <span className="font-semibold text-blue-900">{emp.leaveBalance == null ? '—' : `${emp.leaveBalance} days`}</span>
+                      <span className="font-semibold text-gray-900">{emp.leaveBalance == null ? '—' : `${emp.leaveBalance} days`}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[emp.status]}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[emp.status]}`}>
                       {statusLabels[emp.status]}
                     </span>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex items-center space-x-1">
-                      <button
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => router.push(`/hr/employees/view/${emp.id}`)}
-                        className="flex items-center space-x-1 px-3 py-1.5 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors text-sm font-medium"
-
                       >
-                        <Eye className="h-4 w-4" />
+                        <Eye />
                         <span>View</span>
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => router.push(`/hr/employees/edit/${emp.id}`)}
-                        className="flex items-center space-x-1 px-3 py-1.5 text-green-600 bg-green-50 hover:bg-green-100 rounded-lg transition-colors text-sm font-medium"
-
                       >
-                        <Edit className="h-4 w-4" />
+                        <Edit />
                         <span>Edit</span>
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => handleDelete(emp.id)}
-                        className="flex items-center space-x-1 px-3 py-1.5 text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors text-sm font-medium"
-
+                        className="text-red-700"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 />
                         <span>Delete</span>
-                      </button>
+                      </Button>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         {/* Pagination */}
-        <div className="px-3 py-2 border-t border-gray-200 flex items-center justify-between">
-          <div className="text-sm text-gray-700">
-            Showing {startIndex + 1} to {Math.min(startIndex + itemsPerPage, filteredEmployees.length)} of{' '}
-            {filteredEmployees.length} items
-          </div>
-          <div className="flex items-center space-x-2">
-            <button
-              onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-              disabled={currentPage === 1}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <div className="flex items-center space-x-1">
-              {Array.from({ length: totalPages }, (_, i) => i + 1)
-                .filter((page) => {
-                  return page === 1 || page === totalPages || (page >= currentPage - 1 && page <= currentPage + 1);
-                })
-                .map((page, index, array) => (
-                  <div key={page} className="flex items-center">
-                    {index > 0 && array[index - 1] !== page - 1 && <span className="px-2 text-gray-400">...</span>}
-                    <button
-                      onClick={() => setCurrentPage(page)}
-                      className={`px-3 py-1 rounded-lg ${currentPage === page ? 'bg-blue-600 text-white' : 'border border-gray-300 hover:bg-gray-50'
-                        }`}
-                    >
-                      {page}
-                    </button>
-                  </div>
-                ))}
-            </div>
-            <button
-              onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-              disabled={currentPage === totalPages}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
       </div>
 
       {/* Export Modal */}

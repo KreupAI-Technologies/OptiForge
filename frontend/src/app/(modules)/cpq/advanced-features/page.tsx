@@ -1,5 +1,7 @@
 'use client';
 
+import { cn } from '@/lib/utils';
+import { buttonVariants } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import {
   Sparkles,
@@ -260,16 +262,16 @@ const apiDocumentToComponent = (d: ApiGeneratedDocument): GeneratedDocument => (
 
 function LinkPanel({ intro, links }: { intro: string; links: { href: string; label: string; text: string }[] }) {
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-4">
-      <p className="mb-3 text-sm text-gray-600">{intro}</p>
+    <div className="rounded-lg border border-gray-200 bg-white p-3">
+      <p className="mb-2 text-sm text-gray-600">{intro}</p>
       <div className="grid gap-2 md:grid-cols-3">
         {links.map((l) => (
-          <Link key={l.href} href={l.href} className="flex items-start justify-between gap-2 rounded-lg border border-gray-200 p-3 hover:border-blue-400 hover:bg-blue-50">
+          <Link key={l.href} href={l.href} className={cn(buttonVariants({ variant: 'outline' }), 'justify-between')}>
             <span>
               <span className="block font-medium text-gray-900">{l.label}</span>
               <span className="block text-xs text-gray-500">{l.text}</span>
             </span>
-            <ArrowRight className="h-4 w-4 shrink-0 text-gray-400" />
+            <ArrowRight />
           </Link>
         ))}
       </div>
@@ -909,22 +911,22 @@ export default function CPQAdvancedFeaturesPage() {
   const activeFeature = features.find((f) => f.id === activeTab);
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <div className="flex items-center space-x-3 mb-2">
-          <Sparkles className="h-8 w-8 text-blue-600" />
-          <h1 className="text-3xl font-bold text-gray-900">CPQ Advanced Features</h1>
+          <Sparkles className="h-5 w-5 text-blue-600" />
+          <h1 className="text-xl font-semibold text-gray-900">CPQ Advanced Features</h1>
         </div>
         <p className="text-gray-600">
-          Enterprise-grade CPQ capabilities including pricing automation, approval workflows, document generation, and margin analytics
+          CPQ capabilities including pricing automation, approval workflows, document generation, and margin analytics
         </p>
       </div>
 
       {/* Live CPQ Overview KPIs */}
-      <div className="mb-3">
+      <div className="mb-2">
         {summaryLoading ? (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
             {[0, 1, 2, 3].map((i) => (
               <div key={i} className="h-20 bg-gray-100 rounded-lg border border-gray-200 animate-pulse" />
             ))}
@@ -934,12 +936,12 @@ export default function CPQAdvancedFeaturesPage() {
             Unable to load live CPQ overview. {summaryError}
           </div>
         ) : summary ? (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
             <div className="rounded-lg border border-gray-200 bg-white p-3">
               <div className="flex items-center gap-2 text-gray-500 text-xs font-medium">
                 <FileText className="h-4 w-4" /> Total Quotes
               </div>
-              <div className="mt-1 text-2xl font-bold text-gray-900">
+              <div className="mt-1 text-xl font-semibold text-gray-900">
                 {(summary.quoteMetrics?.total ?? 0).toLocaleString()}
               </div>
             </div>
@@ -947,7 +949,7 @@ export default function CPQAdvancedFeaturesPage() {
               <div className="flex items-center gap-2 text-gray-500 text-xs font-medium">
                 <DollarSign className="h-4 w-4" /> Pipeline Value
               </div>
-              <div className="mt-1 text-2xl font-bold text-gray-900">
+              <div className="mt-1 text-xl font-semibold text-gray-900">
                 ${(summary.valueMetrics?.totalPipelineValue ?? 0).toLocaleString()}
               </div>
             </div>
@@ -955,7 +957,7 @@ export default function CPQAdvancedFeaturesPage() {
               <div className="flex items-center gap-2 text-gray-500 text-xs font-medium">
                 <TrendingUp className="h-4 w-4" /> Win Rate
               </div>
-              <div className="mt-1 text-2xl font-bold text-gray-900">
+              <div className="mt-1 text-xl font-semibold text-gray-900">
                 {(summary.performanceMetrics?.winRate ?? 0).toFixed(1)}%
               </div>
             </div>
@@ -963,7 +965,7 @@ export default function CPQAdvancedFeaturesPage() {
               <div className="flex items-center gap-2 text-gray-500 text-xs font-medium">
                 <CheckCircle className="h-4 w-4" /> Avg Deal Size
               </div>
-              <div className="mt-1 text-2xl font-bold text-gray-900">
+              <div className="mt-1 text-xl font-semibold text-gray-900">
                 ${(summary.valueMetrics?.avgDealSize ?? 0).toLocaleString()}
               </div>
             </div>
@@ -972,7 +974,7 @@ export default function CPQAdvancedFeaturesPage() {
       </div>
 
       {/* Feature Navigation */}
-      <div className="bg-white rounded-lg border border-gray-200 mb-3 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 mb-2 overflow-hidden">
         <div className="grid grid-cols-7 divide-x divide-gray-200">
           {features.map((feature) => {
             const Icon = feature.icon;
@@ -982,7 +984,7 @@ export default function CPQAdvancedFeaturesPage() {
               <button
                 key={feature.id}
                 onClick={() => setActiveTab(feature.id)}
-                className={`p-4 transition-all ${
+                className={`p-4 ${
                   isActive
                     ? `${feature.bg} border-b-4 border-current ${feature.color}`
                     : 'hover:bg-gray-50 text-gray-600'
@@ -1004,13 +1006,10 @@ export default function CPQAdvancedFeaturesPage() {
 
       {/* Feature Description */}
       {activeFeature && (
-        <div className={`mb-3 ${activeFeature.bg} rounded-lg border border-gray-200 p-3`}>
+        <div className={`mb-2 ${activeFeature.bg} rounded-lg border border-gray-200 p-3`}>
           <div className="flex items-start space-x-3">
-            <div className="p-2 bg-white rounded-lg">
-              <activeFeature.icon className={`h-6 w-6 ${activeFeature.color}`} />
-            </div>
             <div>
-              <h2 className={`text-lg font-bold ${activeFeature.color} mb-1`}>{activeFeature.name}</h2>
+              <h2 className={`text-base font-semibold ${activeFeature.color} mb-1`}>{activeFeature.name}</h2>
               <p className="text-sm text-gray-700">{activeFeature.description}</p>
             </div>
           </div>
@@ -1022,18 +1021,18 @@ export default function CPQAdvancedFeaturesPage() {
         {activeTab === 'pricing-rules' && (
           <>
             {rulesLoading && (
-              <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+              <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
                 <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
                 Loading pricing rules…
               </div>
             )}
             {rulesError && !rulesLoading && (
-              <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                 {rulesError}
               </div>
             )}
             {rulesActionError && (
-              <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                 {rulesActionError}
               </div>
             )}
@@ -1077,13 +1076,13 @@ export default function CPQAdvancedFeaturesPage() {
         {activeTab === 'version-control' && (
           <>
             {versionsLoading && (
-              <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+              <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
                 <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
                 Loading pricing versions…
               </div>
             )}
             {versionsError && !versionsLoading && (
-              <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                 {versionsError}
               </div>
             )}
@@ -1141,13 +1140,13 @@ export default function CPQAdvancedFeaturesPage() {
         {activeTab === 'approvals' && (
           <>
             {thresholdsLoading && (
-              <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+              <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
                 <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
                 Loading approval matrix…
               </div>
             )}
             {thresholdsError && !thresholdsLoading && (
-              <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                 {thresholdsError}
               </div>
             )}
@@ -1181,18 +1180,18 @@ export default function CPQAdvancedFeaturesPage() {
         {activeTab === 'documents' && (
           <>
             {documentsLoading && (
-              <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+              <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
                 <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
                 Loading document templates and documents…
               </div>
             )}
             {documentsError && !documentsLoading && (
-              <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                 {documentsError}
               </div>
             )}
             {documentsActionError && (
-              <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                 {documentsActionError}
               </div>
             )}
@@ -1266,13 +1265,13 @@ export default function CPQAdvancedFeaturesPage() {
         {activeTab === 'margin-analysis' && (
           <>
             {guardrailsLoading && (
-              <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+              <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
                 <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
                 Loading margin guardrails…
               </div>
             )}
             {guardrailsError && !guardrailsLoading && (
-              <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                 {guardrailsError}
               </div>
             )}

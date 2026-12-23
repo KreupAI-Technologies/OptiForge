@@ -57,8 +57,8 @@ export const StepIndicator: React.FC<StepIndicatorProps> = ({
         </span>
         <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
           <div
-            className="h-full bg-blue-600 transition-all duration-300"
-            style={{ width: `${((currentStep + 1) / steps.length) * 100}%` }}
+            className="h-full bg-blue-600"
+            style={{ width: `${((currentStep + 1) / (steps.length || 1)) * 100}%` }}
           />
         </div>
       </div>
@@ -79,14 +79,10 @@ export const StepIndicator: React.FC<StepIndicatorProps> = ({
               <button
                 onClick={() => clickable && onStepClick!(index)}
                 disabled={!clickable}
-                className={`
-                  flex flex-col items-center gap-2
-                  ${clickable ? 'cursor-pointer' : 'cursor-default'}
+                className={`flex flex-col items-center gap-2 ${clickable ? 'cursor-pointer' : 'cursor-default'}
                 `}
               >
-                <div className={`
-                  flex items-center justify-center w-10 h-10 rounded-full border-2 transition-all
-                  ${complete
+                <div className={`flex items-center justify-center w-10 h-10 rounded-full border-2 ${complete
                     ? 'bg-blue-600 border-blue-600'
                     : current
                     ? 'border-blue-600 bg-white'
@@ -94,7 +90,7 @@ export const StepIndicator: React.FC<StepIndicatorProps> = ({
                   }
                 `}>
                   {complete ? (
-                    <Check className="h-5 w-5 text-white" />
+                    <Check className="h-4 w-4 text-white" />
                   ) : Icon ? (
                     <Icon className={`h-5 w-5 ${current ? 'text-blue-600' : 'text-gray-400'}`} />
                   ) : (
@@ -132,15 +128,9 @@ export const StepIndicator: React.FC<StepIndicatorProps> = ({
               key={step.id}
               onClick={() => clickable && onStepClick!(index)}
               disabled={!clickable}
-              className={`
-                flex items-start gap-2 w-full text-left
-                ${clickable ? 'cursor-pointer hover:bg-gray-50' : 'cursor-default'}
-                p-3 rounded-lg transition-colors
-              `}
+              className={`flex items-start gap-2 w-full text-left ${clickable ? 'cursor-pointer hover:bg-gray-50' : 'cursor-default'} p-3 rounded-lg transition-colors`}
             >
-              <div className={`
-                flex items-center justify-center w-8 h-8 rounded-full flex-shrink-0
-                ${complete
+              <div className={`flex items-center justify-center w-8 h-8 rounded-full flex-shrink-0 ${complete
                   ? 'bg-blue-600'
                   : current
                   ? 'bg-blue-100 ring-2 ring-blue-600'
@@ -187,14 +177,10 @@ export const StepIndicator: React.FC<StepIndicatorProps> = ({
               <button
                 onClick={() => clickable && onStepClick!(index)}
                 disabled={!clickable}
-                className={`
-                  flex items-center gap-3
-                  ${clickable ? 'cursor-pointer' : 'cursor-default'}
+                className={`flex items-center gap-3 ${clickable ? 'cursor-pointer' : 'cursor-default'}
                 `}
               >
-                <div className={`
-                  flex items-center justify-center w-10 h-10 rounded-full flex-shrink-0
-                  ${complete
+                <div className={`flex items-center justify-center w-10 h-10 rounded-full flex-shrink-0 ${complete
                     ? 'bg-blue-600'
                     : current
                     ? 'bg-blue-100 ring-2 ring-blue-600'
@@ -202,7 +188,7 @@ export const StepIndicator: React.FC<StepIndicatorProps> = ({
                   }
                 `}>
                   {complete ? (
-                    <Check className="h-5 w-5 text-white" />
+                    <Check className="h-4 w-4 text-white" />
                   ) : Icon ? (
                     <Icon className={`h-5 w-5 ${current ? 'text-blue-600' : 'text-gray-500'}`} />
                   ) : (
@@ -221,7 +207,7 @@ export const StepIndicator: React.FC<StepIndicatorProps> = ({
                 </div>
               </button>
               {index < steps.length - 1 && (
-                <div className={`flex-1 h-0.5 mx-4 ${complete ? 'bg-blue-600' : 'bg-gray-300'}`} />
+                <div className={`flex-1 h-0.5 mx-3 ${complete ? 'bg-blue-600' : 'bg-gray-300'}`} />
               )}
             </li>
           )

@@ -1,12 +1,30 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
-  Save, Eye, FileText, Tag, Users, Globe, Lock, AlertCircle,
-  Plus, X, Upload, Link, Image, Code, List, Bold, Italic,
-  Underline, Heading2, Quote, BookOpen, Edit3
-} from 'lucide-react'
+  Save,
+  Eye,
+  Users,
+  Globe,
+  Lock,
+  AlertCircle,
+  Plus,
+  X,
+  Upload,
+  Link,
+  Image,
+  Code,
+  List,
+  Bold,
+  Italic,
+  Underline,
+  Heading2,
+  Quote,
+  BookOpen,
+  Edit3,
+} from 'lucide-react';
 import { KnowledgeBaseService } from '@/services/support.service'
 import { AttachmentsService } from '@/services/attachments.service'
 import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
@@ -192,34 +210,34 @@ export default function CreateKnowledgeArticle() {
   }
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Create Knowledge Article</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Create Knowledge Article</h1>
           <p className="text-gray-600 mt-1">Write and publish articles to help users</p>
         </div>
         <div className="flex items-center gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={() => setPreview(p => !p)}
-            className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
           >
             {preview ? <Edit3 className="h-4 w-4 inline mr-2" /> : <Eye className="h-4 w-4 inline mr-2" />}
             {preview ? 'Edit' : 'Preview'}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={() => handleSubmit('draft')}
             disabled={submittingStatus !== null}
-            className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <Save className="h-4 w-4 inline mr-2" />
+            <Save />
             {submittingStatus === 'draft' ? 'Saving…' : 'Save Draft'}
-          </button>
+          </Button>
         </div>
       </div>
 
       {submitError && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {submitError}
         </div>
@@ -228,27 +246,26 @@ export default function CreateKnowledgeArticle() {
       {/* Guidelines */}
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
         <div className="flex items-start gap-3">
-          <BookOpen className="h-5 w-5 text-blue-600 mt-0.5 flex-shrink-0" />
+          <BookOpen className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
           <div>
             <h3 className="text-sm font-semibold text-blue-900 mb-2">Writing Effective Knowledge Articles</h3>
             <ul className="text-sm text-blue-800 space-y-1">
               <li>• Use clear, concise language and avoid jargon when possible</li>
               <li>• Include step-by-step instructions with screenshots or examples</li>
               <li>• Add relevant tags to improve searchability</li>
-              <li>• Link to related articles for comprehensive coverage</li>
+              <li>• Link to related articles for coverage</li>
               <li>• Review and update articles regularly to keep information current</li>
             </ul>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
         {/* Main Content - Left Column */}
         <div className="lg:col-span-2 space-y-3">
           {/* Basic Information */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-            <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <FileText className="h-5 w-5 text-purple-600" />
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Article Details
             </h2>
 
@@ -262,7 +279,7 @@ export default function CreateKnowledgeArticle() {
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                   placeholder="Enter a clear, descriptive title"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -274,7 +291,7 @@ export default function CreateKnowledgeArticle() {
                   <select
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value, subcategory: '' })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="">Select Category</option>
                     {categories.map(cat => (
@@ -291,7 +308,7 @@ export default function CreateKnowledgeArticle() {
                     value={formData.subcategory}
                     onChange={(e) => setFormData({ ...formData, subcategory: e.target.value })}
                     disabled={!formData.category}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent disabled:bg-gray-100"
+                    className="h-8 w-full disabled:bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="">Select Subcategory</option>
                     {selectedCategory?.subcategories.map(sub => (
@@ -310,15 +327,15 @@ export default function CreateKnowledgeArticle() {
                   onChange={(e) => setFormData({ ...formData, summary: e.target.value })}
                   placeholder="Brief summary of the article (2-3 sentences)"
                   rows={2}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
           </div>
 
           {/* Content Editor */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-            <h2 className="text-lg font-semibold text-gray-900 mb-2">Article Content *</h2>
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Article Content *</h2>
 
             {/* Formatting Toolbar */}
             {!preview && (
@@ -334,23 +351,24 @@ export default function CreateKnowledgeArticle() {
                   ['image', Image, 'Image'],
                   ['code', Code, 'Code'],
                 ] as const).map(([kind, Icon, label]) => (
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     key={kind}
                     type="button"
                     title={label}
                     onClick={() => applyFormat(kind)}
-                    className="p-2 hover:bg-gray-200 rounded transition-colors"
                   >
-                    <Icon className="h-4 w-4 text-gray-600" />
-                  </button>
+                    <Icon />
+                  </Button>
                 ))}
               </div>
             )}
 
             {preview ? (
-              <div className="min-h-[20rem] w-full px-4 py-3 border border-gray-200 rounded-lg bg-gray-50">
-                {formData.title && <h1 className="text-2xl font-bold text-gray-900 mb-2">{formData.title}</h1>}
-                {formData.summary && <p className="text-gray-600 italic mb-3">{formData.summary}</p>}
+              <div className="min-h-[20rem] w-full px-3 py-2 border border-gray-200 rounded-lg bg-gray-50">
+                {formData.title && <h1 className="text-xl font-semibold text-gray-900 mb-2">{formData.title}</h1>}
+                {formData.summary && <p className="text-gray-600 italic mb-2">{formData.summary}</p>}
                 {formData.content ? (
                   <pre className="whitespace-pre-wrap font-sans text-sm text-gray-800">{formData.content}</pre>
                 ) : (
@@ -364,7 +382,7 @@ export default function CreateKnowledgeArticle() {
                 onChange={(e) => setFormData({ ...formData, content: e.target.value })}
                 placeholder="Write your article content here. Use markdown formatting for headings, lists, code blocks, etc."
                 rows={20}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent font-mono text-sm"
+                className="py-1.5 w-full font-mono rounded border border-gray-300 px-2 text-sm"
               />
             )}
 
@@ -374,9 +392,8 @@ export default function CreateKnowledgeArticle() {
           </div>
 
           {/* Attachments */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-            <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Upload className="h-5 w-5 text-purple-600" />
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Attachments
             </h2>
 
@@ -384,9 +401,9 @@ export default function CreateKnowledgeArticle() {
               onDragOver={(e) => { e.preventDefault(); setDragOver(true) }}
               onDragLeave={() => setDragOver(false)}
               onDrop={(e) => { e.preventDefault(); setDragOver(false); addFiles(e.dataTransfer.files) }}
-              className={`border-2 border-dashed rounded-lg p-8 text-center ${dragOver ? 'border-purple-400 bg-purple-50' : 'border-gray-300'}`}
+              className={`border-2 border-dashed rounded-lg p-3 text-center ${dragOver ? 'border-purple-400 bg-purple-50' : 'border-gray-300'}`}
             >
-              <Upload className="h-12 w-12 text-gray-400 mx-auto mb-3" />
+              <Upload className="h-5 w-5 text-gray-400 mx-auto mb-3" />
               <p className="text-sm text-gray-600 mb-2">
                 Drag and drop files here, or click to browse
               </p>
@@ -401,13 +418,14 @@ export default function CreateKnowledgeArticle() {
                 className="hidden"
                 onChange={(e) => { addFiles(e.target.files); e.target.value = '' }}
               />
-              <button
+              <Button
+                variant="outline"
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="mt-4 px-4 py-2 text-sm font-medium text-purple-600 bg-purple-50 rounded-lg hover:bg-purple-100"
+                className="mt-3"
               >
                 Choose Files
-              </button>
+              </Button>
             </div>
             {files.length > 0 && (
               <ul className="mt-3 space-y-1">
@@ -425,11 +443,10 @@ export default function CreateKnowledgeArticle() {
         </div>
 
         {/* Sidebar - Right Column */}
-        <div className="space-y-3">
+        <div className="space-y-2">
           {/* Publishing Options */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-            <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Globe className="h-5 w-5 text-purple-600" />
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Publishing
             </h2>
 
@@ -485,7 +502,7 @@ export default function CreateKnowledgeArticle() {
                 <select
                   value={formData.author}
                   onChange={(e) => setFormData({ ...formData, author: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select Author</option>
                   <option value="current">Current User</option>
@@ -493,29 +510,28 @@ export default function CreateKnowledgeArticle() {
                 </select>
               </div>
 
-              <div className="pt-4 border-t border-gray-200 space-y-3">
-                <button
+              <div className="pt-3 border-t border-gray-200 space-y-2">
+                <Button
                   onClick={() => handleSubmit('review')}
                   disabled={submittingStatus !== null}
-                  className="w-full px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg hover:from-blue-700 hover:to-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full"
                 >
                   {submittingStatus === 'review' ? 'Submitting…' : 'Submit for Review'}
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={() => handleSubmit('published')}
                   disabled={submittingStatus !== null}
-                  className="w-full px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-green-600 to-emerald-600 rounded-lg hover:from-green-700 hover:to-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full"
                 >
                   {submittingStatus === 'published' ? 'Publishing…' : 'Publish Now'}
-                </button>
+                </Button>
               </div>
             </div>
           </div>
 
           {/* Tags */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-            <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Tag className="h-5 w-5 text-purple-600" />
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Tags
             </h2>
 
@@ -527,21 +543,20 @@ export default function CreateKnowledgeArticle() {
                   onChange={(e) => setCurrentTag(e.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addTag())}
                   placeholder="Add tag"
-                  className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                 />
-                <button
+                <Button
                   onClick={addTag}
-                  className="px-3 py-2 text-sm font-medium text-white bg-purple-600 rounded-lg hover:bg-purple-700"
                 >
-                  <Plus className="h-4 w-4" />
-                </button>
+                  <Plus />
+                </Button>
               </div>
 
               <div className="flex flex-wrap gap-2">
                 {(formData.tags ?? []).map((tag, idx) => (
                   <span
                     key={idx}
-                    className="inline-flex items-center gap-1 px-3 py-1 bg-purple-100 text-purple-800 text-sm rounded-full border border-purple-200"
+                    className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-purple-100 text-purple-800 text-xs rounded border border-purple-200"
                   >
                     {tag}
                     <button onClick={() => removeTag(tag)} className="hover:text-purple-900">
@@ -558,9 +573,8 @@ export default function CreateKnowledgeArticle() {
           </div>
 
           {/* Related Articles */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-            <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Link className="h-5 w-5 text-purple-600" />
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Related Articles
             </h2>
 
@@ -572,14 +586,13 @@ export default function CreateKnowledgeArticle() {
                   onChange={(e) => setCurrentArticle(e.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addRelatedArticle())}
                   placeholder="Article ID or URL"
-                  className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                 />
-                <button
+                <Button
                   onClick={addRelatedArticle}
-                  className="px-3 py-2 text-sm font-medium text-white bg-purple-600 rounded-lg hover:bg-purple-700"
                 >
-                  <Plus className="h-4 w-4" />
-                </button>
+                  <Plus />
+                </Button>
               </div>
 
               <div className="space-y-2">
@@ -599,9 +612,8 @@ export default function CreateKnowledgeArticle() {
           </div>
 
           {/* Reviewers */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-            <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Users className="h-5 w-5 text-purple-600" />
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Reviewers
             </h2>
 
@@ -610,17 +622,16 @@ export default function CreateKnowledgeArticle() {
                 <select
                   value={currentReviewer}
                   onChange={(e) => setCurrentReviewer(e.target.value)}
-                  className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select Reviewer</option>
                   <EmployeeOptions value={currentReviewer} />
                 </select>
-                <button
+                <Button
                   onClick={addReviewer}
-                  className="px-3 py-2 text-sm font-medium text-white bg-purple-600 rounded-lg hover:bg-purple-700"
                 >
-                  <Plus className="h-4 w-4" />
-                </button>
+                  <Plus />
+                </Button>
               </div>
 
               <div className="space-y-2">

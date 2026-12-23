@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { BarChart3, Users, TrendingUp, Clock, AlertTriangle } from 'lucide-react';
+import { Users, TrendingUp, Clock, AlertTriangle } from 'lucide-react';
 import Link from 'next/link';
 import { HrTalentService, type SuccessionBenchRow } from '@/services/hr-talent.service';
 
@@ -65,10 +65,9 @@ export default function Page() {
   const retirementRisks = rows.filter(b => b.retirementRisk).length;
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-          <BarChart3 className="h-6 w-6 text-teal-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
           Bench Strength
         </h1>
         <p className="text-sm text-gray-600 mt-1">
@@ -77,80 +76,80 @@ export default function Page() {
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading…
         </div>
       )}
       {!isLoading && !loadError && rows.length === 0 && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700">
           No succession plans yet.{' '}
           <Link href="/hr/succession/plans/create" className="font-medium text-teal-700 hover:underline">Create a succession plan</Link>.
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg shadow-sm border border-green-200 p-3">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-green-600 uppercase tracking-wide">Strong</p>
-              <p className="text-3xl font-bold text-green-900 mt-1">{strongBench}</p>
+              <p className="text-xs font-semibold text-gray-600">Strong</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{strongBench}</p>
             </div>
-            <Users className="h-8 w-8 text-green-600 opacity-60" />
+            <Users className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-teal-50 to-teal-100 rounded-lg shadow-sm border border-teal-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-teal-600 uppercase tracking-wide">Adequate</p>
-              <p className="text-3xl font-bold text-teal-900 mt-1">{adequateBench}</p>
+              <p className="text-xs font-semibold text-gray-600">Adequate</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{adequateBench}</p>
             </div>
-            <TrendingUp className="h-8 w-8 text-teal-600 opacity-60" />
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg shadow-sm border border-yellow-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-yellow-600 uppercase tracking-wide">Weak</p>
-              <p className="text-3xl font-bold text-yellow-900 mt-1">{weakBench}</p>
+              <p className="text-xs font-semibold text-gray-600">Weak</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{weakBench}</p>
             </div>
-            <AlertTriangle className="h-8 w-8 text-yellow-600 opacity-60" />
+            <AlertTriangle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg shadow-sm border border-red-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-red-600 uppercase tracking-wide">Critical</p>
-              <p className="text-3xl font-bold text-red-900 mt-1">{criticalBench}</p>
+              <p className="text-xs font-semibold text-gray-600">Critical</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{criticalBench}</p>
             </div>
-            <AlertTriangle className="h-8 w-8 text-red-600 opacity-60" />
+            <AlertTriangle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg shadow-sm border border-blue-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-blue-600 uppercase tracking-wide">Retirement Risk</p>
-              <p className="text-3xl font-bold text-blue-900 mt-1">{retirementRisks}</p>
+              <p className="text-xs font-semibold text-gray-600">Retirement Risk</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{retirementRisks}</p>
             </div>
-            <Clock className="h-8 w-8 text-blue-600 opacity-60" />
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Filter by Criticality</label>
-            <select value={selectedLevel} onChange={(e) => setSelectedLevel(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <select value={selectedLevel} onChange={(e) => setSelectedLevel(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Criticalities</option>
               <option value="critical">Critical</option>
               <option value="high">High</option>
@@ -162,7 +161,7 @@ export default function Page() {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Filter by Bench Depth</label>
-            <select value={selectedDepth} onChange={(e) => setSelectedDepth(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <select value={selectedDepth} onChange={(e) => setSelectedDepth(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Depths</option>
               <option value="strong">Strong</option>
               <option value="adequate">Adequate</option>
@@ -175,16 +174,16 @@ export default function Page() {
 
       <div className="space-y-2">
         {filteredData.map((item, idx) => (
-          <div key={item.id ?? idx} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div key={item.id ?? idx} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
               <div>
                 <div className="flex items-center gap-3 mb-1">
-                  <h3 className="text-lg font-bold text-gray-900">{item.position}</h3>
-                  <span className={`px-3 py-1 text-xs font-semibold rounded-full border-2 ${getDepthColor(item.benchDepth)}`}>
+                  <h3 className="text-sm font-semibold text-gray-900">{item.position}</h3>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded border-2 ${getDepthColor(item.benchDepth)}`}>
                     {(item.benchDepth ?? '').toUpperCase()}
                   </span>
                   {item.retirementRisk && (
-                    <span className="px-3 py-1 text-xs font-semibold rounded-full border-2 bg-orange-100 text-orange-700 border-orange-300">
+                    <span className="px-1.5 py-0.5 text-xs font-semibold rounded border-2 bg-orange-100 text-orange-700 border-orange-300">
                       RETIREMENT RISK
                     </span>
                   )}
@@ -193,15 +192,15 @@ export default function Page() {
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-600">Total Successors</p>
-                <p className="text-2xl font-bold text-teal-600">{item.totalSuccessors}</p>
+                <p className="text-xl font-semibold text-gray-900">{item.totalSuccessors}</p>
               </div>
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2">
               {BANDS.map((b) => (
                 <div key={b.key} className="bg-gray-50 rounded-lg p-3">
-                  <p className="text-xs text-gray-600 uppercase font-medium mb-1">{b.label}</p>
-                  <p className={`text-2xl font-bold ${b.text}`}>{item.successors[b.key] ?? 0}</p>
+                  <p className="text-xs text-gray-600 font-medium mb-1 capitalize">{b.label}</p>
+                  <p className={`text-xl font-semibold ${b.text}`}>{item.successors[b.key] ?? 0}</p>
                 </div>
               ))}
             </div>

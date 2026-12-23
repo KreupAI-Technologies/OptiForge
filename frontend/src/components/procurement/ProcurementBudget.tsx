@@ -1,11 +1,28 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentOf, percentText } from '@/lib/date-text';
 import React, { useState, useEffect, useCallback } from 'react';
 import { procurementOperationsService } from '@/services/procurement-operations.service';
 import { procurementPagesService } from '@/services/procurement-pages.service';
 import {
-  DollarSign, TrendingUp, AlertCircle, Target, BarChart3, Plus, Edit, Download, RefreshCw, Settings, CheckCircle, XCircle, TrendingDown, Activity, PieChart, Users, Trash2
+  DollarSign,
+  TrendingUp,
+  AlertCircle,
+  Target,
+  BarChart3,
+  Plus,
+  Edit,
+  Download,
+  RefreshCw,
+  Settings,
+  CheckCircle,
+  XCircle,
+  TrendingDown,
+  Activity,
+  Users,
+  Trash2,
 } from 'lucide-react';
 import {
   Line, BarChart, Bar, PieChart as RePieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, ComposedChart
@@ -263,127 +280,123 @@ const ProcurementBudget: React.FC = () => {
   };
 
   return (
-    <div className="p-6">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <div className="flex justify-between items-center">
           <div>
-            <h2 className="text-2xl font-bold mb-2">Procurement Budget Tracking</h2>
+            <h1 className="text-xl font-semibold text-gray-900">Procurement Budget Tracking</h1>
             <p className="text-gray-600">Monitor and control procurement spend against budget</p>
           </div>
           <div className="flex space-x-2">
-            <button
+            <Button
               onClick={handleSetBudget}
-              className="flex items-center space-x-2 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
               title="Set Budget"
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               <span>Set Budget</span>
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleAdjustBudget}
-              className="flex items-center space-x-2 px-4 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600 transition-colors"
               title="Adjust Budget"
             >
-              <Edit className="h-4 w-4" />
+              <Edit />
               <span>Adjust</span>
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleForecast}
-              className="flex items-center space-x-2 px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors"
               title="Forecast"
             >
-              <TrendingUp className="h-4 w-4" />
+              <TrendingUp />
               <span>Forecast</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={handleViewVariance}
-              className="flex items-center space-x-2 px-4 py-2 bg-white text-orange-600 border border-orange-600 rounded-lg hover:bg-orange-50 transition-colors"
               title="View Variance"
             >
-              <Activity className="h-4 w-4" />
+              <Activity />
               <span>Variance</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={handleExportBudgetReport}
-              className="flex items-center space-x-2 px-4 py-2 bg-white text-indigo-600 border border-indigo-600 rounded-lg hover:bg-indigo-50 transition-colors"
               title="Export Report"
             >
-              <Download className="h-4 w-4" />
+              <Download />
               <span>Export</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={handleRefresh}
-              className="flex items-center space-x-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
               title="Refresh Data"
             >
-              <RefreshCw className="h-4 w-4" />
+              <RefreshCw />
               <span>Refresh</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={handleSettings}
-              className="flex items-center space-x-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
               title="Settings"
             >
-              <Settings className="h-4 w-4" />
+              <Settings />
               <span>Settings</span>
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-white rounded-lg shadow p-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="bg-white rounded-lg p-3">
           <div className="flex items-center justify-between mb-2">
-            <DollarSign className="h-8 w-8 text-blue-500" />
+            <DollarSign className="h-5 w-5 text-blue-500" />
             <span className="text-sm text-gray-500">Total</span>
           </div>
-          <p className="text-2xl font-bold">{money(totalBudget)}</p>
+          <p className="text-xl font-semibold">{money(totalBudget)}</p>
           <p className="text-sm text-gray-600">Total Budget</p>
         </div>
-        <div className="bg-white rounded-lg shadow p-3">
+        <div className="bg-white rounded-lg p-3">
           <div className="flex items-center justify-between mb-2">
-            <TrendingUp className="h-8 w-8 text-green-500" />
+            <TrendingUp className="h-5 w-5 text-green-500" />
             <span className="text-sm text-gray-500">YTD</span>
           </div>
-          <p className="text-2xl font-bold">{money(totalSpent)}</p>
+          <p className="text-xl font-semibold">{money(totalSpent)}</p>
           <p className="text-sm text-gray-600">Spent to Date</p>
         </div>
-        <div className="bg-white rounded-lg shadow p-3">
+        <div className="bg-white rounded-lg p-3">
           <div className="flex items-center justify-between mb-2">
-            <Target className="h-8 w-8 text-purple-500" />
+            <Target className="h-5 w-5 text-purple-500" />
             <span className="text-sm text-gray-500">Used</span>
           </div>
-          <p className="text-2xl font-bold">{totalBudget ? `${percentText(totalSpent, totalBudget, 1)}%` : '—'}</p>
+          <p className="text-xl font-semibold">{totalBudget ? `${percentText(totalSpent, totalBudget, 1)}%` : '—'}</p>
           <p className="text-sm text-gray-600">Budget Utilization</p>
         </div>
-        <div className="bg-white rounded-lg shadow p-3">
+        <div className="bg-white rounded-lg p-3">
           <div className="flex items-center justify-between mb-2">
-            <AlertCircle className="h-8 w-8 text-orange-500" />
+            <AlertCircle className="h-5 w-5 text-orange-500" />
             <span className="text-sm text-gray-500">Left</span>
           </div>
-          <p className="text-2xl font-bold">{money(totalAvailable)}</p>
+          <p className="text-xl font-semibold">{money(totalAvailable)}</p>
           <p className="text-sm text-gray-600">Remaining Budget</p>
         </div>
       </div>
 
       {/* Budget health, from the budget lines and committed purchase orders */}
       {showHealthPanel && (
-        <div className="bg-white rounded-xl shadow p-3 border border-gray-200 mb-3">
-          <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2 mb-2">
-            <Activity className="h-5 w-5 text-indigo-600" />
+        <div className="bg-white rounded-lg p-3 border border-gray-200 mb-2">
+          <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2 mb-2">
             Budget Health {forecast ? `(${forecast.year})` : ''}
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
             <div className="bg-gray-50 rounded-lg p-3">
               <div className="text-sm font-medium text-gray-600">Committed spend this month</div>
-              <div className="text-2xl font-bold text-gray-900">{forecast ? money(forecast.spendThisMonth) : '—'}</div>
+              <div className="text-xl font-semibold text-gray-900">{forecast ? money(forecast.spendThisMonth) : '—'}</div>
               <div className="text-xs text-gray-500 mt-1">Approved purchase orders</div>
             </div>
             <div className="bg-gray-50 rounded-lg p-3">
               <div className="text-sm font-medium text-gray-600">Lines needing attention</div>
-              <div className="text-2xl font-bold text-gray-900">
+              <div className="text-xl font-semibold text-gray-900">
                 {budgetLines.filter((l) => l.status !== 'healthy').length}
               </div>
               <div className="text-xs text-red-600 mt-1">
@@ -393,12 +406,12 @@ const ProcurementBudget: React.FC = () => {
             </div>
             <div className="bg-gray-50 rounded-lg p-3">
               <div className="text-sm font-medium text-gray-600">Spend rate</div>
-              <div className="text-2xl font-bold text-gray-900">{forecast ? money(forecast.runRatePerDay) : '—'}</div>
+              <div className="text-xl font-semibold text-gray-900">{forecast ? money(forecast.runRatePerDay) : '—'}</div>
               <div className="text-xs text-gray-500 mt-1">Per day, average this year</div>
             </div>
             <div className="bg-gray-50 rounded-lg p-3">
               <div className="text-sm font-medium text-gray-600">Year-end at this rate</div>
-              <div className="text-2xl font-bold text-gray-900">{forecast ? money(forecast.projectedYearEnd) : '—'}</div>
+              <div className="text-xl font-semibold text-gray-900">{forecast ? money(forecast.projectedYearEnd) : '—'}</div>
               <div
                 className={`text-xs mt-1 ${
                   forecast?.projectedVariance == null ? 'text-gray-500' : forecast.projectedVariance < 0 ? 'text-red-600' : 'text-green-600'
@@ -437,7 +450,7 @@ const ProcurementBudget: React.FC = () => {
       )}
 
       {/* Navigation Tabs */}
-      <div className="flex gap-1 mb-3 border-b">
+      <div className="flex gap-1 mb-2 border-b">
         {['overview', 'budget', 'variance', 'forecasting'].map((tab) => (
           <button
             key={tab}
@@ -455,75 +468,75 @@ const ProcurementBudget: React.FC = () => {
 
       {/* Budget Table */}
       {activeTab === 'budget' && (
-        <div className="bg-white rounded-lg shadow overflow-hidden">
+        <div className="bg-white rounded-lg overflow-hidden">
           <div className="px-3 py-2 border-b border-gray-200 flex justify-between items-center">
-            <h3 className="text-lg font-semibold text-gray-900">Budget Details</h3>
+            <h3 className="text-sm font-semibold text-gray-900">Budget Details</h3>
             <div className="flex space-x-2">
-              <button
+              <Button
+                variant="outline"
                 onClick={handleComparePeriods}
-                className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 bg-white rounded-lg hover:bg-gray-50 text-sm transition-colors"
                 title="Compare Periods"
               >
-                <BarChart3 className="w-4 h-4 text-gray-600" />
+                <BarChart3 />
                 <span className="text-gray-700">Compare</span>
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
                 onClick={handleManageBudgetOwners}
-                className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 bg-white rounded-lg hover:bg-gray-50 text-sm transition-colors"
                 title="Manage Owners"
               >
-                <Users className="w-4 h-4 text-gray-600" />
+                <Users />
                 <span className="text-gray-700">Owners</span>
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
                 onClick={handleReviewBudgetAlerts}
-                className="inline-flex items-center gap-1.5 px-3 py-2 border border-red-300 bg-red-50 rounded-lg hover:bg-red-100 text-sm transition-colors"
                 title="Review Alerts"
               >
-                <AlertCircle className="w-4 h-4 text-red-600" />
+                <AlertCircle />
                 <span className="text-red-700">Alerts ({budgetLines.filter(l => l.status !== 'healthy').length})</span>
-              </button>
+              </Button>
             </div>
           </div>
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+            <DataGrid emptyText={null}>
+              <thead>
                 <tr>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Budget</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Spent</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Committed</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Available</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Utilization</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Owner</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                  <th>Category</th>
+                  <th>Department</th>
+                  <th>Budget</th>
+                  <th>Spent</th>
+                  <th>Committed</th>
+                  <th>Available</th>
+                  <th>Utilization</th>
+                  <th>Owner</th>
+                  <th>Status</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody>
                 {budgetLines.map((line) => (
-                  <tr key={line.id} className="hover:bg-gray-50">
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm font-medium text-gray-900">{line.category}</div>
+                  <tr key={line.id}>
+                    <td>
+                      <div className="font-medium text-gray-900">{line.category}</div>
                       <div className="text-xs text-gray-500">{line.id}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">{line.department}</td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                    <td className="text-gray-900">{line.department}</td>
+                    <td className="font-medium text-gray-900">
                       {money(line.budgetAmount)}
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                    <td className="text-gray-900">
                       {money(line.spentAmount)}
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">
+                    <td className="text-gray-600">
                       {money(line.committedAmount)}
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm font-medium">
+                    <td className="font-medium">
                       <span className={line.availableAmount < 0 ? 'text-red-600' : 'text-green-600'}>
                         {money(line.availableAmount)}
                       </span>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
+                    <td>
                       <div className="flex items-center">
                         <div className="w-20 bg-gray-200 rounded-full h-2 mr-2">
                           <div
@@ -537,59 +550,61 @@ const ProcurementBudget: React.FC = () => {
                             style={{ width: `${Math.min(line.utilizationPercent, 100)}%` }}
                           ></div>
                         </div>
-                        <span className="text-sm text-gray-700">{Number(line.utilizationPercent ?? 0).toFixed(1)}%</span>
+                        <span className="text-gray-700">{Number(line.utilizationPercent ?? 0).toFixed(1)}%</span>
                       </div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">{line.owner}</td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusColor(line.status)}`}>
+                    <td className="text-gray-900">{line.owner}</td>
+                    <td>
+                      <span className={`px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded ${getStatusColor(line.status)}`}>
                         {line.status}
                       </span>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm">
-                      <button
+                    <td>
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         onClick={() => handleDeleteBudget(line)}
-                        className="inline-flex items-center gap-1 px-2 py-1 border border-red-200 text-red-600 rounded-lg hover:bg-red-50 text-xs"
+                        className="text-red-700"
                         title="Delete budget"
                       >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                        <Trash2 />
+                      </Button>
                     </td>
                   </tr>
                 ))}
               </tbody>
               <tfoot className="bg-gray-50">
                 <tr>
-                  <td colSpan={2} className="px-3 py-2 whitespace-nowrap text-sm font-bold text-gray-900">TOTAL</td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-gray-900">
+                  <td colSpan={2} className="font-semibold text-gray-900">TOTAL</td>
+                  <td className="font-semibold text-gray-900">
                     {money(totalBudget)}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-gray-900">
+                  <td className="font-semibold text-gray-900">
                     {money(totalSpent)}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-gray-900">
+                  <td className="font-semibold text-gray-900">
                     {money(totalCommitted)}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm font-bold">
+                  <td className="font-semibold">
                     <span className={totalAvailable < 0 ? 'text-red-600' : 'text-green-600'}>
                       {money(totalAvailable)}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm font-bold text-gray-900">
+                  <td className="font-semibold text-gray-900">
                     {totalBudget ? `${percentText(totalSpent, totalBudget, 1)}%` : '—'}
                   </td>
                   <td colSpan={3}></td>
                 </tr>
               </tfoot>
-            </table>
+            </DataGrid>
           </div>
         </div>
       )}
 
       {/* Charts */}
       {(activeTab === 'overview' || activeTab === 'forecasting') && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-          <div className="bg-white rounded-lg shadow p-3">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+          <div className="bg-white rounded-lg p-3">
             <h4 className="font-semibold mb-2">Monthly Spend vs Budget (annual / 12)</h4>
             <ResponsiveContainer width="100%" height={300}>
               <ComposedChart data={monthlyTrend}>
@@ -599,12 +614,12 @@ const ProcurementBudget: React.FC = () => {
                 <Tooltip />
                 <Legend />
                 <Bar dataKey="budget" fill="#E5E7EB" name="Budget" />
-                <Line type="monotone" dataKey="spent" stroke="#3B82F6" strokeWidth={2} name="Actual Spent" />
+                <Line type="monotone" dataKey="spent" stroke="var(--chart-1)" strokeWidth={2} name="Actual Spent" />
               </ComposedChart>
             </ResponsiveContainer>
           </div>
 
-          <div className="bg-white rounded-lg shadow p-3">
+          <div className="bg-white rounded-lg p-3">
             <h4 className="font-semibold mb-2">Budget Distribution</h4>
             <ResponsiveContainer width="100%" height={300}>
               <RePieChart>
@@ -618,11 +633,11 @@ const ProcurementBudget: React.FC = () => {
                   labelLine={false}
                   label={({ name, percent }) => `${name.split(' ')[0]}: ${(percent * 100).toFixed(0)}%`}
                   outerRadius={100}
-                  fill="#8884d8"
+                  fill="var(--chart-3)"
                   dataKey="value"
                 >
                   {budgetLines.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899'][index % 6]} />
+                    <Cell key={`cell-${index}`} fill={['var(--chart-1)', 'var(--chart-4)', 'var(--chart-2)', 'var(--chart-6)', 'var(--chart-3)', 'var(--chart-6)'][index % 6]} />
                   ))}
                 </Pie>
                 <Tooltip />
@@ -630,7 +645,7 @@ const ProcurementBudget: React.FC = () => {
             </ResponsiveContainer>
           </div>
 
-          <div className="bg-white rounded-lg shadow p-3">
+          <div className="bg-white rounded-lg p-3">
             <h4 className="font-semibold mb-2">Quarterly Spend and Run-Rate Forecast</h4>
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={quarterlyForecast}>
@@ -640,13 +655,13 @@ const ProcurementBudget: React.FC = () => {
                 <Tooltip />
                 <Legend />
                 <Bar dataKey="budget" fill="#E5E7EB" name="Budget" />
-                <Bar dataKey="actual" fill="#3B82F6" name="Actual" />
-                <Bar dataKey="forecast" fill="#F59E0B" name="Forecast" />
+                <Bar dataKey="actual" fill="var(--chart-1)" name="Actual" />
+                <Bar dataKey="forecast" fill="var(--chart-2)" name="Forecast" />
               </BarChart>
             </ResponsiveContainer>
           </div>
 
-          <div className="bg-white rounded-lg shadow p-3">
+          <div className="bg-white rounded-lg p-3">
             <h4 className="font-semibold mb-2">Utilization by Category</h4>
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={budgetLines.map(line => ({
@@ -659,7 +674,7 @@ const ProcurementBudget: React.FC = () => {
                 <YAxis dataKey="name" type="category" width={100} />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="utilization" fill="#3B82F6" name="Current %" />
+                <Bar dataKey="utilization" fill="var(--chart-1)" name="Current %" />
                 <Bar dataKey="target" fill="#E5E7EB" name="Target %" />
               </BarChart>
             </ResponsiveContainer>
@@ -669,12 +684,12 @@ const ProcurementBudget: React.FC = () => {
 
       {/* Variance Analysis */}
       {activeTab === 'variance' && (
-        <div className="space-y-3">
-          <div className="bg-white rounded-lg shadow p-3">
+        <div className="space-y-2">
+          <div className="bg-white rounded-lg p-3">
             <h4 className="font-semibold mb-2">Budget vs. Actual Analysis</h4>
             <div className="space-y-2">
               {budgetLines.map((line) => (
-                <div key={line.id} className="border-b pb-4 last:border-b-0">
+                <div key={line.id} className="border-b pb-3 last:border-b-0">
                   <div className="flex justify-between items-center mb-2">
                     <div>
                       <span className="font-medium">{line.category}</span>
@@ -710,17 +725,17 @@ const ProcurementBudget: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-            <div className="bg-white rounded-lg shadow p-3">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+            <div className="bg-white rounded-lg p-3">
               <h4 className="font-semibold mb-2">Top Variances</h4>
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {budgetLines
                   .sort((a, b) => Math.abs(b.variance) - Math.abs(a.variance))
                   .slice(0, 5)
                   .map((line, idx) => (
                     <div key={line.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                       <div className="flex items-center">
-                        <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xs font-bold mr-2">
+                        <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xs font-semibold mr-2">
                           {idx + 1}
                         </span>
                         <div>
@@ -729,7 +744,7 @@ const ProcurementBudget: React.FC = () => {
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className={`text-sm font-bold ${line.variance > 0 ? 'text-red-600' : 'text-green-600'}`}>
+                        <p className={`text-sm font-semibold ${line.variance > 0 ? 'text-red-600' : 'text-green-600'}`}>
                           {line.variance > 0 ? '+' : '-'}{money(Math.abs(line.variance))}
                         </p>
                         <p className="text-xs text-gray-500">{Number(line.variancePercent ?? 0).toFixed(1)}%</p>
@@ -739,42 +754,42 @@ const ProcurementBudget: React.FC = () => {
               </div>
             </div>
 
-            <div className="bg-white rounded-lg shadow p-3">
+            <div className="bg-white rounded-lg p-3">
               <h4 className="font-semibold mb-2">Budget Health Summary</h4>
-              <div className="space-y-3">
+              <div className="space-y-2">
                 <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg">
                   <div className="flex items-center">
-                    <CheckCircle className="h-5 w-5 text-green-600 mr-2" />
+                    <CheckCircle className="h-4 w-4 text-green-600 mr-2" />
                     <span className="text-sm font-medium">Healthy</span>
                   </div>
-                  <span className="text-sm font-bold text-green-600">
+                  <span className="text-sm font-semibold text-green-600">
                     {budgetLines.filter(l => l.status === 'healthy').length} categories
                   </span>
                 </div>
                 <div className="flex items-center justify-between p-3 bg-yellow-50 rounded-lg">
                   <div className="flex items-center">
-                    <AlertCircle className="h-5 w-5 text-yellow-600 mr-2" />
+                    <AlertCircle className="h-4 w-4 text-yellow-600 mr-2" />
                     <span className="text-sm font-medium">Warning</span>
                   </div>
-                  <span className="text-sm font-bold text-yellow-600">
+                  <span className="text-sm font-semibold text-yellow-600">
                     {budgetLines.filter(l => l.status === 'warning').length} categories
                   </span>
                 </div>
                 <div className="flex items-center justify-between p-3 bg-orange-50 rounded-lg">
                   <div className="flex items-center">
-                    <XCircle className="h-5 w-5 text-orange-600 mr-2" />
+                    <XCircle className="h-4 w-4 text-orange-600 mr-2" />
                     <span className="text-sm font-medium">Critical</span>
                   </div>
-                  <span className="text-sm font-bold text-orange-600">
+                  <span className="text-sm font-semibold text-orange-600">
                     {budgetLines.filter(l => l.status === 'critical').length} categories
                   </span>
                 </div>
                 <div className="flex items-center justify-between p-3 bg-red-50 rounded-lg">
                   <div className="flex items-center">
-                    <TrendingDown className="h-5 w-5 text-red-600 mr-2" />
+                    <TrendingDown className="h-4 w-4 text-red-600 mr-2" />
                     <span className="text-sm font-medium">Overspent</span>
                   </div>
-                  <span className="text-sm font-bold text-red-600">
+                  <span className="text-sm font-semibold text-red-600">
                     {budgetLines.filter(l => l.status === 'overspent').length} categories
                   </span>
                 </div>
@@ -875,23 +890,23 @@ const ProcurementBudget: React.FC = () => {
       />
 
       {comparePeriodsOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setComparePeriodsOpen(false)}>
-          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[80vh] overflow-y-auto p-6" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold">Compare Budget Periods</h3>
-              <button onClick={() => setComparePeriodsOpen(false)} className="text-gray-400 hover:text-gray-600"><XCircle className="h-5 w-5" /></button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" onClick={() => setComparePeriodsOpen(false)}>
+          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[80vh] overflow-y-auto p-3" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-sm font-semibold">Compare Budget Periods</h3>
+              <button onClick={() => setComparePeriodsOpen(false)} className="text-gray-400 hover:text-gray-600"><XCircle className="h-4 w-4" /></button>
             </div>
             {quarterlyForecast.length > 0 ? (
-              <table className="w-full text-sm">
+              <DataGrid emptyText={null}>
                 <thead>
-                  <tr className="text-left text-gray-500 border-b">
-                    <th className="py-2">Quarter</th><th>Budget</th><th>Actual</th><th>Forecast</th><th>Variance</th>
+                  <tr className="text-gray-500">
+                    <th>Quarter</th><th>Budget</th><th>Actual</th><th>Forecast</th><th>Variance</th>
                   </tr>
                 </thead>
                 <tbody>
                   {quarterlyForecast.map((q) => (
-                    <tr key={q.quarter} className="border-b">
-                      <td className="py-2">{q.quarter}</td>
+                    <tr key={q.quarter}>
+                      <td>{q.quarter}</td>
                       <td>{money(q.budget)}</td>
                       <td>{money(q.actual)}</td>
                       <td>{q.forecast === null ? '—' : money(q.forecast)}</td>
@@ -899,7 +914,7 @@ const ProcurementBudget: React.FC = () => {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             ) : (
               <p className="text-sm text-gray-500">Period comparison will populate once budget insights are available. Current total budget {money(totalBudget)}, spent {money(totalSpent)}.</p>
             )}
@@ -908,41 +923,41 @@ const ProcurementBudget: React.FC = () => {
       )}
 
       {manageOwnersOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setManageOwnersOpen(false)}>
-          <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[80vh] overflow-y-auto p-6" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold">Budget Owners</h3>
-              <button onClick={() => setManageOwnersOpen(false)} className="text-gray-400 hover:text-gray-600"><XCircle className="h-5 w-5" /></button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" onClick={() => setManageOwnersOpen(false)}>
+          <div className="bg-white rounded-lg max-w-3xl w-full max-h-[80vh] overflow-y-auto p-3" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-sm font-semibold">Budget Owners</h3>
+              <button onClick={() => setManageOwnersOpen(false)} className="text-gray-400 hover:text-gray-600"><XCircle className="h-4 w-4" /></button>
             </div>
-            <table className="w-full text-sm">
+            <DataGrid emptyText={null}>
               <thead>
-                <tr className="text-left text-gray-500 border-b">
-                  <th className="py-2">Category</th><th>Owner</th><th>Department</th><th>Budget</th><th>Utilization</th><th>Status</th>
+                <tr className="text-gray-500">
+                  <th>Category</th><th>Owner</th><th>Department</th><th>Budget</th><th>Utilization</th><th>Status</th>
                 </tr>
               </thead>
               <tbody>
                 {budgetLines.map((line) => (
-                  <tr key={line.id} className="border-b">
-                    <td className="py-2">{line.category}</td>
+                  <tr key={line.id}>
+                    <td>{line.category}</td>
                     <td>{line.owner}</td>
                     <td>{line.department}</td>
                     <td>${(line.budgetAmount ?? 0).toLocaleString()}</td>
                     <td>{line.utilizationPercent}%</td>
-                    <td><span className={`px-2 py-0.5 rounded-full text-xs ${getStatusColor(line.status)}`}>{line.status}</span></td>
+                    <td><span className={`px-1.5 py-0.5 rounded text-xs ${getStatusColor(line.status)}`}>{line.status}</span></td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         </div>
       )}
 
       {settingsOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setSettingsOpen(false)}>
-          <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold">Budget Settings</h3>
-              <button onClick={() => setSettingsOpen(false)} className="text-gray-400 hover:text-gray-600"><XCircle className="h-5 w-5" /></button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" onClick={() => setSettingsOpen(false)}>
+          <div className="bg-white rounded-lg max-w-md w-full p-3" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-sm font-semibold">Budget Settings</h3>
+              <button onClick={() => setSettingsOpen(false)} className="text-gray-400 hover:text-gray-600"><XCircle className="h-4 w-4" /></button>
             </div>
             <div className="space-y-3 text-sm">
               <label className="flex items-center justify-between">
@@ -950,8 +965,8 @@ const ProcurementBudget: React.FC = () => {
                 <input type="checkbox" checked={showHealthPanel} onChange={(e) => setShowHealthPanel(e.target.checked)} />
               </label>
             </div>
-            <div className="mt-5 flex justify-end">
-              <button onClick={() => setSettingsOpen(false)} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Done</button>
+            <div className="mt-3 flex justify-end">
+              <Button onClick={() => setSettingsOpen(false)}>Done</Button>
             </div>
           </div>
         </div>

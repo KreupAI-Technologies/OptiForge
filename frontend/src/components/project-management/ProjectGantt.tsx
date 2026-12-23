@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Gantt, Task, ViewMode } from 'gantt-task-react';
 import 'gantt-task-react/dist/index.css';
@@ -74,8 +75,8 @@ export function ProjectGantt({ projectId }: { projectId: string }) {
         hideChildren: collapsed.has(t.id),
         isDisabled: false,
         styles: {
-          progressColor: t.status === 'completed' || t.progress >= 100 ? '#10b981' : '#3b82f6',
-          progressSelectedColor: '#2563eb',
+          progressColor: t.status === 'completed' || t.progress >= 100 ? 'var(--chart-4)' : 'var(--chart-1)',
+          progressSelectedColor: 'var(--chart-1)',
         },
       } as Task;
     });
@@ -147,26 +148,26 @@ export function ProjectGantt({ projectId }: { projectId: string }) {
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap gap-2 justify-end">
-        <button
+        <Button
+          variant="outline"
           onClick={() => {
             setForm({ status: 'not_started', priority: 'medium' });
             setFormError(null);
             setAdding(true);
           }}
-          className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
         >
-          <Plus className="h-4 w-4" />
+          <Plus />
           Add Task
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
           onClick={() => setShowFilter((v) => !v)}
-          className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
         >
-          <Filter className="h-4 w-4" />
+          <Filter />
           Filter
-        </button>
+        </Button>
         {showFilter && (
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="all">All statuses</option>
             {STATUSES.map((s) => (
               <option key={s} value={s}>
@@ -175,17 +176,17 @@ export function ProjectGantt({ projectId }: { projectId: string }) {
             ))}
           </select>
         )}
-        <button onClick={exportCsv} className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
-          <Download className="h-4 w-4" />
+        <Button variant="outline" onClick={exportCsv}>
+          <Download />
           Export
-        </button>
+        </Button>
       </div>
 
       {error && <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">{error}</div>}
 
       <div className="bg-white p-3 rounded-lg border border-gray-200 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Calendar className="h-5 w-5 text-gray-500" />
+          <Calendar className="h-4 w-4 text-gray-500" />
           <span className="text-sm font-medium text-gray-700">View Mode:</span>
           {[ViewMode.Day, ViewMode.Week, ViewMode.Month].map((m) => (
             <button
@@ -203,19 +204,18 @@ export function ProjectGantt({ projectId }: { projectId: string }) {
       </div>
 
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-        {loading && <div className="p-6 text-sm text-gray-500">Loading Gantt chart…</div>}
+        {loading && <div className="p-3 text-sm text-gray-500">Loading Gantt chart…</div>}
         {!loading && ganttTasks.length === 0 && (
-          <div className="p-12 text-center text-gray-500">
-            <p className="mb-3">No tasks scheduled yet.</p>
-            <button
+          <div className="p-3 text-center text-gray-500">
+            <p className="mb-2">No tasks scheduled yet.</p>
+            <Button
               onClick={() => {
                 setForm({ status: 'not_started', priority: 'medium' });
                 setAdding(true);
               }}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg"
             >
               Create First Task
-            </button>
+            </Button>
           </div>
         )}
         {!loading && ganttTasks.length > 0 && (
@@ -238,9 +238,9 @@ export function ProjectGantt({ projectId }: { projectId: string }) {
             columnWidth={viewMode === ViewMode.Month ? 300 : viewMode === ViewMode.Week ? 250 : 65}
             ganttHeight={600}
             barBackgroundColor="#e5e7eb"
-            barProgressColor="#3b82f6"
-            barProgressSelectedColor="#2563eb"
-            arrowColor="#6b7280"
+            barProgressColor="var(--chart-1)"
+            barProgressSelectedColor="var(--chart-1)"
+            arrowColor="var(--chart-5)"
             fontSize="14px"
             todayColor="rgba(239, 68, 68, 0.2)"
           />
@@ -250,7 +250,7 @@ export function ProjectGantt({ projectId }: { projectId: string }) {
       {selected && (
         <div className="bg-white p-3 rounded-lg border border-gray-200 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-gray-900">{selected.name}</h3>
+            <h3 className="text-sm font-semibold text-gray-900">{selected.name}</h3>
             <span className="text-sm text-gray-500">
               {selected.startDate} – {selected.endDate} · {selected.progress}% · {label(selected.status)}
             </span>
@@ -261,7 +261,7 @@ export function ProjectGantt({ projectId }: { projectId: string }) {
               <select
                 value={selected.status}
                 onChange={(e) => persist(() => taskService.update(selected.id, { status: e.target.value }))}
-                className="px-2 py-1 border rounded"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 {Array.from(new Set([...STATUSES, selected.status])).map((s) => (
                   <option key={s} value={s}>
@@ -289,12 +289,13 @@ export function ProjectGantt({ projectId }: { projectId: string }) {
                   </label>
                 ))}
             </div>
-            <button
+            <Button
+              size="sm"
               onClick={() => persist(() => taskService.update(selected.id, { dependencies: deps }))}
-              className="mt-2 px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg"
+              className="mt-2"
             >
               Save dependencies
-            </button>
+            </Button>
           </div>
         </div>
       )}

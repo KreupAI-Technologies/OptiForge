@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react'
 import { Package, Shield, Code, Database, Cloud, AlertCircle, CheckCircle, DollarSign, Eye, RefreshCw, Search, Plus, Users, Loader2, Calendar } from 'lucide-react'
@@ -98,26 +99,26 @@ export default function SoftwareAssets() {
   })
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Software Assets</h1>
+          <h1 className="text-xl font-semibold">Software Assets</h1>
           <p className="text-gray-600 mt-1">Licences, subscriptions and contracts</p>
         </div>
-        <button onClick={() => setEditing(null)} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-          <Plus className="h-5 w-5" />
+        <Button onClick={() => setEditing(null)}>
+          <Plus />
           Add Software
-        </button>
+        </Button>
       </div>
 
       {loadError && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" /> {loadError}
           <button onClick={load} className="ml-auto underline">Retry</button>
         </div>
       )}
       {notice && (
-        <div className="flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+        <div className="flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">
           <CheckCircle className="h-4 w-4" /> {notice}
           <button onClick={() => setNotice(null)} className="ml-auto">✕</button>
         </div>
@@ -132,11 +133,11 @@ export default function SoftwareAssets() {
           { label: 'Compliant', value: stats.compliant, icon: Shield, tone: 'text-green-600' },
           { label: 'Renewing ≤60d', value: stats.renewingSoon, icon: Calendar, tone: 'text-orange-600' },
         ].map(card => (
-          <div key={card.label} className="bg-white rounded-lg shadow-sm border p-3">
+          <div key={card.label} className="bg-white rounded-lg border p-3">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">{card.label}</p>
-                <p className="text-2xl font-bold mt-1">{card.value}</p>
+                <p className="text-xl font-semibold mt-1">{card.value}</p>
               </div>
               <card.icon className={`h-8 w-8 ${card.tone}`} />
             </div>
@@ -144,22 +145,22 @@ export default function SoftwareAssets() {
         ))}
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border p-3">
+      <div className="bg-white rounded-lg border p-3">
         <div className="grid grid-cols-3 gap-2">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search software or vendor..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border rounded-lg"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
-          <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="px-4 py-2 border rounded-lg">
+          <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             {categories.map(c => <option key={c} value={c}>{c === 'All' ? 'All Categories' : c}</option>)}
           </select>
-          <select value={selectedCompliance} onChange={(e) => setSelectedCompliance(e.target.value)} className="px-4 py-2 border rounded-lg">
+          <select value={selectedCompliance} onChange={(e) => setSelectedCompliance(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="All">All Compliance</option>
             <option value="Compliant">Compliant</option>
             <option value="Warning">Warning</option>
@@ -169,9 +170,9 @@ export default function SoftwareAssets() {
       </div>
 
       {loading ? (
-        <div className="flex items-center justify-center gap-2 p-12 text-gray-500"><Loader2 className="h-5 w-5 animate-spin" /> Loading software…</div>
+        <div className="flex items-center justify-center gap-2 p-3 text-gray-500"><Loader2 className="h-4 w-4 animate-spin" /> Loading software…</div>
       ) : filtered.length === 0 ? (
-        <div className="bg-white rounded-lg border p-12 text-center text-gray-500">
+        <div className="bg-white rounded-lg border p-3 text-center text-gray-500">
           {items.length === 0 ? 'No software recorded yet. Add the first title.' : 'No software matches your filters.'}
         </div>
       ) : (
@@ -184,18 +185,18 @@ export default function SoftwareAssets() {
             const compliance = complianceOf(s)
             const renewIn = daysUntil(s.contract?.renewalDate)
             return (
-              <div key={s.id} className="bg-white rounded-lg shadow-sm border p-3">
+              <div key={s.id} className="bg-white rounded-lg border p-3">
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-lg bg-blue-100 flex items-center justify-center"><Icon className="h-6 w-6 text-blue-600" /></div>
+                    <div className="flex-shrink-0 text-gray-400"><Icon className="h-4 w-4" /></div>
                     <div>
                       <h3 className="font-semibold">{s.name}</h3>
                       <p className="text-sm text-gray-600">{s.vendor}</p>
                     </div>
                   </div>
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${getComplianceColor(compliance)}`}>{compliance}</span>
+                  <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getComplianceColor(compliance)}`}>{compliance}</span>
                 </div>
-                <div className="grid grid-cols-2 gap-3 mb-2 pb-4 border-b text-sm">
+                <div className="grid grid-cols-2 gap-2 mb-2 pb-3 border-b text-sm">
                   <div><p className="text-xs text-gray-600">Version</p><p className="font-medium">{s.version || '—'}</p></div>
                   <div><p className="text-xs text-gray-600">Licence Type</p><p className="font-medium">{s.licenseType}</p></div>
                   <div><p className="text-xs text-gray-600">Category</p><p className="font-medium">{s.category}</p></div>
@@ -204,7 +205,7 @@ export default function SoftwareAssets() {
                 <div className="mb-2">
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-sm text-gray-600">Licence Usage</span>
-                    <span className={`text-sm font-bold ${getUtilizationColor(pct)}`}>{pct}%</span>
+                    <span className={`text-sm font-semibold ${getUtilizationColor(pct)}`}>{pct}%</span>
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-2">
                     <div className={`h-2 rounded-full ${pct >= 95 ? 'bg-red-500' : pct >= 85 ? 'bg-yellow-500' : 'bg-green-500'}`} style={{ width: `${Math.min(100, pct)}%` }} />
@@ -214,8 +215,8 @@ export default function SoftwareAssets() {
                     <span>{total - used} available</span>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-3 mb-2 text-sm">
-                  <div><p className="text-xs text-gray-600">Annual Cost</p><p className="text-lg font-bold">${(s.cost?.totalAnnual ?? 0).toLocaleString()}</p></div>
+                <div className="grid grid-cols-2 gap-2 mb-2 text-sm">
+                  <div><p className="text-xs text-gray-600">Annual Cost</p><p className="text-base font-semibold">${(s.cost?.totalAnnual ?? 0).toLocaleString()}</p></div>
                   <div>
                     <p className="text-xs text-gray-600">Renewal Date</p>
                     <p className="font-medium">{s.contract?.renewalDate || '—'}</p>
@@ -225,12 +226,12 @@ export default function SoftwareAssets() {
                   </div>
                 </div>
                 <div className="flex gap-2">
-                  <button onClick={() => setSelected(s)} className="flex-1 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm flex items-center justify-center gap-2">
-                    <Eye className="h-4 w-4" /> View Details
-                  </button>
-                  <button onClick={() => setRenewing(s)} className="flex-1 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm flex items-center justify-center gap-2">
-                    <RefreshCw className="h-4 w-4" /> Renew
-                  </button>
+                  <Button variant="outline" onClick={() => setSelected(s)} className="flex-1">
+                    <Eye /> View Details
+                  </Button>
+                  <Button onClick={() => setRenewing(s)} className="flex-1">
+                    <RefreshCw /> Renew
+                  </Button>
                 </div>
               </div>
             )
@@ -239,17 +240,17 @@ export default function SoftwareAssets() {
       )}
 
       {selected && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-40">
-          <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-40">
+          <div className="bg-white rounded-lg max-w-3xl w-full mx-3 max-h-[90vh] overflow-y-auto">
             <div className="sticky top-0 bg-white border-b px-3 py-2 flex items-center justify-between">
               <div>
-                <h2 className="text-xl font-semibold">{selected.name}</h2>
+                <h2 className="text-base font-semibold">{selected.name}</h2>
                 <p className="text-sm text-gray-600">{selected.vendor} {selected.version}</p>
               </div>
               <button onClick={() => setSelected(null)} className="text-gray-400 hover:text-gray-600">✕</button>
             </div>
-            <div className="p-6 space-y-4">
-              <div className="grid grid-cols-3 gap-3 text-sm">
+            <div className="p-3 space-y-2">
+              <div className="grid grid-cols-3 gap-2 text-sm">
                 {[
                   ['Category', selected.category],
                   ['Licence type', selected.licenseType],
@@ -270,10 +271,10 @@ export default function SoftwareAssets() {
                   <div key={k}><p className="text-gray-600">{k}</p><p className="font-medium">{v || '—'}</p></div>
                 ))}
               </div>
-              <div className="flex gap-3 pt-4 border-t">
-                <button onClick={() => setEditing(selected)} className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Edit Software</button>
-                <button onClick={() => setLicensing(selected)} className="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Manage Licenses</button>
-                <button onClick={() => setRenewing(selected)} className="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Renew Contract</button>
+              <div className="flex gap-3 pt-3 border-t">
+                <Button onClick={() => setEditing(selected)} className="flex-1">Edit Software</Button>
+                <Button variant="outline" onClick={() => setLicensing(selected)} className="flex-1">Manage Licenses</Button>
+                <Button variant="outline" onClick={() => setRenewing(selected)} className="flex-1">Renew Contract</Button>
               </div>
             </div>
           </div>

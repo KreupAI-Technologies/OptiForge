@@ -1,18 +1,43 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import {
-  ClipboardCheck, Package, AlertTriangle, CheckCircle,
-  XCircle, Clock, TrendingUp, Shield, FileText, Camera,
-  Settings, Download, Upload, Calendar, Filter, Search,
-  BarChart3, PieChart, Activity, Users, Zap, AlertCircle,
-  Target, Award, Gauge, ChevronRight, Eye, Edit3
+  ClipboardCheck,
+  AlertTriangle,
+  CheckCircle,
+  XCircle,
+  Clock,
+  TrendingUp,
+  Shield,
+  FileText,
+  Download,
+  Calendar,
+  Search,
+  AlertCircle,
+  Target,
+  Award,
+  Gauge,
+  Eye,
+  Edit3,
 } from 'lucide-react';
 import {
-  LineChart, Line, BarChart, Bar, PieChart as RePieChart, Pie,
-  Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
-  RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar,
-  AreaChart, Area, ScatterChart, Scatter, Treemap, Sankey
+  LineChart,
+  Line,
+  BarChart,
+  Bar,
+  PieChart as RePieChart,
+  Pie,
+  Cell,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+  AreaChart,
+  Area,
 } from 'recharts';
 import { procurementPagesService } from '@/services/procurement-pages.service';
 import {
@@ -648,75 +673,75 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
   const handleViewInspection = (inspection: ProcurementInspection) => { setFormError(null); setModal({ type: 'view-inspection', inspection }); };
 
   const renderOverview = () => (
-    <div className="space-y-3">
+    <div className="space-y-2">
       {/* Quality Metrics Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-2">
-        <div className="bg-gradient-to-r from-green-500 to-green-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-green-100 text-sm">Pass rate (90 days)</p>
-              <p className="text-2xl font-bold">{pct(kpis?.current.passRate)}</p>
+              <p className="text-gray-600 text-sm">Pass rate (90 days)</p>
+              <p className="text-xl font-semibold">{pct(kpis?.current.passRate)}</p>
             </div>
-            <CheckCircle className="h-8 w-8 text-green-200" />
+            <CheckCircle className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-r from-red-500 to-red-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-red-100 text-sm">Defects per 100 units</p>
-              <p className="text-2xl font-bold">{pct(kpis?.current.defectRate)}</p>
+              <p className="text-gray-600 text-sm">Defects per 100 units</p>
+              <p className="text-xl font-semibold">{pct(kpis?.current.defectRate)}</p>
             </div>
-            <XCircle className="h-8 w-8 text-red-200" />
+            <XCircle className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-blue-100 text-sm">Completed today</p>
-              <p className="text-2xl font-bold">{kpis?.completedToday ?? '—'}</p>
+              <p className="text-gray-600 text-sm">Completed today</p>
+              <p className="text-xl font-semibold">{kpis?.completedToday ?? '—'}</p>
             </div>
-            <ClipboardCheck className="h-8 w-8 text-blue-200" />
+            <ClipboardCheck className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-r from-yellow-500 to-yellow-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-yellow-100 text-sm">Waiting</p>
-              <p className="text-2xl font-bold">{kpis ? `${kpis.pending} (${kpis.overdue} overdue)` : '—'}</p>
+              <p className="text-gray-600 text-sm">Waiting</p>
+              <p className="text-xl font-semibold">{kpis ? `${kpis.pending} (${kpis.overdue} overdue)` : '—'}</p>
             </div>
-            <Clock className="h-8 w-8 text-yellow-200" />
+            <Clock className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-r from-purple-500 to-purple-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-purple-100 text-sm">Avg days to inspect</p>
-              <p className="text-2xl font-bold">{kpis?.avgDaysToInspect == null ? '—' : `${kpis.avgDaysToInspect} d`}</p>
+              <p className="text-gray-600 text-sm">Avg days to inspect</p>
+              <p className="text-xl font-semibold">{kpis?.avgDaysToInspect == null ? '—' : `${kpis.avgDaysToInspect} d`}</p>
             </div>
-            <Clock className="h-8 w-8 text-purple-200" />
+            <Clock className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-r from-indigo-500 to-indigo-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-indigo-100 text-sm">Open NCRs</p>
-              <p className="text-2xl font-bold">{kpis?.openNcrs ?? '—'}</p>
+              <p className="text-gray-600 text-sm">Open NCRs</p>
+              <p className="text-xl font-semibold">{kpis?.openNcrs ?? '—'}</p>
             </div>
-            <Shield className="h-8 w-8 text-indigo-200" />
+            <Shield className="h-5 w-5 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         {/* Quality Trends Chart */}
-        <div className="bg-white rounded-lg shadow p-3">
-          <h3 className="text-lg font-semibold mb-2">Quality Trends</h3>
+        <div className="bg-white rounded-lg p-3">
+          <h3 className="text-sm font-semibold mb-2">Quality Trends</h3>
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={qualityTrends}>
               <CartesianGrid strokeDasharray="3 3" />
@@ -724,15 +749,15 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
               <YAxis />
               <Tooltip />
               <Legend />
-              <Line type="monotone" dataKey="passRate" stroke="#10B981" name="Pass Rate %" strokeWidth={2} />
-              <Line type="monotone" dataKey="defectRate" stroke="#EF4444" name="Defect Rate %" strokeWidth={2} />
+              <Line type="monotone" dataKey="passRate" stroke="var(--chart-4)" name="Pass Rate %" strokeWidth={2} />
+              <Line type="monotone" dataKey="defectRate" stroke="var(--chart-6)" name="Defect Rate %" strokeWidth={2} />
             </LineChart>
           </ResponsiveContainer>
         </div>
 
         {/* Defect Categories */}
-        <div className="bg-white rounded-lg shadow p-3">
-          <h3 className="text-lg font-semibold mb-2">Defect Categories</h3>
+        <div className="bg-white rounded-lg p-3">
+          <h3 className="text-sm font-semibold mb-2">Defect Categories</h3>
           <ResponsiveContainer width="100%" height={300}>
             <RePieChart>
               <Pie
@@ -742,7 +767,7 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
                 labelLine={false}
                 label={({ name, value }) => `${name}: ${value}%`}
                 outerRadius={100}
-                fill="#8884d8"
+                fill="var(--chart-3)"
                 dataKey="value"
               >
                 {defectCategories.map((entry, index) => (
@@ -756,25 +781,25 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
       </div>
 
       {/* Supplier Quality Scores */}
-      <div className="bg-white rounded-lg shadow p-3">
-        <h3 className="text-lg font-semibold mb-2">Supplier Quality Scores</h3>
+      <div className="bg-white rounded-lg p-3">
+        <h3 className="text-sm font-semibold mb-2">Supplier Quality Scores</h3>
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <DataGrid search={false} emptyText={null}>
             <thead>
-              <tr className="border-b">
-                <th className="text-left py-2">Supplier</th>
-                <th className="text-left py-2">Pass rate</th>
-                <th className="text-left py-2">Trend</th>
-                <th className="text-left py-2">Inspections</th>
-                <th className="text-left py-2">Open NCRs</th>
-                <th className="text-left py-2">Actions</th>
+              <tr>
+                <th>Supplier</th>
+                <th>Pass rate</th>
+                <th>Trend</th>
+                <th>Inspections</th>
+                <th>Open NCRs</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {supplierQualityScores.map((supplier, index) => (
-                <tr key={index} className="border-b hover:bg-gray-50">
-                  <td className="py-2">{supplier.supplier}</td>
-                  <td className="py-2">
+                <tr key={index}>
+                  <td>{supplier.supplier}</td>
+                  <td>
                     <div className="flex items-center">
                       <span className="font-semibold">{pct(supplier.score)}</span>
                       <div className="ml-2 w-32 bg-gray-200 rounded-full h-2">
@@ -788,8 +813,8 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
                       </div>
                     </div>
                   </td>
-                  <td className="py-2">
-                    <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs ${
+                  <td>
+                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs ${
                       supplier.trend === 'up' ? 'bg-green-100 text-green-800' :
                       supplier.trend === 'down' ? 'bg-red-100 text-red-800' :
                       'bg-gray-100 text-gray-800'
@@ -798,9 +823,9 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
                       {supplier.trend}
                     </span>
                   </td>
-                  <td className="py-2">{supplier.inspections}</td>
-                  <td className="py-2">{supplier.openNcrs}</td>
-                  <td className="py-2">
+                  <td>{supplier.inspections}</td>
+                  <td>{supplier.openNcrs}</td>
+                  <td>
                     <button
                       onClick={() => handleViewSupplierReport(supplier.supplier)}
                       title="View supplier report"
@@ -812,7 +837,7 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
     </div>
@@ -822,10 +847,10 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
     <div className="space-y-3">
       {/* Inspection Queue Header */}
       <div className="flex justify-between items-center">
-        <h3 className="text-xl font-semibold">Inspection Queue</h3>
+        <h3 className="text-sm font-semibold">Inspection Queue</h3>
         <div className="flex gap-2">
           <select
-            className="px-3 py-2 border rounded-lg"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
           >
@@ -845,32 +870,31 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
-          <button
+          <Button
             onClick={handleNewInspection}
             title="New inspection"
-            className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 flex items-center gap-2"
           >
             <Plus className="h-4 w-4" />
             New Inspection
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Inspection Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-2">
         {displayedInspections.length === 0 && (
-          <div className="col-span-full bg-white rounded-lg shadow p-6 text-center text-sm text-gray-500">
+          <div className="col-span-full bg-white rounded-lg p-3 text-center text-sm text-gray-500">
             No inspections in the queue. Use “New Inspection” to create one.
           </div>
         )}
         {displayedInspections.map((inspection) => (
-          <div key={inspection.id} className="bg-white rounded-lg shadow p-3 hover:shadow-lg transition-shadow">
+          <div key={inspection.id} className="bg-white rounded-lg p-3">
             <div className="flex justify-between items-start mb-2">
               <div>
-                <h4 className="font-semibold text-lg">{inspection.poNumber || inspection.id.slice(0, 8)}</h4>
+                <h4 className="font-semibold text-sm">{inspection.poNumber || inspection.id.slice(0, 8)}</h4>
                 <p className="text-gray-600 text-sm">{inspection.supplier || '—'}</p>
               </div>
-              <span className={`px-2 py-1 rounded-full text-xs ${
+              <span className={`px-1.5 py-0.5 rounded text-xs ${
                 inspection.priority === 'critical' ? 'bg-red-100 text-red-800' :
                 inspection.priority === 'high' ? 'bg-orange-100 text-orange-800' :
                 inspection.priority === 'medium' ? 'bg-yellow-100 text-yellow-800' :
@@ -909,8 +933,8 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
               </div>
             </div>
 
-            <div className="flex justify-between items-center pt-4 border-t">
-              <span className={`px-2 py-1 rounded-full text-xs ${
+            <div className="flex justify-between items-center pt-3 border-t">
+              <span className={`px-1.5 py-0.5 rounded text-xs ${
                 inspection.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
                 inspection.status === 'in_progress' ? 'bg-blue-100 text-blue-800' :
                 inspection.status === 'completed' ? 'bg-green-100 text-green-800' :
@@ -920,22 +944,22 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
               </span>
 
               <div className="flex gap-2">
-                <button
+                <Button
+                  variant="outline"
                   onClick={() => handleViewInspection(inspection)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                   title="View inspection"
                 >
-                  <Eye className="h-4 w-4 text-gray-600" />
+                  <Eye />
                   <span className="text-gray-700">View</span>
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
                   onClick={() => handleRecordResults(inspection)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 border border-green-300 rounded-lg hover:bg-green-50 text-sm"
                   title="Record results"
                 >
-                  <ClipboardCheck className="h-4 w-4 text-green-600" />
+                  <ClipboardCheck />
                   <span className="text-green-600">Check</span>
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -951,8 +975,8 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
       </div>
 
       {/* Inspection Statistics */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <div className="bg-white rounded-lg shadow p-3">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
+        <div className="bg-white rounded-lg p-3">
           <h4 className="font-semibold mb-2">Inspection Volume</h4>
           <ResponsiveContainer width="100%" height={200}>
             <AreaChart data={qualityTrends}>
@@ -960,12 +984,12 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
               <XAxis dataKey="month" />
               <YAxis />
               <Tooltip />
-              <Area type="monotone" dataKey="inspections" stroke="#3B82F6" fill="#3B82F6" fillOpacity={0.3} />
+              <Area type="monotone" dataKey="inspections" stroke="var(--chart-1)" fill="var(--chart-1)" fillOpacity={0.3} />
             </AreaChart>
           </ResponsiveContainer>
         </div>
 
-        <div className="bg-white rounded-lg shadow p-3">
+        <div className="bg-white rounded-lg p-3">
           <h4 className="font-semibold mb-2">Priority Distribution</h4>
           <ResponsiveContainer width="100%" height={200}>
             <BarChart data={['critical', 'high', 'medium', 'low'].map((p) => ({
@@ -976,34 +1000,34 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
               <XAxis dataKey="priority" />
               <YAxis />
               <Tooltip />
-              <Bar dataKey="count" fill="#8B5CF6" />
+              <Bar dataKey="count" fill="var(--chart-3)" />
             </BarChart>
           </ResponsiveContainer>
         </div>
 
-        <div className="bg-white rounded-lg shadow p-3">
+        <div className="bg-white rounded-lg p-3">
           <h4 className="font-semibold mb-2">Inspector Performance</h4>
           {inspectors.length ? (
-            <table className="w-full text-sm">
+            <DataGrid search={false} emptyText={null}>
               <thead>
-                <tr className="text-left text-xs text-gray-500">
-                  <th className="py-1">Inspector</th>
-                  <th className="py-1 text-right">Done</th>
-                  <th className="py-1 text-right">On time</th>
-                  <th className="py-1 text-right">Failed</th>
+                <tr className="text-gray-500">
+                  <th>Inspector</th>
+                  <th className="text-right">Done</th>
+                  <th className="text-right">On time</th>
+                  <th className="text-right">Failed</th>
                 </tr>
               </thead>
               <tbody>
                 {inspectors.map((p) => (
                   <tr key={p.inspector} className="border-t">
-                    <td className="py-1">{p.inspector}</td>
-                    <td className="py-1 text-right">{p.completed}</td>
-                    <td className="py-1 text-right">{pct(p.onTimeRate)}</td>
-                    <td className="py-1 text-right">{p.failRate}%</td>
+                    <td>{p.inspector}</td>
+                    <td className="text-right">{p.completed}</td>
+                    <td className="text-right">{pct(p.onTimeRate)}</td>
+                    <td className="text-right">{p.failRate}%</td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           ) : (
             <p className="text-sm text-gray-500">No inspections with results yet.</p>
           )}
@@ -1013,18 +1037,17 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
   );
 
   const renderTemplates = () => (
-    <div className="space-y-3">
+    <div className="space-y-2">
       {/* Templates Header */}
       <div className="flex justify-between items-center">
-        <h3 className="text-xl font-semibold">Inspection Templates</h3>
-        <button
+        <h3 className="text-sm font-semibold">Inspection Templates</h3>
+        <Button
           onClick={handleCreateTemplate}
           title="Create template"
-          className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 flex items-center gap-2"
         >
           <Plus className="h-4 w-4" />
           Create Template
-        </button>
+        </Button>
       </div>
 
       {/* Template Categories */}
@@ -1041,20 +1064,20 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
       </div>
 
       {/* Templates Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
         {inspectionTemplates.length === 0 && (
-          <div className="col-span-full bg-white rounded-lg shadow p-6 text-center text-sm text-gray-500">
+          <div className="col-span-full bg-white rounded-lg p-3 text-center text-sm text-gray-500">
             No inspection templates yet. Use “Create Template” to add one.
           </div>
         )}
         {inspectionTemplates.filter((t) => templateCategory === 'all' || t.category === templateCategory).map((template) => (
-          <div key={template.id} className="bg-white rounded-lg shadow p-3 hover:shadow-lg transition-shadow">
+          <div key={template.id} className="bg-white rounded-lg p-3">
             <div className="flex justify-between items-start mb-2">
-              <FileText className="h-10 w-10 text-blue-500" />
+              <FileText className="h-5 w-5 text-blue-500" />
               <span className="text-xs text-gray-500">{template.id.slice(0, 8)}</span>
             </div>
 
-            <h4 className="font-semibold text-lg mb-2">{template.name}</h4>
+            <h4 className="font-semibold text-sm mb-2">{template.name}</h4>
             <p className="text-gray-600 text-sm mb-2">Category: {template.category || '—'}</p>
 
             <div className="space-y-2 mb-2">
@@ -1080,14 +1103,14 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
               >
                 Use Template
               </button>
-              <button
+              <Button
+                variant="outline"
                 onClick={() => handleEditTemplate(template)}
                 title="Edit template"
-                className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded hover:bg-gray-50"
               >
-                <Edit3 className="h-4 w-4 text-gray-600" />
+                <Edit3 />
                 <span className="text-gray-700">Edit</span>
-              </button>
+              </Button>
             </div>
           </div>
         ))}
@@ -1097,18 +1120,18 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
   );
 
   const renderCompliance = () => (
-    <div className="space-y-3">
+    <div className="space-y-2">
       {/* Compliance Overview */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
         {complianceStandards.map((standard, index) => (
-          <div key={index} className="bg-white rounded-lg shadow p-3">
+          <div key={index} className="bg-white rounded-lg p-3">
             <div className="flex justify-between items-start mb-2">
               <Shield className={`h-8 w-8 ${
                 standard.status === 'compliant' ? 'text-green-500' :
                 standard.status === 'pending' ? 'text-yellow-500' :
                 'text-red-500'
               }`} />
-              <span className={`px-2 py-1 rounded-full text-xs ${
+              <span className={`px-1.5 py-0.5 rounded text-xs ${
                 standard.status === 'compliant' ? 'bg-green-100 text-green-800' :
                 standard.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
                 'bg-red-100 text-red-800'
@@ -1118,7 +1141,7 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
             </div>
 
             <h4 className="font-semibold mb-2">{standard.standard}</h4>
-            <div className="mb-3">
+            <div className="mb-2">
               <div className="flex justify-between text-sm mb-1">
                 <span className="text-gray-600">Score</span>
                 <span className="font-medium">{standard.score}%</span>
@@ -1143,34 +1166,34 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
       </div>
 
       {/* Compliance Requirements */}
-      <div className="bg-white rounded-lg shadow p-3">
-        <h3 className="text-lg font-semibold mb-2">Compliance Requirements Tracking</h3>
+      <div className="bg-white rounded-lg p-3">
+        <h3 className="text-sm font-semibold mb-2">Compliance Requirements Tracking</h3>
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <DataGrid search={false}>
             <thead>
-              <tr className="border-b">
-                <th className="text-left py-2">Requirement</th>
-                <th className="text-left py-2">Supplier</th>
-                <th className="text-left py-2">Status</th>
-                <th className="text-left py-2">Due Date</th>
-                <th className="text-left py-2">Evidence</th>
-                <th className="text-left py-2">Actions</th>
+              <tr>
+                <th>Requirement</th>
+                <th>Supplier</th>
+                <th>Status</th>
+                <th>Due Date</th>
+                <th>Evidence</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {complianceRecords.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="py-4 text-center text-sm text-gray-500">
+                  <td colSpan={6} className="text-center text-gray-500">
                     No compliance requirements recorded. Add them on the Procurement Compliance page.
                   </td>
                 </tr>
               )}
               {complianceRecords.map((r) => (
-                <tr key={r.id} className="border-b hover:bg-gray-50">
-                  <td className="py-2">{r.requirement}</td>
-                  <td className="py-2">{r.supplierId || '—'}</td>
-                  <td className="py-2">
-                    <span className={`px-2 py-1 rounded-full text-xs ${
+                <tr key={r.id}>
+                  <td>{r.requirement}</td>
+                  <td>{r.supplierId || '—'}</td>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs ${
                       r.status === 'compliant' ? 'bg-green-100 text-green-800' :
                       r.status === 'non_compliant' ? 'bg-red-100 text-red-800' :
                       'bg-yellow-100 text-yellow-800'
@@ -1178,34 +1201,35 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
                       {(r.status ?? '').replace(/_/g, ' ')}
                     </span>
                   </td>
-                  <td className="py-2">{r.dueDate ? String(r.dueDate).slice(0, 10) : '—'}</td>
-                  <td className="py-2 text-sm text-gray-700 max-w-xs truncate" title={r.evidence ?? ''}>
+                  <td>{r.dueDate ? String(r.dueDate).slice(0, 10) : '—'}</td>
+                  <td className="text-gray-700 max-w-xs truncate" title={r.evidence ?? ''}>
                     {r.evidence || <span className="text-gray-400">None</span>}
                   </td>
-                  <td className="py-2">
-                    <button
+                  <td>
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={() => handleOpenComplianceRecord(r)}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                     >
-                      <Edit3 className="h-4 w-4 text-gray-600" />
+                      <Edit3 />
                       <span className="text-gray-700">Update</span>
-                    </button>
+                    </Button>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* Audit Calendar */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <div className="bg-white rounded-lg shadow p-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+        <div className="bg-white rounded-lg p-3">
           <h4 className="font-semibold mb-2">Upcoming Audits</h4>
-          <div className="space-y-3">
+          <div className="space-y-2">
             <div className="flex items-center justify-between p-3 border rounded-lg">
               <div className="flex items-center gap-3">
-                <Calendar className="h-8 w-8 text-blue-500" />
+                <Calendar className="h-5 w-5 text-blue-500" />
                 <div>
                   <p className="font-medium">ISO 9001 Surveillance Audit</p>
                   <p className="text-sm text-gray-600">External Auditor: SGS</p>
@@ -1219,7 +1243,7 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
 
             <div className="flex items-center justify-between p-3 border rounded-lg">
               <div className="flex items-center gap-3">
-                <Calendar className="h-8 w-8 text-green-500" />
+                <Calendar className="h-5 w-5 text-green-500" />
                 <div>
                   <p className="font-medium">Internal Quality Audit</p>
                   <p className="text-sm text-gray-600">Lead: Quality Team</p>
@@ -1234,7 +1258,7 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
         </div>
 
         {/* Non-Conformance Tracking */}
-        <div className="bg-white rounded-lg shadow p-3">
+        <div className="bg-white rounded-lg p-3">
           <h4 className="font-semibold mb-2">Non-Conformance Report</h4>
           <ResponsiveContainer width="100%" height={200}>
             <LineChart data={ncrTrend}>
@@ -1243,8 +1267,8 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
               <YAxis />
               <Tooltip />
               <Legend />
-              <Line type="monotone" dataKey="major" stroke="#EF4444" name="Major / critical NCR" strokeWidth={2} />
-              <Line type="monotone" dataKey="minor" stroke="#F59E0B" name="Minor NCR" strokeWidth={2} />
+              <Line type="monotone" dataKey="major" stroke="var(--chart-6)" name="Major / critical NCR" strokeWidth={2} />
+              <Line type="monotone" dataKey="minor" stroke="var(--chart-2)" name="Minor NCR" strokeWidth={2} />
             </LineChart>
           </ResponsiveContainer>
         </div>
@@ -1255,12 +1279,12 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
   const renderReports = () => (
     <div className="space-y-3">
       {/* Report Generation */}
-      <div className="bg-white rounded-lg shadow p-3">
-        <h3 className="text-lg font-semibold mb-2">Generate Quality Reports</h3>
+      <div className="bg-white rounded-lg p-3">
+        <h3 className="text-sm font-semibold mb-2">Generate Quality Reports</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div>
             <label className="block text-sm font-medium mb-2">Report Type</label>
-            <select className="w-full px-3 py-2 border rounded-lg" value={reportType} onChange={(e) => setReportType(e.target.value as ReportType)}>
+            <select className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={reportType} onChange={(e) => setReportType(e.target.value as ReportType)}>
               {REPORT_TYPES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
             </select>
           </div>
@@ -1268,73 +1292,75 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
             Downloads a CSV of the current records for the chosen report.
           </div>
         </div>
-        <button
+        <Button
           onClick={() => handleGenerateReport()}
           title="Generate report (CSV)"
-          className="mt-4 bg-blue-500 text-white px-6 py-2 rounded-lg hover:bg-blue-600 flex items-center gap-2"
+          className="mt-3"
         >
-          <Download className="h-4 w-4" />
+          <Download />
           Generate Report
-        </button>
+        </Button>
       </div>
 
       {/* Available Reports */}
-      <div className="bg-white rounded-lg shadow p-3">
-        <h3 className="text-lg font-semibold mb-2">Available Reports</h3>
+      <div className="bg-white rounded-lg p-3">
+        <h3 className="text-sm font-semibold mb-2">Available Reports</h3>
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <DataGrid search={false} emptyText={null}>
             <thead>
-              <tr className="border-b">
-                <th className="text-left py-2">Report</th>
-                <th className="text-left py-2">Records</th>
-                <th className="text-left py-2">Actions</th>
+              <tr>
+                <th>Report</th>
+                <th>Records</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {REPORT_TYPES.map((r) => (
-                <tr key={r.value} className="border-b hover:bg-gray-50">
-                  <td className="py-2">{r.label}</td>
-                  <td className="py-2">
+                <tr key={r.value}>
+                  <td>{r.label}</td>
+                  <td>
                     {r.value === 'inspections' ? inspectionQueue.length
                       : r.value === 'suppliers' ? supplierQualityScores.length
                       : r.value === 'ncrs' ? ncrs.length
                       : complianceRecords.length}
                   </td>
-                  <td className="py-2">
+                  <td>
                     <div className="flex gap-2">
-                      <button
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => handleGenerateReport(r.value)}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                       >
-                        <Download className="h-4 w-4 text-gray-600" />
+                        <Download />
                         <span className="text-gray-700">Download CSV</span>
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => setActiveTab(r.tab)}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                       >
-                        <Eye className="h-4 w-4 text-gray-600" />
+                        <Eye />
                         <span className="text-gray-700">View</span>
-                      </button>
+                      </Button>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* Quality Metrics Summary */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <div className="bg-white rounded-lg shadow p-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+        <div className="bg-white rounded-lg p-3">
           <h4 className="font-semibold mb-2">Quality KPI Summary</h4>
           <div className="space-y-2 text-sm">
             {[
-              { icon: <Target className="h-5 w-5 text-blue-500" />, label: 'First-pass rate (90 days)', value: pct(kpis?.current.passRate), before: pct(kpis?.previous.passRate) },
-              { icon: <Gauge className="h-5 w-5 text-purple-500" />, label: 'Defects per 100 units', value: pct(kpis?.current.defectRate), before: pct(kpis?.previous.defectRate) },
-              { icon: <AlertCircle className="h-5 w-5 text-yellow-500" />, label: 'Units held on open NCRs', value: String(kpis?.openNcrQuantity ?? '—'), before: null },
-              { icon: <Award className="h-5 w-5 text-green-500" />, label: 'Avg days to close an NCR', value: kpis?.avgNcrCloseDays == null ? '—' : `${kpis.avgNcrCloseDays} d`, before: null },
+              { icon: <Target className="h-4 w-4 text-blue-500" />, label: 'First-pass rate (90 days)', value: pct(kpis?.current.passRate), before: pct(kpis?.previous.passRate) },
+              { icon: <Gauge className="h-4 w-4 text-purple-500" />, label: 'Defects per 100 units', value: pct(kpis?.current.defectRate), before: pct(kpis?.previous.defectRate) },
+              { icon: <AlertCircle className="h-4 w-4 text-yellow-500" />, label: 'Units held on open NCRs', value: String(kpis?.openNcrQuantity ?? '—'), before: null },
+              { icon: <Award className="h-4 w-4 text-green-500" />, label: 'Avg days to close an NCR', value: kpis?.avgNcrCloseDays == null ? '—' : `${kpis.avgNcrCloseDays} d`, before: null },
             ].map((k) => (
               <div key={k.label} className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
@@ -1350,12 +1376,12 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow p-3">
+        <div className="bg-white rounded-lg p-3">
           <h4 className="font-semibold mb-2">Supplier NCRs by Status</h4>
           <div className="space-y-2">
             {Object.keys(NCR_STATUS_LABEL).map((st) => (
               <div key={st} className="flex items-center justify-between p-2 border rounded-lg">
-                <span className={`px-2 py-1 rounded-full text-xs ${NCR_STATUS_STYLE[st]}`}>{NCR_STATUS_LABEL[st]}</span>
+                <span className={`px-1.5 py-0.5 rounded text-xs ${NCR_STATUS_STYLE[st]}`}>{NCR_STATUS_LABEL[st]}</span>
                 <span className="font-semibold">{ncrs.filter((n) => n.status === st).length}</span>
               </div>
             ))}
@@ -1368,74 +1394,74 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
   const renderNcrs = () => (
     <div className="space-y-3">
       <div className="flex flex-wrap justify-between items-center gap-2">
-        <h3 className="text-xl font-semibold">Supplier Non-Conformance Reports</h3>
+        <h3 className="text-sm font-semibold">Supplier Non-Conformance Reports</h3>
         <div className="flex gap-2">
           <select
             value={ncrStatusFilter}
             onChange={(e) => setNcrStatusFilter(e.target.value)}
-            className="px-3 py-2 border rounded-lg text-sm"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="active">Active</option>
             <option value="all">All</option>
             {Object.entries(NCR_STATUS_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
-          <button
+          <Button
+            variant="outline"
             onClick={() => handleGenerateReport('ncrs')}
-            className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
           >
-            <Download className="h-4 w-4" /> Export
-          </button>
-          <button
+            <Download /> Export
+          </Button>
+          <Button
             onClick={() => handleIssueNCR()}
-            className="bg-orange-600 text-white px-4 py-2 rounded-lg hover:bg-orange-700 text-sm"
           >
             Raise NCR
-          </button>
+          </Button>
         </div>
       </div>
-      <div className="bg-white rounded-lg shadow overflow-x-auto">
-        <table className="w-full text-sm">
+      <div className="bg-white rounded-lg overflow-x-auto">
+        <DataGrid search={false}>
           <thead>
-            <tr className="border-b bg-gray-50 text-left text-gray-600">
-              <th className="py-2 px-3">NCR</th>
-              <th className="py-2 px-3">Supplier</th>
-              <th className="py-2 px-3">Title</th>
-              <th className="py-2 px-3">Severity</th>
-              <th className="py-2 px-3">Qty</th>
-              <th className="py-2 px-3">Status</th>
-              <th className="py-2 px-3">Due</th>
-              <th className="py-2 px-3">Actions</th>
+            <tr className="bg-gray-50 text-gray-600">
+              <th>NCR</th>
+              <th>Supplier</th>
+              <th>Title</th>
+              <th>Severity</th>
+              <th>Qty</th>
+              <th>Status</th>
+              <th>Due</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody>
             {displayedNcrs.length === 0 && (
-              <tr><td colSpan={8} className="py-6 text-center text-gray-500">No NCRs in this view.</td></tr>
+              <tr><td colSpan={8} className="text-center text-gray-500">No NCRs in this view.</td></tr>
             )}
             {displayedNcrs.map((n) => (
-              <tr key={n.id} className="border-b hover:bg-gray-50">
-                <td className="py-2 px-3 font-medium">{n.ncrNumber}</td>
-                <td className="py-2 px-3">{n.supplier || '—'}</td>
-                <td className="py-2 px-3">{n.title}</td>
-                <td className="py-2 px-3 capitalize">{n.severity}</td>
-                <td className="py-2 px-3">{n.quantityAffected ?? '—'}</td>
-                <td className="py-2 px-3">
-                  <span className={`px-2 py-1 rounded-full text-xs ${NCR_STATUS_STYLE[n.status] ?? 'bg-gray-100'}`}>
+              <tr key={n.id}>
+                <td className="font-medium">{n.ncrNumber}</td>
+                <td>{n.supplier || '—'}</td>
+                <td>{n.title}</td>
+                <td className="capitalize">{n.severity}</td>
+                <td>{n.quantityAffected ?? '—'}</td>
+                <td>
+                  <span className={`px-1.5 py-0.5 rounded text-xs ${NCR_STATUS_STYLE[n.status] ?? 'bg-gray-100'}`}>
                     {NCR_STATUS_LABEL[n.status] ?? n.status}
                   </span>
                 </td>
-                <td className="py-2 px-3">{n.dueDate ? String(n.dueDate).slice(0, 10) : '—'}</td>
-                <td className="py-2 px-3">
-                  <button
+                <td>{n.dueDate ? String(n.dueDate).slice(0, 10) : '—'}</td>
+                <td>
+                  <Button
+                    variant="outline"
+                    size="sm"
                     onClick={() => handleOpenNcr(n)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50"
                   >
-                    <Eye className="h-4 w-4 text-gray-600" /> Open
-                  </button>
+                    <Eye /> Open
+                  </Button>
                 </td>
               </tr>
             ))}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
     </div>
   );
@@ -1447,66 +1473,61 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
   );
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h2 className="text-2xl font-bold mb-2">Quality Assurance & Inspection</h2>
+    <div className="p-3">
+      <div className="mb-2">
+        <h2 className="text-base font-semibold mb-2">Quality Assurance & Inspection</h2>
         <p className="text-gray-600">Ensure product quality and compliance standards</p>
       </div>
 
       {/* Action Buttons */}
-      <div className="mb-3 flex flex-wrap gap-3">
-        <button
+      <div className="mb-2 flex flex-wrap gap-3">
+        <Button
           onClick={handleCreateInspection}
           title="Create inspection"
-          className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
         >
-          <ClipboardCheck className="h-5 w-5" />
+          <ClipboardCheck />
           Create Inspection
-        </button>
-        <button
+        </Button>
+        <Button
           onClick={() => handleRecordResults()}
           title="Record results"
-          className="inline-flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
         >
-          <CheckCircle className="h-5 w-5" />
+          <CheckCircle />
           Record Results
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="destructive"
           onClick={() => handleRejectMaterial()}
           title="Reject material"
-          className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
         >
-          <XCircle className="h-5 w-5" />
+          <XCircle />
           Reject Material
-        </button>
-        <button
+        </Button>
+        <Button
           onClick={() => handleIssueNCR()}
           title="Issue NCR"
-          className="inline-flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
         >
-          <AlertTriangle className="h-5 w-5" />
+          <AlertTriangle />
           Issue NCR
-        </button>
-        <button
+        </Button>
+        <Button
           onClick={handleTrackTrends}
           title="Track trends"
-          className="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
         >
-          <TrendingUp className="h-5 w-5" />
+          <TrendingUp />
           Track Trends
-        </button>
-        <button
+        </Button>
+        <Button
           onClick={handleComplianceMonitoring}
           title="Compliance monitoring"
-          className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
         >
-          <Shield className="h-5 w-5" />
+          <Shield />
           Compliance
-        </button>
+        </Button>
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex gap-1 mb-3 border-b">
+      <div className="flex gap-1 mb-2 border-b">
         {['overview', 'inspections', 'ncrs', 'templates', 'compliance', 'reports'].map((tab) => (
           <button
             key={tab}
@@ -1542,7 +1563,7 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
     let title = '';
     let body: React.ReactNode = null;
     let footer: React.ReactNode = (
-      <button onClick={closeModal} className="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">Close</button>
+      <Button variant="outline" onClick={closeModal}>Close</Button>
     );
 
     if (modal.type === 'create-inspection') {
@@ -1592,10 +1613,10 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
       );
       footer = (
         <div className="flex gap-2">
-          <button onClick={closeModal} className="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">Cancel</button>
-          <button onClick={submitInspection} disabled={submitting} className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 disabled:opacity-50">
+          <Button variant="outline" onClick={closeModal}>Cancel</Button>
+          <Button onClick={submitInspection} disabled={submitting}>
             {submitting ? 'Creating…' : 'Create Inspection'}
-          </button>
+          </Button>
         </div>
       );
     } else if (modal.type === 'record-results') {
@@ -1625,10 +1646,10 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
       );
       footer = (
         <div className="flex gap-2">
-          <button onClick={closeModal} className="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">Cancel</button>
-          <button onClick={() => submitResults(ins)} disabled={submitting} className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm hover:bg-green-700 disabled:opacity-50">
+          <Button variant="outline" onClick={closeModal}>Cancel</Button>
+          <Button onClick={() => submitResults(ins)} disabled={submitting}>
             {submitting ? 'Saving…' : 'Record Results'}
-          </button>
+          </Button>
         </div>
       );
     } else if (modal.type === 'reject') {
@@ -1645,17 +1666,17 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
       );
       footer = (
         <div className="flex gap-2">
-          <button onClick={closeModal} className="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">Cancel</button>
-          <button onClick={() => submitReject(ins)} disabled={submitting} className="px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700 disabled:opacity-50">
+          <Button variant="outline" onClick={closeModal}>Cancel</Button>
+          <Button variant="destructive" onClick={() => submitReject(ins)} disabled={submitting}>
             {submitting ? 'Rejecting…' : 'Reject Material'}
-          </button>
+          </Button>
         </div>
       );
     } else if (modal.type === 'view-inspection') {
       const ins = modal.inspection;
       title = `Inspection — ${ins.poNumber || ins.id.slice(0, 8)}`;
       body = (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2 text-sm">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-2 text-sm">
           <div><span className="text-gray-500">Supplier:</span> <span className="font-medium">{ins.supplier || '—'}</span></div>
           <div><span className="text-gray-500">Items:</span> <span className="font-medium">{ins.items || '—'}</span></div>
           <div><span className="text-gray-500">Quantity:</span> <span className="font-medium">{ins.quantity}</span></div>
@@ -1672,10 +1693,10 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
       );
       footer = (
         <div className="flex gap-2">
-          <button onClick={() => { const i = ins; closeModal(); handleRecordResults(i); }} className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm hover:bg-green-700">Record Results</button>
-          <button onClick={() => { const i = ins; closeModal(); handleRejectMaterial(i); }} className="px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700">Reject</button>
-          <button onClick={() => { const i = ins; closeModal(); handleIssueNCR(i); }} className="px-4 py-2 bg-orange-600 text-white rounded-lg text-sm hover:bg-orange-700">Issue NCR</button>
-          <button onClick={closeModal} className="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">Close</button>
+          <Button onClick={() => { const i = ins; closeModal(); handleRecordResults(i); }}>Record Results</Button>
+          <Button variant="destructive" onClick={() => { const i = ins; closeModal(); handleRejectMaterial(i); }}>Reject</Button>
+          <Button onClick={() => { const i = ins; closeModal(); handleIssueNCR(i); }}>Issue NCR</Button>
+          <Button variant="outline" onClick={closeModal}>Close</Button>
         </div>
       );
     } else if (modal.type === 'issue-ncr') {
@@ -1721,10 +1742,10 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
       );
       footer = (
         <div className="flex gap-2">
-          <button onClick={closeModal} className="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">Cancel</button>
-          <button onClick={() => submitNcr(ins)} disabled={submitting} className="px-4 py-2 bg-orange-600 text-white rounded-lg text-sm hover:bg-orange-700 disabled:opacity-50">
+          <Button variant="outline" onClick={closeModal}>Cancel</Button>
+          <Button onClick={() => submitNcr(ins)} disabled={submitting}>
             {submitting ? 'Issuing…' : 'Issue NCR'}
-          </button>
+          </Button>
         </div>
       );
     } else if (modal.type === 'create-template' || modal.type === 'edit-template') {
@@ -1752,14 +1773,13 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
       );
       footer = (
         <div className="flex gap-2">
-          <button onClick={closeModal} className="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">Cancel</button>
-          <button
+          <Button variant="outline" onClick={closeModal}>Cancel</Button>
+          <Button
             onClick={() => (editing ? submitEditTemplate(modal.template) : submitCreateTemplate())}
             disabled={submitting}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 disabled:opacity-50"
           >
             {submitting ? 'Saving…' : editing ? 'Save Changes' : 'Create Template'}
-          </button>
+          </Button>
         </div>
       );
     } else if (modal.type === 'ncr') {
@@ -1768,9 +1788,9 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
       const editable = next.length > 0;
       title = `${n.ncrNumber ?? 'NCR'} — ${n.title ?? ''}`;
       body = (
-        <div className="space-y-4 text-sm">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2">
-            <div><span className="text-gray-500">Status:</span> <span className={`px-2 py-0.5 rounded-full text-xs ${NCR_STATUS_STYLE[n.status] ?? ''}`}>{NCR_STATUS_LABEL[n.status] ?? n.status}</span></div>
+        <div className="space-y-3 text-sm">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-2">
+            <div><span className="text-gray-500">Status:</span> <span className={`px-1.5 py-0.5 rounded text-xs ${NCR_STATUS_STYLE[n.status] ?? ''}`}>{NCR_STATUS_LABEL[n.status] ?? n.status}</span></div>
             <div><span className="text-gray-500">Supplier:</span> <span className="font-medium">{n.supplier || '—'}</span></div>
             <div><span className="text-gray-500">Severity:</span> <span className="font-medium capitalize">{n.severity}</span></div>
             <div><span className="text-gray-500">Quantity affected:</span> <span className="font-medium">{n.quantityAffected ?? '—'}</span></div>
@@ -1833,11 +1853,11 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
       };
       footer = (
         <div className="flex flex-wrap gap-2">
-          <button onClick={closeModal} className="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">Close</button>
+          <Button variant="outline" onClick={closeModal}>Close</Button>
           {editable && (
-            <button onClick={() => saveNcrDetails(n)} disabled={submitting} className="px-4 py-2 border border-blue-300 text-blue-700 rounded-lg text-sm hover:bg-blue-50 disabled:opacity-50">
+            <Button variant="outline" onClick={() => saveNcrDetails(n)} disabled={submitting}>
               Save Details
-            </button>
+            </Button>
           )}
           {next.map((st) => (
             <button
@@ -1878,27 +1898,27 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
       );
       footer = (
         <div className="flex gap-2">
-          <button onClick={closeModal} className="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">Cancel</button>
-          <button onClick={() => submitComplianceRecord(r)} disabled={submitting} className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 disabled:opacity-50">
+          <Button variant="outline" onClick={closeModal}>Cancel</Button>
+          <Button onClick={() => submitComplianceRecord(r)} disabled={submitting}>
             {submitting ? 'Saving…' : 'Save'}
-          </button>
+          </Button>
         </div>
       );
     } else if (modal.type === 'track-trends') {
       title = 'Quality Trends';
       body = (
-        <div className="space-y-3 text-sm">
+        <div className="space-y-2 text-sm">
           {qualityTrends.length === 0 ? (
             <p className="text-gray-500">No trend data available.</p>
           ) : (
-            <table className="w-full">
-              <thead><tr className="border-b text-left text-gray-600"><th className="py-2 pr-3">Month</th><th className="py-2 pr-3">Pass Rate</th><th className="py-2 pr-3">Defect Rate</th><th className="py-2 pr-3">Inspections</th></tr></thead>
+            <DataGrid search={false} emptyText={null}>
+              <thead><tr className="text-gray-600"><th className="pr-3">Month</th><th className="pr-3">Pass Rate</th><th className="pr-3">Defect Rate</th><th className="pr-3">Inspections</th></tr></thead>
               <tbody>
                 {qualityTrends.map((t) => (
-                  <tr key={t.month} className="border-b"><td className="py-2 pr-3">{t.month}</td><td className="py-2 pr-3">{t.passRate}%</td><td className="py-2 pr-3">{t.defectRate}%</td><td className="py-2 pr-3">{t.inspections}</td></tr>
+                  <tr key={t.month}><td className="pr-3">{t.month}</td><td className="pr-3">{t.passRate}%</td><td className="pr-3">{t.defectRate}%</td><td className="pr-3">{t.inspections}</td></tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           )}
           <div className="pt-2 border-t">
             <div className="font-medium mb-1">Recent NCRs ({ncrs.length})</div>
@@ -1912,7 +1932,7 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
       const sup = supplierQualityScores.find((s) => s.supplier === modal.supplierName);
       title = `Supplier Report — ${modal.supplierName}`;
       body = sup ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2 text-sm">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-2 text-sm">
           <div><span className="text-gray-500">Quality Score:</span> <span className="font-medium">{sup.score}%</span></div>
           <div><span className="text-gray-500">Trend:</span> <span className="font-medium">{sup.trend}</span></div>
           <div><span className="text-gray-500">Inspections:</span> <span className="font-medium">{sup.inspections}</span></div>
@@ -1931,37 +1951,37 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
     } else if (modal.type === 'compliance-monitoring') {
       title = 'Compliance Monitoring';
       body = (
-        <div className="space-y-3 text-sm">
+        <div className="space-y-2 text-sm">
           {complianceStandards.length === 0 ? (
             <p className="text-gray-500">No compliance standards loaded.</p>
           ) : (
-            <table className="w-full">
-              <thead><tr className="border-b text-left text-gray-600"><th className="py-2 pr-3">Standard</th><th className="py-2 pr-3">Status</th><th className="py-2 pr-3">Score</th><th className="py-2 pr-3">Last Audit</th></tr></thead>
+            <DataGrid search={false} emptyText={null}>
+              <thead><tr className="text-gray-600"><th className="pr-3">Standard</th><th className="pr-3">Status</th><th className="pr-3">Score</th><th className="pr-3">Last Audit</th></tr></thead>
               <tbody>
                 {complianceStandards.map((s) => (
-                  <tr key={s.standard} className="border-b"><td className="py-2 pr-3">{s.standard}</td><td className="py-2 pr-3">{s.status}</td><td className="py-2 pr-3">{s.score}%</td><td className="py-2 pr-3">{s.lastAudit}</td></tr>
+                  <tr key={s.standard}><td className="pr-3">{s.standard}</td><td className="pr-3">{s.status}</td><td className="pr-3">{s.score}%</td><td className="pr-3">{s.lastAudit}</td></tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           )}
         </div>
       );
     }
 
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={closeModal}>
-        <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-          <div className="flex items-center justify-between px-5 py-3 border-b">
-            <h3 className="text-lg font-semibold">{title}</h3>
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" onClick={closeModal}>
+        <div className="bg-white rounded-lg w-full max-w-3xl max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+          <div className="flex items-center justify-between px-3 py-2 border-b">
+            <h3 className="text-sm font-semibold">{title}</h3>
             <button onClick={closeModal} className="text-gray-400 hover:text-gray-600 text-xl leading-none">×</button>
           </div>
-          <div className="px-5 py-4">
+          <div className="px-3 py-3">
             {formError && (
-              <div className="mb-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">{formError}</div>
+              <div className="mb-2 text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">{formError}</div>
             )}
             {body}
           </div>
-          <div className="px-5 py-3 border-t flex justify-end">{footer}</div>
+          <div className="px-3 py-2 border-t flex justify-end">{footer}</div>
         </div>
       </div>
     );

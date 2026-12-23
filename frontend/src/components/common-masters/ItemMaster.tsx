@@ -1,16 +1,11 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
-import {
-  Package, Plus, Search, Filter, Edit3, Eye, Trash2, Upload,
-  Download, Copy, MoreVertical, Barcode, DollarSign, Ruler,
-  Tag, Star, ShoppingCart, Factory, Warehouse, Camera,
-  FileText, CheckCircle, XCircle, AlertCircle, Save, X,
-  Grid, List, Package2, Layers, Boxes, Calendar
-} from 'lucide-react';
+import { Package, Plus, Search, Edit3, Eye, Trash2, DollarSign, AlertCircle, Save, X, Grid, List } from 'lucide-react';
 import { CoreService } from '@/services/core.service';
 import { commonMastersService } from '@/services/common-masters.service';
-import { exportReport } from '@/lib/report-export';
 
 
 interface Item {
@@ -303,22 +298,21 @@ const ItemMaster: React.FC = () => {
     const isViewMode = modalMode === 'view';
 
     return (
-      <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
         <div className="bg-white rounded-lg w-full  max-h-[90vh] overflow-y-auto">
           <div className="flex justify-between items-center p-3 border-b">
-            <h2 className="text-xl font-semibold flex items-center gap-2">
-              <Package className="h-5 w-5" />
+            <h2 className="text-base font-semibold flex items-center gap-2">
               {modalMode === 'create' ? 'Create Item' : modalMode === 'edit' ? 'Edit Item' : 'Item Details'}
             </h2>
             <button
               onClick={() => setIsModalOpen(false)}
               className="text-gray-500 hover:text-gray-700"
             >
-              <X className="h-5 w-5" />
+              <X className="h-4 w-4" />
             </button>
           </div>
 
-          <form onSubmit={handleSubmit} className="p-6 space-y-3">
+          <form onSubmit={handleSubmit} className="p-3 space-y-2">
             {/* Basic Information */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
               <div>
@@ -327,7 +321,7 @@ const ItemMaster: React.FC = () => {
                   type="text"
                   value={formData.itemCode || ''}
                   onChange={(e) => setFormData({ ...formData, itemCode: e.target.value })}
-                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="AUTO-GENERATED"
                   disabled={isViewMode}
                   required
@@ -338,7 +332,7 @@ const ItemMaster: React.FC = () => {
                 <select
                   value={formData.type || ''}
                   onChange={(e) => setFormData({ ...formData, type: e.target.value as Item['type'] })}
-                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   disabled={isViewMode}
                   required
                 >
@@ -354,7 +348,7 @@ const ItemMaster: React.FC = () => {
                 <select
                   value={formData.status || 'active'}
                   onChange={(e) => setFormData({ ...formData, status: e.target.value as Item['status'] })}
-                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   disabled={isViewMode}
                 >
                   <option value="active">Active</option>
@@ -372,7 +366,7 @@ const ItemMaster: React.FC = () => {
                   type="text"
                   value={formData.itemName || ''}
                   onChange={(e) => setFormData({ ...formData, itemName: e.target.value })}
-                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Full item name"
                   disabled={isViewMode}
                   required
@@ -384,7 +378,7 @@ const ItemMaster: React.FC = () => {
                   type="text"
                   value={formData.shortName || ''}
                   onChange={(e) => setFormData({ ...formData, shortName: e.target.value })}
-                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Short display name"
                   disabled={isViewMode}
                 />
@@ -396,7 +390,7 @@ const ItemMaster: React.FC = () => {
               <textarea
                 value={formData.description || ''}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 rows={3}
                 placeholder="Detailed description"
                 disabled={isViewMode}
@@ -404,8 +398,8 @@ const ItemMaster: React.FC = () => {
             </div>
 
             {/* Classification */}
-            <div className="border-t pt-4">
-              <h3 className="text-lg font-medium mb-3">Classification</h3>
+            <div className="border-t pt-3">
+              <h3 className="text-sm font-medium mb-2">Classification</h3>
               <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
                 <div>
                   <label className="block text-sm font-medium mb-1">Category</label>
@@ -413,7 +407,7 @@ const ItemMaster: React.FC = () => {
                     type="text"
                     value={formData.category || ''}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     disabled={isViewMode}
                   />
                 </div>
@@ -423,7 +417,7 @@ const ItemMaster: React.FC = () => {
                     type="text"
                     value={formData.subCategory || ''}
                     onChange={(e) => setFormData({ ...formData, subCategory: e.target.value })}
-                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     disabled={isViewMode}
                   />
                 </div>
@@ -433,7 +427,7 @@ const ItemMaster: React.FC = () => {
                     type="text"
                     value={formData.brand || ''}
                     onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
-                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     disabled={isViewMode}
                   />
                 </div>
@@ -443,7 +437,7 @@ const ItemMaster: React.FC = () => {
                     type="text"
                     value={formData.hsn_sac_code || ''}
                     onChange={(e) => setFormData({ ...formData, hsn_sac_code: e.target.value })}
-                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     disabled={isViewMode}
                   />
                 </div>
@@ -451,15 +445,15 @@ const ItemMaster: React.FC = () => {
             </div>
 
             {/* Units & Measurements */}
-            <div className="border-t pt-4">
-              <h3 className="text-lg font-medium mb-3">Units & Measurements</h3>
+            <div className="border-t pt-3">
+              <h3 className="text-sm font-medium mb-2">Units & Measurements</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                 <div>
                   <label className="block text-sm font-medium mb-1">Primary UOM *</label>
                   <select
                     value={formData.primaryUOM || ''}
                     onChange={(e) => setFormData({ ...formData, primaryUOM: e.target.value })}
-                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     disabled={isViewMode}
                     required
                   >
@@ -485,7 +479,7 @@ const ItemMaster: React.FC = () => {
                   <select
                     value={formData.secondaryUOM || ''}
                     onChange={(e) => setFormData({ ...formData, secondaryUOM: e.target.value })}
-                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     disabled={isViewMode}
                   >
                     <option value="">Select UOM</option>
@@ -502,7 +496,7 @@ const ItemMaster: React.FC = () => {
                     step="0.01"
                     value={formData.conversionFactor || ''}
                     onChange={(e) => setFormData({ ...formData, conversionFactor: parseFloat(e.target.value) })}
-                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     disabled={isViewMode}
                   />
                 </div>
@@ -510,8 +504,8 @@ const ItemMaster: React.FC = () => {
             </div>
 
             {/* Inventory Settings */}
-            <div className="border-t pt-4">
-              <h3 className="text-lg font-medium mb-3">Inventory Settings</h3>
+            <div className="border-t pt-3">
+              <h3 className="text-sm font-medium mb-2">Inventory Settings</h3>
               <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
                 <div className="space-y-2">
                   <label className="flex items-center gap-2">
@@ -581,23 +575,22 @@ const ItemMaster: React.FC = () => {
             )}
 
             {/* Modal Actions */}
-            <div className="flex justify-end gap-3 pt-4 border-t">
-              <button
+            <div className="flex justify-end gap-3 pt-3 border-t">
+              <Button
+                variant="outline"
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
               >
                 {isViewMode ? 'Close' : 'Cancel'}
-              </button>
+              </Button>
               {!isViewMode && (
-                <button
+                <Button
                   type="submit"
                   disabled={isSaving}
-                  className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 flex items-center gap-2 disabled:opacity-60"
                 >
-                  <Save className="h-4 w-4" />
+                  <Save />
                   {isSaving ? 'Saving…' : modalMode === 'create' ? 'Create Item' : 'Update Item'}
-                </button>
+                </Button>
               )}
             </div>
           </form>
@@ -607,42 +600,36 @@ const ItemMaster: React.FC = () => {
   };
 
   return (
-    <div className="p-6">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-2xl font-bold mb-2 flex items-center gap-2">
-              <Package className="h-6 w-6" />
+            <h2 className="text-base font-semibold mb-2 flex items-center gap-2">
               Item Master
             </h2>
             <p className="text-gray-600">Manage product catalog and inventory items</p>
           </div>
           <div className="flex gap-2">
-            <button
+            <Button
+              variant="outline"
               onClick={() => setViewMode(viewMode === 'grid' ? 'list' : 'grid')}
-              className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
             >
               {viewMode === 'grid' ? <List className="h-4 w-4" /> : <Grid className="h-4 w-4" />}
               {viewMode === 'grid' ? 'List View' : 'Grid View'}
-            </button>
-            <button onClick={() => exportReport('Items', filteredItems)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
-              <Download className="h-4 w-4" />
-              Export
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleCreateItem}
-              className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 flex items-center gap-2"
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               Add Item
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow p-3 mb-3">
+      <div className="bg-white rounded-lg p-3 mb-3">
         <div className="flex flex-wrap gap-2 items-center">
           <div className="flex items-center border rounded-lg px-3 py-2 flex-1 min-w-64">
             <Search className="h-4 w-4 text-gray-400 mr-2" />
@@ -655,7 +642,7 @@ const ItemMaster: React.FC = () => {
             />
           </div>
           <select
-            className="px-3 py-2 border rounded-lg"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
           >
@@ -665,7 +652,7 @@ const ItemMaster: React.FC = () => {
             <option value="Finished Goods">Finished Goods</option>
           </select>
           <select
-            className="px-3 py-2 border rounded-lg"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
           >
@@ -677,7 +664,7 @@ const ItemMaster: React.FC = () => {
             <option value="asset">Asset</option>
           </select>
           <select
-            className="px-3 py-2 border rounded-lg"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
           >
@@ -692,21 +679,21 @@ const ItemMaster: React.FC = () => {
 
       {/* Items Display */}
       {isLoading ? (
-        <div className="bg-white rounded-lg shadow p-8">
+        <div className="bg-white rounded-lg p-3">
           <div className="text-center">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mb-2"></div>
             <p className="text-gray-500">Loading items...</p>
           </div>
         </div>
       ) : viewMode === 'grid' ? (
-        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-2">
           {filteredItems.map((item) => (
-            <div key={item.id} className="bg-white rounded-lg shadow hover:shadow-lg transition-shadow">
-              <div className="p-6">
+            <div key={item.id} className="bg-white rounded-lg">
+              <div className="p-3">
                 <div className="flex justify-between items-start mb-2">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                      <Package className="h-6 w-6 text-blue-600" />
+                    <div className="flex-shrink-0 text-gray-400">
+                      <Package className="h-4 w-4" />
                     </div>
                     <div>
                       <h3 className="font-semibold">{item.shortName || item.itemName}</h3>
@@ -714,10 +701,10 @@ const ItemMaster: React.FC = () => {
                     </div>
                   </div>
                   <div className="flex flex-col gap-1">
-                    <span className={`px-2 py-1 rounded-full text-xs ${getStatusColor(item.status)}`}>
+                    <span className={`px-1.5 py-0.5 rounded text-xs ${getStatusColor(item.status)}`}>
                       {item.status}
                     </span>
-                    <span className={`px-2 py-1 rounded-full text-xs ${getTypeColor(item.type)}`}>
+                    <span className={`px-1.5 py-0.5 rounded text-xs ${getTypeColor(item.type)}`}>
                       {formatTypeLabel(item.type)}
                     </span>
                   </div>
@@ -738,29 +725,32 @@ const ItemMaster: React.FC = () => {
                   )}
                 </div>
 
-                <div className="flex justify-between items-center pt-4 border-t">
+                <div className="flex justify-between items-center pt-3 border-t">
                   <div className="flex gap-2">
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={() => handleViewItem(item)}
-                      className="p-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded"
                       title="View Details"
                     >
-                      <Eye className="h-4 w-4" />
-                    </button>
-                    <button
+                      <Eye />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={() => handleEditItem(item)}
-                      className="p-2 text-gray-600 hover:text-green-600 hover:bg-green-50 rounded"
                       title="Edit Item"
                     >
-                      <Edit3 className="h-4 w-4" />
-                    </button>
-                    <button
+                      <Edit3 />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={() => handleDeleteItem(item)}
-                      className="p-2 text-gray-600 hover:text-red-600 hover:bg-red-50 rounded"
                       title="Delete Item"
                     >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                      <Trash2 />
+                    </Button>
                   </div>
                 </div>
               </div>
@@ -768,42 +758,42 @@ const ItemMaster: React.FC = () => {
           ))}
         </div>
       ) : (
-        <div className="bg-white rounded-lg shadow">
+        <div className="bg-white rounded-lg">
           <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50">
+            <DataGrid importer="items" search={false} emptyText={null}>
+              <thead>
                 <tr>
-                  <th className="text-left py-3 px-4">Item Code</th>
-                  <th className="text-left py-3 px-4">Item Name</th>
-                  <th className="text-left py-3 px-4">Category</th>
-                  <th className="text-left py-3 px-4">Type</th>
-                  <th className="text-left py-3 px-4">UOM</th>
-                  <th className="text-left py-3 px-4">Price</th>
-                  <th className="text-left py-3 px-4">Status</th>
-                  <th className="text-left py-3 px-4">Actions</th>
+                  <th>Item Code</th>
+                  <th>Item Name</th>
+                  <th>Category</th>
+                  <th>Type</th>
+                  <th>UOM</th>
+                  <th>Price</th>
+                  <th>Status</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredItems.map((item) => (
-                  <tr key={item.id} className="border-b hover:bg-gray-50">
-                    <td className="py-3 px-4 font-medium">{item.itemCode}</td>
-                    <td className="py-3 px-4">{item.itemName}</td>
-                    <td className="py-3 px-4">{item.category}</td>
-                    <td className="py-3 px-4">
-                      <span className={`px-2 py-1 rounded-full text-xs ${getTypeColor(item.type)}`}>
+                  <tr key={item.id}>
+                    <td className="font-medium">{item.itemCode}</td>
+                    <td>{item.itemName}</td>
+                    <td>{item.category}</td>
+                    <td>
+                      <span className={`px-1.5 py-0.5 rounded text-xs ${getTypeColor(item.type)}`}>
                         {formatTypeLabel(item.type)}
                       </span>
                     </td>
-                    <td className="py-3 px-4">{item.primaryUOM}</td>
-                    <td className="py-3 px-4">
+                    <td>{item.primaryUOM}</td>
+                    <td>
                       {item.standardSellingPrice && `$${item.standardSellingPrice}`}
                     </td>
-                    <td className="py-3 px-4">
-                      <span className={`px-2 py-1 rounded-full text-xs ${getStatusColor(item.status)}`}>
+                    <td>
+                      <span className={`px-1.5 py-0.5 rounded text-xs ${getStatusColor(item.status)}`}>
                         {item.status}
                       </span>
                     </td>
-                    <td className="py-3 px-4">
+                    <td>
                       <div className="flex gap-2">
                         <button
                           onClick={() => handleViewItem(item)}
@@ -831,16 +821,16 @@ const ItemMaster: React.FC = () => {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         </div>
       )}
 
       {filteredItems.length === 0 && !isLoading && (
-        <div className="bg-white rounded-lg shadow p-8">
+        <div className="bg-white rounded-lg p-3">
           <div className="text-center">
-            <Package className="h-12 w-12 text-gray-400 mb-2" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">No items found</h3>
+            <Package className="h-5 w-5 text-gray-400 mb-2" />
+            <h3 className="text-sm font-medium text-gray-900 mb-2">No items found</h3>
             <p className="text-gray-500 mb-2">
               {searchTerm || filterCategory !== 'all' || filterType !== 'all' || filterStatus !== 'all'
                 ? 'Try adjusting your search or filters'
@@ -848,13 +838,12 @@ const ItemMaster: React.FC = () => {
               }
             </p>
             {!searchTerm && filterCategory === 'all' && filterType === 'all' && filterStatus === 'all' && (
-              <button
+              <Button
                 onClick={handleCreateItem}
-                className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 flex items-center gap-2"
               >
-                <Plus className="h-4 w-4" />
+                <Plus />
                 Add Item
-              </button>
+              </Button>
             )}
           </div>
         </div>

@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Edit, Printer, RefreshCw, Send, XCircle } from 'lucide-react';
@@ -19,7 +21,7 @@ export function InvoiceDetail({ id }: { id: string }) {
     serviceBilling.get(id).then(setInv).catch((e) => setError(e.message));
   }, [id]);
   useEffect(load, [load]);
-  if (!inv) return <p className="p-4 text-gray-500">{error ?? 'Loading…'}</p>;
+  if (!inv) return <p className="p-3 text-gray-500">{error ?? 'Loading…'}</p>;
 
   const run = async (fn: () => Promise<ServiceInvoice>) => {
     setBusy(true);
@@ -36,39 +38,39 @@ export function InvoiceDetail({ id }: { id: string }) {
     <div className="flex justify-between gap-3 py-1 text-sm"><span className="text-gray-500">{k}</span><span className="text-right">{v ?? '-'}</span></div>
   );
   return (
-    <div className="space-y-4 max-w-5xl">
+    <div className="space-y-3 max-w-5xl">
       <div className="flex flex-wrap justify-between gap-3">
         <div>
           <Link href="/after-sales-service/billing" className="text-sm text-blue-600 inline-flex items-center gap-1"><ArrowLeft className="h-4 w-4" /> Billing</Link>
-          <h1 className="text-2xl font-bold">{inv.invoiceNumber}</h1>
+          <h1 className="text-xl font-semibold">{inv.invoiceNumber}</h1>
           <span className={`px-2 py-0.5 rounded text-xs ${INVOICE_STATUS_TONE[inv.status]}`}>{INVOICE_STATUS_LABEL[inv.status]}</span>
           {inv.isOverdue && <span className="ml-2 px-2 py-0.5 rounded text-xs bg-red-100 text-red-700">overdue</span>}
         </div>
         <div className="flex flex-wrap gap-2 items-start">
           {inv.status === 'draft' && (
             <>
-              <button disabled={busy} onClick={() => run(() => serviceBilling.post(inv.id))} className="px-3 py-2 text-sm rounded-lg bg-blue-600 text-white inline-flex items-center gap-1 disabled:opacity-50"><Send className="h-4 w-4" /> Post to Finance</button>
-              <Link href={`/after-sales-service/billing/edit/${inv.id}`} className="px-3 py-2 text-sm rounded-lg border bg-white inline-flex items-center gap-1"><Edit className="h-4 w-4" /> Edit</Link>
+              <Button disabled={busy} onClick={() => run(() => serviceBilling.post(inv.id))}><Send /> Post to Finance</Button>
+              <Link href={`/after-sales-service/billing/edit/${inv.id}`} className={buttonVariants({ variant: 'outline' })}><Edit /> Edit</Link>
             </>
           )}
           {['posted', 'partially_paid'].includes(inv.status) && !inv.financeInvoiceId && (
             <span className="inline-flex gap-1">
-              <input type="number" min="0.01" step="0.01" value={payAmount} onChange={(e) => setPayAmount(e.target.value)} placeholder="Amount received" aria-label="Amount received" className="w-36 px-2 py-2 text-sm border rounded-lg" />
-              <button disabled={busy || !(Number(payAmount) > 0)} onClick={() => run(() => serviceBilling.legacyPayment(inv.id, { amount: Number(payAmount) })).then(() => setPayAmount(''))} className="px-3 py-2 text-sm rounded-lg border bg-white disabled:opacity-50">Record payment</button>
+              <input type="number" min="0.01" step="0.01" value={payAmount} onChange={(e) => setPayAmount(e.target.value)} placeholder="Amount received" aria-label="Amount received" className="h-8 w-36 rounded border border-gray-300 px-2 text-sm" />
+              <Button variant="outline" disabled={busy || !(Number(payAmount) > 0)} onClick={() => run(() => serviceBilling.legacyPayment(inv.id, { amount: Number(payAmount) })).then(() => setPayAmount(''))}>Record payment</Button>
             </span>
           )}
           {['posted', 'partially_paid'].includes(inv.status) && !!inv.financeInvoiceId && (
-            <button disabled={busy} onClick={() => run(() => serviceBilling.sync(inv.id))} className="px-3 py-2 text-sm rounded-lg border bg-white inline-flex items-center gap-1"><RefreshCw className="h-4 w-4" /> Refresh from Finance</button>
+            <Button variant="outline" disabled={busy} onClick={() => run(() => serviceBilling.sync(inv.id))}><RefreshCw /> Refresh from Finance</Button>
           )}
           {['draft', 'posted'].includes(inv.status) && (
-            <button onClick={() => setCancelOpen(true)} className="px-3 py-2 text-sm rounded-lg border bg-white text-red-600 inline-flex items-center gap-1"><XCircle className="h-4 w-4" /> Cancel</button>
+            <Button variant="outline" onClick={() => setCancelOpen(true)} className="text-red-700"><XCircle /> Cancel</Button>
           )}
-          <button onClick={() => window.print()} className="px-3 py-2 text-sm rounded-lg border bg-white inline-flex items-center gap-1"><Printer className="h-4 w-4" /> Print</button>
+          <Button variant="outline" onClick={() => window.print()}><Printer /> Print</Button>
         </div>
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
-      <div className="grid md:grid-cols-3 gap-4">
-        <div className="bg-white border rounded-lg p-4">
+      <div className="grid md:grid-cols-3 gap-2">
+        <div className="bg-white border rounded-lg p-3">
           <h2 className="font-semibold mb-2">Bill to</h2>
           {row('Customer', inv.customerName)}
           {row('GSTIN', inv.customerGst)}
@@ -76,7 +78,7 @@ export function InvoiceDetail({ id }: { id: string }) {
           {inv.fieldJobId && row('Field visit', <Link className="text-blue-600" href={`/after-sales-service/field-service/view/${inv.fieldJobId}`}>open</Link>)}
           {inv.contractId && row('Contract', <Link className="text-blue-600" href={`/after-sales-service/service-contracts/view/${inv.contractId}`}>open</Link>)}
         </div>
-        <div className="bg-white border rounded-lg p-4">
+        <div className="bg-white border rounded-lg p-3">
           <h2 className="font-semibold mb-2">Invoice</h2>
           {row('Type', <span className="capitalize">{humanise(inv.invoiceType)}</span>)}
           {row('Date', fmtDate(inv.invoiceDate))}
@@ -86,7 +88,7 @@ export function InvoiceDetail({ id }: { id: string }) {
           {row('Finance status', inv.financeStatus)}
           {inv.cancellationReason && row('Cancelled', inv.cancellationReason)}
         </div>
-        <div className="bg-white border rounded-lg p-4">
+        <div className="bg-white border rounded-lg p-3">
           <h2 className="font-semibold mb-2">Amounts</h2>
           {row('Subtotal', fmtMoney(inv.subtotal))}
           {row(`Discount ${Number(inv.discountPercent ?? 0)}%`, fmtMoney(inv.discountAmount))}
@@ -104,16 +106,16 @@ export function InvoiceDetail({ id }: { id: string }) {
         </div>
       </div>
       <div className="bg-white border rounded-lg">
-        <table className="min-w-full text-sm">
-          <thead className="bg-gray-50 text-left text-gray-600"><tr><th className="px-3 py-2">Line</th><th className="px-3 py-2">Kind</th><th className="px-3 py-2">Qty</th><th className="px-3 py-2">Rate</th><th className="px-3 py-2">Amount</th></tr></thead>
+        <DataGrid>
+          <thead className="text-gray-600"><tr><th>Line</th><th>Kind</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead>
           <tbody>
             {(inv.items ?? []).map((l, i) => (
-              <tr key={i} className="border-t"><td className="px-3 py-2">{l.description}{l.partNumber && <span className="text-xs text-gray-500"> ({l.partNumber})</span>}</td><td className="px-3 py-2 capitalize">{l.kind}</td><td className="px-3 py-2">{l.quantity}</td><td className="px-3 py-2">{fmtMoney(l.unitPrice)}</td><td className="px-3 py-2">{fmtMoney(l.amount)}</td></tr>
+              <tr key={i} className="border-t"><td>{l.description}{l.partNumber && <span className="text-xs text-gray-500"> ({l.partNumber})</span>}</td><td className="capitalize">{l.kind}</td><td>{l.quantity}</td><td>{fmtMoney(l.unitPrice)}</td><td>{fmtMoney(l.amount)}</td></tr>
             ))}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
-      <div className="bg-white border rounded-lg p-4">
+      <div className="bg-white border rounded-lg p-3">
         <h2 className="font-semibold mb-2">History</h2>
         <ol className="space-y-1 text-sm">
           {[...inv.timeline].reverse().map((e, i) => (
@@ -135,7 +137,7 @@ export function InvoiceDetail({ id }: { id: string }) {
           busy={busy}
           error={error}
         >
-          <label className="text-sm block">Reason<textarea className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" rows={3} value={reason} onChange={(e) => setReason(e.target.value)} /></label>
+          <label className="text-sm block">Reason<textarea className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" rows={3} value={reason} onChange={(e) => setReason(e.target.value)} /></label>
         </Shell>
       )}
     </div>

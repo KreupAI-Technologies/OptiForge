@@ -14,7 +14,7 @@ export default function ServiceRequestEditPage() {
     afterSalesRequests.get(id).then(setR).catch((e) => setError(e.message));
   }, [id]);
   return (
-    <div className="p-4 bg-gray-50 min-h-screen">
+    <div className="p-3">
       {r ? <ServiceRequestForm existing={r} /> : <p className="text-sm text-gray-500">{error ?? 'Loading…'}</p>}
     </div>
   );

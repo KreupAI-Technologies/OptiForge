@@ -7,7 +7,7 @@ describe('Button Component', () => {
         render(<Button>Click Me</Button>);
         const button = screen.getByRole('button', { name: /click me/i });
         expect(button).toBeInTheDocument();
-        expect(button).toHaveClass('bg-blue-600'); // Default variant
+        expect(button).toHaveClass('bg-primary-600'); // Default variant
     });
 
     it('renders correctly with different variants', () => {
@@ -20,10 +20,10 @@ describe('Button Component', () => {
 
     it('renders correctly with different sizes', () => {
         const { rerender } = render(<Button size="sm">Small</Button>);
-        expect(screen.getByRole('button')).toHaveClass('h-9');
+        expect(screen.getByRole('button')).toHaveClass('h-7');
 
         rerender(<Button size="lg">Large</Button>);
-        expect(screen.getByRole('button')).toHaveClass('h-11');
+        expect(screen.getByRole('button')).toHaveClass('h-10');
     });
 
     it('handles click events', () => {

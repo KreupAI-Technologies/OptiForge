@@ -39,56 +39,56 @@ const productionStations: ProductionStation[] = [
     id: 'work-order',
     name: 'Work Orders',
     description: 'Create and manage production work orders',
-    icon: <ClipboardList className="w-6 h-6" />,
+    icon: <ClipboardList className="w-4 h-4" />,
     href: '/production/work-orders/add',
   },
   {
     id: 'laser-cutting',
     name: 'Laser Cutting',
     description: 'CNC laser cutting operations and logo etching',
-    icon: <Scissors className="w-6 h-6" />,
+    icon: <Scissors className="w-4 h-4" />,
     href: '/project-management/production/laser-cutting',
   },
   {
     id: 'bending',
     name: 'Bending',
     description: 'Metal bending and forming operations',
-    icon: <Wrench className="w-6 h-6" />,
+    icon: <Wrench className="w-4 h-4" />,
     href: '/project-management/production/bending',
   },
   {
     id: 'fabrication',
     name: 'Fabrication',
     description: 'General fabrication and assembly work',
-    icon: <Hammer className="w-6 h-6" />,
+    icon: <Hammer className="w-4 h-4" />,
     href: '/project-management/production/fabrication',
   },
   {
     id: 'welding',
     name: 'Welding',
     description: 'Welding and joint work',
-    icon: <Flame className="w-6 h-6" />,
+    icon: <Flame className="w-4 h-4" />,
     href: '/project-management/production/welding',
   },
   {
     id: 'buffing',
     name: 'Buffing & Finishing',
     description: 'Surface finishing and polishing',
-    icon: <Sparkles className="w-6 h-6" />,
+    icon: <Sparkles className="w-4 h-4" />,
     href: '/project-management/production/buffing',
   },
   {
     id: 'shutter-work',
     name: 'Shutter Work',
     description: 'Shutter assembly and installation prep',
-    icon: <DoorOpen className="w-6 h-6" />,
+    icon: <DoorOpen className="w-4 h-4" />,
     href: '/project-management/production/shutter-work',
   },
   {
     id: 'trial-wall',
     name: 'Trial Wall',
     description: 'Trial assembly and quality verification',
-    icon: <LayoutGrid className="w-6 h-6" />,
+    icon: <LayoutGrid className="w-4 h-4" />,
     href: '/project-management/production/trial-wall',
   },
 ];
@@ -143,13 +143,13 @@ export default function ProductionPage() {
   if (!projectId) {
     return (
       <div className="p-3">
-        <div className="flex items-center gap-3 mb-3">
+        <div className="flex items-center gap-3 mb-2">
           <Button variant="outline" size="sm" onClick={() => router.push('/project-management')}>
             <ArrowLeft className="w-4 h-4 mr-2" />
             Back
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Production</h1>
+            <h1 className="text-xl font-semibold text-gray-900 dark:text-white">Production</h1>
             <p className="text-sm text-gray-600 dark:text-gray-400">Select a project to view production status</p>
           </div>
         </div>
@@ -159,16 +159,16 @@ export default function ProductionPage() {
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
             {projects.map((project) => (
               <Card
                 key={project.id}
-                className="cursor-pointer hover:shadow-lg transition-shadow"
+                className="cursor-pointer"
                 onClick={() => handleProjectSelect(project)}
               >
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between">
-                    <CardTitle className="text-lg">{project.name}</CardTitle>
+                    <CardTitle className="text-base">{project.name}</CardTitle>
                     <Badge variant={project.status === 'In Progress' ? 'default' : 'secondary'}>
                       {project.status}
                     </Badge>
@@ -192,13 +192,13 @@ export default function ProductionPage() {
   // Production stations view
   return (
     <div className="p-3">
-      <div className="flex items-center gap-3 mb-3">
+      <div className="flex items-center gap-3 mb-2">
         <Button variant="outline" size="sm" onClick={() => router.push('/project-management/production')}>
           <ArrowLeft className="w-4 h-4 mr-2" />
           Back
         </Button>
         <div className="flex-1">
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Production</h1>
+          <h1 className="text-xl font-semibold text-gray-900 dark:text-white">Production</h1>
           {selectedProject && (
             <p className="text-sm text-gray-600 dark:text-gray-400">
               {selectedProject.name} - {selectedProject.projectCode}
@@ -206,7 +206,7 @@ export default function ProductionPage() {
           )}
         </div>
         <div className="flex items-center gap-2">
-          <Factory className="w-5 h-5 text-blue-600" />
+          <Factory className="w-4 h-4 text-blue-600" />
           <span className="text-sm font-medium">Production Workflow</span>
         </div>
       </div>
@@ -220,7 +220,7 @@ export default function ProductionPage() {
           {/* Production Workflow Overview */}
           <Card className="mb-3">
             <CardHeader className="pb-2">
-              <CardTitle className="text-lg">Production Workflow</CardTitle>
+              <CardTitle className="text-base">Production Workflow</CardTitle>
               <CardDescription>
                 Track and manage each stage of the production process
               </CardDescription>
@@ -247,13 +247,13 @@ export default function ProductionPage() {
           </Card>
 
           {/* Production Stations Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
             {productionStations.map((station) => (
               <Link
                 key={station.id}
                 href={`${station.href}?projectId=${projectId}`}
               >
-                <Card className="h-full hover:shadow-lg transition-shadow cursor-pointer">
+                <Card className="h-full cursor-pointer">
                   <CardHeader className="pb-2">
                     <div className="flex items-center gap-3">
                       <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-600 dark:text-blue-400">

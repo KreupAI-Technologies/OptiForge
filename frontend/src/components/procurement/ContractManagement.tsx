@@ -1,5 +1,7 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react'
 import { procurementContractService, type ContractInsights } from '@/services/procurement-contract.service'
@@ -9,7 +11,6 @@ import { byType, deadlines, lifecycle, valueTrend } from './contract-insights'
 import { useRouter } from 'next/navigation'
 import {
   FileText,
-  Calendar,
   DollarSign,
   AlertTriangle,
   Clock,
@@ -17,53 +18,21 @@ import {
   XCircle,
   TrendingUp,
   Shield,
-  Users,
   Building2,
   RefreshCw,
   Download,
-  Upload,
   Search,
   Filter,
   Plus,
   Edit,
   Eye,
   Bell,
-  Timer,
-  Award,
-  Briefcase,
-  Tag,
-  Activity,
-  BarChart3,
-  PieChart,
-  ArrowUpRight,
-  ArrowDownRight,
-  ChevronRight,
-  Mail,
-  Phone,
-  MapPin,
-  Paperclip,
-  MessageSquare,
-  Settings,
-  MoreVertical,
   AlertCircle,
   CheckSquare,
-  XSquare,
-  Copy,
-  Archive,
   Trash2,
-  Star,
-  GitBranch,
-  Key,
-  Lock,
-  Unlock,
   FileEdit,
-  Zap,
-  Target
 } from 'lucide-react'
 import {
-  LineChart,
-  Line,
-  AreaChart,
   Area,
   BarChart,
   Bar,
@@ -79,7 +48,6 @@ import {
   RadialBarChart,
   RadialBar,
   ComposedChart,
-  Scatter
 } from 'recharts'
 
 interface Contract {
@@ -349,10 +317,10 @@ export default function ContractManagement() {
   })
   const sum = insights?.summary
 
-  const COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899']
+  const COLORS = ['var(--chart-1)', 'var(--chart-4)', 'var(--chart-2)', 'var(--chart-6)', 'var(--chart-3)', 'var(--chart-6)']
 
   return (
-    <div className="p-6 space-y-3 bg-gray-50 min-h-screen">
+    <div className="p-3 space-y-2 bg-gray-50 min-h-screen">
       {actionError && (
         <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>
       )}
@@ -360,54 +328,53 @@ export default function ContractManagement() {
         <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-700">Processing contract action...</div>
       )}
       {/* Header */}
-      <div className="bg-white rounded-xl shadow-sm p-3 border border-gray-200">
-        <div className="flex items-center justify-between mb-3">
+      <div className="bg-white rounded-lg p-3 border border-gray-200">
+        <div className="flex items-center justify-between mb-2">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
-              <FileText className="w-8 h-8 text-blue-600" />
+            <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
               Contract Management
             </h1>
             <p className="text-gray-600 mt-2">Manage contract lifecycle, compliance, and renewals</p>
           </div>
           <div className="flex items-center gap-3">
-            <button onClick={handleRefresh} className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition flex items-center gap-2" title="Refresh Data">
-              <RefreshCw className="w-4 h-4" />
-            </button>
-            <button onClick={handleExportContract} className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition flex items-center gap-2" title="Export Report">
-              <Download className="w-4 h-4" />
+            <Button variant="ghost" onClick={handleRefresh} title="Refresh Data">
+              <RefreshCw />
+            </Button>
+            <Button variant="outline" onClick={handleExportContract} title="Export Report">
+              <Download />
               Export
-            </button>
-            <button onClick={handleCreateContract} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition flex items-center gap-2" title="Create New Contract">
-              <Plus className="w-4 h-4" />
+            </Button>
+            <Button onClick={handleCreateContract} title="Create New Contract">
+              <Plus />
               New Contract
-            </button>
+            </Button>
           </div>
         </div>
 
         {/* Key Metrics */}
         <div className="grid grid-cols-1 md:grid-cols-6 gap-2">
           {[
-            { label: 'Live Contracts', value: sum ? String(sum.live) : '—', sub: `${contracts.length} in the register`, Icon: FileText, cls: 'from-blue-50 to-blue-100 text-blue-600' },
-            { label: 'Live Value', value: sum ? money(sum.liveValue) : '—', sub: 'Active and suspended', Icon: DollarSign, cls: 'from-green-50 to-green-100 text-green-600' },
-            { label: 'Ordered Under Contract', value: sum ? money(sum.orderedUnderContract) : '—', sub: 'Committed POs with the vendor in term', Icon: TrendingUp, cls: 'from-emerald-50 to-emerald-100 text-emerald-600' },
-            { label: 'Ending in 30 Days', value: sum ? String(sum.endingIn30Days) : '—', sub: `${insights?.renewals.length ?? 0} in the renewal window`, Icon: Clock, cls: 'from-amber-50 to-amber-100 text-amber-600' },
-            { label: 'Checks Passed', value: sum?.averageCompliance != null ? `${sum.averageCompliance}%` : '—', sub: `${sum?.openIssues ?? 0} open issues`, Icon: Shield, cls: 'from-purple-50 to-purple-100 text-purple-600' },
-            { label: 'High Risk', value: sum ? String(sum.highRisk) : '—', sub: `${sum?.mediumRisk ?? 0} medium`, Icon: AlertTriangle, cls: 'from-rose-50 to-rose-100 text-rose-600' },
+            { label: 'Live Contracts', value: sum ? String(sum.live) : '—', sub: `${contracts.length} in the register`, Icon: FileText, cls: 'bg-primary-50 text-blue-600' },
+            { label: 'Live Value', value: sum ? money(sum.liveValue) : '—', sub: 'Active and suspended', Icon: DollarSign, cls: 'bg-green-50 text-green-600' },
+            { label: 'Ordered Under Contract', value: sum ? money(sum.orderedUnderContract) : '—', sub: 'Committed POs with the vendor in term', Icon: TrendingUp, cls: 'bg-green-50 text-emerald-600' },
+            { label: 'Ending in 30 Days', value: sum ? String(sum.endingIn30Days) : '—', sub: `${insights?.renewals.length ?? 0} in the renewal window`, Icon: Clock, cls: 'bg-amber-50 text-amber-600' },
+            { label: 'Checks Passed', value: sum?.averageCompliance != null ? `${sum.averageCompliance}%` : '—', sub: `${sum?.openIssues ?? 0} open issues`, Icon: Shield, cls: 'bg-primary-50 text-purple-600' },
+            { label: 'High Risk', value: sum ? String(sum.highRisk) : '—', sub: `${sum?.mediumRisk ?? 0} medium`, Icon: AlertTriangle, cls: 'bg-red-50 text-rose-600' },
           ].map(({ label, value, sub, Icon, cls }) => (
-            <div key={label} className={`bg-gradient-to-br p-3 rounded-lg ${cls}`}>
+            <div key={label} className={`p-3 rounded-lg ${cls}`}>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm font-medium">{label}</span>
-                <Icon className="w-5 h-5" />
+                <Icon className="w-4 h-4" />
               </div>
-              <div className="text-2xl font-bold text-gray-900">{value}</div>
+              <div className="text-xl font-semibold text-gray-900">{value}</div>
               <div className="text-sm text-gray-600">{sub}</div>
             </div>
           ))}
         </div>
 
         {showRenewalAlert && !!insights?.renewals.length && (
-          <div className="mt-4 bg-amber-50 border border-amber-200 rounded-lg p-3 flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-amber-600 mt-0.5" />
+          <div className="mt-3 bg-amber-50 border border-amber-200 rounded-lg p-3 flex items-start gap-3">
+            <AlertCircle className="w-4 h-4 text-amber-600 mt-0.5" />
             <div className="flex-1">
               <h4 className="font-medium text-gray-900">Renewals need a decision</h4>
               <p className="text-sm text-gray-600 mt-1">
@@ -416,22 +383,22 @@ export default function ContractManagement() {
               </p>
             </div>
             <button onClick={() => setShowRenewalAlert(false)} className="text-gray-400 hover:text-gray-600">
-              <XCircle className="w-5 h-5" />
+              <XCircle className="w-4 h-4" />
             </button>
           </div>
         )}
       </div>
 
       {/* Tabs */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-        <div className="flex gap-1 p-1 bg-gray-100 rounded-t-xl">
+      <div className="bg-white rounded-lg border border-gray-200">
+        <div className="flex gap-1 p-1 bg-gray-100 rounded-t-lg">
           {['overview', 'contracts', 'lifecycle', 'compliance', 'renewals', 'analytics'].map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
               className={`flex-1 px-4 py-2 rounded-lg font-medium transition ${
   activeTab === tab
-    ? 'bg-white text-blue-600 shadow-sm'
+    ? 'bg-white text-blue-600'
     : 'text-gray-600 hover:text-gray-900'
 } `}
             >
@@ -440,33 +407,33 @@ export default function ContractManagement() {
           ))}
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           {activeTab === 'overview' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               {/* Contract Value Trend */}
               <div className="bg-gray-50 p-3 rounded-lg">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Contract Value Trend</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Contract Value Trend</h3>
                 <ResponsiveContainer width="100%" height={300}>
                   <ComposedChart data={contractValueTrend}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                    <XAxis dataKey="month" stroke="#6B7280" />
-                    <YAxis stroke="#6B7280" tickFormatter={(value) => money(Number(value))} width={90} />
+                    <XAxis dataKey="month" stroke="var(--chart-5)" />
+                    <YAxis stroke="var(--chart-5)" tickFormatter={(value) => money(Number(value))} width={90} />
                     <Tooltip
                       formatter={(value: number) => money(value)}
                       contentStyle={{ backgroundColor: '#fff', borderRadius: '8px', border: '1px solid #E5E7EB' }}
                     />
                     <Legend />
-                    <Area type="monotone" dataKey="active" fill="#DBEAFE" stroke="#3B82F6" name="Active Value" />
-                    <Bar dataKey="new" fill="#10B981" name="New Contracts" />
-                    <Bar dataKey="expired" fill="#EF4444" name="Expired" />
+                    <Area type="monotone" dataKey="active" fill="#DBEAFE" stroke="var(--chart-1)" name="Active Value" />
+                    <Bar dataKey="new" fill="var(--chart-4)" name="New Contracts" />
+                    <Bar dataKey="expired" fill="var(--chart-6)" name="Expired" />
                   </ComposedChart>
                 </ResponsiveContainer>
               </div>
 
               {/* Contract Distribution */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
                 <div className="bg-gray-50 p-3 rounded-lg">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Contracts by Type</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Contracts by Type</h3>
                   <ResponsiveContainer width="100%" height={300}>
                     <RePieChart>
                       <Pie
@@ -476,7 +443,7 @@ export default function ContractManagement() {
                         labelLine={false}
                         label={({ type, percent }) => `${ type }: ${ (percent * 100).toFixed(0) }% `}
                         outerRadius={100}
-                        fill="#8884d8"
+                        fill="var(--chart-3)"
                         dataKey="count"
                       >
                         {contractsByType.map((entry, index) => (
@@ -489,7 +456,7 @@ export default function ContractManagement() {
                 </div>
 
                 <div className="bg-gray-50 p-3 rounded-lg">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Contract Lifecycle Stages</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Contract Lifecycle Stages</h3>
                   <ResponsiveContainer width="100%" height={300}>
                     <RadialBarChart cx="50%" cy="50%" innerRadius="10%" outerRadius="100%" data={contractLifecycle}>
                       <RadialBar label={{ position: 'insideStart', fill: '#fff' }} background dataKey="contracts">
@@ -506,10 +473,10 @@ export default function ContractManagement() {
 
               {/* Upcoming Milestones */}
               <div className="bg-white border border-gray-200 rounded-lg">
-                <div className="p-4 border-b border-gray-200">
-                  <h3 className="text-lg font-semibold text-gray-900">Upcoming Milestones & Deadlines</h3>
+                <div className="p-3 border-b border-gray-200">
+                  <h3 className="text-sm font-semibold text-gray-900">Upcoming Milestones & Deadlines</h3>
                 </div>
-                <div className="p-4 space-y-3">
+                <div className="p-3 space-y-2">
                   {milestones.length === 0 && <div className="text-sm text-gray-500">No renewals or contract end dates in the next 90 days.</div>}
                   {milestones.map((milestone) => (
                     <div key={milestone.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
@@ -519,7 +486,7 @@ export default function ContractManagement() {
     milestone.status === 'overdue' ? 'bg-red-100 text-red-600' :
       'bg-yellow-100 text-yellow-600'
 } `}>
-                          <CheckSquare className="w-5 h-5" />
+                          <CheckSquare className="w-4 h-4" />
                         </div>
                         <div>
                           <div className="font-medium text-gray-900">{milestone.title}</div>
@@ -544,19 +511,19 @@ export default function ContractManagement() {
               {/* Filters */}
               <div className="flex items-center gap-2 mb-2">
                 <div className="flex items-center gap-2 flex-1">
-                  <Search className="w-5 h-5 text-gray-400" />
+                  <Search className="w-4 h-4 text-gray-400" />
                   <input
                     type="text"
                     placeholder="Search contracts..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <select
                   value={filterStatus}
                   onChange={(e) => setFilterStatus(e.target.value)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Status</option>
                   <option value="active">Active</option>
@@ -567,66 +534,66 @@ export default function ContractManagement() {
                   <option value="terminated">Terminated</option>
                   <option value="draft">Draft</option>
                 </select>
-                <button
+                <Button
+                  variant="outline"
                   onClick={() => {
                     setFilterStatus('all')
                     setSearchTerm('')
                   }}
-                  className="px-4 py-2 bg-gray-100 rounded-lg hover:bg-gray-200 transition flex items-center gap-2"
                 >
-                  <Filter className="w-4 h-4" />
+                  <Filter />
                   Clear Filters
-                </button>
+                </Button>
               </div>
 
               {/* Contracts Table */}
               <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead className="bg-gray-50 border-y border-gray-200">
+                <DataGrid search={false} emptyText={null}>
+                  <thead>
                     <tr>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Contract ID</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Title</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Supplier</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Value</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Period</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Status</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Compliance</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Risk</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Actions</th>
+                      <th>Contract ID</th>
+                      <th>Title</th>
+                      <th>Supplier</th>
+                      <th>Value</th>
+                      <th>Period</th>
+                      <th>Status</th>
+                      <th>Compliance</th>
+                      <th>Risk</th>
+                      <th>Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-200">
+                  <tbody>
                     {filteredContracts.map((contract) => (
-                      <tr key={contract.id} className="hover:bg-gray-50">
-                        <td className="px-4 py-3">
+                      <tr key={contract.id}>
+                        <td>
                           <span className="font-medium text-blue-600">{contract.id}</span>
                         </td>
-                        <td className="px-4 py-3">
+                        <td>
                           <div>
                             <div className="font-medium text-gray-900">{contract.title}</div>
-                            <div className="text-sm text-gray-500">{contract.type} • {contract.department}</div>
+                            <div className="text-gray-500">{contract.type} • {contract.department}</div>
                           </div>
                         </td>
-                        <td className="px-4 py-3">
+                        <td>
                           <div className="flex items-center gap-2">
                             <Building2 className="w-4 h-4 text-gray-400" />
-                            <span className="text-sm text-gray-900">{contract.supplier}</span>
+                            <span className="text-gray-900">{contract.supplier}</span>
                           </div>
                         </td>
-                        <td className="px-4 py-3">
+                        <td>
                           <span className="font-medium text-gray-900">{money(contract.value)}</span>
                           <div className="text-xs text-gray-500">
                             {contract.utilization === null ? 'no value set' : `${contract.utilization}% used`}
                           </div>
                         </td>
-                        <td className="px-4 py-3">
+                        <td>
                           <div>
-                            <div className="text-sm text-gray-900">{contract.startDate}</div>
-                            <div className="text-sm text-gray-500">to {contract.endDate}</div>
+                            <div className="text-gray-900">{contract.startDate}</div>
+                            <div className="text-gray-500">to {contract.endDate}</div>
                           </div>
                         </td>
-                        <td className="px-4 py-3">
-                          <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
+                        <td>
+                          <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${
   contract.status === 'active' ? 'bg-green-100 text-green-700' :
     contract.status === 'expiring' ? 'bg-amber-100 text-amber-700' :
       contract.status === 'negotiation' ? 'bg-blue-100 text-blue-700' :
@@ -640,9 +607,9 @@ export default function ContractManagement() {
                             {contract.status}
                           </span>
                         </td>
-                        <td className="px-4 py-3">
+                        <td>
                           {contract.compliance === null ? (
-                            <span className="text-sm text-gray-400">—</span>
+                            <span className="text-gray-400">—</span>
                           ) : (
                             <div className="flex items-center gap-2" title={(contract.issues ?? []).map((x) => x.label).join('\n') || 'All checks passed'}>
                               <div className="flex-1 bg-gray-200 rounded-full h-2">
@@ -651,124 +618,133 @@ export default function ContractManagement() {
                                   style={{ width: `${contract.compliance}%` }}
                                 />
                               </div>
-                              <span className="text-sm font-medium">{contract.compliance}%</span>
+                              <span className="font-medium">{contract.compliance}%</span>
                             </div>
                           )}
                         </td>
-                        <td className="px-4 py-3">
+                        <td>
                           {contract.risk === null ? (
-                            <span className="text-sm text-gray-400">—</span>
+                            <span className="text-gray-400">—</span>
                           ) : (
-                            <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${contract.risk === 'low' ? 'bg-green-100 text-green-700' : contract.risk === 'medium' ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700'}`}>
+                            <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${contract.risk === 'low' ? 'bg-green-100 text-green-700' : contract.risk === 'medium' ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700'}`}>
                               <Shield className="w-3 h-3" />
                               {contract.risk}
                             </span>
                           )}
                         </td>
-                        <td className="px-4 py-3">
+                        <td>
                           <div className="flex items-center gap-2">
-                            <button
+                            <Button
+                              variant="outline"
+                              size="sm"
                               onClick={() => handleViewContract(contract)}
-                              className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm transition-colors"
                               title="View Contract Details"
                             >
-                              <Eye className="w-4 h-4 text-gray-600" />
+                              <Eye />
                               <span className="text-gray-700">View</span>
-                            </button>
+                            </Button>
 
                             {contract.status !== 'expired' && contract.status !== 'terminated' && (
-                              <button
+                              <Button
+                                variant="outline"
+                                size="sm"
                                 onClick={() => handleEditContract(contract)}
-                                className="inline-flex items-center gap-1.5 px-3 py-2 border border-blue-300 bg-blue-50 rounded-lg hover:bg-blue-100 text-sm transition-colors"
                                 title="Edit Contract"
                               >
-                                <Edit className="w-4 h-4 text-blue-600" />
+                                <Edit />
                                 <span className="text-blue-700">Edit</span>
-                              </button>
+                              </Button>
                             )}
 
                             {(contract.status === 'active' || contract.status === 'expiring') && (
-                              <button
+                              <Button
+                                variant="outline"
+                                size="sm"
                                 onClick={() => handleRenewContract(contract)}
-                                className="inline-flex items-center gap-1.5 px-3 py-2 border border-green-300 bg-green-50 rounded-lg hover:bg-green-100 text-sm transition-colors"
                                 title="Renew Contract"
                               >
-                                <RefreshCw className="w-4 h-4 text-green-600" />
+                                <RefreshCw />
                                 <span className="text-green-700">Renew</span>
-                              </button>
+                              </Button>
                             )}
 
                             {contract.status === 'active' && (
-                              <button
+                              <Button
+                                variant="outline"
+                                size="sm"
                                 onClick={() => handleAmendContract(contract)}
-                                className="inline-flex items-center gap-1.5 px-3 py-2 border border-purple-300 bg-purple-50 rounded-lg hover:bg-purple-100 text-sm transition-colors"
                                 title="Create Amendment"
                               >
-                                <FileEdit className="w-4 h-4 text-purple-600" />
+                                <FileEdit />
                                 <span className="text-purple-700">Amend</span>
-                              </button>
+                              </Button>
                             )}
 
                             {(contract.status === 'active' || contract.status === 'expiring' || contract.status === 'negotiation' || contract.status === 'draft') && (
-                              <button
+                              <Button
+                                variant="outline"
+                                size="sm"
                                 onClick={() => handleTerminateContract(contract)}
-                                className="inline-flex items-center gap-1.5 px-3 py-2 border border-red-300 bg-red-50 rounded-lg hover:bg-red-100 text-sm transition-colors"
                                 title="Terminate Contract"
                               >
-                                <XCircle className="w-4 h-4 text-red-600" />
+                                <XCircle />
                                 <span className="text-red-700">Terminate</span>
-                              </button>
+                              </Button>
                             )}
 
-                            <button
+                            <Button
+                              variant="outline"
+                              size="sm"
                               onClick={() => handleViewTerms(contract)}
-                              className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm transition-colors"
                               title="View Terms & Conditions"
                             >
-                              <FileText className="w-4 h-4 text-gray-600" />
+                              <FileText />
                               <span className="text-gray-700">Terms</span>
-                            </button>
+                            </Button>
 
-                            <button
+                            <Button
+                              variant="outline"
+                              size="sm"
                               onClick={() => handleDeleteContract(contract)}
                               disabled={actionBusy}
-                              className="inline-flex items-center gap-1.5 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                               title="Delete Contract"
                             >
-                              <Trash2 className="w-4 h-4 text-red-600" />
+                              <Trash2 />
                               <span className="text-red-700">Delete</span>
-                            </button>
+                            </Button>
 
-                            <button
+                            <Button
+                              variant="ghost"
+                              size="sm"
                               onClick={() => router.push('/procurement/notifications')}
-                              className="p-2 hover:bg-gray-100 rounded relative transition-colors"
+                              className="relative"
                               title={`${contract.notifications} open issue${contract.notifications !== 1 ? 's' : ''}`}
                             >
-                              <Bell className="w-4 h-4 text-gray-600" />
+                              <Bell />
                               {contract.notifications > 0 && (
                                 <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white text-xs flex items-center justify-center rounded-full font-medium">
                                   {contract.notifications > 9 ? '9+' : contract.notifications}
                                 </span>
                               )}
-                            </button>
+                            </Button>
                           </div>
                         </td>
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
             </div>
           )}
 
           {activeTab === 'lifecycle' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               {/* Lifecycle Overview */}
-              <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-3">
+              <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
                 {contractLifecycle.map((stage) => (
-                  <div key={stage.stage} className="bg-gradient-to-br from-blue-50 to-blue-100 p-3 rounded-lg">
-                    <div className="text-blue-600 text-sm font-medium mb-1">{stage.stage}</div>
-                    <div className="text-2xl font-bold text-gray-900">{stage.contracts}</div>
+                  <div key={stage.stage} className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                    <div className="text-gray-600 text-sm font-medium mb-1">{stage.stage}</div>
+                    <div className="text-xl font-semibold text-gray-900">{stage.contracts}</div>
                     <div className="text-sm text-gray-600">Avg: {stage.days}d</div>
                   </div>
                 ))}
@@ -776,7 +752,7 @@ export default function ContractManagement() {
 
               {/* Lifecycle Process */}
               <div className="bg-gray-50 p-3 rounded-lg">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Contract Lifecycle Process</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Contract Lifecycle Process</h3>
                 <div className="relative">
                   <div className="absolute top-8 left-0 right-0 h-0.5 bg-gray-300"></div>
                   <div className="flex justify-between relative">
@@ -788,11 +764,11 @@ export default function ContractManagement() {
       'bg-gray-300 text-gray-600'
 } `}>
                           {index <= 5 ? (
-                            <CheckCircle className="w-8 h-8" />
+                            <CheckCircle className="w-5 h-5" />
                           ) : index === 6 ? (
-                            <Clock className="w-8 h-8" />
+                            <Clock className="w-5 h-5" />
                           ) : (
-                            <span className="text-lg font-bold">{index + 1}</span>
+                            <span className="text-base font-semibold">{index + 1}</span>
                           )}
                         </div>
                         <div className="mt-3 text-center">
@@ -805,7 +781,7 @@ export default function ContractManagement() {
               </div>
 
               {/* Lifecycle Metrics */}
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
                 {[
                   { label: 'Average approval time', value: insights?.analytics.averageApprovalDays != null ? `${insights.analytics.averageApprovalDays} days` : '—', note: 'Created to approved' },
                   { label: 'Average utilisation', value: insights?.analytics.averageUtilization != null ? `${insights.analytics.averageUtilization}%` : '—', note: 'Ordered vs contract value, live contracts' },
@@ -814,7 +790,7 @@ export default function ContractManagement() {
                 ].map((m) => (
                   <div key={m.label} className="bg-white border border-gray-200 rounded-lg p-3">
                     <div className="text-sm text-gray-600">{m.label}</div>
-                    <div className="text-2xl font-bold text-gray-900">{m.value}</div>
+                    <div className="text-xl font-semibold text-gray-900">{m.value}</div>
                     <div className="text-xs text-gray-500 mt-1">{m.note}</div>
                   </div>
                 ))}
@@ -823,19 +799,19 @@ export default function ContractManagement() {
           )}
 
           {activeTab === 'compliance' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div className="bg-white border border-gray-200 rounded-lg">
-                <div className="p-4 border-b border-gray-200">
-                  <h3 className="text-lg font-semibold text-gray-900">Register Checks</h3>
+                <div className="p-3 border-b border-gray-200">
+                  <h3 className="text-sm font-semibold text-gray-900">Register Checks</h3>
                   <p className="text-sm text-gray-600">Every live contract is checked against these rules; its score is the share it passes.</p>
                 </div>
-                <div className="p-4 space-y-2">
+                <div className="p-3 space-y-2">
                   {(insights?.checks ?? []).map((check) => {
                     const hit = insights?.issueSummary.find((i) => i.key === check.key)
                     return (
                       <div key={check.key} className={`flex items-center justify-between p-3 rounded-lg ${hit ? 'bg-red-50' : 'bg-green-50'}`}>
                         <div className="flex items-center gap-3">
-                          {hit ? <AlertTriangle className="w-5 h-5 text-red-600" /> : <CheckCircle className="w-5 h-5 text-green-600" />}
+                          {hit ? <AlertTriangle className="w-4 h-4 text-red-600" /> : <CheckCircle className="w-4 h-4 text-green-600" />}
                           <div>
                             <div className="font-medium text-gray-900">{check.label}</div>
                             <div className="text-xs text-gray-500">
@@ -852,10 +828,10 @@ export default function ContractManagement() {
               </div>
 
               <div className="bg-white border border-gray-200 rounded-lg">
-                <div className="p-4 border-b border-gray-200">
-                  <h3 className="text-lg font-semibold text-gray-900">Audit Trail</h3>
+                <div className="p-3 border-b border-gray-200">
+                  <h3 className="text-sm font-semibold text-gray-900">Audit Trail</h3>
                 </div>
-                <div className="p-4 space-y-2">
+                <div className="p-3 space-y-2">
                   {!insights?.audit.length && <p className="text-sm text-gray-500">No contract events recorded yet.</p>}
                   {insights?.audit.map((e, i) => (
                     <div key={i} className="flex items-start justify-between text-sm border-b last:border-0 pb-2">
@@ -876,8 +852,8 @@ export default function ContractManagement() {
           )}
 
           {activeTab === 'renewals' && (
-            <div className="space-y-3">
-              <h3 className="text-lg font-semibold text-gray-900">Renewal Window</h3>
+            <div className="space-y-2">
+              <h3 className="text-sm font-semibold text-gray-900">Renewal Window</h3>
               <p className="text-sm text-gray-600">Live contracts ending within 90 days or inside their renewal notice period.</p>
               {!insights?.renewals.length && <p className="text-sm text-gray-500">No contract needs a renewal decision now.</p>}
               {insights?.renewals.map((r) => {
@@ -888,7 +864,7 @@ export default function ContractManagement() {
                       <div className="flex items-center gap-2 mb-1">
                         <span className="text-sm font-medium text-gray-500">{r.contractNumber}</span>
                         {r.autoRenewal && (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
+                          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-700">
                             <RefreshCw className="w-3 h-3 mr-1" />
                             Auto-renew
                           </span>
@@ -901,18 +877,19 @@ export default function ContractManagement() {
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className={`text-2xl font-bold ${(r.daysToEnd ?? 0) <= 30 ? 'text-red-600' : (r.daysToEnd ?? 0) <= 60 ? 'text-yellow-600' : 'text-green-600'}`}>
+                      <div className={`text-xl font-semibold ${(r.daysToEnd ?? 0) <= 30 ? 'text-red-600' : (r.daysToEnd ?? 0) <= 60 ? 'text-yellow-600' : 'text-green-600'}`}>
                         {r.daysToEnd}
                       </div>
                       <div className="text-sm text-gray-500">days left</div>
                       {contract && (
-                        <button
+                        <Button
+                          size="sm"
                           onClick={() => handleRenewContract(contract)}
                           disabled={actionBusy}
-                          className="mt-2 px-3 py-1 bg-blue-600 text-white rounded text-sm hover:bg-blue-700 transition disabled:opacity-50"
+                          className="mt-2"
                         >
                           Renew
-                        </button>
+                        </Button>
                       )}
                     </div>
                   </div>
@@ -922,33 +899,33 @@ export default function ContractManagement() {
           )}
 
           {activeTab === 'analytics' && (
-            <div className="space-y-3">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div className="space-y-2">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
                 <div className="bg-gray-50 p-3 rounded-lg">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Live Contract Value by Department</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Live Contract Value by Department</h3>
                   {!insights?.valueByDepartment.length ? (
-                    <p className="text-sm text-gray-500 py-12 text-center">No live contracts.</p>
+                    <p className="text-sm text-gray-500 py-6 text-center">No live contracts.</p>
                   ) : (
                     <ResponsiveContainer width="100%" height={300}>
                       <BarChart data={insights.valueByDepartment}>
                         <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                        <XAxis dataKey="department" stroke="#6B7280" />
-                        <YAxis stroke="#6B7280" tickFormatter={(v) => money(Number(v))} width={90} />
+                        <XAxis dataKey="department" stroke="var(--chart-5)" />
+                        <YAxis stroke="var(--chart-5)" tickFormatter={(v) => money(Number(v))} width={90} />
                         <Tooltip formatter={(v: number) => money(v)} />
-                        <Bar dataKey="value" fill="#3B82F6" />
+                        <Bar dataKey="value" fill="var(--chart-1)" />
                       </BarChart>
                     </ResponsiveContainer>
                   )}
                 </div>
                 <div className="bg-gray-50 p-3 rounded-lg">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Utilisation of Live Contracts</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Utilisation of Live Contracts</h3>
                   {(() => {
                     const rows = contracts
                       .filter((c) => c.utilization !== null && (c.status === 'active' || c.status === 'expiring'))
                       .sort((a, b) => (b.utilization ?? 0) - (a.utilization ?? 0))
                       .slice(0, 10)
                     return rows.length === 0 ? (
-                      <p className="text-sm text-gray-500 py-12 text-center">No live contract with a value.</p>
+                      <p className="text-sm text-gray-500 py-6 text-center">No live contract with a value.</p>
                     ) : (
                       <div className="space-y-2">
                         {rows.map((c) => (
@@ -972,13 +949,13 @@ export default function ContractManagement() {
               </div>
 
               <div className="bg-white border border-gray-200 rounded-lg p-3">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">What Needs Attention</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">What Needs Attention</h3>
                 {!insights?.issueSummary.length ? (
                   <p className="text-sm text-gray-500">Every live contract passes every check.</p>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     {(insights.issueSummary ?? []).map((item) => (
-                      <div key={item.key} className="p-4 bg-gray-50 rounded-lg flex items-start gap-3">
+                      <div key={item.key} className="p-3 bg-gray-50 rounded-lg flex items-start gap-3">
                         <AlertCircle className={`w-5 h-5 mt-0.5 ${item.severity === 'critical' || item.severity === 'high' ? 'text-red-600' : 'text-amber-600'}`} />
                         <div>
                           <div className="font-medium text-gray-900">{item.issue}</div>
@@ -998,16 +975,16 @@ export default function ContractManagement() {
       </div>
 
       {selectedContract && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setSelectedContract(null)}>
-          <div className="w-full max-w-lg rounded-lg bg-white p-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <div className="mb-3 flex items-start justify-between">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" onClick={() => setSelectedContract(null)}>
+          <div className="w-full max-w-lg rounded-lg bg-white p-3" onClick={(e) => e.stopPropagation()}>
+            <div className="mb-2 flex items-start justify-between">
               <div>
-                <h3 className="text-lg font-bold text-gray-900">{selectedContract.title}</h3>
+                <h3 className="text-sm font-semibold text-gray-900">{selectedContract.title}</h3>
                 <p className="text-sm text-gray-600">{selectedContract.id}</p>
               </div>
-              <button onClick={() => setSelectedContract(null)} className="rounded px-2 text-gray-500 hover:bg-gray-100" aria-label="Close">
+              <Button variant="ghost" onClick={() => setSelectedContract(null)} aria-label="Close">
                 x
-              </button>
+              </Button>
             </div>
             <dl className="grid grid-cols-2 gap-2 text-sm">
               <dt className="text-gray-500">Supplier</dt>
@@ -1031,13 +1008,12 @@ export default function ContractManagement() {
               <dt className="text-gray-500">Auto-renewal</dt>
               <dd className="font-medium">{selectedContract.autoRenew ? 'Yes' : 'No'}</dd>
             </dl>
-            <div className="mt-4 flex justify-end">
-              <button
+            <div className="mt-3 flex justify-end">
+              <Button
                 onClick={() => router.push('/procurement/contracts')}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
               >
                 Open in contract register
-              </button>
+              </Button>
             </div>
           </div>
         </div>

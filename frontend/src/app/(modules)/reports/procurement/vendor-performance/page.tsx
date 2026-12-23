@@ -1,10 +1,11 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Download, Star, TrendingUp } from 'lucide-react';
+import { Download, Star } from 'lucide-react';
 import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow';
 import { fetchReportDataset } from '@/services/reports-management.service';
@@ -56,10 +57,10 @@ export default function VendorPerformanceReport() {
     }, []);
 
     return (
-        <div className="w-full p-3">
-            <div className="flex justify-between items-center mb-3">
+        <div className="p-3">
+            <div className="flex justify-between items-center mb-2">
                 <div>
-                    <h1 className="text-3xl font-bold mb-2">Vendor Performance</h1>
+                    <h1 className="text-xl font-semibold mb-2">Vendor Performance</h1>
                     <p className="text-gray-600">Rating and delivery analysis - Click cards to drill down</p>
                 </div>
                 <Button variant="outline" onClick={() => exportReport('Vendor Performance', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
@@ -68,7 +69,7 @@ export default function VendorPerformanceReport() {
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
             {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
                 <ClickableKPICard
                     title="Avg Vendor Rating"
                     value={data.avgRating.toString()}
@@ -90,31 +91,31 @@ export default function VendorPerformanceReport() {
             <Card>
                 <CardHeader><CardTitle>Top Performing Vendors</CardTitle></CardHeader>
                 <CardContent className="p-0">
-                    <table className="w-full">
-                        <thead className="bg-gray-50">
+                    <DataGrid>
+                        <thead>
                             <tr>
-                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Vendor</th>
-                                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500">Rating</th>
-                                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500">Delivery %</th>
-                                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500">Quality %</th>
+                                <th>Vendor</th>
+                                <th className="text-center">Rating</th>
+                                <th className="text-center">Delivery %</th>
+                                <th className="text-center">Quality %</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y">
+                        <tbody>
                             {(data.topVendors ?? []).map((vendor) => (
                                 <ClickableTableRow
                                     key={vendor.id}
                                     onClick={() => router.push(`/reports/procurement/vendor-performance/vendor/orders?id=${vendor.id}`)}
                                 >
-                                    <td className="px-4 py-3 text-sm font-medium text-blue-600">{vendor.name}</td>
-                                    <td className="px-4 py-3 text-center text-sm font-bold flex items-center justify-center gap-1">
+                                    <td className="font-medium text-blue-600">{vendor.name}</td>
+                                    <td className="text-center font-semibold flex items-center justify-center gap-1">
                                         {vendor.rating} <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
                                     </td>
-                                    <td className="px-4 py-3 text-center text-sm">{vendor.delivery}%</td>
-                                    <td className="px-4 py-3 text-center text-sm">{vendor.quality}%</td>
+                                    <td className="text-center">{vendor.delivery}%</td>
+                                    <td className="text-center">{vendor.quality}%</td>
                                 </ClickableTableRow>
                             ))}
                         </tbody>
-                    </table>
+                    </DataGrid>
                 </CardContent>
             </Card>
         </div>

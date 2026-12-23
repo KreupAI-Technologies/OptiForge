@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useState } from 'react'
 import { testRule } from './pricing-rule-eval'
 import {
@@ -11,13 +12,11 @@ import {
   AlertCircle,
   CheckCircle,
   Code,
-  Zap,
-  Filter,
   DollarSign,
   Percent,
   Calendar,
   Users,
-  Package
+  Package,
 } from 'lucide-react'
 import type {
   PricingRule,
@@ -157,19 +156,19 @@ export const CreateRuleModal: React.FC<CreateRuleModalProps> = ({ isOpen, onClos
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl w-full  max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-purple-600 text-white p-3 flex items-center justify-between">
-          <h2 className="text-2xl font-bold">Create New Pricing Rule</h2>
-          <button onClick={onClose} className="p-2 hover:bg-white/20 rounded-lg transition-colors">
-            <X className="h-6 w-6" />
-          </button>
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
+          <h2 className="text-base font-semibold">Create New Pricing Rule</h2>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-2">
           {/* Basic Info */}
           <div className="space-y-2">
-            <h3 className="text-lg font-semibold text-gray-900 border-b pb-2">Basic Information</h3>
+            <h3 className="text-sm font-semibold text-gray-900 border-b pb-2">Basic Information</h3>
 
             <div className="grid grid-cols-2 gap-2">
               <div>
@@ -179,7 +178,7 @@ export const CreateRuleModal: React.FC<CreateRuleModalProps> = ({ isOpen, onClos
                   required
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="e.g., Volume Discount - 10% off"
                 />
               </div>
@@ -189,7 +188,7 @@ export const CreateRuleModal: React.FC<CreateRuleModalProps> = ({ isOpen, onClos
                 <select
                   value={formData.type}
                   onChange={(e) => setFormData({ ...formData, type: e.target.value as RuleType })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   {ruleTypes.map(type => (
                     <option key={type.value} value={type.value}>{type.label}</option>
@@ -203,7 +202,7 @@ export const CreateRuleModal: React.FC<CreateRuleModalProps> = ({ isOpen, onClos
               <textarea
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 rows={2}
                 placeholder="Brief description of what this rule does..."
               />
@@ -218,7 +217,7 @@ export const CreateRuleModal: React.FC<CreateRuleModalProps> = ({ isOpen, onClos
                   min="1"
                   value={formData.priority}
                   onChange={(e) => setFormData({ ...formData, priority: parseInt(e.target.value) })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -227,7 +226,7 @@ export const CreateRuleModal: React.FC<CreateRuleModalProps> = ({ isOpen, onClos
                 <select
                   value={formData.status}
                   onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="draft">Draft</option>
                   <option value="active">Active</option>
@@ -243,7 +242,7 @@ export const CreateRuleModal: React.FC<CreateRuleModalProps> = ({ isOpen, onClos
                   type="date"
                   value={formData.validFrom}
                   onChange={(e) => setFormData({ ...formData, validFrom: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -253,7 +252,7 @@ export const CreateRuleModal: React.FC<CreateRuleModalProps> = ({ isOpen, onClos
                   type="date"
                   value={formData.validTo}
                   onChange={(e) => setFormData({ ...formData, validTo: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -262,15 +261,15 @@ export const CreateRuleModal: React.FC<CreateRuleModalProps> = ({ isOpen, onClos
           {/* Conditions */}
           <div className="space-y-2">
             <div className="flex items-center justify-between border-b pb-2">
-              <h3 className="text-lg font-semibold text-gray-900">Conditions</h3>
-              <button
+              <h3 className="text-sm font-semibold text-gray-900">Conditions</h3>
+              <Button
+                size="sm"
                 type="button"
                 onClick={handleAddCondition}
-                className="flex items-center gap-2 px-3 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
               >
-                <Plus className="h-4 w-4" />
+                <Plus />
                 Add Condition
-              </button>
+              </Button>
             </div>
 
             <div className="space-y-3">
@@ -281,7 +280,7 @@ export const CreateRuleModal: React.FC<CreateRuleModalProps> = ({ isOpen, onClos
                       <select
                         value={condition.logicOperator}
                         onChange={(e) => handleConditionChange(condition.id, 'logicOperator', e.target.value)}
-                        className="px-3 py-1 border border-gray-300 rounded bg-purple-50 text-purple-700 font-semibold text-sm"
+                        className="h-8 rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="AND">AND</option>
                         <option value="OR">OR</option>
@@ -295,7 +294,7 @@ export const CreateRuleModal: React.FC<CreateRuleModalProps> = ({ isOpen, onClos
                       <select
                         value={condition.field}
                         onChange={(e) => handleConditionChange(condition.id, 'field', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="quantity">Quantity</option>
                         <option value="total_price">Total Price</option>
@@ -311,7 +310,7 @@ export const CreateRuleModal: React.FC<CreateRuleModalProps> = ({ isOpen, onClos
                       <select
                         value={condition.operator}
                         onChange={(e) => handleConditionChange(condition.id, 'operator', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         {operators.map(op => (
                           <option key={op} value={op}>{op.replace('_', ' ')}</option>
@@ -325,20 +324,22 @@ export const CreateRuleModal: React.FC<CreateRuleModalProps> = ({ isOpen, onClos
                         type="text"
                         value={condition.value}
                         onChange={(e) => handleConditionChange(condition.id, 'value', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Enter value"
                       />
                     </div>
 
                     <div className="col-span-1">
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         type="button"
                         onClick={() => handleRemoveCondition(condition.id)}
                         disabled={conditions.length === 1}
-                        className="mt-5 p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                        className="text-red-700 mt-3"
                       >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+                        <Trash2 />
+                      </Button>
                     </div>
                   </div>
                 </div>
@@ -349,15 +350,15 @@ export const CreateRuleModal: React.FC<CreateRuleModalProps> = ({ isOpen, onClos
           {/* Actions */}
           <div className="space-y-2">
             <div className="flex items-center justify-between border-b pb-2">
-              <h3 className="text-lg font-semibold text-gray-900">Actions</h3>
-              <button
+              <h3 className="text-sm font-semibold text-gray-900">Actions</h3>
+              <Button
+                size="sm"
                 type="button"
                 onClick={handleAddAction}
-                className="flex items-center gap-2 px-3 py-1 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm"
               >
-                <Plus className="h-4 w-4" />
+                <Plus />
                 Add Action
-              </button>
+              </Button>
             </div>
 
             <div className="space-y-3">
@@ -369,7 +370,7 @@ export const CreateRuleModal: React.FC<CreateRuleModalProps> = ({ isOpen, onClos
                       <select
                         value={action.type}
                         onChange={(e) => handleActionChange(index, 'type', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         {actionTypes.map(at => (
                           <option key={at} value={at}>{at.replace('_', ' ')}</option>
@@ -383,7 +384,7 @@ export const CreateRuleModal: React.FC<CreateRuleModalProps> = ({ isOpen, onClos
                         type="number"
                         value={action.value}
                         onChange={(e) => handleActionChange(index, 'value', parseFloat(e.target.value))}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         step="0.01"
                       />
                     </div>
@@ -393,7 +394,7 @@ export const CreateRuleModal: React.FC<CreateRuleModalProps> = ({ isOpen, onClos
                       <select
                         value={action.applyTo}
                         onChange={(e) => handleActionChange(index, 'applyTo', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="total_price">Total Price</option>
                         <option value="unit_price">Unit Price</option>
@@ -403,14 +404,16 @@ export const CreateRuleModal: React.FC<CreateRuleModalProps> = ({ isOpen, onClos
                     </div>
 
                     <div className="col-span-1">
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         type="button"
                         onClick={() => handleRemoveAction(index)}
                         disabled={actions.length === 1}
-                        className="mt-5 p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                        className="text-red-700 mt-3"
                       >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+                        <Trash2 />
+                      </Button>
                     </div>
                   </div>
                 </div>
@@ -419,21 +422,20 @@ export const CreateRuleModal: React.FC<CreateRuleModalProps> = ({ isOpen, onClos
           </div>
 
           {/* Form Actions */}
-          <div className="flex justify-end gap-3 pt-4 border-t">
-            <button
+          <div className="flex justify-end gap-3 pt-3 border-t">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="flex items-center gap-2 px-6 py-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg hover:from-blue-700 hover:to-purple-700 transition-colors"
             >
-              <Save className="h-5 w-5" />
+              <Save />
               Create Rule
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -458,20 +460,20 @@ export const EditRuleModal: React.FC<EditRuleModalProps> = ({ isOpen, onClose, o
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl w-full  max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-green-600 to-teal-600 text-white p-3 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div>
-            <h2 className="text-2xl font-bold">Edit Pricing Rule</h2>
+            <h2 className="text-base font-semibold">Edit Pricing Rule</h2>
             <p className="text-sm opacity-90 mt-1">{rule.name}</p>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-white/20 rounded-lg transition-colors">
-            <X className="h-6 w-6" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6">
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-3">
+        <form onSubmit={handleSubmit} className="p-3">
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-2">
             <p className="text-sm text-blue-800">
               <strong>Note:</strong> This is a simplified edit modal. In production, this would include all fields similar to the Create modal with pre-filled data.
             </p>
@@ -484,7 +486,7 @@ export const EditRuleModal: React.FC<EditRuleModalProps> = ({ isOpen, onClose, o
                 type="text"
                 value={formData?.name || ''}
                 onChange={(e) => setFormData(formData ? { ...formData, name: e.target.value } : null)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
@@ -493,7 +495,7 @@ export const EditRuleModal: React.FC<EditRuleModalProps> = ({ isOpen, onClose, o
               <textarea
                 value={formData?.description || ''}
                 onChange={(e) => setFormData(formData ? { ...formData, description: e.target.value } : null)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 rows={3}
               />
             </div>
@@ -505,7 +507,7 @@ export const EditRuleModal: React.FC<EditRuleModalProps> = ({ isOpen, onClose, o
                   type="number"
                   value={formData?.priority || 1}
                   onChange={(e) => setFormData(formData ? { ...formData, priority: parseInt(e.target.value) } : null)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -514,7 +516,7 @@ export const EditRuleModal: React.FC<EditRuleModalProps> = ({ isOpen, onClose, o
                 <select
                   value={formData?.status || 'draft'}
                   onChange={(e) => setFormData(formData ? { ...formData, status: e.target.value as any } : null)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="draft">Draft</option>
                   <option value="active">Active</option>
@@ -524,21 +526,20 @@ export const EditRuleModal: React.FC<EditRuleModalProps> = ({ isOpen, onClose, o
             </div>
           </div>
 
-          <div className="flex justify-end gap-3 pt-6 mt-6 border-t">
-            <button
+          <div className="flex justify-end gap-3 pt-3 mt-3 border-t">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="flex items-center gap-2 px-6 py-2 bg-gradient-to-r from-green-600 to-teal-600 text-white rounded-lg hover:from-green-700 hover:to-teal-700 transition-colors"
             >
-              <Save className="h-5 w-5" />
+              <Save />
               Save Changes
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -585,19 +586,19 @@ export const TestRuleModal: React.FC<TestRuleModalProps> = ({ isOpen, onClose, r
   if (!isOpen || !rule) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-purple-600 to-pink-600 text-white p-3 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div>
-            <h2 className="text-2xl font-bold">Test Pricing Rule</h2>
+            <h2 className="text-base font-semibold">Test Pricing Rule</h2>
             <p className="text-sm opacity-90 mt-1">{rule.name}</p>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-white/20 rounded-lg transition-colors">
-            <X className="h-6 w-6" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           {/* Rule Info */}
           <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
             <h3 className="text-sm font-semibold text-gray-700 mb-2">Rule Configuration</h3>
@@ -614,7 +615,7 @@ export const TestRuleModal: React.FC<TestRuleModalProps> = ({ isOpen, onClose, r
 
           {/* Test Data Input */}
           <div className="space-y-2">
-            <h3 className="text-lg font-semibold text-gray-900">Test Data</h3>
+            <h3 className="text-sm font-semibold text-gray-900">Test Data</h3>
 
             <div className="grid grid-cols-2 gap-2">
               <div>
@@ -623,7 +624,7 @@ export const TestRuleModal: React.FC<TestRuleModalProps> = ({ isOpen, onClose, r
                   type="number"
                   value={testData.quantity}
                   onChange={(e) => setTestData({ ...testData, quantity: parseInt(e.target.value) })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -633,7 +634,7 @@ export const TestRuleModal: React.FC<TestRuleModalProps> = ({ isOpen, onClose, r
                   type="number"
                   value={testData.totalPrice}
                   onChange={(e) => setTestData({ ...testData, totalPrice: parseFloat(e.target.value) })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -642,7 +643,7 @@ export const TestRuleModal: React.FC<TestRuleModalProps> = ({ isOpen, onClose, r
                 <select
                   value={testData.customerSegment}
                   onChange={(e) => setTestData({ ...testData, customerSegment: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="standard">Standard</option>
                   <option value="premium">Premium</option>
@@ -655,7 +656,7 @@ export const TestRuleModal: React.FC<TestRuleModalProps> = ({ isOpen, onClose, r
                 <select
                   value={testData.productCategory}
                   onChange={(e) => setTestData({ ...testData, productCategory: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="electronics">Electronics</option>
                   <option value="machinery">Machinery</option>
@@ -665,13 +666,13 @@ export const TestRuleModal: React.FC<TestRuleModalProps> = ({ isOpen, onClose, r
               </div>
             </div>
 
-            <button
+            <Button
               onClick={handleRunTest}
-              className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg hover:from-purple-700 hover:to-pink-700 transition-colors"
+              className="w-full"
             >
-              <Play className="h-5 w-5" />
+              <Play />
               Run Test
-            </button>
+            </Button>
           </div>
 
           {/* Test Results */}
@@ -683,12 +684,12 @@ export const TestRuleModal: React.FC<TestRuleModalProps> = ({ isOpen, onClose, r
             }`}>
               <div className="flex items-start gap-3 mb-2">
                 {testResult.passed ? (
-                  <CheckCircle className="h-6 w-6 text-green-600 flex-shrink-0 mt-1" />
+                  <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0 mt-1" />
                 ) : (
-                  <AlertCircle className="h-6 w-6 text-red-600 flex-shrink-0 mt-1" />
+                  <AlertCircle className="h-4 w-4 text-red-600 flex-shrink-0 mt-1" />
                 )}
                 <div>
-                  <h4 className={`text-lg font-semibold ${
+                  <h4 className={`text-sm font-semibold ${
                     testResult.passed ? 'text-green-900' : 'text-red-900'
                   }`}>
                     {testResult.passed ? 'Test Passed' : 'Test Failed'}
@@ -716,13 +717,14 @@ export const TestRuleModal: React.FC<TestRuleModalProps> = ({ isOpen, onClose, r
           )}
         </div>
 
-        <div className="p-6 border-t">
-          <button
+        <div className="p-3 border-t">
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="w-full px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+            className="w-full"
           >
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>

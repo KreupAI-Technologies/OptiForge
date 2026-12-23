@@ -282,9 +282,9 @@ export function PerformanceDashboard({
   }, [resources]);
 
   return (
-    <div className={`bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden ${className}`}>
-      <div className="p-4 border-b border-gray-200 dark:border-gray-700">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+    <div className={`bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden ${className}`}>
+      <div className="p-3 border-b border-gray-200 dark:border-gray-700">
+        <h2 className="text-base font-semibold text-gray-900 dark:text-white">
           Performance Metrics
         </h2>
         <p className="text-sm text-gray-500">
@@ -294,32 +294,32 @@ export function PerformanceDashboard({
 
       {/* Web Vitals */}
       {showWebVitals && (
-        <div className="p-4 border-b border-gray-200 dark:border-gray-700">
-          <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3">Core Web Vitals</h3>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+        <div className="p-3 border-b border-gray-200 dark:border-gray-700">
+          <h3 className="text-sm font-semibold text-gray-500 mb-2">Core Web Vitals</h3>
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
             <div className={`p-3 rounded-lg ${getVitalStatus('lcp', metrics.lcp)}`}>
               <p className="text-xs font-medium opacity-75">LCP</p>
-              <p className="text-lg font-bold">{formatTime(metrics.lcp)}</p>
+              <p className="text-base font-semibold">{formatTime(metrics.lcp)}</p>
             </div>
             <div className={`p-3 rounded-lg ${getVitalStatus('fid', metrics.fid)}`}>
               <p className="text-xs font-medium opacity-75">FID</p>
-              <p className="text-lg font-bold">{formatTime(metrics.fid)}</p>
+              <p className="text-base font-semibold">{formatTime(metrics.fid)}</p>
             </div>
             <div className={`p-3 rounded-lg ${getVitalStatus('cls', metrics.cls)}`}>
               <p className="text-xs font-medium opacity-75">CLS</p>
-              <p className="text-lg font-bold">{metrics.cls?.toFixed(3) || 'N/A'}</p>
+              <p className="text-base font-semibold">{metrics.cls?.toFixed(3) || 'N/A'}</p>
             </div>
             <div className={`p-3 rounded-lg ${getVitalStatus('fcp', metrics.fcp)}`}>
               <p className="text-xs font-medium opacity-75">FCP</p>
-              <p className="text-lg font-bold">{formatTime(metrics.fcp)}</p>
+              <p className="text-base font-semibold">{formatTime(metrics.fcp)}</p>
             </div>
             <div className={`p-3 rounded-lg ${getVitalStatus('ttfb', metrics.ttfb)}`}>
               <p className="text-xs font-medium opacity-75">TTFB</p>
-              <p className="text-lg font-bold">{formatTime(metrics.ttfb)}</p>
+              <p className="text-base font-semibold">{formatTime(metrics.ttfb)}</p>
             </div>
             <div className="p-3 rounded-lg bg-gray-100 dark:bg-gray-800">
               <p className="text-xs font-medium text-gray-500">Load Complete</p>
-              <p className="text-lg font-bold text-gray-900 dark:text-white">
+              <p className="text-base font-semibold text-gray-900 dark:text-white">
                 {formatTime(metrics.loadComplete)}
               </p>
             </div>
@@ -329,8 +329,8 @@ export function PerformanceDashboard({
 
       {/* Resource Breakdown */}
       {showResources && (
-        <div className="p-4 border-b border-gray-200 dark:border-gray-700">
-          <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3">Resources</h3>
+        <div className="p-3 border-b border-gray-200 dark:border-gray-700">
+          <h3 className="text-sm font-semibold text-gray-500 mb-2">Resources</h3>
           <div className="space-y-2">
             <div className="flex justify-between text-sm">
               <span className="text-gray-600 dark:text-gray-400">Total Resources:</span>
@@ -347,7 +347,7 @@ export function PerformanceDashboard({
           </div>
 
           {/* Resource types breakdown */}
-          <div className="mt-4 space-y-2">
+          <div className="mt-3 space-y-2">
             {Object.entries(resourcesByType).map(([type, data]) => (
               <div key={type} className="flex items-center gap-2">
                 <div className="flex-1">
@@ -372,8 +372,8 @@ export function PerformanceDashboard({
 
       {/* Memory */}
       {showMemory && metrics.jsHeapSize !== undefined && (
-        <div className="p-4">
-          <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3">Memory</h3>
+        <div className="p-3">
+          <h3 className="text-sm font-semibold text-gray-500 mb-2">Memory</h3>
           <div className="flex justify-between text-sm">
             <span className="text-gray-600 dark:text-gray-400">JS Heap Size:</span>
             <span className="font-medium text-gray-900 dark:text-white">{formatBytes(metrics.jsHeapSize)}</span>
@@ -414,7 +414,7 @@ export function BundleSizeWarning({
   const barColor = isError ? 'bg-red-500' : isWarning ? 'bg-yellow-500' : 'bg-green-500';
 
   return (
-    <div className={`p-4 rounded-lg border ${statusColor} ${className}`}>
+    <div className={`p-3 rounded-lg border ${statusColor} ${className}`}>
       <div className="flex items-center justify-between mb-2">
         <span className="font-medium">Bundle Size</span>
         <span className="text-sm">
@@ -422,9 +422,9 @@ export function BundleSizeWarning({
           {showPercentage && ` (${percentage.toFixed(0)}%)`}
         </span>
       </div>
-      <div className="h-2 bg-white/50 rounded-full overflow-hidden">
+      <div className="h-2 bg-white rounded-full overflow-hidden">
         <div
-          className={`h-full ${barColor} transition-all duration-300`}
+          className={`h-full ${barColor} `}
           style={{ width: `${Math.min(percentage, 100)}%` }}
         />
       </div>

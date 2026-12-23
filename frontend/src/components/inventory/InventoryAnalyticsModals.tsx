@@ -1,7 +1,8 @@
 "use client"
 
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react'
-import { X, TrendingUp, TrendingDown, BarChart3, PieChart, Calendar, Download, Filter, RefreshCw, AlertCircle, CheckCircle, DollarSign, Package } from 'lucide-react'
+import { X, TrendingUp, BarChart3, PieChart, Calendar, Download, RefreshCw, AlertCircle, DollarSign, Package } from 'lucide-react'
 import { WarehouseOptions } from '@/components/ui/MasterOptions'
 
 // ==================== INTERFACES ====================
@@ -190,33 +191,33 @@ export const TurnoverAnalysisModal: React.FC<TurnoverAnalysisModalProps> = ({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-2xl">
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-500 to-cyan-500 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+        <div className="px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <TrendingUp className="w-6 h-6" />
+            <TrendingUp className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Inventory Turnover Analysis</h2>
+              <h2 className="text-base font-semibold">Inventory Turnover Analysis</h2>
               <p className="text-sm opacity-90">Analyze stock movement and turnover rates</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           {/* Period Selection */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Analysis Period</label>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2">
               {['monthly', 'quarterly', 'yearly'].map((period) => (
                 <button
                   key={period}
                   onClick={() => setConfig({ ...config, period })}
-                  className={`px-4 py-2 rounded-lg border-2 transition-all ${
+                  className={`px-4 py-2 rounded-lg border-2 ${
                     config.period === period
                       ? 'border-blue-500 bg-blue-50 text-blue-700 font-semibold'
                       : 'border-gray-300 hover:border-blue-300'
@@ -238,7 +239,7 @@ export const TurnoverAnalysisModal: React.FC<TurnoverAnalysisModalProps> = ({
                 type="date"
                 value={config.startDate}
                 onChange={(e) => setConfig({ ...config, startDate: e.target.value })}
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                className={`w-full px-3 py-2 border rounded-lg ${
                   errors.startDate ? 'border-red-500' : 'border-gray-300'
                 }`}
               />
@@ -252,7 +253,7 @@ export const TurnoverAnalysisModal: React.FC<TurnoverAnalysisModalProps> = ({
                 type="date"
                 value={config.endDate}
                 onChange={(e) => setConfig({ ...config, endDate: e.target.value })}
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                className={`w-full px-3 py-2 border rounded-lg ${
                   errors.endDate ? 'border-red-500' : 'border-gray-300'
                 }`}
               />
@@ -267,7 +268,7 @@ export const TurnoverAnalysisModal: React.FC<TurnoverAnalysisModalProps> = ({
               <select
                 value={config.warehouse}
                 onChange={(e) => setConfig({ ...config, warehouse: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">All Warehouses</option>
                 <WarehouseOptions />
@@ -278,7 +279,7 @@ export const TurnoverAnalysisModal: React.FC<TurnoverAnalysisModalProps> = ({
               <select
                 value={config.category}
                 onChange={(e) => setConfig({ ...config, category: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">All Categories</option>
                 <option value="raw-materials">Raw Materials</option>
@@ -295,7 +296,7 @@ export const TurnoverAnalysisModal: React.FC<TurnoverAnalysisModalProps> = ({
                 type="checkbox"
                 checked={config.includeNonMoving}
                 onChange={(e) => setConfig({ ...config, includeNonMoving: e.target.checked })}
-                className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                className="w-4 h-4 text-blue-600 border-gray-300 rounded"
               />
               <span className="text-sm text-gray-700">Include non-moving items</span>
             </label>
@@ -304,7 +305,7 @@ export const TurnoverAnalysisModal: React.FC<TurnoverAnalysisModalProps> = ({
           {/* Info Box */}
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
             <div className="flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+              <AlertCircle className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
               <div>
                 <p className="text-sm font-medium text-blue-900 mb-1">About Turnover Analysis</p>
                 <p className="text-sm text-blue-700">
@@ -318,19 +319,18 @@ export const TurnoverAnalysisModal: React.FC<TurnoverAnalysisModalProps> = ({
 
         {/* Footer */}
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-end gap-3 rounded-b-lg">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleGenerate}
-            className="bg-gradient-to-r from-blue-500 to-cyan-500 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all flex items-center gap-2"
           >
-            <BarChart3 className="w-4 h-4" />
+            <BarChart3 />
             Generate Analysis
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -366,28 +366,28 @@ export const ABCAnalysisModal: React.FC<ABCAnalysisModalProps> = ({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-2xl">
         {/* Header */}
-        <div className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+        <div className="px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <PieChart className="w-6 h-6" />
+            <PieChart className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">ABC Analysis</h2>
+              <h2 className="text-base font-semibold">ABC Analysis</h2>
               <p className="text-sm opacity-90">Classify inventory based on value contribution</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           {/* Analysis Criteria */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Analysis Criteria</label>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2">
               {[
                 { value: 'value', label: 'Annual Value', icon: DollarSign },
                 { value: 'quantity', label: 'Quantity', icon: Package },
@@ -396,13 +396,13 @@ export const ABCAnalysisModal: React.FC<ABCAnalysisModalProps> = ({
                 <button
                   key={item.value}
                   onClick={() => setConfig({ ...config, criteria: item.value })}
-                  className={`px-4 py-3 rounded-lg border-2 transition-all flex flex-col items-center gap-2 ${
+                  className={`px-4 py-3 rounded-lg border-2 flex flex-col items-center gap-2 ${
                     config.criteria === item.value
                       ? 'border-purple-500 bg-purple-50 text-purple-700 font-semibold'
                       : 'border-gray-300 hover:border-purple-300'
                   }`}
                 >
-                  <item.icon className="w-5 h-5" />
+                  <item.icon className="w-4 h-4" />
                   <span className="text-sm">{item.label}</span>
                 </button>
               ))}
@@ -415,7 +415,7 @@ export const ABCAnalysisModal: React.FC<ABCAnalysisModalProps> = ({
             <select
               value={config.warehouse}
               onChange={(e) => setConfig({ ...config, warehouse: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="">All Warehouses</option>
               <WarehouseOptions />
@@ -429,7 +429,7 @@ export const ABCAnalysisModal: React.FC<ABCAnalysisModalProps> = ({
               <div>
                 <div className="flex justify-between items-center mb-2">
                   <span className="text-sm font-medium text-gray-700">Class A (High Value)</span>
-                  <span className="text-sm font-bold text-purple-600">{config.aClassPercentage}%</span>
+                  <span className="text-sm font-semibold text-purple-600">{config.aClassPercentage}%</span>
                 </div>
                 <input
                   type="range"
@@ -445,7 +445,7 @@ export const ABCAnalysisModal: React.FC<ABCAnalysisModalProps> = ({
               <div>
                 <div className="flex justify-between items-center mb-2">
                   <span className="text-sm font-medium text-gray-700">Class B (Medium Value)</span>
-                  <span className="text-sm font-bold text-blue-600">{config.bClassPercentage}%</span>
+                  <span className="text-sm font-semibold text-blue-600">{config.bClassPercentage}%</span>
                 </div>
                 <input
                   type="range"
@@ -461,7 +461,7 @@ export const ABCAnalysisModal: React.FC<ABCAnalysisModalProps> = ({
               <div>
                 <div className="flex justify-between items-center mb-2">
                   <span className="text-sm font-medium text-gray-700">Class C (Low Value)</span>
-                  <span className="text-sm font-bold text-gray-600">{config.cClassPercentage}%</span>
+                  <span className="text-sm font-semibold text-gray-600">{config.cClassPercentage}%</span>
                 </div>
                 <div className="w-full h-2 bg-gray-200 rounded-lg">
                   <div className="h-2 bg-gray-400 rounded-lg" style={{ width: `${config.cClassPercentage}%` }}></div>
@@ -474,7 +474,7 @@ export const ABCAnalysisModal: React.FC<ABCAnalysisModalProps> = ({
           {/* Info Box */}
           <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
             <div className="flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-purple-600 flex-shrink-0 mt-0.5" />
+              <AlertCircle className="w-4 h-4 text-purple-600 flex-shrink-0 mt-0.5" />
               <div>
                 <p className="text-sm font-medium text-purple-900 mb-1">ABC Classification Rules</p>
                 <ul className="text-sm text-purple-700 space-y-1">
@@ -489,19 +489,18 @@ export const ABCAnalysisModal: React.FC<ABCAnalysisModalProps> = ({
 
         {/* Footer */}
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-end gap-3 rounded-b-lg">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleGenerate}
-            className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all flex items-center gap-2"
           >
-            <PieChart className="w-4 h-4" />
+            <PieChart />
             Generate Analysis
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -537,24 +536,24 @@ export const ValuationReportModal: React.FC<ValuationReportModalProps> = ({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-2xl">
         {/* Header */}
-        <div className="bg-gradient-to-r from-green-500 to-emerald-500 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+        <div className="px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <DollarSign className="w-6 h-6" />
+            <DollarSign className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Inventory Valuation Report</h2>
+              <h2 className="text-base font-semibold">Inventory Valuation Report</h2>
               <p className="text-sm opacity-90">Calculate total inventory value</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           {/* Report Date */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -564,19 +563,19 @@ export const ValuationReportModal: React.FC<ValuationReportModalProps> = ({
               type="date"
               value={config.reportDate}
               onChange={(e) => setConfig({ ...config, reportDate: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
           {/* Valuation Method */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Valuation Method</label>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-2">
               {['FIFO', 'LIFO', 'Weighted Average', 'Standard Cost'].map((method) => (
                 <button
                   key={method}
                   onClick={() => setConfig({ ...config, valuationMethod: method })}
-                  className={`px-4 py-2 rounded-lg border-2 transition-all text-sm ${
+                  className={`px-4 py-2 rounded-lg border-2 text-sm ${
                     config.valuationMethod === method
                       ? 'border-green-500 bg-green-50 text-green-700 font-semibold'
                       : 'border-gray-300 hover:border-green-300'
@@ -594,7 +593,7 @@ export const ValuationReportModal: React.FC<ValuationReportModalProps> = ({
             <select
               value={config.warehouse}
               onChange={(e) => setConfig({ ...config, warehouse: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="">All Warehouses</option>
               <WarehouseOptions />
@@ -604,12 +603,12 @@ export const ValuationReportModal: React.FC<ValuationReportModalProps> = ({
           {/* Format Selection */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Export Format</label>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2">
               {['pdf', 'excel', 'csv'].map((format) => (
                 <button
                   key={format}
                   onClick={() => setConfig({ ...config, format })}
-                  className={`px-4 py-2 rounded-lg border-2 transition-all ${
+                  className={`px-4 py-2 rounded-lg border-2 ${
                     config.format === format
                       ? 'border-green-500 bg-green-50 text-green-700 font-semibold'
                       : 'border-gray-300 hover:border-green-300'
@@ -628,7 +627,7 @@ export const ValuationReportModal: React.FC<ValuationReportModalProps> = ({
                 type="checkbox"
                 checked={config.includeZeroStock}
                 onChange={(e) => setConfig({ ...config, includeZeroStock: e.target.checked })}
-                className="w-4 h-4 text-green-600 border-gray-300 rounded focus:ring-green-500"
+                className="w-4 h-4 text-green-600 border-gray-300 rounded"
               />
               <span className="text-sm text-gray-700">Include items with zero stock</span>
             </label>
@@ -637,7 +636,7 @@ export const ValuationReportModal: React.FC<ValuationReportModalProps> = ({
                 type="checkbox"
                 checked={config.groupByCategory}
                 onChange={(e) => setConfig({ ...config, groupByCategory: e.target.checked })}
-                className="w-4 h-4 text-green-600 border-gray-300 rounded focus:ring-green-500"
+                className="w-4 h-4 text-green-600 border-gray-300 rounded"
               />
               <span className="text-sm text-gray-700">Group by category</span>
             </label>
@@ -662,19 +661,18 @@ export const ValuationReportModal: React.FC<ValuationReportModalProps> = ({
 
         {/* Footer */}
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-end gap-3 rounded-b-lg">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleGenerate}
-            className="bg-gradient-to-r from-green-500 to-emerald-500 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all flex items-center gap-2"
           >
-            <Download className="w-4 h-4" />
+            <Download />
             Generate Report
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -709,24 +707,24 @@ export const StockAgingModal: React.FC<StockAgingModalProps> = ({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-2xl">
         {/* Header */}
-        <div className="bg-gradient-to-r from-orange-500 to-red-500 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+        <div className="px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Calendar className="w-6 h-6" />
+            <Calendar className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Stock Aging Analysis</h2>
+              <h2 className="text-base font-semibold">Stock Aging Analysis</h2>
               <p className="text-sm opacity-90">Identify slow-moving and obsolete stock</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           {/* Report Date */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -736,7 +734,7 @@ export const StockAgingModal: React.FC<StockAgingModalProps> = ({
               type="date"
               value={config.reportDate}
               onChange={(e) => setConfig({ ...config, reportDate: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
@@ -747,7 +745,7 @@ export const StockAgingModal: React.FC<StockAgingModalProps> = ({
               <select
                 value={config.warehouse}
                 onChange={(e) => setConfig({ ...config, warehouse: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">All Warehouses</option>
                 <WarehouseOptions />
@@ -758,7 +756,7 @@ export const StockAgingModal: React.FC<StockAgingModalProps> = ({
               <select
                 value={config.category}
                 onChange={(e) => setConfig({ ...config, category: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">All Categories</option>
                 <option value="raw-materials">Raw Materials</option>
@@ -777,7 +775,7 @@ export const StockAgingModal: React.FC<StockAgingModalProps> = ({
               type="number"
               value={config.minValue}
               onChange={(e) => setConfig({ ...config, minValue: parseFloat(e.target.value) || 0 })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="0"
             />
             <p className="text-xs text-gray-500 mt-1">Only show items with value above this threshold</p>
@@ -790,7 +788,7 @@ export const StockAgingModal: React.FC<StockAgingModalProps> = ({
                 type="checkbox"
                 checked={config.showOnlyCritical}
                 onChange={(e) => setConfig({ ...config, showOnlyCritical: e.target.checked })}
-                className="w-4 h-4 text-orange-600 border-gray-300 rounded focus:ring-orange-500"
+                className="w-4 h-4 text-orange-600 border-gray-300 rounded"
               />
               <span className="text-sm text-gray-700">Show only critical items (180+ days)</span>
             </label>
@@ -798,7 +796,7 @@ export const StockAgingModal: React.FC<StockAgingModalProps> = ({
 
           {/* Aging Buckets Info */}
           <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
-            <p className="text-sm font-medium text-orange-900 mb-3">Aging Buckets</p>
+            <p className="text-sm font-medium text-orange-900 mb-2">Aging Buckets</p>
             <div className="space-y-2 text-sm text-orange-700">
               <div className="flex justify-between">
                 <span>• 0-30 days</span>
@@ -826,19 +824,18 @@ export const StockAgingModal: React.FC<StockAgingModalProps> = ({
 
         {/* Footer */}
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-end gap-3 rounded-b-lg">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleGenerate}
-            className="bg-gradient-to-r from-orange-500 to-red-500 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all flex items-center gap-2"
           >
-            <BarChart3 className="w-4 h-4" />
+            <BarChart3 />
             Generate Report
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -873,24 +870,24 @@ export const ReorderAnalysisModal: React.FC<ReorderAnalysisModalProps> = ({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-2xl">
         {/* Header */}
-        <div className="bg-gradient-to-r from-red-500 to-pink-500 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+        <div className="px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <AlertCircle className="w-6 h-6" />
+            <AlertCircle className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Reorder Point Analysis</h2>
+              <h2 className="text-base font-semibold">Reorder Point Analysis</h2>
               <p className="text-sm opacity-90">Identify items that need reordering</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           {/* Analysis Date */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -900,7 +897,7 @@ export const ReorderAnalysisModal: React.FC<ReorderAnalysisModalProps> = ({
               type="date"
               value={config.analysisDate}
               onChange={(e) => setConfig({ ...config, analysisDate: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
@@ -911,7 +908,7 @@ export const ReorderAnalysisModal: React.FC<ReorderAnalysisModalProps> = ({
               <select
                 value={config.warehouse}
                 onChange={(e) => setConfig({ ...config, warehouse: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">All Warehouses</option>
                 <WarehouseOptions />
@@ -922,7 +919,7 @@ export const ReorderAnalysisModal: React.FC<ReorderAnalysisModalProps> = ({
               <select
                 value={config.urgencyLevel}
                 onChange={(e) => setConfig({ ...config, urgencyLevel: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Items</option>
                 <option value="critical">Critical Only</option>
@@ -939,7 +936,7 @@ export const ReorderAnalysisModal: React.FC<ReorderAnalysisModalProps> = ({
                 type="checkbox"
                 checked={config.includeOnOrder}
                 onChange={(e) => setConfig({ ...config, includeOnOrder: e.target.checked })}
-                className="w-4 h-4 text-red-600 border-gray-300 rounded focus:ring-red-500"
+                className="w-4 h-4 text-red-600 border-gray-300 rounded"
               />
               <span className="text-sm text-gray-700">Include items with pending orders</span>
             </label>
@@ -947,7 +944,7 @@ export const ReorderAnalysisModal: React.FC<ReorderAnalysisModalProps> = ({
 
           {/* Urgency Levels Info */}
           <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-            <p className="text-sm font-medium text-red-900 mb-3">Urgency Levels</p>
+            <p className="text-sm font-medium text-red-900 mb-2">Urgency Levels</p>
             <div className="space-y-2 text-sm text-red-700">
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 bg-red-600 rounded-full"></div>
@@ -971,7 +968,7 @@ export const ReorderAnalysisModal: React.FC<ReorderAnalysisModalProps> = ({
           {/* Info Box */}
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
             <div className="flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+              <AlertCircle className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
               <div>
                 <p className="text-sm font-medium text-blue-900 mb-1">About Reorder Point</p>
                 <p className="text-sm text-blue-700">
@@ -985,19 +982,19 @@ export const ReorderAnalysisModal: React.FC<ReorderAnalysisModalProps> = ({
 
         {/* Footer */}
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-end gap-3 rounded-b-lg">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="destructive"
             onClick={handleGenerate}
-            className="bg-gradient-to-r from-red-500 to-pink-500 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all flex items-center gap-2"
           >
-            <RefreshCw className="w-4 h-4" />
+            <RefreshCw />
             Generate Analysis
-          </button>
+          </Button>
         </div>
       </div>
     </div>

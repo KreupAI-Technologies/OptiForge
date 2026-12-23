@@ -1,8 +1,9 @@
 "use client"
 
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import React, { useState } from 'react'
-import { X, Plus, CheckCircle, XCircle, AlertTriangle, FileText, Upload, Eye, Edit, Calendar, DollarSign, Building2, User, Clock, RefreshCw, Scale, Award, Send, Download, History, Trash2, Copy, FilePlus } from 'lucide-react'
+import { X, Plus, CheckCircle, XCircle, AlertTriangle, FileText, Eye, Edit, RefreshCw, Download, Trash2, FilePlus } from 'lucide-react'
 import { currentActorName } from '@/lib/current-actor';
 import { openUrl } from '@/lib/safe-url';
 
@@ -178,24 +179,24 @@ export const CreateContractModal: React.FC<CreateContractModalProps> = ({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-3 py-2 flex justify-between items-center">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <FilePlus className="w-6 h-6" />
+            <FilePlus className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Create New Contract</h2>
+              <h2 className="text-base font-semibold">Create New Contract</h2>
               <p className="text-sm opacity-90">{formData.contractNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Step Indicator */}
-        <div className="flex items-center justify-center gap-2 py-4 bg-gray-50 border-b">
+        <div className="flex items-center justify-center gap-2 py-3 bg-gray-50 border-b">
           <div className={`flex items-center gap-2 ${currentStep >= 1 ? 'text-blue-600' : 'text-gray-400'}`}>
             <div className={`w-8 h-8 rounded-full flex items-center justify-center ${currentStep >= 1 ? 'bg-blue-600 text-white' : 'bg-gray-300'}`}>1</div>
             <span className="font-medium">Basic Info</span>
@@ -224,7 +225,7 @@ export const CreateContractModal: React.FC<CreateContractModalProps> = ({
                     type="text"
                     value={formData.title}
                     onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                    className={`w-full px-3 py-2 border rounded-lg ${
                       errors.title ? 'border-red-500' : 'border-gray-300'
                     }`}
                     placeholder="e.g., Annual IT Support and Maintenance"
@@ -238,7 +239,7 @@ export const CreateContractModal: React.FC<CreateContractModalProps> = ({
                     type="text"
                     value={formData.vendorName}
                     onChange={(e) => setFormData({ ...formData, vendorName: e.target.value })}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                    className={`w-full px-3 py-2 border rounded-lg ${
                       errors.vendorName ? 'border-red-500' : 'border-gray-300'
                     }`}
                   />
@@ -251,7 +252,7 @@ export const CreateContractModal: React.FC<CreateContractModalProps> = ({
                     type="text"
                     value={formData.vendorCode}
                     onChange={(e) => setFormData({ ...formData, vendorCode: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
 
@@ -260,7 +261,7 @@ export const CreateContractModal: React.FC<CreateContractModalProps> = ({
                   <select
                     value={formData.type}
                     onChange={(e) => setFormData({ ...formData, type: e.target.value as any })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="purchase">Purchase Agreement</option>
                     <option value="service">Service Contract</option>
@@ -276,7 +277,7 @@ export const CreateContractModal: React.FC<CreateContractModalProps> = ({
                   <select
                     value={formData.risk}
                     onChange={(e) => setFormData({ ...formData, risk: e.target.value as any })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="low">Low</option>
                     <option value="medium">Medium</option>
@@ -290,7 +291,7 @@ export const CreateContractModal: React.FC<CreateContractModalProps> = ({
                     type="date"
                     value={formData.startDate}
                     onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                    className={`w-full px-3 py-2 border rounded-lg ${
                       errors.startDate ? 'border-red-500' : 'border-gray-300'
                     }`}
                   />
@@ -303,7 +304,7 @@ export const CreateContractModal: React.FC<CreateContractModalProps> = ({
                     type="date"
                     value={formData.endDate}
                     onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                    className={`w-full px-3 py-2 border rounded-lg ${
                       errors.endDate ? 'border-red-500' : 'border-gray-300'
                     }`}
                   />
@@ -316,7 +317,7 @@ export const CreateContractModal: React.FC<CreateContractModalProps> = ({
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                     rows={3}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="Brief description of the contract..."
                   />
                 </div>
@@ -334,7 +335,7 @@ export const CreateContractModal: React.FC<CreateContractModalProps> = ({
                     type="number"
                     value={formData.value}
                     onChange={(e) => setFormData({ ...formData, value: parseFloat(e.target.value) || 0 })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     min="0"
                     step="0.01"
                   />
@@ -345,7 +346,7 @@ export const CreateContractModal: React.FC<CreateContractModalProps> = ({
                   <select
                     value={formData.currency}
                     onChange={(e) => setFormData({ ...formData, currency: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="USD">USD</option>
                     <option value="EUR">EUR</option>
@@ -360,7 +361,7 @@ export const CreateContractModal: React.FC<CreateContractModalProps> = ({
                     type="text"
                     value={formData.department}
                     onChange={(e) => setFormData({ ...formData, department: e.target.value })}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                    className={`w-full px-3 py-2 border rounded-lg ${
                       errors.department ? 'border-red-500' : 'border-gray-300'
                     }`}
                   />
@@ -373,7 +374,7 @@ export const CreateContractModal: React.FC<CreateContractModalProps> = ({
                     type="text"
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                    className={`w-full px-3 py-2 border rounded-lg ${
                       errors.category ? 'border-red-500' : 'border-gray-300'
                     }`}
                     placeholder="e.g., IT Services, Raw Materials"
@@ -386,7 +387,7 @@ export const CreateContractModal: React.FC<CreateContractModalProps> = ({
                   <select
                     value={formData.paymentTerms}
                     onChange={(e) => setFormData({ ...formData, paymentTerms: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="">Select Payment Terms</option>
                     <option value="Net 30">Net 30</option>
@@ -404,7 +405,7 @@ export const CreateContractModal: React.FC<CreateContractModalProps> = ({
                     type="text"
                     value={formData.owner}
                     onChange={(e) => setFormData({ ...formData, owner: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
 
@@ -414,7 +415,7 @@ export const CreateContractModal: React.FC<CreateContractModalProps> = ({
                       type="checkbox"
                       checked={formData.autoRenew}
                       onChange={(e) => setFormData({ ...formData, autoRenew: e.target.checked })}
-                      className="text-blue-600 focus:ring-blue-500 rounded"
+                      className="text-blue-600 rounded"
                     />
                     <span className="text-sm text-gray-700">Auto-Renew Contract</span>
                   </label>
@@ -426,7 +427,7 @@ export const CreateContractModal: React.FC<CreateContractModalProps> = ({
                     type="number"
                     value={formData.renewalNotice}
                     onChange={(e) => setFormData({ ...formData, renewalNotice: parseInt(e.target.value) || 60 })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     min="0"
                   />
                 </div>
@@ -437,7 +438,7 @@ export const CreateContractModal: React.FC<CreateContractModalProps> = ({
                     value={formData.terms}
                     onChange={(e) => setFormData({ ...formData, terms: e.target.value })}
                     rows={4}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="Enter contract terms and conditions..."
                   />
                 </div>
@@ -455,7 +456,7 @@ export const CreateContractModal: React.FC<CreateContractModalProps> = ({
                     type="date"
                     value={formData.renewalDate || ''}
                     onChange={(e) => setFormData({ ...formData, renewalDate: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
 
@@ -465,7 +466,7 @@ export const CreateContractModal: React.FC<CreateContractModalProps> = ({
                     type="date"
                     value={formData.nextReviewDate || ''}
                     onChange={(e) => setFormData({ ...formData, nextReviewDate: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
 
@@ -475,7 +476,7 @@ export const CreateContractModal: React.FC<CreateContractModalProps> = ({
                     type="text"
                     value={formData.tags?.join(', ')}
                     onChange={(e) => setFormData({ ...formData, tags: e.target.value.split(',').map(t => t.trim()) })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="e.g., Critical, Auto-Renew, Strategic"
                   />
                 </div>
@@ -508,36 +509,34 @@ export const CreateContractModal: React.FC<CreateContractModalProps> = ({
 
         {/* Footer */}
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-between">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
           >
             Cancel
-          </button>
+          </Button>
           <div className="flex gap-3">
             {currentStep > 1 && (
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setCurrentStep(currentStep - 1)}
-                className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
               >
                 Previous
-              </button>
+              </Button>
             )}
             {currentStep < 3 ? (
-              <button
+              <Button
                 onClick={handleNext}
-                className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all"
               >
                 Next
-              </button>
+              </Button>
             ) : (
-              <button
+              <Button
                 onClick={handleSubmit}
-                className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all flex items-center gap-2"
               >
-                <CheckCircle className="w-4 h-4" />
+                <CheckCircle />
                 Create Contract
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -591,62 +590,62 @@ export const ViewContractDetailsModal: React.FC<ViewContractDetailsModalProps> =
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-3 py-2 flex justify-between items-center">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Eye className="w-6 h-6" />
+            <Eye className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Contract Details</h2>
+              <h2 className="text-base font-semibold">Contract Details</h2>
               <p className="text-sm opacity-90">{contract.contractNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-3">
           {/* Status Badges */}
-          <div className="flex gap-3 mb-3">
-            <span className={`px-4 py-2 rounded-full text-sm font-semibold ${getStatusColor(contract.status)}`}>
+          <div className="flex gap-3 mb-2">
+            <span className={`px-1.5 py-0.5 rounded text-xs font-semibold ${getStatusColor(contract.status)}`}>
               {(contract.status ?? '').toUpperCase().replace('_', ' ')}
             </span>
-            <span className={`px-4 py-2 rounded-full text-sm font-semibold ${getRiskColor(contract.risk)}`}>
+            <span className={`px-1.5 py-0.5 rounded text-xs font-semibold ${getRiskColor(contract.risk)}`}>
               Risk: {(contract.risk ?? '').toUpperCase()}
             </span>
-            <span className="px-4 py-2 rounded-full text-sm font-semibold bg-blue-100 text-blue-700">
+            <span className="px-1.5 py-0.5 rounded text-xs font-semibold bg-blue-100 text-blue-700">
               {(contract.type ?? '').toUpperCase()}
             </span>
           </div>
 
           {/* Contract Title */}
-          <h3 className="text-2xl font-bold text-gray-900 mb-3">{contract.title}</h3>
+          <h3 className="text-sm font-semibold text-gray-900 mb-2">{contract.title}</h3>
 
           {/* Main Information */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
               <p className="text-sm text-gray-600 mb-1">Vendor</p>
-              <p className="text-lg font-bold text-gray-900">{contract.vendorName}</p>
+              <p className="text-base font-semibold text-gray-900">{contract.vendorName}</p>
               <p className="text-xs text-gray-500">{contract.vendorCode}</p>
             </div>
 
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
               <p className="text-sm text-gray-600 mb-1">Contract Value</p>
-              <p className="text-lg font-bold text-gray-900">{contract.currency} {(contract.value ?? 0).toLocaleString()}</p>
+              <p className="text-base font-semibold text-gray-900">{contract.currency} {(contract.value ?? 0).toLocaleString()}</p>
             </div>
 
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
               <p className="text-sm text-gray-600 mb-1">Contract Period</p>
-              <p className="text-lg font-bold text-gray-900">{contract.startDate}</p>
+              <p className="text-base font-semibold text-gray-900">{contract.startDate}</p>
               <p className="text-sm text-gray-600">to {contract.endDate}</p>
             </div>
           </div>
 
           {/* Additional Details */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
             <div>
               <p className="text-sm text-gray-600">Department</p>
               <p className="font-semibold text-gray-900">{contract.department}</p>
@@ -675,7 +674,7 @@ export const ViewContractDetailsModal: React.FC<ViewContractDetailsModalProps> =
 
           {/* Description */}
           {contract.description && (
-            <div className="mb-3">
+            <div className="mb-2">
               <h4 className="font-semibold text-gray-700 mb-2">Description</h4>
               <p className="text-gray-600">{contract.description}</p>
             </div>
@@ -683,13 +682,13 @@ export const ViewContractDetailsModal: React.FC<ViewContractDetailsModalProps> =
 
           {/* Documents */}
           {contract.documents && (contract.documents ?? []).length > 0 && (
-            <div className="mb-3">
-              <h4 className="font-semibold text-gray-700 mb-3">Documents</h4>
+            <div className="mb-2">
+              <h4 className="font-semibold text-gray-700 mb-2">Documents</h4>
               <div className="space-y-2">
                 {(contract.documents ?? []).map((doc, index) => (
                   <div key={index} className="flex items-center justify-between p-3 bg-gray-50 border border-gray-200 rounded-lg">
                     <div className="flex items-center gap-3">
-                      <FileText className="w-5 h-5 text-gray-500" />
+                      <FileText className="w-4 h-4 text-gray-500" />
                       <div>
                         <p className="font-semibold text-gray-900">{doc.name}</p>
                         <p className="text-xs text-gray-500">{doc.type} • {doc.size} • {doc.uploadDate}</p>
@@ -711,8 +710,8 @@ export const ViewContractDetailsModal: React.FC<ViewContractDetailsModalProps> =
 
           {/* Milestones */}
           {contract.milestones && (contract.milestones ?? []).length > 0 && (
-            <div className="mb-3">
-              <h4 className="font-semibold text-gray-700 mb-3">Milestones</h4>
+            <div className="mb-2">
+              <h4 className="font-semibold text-gray-700 mb-2">Milestones</h4>
               <div className="space-y-2">
                 {(contract.milestones ?? []).map((milestone, index) => (
                   <div key={index} className="flex items-center justify-between p-3 bg-gray-50 border border-gray-200 rounded-lg">
@@ -724,7 +723,7 @@ export const ViewContractDetailsModal: React.FC<ViewContractDetailsModalProps> =
                       {milestone.value && (
                         <span className="text-sm font-semibold text-gray-700">${(milestone.value ?? 0).toLocaleString()}</span>
                       )}
-                      <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-semibold ${
                         milestone.status === 'completed' ? 'bg-green-100 text-green-700' :
                         milestone.status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
                         'bg-red-100 text-red-700'
@@ -744,7 +743,7 @@ export const ViewContractDetailsModal: React.FC<ViewContractDetailsModalProps> =
               <h4 className="font-semibold text-gray-700 mb-2">Tags</h4>
               <div className="flex flex-wrap gap-2">
                 {(contract.tags ?? []).map((tag, index) => (
-                  <span key={index} className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm">
+                  <span key={index} className="px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs">
                     {tag}
                   </span>
                 ))}
@@ -755,48 +754,45 @@ export const ViewContractDetailsModal: React.FC<ViewContractDetailsModalProps> =
 
         {/* Footer */}
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-between">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
           >
             Close
-          </button>
+          </Button>
           <div className="flex gap-3">
             {onEdit && (
-              <button
+              <Button
                 onClick={onEdit}
-                className="px-4 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors flex items-center gap-2"
               >
-                <Edit className="w-4 h-4" />
+                <Edit />
                 Edit
-              </button>
+              </Button>
             )}
             {onRenew && contract.status === 'active' && (
-              <button
+              <Button
                 onClick={onRenew}
-                className="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors flex items-center gap-2"
               >
-                <RefreshCw className="w-4 h-4" />
+                <RefreshCw />
                 Renew
-              </button>
+              </Button>
             )}
             {onAmend && (contract.status === 'active' || contract.status === 'under_review') && (
-              <button
+              <Button
                 onClick={onAmend}
-                className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors flex items-center gap-2"
               >
-                <FileText className="w-4 h-4" />
+                <FileText />
                 Amend
-              </button>
+              </Button>
             )}
             {onTerminate && contract.status === 'active' && (
-              <button
+              <Button
+                variant="destructive"
                 onClick={onTerminate}
-                className="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors flex items-center gap-2"
               >
-                <XCircle className="w-4 h-4" />
+                <XCircle />
                 Terminate
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -876,20 +872,20 @@ export const RenewContractModal: React.FC<RenewContractModalProps> = ({
   if (!isOpen || !contract) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-green-500 to-emerald-500 text-white px-3 py-2 flex justify-between items-center">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <RefreshCw className="w-6 h-6" />
+            <RefreshCw className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Renew Contract</h2>
+              <h2 className="text-base font-semibold">Renew Contract</h2>
               <p className="text-sm opacity-90">{contract.contractNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
@@ -912,10 +908,10 @@ export const RenewContractModal: React.FC<RenewContractModalProps> = ({
           {/* Renewal Type */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Renewal Type</label>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2">
               <button
                 onClick={() => setFormData({ ...formData, renewalType: 'same_terms' })}
-                className={`px-4 py-3 border-2 rounded-lg font-medium transition-all ${
+                className={`px-4 py-3 border-2 rounded-lg font-medium ${
                   formData.renewalType === 'same_terms'
                     ? 'border-green-500 bg-green-50 text-green-700'
                     : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400'
@@ -925,7 +921,7 @@ export const RenewContractModal: React.FC<RenewContractModalProps> = ({
               </button>
               <button
                 onClick={() => setFormData({ ...formData, renewalType: 'negotiated' })}
-                className={`px-4 py-3 border-2 rounded-lg font-medium transition-all ${
+                className={`px-4 py-3 border-2 rounded-lg font-medium ${
                   formData.renewalType === 'negotiated'
                     ? 'border-green-500 bg-green-50 text-green-700'
                     : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400'
@@ -935,7 +931,7 @@ export const RenewContractModal: React.FC<RenewContractModalProps> = ({
               </button>
               <button
                 onClick={() => setFormData({ ...formData, renewalType: 'automatic' })}
-                className={`px-4 py-3 border-2 rounded-lg font-medium transition-all ${
+                className={`px-4 py-3 border-2 rounded-lg font-medium ${
                   formData.renewalType === 'automatic'
                     ? 'border-green-500 bg-green-50 text-green-700'
                     : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400'
@@ -954,7 +950,7 @@ export const RenewContractModal: React.FC<RenewContractModalProps> = ({
                 type="date"
                 value={formData.newStartDate}
                 onChange={(e) => setFormData({ ...formData, newStartDate: e.target.value })}
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
+                className={`w-full px-3 py-2 border rounded-lg ${
                   errors.newStartDate ? 'border-red-500' : 'border-gray-300'
                 }`}
               />
@@ -967,7 +963,7 @@ export const RenewContractModal: React.FC<RenewContractModalProps> = ({
                 type="date"
                 value={formData.newEndDate}
                 onChange={(e) => setFormData({ ...formData, newEndDate: e.target.value })}
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
+                className={`w-full px-3 py-2 border rounded-lg ${
                   errors.newEndDate ? 'border-red-500' : 'border-gray-300'
                 }`}
               />
@@ -982,7 +978,7 @@ export const RenewContractModal: React.FC<RenewContractModalProps> = ({
               type="number"
               value={formData.newValue}
               onChange={(e) => handleValueChange(parseFloat(e.target.value) || 0)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               min="0"
               step="0.01"
             />
@@ -1002,7 +998,7 @@ export const RenewContractModal: React.FC<RenewContractModalProps> = ({
                 value={formData.valueChangeReason}
                 onChange={(e) => setFormData({ ...formData, valueChangeReason: e.target.value })}
                 rows={3}
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
+                className={`w-full px-3 py-2 border rounded-lg ${
                   errors.valueChangeReason ? 'border-red-500' : 'border-gray-300'
                 }`}
                 placeholder="Explain the reason for value change..."
@@ -1018,7 +1014,7 @@ export const RenewContractModal: React.FC<RenewContractModalProps> = ({
                 type="checkbox"
                 checked={formData.termsChanged}
                 onChange={(e) => setFormData({ ...formData, termsChanged: e.target.checked })}
-                className="text-green-500 focus:ring-green-500 rounded"
+                className="text-green-500 rounded"
               />
               <span className="text-sm text-gray-700">Contract terms have changed</span>
             </label>
@@ -1031,7 +1027,7 @@ export const RenewContractModal: React.FC<RenewContractModalProps> = ({
                 value={formData.changesDescription}
                 onChange={(e) => setFormData({ ...formData, changesDescription: e.target.value })}
                 rows={4}
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
+                className={`w-full px-3 py-2 border rounded-lg ${
                   errors.changesDescription ? 'border-red-500' : 'border-gray-300'
                 }`}
                 placeholder="Describe all changes to terms and conditions..."
@@ -1047,7 +1043,7 @@ export const RenewContractModal: React.FC<RenewContractModalProps> = ({
               type="text"
               value={formData.approver}
               onChange={(e) => setFormData({ ...formData, approver: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="Enter approver name"
             />
           </div>
@@ -1059,7 +1055,7 @@ export const RenewContractModal: React.FC<RenewContractModalProps> = ({
                 type="checkbox"
                 checked={formData.notifyVendor}
                 onChange={(e) => setFormData({ ...formData, notifyVendor: e.target.checked })}
-                className="text-green-500 focus:ring-green-500 rounded"
+                className="text-green-500 rounded"
               />
               <span className="text-sm text-gray-700">Notify vendor of renewal</span>
             </label>
@@ -1068,19 +1064,18 @@ export const RenewContractModal: React.FC<RenewContractModalProps> = ({
 
         {/* Footer */}
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-between">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="bg-gradient-to-r from-green-500 to-emerald-500 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all flex items-center gap-2"
           >
-            <CheckCircle className="w-4 h-4" />
+            <CheckCircle />
             Renew Contract
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1160,20 +1155,20 @@ export const AmendContractModal: React.FC<AmendContractModalProps> = ({
   if (!isOpen || !contract) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-500 to-cyan-500 text-white px-3 py-2 flex justify-between items-center">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <FileText className="w-6 h-6" />
+            <FileText className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Amend Contract</h2>
+              <h2 className="text-base font-semibold">Amend Contract</h2>
               <p className="text-sm opacity-90">{contract.contractNumber} - {formData.amendmentNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
@@ -1185,7 +1180,7 @@ export const AmendContractModal: React.FC<AmendContractModalProps> = ({
               <select
                 value={formData.amendmentType}
                 onChange={(e) => setFormData({ ...formData, amendmentType: e.target.value as any })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="value">Contract Value</option>
                 <option value="terms">Terms & Conditions</option>
@@ -1201,7 +1196,7 @@ export const AmendContractModal: React.FC<AmendContractModalProps> = ({
                 type="date"
                 value={formData.effectiveDate}
                 onChange={(e) => setFormData({ ...formData, effectiveDate: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
@@ -1213,7 +1208,7 @@ export const AmendContractModal: React.FC<AmendContractModalProps> = ({
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               rows={3}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+              className={`w-full px-3 py-2 border rounded-lg ${
                 errors.description ? 'border-red-500' : 'border-gray-300'
               }`}
               placeholder="Provide a comprehensive description of this amendment..."
@@ -1223,7 +1218,7 @@ export const AmendContractModal: React.FC<AmendContractModalProps> = ({
 
           {/* Add Changes */}
           <div className="border border-gray-300 rounded-lg p-3">
-            <h4 className="font-semibold text-gray-700 mb-3">Add Change</h4>
+            <h4 className="font-semibold text-gray-700 mb-2">Add Change</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-3">
               <div className="md:col-span-2">
                 <label className="block text-sm font-medium text-gray-700 mb-1">Field Being Changed</label>
@@ -1231,7 +1226,7 @@ export const AmendContractModal: React.FC<AmendContractModalProps> = ({
                   type="text"
                   value={currentChange.field}
                   onChange={(e) => setCurrentChange({ ...currentChange, field: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="e.g., Payment Terms, Delivery Schedule"
                 />
               </div>
@@ -1242,7 +1237,7 @@ export const AmendContractModal: React.FC<AmendContractModalProps> = ({
                   type="text"
                   value={currentChange.oldValue}
                   onChange={(e) => setCurrentChange({ ...currentChange, oldValue: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Current value"
                 />
               </div>
@@ -1253,7 +1248,7 @@ export const AmendContractModal: React.FC<AmendContractModalProps> = ({
                   type="text"
                   value={currentChange.newValue}
                   onChange={(e) => setCurrentChange({ ...currentChange, newValue: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="New value"
                 />
               </div>
@@ -1264,7 +1259,7 @@ export const AmendContractModal: React.FC<AmendContractModalProps> = ({
                   type="text"
                   value={currentChange.reason}
                   onChange={(e) => setCurrentChange({ ...currentChange, reason: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Explain why this change is needed"
                 />
               </div>
@@ -1272,19 +1267,20 @@ export const AmendContractModal: React.FC<AmendContractModalProps> = ({
 
             {errors.change && <p className="text-red-500 text-xs mb-2">{errors.change}</p>}
 
-            <button
+            <Button
+              variant="outline"
               onClick={addChange}
-              className="w-full px-4 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors flex items-center justify-center gap-2"
+              className="w-full"
             >
-              <Plus className="w-4 h-4" />
+              <Plus />
               Add Change
-            </button>
+            </Button>
           </div>
 
           {/* Changes List */}
           {(formData.changes ?? []).length > 0 && (
             <div>
-              <h4 className="font-semibold text-gray-700 mb-3">Changes ({(formData.changes ?? []).length})</h4>
+              <h4 className="font-semibold text-gray-700 mb-2">Changes ({(formData.changes ?? []).length})</h4>
               <div className="space-y-2">
                 {(formData.changes ?? []).map((change, index) => (
                   <div key={index} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
@@ -1326,7 +1322,7 @@ export const AmendContractModal: React.FC<AmendContractModalProps> = ({
                 type="text"
                 value={formData.approver}
                 onChange={(e) => setFormData({ ...formData, approver: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="Enter approver name"
               />
             </div>
@@ -1336,7 +1332,7 @@ export const AmendContractModal: React.FC<AmendContractModalProps> = ({
                 type="checkbox"
                 checked={formData.requiresVendorSignature}
                 onChange={(e) => setFormData({ ...formData, requiresVendorSignature: e.target.checked })}
-                className="text-blue-500 focus:ring-blue-500 rounded"
+                className="text-blue-500 rounded"
               />
               <span className="text-sm text-gray-700">Requires vendor signature</span>
             </label>
@@ -1346,7 +1342,7 @@ export const AmendContractModal: React.FC<AmendContractModalProps> = ({
                 type="checkbox"
                 checked={formData.notifyStakeholders}
                 onChange={(e) => setFormData({ ...formData, notifyStakeholders: e.target.checked })}
-                className="text-blue-500 focus:ring-blue-500 rounded"
+                className="text-blue-500 rounded"
               />
               <span className="text-sm text-gray-700">Notify all stakeholders</span>
             </label>
@@ -1355,19 +1351,18 @@ export const AmendContractModal: React.FC<AmendContractModalProps> = ({
 
         {/* Footer */}
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-between">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="bg-gradient-to-r from-blue-500 to-cyan-500 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all flex items-center gap-2"
           >
-            <CheckCircle className="w-4 h-4" />
+            <CheckCircle />
             Create Amendment
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1420,28 +1415,28 @@ export const TerminateContractModal: React.FC<TerminateContractModalProps> = ({
   if (!isOpen || !contract) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-red-500 to-rose-500 text-white px-3 py-2 flex justify-between items-center">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <XCircle className="w-6 h-6" />
+            <XCircle className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Terminate Contract</h2>
+              <h2 className="text-base font-semibold">Terminate Contract</h2>
               <p className="text-sm opacity-90">{contract.contractNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-3 space-y-3">
           {/* Warning */}
-          <div className="bg-red-50 border-l-4 border-red-500 p-3 rounded">
+          <div className="bg-red-50 border border-red-200 p-3 rounded">
             <div className="flex items-start gap-3">
-              <AlertTriangle className="w-5 h-5 text-red-600 mt-0.5 flex-shrink-0" />
+              <AlertTriangle className="w-4 h-4 text-red-600 mt-0.5 flex-shrink-0" />
               <div>
                 <p className="font-semibold text-red-900">Warning: Contract Termination</p>
                 <p className="text-sm text-red-700 mt-1">
@@ -1481,7 +1476,7 @@ export const TerminateContractModal: React.FC<TerminateContractModalProps> = ({
               <select
                 value={formData.terminationType}
                 onChange={(e) => setFormData({ ...formData, terminationType: e.target.value as any })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="mutual">Mutual Agreement</option>
                 <option value="breach">Breach of Contract</option>
@@ -1496,7 +1491,7 @@ export const TerminateContractModal: React.FC<TerminateContractModalProps> = ({
                 type="date"
                 value={formData.terminationDate}
                 onChange={(e) => setFormData({ ...formData, terminationDate: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
@@ -1508,7 +1503,7 @@ export const TerminateContractModal: React.FC<TerminateContractModalProps> = ({
               value={formData.reason}
               onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
               rows={4}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent ${
+              className={`w-full px-3 py-2 border rounded-lg ${
                 errors.reason ? 'border-red-500' : 'border-gray-300'
               }`}
               placeholder="Provide detailed reason for contract termination..."
@@ -1523,7 +1518,7 @@ export const TerminateContractModal: React.FC<TerminateContractModalProps> = ({
                 type="checkbox"
                 checked={formData.noticePeriodMet}
                 onChange={(e) => setFormData({ ...formData, noticePeriodMet: e.target.checked })}
-                className="text-red-500 focus:ring-red-500 rounded"
+                className="text-red-500 rounded"
               />
               <span className="text-sm text-gray-700">Required notice period has been met</span>
             </label>
@@ -1533,7 +1528,7 @@ export const TerminateContractModal: React.FC<TerminateContractModalProps> = ({
                 type="checkbox"
                 checked={formData.penaltyApplicable}
                 onChange={(e) => setFormData({ ...formData, penaltyApplicable: e.target.checked })}
-                className="text-red-500 focus:ring-red-500 rounded"
+                className="text-red-500 rounded"
               />
               <span className="text-sm text-gray-700">Termination penalty applicable</span>
             </label>
@@ -1546,7 +1541,7 @@ export const TerminateContractModal: React.FC<TerminateContractModalProps> = ({
                 type="number"
                 value={formData.penaltyAmount}
                 onChange={(e) => setFormData({ ...formData, penaltyAmount: parseFloat(e.target.value) || 0 })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 min="0"
                 step="0.01"
               />
@@ -1560,7 +1555,7 @@ export const TerminateContractModal: React.FC<TerminateContractModalProps> = ({
               type="number"
               value={formData.finalPayment}
               onChange={(e) => setFormData({ ...formData, finalPayment: parseFloat(e.target.value) || 0 })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               min="0"
               step="0.01"
             />
@@ -1573,7 +1568,7 @@ export const TerminateContractModal: React.FC<TerminateContractModalProps> = ({
               value={formData.exitObligations}
               onChange={(e) => setFormData({ ...formData, exitObligations: e.target.value })}
               rows={4}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent ${
+              className={`w-full px-3 py-2 border rounded-lg ${
                 errors.exitObligations ? 'border-red-500' : 'border-gray-300'
               }`}
               placeholder="List all exit obligations and handover requirements..."
@@ -1589,7 +1584,7 @@ export const TerminateContractModal: React.FC<TerminateContractModalProps> = ({
                 type="text"
                 value={formData.approver}
                 onChange={(e) => setFormData({ ...formData, approver: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="Enter approver name"
               />
             </div>
@@ -1600,7 +1595,7 @@ export const TerminateContractModal: React.FC<TerminateContractModalProps> = ({
                   type="checkbox"
                   checked={formData.notifyVendor}
                   onChange={(e) => setFormData({ ...formData, notifyVendor: e.target.checked })}
-                  className="text-red-500 focus:ring-red-500 rounded"
+                  className="text-red-500 rounded"
                 />
                 <span className="text-sm text-gray-700">Send termination notice to vendor</span>
               </label>
@@ -1610,19 +1605,19 @@ export const TerminateContractModal: React.FC<TerminateContractModalProps> = ({
 
         {/* Footer */}
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-between">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="destructive"
             onClick={handleSubmit}
-            className="bg-gradient-to-r from-red-500 to-rose-500 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all flex items-center gap-2"
           >
-            <XCircle className="w-4 h-4" />
+            <XCircle />
             Terminate Contract
-          </button>
+          </Button>
         </div>
       </div>
     </div>

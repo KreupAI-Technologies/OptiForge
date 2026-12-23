@@ -9,7 +9,7 @@ export default function SalesPipelineManagementPage() {
   const router = useRouter();
 
   return (
-    <div className="w-full h-full flex flex-col bg-gray-50">
+    <div className="w-full h-full flex flex-col">
 
       <div className="flex-1 px-3 py-2 overflow-auto">
         <button
@@ -21,9 +21,9 @@ export default function SalesPipelineManagementPage() {
         </button>
 
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-2">Sales Pipeline Management</h2>
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Sales Pipeline Management</h2>
           <p className="text-gray-600 mb-2">
-            Visual pipeline management with drag-and-drop functionality, stage-based workflows, and AI-powered forecasting.
+            Visual pipeline management with drag-and-drop functionality, stage-based workflows, and forecasting.
           </p>
           <SalesPipelineManagement />
         </div>

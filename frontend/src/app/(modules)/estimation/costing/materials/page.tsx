@@ -1,24 +1,11 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import {
-  Package,
-  TrendingUp,
-  TrendingDown,
-  AlertTriangle,
-  ShoppingCart,
-  Layers,
-  DollarSign,
-  ArrowLeft,
-  Search,
-  Filter,
-  Download,
-  RefreshCw,
-  AlertCircle
-} from 'lucide-react'
+import { Package, TrendingUp, TrendingDown, AlertTriangle, ArrowLeft, Search, Filter, RefreshCw, AlertCircle } from 'lucide-react';
 import { estimationMaterialCostService } from '@/services/estimation-material-cost.service'
-import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface MaterialCost {
   id: string
@@ -114,30 +101,6 @@ export default function MaterialsCostingPage() {
     )
   })
 
-  const handleExport = () => {
-    const headers = ['Material Code', 'Material Name', 'Category', 'Unit', 'Standard Cost', 'Current Cost', 'Variance %', 'Supplier', 'Status']
-    const rows = filteredMaterials.map((m) => [
-      m.materialCode,
-      m.materialName,
-      m.category,
-      m.unit,
-      m.standardCost,
-      m.currentCost,
-      m.variancePercent,
-      m.supplier,
-      m.status,
-    ])
-    const csv = [headers, ...rows]
-      .map((r) => r.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
-      .join('\n')
-    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = 'material-costs.csv'
-    link.click()
-    URL.revokeObjectURL(url)
-  }
 
   // Aggregate category stats from the fetched material costs.
   const categoryStats: CategoryStats[] = (() => {
@@ -189,121 +152,115 @@ export default function MaterialsCostingPage() {
   const volatileCount = materialCosts.filter(m => m.status === 'volatile').length
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-2 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="h-5 w-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Materials Costing</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Materials Costing</h1>
             <p className="text-sm text-gray-600 mt-1">Track and analyze material cost variations</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={() => load()}
-            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
           >
-            <RefreshCw className="h-4 w-4" />
+            <RefreshCw />
             Update Costs
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={() => document.getElementById('material-search')?.focus()}
-            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
           >
-            <Filter className="h-4 w-4" />
+            <Filter />
             Filter
-          </button>
-          <button
-            onClick={handleExport}
-            className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2"
-          >
-            <Download className="h-4 w-4" />
-            Export
-          </button>
+          </Button>
         </div>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading material costs…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total Materials</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{totalMaterials}</p>
-              <p className="text-xs text-blue-700 mt-1">Tracked items</p>
+              <p className="text-sm font-medium text-gray-600">Total Materials</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{totalMaterials}</p>
+              <p className="text-xs text-gray-600 mt-1">Tracked items</p>
             </div>
-            <Package className="h-10 w-10 text-blue-600" />
+            <Package className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-5 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Avg Variance</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">{avgVariance.toFixed(1)}%</p>
-              <p className="text-xs text-orange-700 mt-1">From standard cost</p>
+              <p className="text-sm font-medium text-gray-600">Avg Variance</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{avgVariance.toFixed(1)}%</p>
+              <p className="text-xs text-gray-600 mt-1">From standard cost</p>
             </div>
-            <TrendingUp className="h-10 w-10 text-orange-600" />
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-5 border border-red-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-red-600">Cost Increasing</p>
-              <p className="text-2xl font-bold text-red-900 mt-1">{increasingCount}</p>
-              <p className="text-xs text-red-700 mt-1">Materials trending up</p>
+              <p className="text-sm font-medium text-gray-600">Cost Increasing</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{increasingCount}</p>
+              <p className="text-xs text-gray-600 mt-1">Materials trending up</p>
             </div>
-            <TrendingUp className="h-10 w-10 text-red-600" />
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-5 border border-yellow-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-yellow-600">Volatile Materials</p>
-              <p className="text-2xl font-bold text-yellow-900 mt-1">{volatileCount}</p>
-              <p className="text-xs text-yellow-700 mt-1">High fluctuation</p>
+              <p className="text-sm font-medium text-gray-600">Volatile Materials</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{volatileCount}</p>
+              <p className="text-xs text-gray-600 mt-1">High fluctuation</p>
             </div>
-            <AlertTriangle className="h-10 w-10 text-yellow-600" />
+            <AlertTriangle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Category Summary */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 mb-3">
-        <div className="p-6 border-b border-gray-200">
-          <h2 className="text-lg font-semibold text-gray-900">Category Summary</h2>
+      <div className="bg-white rounded-lg border border-gray-200 mb-2">
+        <div className="p-3 border-b border-gray-200">
+          <h2 className="text-base font-semibold text-gray-900">Category Summary</h2>
         </div>
-        <div className="p-6">
+        <div className="p-3">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
             {categoryStats.map((cat) => (
-              <div key={cat.category} className="p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow">
-                <div className="flex items-start justify-between mb-3">
+              <div key={cat.category} className="p-3 rounded-lg border border-gray-200">
+                <div className="flex items-start justify-between mb-2">
                   <div className="flex-1">
                     <p className="font-semibold text-gray-900 text-sm">{cat.category}</p>
                     <p className="text-xs text-gray-600 mt-1">{cat.totalMaterials} materials</p>
                   </div>
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(cat.status)}`}>
+                  <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(cat.status)}`}>
                     {(cat.status ?? '').toUpperCase()}
                   </span>
                 </div>
@@ -326,58 +283,58 @@ export default function MaterialsCostingPage() {
       </div>
 
       {/* Materials Table */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-        <div className="p-6 border-b border-gray-200">
+      <div className="bg-white rounded-lg border border-gray-200">
+        <div className="p-3 border-b border-gray-200">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-gray-900">Material Cost Details</h2>
+            <h2 className="text-base font-semibold text-gray-900">Material Cost Details</h2>
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
                 id="material-search"
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search materials..."
-                className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Material</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Category</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Standard Cost</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Current Cost</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Variance</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Supplier</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Usage/Month</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                <th>Material</th>
+                <th>Category</th>
+                <th>Standard Cost</th>
+                <th>Current Cost</th>
+                <th>Variance</th>
+                <th>Supplier</th>
+                <th>Usage/Month</th>
+                <th>Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody>
               {filteredMaterials.map((material) => (
-                <tr key={material.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+                <tr key={material.id}>
+                  <td>
                     <div>
-                      <p className="font-medium text-gray-900 text-sm">{material.materialName}</p>
+                      <p className="font-medium text-gray-900">{material.materialName}</p>
                       <p className="text-xs text-gray-600 mt-1">{material.materialCode}</p>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm text-gray-900">{material.category}</p>
+                  <td>
+                    <p className="text-gray-900">{material.category}</p>
                   </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm font-medium text-gray-900">₹{(material.standardCost ?? 0).toLocaleString()}</p>
+                  <td>
+                    <p className="font-medium text-gray-900">₹{(material.standardCost ?? 0).toLocaleString()}</p>
                     <p className="text-xs text-gray-600">per {material.unit}</p>
                   </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm font-medium text-gray-900">₹{(material.currentCost ?? 0).toLocaleString()}</p>
+                  <td>
+                    <p className="font-medium text-gray-900">₹{(material.currentCost ?? 0).toLocaleString()}</p>
                     <p className="text-xs text-gray-600">{material.lastPurchaseDate}</p>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex items-center gap-2">
                       {material.variancePercent > 0 ? (
                         <TrendingUp className="h-4 w-4 text-red-600" />
@@ -387,30 +344,30 @@ export default function MaterialsCostingPage() {
                         <div className="h-4 w-4" />
                       )}
                       <div>
-                        <p className={`text-sm font-semibold ${getVarianceColor(material.variancePercent)}`}>
+                        <p className={`font-semibold ${getVarianceColor(material.variancePercent)}`}>
                           {material.variancePercent > 0 ? '+' : ''}{Number(material.variancePercent ?? 0).toFixed(1)}%
                         </p>
                         <p className="text-xs text-gray-600">₹{material.variance > 0 ? '+' : ''}{material.variance}</p>
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm text-gray-900">{material.supplier}</p>
+                  <td>
+                    <p className="text-gray-900">{material.supplier}</p>
                     <p className="text-xs text-gray-600">{material.avgLeadTime} days lead</p>
                   </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm font-medium text-gray-900">{material.usagePerMonth} {material.unit}</p>
+                  <td>
+                    <p className="font-medium text-gray-900">{material.usagePerMonth} {material.unit}</p>
                     <p className="text-xs text-gray-600">MOQ: {material.minimumOrderQty}</p>
                   </td>
-                  <td className="px-3 py-2">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(material.status)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(material.status)}`}>
                       {(material.status ?? '').toUpperCase()}
                     </span>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
     </div>

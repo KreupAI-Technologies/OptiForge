@@ -1,9 +1,10 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { exportToCsv } from '@/lib/export';
-import { MapPin, Camera, Ruler, CheckCircle, AlertTriangle, Clock, Plus, Download, Eye, Edit, FileText, Upload, Image, FileCode, ClipboardList, MessageSquare, TrendingUp, FileSpreadsheet, Filter } from 'lucide-react';
+import { MapPin, Camera, Ruler, CheckCircle, AlertTriangle, Clock, Plus, Download, Eye, Edit, FileText, Image, FileCode, ClipboardList, MessageSquare, TrendingUp } from 'lucide-react';
 import {
  ScheduleSurveyModal,
  EditSurveyModal,
@@ -310,45 +311,42 @@ export default function SiteSurveyPage() {
  };
 
  return (
-  <div className="p-6 space-y-3">
+  <div className="p-3 space-y-2">
    {loadError && (
-    <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{loadError}</div>
+    <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>
    )}
    {actionError && (
-    <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{actionError}</div>
+    <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>
    )}
    {actionSuccess && (
-    <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-2 text-sm text-green-700">{actionSuccess}</div>
+    <div className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{actionSuccess}</div>
    )}
    {/* Header */}
    <div className="flex justify-between items-start">
     <div>
-     <h1 className="text-3xl font-bold text-gray-900">Site Survey & Preparation</h1>
+     <h1 className="text-xl font-semibold text-gray-900">Site Survey & Preparation</h1>
      <p className="text-gray-600 mt-1">Pre-installation site assessment and planning</p>
     </div>
     <div className="flex items-center space-x-3">
-     <button
+     <Button
       onClick={() => setShowGenerateReportModal(true)}
-      className="flex items-center space-x-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700"
      >
-      <FileText className="h-5 w-5" />
+      <FileText />
       <span>Generate Report</span>
-     </button>
-     <button
+     </Button>
+     <Button
       onClick={() => setShowExportModal(true)}
-      className="flex items-center space-x-2 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700"
      >
-      <Download className="h-5 w-5" />
+      <Download />
       <span>Export Data</span>
-     </button>
-     <button
+     </Button>
+     <Button
       onClick={() => setShowScheduleModal(true)}
       disabled={submitting}
-      className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60"
      >
-      <Plus className="h-5 w-5" />
+      <Plus />
       <span>{submitting ? 'Saving…' : 'Schedule Survey'}</span>
-     </button>
+     </Button>
     </div>
    </div>
 
@@ -358,54 +356,54 @@ export default function SiteSurveyPage() {
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Total Surveys</p>
-       <p className="text-2xl font-bold text-gray-900">{stats.totalSurveys}</p>
+       <p className="text-xl font-semibold text-gray-900">{stats.totalSurveys}</p>
       </div>
-      <MapPin className="h-8 w-8 text-blue-600" />
+      <MapPin className="h-5 w-5 text-blue-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Completed</p>
-       <p className="text-2xl font-bold text-green-600">{stats.completed}</p>
+       <p className="text-xl font-semibold text-green-600">{stats.completed}</p>
       </div>
-      <CheckCircle className="h-8 w-8 text-green-600" />
+      <CheckCircle className="h-5 w-5 text-green-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">In Progress</p>
-       <p className="text-2xl font-bold text-blue-600">{stats.inProgress}</p>
+       <p className="text-xl font-semibold text-gray-900">{stats.inProgress}</p>
       </div>
-      <Clock className="h-8 w-8 text-blue-600" />
+      <Clock className="h-5 w-5 text-blue-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Scheduled</p>
-       <p className="text-2xl font-bold text-yellow-600">{stats.scheduled}</p>
+       <p className="text-xl font-semibold text-yellow-600">{stats.scheduled}</p>
       </div>
-      <Clock className="h-8 w-8 text-yellow-600" />
+      <Clock className="h-5 w-5 text-yellow-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Total Photos</p>
-       <p className="text-2xl font-bold text-purple-600">{stats.totalPhotos}</p>
+       <p className="text-xl font-semibold text-gray-900">{stats.totalPhotos}</p>
       </div>
-      <Camera className="h-8 w-8 text-purple-600" />
+      <Camera className="h-5 w-5 text-purple-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Avg Progress</p>
-       <p className="text-2xl font-bold text-indigo-600">{stats.avgCompletion}%</p>
+       <p className="text-xl font-semibold text-gray-900">{stats.avgCompletion}%</p>
       </div>
-      <Ruler className="h-8 w-8 text-indigo-600" />
+      <Ruler className="h-5 w-5 text-indigo-600" />
      </div>
     </div>
    </div>
@@ -420,7 +418,7 @@ export default function SiteSurveyPage() {
        placeholder="Search by survey number, project, site, city..."
        value={searchQuery}
        onChange={(e) => setSearchQuery(e.target.value)}
-       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       />
      </div>
      <div>
@@ -428,7 +426,7 @@ export default function SiteSurveyPage() {
       <select
        value={filterStatus}
        onChange={(e) => setFilterStatus(e.target.value)}
-       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       >
        <option value="all">All Status</option>
        <option value="Completed">Completed</option>
@@ -441,15 +439,15 @@ export default function SiteSurveyPage() {
    </div>
 
    {/* Survey Cards Grid */}
-   <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+   <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
     {paginatedSurveys.map((survey) => (
-     <div key={survey.id} className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg transition-shadow">
+     <div key={survey.id} className="bg-white rounded-lg border border-gray-200 p-3">
       {/* Card Header */}
       <div className="flex justify-between items-start mb-2">
        <div>
         <div className="flex items-center space-x-2">
-         <h3 className="text-lg font-bold text-gray-900">{survey.surveyNumber}</h3>
-         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(survey.status)}`}>
+         <h3 className="text-sm font-semibold text-gray-900">{survey.surveyNumber}</h3>
+         <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(survey.status)}`}>
           {survey.status}
          </span>
         </div>
@@ -459,7 +457,7 @@ export default function SiteSurveyPage() {
         onClick={() => openDetailsModal(survey)}
         className="text-blue-600 hover:text-blue-800"
        >
-        <Eye className="h-5 w-5" />
+        <Eye className="h-4 w-4" />
        </button>
       </div>
 
@@ -491,7 +489,7 @@ export default function SiteSurveyPage() {
       </div>
 
       {/* Site Details */}
-      <div className="grid grid-cols-2 gap-3 mb-2 text-sm">
+      <div className="grid grid-cols-2 gap-2 mb-2 text-sm">
        <div className="flex items-center space-x-2">
         <span className="text-gray-600">Accessibility:</span>
         <span className={`font-medium ${getAccessibilityColor(survey.accessibility)}`}>
@@ -539,96 +537,107 @@ export default function SiteSurveyPage() {
       )}
 
       {/* Action Buttons */}
-      <div className="mb-2 pb-4 border-b border-gray-200">
-       <p className="text-sm font-medium text-gray-700 mb-3">Quick Actions</p>
+      <div className="mb-2 pb-3 border-b border-gray-200">
+       <p className="text-sm font-medium text-gray-700 mb-2">Quick Actions</p>
        <div className="grid grid-cols-4 gap-2">
-        <button
+        <Button
+         variant="outline"
+         size="sm"
          onClick={() => openEditModal(survey)}
-         className="flex items-center justify-center space-x-1 px-3 py-2 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 text-xs"
         >
-         <Edit className="h-3.5 w-3.5" />
+         <Edit />
          <span>Edit</span>
-        </button>
-        <button
+        </Button>
+        <Button
+         variant="outline"
+         size="sm"
          onClick={() => openMeasurementsModal(survey)}
-         className="flex items-center justify-center space-x-1 px-3 py-2 bg-purple-50 text-purple-700 rounded-lg hover:bg-purple-100 text-xs"
         >
-         <Ruler className="h-3.5 w-3.5" />
+         <Ruler />
          <span>Measures</span>
-        </button>
-        <button
+        </Button>
+        <Button
+         variant="outline"
+         size="sm"
          onClick={() => openPhotosModal(survey)}
-         className="flex items-center justify-center space-x-1 px-3 py-2 bg-orange-50 text-orange-700 rounded-lg hover:bg-orange-100 text-xs"
         >
-         <Image className="h-3.5 w-3.5" />
+         <Image />
          <span>Photos</span>
-        </button>
-        <button
+        </Button>
+        <Button
+         variant="outline"
+         size="sm"
          onClick={() => openDrawingsModal(survey)}
-         className="flex items-center justify-center space-x-1 px-3 py-2 bg-indigo-50 text-indigo-700 rounded-lg hover:bg-indigo-100 text-xs"
         >
-         <FileCode className="h-3.5 w-3.5" />
+         <FileCode />
          <span>Drawings</span>
-        </button>
-        <button
+        </Button>
+        <Button
+         variant="outline"
+         size="sm"
          onClick={() => openConditionsModal(survey)}
-         className="flex items-center justify-center space-x-1 px-3 py-2 bg-teal-50 text-teal-700 rounded-lg hover:bg-teal-100 text-xs"
         >
-         <ClipboardList className="h-3.5 w-3.5" />
+         <ClipboardList />
          <span>Conditions</span>
-        </button>
-        <button
+        </Button>
+        <Button
+         variant="outline"
+         size="sm"
          onClick={() => openIssuesModal(survey)}
-         className="flex items-center justify-center space-x-1 px-3 py-2 bg-red-50 text-red-700 rounded-lg hover:bg-red-100 text-xs"
+         className="text-red-700"
         >
-         <AlertTriangle className="h-3.5 w-3.5" />
+         <AlertTriangle />
          <span>Issues</span>
-        </button>
-        <button
+        </Button>
+        <Button
+         variant="outline"
+         size="sm"
          onClick={() => openRecommendationsModal(survey)}
-         className="flex items-center justify-center space-x-1 px-3 py-2 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 text-xs"
         >
-         <MessageSquare className="h-3.5 w-3.5" />
+         <MessageSquare />
          <span>Suggest</span>
-        </button>
-        <button
+        </Button>
+        <Button
+         variant="outline"
+         size="sm"
          onClick={() => openStatusModal(survey)}
-         className="flex items-center justify-center space-x-1 px-3 py-2 bg-yellow-50 text-yellow-700 rounded-lg hover:bg-yellow-100 text-xs"
         >
-         <TrendingUp className="h-3.5 w-3.5" />
+         <TrendingUp />
          <span>Status</span>
-        </button>
-        <button
+        </Button>
+        <Button
+         variant="outline"
+         size="sm"
          onClick={() => openGenerateReportModal(survey)}
-         className="flex items-center justify-center space-x-1 px-3 py-2 bg-emerald-50 text-emerald-700 rounded-lg hover:bg-emerald-100 text-xs"
         >
-         <FileText className="h-3.5 w-3.5" />
+         <FileText />
          <span>Report</span>
-        </button>
-        <button
+        </Button>
+        <Button
+         variant="outline"
+         size="sm"
          onClick={() => openDetailsModal(survey)}
-         className="flex items-center justify-center space-x-1 px-3 py-2 bg-slate-50 text-slate-700 rounded-lg hover:bg-slate-100 text-xs"
         >
-         <Eye className="h-3.5 w-3.5" />
+         <Eye />
          <span>Details</span>
-        </button>
+        </Button>
        </div>
       </div>
 
       {/* Footer */}
-      <div className="flex items-center justify-between pt-4 border-t border-gray-200">
+      <div className="flex items-center justify-between pt-3 border-t border-gray-200">
        <div className="text-sm">
         <p className="text-gray-600">Surveyor: <span className="font-medium text-gray-900">{survey.surveyorName}</span></p>
         <p className="text-xs text-gray-500">{survey.surveyDate}</p>
        </div>
        <div className="text-right">
         <p className="text-sm text-gray-600">Est. Budget</p>
-        <p className="font-bold text-gray-900">₹{((Number(survey.estimatedBudget) || 0) / 100000).toFixed(2)}L</p>
+        <p className="font-semibold text-gray-900">₹{((Number(survey.estimatedBudget) || 0) / 100000).toFixed(2)}L</p>
        </div>
       </div>
 
       {/* Progress Bar */}
-      <div className="mt-4">
+      <div className="mt-3">
        <div className="flex justify-between items-center mb-1">
         <span className="text-xs text-gray-600">Survey Progress</span>
         <span className="text-xs font-semibold text-gray-900">{survey.completionPercent}%</span>
@@ -645,7 +654,7 @@ export default function SiteSurveyPage() {
    </div>
 
    {/* Pagination */}
-   <div className="bg-white rounded-lg border border-gray-200 px-4 py-3">
+   <div className="bg-white rounded-lg border border-gray-200 px-3 py-2">
     <div className="flex items-center justify-between">
      <div className="text-sm text-gray-700">
       Showing <span className="font-medium">{startIndex + 1}</span> to{' '}
@@ -653,13 +662,14 @@ export default function SiteSurveyPage() {
       <span className="font-medium">{filteredSurveys.length}</span> surveys
      </div>
      <div className="flex space-x-2">
-      <button
+      <Button
+       variant="outline"
+       size="sm"
        onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
        disabled={currentPage === 1}
-       className="px-3 py-1 border border-gray-300 rounded-md bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
       >
        Previous
-      </button>
+      </Button>
       {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
        <button
         key={page}
@@ -673,13 +683,14 @@ export default function SiteSurveyPage() {
         {page}
        </button>
       ))}
-      <button
+      <Button
+       variant="outline"
+       size="sm"
        onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
        disabled={currentPage === totalPages}
-       className="px-3 py-1 border border-gray-300 rounded-md bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
       >
        Next
-      </button>
+      </Button>
      </div>
     </div>
    </div>

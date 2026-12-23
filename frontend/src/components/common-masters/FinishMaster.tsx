@@ -1,14 +1,29 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { exportToCsv } from '@/lib/export';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
-  Sparkles, Plus, Search, Edit2, Trash2, CheckCircle2,
-  XCircle, Palette, Droplet, Shield, DollarSign, X, Eye,
-  BarChart3, Package, Clock, AlertCircle, TrendingUp, Info
+  Sparkles,
+  Plus,
+  Search,
+  Edit2,
+  Trash2,
+  CheckCircle2,
+  XCircle,
+  Palette,
+  Droplet,
+  Shield,
+  DollarSign,
+  X,
+  Eye,
+  BarChart3,
+  Package,
+  AlertCircle,
 } from 'lucide-react';
-import { manufacturingMastersService, KitchenFinish as BackendFinish } from '@/services/manufacturing-masters.service';
+import { manufacturingMastersService } from '@/services/manufacturing-masters.service';
 import { commonMastersService } from '@/services/common-masters.service';
 import { lookup } from '@/lib/lookup';
 
@@ -203,7 +218,7 @@ export default function FinishMaster() {
     const config = lookup(statusConfig, status);
     const Icon = config.icon;
     return (
-      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
+      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${config.bg} ${config.text}`}>
         <Icon className="h-3 w-3" />
         {status}
       </span>
@@ -217,7 +232,7 @@ export default function FinishMaster() {
       'Low': 'bg-orange-100 text-orange-800'
     };
     return (
-      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${colors[durability as keyof typeof colors]}`}>
+      <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${colors[durability as keyof typeof colors]}`}>
         {durability}
       </span>
     );
@@ -241,45 +256,44 @@ export default function FinishMaster() {
   };
 
   return (
-    <div className="p-6 ">
+    <div className="p-3">
       {/* Toast Notification */}
       {toast && (
-        <div className={`fixed top-4 right-4 z-50 flex items-center gap-2 px-4 py-3 rounded-lg shadow-lg ${toast.type === 'success' ? 'bg-green-50 text-green-800 border border-green-200' :
+        <div className={`fixed top-4 right-4 z-50 flex items-center gap-2 px-3 py-2 rounded-lg shadow-xl ${toast.type === 'success' ? 'bg-green-50 text-green-800 border border-green-200' :
             toast.type === 'error' ? 'bg-red-50 text-red-800 border border-red-200' :
               'bg-blue-50 text-blue-800 border border-blue-200'
           }`}>
-          {toast.type === 'success' && <CheckCircle2 className="w-5 h-5" />}
-          {toast.type === 'error' && <X className="w-5 h-5" />}
-          {toast.type === 'info' && <AlertCircle className="w-5 h-5" />}
+          {toast.type === 'success' && <CheckCircle2 className="w-4 h-4" />}
+          {toast.type === 'error' && <X className="w-4 h-4" />}
+          {toast.type === 'info' && <AlertCircle className="w-4 h-4" />}
           <span className="font-medium">{toast.message}</span>
         </div>
       )}
 
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-2 flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold mb-2">Finish Master</h2>
+          <h1 className="text-xl font-semibold text-gray-900">Finish Master</h1>
           <p className="text-gray-600">Manage surface treatments, coatings, and finishing options</p>
         </div>
-        <button
+        <Button
           onClick={() => setShowAnalyticsModal(true)}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
         >
-          <BarChart3 className="w-4 h-4" />
+          <BarChart3 />
           <span>View Analytics</span>
-        </button>
+        </Button>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
         <button
           onClick={() => setFilterCategory('All')}
-          className="bg-white rounded-lg border-2 border-gray-200 p-5 hover:border-blue-500 hover:shadow-lg transition-all text-left"
+          className="bg-white rounded-lg border-2 border-gray-200 p-5 hover:border-blue-500 text-left"
         >
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600 font-medium">Total Finishes</span>
-            <Sparkles className="w-5 h-5 text-blue-600" />
+            <Sparkles className="w-4 h-4 text-blue-600" />
           </div>
-          <div className="text-3xl font-bold text-gray-900">{stats.total}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.total}</div>
           <div className="text-xs text-blue-600 mt-1">Click to view all</div>
         </button>
 
@@ -288,41 +302,41 @@ export default function FinishMaster() {
             setFilterCategory('All');
             showToast(`${stats.active} active finishes available`, 'info');
           }}
-          className="bg-white rounded-lg border-2 border-gray-200 p-5 hover:border-green-500 hover:shadow-lg transition-all text-left"
+          className="bg-white rounded-lg border-2 border-gray-200 p-5 hover:border-green-500 text-left"
         >
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600 font-medium">Active Finishes</span>
-            <CheckCircle2 className="w-5 h-5 text-green-600" />
+            <CheckCircle2 className="w-4 h-4 text-green-600" />
           </div>
-          <div className="text-3xl font-bold text-green-600">{stats.active}</div>
+          <div className="text-xl font-semibold text-green-600">{stats.active}</div>
           <div className="text-xs text-green-600 mt-1">Currently available</div>
         </button>
 
         <div
-          className="bg-white rounded-lg border-2 border-gray-200 p-5 text-left"
+          className="bg-white rounded-lg border-2 border-gray-200 p-3 text-left"
         >
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600 font-medium">Categories</span>
-            <Package className="w-5 h-5 text-purple-600" />
+            <Package className="w-4 h-4 text-purple-600" />
           </div>
-          <div className="text-3xl font-bold text-purple-600">{stats.categories}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.categories}</div>
           <div className="text-xs text-purple-600 mt-1">Different types</div>
         </div>
 
         <div
-          className="bg-white rounded-lg border-2 border-gray-200 p-5 text-left"
+          className="bg-white rounded-lg border-2 border-gray-200 p-3 text-left"
         >
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600 font-medium">Avg Price</span>
-            <DollarSign className="w-5 h-5 text-orange-600" />
+            <DollarSign className="w-4 h-4 text-orange-600" />
           </div>
-          <div className="text-3xl font-bold text-orange-600">₹{stats.avgPrice}</div>
+          <div className="text-xl font-semibold text-orange-600">₹{stats.avgPrice}</div>
           <div className="text-xs text-orange-600 mt-1">Per unit</div>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow">
-        <div className="p-4 border-b border-gray-200">
+      <div className="bg-white rounded-lg">
+        <div className="p-3 border-b border-gray-200">
           <div className="flex flex-col sm:flex-row gap-2 items-start sm:items-center justify-between">
             <div className="flex flex-1 gap-2">
               <div className="relative flex-1 max-w-md">
@@ -332,13 +346,13 @@ export default function FinishMaster() {
                   placeholder="Search finishes..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 pl-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <select
                 value={filterCategory}
                 onChange={(e) => setFilterCategory(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Categories</option>
                 <option value="Paint">Paint</option>
@@ -350,56 +364,55 @@ export default function FinishMaster() {
                 <option value="Membrane">Membrane</option>
               </select>
             </div>
-            <button
+            <Button
               onClick={() => {
                 setSelectedFinish(null);
                 setIsModalOpen(true);
               }}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               Add Finish
-            </button>
+            </Button>
           </div>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid importer="finishes" search={false} emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Finish Type
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Category
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Properties
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Resistance
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Price/Unit
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Status
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredFinishes.map((finish) => (
                 <tr
                   key={finish.id}
                   onClick={() => handleViewDetails(finish)}
-                  className="hover:bg-blue-50 cursor-pointer transition-colors"
+                  className="cursor-pointer"
                 >
-                  <td className="px-3 py-2">
+                  <td>
                     <div>
-                      <div className="text-sm font-medium text-gray-900 flex items-center gap-2">
+                      <div className="font-medium text-gray-900 flex items-center gap-2">
                         {finish.name}
                         <Eye className="w-4 h-4 text-gray-400" />
                       </div>
@@ -407,13 +420,13 @@ export default function FinishMaster() {
                       <div className="text-xs text-gray-400">{finish.subcategory}</div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="flex items-center gap-1 text-sm">
+                  <td>
+                    <div className="flex items-center gap-1">
                       <Sparkles className="h-4 w-4 text-gray-400" />
                       <span>{finish.category}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="text-xs space-y-1">
                       <div className="flex items-center gap-1">
                         <Palette className="h-3 w-3 text-gray-400" />
@@ -423,7 +436,7 @@ export default function FinishMaster() {
                       <div>Durability: {getDurabilityBadge(finish.properties.durability)}</div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="text-xs space-y-1">
                       <div className="flex items-center gap-1">
                         <Droplet className="h-3 w-3 text-blue-500" />
@@ -435,17 +448,17 @@ export default function FinishMaster() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="flex items-center gap-1 text-sm font-medium text-green-600">
+                  <td>
+                    <div className="flex items-center gap-1 font-medium text-green-600">
                       <DollarSign className="h-3 w-3" />
                       ₹{finish.pricePerUnit}
                     </div>
                     <div className="text-xs text-gray-500">{finish.coverage.value} {finish.coverage.unit}</div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     {getStatusBadge(finish.status)}
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex items-center gap-2">
                       <button
                         onClick={(e) => {
@@ -482,15 +495,15 @@ export default function FinishMaster() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-hidden">
-            <div className="p-4 border-b border-gray-200 flex justify-between items-center">
-              <h3 className="text-lg font-semibold">
+            <div className="p-3 border-b border-gray-200 flex justify-between items-center">
+              <h3 className="text-sm font-semibold">
                 {selectedFinish ? 'Edit Finish' : 'Add New Finish'}
               </h3>
               <button onClick={() => setIsModalOpen(false)} className="text-gray-500 hover:text-gray-700">
@@ -498,7 +511,7 @@ export default function FinishMaster() {
               </button>
             </div>
 
-            <div className="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
+            <div className="p-3 overflow-y-auto max-h-[calc(90vh-140px)]">
               <div className="space-y-2">
                 <div className="grid grid-cols-2 gap-2">
                   <div>
@@ -509,7 +522,7 @@ export default function FinishMaster() {
                       type="text"
                       ref={codeRef}
                       defaultValue={selectedFinish?.code}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="FIN-XXX-XXX"
                     />
                   </div>
@@ -521,7 +534,7 @@ export default function FinishMaster() {
                       type="text"
                       ref={nameRef}
                       defaultValue={selectedFinish?.name}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="Finish name"
                     />
                   </div>
@@ -535,7 +548,7 @@ export default function FinishMaster() {
                     <select
                       ref={categoryRef}
                       defaultValue={selectedFinish?.category || 'Laminate'}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="Paint">Paint</option>
                       <option value="Laminate">Laminate</option>
@@ -553,7 +566,7 @@ export default function FinishMaster() {
                     <select
                       ref={textureRef}
                       defaultValue={selectedFinish?.properties.texture || 'Matt'}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="Matt">Matt</option>
                       <option value="Glossy">Glossy</option>
@@ -572,7 +585,7 @@ export default function FinishMaster() {
                     <select
                       ref={durabilityRef}
                       defaultValue={selectedFinish?.properties.durability || 'High'}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="High">High</option>
                       <option value="Medium">Medium</option>
@@ -586,7 +599,7 @@ export default function FinishMaster() {
                     <select
                       ref={waterResistanceRef}
                       defaultValue={selectedFinish?.properties.waterResistance || 'Good'}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="Excellent">Excellent</option>
                       <option value="Good">Good</option>
@@ -601,7 +614,7 @@ export default function FinishMaster() {
                     <select
                       ref={scratchResistanceRef}
                       defaultValue={selectedFinish?.properties.scratchResistance || 'Good'}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="Excellent">Excellent</option>
                       <option value="Good">Good</option>
@@ -620,7 +633,7 @@ export default function FinishMaster() {
                       type="number"
                       ref={pricePerUnitRef}
                       defaultValue={selectedFinish?.pricePerUnit}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                   <div>
@@ -631,7 +644,7 @@ export default function FinishMaster() {
                       type="text"
                       ref={warrantyRef}
                       defaultValue={selectedFinish?.warranty}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="e.g., 10 Years"
                     />
                   </div>
@@ -644,7 +657,7 @@ export default function FinishMaster() {
                   <select
                     ref={statusRef}
                     defaultValue={selectedFinish?.status || 'Active'}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="Active">Active</option>
                     <option value="Inactive">Inactive</option>
@@ -654,19 +667,18 @@ export default function FinishMaster() {
               </div>
             </div>
 
-            <div className="p-4 border-t border-gray-200 flex justify-end gap-2">
-              <button
+            <div className="p-3 border-t border-gray-200 flex justify-end gap-2">
+              <Button
+                variant="outline"
                 onClick={() => setIsModalOpen(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSave}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
               >
                 Save Finish
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -674,15 +686,15 @@ export default function FinishMaster() {
 
       {/* Details Modal */}
       {showDetailsModal && selectedFinishForDetails && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg shadow-xl  w-full max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
             {/* Modal Header */}
-            <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 px-3 py-2 border-b border-blue-200 sticky top-0 z-10">
+            <div className="bg-white px-3 py-2 border-b border-blue-200 sticky top-0 z-10">
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <Sparkles className="w-6 h-6 text-blue-600" />
-                    <h2 className="text-xl font-bold text-gray-900">{selectedFinishForDetails.name}</h2>
+                    <Sparkles className="w-4 h-4 text-blue-600" />
+                    <h2 className="text-base font-semibold text-gray-900">{selectedFinishForDetails.name}</h2>
                   </div>
                   <div className="flex items-center gap-3 text-sm">
                     <span className="font-mono text-blue-600">{selectedFinishForDetails.code}</span>
@@ -696,17 +708,16 @@ export default function FinishMaster() {
                   onClick={() => setShowDetailsModal(false)}
                   className="text-gray-400 hover:text-gray-600 transition-colors p-2"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-4 h-4" />
                 </button>
               </div>
             </div>
 
             {/* Modal Body */}
-            <div className="flex-1 overflow-y-auto p-3 space-y-3">
+            <div className="flex-1 overflow-y-auto p-3 space-y-2">
               {/* Basic Information */}
-              <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-5 border border-blue-200">
-                <h3 className="font-semibold text-blue-900 mb-3 flex items-center gap-2">
-                  <Info className="w-5 h-5" />
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
+                <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
                   Basic Information
                 </h3>
                 <div className="grid grid-cols-2 gap-2">
@@ -730,9 +741,8 @@ export default function FinishMaster() {
               </div>
 
               {/* Properties */}
-              <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-5 border border-green-200">
-                <h3 className="font-semibold text-green-900 mb-3 flex items-center gap-2">
-                  <Shield className="w-5 h-5" />
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
+                <h3 className="font-semibold text-green-900 mb-2 flex items-center gap-2">
                   Properties & Resistance
                 </h3>
                 <div className="grid grid-cols-3 gap-2">
@@ -758,14 +768,13 @@ export default function FinishMaster() {
               </div>
 
               {/* Available Colors */}
-              <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg p-5 border border-purple-200">
-                <h3 className="font-semibold text-purple-900 mb-3 flex items-center gap-2">
-                  <Palette className="w-5 h-5" />
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
+                <h3 className="font-semibold text-purple-900 mb-2 flex items-center gap-2">
                   Available Colors
                 </h3>
                 <div className="flex flex-wrap gap-2">
                   {(selectedFinishForDetails.colors ?? []).map((color, index) => (
-                    <span key={index} className="px-3 py-1 bg-white border border-purple-200 rounded-full text-sm text-gray-700">
+                    <span key={index} className="px-1.5 py-0.5 bg-white border border-purple-200 rounded text-xs text-gray-700">
                       {color}
                     </span>
                   ))}
@@ -773,17 +782,16 @@ export default function FinishMaster() {
               </div>
 
               {/* Application Details */}
-              <div className="bg-gradient-to-br from-orange-50 to-amber-50 rounded-lg p-5 border border-orange-200">
-                <h3 className="font-semibold text-orange-900 mb-3 flex items-center gap-2">
-                  <Package className="w-5 h-5" />
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
+                <h3 className="font-semibold text-orange-900 mb-2 flex items-center gap-2">
                   Application Details
                 </h3>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div>
                     <div className="text-xs text-orange-600 font-medium mb-2">Application Methods</div>
                     <div className="flex flex-wrap gap-2">
                       {(selectedFinishForDetails.applicationMethod ?? []).map((method, index) => (
-                        <span key={index} className="px-3 py-1 bg-white border border-orange-200 rounded-full text-sm text-gray-700">
+                        <span key={index} className="px-1.5 py-0.5 bg-white border border-orange-200 rounded text-xs text-gray-700">
                           {method}
                         </span>
                       ))}
@@ -793,7 +801,7 @@ export default function FinishMaster() {
                     <div className="text-xs text-orange-600 font-medium mb-2">Suitable For</div>
                     <div className="flex flex-wrap gap-2">
                       {(selectedFinishForDetails.suitableFor ?? []).map((use, index) => (
-                        <span key={index} className="px-3 py-1 bg-white border border-orange-200 rounded-full text-sm text-gray-700">
+                        <span key={index} className="px-1.5 py-0.5 bg-white border border-orange-200 rounded text-xs text-gray-700">
                           {use}
                         </span>
                       ))}
@@ -803,21 +811,20 @@ export default function FinishMaster() {
               </div>
 
               {/* Drying Time */}
-              <div className="bg-gradient-to-br from-yellow-50 to-amber-50 rounded-lg p-5 border border-yellow-200">
-                <h3 className="font-semibold text-yellow-900 mb-3 flex items-center gap-2">
-                  <Clock className="w-5 h-5" />
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
+                <h3 className="font-semibold text-yellow-900 mb-2 flex items-center gap-2">
                   Drying Time
                 </h3>
                 <div className="grid grid-cols-3 gap-2">
-                  <div className="bg-white rounded-lg p-3 border border-yellow-200">
+                  <div className="bg-white rounded-lg p-3 border border-gray-200">
                     <div className="text-xs text-yellow-600 font-medium mb-1">Touch Dry</div>
                     <div className="text-sm font-semibold text-gray-900">{selectedFinishForDetails.dryingTime.touch}</div>
                   </div>
-                  <div className="bg-white rounded-lg p-3 border border-yellow-200">
+                  <div className="bg-white rounded-lg p-3 border border-gray-200">
                     <div className="text-xs text-yellow-600 font-medium mb-1">Recoat Time</div>
                     <div className="text-sm font-semibold text-gray-900">{selectedFinishForDetails.dryingTime.recoat}</div>
                   </div>
-                  <div className="bg-white rounded-lg p-3 border border-yellow-200">
+                  <div className="bg-white rounded-lg p-3 border border-gray-200">
                     <div className="text-xs text-yellow-600 font-medium mb-1">Full Cure</div>
                     <div className="text-sm font-semibold text-gray-900">{selectedFinishForDetails.dryingTime.fullCure}</div>
                   </div>
@@ -825,19 +832,18 @@ export default function FinishMaster() {
               </div>
 
               {/* Pricing & Coverage */}
-              <div className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-lg p-5 border border-emerald-200">
-                <h3 className="font-semibold text-emerald-900 mb-3 flex items-center gap-2">
-                  <DollarSign className="w-5 h-5" />
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <h3 className="font-semibold text-gray-600 mb-2 flex items-center gap-2">
                   Pricing & Coverage
                 </h3>
                 <div className="grid grid-cols-2 gap-2">
-                  <div className="bg-white rounded-lg p-3 border border-emerald-200">
-                    <div className="text-xs text-emerald-600 font-medium mb-1">Price per Unit</div>
-                    <div className="text-2xl font-bold text-emerald-900">₹{selectedFinishForDetails.pricePerUnit}</div>
+                  <div className="bg-white rounded-lg p-3 border border-gray-200">
+                    <div className="text-xs text-gray-600 font-medium mb-1">Price per Unit</div>
+                    <div className="text-xl font-semibold text-gray-900">₹{selectedFinishForDetails.pricePerUnit}</div>
                   </div>
-                  <div className="bg-white rounded-lg p-3 border border-emerald-200">
-                    <div className="text-xs text-emerald-600 font-medium mb-1">Coverage</div>
-                    <div className="text-lg font-bold text-emerald-900">
+                  <div className="bg-white rounded-lg p-3 border border-gray-200">
+                    <div className="text-xs text-gray-600 font-medium mb-1">Coverage</div>
+                    <div className="text-base font-semibold text-gray-600">
                       {selectedFinishForDetails.coverage.value} {selectedFinishForDetails.coverage.unit}
                     </div>
                   </div>
@@ -845,12 +851,11 @@ export default function FinishMaster() {
               </div>
 
               {/* Maintenance & Warranty */}
-              <div className="bg-gradient-to-br from-gray-50 to-slate-50 rounded-lg p-5 border border-gray-200">
-                <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                  <Shield className="w-5 h-5" />
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
+                <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
                   Maintenance & Warranty
                 </h3>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div>
                     <div className="text-xs text-gray-600 font-medium mb-1">Maintenance</div>
                     <div className="text-sm text-gray-900">{selectedFinishForDetails.maintenance}</div>
@@ -864,14 +869,14 @@ export default function FinishMaster() {
 
               {/* Certifications */}
               {(selectedFinishForDetails.certifications ?? []).length > 0 && (
-                <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-lg p-5 border border-blue-200">
-                  <h3 className="font-semibold text-blue-900 mb-3 flex items-center gap-2">
-                    <CheckCircle2 className="w-5 h-5" />
+                <div className="bg-white rounded-lg p-3 border border-gray-200">
+                  <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4" />
                     Certifications
                   </h3>
                   <div className="flex flex-wrap gap-2">
                     {(selectedFinishForDetails.certifications ?? []).map((cert, index) => (
-                      <span key={index} className="px-3 py-1 bg-white border border-blue-200 rounded-full text-sm font-medium text-blue-700">
+                      <span key={index} className="px-1.5 py-0.5 bg-white border border-blue-200 rounded text-xs font-medium text-blue-700">
                         {cert}
                       </span>
                     ))}
@@ -882,21 +887,20 @@ export default function FinishMaster() {
 
             {/* Modal Footer */}
             <div className="px-3 py-2 bg-gray-50 border-t flex items-center justify-end gap-3">
-              <button
+              <Button
                 onClick={() => {
                   setShowDetailsModal(false);
                   handleEdit(selectedFinishForDetails);
                 }}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
               >
                 Edit Finish
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
                 onClick={() => setShowDetailsModal(false)}
-                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
               >
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -904,15 +908,15 @@ export default function FinishMaster() {
 
       {/* Analytics Modal */}
       {showAnalyticsModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg shadow-xl  w-full max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
             {/* Modal Header */}
-            <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 px-3 py-2 border-b border-blue-200 sticky top-0 z-10">
+            <div className="bg-white px-3 py-2 border-b border-blue-200 sticky top-0 z-10">
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <BarChart3 className="w-6 h-6 text-blue-600" />
-                    <h2 className="text-xl font-bold text-gray-900">Finish Analytics</h2>
+                    <BarChart3 className="w-4 h-4 text-blue-600" />
+                    <h2 className="text-base font-semibold text-gray-900">Finish Analytics</h2>
                   </div>
                   <p className="text-sm text-gray-600">Overview of finishes, categories, and pricing trends</p>
                 </div>
@@ -920,62 +924,61 @@ export default function FinishMaster() {
                   onClick={() => setShowAnalyticsModal(false)}
                   className="text-gray-400 hover:text-gray-600 transition-colors p-2"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-4 h-4" />
                 </button>
               </div>
             </div>
 
             {/* Modal Body */}
-            <div className="flex-1 overflow-y-auto p-3 space-y-3">
+            <div className="flex-1 overflow-y-auto p-3 space-y-2">
               {/* Key Metrics */}
               <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-                <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-lg p-3 border-2 border-blue-200">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center justify-between mb-2">
-                    <div className="text-sm font-medium text-blue-700">Total Finishes</div>
-                    <Sparkles className="w-5 h-5 text-blue-600" />
+                    <div className="text-sm font-medium text-gray-600">Total Finishes</div>
+                    <Sparkles className="h-4 w-4 text-gray-400" />
                   </div>
-                  <div className="text-3xl font-bold text-blue-900">{stats.total}</div>
-                  <div className="text-xs text-blue-600 mt-1">In catalog</div>
+                  <div className="text-xl font-semibold text-gray-900">{stats.total}</div>
+                  <div className="text-xs text-gray-600 mt-1">In catalog</div>
                 </div>
 
-                <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-3 border-2 border-green-200">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center justify-between mb-2">
-                    <div className="text-sm font-medium text-green-700">Active Finishes</div>
-                    <CheckCircle2 className="w-5 h-5 text-green-600" />
+                    <div className="text-sm font-medium text-gray-600">Active Finishes</div>
+                    <CheckCircle2 className="h-4 w-4 text-gray-400" />
                   </div>
-                  <div className="text-3xl font-bold text-green-900">{stats.active}</div>
-                  <div className="text-xs text-green-600 mt-1">{percentOf(stats.active, stats.total)}% of total</div>
+                  <div className="text-xl font-semibold text-gray-900">{stats.active}</div>
+                  <div className="text-xs text-gray-600 mt-1">{percentOf(stats.active, stats.total)}% of total</div>
                 </div>
 
-                <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg p-3 border-2 border-purple-200">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center justify-between mb-2">
-                    <div className="text-sm font-medium text-purple-700">Categories</div>
-                    <Package className="w-5 h-5 text-purple-600" />
+                    <div className="text-sm font-medium text-gray-600">Categories</div>
+                    <Package className="h-4 w-4 text-gray-400" />
                   </div>
-                  <div className="text-3xl font-bold text-purple-900">{stats.categories}</div>
-                  <div className="text-xs text-purple-600 mt-1">Different types</div>
+                  <div className="text-xl font-semibold text-gray-900">{stats.categories}</div>
+                  <div className="text-xs text-gray-600 mt-1">Different types</div>
                 </div>
 
-                <div className="bg-gradient-to-br from-orange-50 to-amber-50 rounded-lg p-3 border-2 border-orange-200">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center justify-between mb-2">
-                    <div className="text-sm font-medium text-orange-700">Avg Price</div>
-                    <DollarSign className="w-5 h-5 text-orange-600" />
+                    <div className="text-sm font-medium text-gray-600">Avg Price</div>
+                    <DollarSign className="h-4 w-4 text-gray-400" />
                   </div>
-                  <div className="text-3xl font-bold text-orange-900">₹{stats.avgPrice}</div>
-                  <div className="text-xs text-orange-600 mt-1">Per unit</div>
+                  <div className="text-xl font-semibold text-gray-900">₹{stats.avgPrice}</div>
+                  <div className="text-xs text-gray-600 mt-1">Per unit</div>
                 </div>
               </div>
 
               {/* Category Distribution */}
-              <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-5 border border-blue-200">
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
                 <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-                  <Package className="w-5 h-5" />
                   Category Distribution
                 </h3>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   {Array.from(new Set(finishes.map(f => f.category))).map((category) => {
                     const count = finishes.filter(f => f.category === category).length;
-                    const percentage = (count / stats.total) * 100;
+                    const percentage = (count / (stats.total || 1)) * 100;
                     return (
                       <div key={category}>
                         <div className="flex items-center justify-between text-sm mb-1">
@@ -984,7 +987,7 @@ export default function FinishMaster() {
                         </div>
                         <div className="w-full bg-blue-100 rounded-full h-2">
                           <div
-                            className="bg-gradient-to-r from-blue-500 to-cyan-500 h-2 rounded-full"
+                            className="bg-primary-600 h-2 rounded-full"
                             style={{ width: `${percentage}%` }}
                           ></div>
                         </div>
@@ -995,25 +998,24 @@ export default function FinishMaster() {
               </div>
 
               {/* Price Range Analysis */}
-              <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-5 border border-green-200">
-                <h3 className="font-semibold text-green-900 mb-2 flex items-center gap-2">
-                  <TrendingUp className="w-5 h-5" />
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <h3 className="font-semibold text-gray-600 mb-2 flex items-center gap-2">
                   Price Range Analysis
                 </h3>
                 <div className="grid grid-cols-3 gap-2">
-                  <div className="bg-white rounded-lg p-3 border border-green-200">
-                    <div className="text-sm text-green-700 font-medium mb-2">Lowest Price</div>
-                    <div className="text-2xl font-bold text-green-900">
+                  <div className="bg-white rounded-lg p-3 border border-gray-200">
+                    <div className="text-sm text-gray-600 font-medium mb-2">Lowest Price</div>
+                    <div className="text-xl font-semibold text-gray-900">
                       ₹{Math.min(...finishes.map(f => f.pricePerUnit))}
                     </div>
                   </div>
-                  <div className="bg-white rounded-lg p-3 border border-green-200">
-                    <div className="text-sm text-green-700 font-medium mb-2">Average Price</div>
-                    <div className="text-2xl font-bold text-green-900">₹{stats.avgPrice}</div>
+                  <div className="bg-white rounded-lg p-3 border border-gray-200">
+                    <div className="text-sm text-gray-600 font-medium mb-2">Average Price</div>
+                    <div className="text-xl font-semibold text-gray-900">₹{stats.avgPrice}</div>
                   </div>
-                  <div className="bg-white rounded-lg p-3 border border-green-200">
-                    <div className="text-sm text-green-700 font-medium mb-2">Highest Price</div>
-                    <div className="text-2xl font-bold text-green-900">
+                  <div className="bg-white rounded-lg p-3 border border-gray-200">
+                    <div className="text-sm text-gray-600 font-medium mb-2">Highest Price</div>
+                    <div className="text-xl font-semibold text-gray-900">
                       ₹{Math.max(...finishes.map(f => f.pricePerUnit))}
                     </div>
                   </div>
@@ -1021,18 +1023,17 @@ export default function FinishMaster() {
               </div>
 
               {/* Durability Breakdown */}
-              <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg p-5 border border-purple-200">
-                <h3 className="font-semibold text-purple-900 mb-2 flex items-center gap-2">
-                  <Shield className="w-5 h-5" />
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <h3 className="font-semibold text-gray-600 mb-2 flex items-center gap-2">
                   Durability Breakdown
                 </h3>
                 <div className="grid grid-cols-3 gap-2">
                   {['High', 'Medium', 'Low'].map((level) => {
                     const count = finishes.filter(f => f.properties.durability === level).length;
                     return (
-                      <div key={level} className="text-center bg-white rounded-lg p-3 border border-purple-200">
-                        <div className="text-2xl font-bold text-purple-900">{count}</div>
-                        <div className="text-xs text-purple-600 mt-1">{level} Durability</div>
+                      <div key={level} className="text-center bg-white rounded-lg p-3 border border-gray-200">
+                        <div className="text-xl font-semibold text-gray-900">{count}</div>
+                        <div className="text-xs text-gray-600 mt-1">{level} Durability</div>
                       </div>
                     );
                   })}
@@ -1040,24 +1041,24 @@ export default function FinishMaster() {
               </div>
 
               {/* Status Overview */}
-              <div className="bg-gradient-to-br from-gray-50 to-slate-50 rounded-lg p-5 border border-gray-200">
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
                 <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                  <CheckCircle2 className="w-5 h-5" />
+                  <CheckCircle2 className="w-4 h-4" />
                   Status Overview
                 </h3>
                 <div className="grid grid-cols-3 gap-2">
                   <div className="text-center bg-white rounded-lg p-3 border border-gray-200">
-                    <div className="text-2xl font-bold text-green-600">{stats.active}</div>
+                    <div className="text-xl font-semibold text-green-600">{stats.active}</div>
                     <div className="text-xs text-gray-600 mt-1">Active</div>
                   </div>
                   <div className="text-center bg-white rounded-lg p-3 border border-gray-200">
-                    <div className="text-2xl font-bold text-gray-600">
+                    <div className="text-xl font-semibold text-gray-600">
                       {finishes.filter(f => f.status === 'Inactive').length}
                     </div>
                     <div className="text-xs text-gray-600 mt-1">Inactive</div>
                   </div>
                   <div className="text-center bg-white rounded-lg p-3 border border-gray-200">
-                    <div className="text-2xl font-bold text-red-600">
+                    <div className="text-xl font-semibold text-red-600">
                       {finishes.filter(f => f.status === 'Discontinued').length}
                     </div>
                     <div className="text-xs text-gray-600 mt-1">Discontinued</div>
@@ -1068,21 +1069,20 @@ export default function FinishMaster() {
 
             {/* Modal Footer */}
             <div className="px-3 py-2 bg-gray-50 border-t flex items-center justify-end gap-3">
-              <button
+              <Button
                 onClick={() => {
                   exportToCsv('finish-master', filteredFinishes);
                   showToast('Finishes exported', 'success');
                 }}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
               >
                 Export Report
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
                 onClick={() => setShowAnalyticsModal(false)}
-                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
               >
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         </div>

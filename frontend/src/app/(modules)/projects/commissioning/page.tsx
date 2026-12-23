@@ -1,11 +1,12 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { projectManagementService, PmCommissioningRecord } from '@/services/ProjectManagementService';
-import { exportToCsv } from '@/lib/export';
-import { Plus, Search, Eye, Edit, Wrench, CheckCircle, XCircle, Clock, Calendar, MapPin, Download, Filter, ChevronLeft, ChevronRight, FileText } from 'lucide-react';
+import { Search, Eye, Edit, Wrench, CheckCircle, Clock, Calendar, MapPin, FileText } from 'lucide-react';
 
 interface Commissioning {
   id: string;
@@ -97,8 +98,6 @@ export default function CommissioningPage() {
   }, []);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
 
   const filteredCommissioning = commissioning.filter((item) => {
     const matchesSearch =
@@ -109,9 +108,6 @@ export default function CommissioningPage() {
     return matchesSearch && matchesStatus;
   });
 
-  const totalPages = Math.ceil(filteredCommissioning.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedCommissioning = filteredCommissioning.slice(startIndex, startIndex + itemsPerPage);
 
   const stats = {
     totalActivities: commissioning.length,
@@ -121,48 +117,48 @@ export default function CommissioningPage() {
   };
 
   return (
-    <div className="w-full min-h-screen px-3 py-2 ">
-      {isLoading && (<div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading commissioning records...</div>)}
-      {loadError && !isLoading && (<div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
+    <div className="p-3">
+      {isLoading && (<div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading commissioning records...</div>)}
+      {loadError && !isLoading && (<div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
       {/* Stats */}
-      <div className="mb-3 grid grid-cols-1 md:grid-cols-4 gap-2">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="mb-2 grid grid-cols-1 md:grid-cols-4 gap-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total Activities</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{stats.totalActivities}</p>
+              <p className="text-sm font-medium text-gray-600">Total Activities</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalActivities}</p>
             </div>
-            <Wrench className="h-8 w-8 text-blue-600" />
+            <Wrench className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Scheduled</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{stats.scheduled}</p>
+              <p className="text-sm font-medium text-gray-600">Scheduled</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.scheduled}</p>
             </div>
-            <Clock className="h-8 w-8 text-purple-600" />
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-yellow-600">In Progress</p>
-              <p className="text-2xl font-bold text-yellow-900 mt-1">{stats.inProgress}</p>
+              <p className="text-sm font-medium text-gray-600">In Progress</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.inProgress}</p>
             </div>
-            <Wrench className="h-8 w-8 text-yellow-600" />
+            <Wrench className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Completed</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{stats.completed}</p>
+              <p className="text-sm font-medium text-gray-600">Completed</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.completed}</p>
             </div>
-            <CheckCircle className="h-8 w-8 text-green-600" />
+            <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
@@ -170,19 +166,19 @@ export default function CommissioningPage() {
       {/* Filters */}
       <div className="mb-3 flex gap-2">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
           <input
             type="text"
             placeholder="Search commissioning activities..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="h-8 rounded border border-gray-300 px-2 text-sm"
         >
           <option value="all">All Status</option>
           <option value="scheduled">Scheduled</option>
@@ -191,63 +187,37 @@ export default function CommissioningPage() {
           <option value="failed">Failed</option>
           <option value="rescheduled">Rescheduled</option>
         </select>
-        <button
-          onClick={() =>
-            exportToCsv(`commissioning-${new Date().toISOString().slice(0, 10)}`, filteredCommissioning, [
-              { key: 'projectCode', label: 'Project Code' },
-              { key: 'projectName', label: 'Project' },
-              { key: 'siteLocation', label: 'Site' },
-              { key: 'commissioningDate', label: 'Commissioning Date' },
-              { key: 'commissioningEngineer', label: 'Engineer' },
-              { key: 'status', label: 'Status' },
-              { key: 'testsPassed', label: 'Tests Passed' },
-              { key: 'totalTests', label: 'Total Tests' },
-              { key: 'commissionedEquipment', label: 'Equipment Commissioned' },
-              { key: 'equipmentCount', label: 'Equipment Count' },
-              { key: 'issuesFound', label: 'Issues Found' },
-              { key: 'resolvedIssues', label: 'Issues Resolved' },
-              { key: 'clientRepresentative', label: 'Client Representative' },
-              { key: 'documentStatus', label: 'Documents' },
-              { key: 'handoverDate', label: 'Handover Date' },
-            ])
-          }
-          disabled={filteredCommissioning.length === 0}
-          className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
-        >
-          <Download className="h-5 w-5" />
-          <span>Export</span>
-        </button>
       </div>
 
       {/* Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto max-h-[calc(100vh-400px)] overflow-y-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200 sticky top-0">
+          <DataGrid search={false}>
+            <thead className="sticky top-0">
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Project & Site</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Schedule</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tests</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Equipment</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Issues</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Documents</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                <th>Project & Site</th>
+                <th>Schedule</th>
+                <th>Tests</th>
+                <th>Equipment</th>
+                <th>Issues</th>
+                <th>Documents</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
-              {paginatedCommissioning.map((item) => (
-                <tr key={item.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3">
+            <tbody>
+              {filteredCommissioning.map((item) => (
+                <tr key={item.id}>
+                  <td>
                     <div className="font-medium text-gray-900">{item.projectCode}</div>
-                    <div className="text-sm text-gray-700">{item.projectName}</div>
+                    <div className="text-gray-700">{item.projectName}</div>
                     <div className="flex items-center text-xs text-gray-500 mt-0.5">
                       <MapPin className="h-3 w-3 mr-1" />
                       {item.siteLocation}
                     </div>
                   </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center text-sm text-gray-900">
+                  <td>
+                    <div className="flex items-center text-gray-900">
                       <Calendar className="h-4 w-4 mr-1" />
                       {item.commissioningDate}
                     </div>
@@ -256,8 +226,8 @@ export default function CommissioningPage() {
                       <div className="text-xs text-green-600 mt-1">Handover: {item.handoverDate}</div>
                     )}
                   </td>
-                  <td className="px-4 py-3">
-                    <div className="text-sm font-semibold text-gray-900">
+                  <td>
+                    <div className="font-semibold text-gray-900">
                       {item.testsPassed}/{item.totalTests}
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-2 mt-1">
@@ -269,89 +239,71 @@ export default function CommissioningPage() {
                             ? 'bg-blue-500'
                             : 'bg-gray-300'
                         }`}
-                        style={{ width: `${(item.testsPassed / item.totalTests) * 100}%` }}
+                        style={{ width: `${(item.testsPassed / (item.totalTests || 1)) * 100}%` }}
                       ></div>
                     </div>
                   </td>
-                  <td className="px-4 py-3">
-                    <div className="text-sm font-semibold text-gray-900">
+                  <td>
+                    <div className="font-semibold text-gray-900">
                       {item.commissionedEquipment}/{item.equipmentCount}
                     </div>
                     <div className="text-xs text-gray-500">
                       {percentOf(item.commissionedEquipment, item.equipmentCount)}% done
                     </div>
                   </td>
-                  <td className="px-4 py-3">
-                    <div className="text-sm font-semibold text-gray-900">
+                  <td>
+                    <div className="font-semibold text-gray-900">
                       {item.resolvedIssues}/{item.issuesFound}
                     </div>
                     <div className="text-xs text-gray-500">
                       {item.issuesFound - item.resolvedIssues} pending
                     </div>
                   </td>
-                  <td className="px-4 py-3">
-                    <span className={`px-2 py-1 text-xs font-semibold rounded-full ${documentStatusColors[item.documentStatus]}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${documentStatusColors[item.documentStatus]}`}>
                       {(item.documentStatus ?? '').charAt(0).toUpperCase() + (item.documentStatus ?? '').slice(1)}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
-                    <span className={`px-2 py-1 text-xs font-semibold rounded-full ${statusColors[item.status]}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[item.status]}`}>
                       {(item.status ?? '').split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <div className="flex items-center space-x-1">
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => router.push(`/projects/commissioning/view/${item.id}`)}
-                        className="p-1.5 text-blue-600 hover:bg-blue-50 rounded transition-colors"
+                        className="h-7 w-7"
                       >
-                        <Eye className="h-4 w-4" />
-                      </button>
-                      <button
+                        <Eye />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => router.push(`/projects/commissioning/edit/${item.id}`)}
-                        className="p-1.5 text-green-600 hover:bg-green-50 rounded transition-colors"
+                        className="h-7 w-7"
                       >
-                        <Edit className="h-4 w-4" />
-                      </button>
-                      <button
+                        <Edit />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => router.push(`/projects/commissioning/docs/${item.id}`)}
-                        className="p-1.5 text-purple-600 hover:bg-purple-50 rounded transition-colors"
+                        className="h-7 w-7"
                       >
-                        <FileText className="h-4 w-4" />
-                      </button>
+                        <FileText />
+                      </Button>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         {/* Pagination */}
-        <div className="px-3 py-2 border-t border-gray-200 flex items-center justify-between">
-          <div className="text-sm text-gray-700">
-            Showing {startIndex + 1} to {Math.min(startIndex + itemsPerPage, filteredCommissioning.length)} of {filteredCommissioning.length} activities
-          </div>
-          <div className="flex items-center space-x-2">
-            <button
-              onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-              disabled={currentPage === 1}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <span className="text-sm text-gray-700">
-              Page {currentPage} of {totalPages}
-            </span>
-            <button
-              onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-              disabled={currentPage === totalPages}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   );

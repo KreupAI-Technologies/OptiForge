@@ -1,10 +1,10 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
-import { Plus, Search, Download, Filter, X, Settings, Activity, AlertCircle, TrendingUp, CheckCircle, XCircle } from 'lucide-react';
+import { Plus, Search, Download, Filter, X, Activity, AlertCircle, TrendingUp, CheckCircle, XCircle } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
-import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Machine } from '@/data/common-masters/machines';
 import { manufacturingMastersService, Machine as BackendMachine } from '@/services/manufacturing-masters.service';
 import { exportToCsv } from '@/lib/export';
@@ -293,7 +293,7 @@ export default function MachineMasterPage() {
       accessor: 'machineType',
       sortable: true,
       render: (value) => (
-        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${getTypeColor(value)}`}>
+        <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium capitalize ${getTypeColor(value)}`}>
           {value}
         </span>
       )
@@ -329,7 +329,7 @@ export default function MachineMasterPage() {
       sortable: true,
       render: (value, row) => (
         <div className="text-sm">
-          <div className={`font-bold ${getOEEColor(value)}`}>{value}%</div>
+          <div className={`font-semibold ${getOEEColor(value)}`}>{value}%</div>
           <div className="text-xs text-gray-500">
             A: {row.availability}% | P: {row.performance}%
           </div>
@@ -366,7 +366,7 @@ export default function MachineMasterPage() {
       accessor: 'operationalStatus',
       sortable: true,
       render: (value) => (
-        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${getStatusColor(value)}`}>
+        <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium capitalize ${getStatusColor(value)}`}>
           {value}
         </span>
       )
@@ -456,19 +456,19 @@ export default function MachineMasterPage() {
   }, [machines]);
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-gradient-to-br from-gray-50 via-slate-50 to-blue-50">
+    <div className="h-screen flex flex-col overflow-hidden bg-white border border-gray-200">
       <div className="flex-1 overflow-y-auto">
-        <div className="px-3 py-2 space-y-3">
+        <div className="px-3 py-2 space-y-2">
           {/* Toast Notification */}
           {toast && (
-            <div className={`fixed top-4 right-4 z-50 flex items-center gap-2 px-4 py-3 rounded-lg shadow-lg ${
+            <div className={`fixed top-4 right-4 z-50 flex items-center gap-2 px-3 py-2 rounded-lg shadow-xl ${
               toast.type === 'success' ? 'bg-green-50 text-green-800 border border-green-200' :
               toast.type === 'error' ? 'bg-red-50 text-red-800 border border-red-200' :
               'bg-blue-50 text-blue-800 border border-blue-200'
             }`}>
-              {toast.type === 'success' && <CheckCircle className="w-5 h-5" />}
-              {toast.type === 'error' && <XCircle className="w-5 h-5" />}
-              {toast.type === 'info' && <AlertCircle className="w-5 h-5" />}
+              {toast.type === 'success' && <CheckCircle className="w-4 h-4" />}
+              {toast.type === 'error' && <XCircle className="w-4 h-4" />}
+              {toast.type === 'info' && <AlertCircle className="w-4 h-4" />}
               <span className="font-medium">{toast.message}</span>
             </div>
           )}
@@ -476,27 +476,25 @@ export default function MachineMasterPage() {
           {/* Header */}
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-                <Settings className="w-7 h-7 text-blue-600" />
+              <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
                 Machine Master
               </h1>
               <p className="text-gray-600 mt-1">Manage production machines, capacity, and maintenance schedules</p>
             </div>
         <div className="flex items-center gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={handleExport}
-            className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
           >
-            <Download className="w-4 h-4" />
+            <Download />
             <span>Export</span>
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleAddMachine}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
           >
-            <Plus className="w-4 h-4" />
+            <Plus />
             <span>Add Machine</span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -504,33 +502,33 @@ export default function MachineMasterPage() {
       <div className="grid grid-cols-1 md:grid-cols-6 gap-2">
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Total Machines</div>
-          <div className="text-2xl font-bold text-gray-900">{stats.total}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.total}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
             <Activity className="w-3 h-3 text-green-600" /> Running
           </div>
-          <div className="text-2xl font-bold text-green-600">{stats.running}</div>
+          <div className="text-xl font-semibold text-green-600">{stats.running}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">In Maintenance</div>
-          <div className="text-2xl font-bold text-blue-600">{stats.maintenance}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.maintenance}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
             <AlertCircle className="w-3 h-3 text-red-600" /> Breakdown
           </div>
-          <div className="text-2xl font-bold text-red-600">{stats.breakdown}</div>
+          <div className="text-xl font-semibold text-red-600">{stats.breakdown}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
             <TrendingUp className="w-3 h-3" /> Avg OEE
           </div>
-          <div className={`text-2xl font-bold ${getOEEColor(stats.avgOEE)}`}>{stats.avgOEE}%</div>
+          <div className={`text-xl font-semibold ${getOEEColor(stats.avgOEE)}`}>{stats.avgOEE}%</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Utilization</div>
-          <div className="text-2xl font-bold text-purple-600">{stats.avgUtilization}%</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.avgUtilization}%</div>
         </div>
       </div>
 
@@ -538,13 +536,13 @@ export default function MachineMasterPage() {
       <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="flex items-center gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search by machine name, code, manufacturer, or model..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <button
@@ -556,7 +554,7 @@ export default function MachineMasterPage() {
             <Filter className="w-4 h-4" />
             <span>Filters</span>
             {activeFilterCount > 0 && (
-              <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-blue-600 rounded-full">
+              <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-semibold text-white bg-blue-600 rounded-full">
                 {activeFilterCount}
               </span>
             )}
@@ -574,7 +572,7 @@ export default function MachineMasterPage() {
 
         {/* Filter Panel */}
         {showFilters && (
-          <div className="mt-4 pt-4 border-t border-gray-200 grid grid-cols-1 md:grid-cols-3 gap-2">
+          <div className="mt-3 pt-3 border-t border-gray-200 grid grid-cols-1 md:grid-cols-3 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Machine Type
@@ -582,7 +580,7 @@ export default function MachineMasterPage() {
               <select
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Types</option>
                 <option value="cutting">Cutting</option>
@@ -602,7 +600,7 @@ export default function MachineMasterPage() {
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Status</option>
                 <option value="running">Running</option>
@@ -619,7 +617,7 @@ export default function MachineMasterPage() {
               <select
                 value={filterLocation}
                 onChange={(e) => setFilterLocation(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Locations</option>
                 {locations.map(loc => (
@@ -632,19 +630,19 @@ export default function MachineMasterPage() {
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading machines…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {!isLoading && !loadError && machines.length === 0 && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No machines found.
         </div>
       )}
@@ -652,6 +650,7 @@ export default function MachineMasterPage() {
       {/* Data Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <DataTable
+          importer="machines"
           data={filteredData}
           columns={columns}
           pagination={{
@@ -666,44 +665,28 @@ export default function MachineMasterPage() {
           emptyDescription="Try adjusting your search or filters to find what you're looking for."
         />
       </div>
-
-      {/* Information Panel */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-          <Activity className="w-5 h-5" />
-          Overall Equipment Effectiveness (OEE) Tracking
-        </h3>
-        <ul className="text-sm text-blue-800 space-y-1 ml-7">
-          <li>✓ OEE = Availability × Performance × Quality (Target: 85%+)</li>
-          <li>✓ Preventive maintenance scheduled based on manufacturer recommendations</li>
-          <li>✓ Real-time capacity monitoring for production planning</li>
-          <li>✓ Downtime tracking for continuous improvement initiatives</li>
-          <li>✓ Safety inspections mandatory before operation of critical equipment</li>
-          <li>✓ Machine depreciation calculated using straight-line method</li>
-        </ul>
-      </div>
         </div>
       </div>
 
       {/* Add/Edit Machine Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-lg mx-4">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg w-full max-w-lg mx-3">
             {/* Modal Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
-              <h2 className="text-lg font-semibold text-gray-900">
+            <div className="flex items-center justify-between px-3 py-3 border-b border-gray-200">
+              <h2 className="text-base font-semibold text-gray-900">
                 {editingId ? 'Edit Machine' : 'Add Machine'}
               </h2>
               <button
                 onClick={() => setIsModalOpen(false)}
                 className="text-gray-400 hover:text-gray-600"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Modal Body */}
-            <div className="px-6 py-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="px-3 py-3 grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Machine Code</label>
                 <input
@@ -711,7 +694,7 @@ export default function MachineMasterPage() {
                   value={form.machineCode}
                   disabled={!!editingId}
                   onChange={(e) => setForm({ ...form, machineCode: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100"
+                  className="h-8 w-full disabled:bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -720,7 +703,7 @@ export default function MachineMasterPage() {
                   type="text"
                   value={form.machineName}
                   onChange={(e) => setForm({ ...form, machineName: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -728,7 +711,7 @@ export default function MachineMasterPage() {
                 <select
                   value={form.machineType}
                   onChange={(e) => setForm({ ...form, machineType: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="cutting">Cutting</option>
                   <option value="bending">Bending</option>
@@ -745,7 +728,7 @@ export default function MachineMasterPage() {
                 <select
                   value={form.status}
                   onChange={(e) => setForm({ ...form, status: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="running">Running</option>
                   <option value="idle">Idle</option>
@@ -760,7 +743,7 @@ export default function MachineMasterPage() {
                   type="text"
                   value={form.manufacturer}
                   onChange={(e) => setForm({ ...form, manufacturer: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -769,7 +752,7 @@ export default function MachineMasterPage() {
                   type="text"
                   value={form.model}
                   onChange={(e) => setForm({ ...form, model: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div className="md:col-span-2">
@@ -778,26 +761,25 @@ export default function MachineMasterPage() {
                   type="text"
                   value={form.capacity}
                   onChange={(e) => setForm({ ...form, capacity: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
 
             {/* Modal Footer */}
-            <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200">
-              <button
+            <div className="flex items-center justify-end gap-3 px-3 py-3 border-t border-gray-200">
+              <Button
+                variant="outline"
                 onClick={() => setIsModalOpen(false)}
-                className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSaveMachine}
                 disabled={isSaving}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSaving ? 'Saving...' : 'Save'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, FileText, Hash, Layers, ListChecks, Shield, Workflow } from 'lucide-react';
@@ -51,15 +52,15 @@ export default function ProjectSettingsPage() {
   const changed = settings && prefix.trim().toUpperCase() !== settings.defaultProjectPrefix;
 
   return (
-    <div className="w-full min-h-screen bg-gray-50 px-3 py-2 space-y-3">
+    <div className="p-3 space-y-3">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Project settings</h1>
+        <h1 className="text-xl font-semibold text-gray-900">Project settings</h1>
         <p className="text-sm text-gray-600">Settings for this company&apos;s projects, and where the rest of project set-up lives.</p>
       </div>
 
-      <form onSubmit={save} className="bg-white rounded-xl border border-gray-200 p-4 max-w-xl space-y-3">
+      <form onSubmit={save} className="bg-white rounded-lg border border-gray-200 p-3 max-w-xl space-y-3">
         <div className="flex items-center gap-2">
-          <Hash className="w-5 h-5 text-gray-500" />
+          <Hash className="w-4 h-4 text-gray-500" />
           <h2 className="font-semibold text-gray-900">Project numbers</h2>
         </div>
         <p className="text-sm text-gray-600">New projects are numbered PREFIX-YEAR-NNNN. Existing projects keep their numbers.</p>
@@ -72,7 +73,7 @@ export default function ProjectSettingsPage() {
               setSaved(false);
             }}
             maxLength={10}
-            className="mt-1 w-40 border border-gray-300 rounded-lg px-3 py-2 uppercase"
+            className="h-8 mt-1 w-40 uppercase rounded border border-gray-300 px-2 text-sm"
             disabled={!settings}
           />
         </label>
@@ -84,20 +85,19 @@ export default function ProjectSettingsPage() {
         )}
         {error && <p className="text-sm text-red-600">{error}</p>}
         {saved && <p className="text-sm text-green-700">Saved.</p>}
-        <button
+        <Button
           type="submit"
           disabled={!changed || saving}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm disabled:opacity-50"
         >
           {saving ? 'Saving…' : 'Save'}
-        </button>
+        </Button>
       </form>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">
         {SCREENS.map(({ href, title, note, icon: Icon }) => (
-          <Link key={href} href={href} className="bg-white rounded-xl border border-gray-200 p-4 hover:border-blue-300 group">
+          <Link key={href} href={href} className="bg-white rounded-lg border border-gray-200 p-3 hover:border-blue-300 group">
             <div className="flex items-center gap-2">
-              <Icon className="w-5 h-5 text-gray-500" />
+              <Icon className="w-4 h-4 text-gray-500" />
               <span className="font-medium text-gray-900 flex-1">{title}</span>
               <ArrowRight className="w-4 h-4 text-gray-400 group-hover:text-blue-600" />
             </div>

@@ -1,20 +1,17 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import {
   Truck,
-  Package,
   MapPin,
-  TrendingUp,
   Clock,
   AlertCircle,
   CheckCircle,
-  Activity,
   ArrowUpRight,
-  Navigation
-} from 'lucide-react'
+  Navigation,
+} from 'lucide-react';
 import { KPICard, CardSkeleton } from '@/components/ui'
 import { shipmentService, Shipment as ServiceShipment } from '@/services/shipment.service'
 import { routeService } from '@/services/route.service'
@@ -221,26 +218,26 @@ export default function LogisticsDashboard() {
   }
 
   return (
-    <div className="w-full min-h-screen bg-gradient-to-br from-slate-50 via-amber-50 to-yellow-50 px-3 py-2">
-      <div className="w-full space-y-3">
+    <div className="p-3">
+      <div className="w-full space-y-2">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Logistics & Transportation</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Logistics & Transportation</h1>
             <p className="text-gray-600 mt-1">Shipment tracking, fleet management, and delivery monitoring</p>
           </div>
           <div className="flex gap-2">
-            <button
+            <Button
+              variant="outline"
               onClick={handleOptimizeAll}
               disabled={isOptimizing}
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-blue-200 text-blue-600 rounded-lg hover:bg-blue-50 transition-all shadow-sm disabled:opacity-50"
             >
               <Navigation className={`h-5 w-5 ${isOptimizing ? 'animate-spin' : ''}`} />
               {isOptimizing ? 'Optimizing...' : 'Optimize Routes'}
-            </button>
-            <button onClick={() => router.push('/logistics/shipping/add')} className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-amber-600 to-yellow-600 text-white rounded-lg hover:from-amber-700 hover:to-yellow-700 transition-all shadow-md">
-              <Truck className="h-5 w-5" />
+            </Button>
+            <Button onClick={() => router.push('/logistics/shipping/add')}>
+              <Truck />
               New Shipment
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -290,40 +287,41 @@ export default function LogisticsDashboard() {
           )}
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div className="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-200">
-            <div className="p-6 border-b border-gray-200">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
+          <div className="lg:col-span-2 bg-white rounded-lg border border-gray-200">
+            <div className="p-3 border-b border-gray-200">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-gray-900">Active Shipments</h2>
+                <h2 className="text-base font-semibold text-gray-900">Active Shipments</h2>
                 <button onClick={() => router.push('/logistics/shipping')} className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1">
                   View All
                   <ArrowUpRight className="h-4 w-4" />
                 </button>
               </div>
             </div>
-            <div className="p-6">
-              <div className="space-y-4">
+            <div className="p-3">
+              <div className="space-y-2">
                 {activeShipments.map((shipment) => (
-                  <div key={shipment.id} className="p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow">
-                    <div className="flex items-start justify-between mb-3">
+                  <div key={shipment.id} className="p-3 rounded-lg border border-gray-200">
+                    <div className="flex items-start justify-between mb-2">
                       <div>
                         <div className="flex items-center gap-2">
                           <p className="font-semibold text-gray-900">{shipment.id}</p>
-                          <button
-                            className="p-1 text-blue-600 hover:bg-blue-50 rounded"
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             title="Optimize this route"
                             onClick={() => toast.success(`Route for ${shipment.id} optimized!`)}
                           >
-                            <Navigation className="h-3 w-3" />
-                          </button>
+                            <Navigation />
+                          </Button>
                         </div>
                         <p className="text-sm text-gray-600 mt-1">{shipment.vehicle} - {shipment.driver}</p>
                       </div>
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(shipment.status)}`}>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(shipment.status)}`}>
                         {(shipment.status ?? '').replace('_', ' ').toUpperCase()}
                       </span>
                     </div>
-                    <div className="grid grid-cols-2 gap-3 mb-3 text-sm">
+                    <div className="grid grid-cols-2 gap-2 mb-2 text-sm">
                       <div className="flex items-center gap-2">
                         <MapPin className="h-4 w-4 text-gray-400" />
                         <span className="text-gray-600">From: {shipment.origin}</span>
@@ -360,31 +358,30 @@ export default function LogisticsDashboard() {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 h-fit">
-            <div className="p-6 border-b border-gray-200">
-              <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                <TrendingUp className="h-5 w-5 text-amber-600" />
+          <div className="bg-white rounded-lg border border-gray-200 h-fit">
+            <div className="p-3 border-b border-gray-200">
+              <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
                 Freight Cost Analysis
               </h2>
             </div>
-            <div className="p-6">
+            <div className="p-3">
               {freightAnalysis ? (
-                <div className="space-y-6">
-                  <div className="p-4 bg-slate-50 rounded-lg border border-slate-100">
+                <div className="space-y-2">
+                  <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
                     <div className="flex justify-between items-end">
                       <div>
-                        <p className="text-xs text-gray-500 uppercase font-bold tracking-wider">Total Variance</p>
-                        <p className={`text-2xl font-bold ${freightAnalysis.variance > 0 ? 'text-red-600' : 'text-green-600'}`}>
+                        <p className="text-xs text-gray-500 font-semibold">Total Variance</p>
+                        <p className={`text-xl font-semibold ${freightAnalysis.variance > 0 ? 'text-red-600' : 'text-green-600'}`}>
                           {freightAnalysis.variance > 0 ? '+' : ''}{new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(freightAnalysis.variance)}
                         </p>
                       </div>
-                      <span className={`px-2 py-0.5 rounded text-xs font-bold ${freightAnalysis.variancePercentage > 5 ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`}>
+                      <span className={`px-2 py-0.5 rounded text-xs font-semibold ${freightAnalysis.variancePercentage > 5 ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`}>
                         {freightAnalysis.variancePercentage}%
                       </span>
                     </div>
                   </div>
 
-                  <div className="space-y-4">
+                  <div className="space-y-2">
                     <h3 className="text-sm font-semibold text-gray-700">Cost Breakdown</h3>
                     {(freightAnalysis.topVariances ?? []).map((item: any) => (
                       <div key={item.category} className="space-y-1">
@@ -404,7 +401,7 @@ export default function LogisticsDashboard() {
                     ))}
                   </div>
 
-                  <div className="pt-4 border-t border-gray-100">
+                  <div className="pt-3 border-t border-gray-100">
                     <div className="flex items-center gap-2 text-amber-700 bg-amber-50 p-3 rounded-lg text-xs leading-relaxed">
                       <AlertCircle className="h-4 w-4 shrink-0" />
                       <span>{freightAnalysis.topVariances?.length
@@ -414,8 +411,8 @@ export default function LogisticsDashboard() {
                   </div>
                 </div>
               ) : (
-                <div className="flex items-center justify-center py-12">
-                  <Clock className="h-8 w-8 text-gray-400 animate-pulse" />
+                <div className="flex items-center justify-center py-6">
+                  <Clock className="h-5 w-5 text-gray-400 animate-pulse" />
                 </div>
               )}
             </div>

@@ -1,8 +1,9 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { GitBranch, GitCommit, Rocket, RotateCcw, Plus, RefreshCw, Clock, User } from 'lucide-react'
+import { GitCommit, Rocket, RotateCcw, Plus, RefreshCw, Clock, User } from 'lucide-react';
 import { Shell } from '@/components/sales/DialogShell'
 import {
   apiError,
@@ -96,34 +97,33 @@ export default function VersionControl() {
     <div className="space-y-3">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
-          <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2"><GitBranch className="h-5 w-5 text-blue-600" />Version Control</h2>
+          <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">Version Control</h2>
           <p className="text-sm text-gray-500">Snapshot a workflow definition, deploy it, or roll back</p>
         </div>
         <div className="flex gap-2 items-center">
-          <select className="border rounded-lg px-3 py-2 text-sm" value={definitionId} onChange={(e) => setDefinitionId(e.target.value)}>
+          <select className="h-8 rounded border border-gray-300 px-2 text-sm" value={definitionId} onChange={(e) => setDefinitionId(e.target.value)}>
             {definitions.length === 0 && <option value="">No workflow definitions</option>}
             {definitions.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
           </select>
-          <button onClick={load} disabled={!definitionId} className="px-3 py-2 border rounded-lg text-sm flex items-center gap-1 disabled:opacity-50"><RefreshCw className="h-4 w-4" />Refresh</button>
-          <button
+          <Button variant="outline" onClick={load} disabled={!definitionId}><RefreshCw />Refresh</Button>
+          <Button
             onClick={() => { setFormError(null); setDescription(''); setCreating(true) }}
             disabled={!definitionId || hasDraft}
             title={hasDraft ? 'Deploy the open draft first' : undefined}
-            className="px-3 py-2 bg-blue-600 text-white rounded-lg text-sm flex items-center gap-1 disabled:opacity-50"
           >
-            <Plus className="h-4 w-4" />New Version
-          </button>
+            <Plus />New Version
+          </Button>
         </div>
       </div>
       {error && <div className="p-3 bg-red-50 border border-red-200 rounded text-sm text-red-700">{error}</div>}
       {notice && <div className="p-3 bg-green-50 border border-green-200 rounded text-sm text-green-700">{notice}</div>}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
         <div className="bg-white border rounded-lg divide-y">
           <div className="px-3 py-2 text-sm font-semibold text-gray-700">
             History {live ? <span className="font-normal text-gray-500">· live v{live.version}</span> : null}
           </div>
-          {versions.length === 0 && <p className="p-4 text-sm text-gray-500">No versions yet. Create one to snapshot the current definition.</p>}
+          {versions.length === 0 && <p className="p-3 text-sm text-gray-500">No versions yet. Create one to snapshot the current definition.</p>}
           {versions.map((v) => (
             <button key={v.id} onClick={() => setSelected(v.id)} className={`w-full text-left px-3 py-2 hover:bg-gray-50 ${selected === v.id ? 'bg-blue-50' : ''}`}>
               <div className="flex items-center gap-2">
@@ -136,14 +136,14 @@ export default function VersionControl() {
           ))}
         </div>
 
-        <div className="lg:col-span-2 bg-white border rounded-lg p-4">
+        <div className="lg:col-span-2 bg-white border rounded-lg p-3">
           {!current ? (
             <p className="text-sm text-gray-500">Select a version.</p>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h3 className="text-lg font-semibold">{current.snapshot.name} · v{current.version}</h3>
+                  <h3 className="text-sm font-semibold">{current.snapshot.name} · v{current.version}</h3>
                   <p className="text-sm text-gray-600">{current.changeDescription}</p>
                   <p className="text-xs text-gray-500 mt-1 flex items-center gap-3 flex-wrap">
                     <span className="flex items-center gap-1"><User className="h-3 w-3" />{current.createdBy ?? 'system'}</span>
@@ -153,14 +153,14 @@ export default function VersionControl() {
                 </div>
                 <div className="flex gap-2 shrink-0">
                   {current.status === 'draft' && (
-                    <button onClick={() => { setFormError(null); setConfirm({ kind: 'deploy', v: current }) }} className="px-3 py-1.5 text-sm bg-green-600 text-white rounded flex items-center gap-1">
-                      <Rocket className="h-4 w-4" />Deploy
-                    </button>
+                    <Button size="sm" onClick={() => { setFormError(null); setConfirm({ kind: 'deploy', v: current }) }}>
+                      <Rocket />Deploy
+                    </Button>
                   )}
                   {(current.status === 'superseded' || current.status === 'rolled_back') && (
-                    <button onClick={() => { setFormError(null); setConfirm({ kind: 'rollback', v: current }) }} className="px-3 py-1.5 text-sm border rounded flex items-center gap-1">
-                      <RotateCcw className="h-4 w-4" />Roll back to this
-                    </button>
+                    <Button variant="outline" size="sm" onClick={() => { setFormError(null); setConfirm({ kind: 'rollback', v: current }) }}>
+                      <RotateCcw />Roll back to this
+                    </Button>
                   )}
                 </div>
               </div>
@@ -195,7 +195,7 @@ export default function VersionControl() {
 
       {creating && (
         <Shell title="New version" subtitle="Snapshots the definition as it is now" onClose={() => setCreating(false)} onSubmit={create} submitLabel="Create draft" busy={busy === 'create'} error={formError}>
-          <textarea className="w-full border rounded px-2 py-1.5 text-sm" rows={4} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What changed and why" />
+          <textarea className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" rows={4} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What changed and why" />
         </Shell>
       )}
 

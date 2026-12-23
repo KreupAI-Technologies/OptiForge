@@ -25,7 +25,7 @@ describe('KPICard Component', () => {
         );
         expect(screen.getByText('↑ 12%')).toBeInTheDocument();
         expect(screen.getByText('vs last month')).toBeInTheDocument();
-        expect(screen.getByText('↑ 12%')).toHaveClass('text-green-600');
+        expect(screen.getByText('↑ 12%')).toHaveClass('text-green-700');
     });
 
     it('renders negative trend correctly', () => {
@@ -37,7 +37,7 @@ describe('KPICard Component', () => {
             />
         );
         expect(screen.getByText('↓ 5%')).toBeInTheDocument();
-        expect(screen.getByText('↓ 5%')).toHaveClass('text-red-600');
+        expect(screen.getByText('↓ 5%')).toHaveClass('text-red-700');
     });
 
     it('shows loading state', () => {
@@ -46,10 +46,9 @@ describe('KPICard Component', () => {
         expect(screen.queryByText('0')).not.toBeInTheDocument();
     });
 
-    it('renders icon with correct color variant', () => {
+    it('renders the icon in one neutral colour', () => {
         const { container } = render(<KPICard title="Icon" value="10" icon={Activity} color="green" />);
-        const iconWrapper = container.querySelector('.bg-green-50');
-        expect(iconWrapper).toBeInTheDocument();
+        expect(container.querySelector('svg')).toHaveClass('text-gray-400');
         expect(container.querySelector('svg')).toBeInTheDocument();
     });
 

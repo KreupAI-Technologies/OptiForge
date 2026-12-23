@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useEffect, useMemo, useState } from 'react';
 import { TrendingUp, Search, Filter, Download, DollarSign, AlertTriangle, TrendingDown, Activity } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
@@ -159,131 +160,130 @@ export default function EarnedValueManagementPage() {
   };
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <TrendingUp className="h-8 w-8 text-teal-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Earned Value Management
         </h1>
         <p className="text-gray-600 mt-2">EVM analysis, forecasting, and performance measurement</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-700">
+        <div className="mb-2 p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-700">
           Loading earned value data...
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700 flex items-center gap-2">
+        <div className="mb-2 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700 flex items-center gap-2">
           <AlertTriangle className="h-4 w-4 flex-shrink-0" />
           {loadError}
         </div>
       )}
 
       {/* Action Bar */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2 justify-between">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
             <input
               type="text"
               placeholder="Search projects by name or code..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <div className="flex gap-2">
-            <button onClick={() => exportToCsv('earned-value', filteredProjects as unknown as Record<string, unknown>[])} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
-              <Download className="h-4 w-4" />
+            <Button variant="outline" onClick={() => exportToCsv('earned-value', filteredProjects as unknown as Record<string, unknown>[])}>
+              <Download />
               Export
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       {/* Portfolio Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-blue-600 text-sm font-medium">Planned Value (PV)</p>
-              <p className="text-3xl font-bold text-blue-900 mt-1">₹{((Number(portfolioStats.totalPV) || 0) / 100000).toFixed(1)}L</p>
+              <p className="text-gray-600 text-sm font-medium">Planned Value (PV)</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(portfolioStats.totalPV) || 0) / 100000).toFixed(1)}L</p>
             </div>
-            <DollarSign className="h-12 w-12 text-blue-600 opacity-50" />
+            <DollarSign className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-green-600 text-sm font-medium">Earned Value (EV)</p>
-              <p className="text-3xl font-bold text-green-900 mt-1">₹{((Number(portfolioStats.totalEV) || 0) / 100000).toFixed(1)}L</p>
+              <p className="text-gray-600 text-sm font-medium">Earned Value (EV)</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(portfolioStats.totalEV) || 0) / 100000).toFixed(1)}L</p>
             </div>
-            <Activity className="h-12 w-12 text-green-600 opacity-50" />
+            <Activity className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-teal-50 to-teal-100 rounded-lg p-3 border border-teal-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-teal-600 text-sm font-medium">Actual Cost (AC)</p>
-              <p className="text-3xl font-bold text-teal-900 mt-1">₹{((Number(portfolioStats.totalAC) || 0) / 100000).toFixed(1)}L</p>
+              <p className="text-gray-600 text-sm font-medium">Actual Cost (AC)</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(portfolioStats.totalAC) || 0) / 100000).toFixed(1)}L</p>
             </div>
-            <DollarSign className="h-12 w-12 text-teal-600 opacity-50" />
+            <DollarSign className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-purple-600 text-sm font-medium">Cost Variance (CV)</p>
-              <p className={`text-3xl font-bold mt-1 ${portfolioStats.portfolioCV >= 0 ? 'text-green-700' : 'text-red-700'}`}>
+              <p className="text-gray-600 text-sm font-medium">Cost Variance (CV)</p>
+              <p className={`text-xl font-semibold mt-1 ${portfolioStats.portfolioCV >= 0 ? 'text-gray-600' : 'text-gray-600'}`}>
                 ₹{((Number(portfolioStats.portfolioCV) || 0) / 100000).toFixed(1)}L
               </p>
             </div>
             {portfolioStats.portfolioCV >= 0 ? (
-              <TrendingUp className="h-12 w-12 text-green-600 opacity-50" />
+              <TrendingUp className="h-4 w-4 text-gray-400" />
             ) : (
-              <TrendingDown className="h-12 w-12 text-red-600 opacity-50" />
+              <TrendingDown className="h-4 w-4 text-gray-400" />
             )}
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-yellow-600 text-sm font-medium">CPI</p>
-              <p className={`text-3xl font-bold mt-1 ${portfolioStats.portfolioCPI >= 1 ? 'text-green-700' : 'text-red-700'}`}>
+              <p className="text-gray-600 text-sm font-medium">CPI</p>
+              <p className={`text-xl font-semibold mt-1 ${portfolioStats.portfolioCPI >= 1 ? 'text-gray-600' : 'text-gray-600'}`}>
                 {Number(portfolioStats.portfolioCPI ?? 0).toFixed(2)}
               </p>
             </div>
-            <Activity className="h-12 w-12 text-yellow-600 opacity-50" />
+            <Activity className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-orange-600 text-sm font-medium">SPI</p>
-              <p className={`text-3xl font-bold mt-1 ${portfolioStats.portfolioSPI >= 1 ? 'text-green-700' : 'text-red-700'}`}>
+              <p className="text-gray-600 text-sm font-medium">SPI</p>
+              <p className={`text-xl font-semibold mt-1 ${portfolioStats.portfolioSPI >= 1 ? 'text-gray-600' : 'text-gray-600'}`}>
                 {Number(portfolioStats.portfolioSPI ?? 0).toFixed(2)}
               </p>
             </div>
-            <Activity className="h-12 w-12 text-orange-600 opacity-50" />
+            <Activity className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex items-center gap-3 flex-wrap">
           <Filter className="h-4 w-4 text-gray-500" />
 
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="on-track">On Track</option>
@@ -304,11 +304,11 @@ export default function EarnedValueManagementPage() {
           const metrics = calculateEvmMetrics(project);
 
           return (
-            <div key={project.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+            <div key={project.id} className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <h3 className="text-lg font-semibold text-gray-900">{project.projectName}</h3>
+                    <h3 className="text-sm font-semibold text-gray-900">{project.projectName}</h3>
                     <span className={`px-2 py-1 text-xs font-medium rounded border ${getStatusColor(project.status)}`}>
                       {(project.status ?? '').replace('-', ' ').toUpperCase()}
                     </span>
@@ -344,7 +344,7 @@ export default function EarnedValueManagementPage() {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2">
                 <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
                   <p className="text-xs text-blue-700 font-medium mb-1">Schedule Variance (SV)</p>
-                  <p className={`text-lg font-semibold ${getVarianceColor(metrics.scheduleVariance)}`}>
+                  <p className={`text-base font-semibold ${getVarianceColor(metrics.scheduleVariance)}`}>
                     ₹{(metrics.scheduleVariance ?? 0).toLocaleString('en-IN')}
                   </p>
                   <p className="text-xs text-gray-600 mt-1">EV - PV</p>
@@ -352,7 +352,7 @@ export default function EarnedValueManagementPage() {
 
                 <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
                   <p className="text-xs text-green-700 font-medium mb-1">Cost Variance (CV)</p>
-                  <p className={`text-lg font-semibold ${getVarianceColor(metrics.costVariance)}`}>
+                  <p className={`text-base font-semibold ${getVarianceColor(metrics.costVariance)}`}>
                     ₹{(metrics.costVariance ?? 0).toLocaleString('en-IN')}
                   </p>
                   <p className="text-xs text-gray-600 mt-1">EV - AC</p>
@@ -360,7 +360,7 @@ export default function EarnedValueManagementPage() {
 
                 <div className="p-3 bg-purple-50 border border-purple-200 rounded-lg">
                   <p className="text-xs text-purple-700 font-medium mb-1">Schedule Performance Index (SPI)</p>
-                  <p className={`text-lg font-semibold ${getPerformanceColor(metrics.schedulePerformanceIndex)}`}>
+                  <p className={`text-base font-semibold ${getPerformanceColor(metrics.schedulePerformanceIndex)}`}>
                     {Number(metrics.schedulePerformanceIndex ?? 0).toFixed(3)}
                   </p>
                   <p className="text-xs text-gray-600 mt-1">EV / PV</p>
@@ -368,7 +368,7 @@ export default function EarnedValueManagementPage() {
 
                 <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
                   <p className="text-xs text-yellow-700 font-medium mb-1">Cost Performance Index (CPI)</p>
-                  <p className={`text-lg font-semibold ${getPerformanceColor(metrics.costPerformanceIndex)}`}>
+                  <p className={`text-base font-semibold ${getPerformanceColor(metrics.costPerformanceIndex)}`}>
                     {Number(metrics.costPerformanceIndex ?? 0).toFixed(3)}
                   </p>
                   <p className="text-xs text-gray-600 mt-1">EV / AC</p>
@@ -408,8 +408,8 @@ export default function EarnedValueManagementPage() {
 
               {/* Performance Alerts */}
               {(metrics.costPerformanceIndex < 0.9 || metrics.schedulePerformanceIndex < 0.9) && (
-                <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg flex items-start gap-2">
-                  <AlertTriangle className="h-5 w-5 text-red-600 flex-shrink-0 mt-0.5" />
+                <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded-lg flex items-start gap-2">
+                  <AlertTriangle className="h-4 w-4 text-red-600 flex-shrink-0 mt-0.5" />
                   <div className="flex-1">
                     <p className="text-sm font-medium text-red-900">Performance Alert</p>
                     <ul className="text-sm text-red-700 mt-1 space-y-1">
@@ -428,84 +428,12 @@ export default function EarnedValueManagementPage() {
         })}
 
         {filteredProjects.length === 0 && (
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center">
-            <TrendingUp className="h-16 w-16 mb-2 text-gray-400" />
-            <h3 className="text-lg font-semibold text-gray-700 mb-2">No Projects Found</h3>
+          <div className="bg-white rounded-lg border border-gray-200 p-3 text-center">
+            <TrendingUp className="h-5 w-5 mb-2 text-gray-400" />
+            <h3 className="text-sm font-semibold text-gray-700 mb-2">No Projects Found</h3>
             <p className="text-gray-600">No projects match your current filters</p>
           </div>
         )}
-      </div>
-
-      {/* Guidelines Section */}
-      <div className="mt-8 bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg p-3 border border-gray-200">
-        <h2 className="text-lg font-semibold text-gray-800 mb-2">EVM Guidelines</h2>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div>
-            <h3 className="font-medium text-gray-700 mb-2">Key Metrics</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li><span className="font-medium">PV (Planned Value):</span> Budgeted cost for work scheduled</li>
-              <li><span className="font-medium">EV (Earned Value):</span> Budgeted cost for work completed</li>
-              <li><span className="font-medium">AC (Actual Cost):</span> Actual cost incurred for work completed</li>
-              <li><span className="font-medium">BAC (Budget at Completion):</span> Total planned budget</li>
-              <li><span className="font-medium">EAC (Estimate at Completion):</span> Expected total cost</li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-medium text-gray-700 mb-2">Variances</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li><span className="font-medium">SV (Schedule Variance):</span> EV - PV (positive = ahead)</li>
-              <li><span className="font-medium">CV (Cost Variance):</span> EV - AC (positive = under budget)</li>
-              <li><span className="font-medium">VAC (Variance at Completion):</span> BAC - EAC</li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-medium text-gray-700 mb-2">Performance Indices</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li><span className="font-medium">SPI (Schedule Performance Index):</span> EV / PV (&gt;1.0 = ahead)</li>
-              <li><span className="font-medium">CPI (Cost Performance Index):</span> EV / AC (&gt;1.0 = under budget)</li>
-              <li><span className="font-medium">TCPI (To-Complete Performance Index):</span> Required future CPI</li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-medium text-gray-700 mb-2">Best Practices</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li>• Update EVM metrics weekly or bi-weekly</li>
-              <li>• Establish clear performance measurement baseline</li>
-              <li>• Use consistent earned value measurement techniques</li>
-              <li>• Track CPI and SPI trends over time</li>
-              <li>• Investigate significant variances immediately</li>
-              <li>• Use EVM for early warning of cost/schedule issues</li>
-              <li>• Integrate EVM with risk management</li>
-              <li>• Report EVM metrics to stakeholders regularly</li>
-            </ul>
-          </div>
-        </div>
-
-        <div className="mt-6 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-          <h3 className="font-medium text-blue-800 mb-2">Interpretation Guide</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-blue-700">
-            <div>
-              <p className="font-medium mb-1">CPI &gt; 1.0:</p>
-              <p>Project is under budget (good performance)</p>
-            </div>
-            <div>
-              <p className="font-medium mb-1">CPI &lt; 1.0:</p>
-              <p>Project is over budget (poor performance)</p>
-            </div>
-            <div>
-              <p className="font-medium mb-1">SPI &gt; 1.0:</p>
-              <p>Project is ahead of schedule (good performance)</p>
-            </div>
-            <div>
-              <p className="font-medium mb-1">SPI &lt; 1.0:</p>
-              <p>Project is behind schedule (poor performance)</p>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   );

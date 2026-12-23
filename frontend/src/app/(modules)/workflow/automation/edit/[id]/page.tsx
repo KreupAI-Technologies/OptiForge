@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { use, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
@@ -20,12 +21,12 @@ export default function EditAutomationPage({ params: paramsPromise }: { params: 
   }, [id]);
 
   return (
-    <div className="w-full px-3 py-2 space-y-4 max-w-4xl">
+    <div className="p-3 space-y-2 max-w-4xl">
       <div className="flex items-center gap-3">
-        <button onClick={() => router.push(`/workflow/automation/view/${id}`)} className="p-2 hover:bg-gray-100 rounded-lg" aria-label="Back">
-          <ArrowLeft className="w-5 h-5" />
-        </button>
-        <h1 className="text-2xl font-bold text-gray-900">Edit automation</h1>
+        <Button variant="ghost" size="icon" onClick={() => router.push(`/workflow/automation/view/${id}`)} aria-label="Back">
+          <ArrowLeft />
+        </Button>
+        <h1 className="text-xl font-semibold text-gray-900">Edit automation</h1>
       </div>
       {error && <div className="p-3 rounded-lg border border-red-200 bg-red-50 text-sm text-red-700">{error}</div>}
       {!initial && !error && <div className="text-sm text-gray-500">Loading…</div>}

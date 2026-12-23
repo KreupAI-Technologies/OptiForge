@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useCallback, useEffect, useState } from 'react'
 import { Loader2, Send, X } from 'lucide-react'
 import {
@@ -23,7 +24,7 @@ export const PROBLEM_STATUS_TONE: Record<ProblemRecord['status'], string> = {
 }
 
 export function ProblemStatusBadge({ status }: { status: ProblemRecord['status'] }) {
-  return <span className={`rounded-full px-2 py-1 text-xs font-medium ${PROBLEM_STATUS_TONE[status] ?? 'bg-gray-100'}`}>{PROBLEM_STATUS_LABEL[status] ?? status}</span>
+  return <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${PROBLEM_STATUS_TONE[status] ?? 'bg-gray-100'}`}>{PROBLEM_STATUS_LABEL[status] ?? status}</span>
 }
 
 type Step = 'rca' | 'rootCause' | 'resolve' | 'close'
@@ -107,22 +108,22 @@ export function ProblemDetailModal({ id, onClose, onChanged, initialStep }: {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">
-      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col rounded-lg bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b px-5 py-3">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" role="dialog" aria-modal="true">
+      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col rounded-lg bg-white">
+        <div className="flex items-center justify-between border-b px-3 py-2">
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">{problem ? `${problem.problemNumber} · ${problem.title}` : 'Problem'}</h2>
+            <h2 className="text-base font-semibold text-gray-900">{problem ? `${problem.problemNumber} · ${problem.title}` : 'Problem'}</h2>
             {problem && <div className="mt-1 flex gap-2"><ProblemStatusBadge status={problem.status} /><span className="text-xs text-gray-500">{problem.priority}</span></div>}
           </div>
-          <button onClick={onClose} className="rounded p-1 hover:bg-gray-100" aria-label="Close"><X className="h-5 w-5 text-gray-500" /></button>
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close"><X /></Button>
         </div>
-        <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4 text-sm">
+        <div className="flex-1 space-y-3 overflow-y-auto px-3 py-3 text-sm">
           {error && <div className="rounded border border-red-200 bg-red-50 p-2 text-red-700">{error}</div>}
           {!problem && !error && <p className="flex items-center gap-2 text-gray-500"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</p>}
           {problem && (
             <>
               <p className="whitespace-pre-wrap text-gray-800">{problem.description}</p>
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+              <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
                 {[
                   ['Category', problem.category],
                   ['Impact / urgency', `${problem.impact} / ${problem.urgency}`],
@@ -161,10 +162,10 @@ export function ProblemDetailModal({ id, onClose, onChanged, initialStep }: {
                     <div className="space-y-2">
                       <textarea className={field} rows={3} placeholder="Root cause" value={rc.rootCause} onChange={e => setRc({ ...rc, rootCause: e.target.value })} />
                       <textarea className={field} rows={2} placeholder="Workaround (optional)" value={rc.workaround} onChange={e => setRc({ ...rc, workaround: e.target.value })} />
-                      <div className="flex items-center gap-4">
+                      <div className="flex items-center gap-3">
                         <label className="flex items-center gap-2"><input type="checkbox" checked={rc.documentKnownError} onChange={e => setRc({ ...rc, documentKnownError: e.target.checked })} /> Document as a known error</label>
                         {rc.documentKnownError && (
-                          <select className="rounded-lg border border-gray-300 px-2 py-1" value={rc.severity} onChange={e => setRc({ ...rc, severity: e.target.value })}>
+                          <select className="h-8 rounded border border-gray-300 px-2 text-sm" value={rc.severity} onChange={e => setRc({ ...rc, severity: e.target.value })}>
                             {['low', 'medium', 'high', 'critical'].map(s => <option key={s} value={s}>{s}</option>)}
                           </select>
                         )}
@@ -176,10 +177,10 @@ export function ProblemDetailModal({ id, onClose, onChanged, initialStep }: {
                   )}
                   {step && (
                     <div className="flex gap-2">
-                      <button onClick={run} disabled={busy} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-1.5 text-white disabled:opacity-50">
+                      <Button size="sm" onClick={run} disabled={busy}>
                         {busy && <Loader2 className="h-4 w-4 animate-spin" />} Confirm
-                      </button>
-                      <button onClick={() => setStep(null)} className="rounded-lg border px-3 py-1.5">Back</button>
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={() => setStep(null)}>Back</Button>
                     </div>
                   )}
                 </div>
@@ -188,8 +189,8 @@ export function ProblemDetailModal({ id, onClose, onChanged, initialStep }: {
               <div>
                 <div className="mb-1 text-xs font-medium text-gray-500">Activity &amp; notes</div>
                 <div className="mb-2 flex gap-2">
-                  <input value={note} onChange={e => setNote(e.target.value)} placeholder="Add a note" className="flex-1 rounded-lg border border-gray-300 px-3 py-1.5" />
-                  <button onClick={addNote} disabled={busy || !note.trim()} className="inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 disabled:opacity-50"><Send className="h-4 w-4" /> Add</button>
+                  <input value={note} onChange={e => setNote(e.target.value)} placeholder="Add a note" className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm" />
+                  <Button variant="outline" size="sm" onClick={addNote} disabled={busy || !note.trim()}><Send /> Add</Button>
                 </div>
                 <ul className="space-y-2">
                   {(problem.notes ?? []).map(n => (

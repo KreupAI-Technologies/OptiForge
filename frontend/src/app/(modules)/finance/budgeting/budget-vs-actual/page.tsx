@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { FinanceService } from '@/services/finance.service';
@@ -8,13 +10,12 @@ import {
   BarChart3,
   TrendingUp,
   TrendingDown,
-  AlertTriangle,
   Calendar,
   Filter,
   Download,
   ChevronDown,
   ChevronRight,
-  Target
+  Target,
 } from 'lucide-react';
 
 interface BudgetLine {
@@ -184,20 +185,20 @@ export default function BudgetVsActualPage() {
     return (
       <>
         <tr
-          className="bg-blue-900/20 border-b-2 border-blue-600 cursor-pointer hover:bg-blue-900/30 transition-colors"
+          className="bg-blue-50 border-b-2 border-blue-600 cursor-pointer"
           onClick={() => toggleCategory(categoryKey)}
         >
-          <td className="px-3 py-2 font-bold text-blue-400 flex items-center gap-2">
-            {isExpanded ? <ChevronDown className="w-5 h-5" /> : <ChevronRight className="w-5 h-5" />}
+          <td className="font-semibold text-blue-700 flex items-center gap-2">
+            {isExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
             {categoryName}
           </td>
-          <td className="px-3 py-2 text-right font-bold text-white">{formatCurrency(budgetValue)}</td>
-          <td className="px-3 py-2 text-right font-bold text-white">{formatCurrency(actualValue)}</td>
-          <td className={`px-3 py-2 text-right font-bold ${varianceValue >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+          <td className="text-right font-semibold text-gray-900">{formatCurrency(budgetValue)}</td>
+          <td className="text-right font-semibold text-gray-900">{formatCurrency(actualValue)}</td>
+          <td className={`px-3 py-2 text-right font-semibold ${varianceValue >= 0 ? 'text-green-700' : 'text-red-700'}`}>
             {formatVariance(varianceValue, variancePercent)}
           </td>
-          <td className="px-3 py-2 text-center">
-            <div className="w-full bg-gray-700 rounded-full h-2">
+          <td className="text-center">
+            <div className="w-full bg-gray-100 rounded-full h-2">
               <div
                 className={`h-2 rounded-full ${Math.abs(variancePercent) > 10 ? 'bg-red-500' : Math.abs(variancePercent) > 5 ? 'bg-orange-500' : 'bg-green-500'}`}
                 style={{ width: `${Math.min(Math.abs(variancePercent) * 10, 100)}%` }}
@@ -213,15 +214,15 @@ export default function BudgetVsActualPage() {
             const itemVariancePercent = viewMode === 'monthly' ? item.variancePercent : item.ytdVariancePercent;
 
             return (
-              <tr key={index} className="border-b border-gray-700 hover:bg-gray-800/50 transition-colors">
-                <td className="px-3 py-2 pl-12 text-gray-300">{item.subcategory}</td>
-                <td className="px-3 py-2 text-right text-white">{formatCurrency(itemBudget)}</td>
-                <td className="px-3 py-2 text-right text-white">{formatCurrency(itemActual)}</td>
-                <td className={`px-3 py-2 text-right ${itemVariance >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+              <tr key={index}>
+                <td className="pl-12 text-gray-700">{item.subcategory}</td>
+                <td className="text-right text-gray-900">{formatCurrency(itemBudget)}</td>
+                <td className="text-right text-gray-900">{formatCurrency(itemActual)}</td>
+                <td className={`px-3 py-2 text-right ${itemVariance >= 0 ? 'text-green-700' : 'text-red-700'}`}>
                   {formatVariance(itemVariance, itemVariancePercent)}
                 </td>
-                <td className="px-3 py-2 text-center">
-                  <span className={`text-sm ${Math.abs(itemVariancePercent) > 10 ? 'text-red-400' : Math.abs(itemVariancePercent) > 5 ? 'text-orange-400' : 'text-green-400'}`}>
+                <td className="text-center">
+                  <span className={` ${Math.abs(itemVariancePercent) > 10 ? 'text-red-700' : Math.abs(itemVariancePercent) > 5 ? 'text-orange-700' : 'text-green-700'}`}>
                     {Math.abs(itemVariancePercent).toFixed(1)}%
                   </span>
                 </td>
@@ -239,19 +240,19 @@ export default function BudgetVsActualPage() {
     const variancePercent = budgetValue !== 0 ? (varianceValue / budgetValue) * 100 : 0;
 
     return (
-      <tr className={`border-b-2 border-gray-600 ${isFinal ? 'bg-gradient-to-r from-purple-900/30 to-blue-900/30' : 'bg-gray-900/50'}`}>
-        <td className={`px-3 py-2 font-bold ${isFinal ? 'text-purple-400 text-lg' : 'text-white'}`}>{label}</td>
-        <td className={`px-3 py-2 text-right font-bold ${isFinal ? 'text-white text-lg' : 'text-white'}`}>
+      <tr className={`border-b-2 border-gray-300 ${isFinal ? 'bg-primary-50' : 'bg-gray-50'}`}>
+        <td className={`px-3 py-2 font-semibold ${isFinal ? 'text-purple-700' : 'text-gray-900'}`}>{label}</td>
+        <td className={`px-3 py-2 text-right font-semibold ${isFinal ? 'text-gray-900' : 'text-gray-900'}`}>
           {formatCurrency(budgetValue)}
         </td>
-        <td className={`px-3 py-2 text-right font-bold ${isFinal ? 'text-white text-lg' : 'text-white'}`}>
+        <td className={`px-3 py-2 text-right font-semibold ${isFinal ? 'text-gray-900' : 'text-gray-900'}`}>
           {formatCurrency(actualValue)}
         </td>
-        <td className={`px-3 py-2 text-right font-bold text-lg ${varianceValue >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+        <td className={`px-3 py-2 text-right font-semibold ${varianceValue >= 0 ? 'text-green-700' : 'text-red-700'}`}>
           {formatVariance(varianceValue, variancePercent)}
         </td>
-        <td className="px-3 py-2 text-center">
-          <span className={`text-sm font-bold ${Math.abs(variancePercent) > 10 ? 'text-red-400' : Math.abs(variancePercent) > 5 ? 'text-orange-400' : 'text-green-400'}`}>
+        <td className="text-center">
+          <span className={`font-semibold ${Math.abs(variancePercent) > 10 ? 'text-red-700' : Math.abs(variancePercent) > 5 ? 'text-orange-700' : 'text-green-700'}`}>
             {Math.abs(variancePercent).toFixed(1)}%
           </span>
         </td>
@@ -260,117 +261,117 @@ export default function BudgetVsActualPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900 p-3">
-      <div className="w-full space-y-3">
+    <div className="p-3 bg-white">
+      <div className="w-full space-y-2">
         {isLoading && (
-          <div className="rounded-lg border border-blue-400/30 bg-blue-500/10 px-4 py-2 text-sm text-blue-200">Loading budget data…</div>
+          <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading budget data…</div>
         )}
         {loadError && !isLoading && (
-          <div className="rounded-lg border border-red-400/30 bg-red-500/10 px-4 py-2 text-sm text-red-200">{loadError}</div>
+          <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>
         )}
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-white mb-2">Budget vs Actual Analysis</h1>
-            <p className="text-gray-400">Compare budgeted vs actual performance</p>
+            <h1 className="text-xl font-semibold text-gray-900 mb-2">Budget vs Actual Analysis</h1>
+            <p className="text-gray-600">Compare budgeted vs actual performance</p>
           </div>
           <div className="flex gap-3">
-            <button onClick={() => setShowCharts((v) => !v)} className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors">
-              <BarChart3 className="w-4 h-4" />
+            <Button onClick={() => setShowCharts((v) => !v)}>
+              <BarChart3 />
               {showCharts ? 'Hide Charts' : 'View Charts'}
-            </button>
-            <button onClick={handleExport} disabled={budgetData.length === 0} className="flex items-center gap-2 px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors disabled:opacity-50">
-              <Download className="w-4 h-4" />
+            </Button>
+            <Button variant="outline" onClick={handleExport} disabled={budgetData.length === 0}>
+              <Download />
               Export Report
-            </button>
+            </Button>
           </div>
         </div>
 
         {showCharts && (
-          <div className="bg-gray-800 rounded-xl border border-gray-700 p-4 space-y-3">
-            <h2 className="text-lg font-semibold text-white">Budgeted vs actual by budget</h2>
-            {budgetData.length === 0 && <p className="text-sm text-gray-400">No budgets to chart.</p>}
+          <div className="bg-white rounded-lg border border-gray-200 p-3 space-y-2">
+            <h2 className="text-base font-semibold text-gray-900">Budgeted vs actual by budget</h2>
+            {budgetData.length === 0 && <p className="text-sm text-gray-600">No budgets to chart.</p>}
             {(() => {
               const max = Math.max(1, ...budgetData.map((l) => Math.max(l.budgeted, l.actual)));
               return budgetData.map((l, i) => (
                 <div key={`${l.subcategory}-${i}`} className="space-y-1">
-                  <div className="flex justify-between text-xs text-gray-300">
+                  <div className="flex justify-between text-xs text-gray-700">
                     <span>{l.subcategory || l.category}</span>
                     <span>{formatCurrency(l.actual)} of {formatCurrency(l.budgeted)}</span>
                   </div>
-                  <div className="h-2 rounded bg-gray-700">
+                  <div className="h-2 rounded bg-gray-100">
                     <div className="h-2 rounded bg-blue-500" style={{ width: `${(l.budgeted / max) * 100}%` }} />
                   </div>
-                  <div className="h-2 rounded bg-gray-700">
+                  <div className="h-2 rounded bg-gray-100">
                     <div className={`h-2 rounded ${l.actual > l.budgeted ? 'bg-red-500' : 'bg-green-500'}`} style={{ width: `${(l.actual / max) * 100}%` }} />
                   </div>
                 </div>
               ));
             })()}
-            <p className="text-xs text-gray-400">Blue: budgeted. Green/red: actual (red when over budget).</p>
+            <p className="text-xs text-gray-600">Blue: budgeted. Green/red: actual (red when over budget).</p>
           </div>
         )}
 
         {/* Summary Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-          <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-xl p-3 text-white shadow-lg">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Target className="w-8 h-8 opacity-80" />
-              <TrendingUp className="w-5 h-5" />
+              <Target className="w-4 h-4" />
+              <TrendingUp className="w-4 h-4" />
             </div>
-            <div className="text-2xl font-bold mb-1">{formatCurrency(revenueTotal.actual)}</div>
-            <div className="text-green-100 text-sm">Actual Revenue</div>
-            <div className="mt-2 text-xs text-green-100">
+            <div className="text-xl font-semibold mb-1">{formatCurrency(revenueTotal.actual)}</div>
+            <div className="text-green-700 text-sm">Actual Revenue</div>
+            <div className="mt-2 text-xs text-green-700">
               {formatVariance(revenueTotal.variance, (revenueTotal.variance / revenueTotal.budgeted) * 100)}
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl p-3 text-white shadow-lg">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <TrendingUp className="w-8 h-8 opacity-80" />
-              <BarChart3 className="w-5 h-5" />
+              <TrendingUp className="w-4 h-4" />
+              <BarChart3 className="w-4 h-4" />
             </div>
-            <div className="text-2xl font-bold mb-1">{formatCurrency(grossProfit.actual)}</div>
-            <div className="text-purple-100 text-sm">Gross Profit</div>
-            <div className="mt-2 text-xs text-purple-100">
+            <div className="text-xl font-semibold mb-1">{formatCurrency(grossProfit.actual)}</div>
+            <div className="text-purple-700 text-sm">Gross Profit</div>
+            <div className="mt-2 text-xs text-purple-700">
               {formatVariance(grossProfit.variance, (grossProfit.variance / grossProfit.budgeted) * 100)}
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-3 text-white shadow-lg">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <TrendingUp className="w-8 h-8 opacity-80" />
-              <Target className="w-5 h-5" />
+              <TrendingUp className="w-4 h-4" />
+              <Target className="w-4 h-4" />
             </div>
-            <div className="text-2xl font-bold mb-1">{formatCurrency(operatingProfit.actual)}</div>
-            <div className="text-blue-100 text-sm">Operating Profit</div>
-            <div className="mt-2 text-xs text-blue-100">
+            <div className="text-xl font-semibold mb-1">{formatCurrency(operatingProfit.actual)}</div>
+            <div className="text-blue-700 text-sm">Operating Profit</div>
+            <div className="mt-2 text-xs text-blue-700">
               {formatVariance(operatingProfit.variance, (operatingProfit.variance / operatingProfit.budgeted) * 100)}
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl p-3 text-white shadow-lg">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <BarChart3 className="w-8 h-8 opacity-80" />
-              {netProfit.variance >= 0 ? <TrendingUp className="w-5 h-5" /> : <TrendingDown className="w-5 h-5" />}
+              <BarChart3 className="w-4 h-4" />
+              {netProfit.variance >= 0 ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
             </div>
-            <div className="text-2xl font-bold mb-1">{formatCurrency(netProfit.actual)}</div>
-            <div className="text-orange-100 text-sm">Net Profit</div>
-            <div className="mt-2 text-xs text-orange-100">
+            <div className="text-xl font-semibold mb-1">{formatCurrency(netProfit.actual)}</div>
+            <div className="text-orange-700 text-sm">Net Profit</div>
+            <div className="mt-2 text-xs text-orange-700">
               {formatVariance(netProfit.variance, (netProfit.variance / netProfit.budgeted) * 100)}
             </div>
           </div>
         </div>
 
         {/* Filters */}
-        <div className="bg-gray-800/50 backdrop-blur-sm rounded-xl p-3 border border-gray-700">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-2">
-              <Filter className="w-5 h-5 text-gray-400" />
+              <Filter className="w-4 h-4 text-gray-600" />
               <select
                 value={selectedBudget}
                 onChange={(e) => setSelectedBudget(e.target.value)}
-                className="px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="BUD-2025-OPS-001">Operations Budget FY 2025</option>
                 <option value="BUD-2025-CAP-001">Capital Expenditure FY 2025</option>
@@ -379,11 +380,11 @@ export default function BudgetVsActualPage() {
             </div>
 
             <div className="flex items-center gap-2">
-              <Calendar className="w-5 h-5 text-gray-400" />
+              <Calendar className="w-4 h-4 text-gray-600" />
               <select
                 value={selectedPeriod}
                 onChange={(e) => setSelectedPeriod(e.target.value)}
-                className="px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="2025-01">January 2025</option>
                 <option value="2024-12">December 2024</option>
@@ -397,7 +398,7 @@ export default function BudgetVsActualPage() {
                 className={`px-4 py-2 rounded-lg transition-colors ${
                   viewMode === 'monthly'
                     ? 'bg-blue-600 text-white'
-                    : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                 }`}
               >
                 Monthly
@@ -407,7 +408,7 @@ export default function BudgetVsActualPage() {
                 className={`px-4 py-2 rounded-lg transition-colors ${
                   viewMode === 'ytd'
                     ? 'bg-blue-600 text-white'
-                    : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                 }`}
               >
                 Year to Date
@@ -417,20 +418,20 @@ export default function BudgetVsActualPage() {
         </div>
 
         {/* Budget vs Actual Table */}
-        <div className="bg-gray-800/50 backdrop-blur-sm rounded-xl border border-gray-700 overflow-hidden">
+        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-900/50">
+            <DataGrid emptyText={null}>
+              <thead>
                 <tr>
-                  <th className="px-3 py-2 text-left text-sm font-semibold text-gray-300">Category</th>
-                  <th className="px-3 py-2 text-right text-sm font-semibold text-gray-300">
+                  <th>Category</th>
+                  <th className="text-right">
                     Budgeted {viewMode === 'ytd' && '(YTD)'}
                   </th>
-                  <th className="px-3 py-2 text-right text-sm font-semibold text-gray-300">
+                  <th className="text-right">
                     Actual {viewMode === 'ytd' && '(YTD)'}
                   </th>
-                  <th className="px-3 py-2 text-right text-sm font-semibold text-gray-300">Variance</th>
-                  <th className="px-3 py-2 text-center text-sm font-semibold text-gray-300">Impact</th>
+                  <th className="text-right">Variance</th>
+                  <th className="text-center">Impact</th>
                 </tr>
               </thead>
               <tbody>
@@ -442,50 +443,50 @@ export default function BudgetVsActualPage() {
                 {renderCategoryRow('Financial Expenses', 'financial')}
                 {renderTotalRow('Net Profit', netProfit, true)}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         </div>
 
         {/* Variance Analysis */}
-        <div className="bg-gray-800/50 backdrop-blur-sm rounded-xl p-3 border border-gray-700">
-          <h3 className="text-xl font-bold text-white mb-2">Variance Analysis Summary</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div className="space-y-3">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
+          <h3 className="text-sm font-semibold text-gray-900 mb-2">Variance Analysis Summary</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-gray-400">Favorable Variances:</span>
-                <span className="text-green-400 font-medium">
+                <span className="text-gray-600">Favorable Variances:</span>
+                <span className="text-green-700 font-medium">
                   {budgetData.filter(item => item.variance > 0).length} items
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-gray-400">Unfavorable Variances:</span>
-                <span className="text-red-400 font-medium">
+                <span className="text-gray-600">Unfavorable Variances:</span>
+                <span className="text-red-700 font-medium">
                   {budgetData.filter(item => item.variance < 0).length} items
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-gray-400">On Target:</span>
-                <span className="text-gray-300 font-medium">
+                <span className="text-gray-600">On Target:</span>
+                <span className="text-gray-700 font-medium">
                   {budgetData.filter(item => item.variance === 0).length} items
                 </span>
               </div>
             </div>
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-gray-400">Largest Favorable:</span>
-                <span className="text-green-400 font-medium">
+                <span className="text-gray-600">Largest Favorable:</span>
+                <span className="text-green-700 font-medium">
                   Product Sales (+{formatCurrency(500000)})
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-gray-400">Largest Unfavorable:</span>
-                <span className="text-red-400 font-medium">
+                <span className="text-gray-600">Largest Unfavorable:</span>
+                <span className="text-red-700 font-medium">
                   Raw Materials (-{formatCurrency(200000)})
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-gray-400">Overall Performance:</span>
-                <span className={`font-medium ${netProfit.variance >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+                <span className="text-gray-600">Overall Performance:</span>
+                <span className={`font-medium ${netProfit.variance >= 0 ? 'text-green-700' : 'text-red-700'}`}>
                   {netProfit.variance >= 0 ? 'Above Target' : 'Below Target'}
                 </span>
               </div>

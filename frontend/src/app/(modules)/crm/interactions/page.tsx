@@ -1,8 +1,10 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Search, Eye, Edit, Trash2, Phone, Mail, MessageSquare, MapPin, Headphones, AlertCircle, ThumbsUp, Calendar, User, Clock, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Plus, Search, Eye, Edit, Trash2, Phone, Mail, MessageSquare, MapPin, Headphones, AlertCircle, ThumbsUp, Calendar, User, Clock } from 'lucide-react';
 import { usePageVisitLogger } from '@/hooks/usePageVisitLogger';
 import { useToast, ConfirmDialog } from '@/components/ui';
 import { asArray, crmService } from '@/services/crm.service';
@@ -58,8 +60,6 @@ export default function InteractionsPage() {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [interactionToDelete, setInteractionToDelete] = useState<string | null>(null);
   const [dateFilter, setDateFilter] = useState<string>('all');
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
 
   // Automatically log page visits
   usePageVisitLogger('/crm/interactions', true);
@@ -110,9 +110,6 @@ export default function InteractionsPage() {
   });
 
   // Pagination logic
-  const totalPages = Math.ceil(filteredInteractions.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedInteractions = filteredInteractions.slice(startIndex, startIndex + itemsPerPage);
 
   // Calculate stats
   const today = new Date();
@@ -166,93 +163,93 @@ export default function InteractionsPage() {
   };
 
   return (
-    <div className="w-full min-h-screen px-3 py-2 ">
+    <div className="p-3">
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading interactions…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {!isLoading && !loadError && interactions.length === 0 && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No interactions found.
         </div>
       )}
       {/* Stats with Add Button */}
-      <div className="mb-3 flex items-start gap-2">
+      <div className="mb-2 flex items-start gap-2">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2 flex-1">
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-blue-600">Total Interactions</p>
-                <p className="text-2xl font-bold text-blue-900 mt-1">{stats.total}</p>
+                <p className="text-sm font-medium text-gray-600">Total Interactions</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
               </div>
-              <MessageSquare className="h-8 w-8 text-blue-600" />
+              <MessageSquare className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-purple-600">This Week</p>
-                <p className="text-2xl font-bold text-purple-900 mt-1">{stats.thisWeek}</p>
+                <p className="text-sm font-medium text-gray-600">This Week</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.thisWeek}</p>
               </div>
-              <Calendar className="h-8 w-8 text-purple-600" />
+              <Calendar className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-green-600">Calls</p>
-                <p className="text-2xl font-bold text-green-900 mt-1">{stats.calls}</p>
+                <p className="text-sm font-medium text-gray-600">Calls</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.calls}</p>
               </div>
-              <Phone className="h-8 w-8 text-green-600" />
+              <Phone className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-lg p-3 border border-indigo-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-indigo-600">Meetings</p>
-                <p className="text-2xl font-bold text-indigo-900 mt-1">{stats.meetings}</p>
+                <p className="text-sm font-medium text-gray-600">Meetings</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.meetings}</p>
               </div>
-              <MessageSquare className="h-8 w-8 text-indigo-600" />
+              <MessageSquare className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>
 
-        <button
+        <Button
           onClick={() => router.push('/crm/interactions/add')}
-          className="flex items-center space-x-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors h-fit flex-shrink-0"
+          className="flex-shrink-0"
         >
-          <Plus className="h-5 w-5" />
+          <Plus />
           <span>Log Interaction</span>
-        </button>
+        </Button>
       </div>
 
       {/* Filters */}
       <div className="flex gap-2 mb-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
           <input
             type="text"
             placeholder="Search interactions..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
         <select
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value)}
-          className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="h-8 rounded border border-gray-300 px-2 text-sm"
         >
           <option value="all">All Types</option>
           <option value="call">Call</option>
@@ -266,7 +263,7 @@ export default function InteractionsPage() {
         <select
           value={dateFilter}
           onChange={(e) => setDateFilter(e.target.value)}
-          className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="h-8 rounded border border-gray-300 px-2 text-sm"
         >
           <option value="all">All Time</option>
           <option value="today">Today</option>
@@ -278,140 +275,97 @@ export default function InteractionsPage() {
       {/* Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto max-h-[calc(100vh-400px)] overflow-y-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200 sticky top-0">
+          <DataGrid search={false} emptyText={null}>
+            <thead className="sticky top-0">
             <tr>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Date/Time</th>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Customer</th>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Contact Person</th>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Subject</th>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Performed By</th>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Duration</th>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Outcome</th>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+              <th>Date/Time</th>
+              <th>Type</th>
+              <th>Customer</th>
+              <th>Contact Person</th>
+              <th>Subject</th>
+              <th>Performed By</th>
+              <th>Duration</th>
+              <th>Outcome</th>
+              <th>Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200">
-            {paginatedInteractions.map((interaction) => {
+          <tbody>
+            {filteredInteractions.map((interaction) => {
               const TypeIcon = lookup(typeIcons, interaction.type);
               return (
-                <tr key={interaction.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+                <tr key={interaction.id}>
+                  <td>
                     <div className="flex items-center space-x-2">
                       <Clock className="h-4 w-4 text-gray-400" />
-                      <span className="text-sm text-gray-900">{interaction.dateTime}</span>
+                      <span className="text-gray-900">{interaction.dateTime}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className={`inline-flex items-center space-x-1 px-2 py-1 rounded-lg border ${typeColors[interaction.type]}`}>
                       <TypeIcon className="h-4 w-4" />
                       <span className="text-xs font-semibold">{formatTypeLabel(interaction.type)}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="font-medium text-gray-900">{interaction.customer}</div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex items-center space-x-2">
                       <User className="h-4 w-4 text-gray-400" />
-                      <span className="text-sm text-gray-900">{interaction.contactPerson}</span>
+                      <span className="text-gray-900">{interaction.contactPerson}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm text-gray-900 max-w-xs truncate">{interaction.subject}</div>
+                  <td>
+                    <div className="text-gray-900 max-w-xs truncate">{interaction.subject}</div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm text-gray-900">{interaction.performedBy}</div>
+                  <td>
+                    <div className="text-gray-900">{interaction.performedBy}</div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm text-gray-600">{interaction.duration}</div>
+                  <td>
+                    <div className="text-gray-600">{interaction.duration}</div>
                   </td>
-                  <td className="px-3 py-2">
-                    <span className={`px-2 py-1 text-xs font-semibold rounded-full ${outcomeColors[interaction.outcome]}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${outcomeColors[interaction.outcome]}`}>
                       {formatOutcomeLabel(interaction.outcome)}
                     </span>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex items-center space-x-1">
-                      <button
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => handleViewInteraction(interaction)}
-                        className="flex items-center space-x-1 px-3 py-1.5 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors text-sm font-medium"
-                       
                       >
-                        <Eye className="h-4 w-4" />
+                        <Eye />
                         <span>View</span>
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => router.push(`/crm/interactions/edit/${interaction.id}`)}
-                        className="flex items-center space-x-1 px-3 py-1.5 text-green-600 bg-green-50 hover:bg-green-100 rounded-lg transition-colors text-sm font-medium"
-                       
                       >
-                        <Edit className="h-4 w-4" />
+                        <Edit />
                         <span>Edit</span>
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => handleDeleteInteraction(interaction.id)}
-                        className="flex items-center space-x-1 px-3 py-1.5 text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors text-sm font-medium"
-                       
+                        className="text-red-700"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 />
                         <span>Delete</span>
-                      </button>
+                      </Button>
                     </div>
                   </td>
                 </tr>
               );
             })}
           </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         {/* Pagination */}
-        <div className="px-3 py-2 border-t border-gray-200 flex items-center justify-between">
-          <div className="text-sm text-gray-700">
-            Showing {startIndex + 1} to {Math.min(startIndex + itemsPerPage, filteredInteractions.length)} of {filteredInteractions.length} items
-          </div>
-          <div className="flex items-center space-x-2">
-            <button
-              onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-              disabled={currentPage === 1}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <div className="flex items-center space-x-1">
-              {Array.from({ length: totalPages }, (_, i) => i + 1)
-                .filter(page => {
-                  return page === 1 || page === totalPages || (page >= currentPage - 1 && page <= currentPage + 1);
-                })
-                .map((page, index, array) => (
-                  <div key={page} className="flex items-center">
-                    {index > 0 && array[index - 1] !== page - 1 && (
-                      <span className="px-2 text-gray-400">...</span>
-                    )}
-                    <button
-                      onClick={() => setCurrentPage(page)}
-                      className={`px-3 py-1 rounded-lg ${
-                        currentPage === page
-                          ? 'bg-blue-600 text-white'
-                          : 'border border-gray-300 hover:bg-gray-50'
-                      }`}
-                    >
-                      {page}
-                    </button>
-                  </div>
-                ))}
-            </div>
-            <button
-              onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-              disabled={currentPage === totalPages}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
       </div>
 
       {/* Delete Confirmation Dialog */}

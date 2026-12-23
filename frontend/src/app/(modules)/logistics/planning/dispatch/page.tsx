@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateText, percentText, timeText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { LogisticsService } from '@/services/logistics.service';
@@ -214,87 +216,86 @@ export default function DispatchManagementPage() {
   });
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
-            <Send className="w-8 h-8 text-purple-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
             <span>Dispatch Management</span>
           </h1>
           <p className="text-gray-600 mt-1">Track and manage vehicle dispatches and deliveries</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button onClick={() => setDialog({ mode: 'create' })} className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 flex items-center space-x-2">
-            <Plus className="w-4 h-4" />
+          <Button onClick={() => setDialog({ mode: 'create' })}>
+            <Plus />
             <span>Create Dispatch</span>
-          </button>
+          </Button>
         </div>
       </div>
       {message && (
-        <div className={`px-4 py-2 rounded-lg text-sm flex justify-between border ${message.ok ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700'}`}>
+        <div className={`px-3 py-2 rounded-lg text-sm flex justify-between border ${message.ok ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700'}`}>
           <span>{message.text}</span>
           <button onClick={() => setMessage(null)}>×</button>
         </div>
       )}
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Send className="w-8 h-8 text-purple-600" />
-            <span className="text-2xl font-bold text-purple-900">{totalDispatches}</span>
+            <Send className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{totalDispatches}</span>
           </div>
-          <div className="text-sm font-medium text-purple-700">Total Dispatches</div>
-          <div className="text-xs text-purple-600 mt-1">Active & Completed</div>
+          <div className="text-sm font-medium text-gray-600">Total Dispatches</div>
+          <div className="text-xs text-gray-600 mt-1">Active & Completed</div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Truck className="w-8 h-8 text-green-600" />
-            <span className="text-2xl font-bold text-green-900">{inTransit}</span>
+            <Truck className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{inTransit}</span>
           </div>
-          <div className="text-sm font-medium text-green-700">In Transit</div>
-          <div className="text-xs text-green-600 mt-1">Currently Moving</div>
+          <div className="text-sm font-medium text-gray-600">In Transit</div>
+          <div className="text-xs text-gray-600 mt-1">Currently Moving</div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <CheckCircle className="w-8 h-8 text-blue-600" />
-            <span className="text-2xl font-bold text-blue-900">{onTimePercentage}%</span>
+            <CheckCircle className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{onTimePercentage}%</span>
           </div>
-          <div className="text-sm font-medium text-blue-700">On-Time Delivery</div>
-          <div className="text-xs text-blue-600 mt-1">Performance Rate</div>
+          <div className="text-sm font-medium text-gray-600">On-Time Delivery</div>
+          <div className="text-xs text-gray-600 mt-1">Performance Rate</div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <AlertCircle className="w-8 h-8 text-orange-600" />
-            <span className="text-2xl font-bold text-orange-900">{dispatches.filter(d => d.status === 'delayed').length}</span>
+            <AlertCircle className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{dispatches.filter(d => d.status === 'delayed').length}</span>
           </div>
-          <div className="text-sm font-medium text-orange-700">Delayed</div>
-          <div className="text-xs text-orange-600 mt-1">Requires Attention</div>
+          <div className="text-sm font-medium text-gray-600">Delayed</div>
+          <div className="text-xs text-gray-600 mt-1">Requires Attention</div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow p-3">
+      <div className="bg-white rounded-lg p-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div className="relative">
-            <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search dispatches..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="scheduled">Scheduled</option>
@@ -308,7 +309,7 @@ export default function DispatchManagementPage() {
           <select
             value={selectedPriority}
             onChange={(e) => setSelectedPriority(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Priorities</option>
             <option value="urgent">Urgent</option>
@@ -320,47 +321,47 @@ export default function DispatchManagementPage() {
       </div>
 
       {/* Dispatches Table */}
-      <div className="bg-white rounded-lg shadow overflow-hidden">
+      <div className="bg-white rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Dispatch Details</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Vehicle & Driver</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Route</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Schedule</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Current Location</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Progress</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Priority</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                <th>Dispatch Details</th>
+                <th>Vehicle & Driver</th>
+                <th>Route</th>
+                <th>Schedule</th>
+                <th>Current Location</th>
+                <th>Progress</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredDispatches.map((dispatch) => (
-                <tr key={dispatch.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+                <tr key={dispatch.id}>
+                  <td>
                     <div className="font-medium text-gray-900">{dispatch.dispatchId}</div>
-                    <div className="text-sm text-gray-600">Load: {dispatch.loadId}</div>
+                    <div className="text-gray-600">Load: {dispatch.loadId}</div>
                     <div className="text-xs text-gray-500 mt-1">{dispatch.shipments} shipments • {((Number(dispatch.totalWeight) || 0) / 1000).toFixed(1)}T</div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="flex items-center space-x-2 text-sm font-medium text-gray-900">
+                  <td>
+                    <div className="flex items-center space-x-2 font-medium text-gray-900">
                       <Truck className="w-4 h-4 text-gray-400" />
                       <span>{dispatch.vehicleNumber}</span>
                     </div>
-                    <div className="flex items-center space-x-2 text-sm text-gray-600 mt-1">
+                    <div className="flex items-center space-x-2 text-gray-600 mt-1">
                       <User className="w-4 h-4 text-gray-400" />
                       <span>{dispatch.driverName}</span>
                     </div>
                     <div className="text-xs text-gray-500 mt-1">{dispatch.driverPhone}</div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm text-gray-900">{dispatch.origin}</div>
-                    <div className="text-sm text-gray-600">→ {dispatch.destination}</div>
+                  <td>
+                    <div className="text-gray-900">{dispatch.origin}</div>
+                    <div className="text-gray-600">→ {dispatch.destination}</div>
                     <div className="text-xs text-gray-500 mt-1">{dispatch.routeCode} • {dispatch.distance}km</div>
                   </td>
-                  <td className="px-3 py-2 text-sm">
+                  <td>
                     <div className="flex items-center space-x-1 text-gray-900">
                       <Calendar className="w-3 h-3 text-gray-400" />
                       <span>{dateText(dispatch.scheduledDeparture)}</span>
@@ -375,13 +376,13 @@ export default function DispatchManagementPage() {
                       </div>
                     )}
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="flex items-center space-x-2 text-sm text-gray-900">
+                  <td>
+                    <div className="flex items-center space-x-2 text-gray-900">
                       <MapPin className="w-4 h-4 text-blue-500" />
                       <span>{dispatch.currentLocation}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div className="flex items-center space-x-2">
                       <div className="flex-1 bg-gray-200 rounded-full h-2 w-20">
                         <div
@@ -389,107 +390,53 @@ export default function DispatchManagementPage() {
                           style={{ width: `${dispatch.completionPercentage}%` }}
                         />
                       </div>
-                      <span className="text-sm font-bold text-purple-900">
+                      <span className="font-semibold text-gray-900">
                         {dispatch.completionPercentage}%
                       </span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getPriorityColor(dispatch.priority)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getPriorityColor(dispatch.priority)}`}>
                       {(dispatch.priority ?? '').toUpperCase()}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div className="flex items-center space-x-2">
                       {getStatusIcon(dispatch.status)}
-                      <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(dispatch.status)}`}>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(dispatch.status)}`}>
                         {(dispatch.status ?? '').replace('-', ' ').toUpperCase()}
                       </span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm">
+                  <td>
                     <div className="flex items-center space-x-2">
-                      <button onClick={() => setDialog({ mode: 'view', record: dispatch.raw })} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                        <Eye className="w-4 h-4 text-gray-600" />
+                      <Button variant="outline" size="sm" onClick={() => setDialog({ mode: 'view', record: dispatch.raw })}>
+                        <Eye />
                         <span className="text-gray-700">View</span>
-                      </button>
+                      </Button>
                       {(dispatch.rawStatus === 'Planned' || dispatch.rawStatus === 'On Hold') && (
-                        <button onClick={() => setDialog({ mode: 'edit', record: dispatch.raw })} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                          <Edit2 className="w-4 h-4 text-gray-600" />
+                        <Button variant="outline" size="sm" onClick={() => setDialog({ mode: 'edit', record: dispatch.raw })}>
+                          <Edit2 />
                           <span className="text-gray-700">Edit</span>
-                        </button>
+                        </Button>
                       )}
                       {nextStep(dispatch) && (
-                        <button disabled={busyId === dispatch.tripId} onClick={() => act(dispatch, nextStep(dispatch)!.action)} className="inline-flex items-center gap-1.5 px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-sm disabled:opacity-50">
-                          <Send className="w-4 h-4" />
+                        <Button size="sm" disabled={busyId === dispatch.tripId} onClick={() => act(dispatch, nextStep(dispatch)!.action)}>
+                          <Send />
                           <span>{nextStep(dispatch)!.label}</span>
-                        </button>
+                        </Button>
                       )}
                       {['Planned', 'On Hold', 'Scheduled'].includes(dispatch.rawStatus) && (
-                        <button disabled={busyId === dispatch.tripId} onClick={() => act(dispatch, 'cancel')} title="Cancel dispatch" className="inline-flex items-center px-2 py-2 border border-red-200 text-red-600 rounded-lg hover:bg-red-50 text-sm disabled:opacity-50">
-                          <XCircle className="w-4 h-4" />
-                        </button>
+                        <Button variant="ghost" size="sm" disabled={busyId === dispatch.tripId} onClick={() => act(dispatch, 'cancel')} title="Cancel dispatch" className="text-red-700">
+                          <XCircle />
+                        </Button>
                       )}
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Dispatch Info Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <div className="bg-white rounded-lg shadow p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-purple-100 rounded-lg">
-              <Send className="w-6 h-6 text-purple-600" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Dispatch Process</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-3">
-            Manage the complete dispatch lifecycle from scheduling to delivery confirmation.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Schedule dispatches with load assignments</div>
-            <div>• Track real-time vehicle locations</div>
-            <div>• Monitor delivery progress and ETAs</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg shadow p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-green-100 rounded-lg">
-              <Truck className="w-6 h-6 text-green-600" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Vehicle & Driver Tracking</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-3">
-            Monitor vehicle assignments, driver details, and real-time location updates.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Vehicle allocation and availability</div>
-            <div>• Driver contact information</div>
-            <div>• GPS tracking and route adherence</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg shadow p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-orange-100 rounded-lg">
-              <AlertCircle className="w-6 h-6 text-orange-600" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Exception Management</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-3">
-            Handle delays, route deviations, and delivery exceptions proactively.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Real-time delay notifications</div>
-            <div>• Route deviation alerts</div>
-            <div>• Alternate route recommendations</div>
-          </div>
+          </DataGrid>
         </div>
       </div>
       <RecordDialogHost

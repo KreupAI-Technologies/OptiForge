@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { WarehouseOptions } from '@/components/ui/MasterOptions';
@@ -208,81 +210,80 @@ export default function StorageLocationsPage() {
   });
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
-            <MapPin className="w-8 h-8 text-blue-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
             <span>Storage Locations</span>
           </h1>
           <p className="text-gray-600 mt-1">Manage warehouse storage location hierarchy</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button onClick={() => openDialog('create')} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2">
-            <Plus className="w-4 h-4" />
+          <Button onClick={() => openDialog('create')}>
+            <Plus />
             <span>Add Location</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <MapPin className="w-8 h-8 text-blue-600" />
-            <span className="text-2xl font-bold text-blue-900">{activeLocations}</span>
+            <MapPin className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{activeLocations}</span>
           </div>
-          <div className="text-sm font-medium text-blue-700">Active Locations</div>
-          <div className="text-xs text-blue-600 mt-1">In Operation</div>
+          <div className="text-sm font-medium text-gray-600">Active Locations</div>
+          <div className="text-xs text-gray-600 mt-1">In Operation</div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Warehouse className="w-8 h-8 text-purple-600" />
-            <span className="text-2xl font-bold text-purple-900">{totalCapacity}</span>
+            <Warehouse className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{totalCapacity}</span>
           </div>
-          <div className="text-sm font-medium text-purple-700">Total Capacity</div>
-          <div className="text-xs text-purple-600 mt-1">Cubic Meters</div>
+          <div className="text-sm font-medium text-gray-600">Total Capacity</div>
+          <div className="text-xs text-gray-600 mt-1">Cubic Meters</div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Package className="w-8 h-8 text-orange-600" />
-            <span className="text-2xl font-bold text-orange-900">{totalOccupancy}</span>
+            <Package className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{totalOccupancy}</span>
           </div>
-          <div className="text-sm font-medium text-orange-700">Current Occupancy</div>
-          <div className="text-xs text-orange-600 mt-1">Cubic Meters Used</div>
+          <div className="text-sm font-medium text-gray-600">Current Occupancy</div>
+          <div className="text-xs text-gray-600 mt-1">Cubic Meters Used</div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Percent className="w-8 h-8 text-green-600" />
-            <span className="text-2xl font-bold text-green-900">{avgUtilization}%</span>
+            <Percent className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{avgUtilization}%</span>
           </div>
-          <div className="text-sm font-medium text-green-700">Avg Utilization</div>
-          <div className="text-xs text-green-600 mt-1">Space Efficiency</div>
+          <div className="text-sm font-medium text-gray-600">Avg Utilization</div>
+          <div className="text-xs text-gray-600 mt-1">Space Efficiency</div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow p-3">
+      <div className="bg-white rounded-lg p-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div className="relative">
-            <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search locations..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
           <select
             value={selectedWarehouse}
             onChange={(e) => setSelectedWarehouse(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Warehouses</option>
             <WarehouseOptions valueKey="name" />
@@ -291,7 +292,7 @@ export default function StorageLocationsPage() {
           <select
             value={selectedType}
             onChange={(e) => setSelectedType(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Types</option>
             <option value="storage">Storage</option>
@@ -304,53 +305,53 @@ export default function StorageLocationsPage() {
       </div>
 
       {/* Locations Table */}
-      <div className="bg-white rounded-lg shadow overflow-hidden">
+      <div className="bg-white rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Location Code</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Warehouse</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Zone</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Capacity</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Occupancy</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Utilization</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Items Stored</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                <th>Location Code</th>
+                <th>Warehouse</th>
+                <th>Zone</th>
+                <th>Type</th>
+                <th>Capacity</th>
+                <th>Occupancy</th>
+                <th>Utilization</th>
+                <th>Items Stored</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredLocations.map((location) => {
                 const utilization = location.capacity > 0 ? percentText(location.currentOccupancy, location.capacity, 1) : '0.0';
                 return (
-                  <tr key={location.id} className="hover:bg-gray-50">
-                    <td className="px-3 py-2 text-sm">
+                  <tr key={location.id}>
+                    <td>
                       <div className="font-medium text-gray-900">{location.locationCode}</div>
                       <div className="text-xs text-gray-500">{location.aisle && `Aisle ${location.aisle} - `}{location.rack && `Rack ${location.rack} - `}{location.bin && `Bin ${location.bin}`}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                    <td className="text-gray-900">
                       <div className="flex items-center space-x-1">
                         <Warehouse className="w-4 h-4 text-gray-400" />
                         <span>{location.warehouse}</span>
                       </div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">
+                    <td className="text-gray-600">
                       {location.zone}
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getTypeColor(location.locationType)}`}>
+                    <td>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getTypeColor(location.locationType)}`}>
                         {(location.locationType ?? '').toUpperCase()}
                       </span>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                    <td className="font-medium text-gray-900">
                       {location.capacity} m³
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                    <td className="font-medium text-gray-900">
                       {location.currentOccupancy} m³
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm">
+                    <td>
                       <div className="flex items-center space-x-2">
                         <div className="flex-1 bg-gray-200 rounded-full h-2 w-20">
                           <div
@@ -362,48 +363,48 @@ export default function StorageLocationsPage() {
                             style={{ width: `${utilization}%` }}
                           />
                         </div>
-                        <span className={`font-bold ${getOccupancyColor(parseFloat(utilization))}`}>
+                        <span className={`font-semibold ${getOccupancyColor(parseFloat(utilization))}`}>
                           {utilization}%
                         </span>
                       </div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                    <td className="font-medium text-gray-900">
                       {location.itemsStored}
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(location.status)}`}>
+                    <td>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(location.status)}`}>
                         {(location.status ?? '').toUpperCase()}
                       </span>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm">
+                    <td>
                       <div className="flex items-center space-x-2">
-                        <button onClick={() => openDialog('view', location)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                          <Eye className="w-4 h-4 text-gray-600" />
+                        <Button variant="outline" size="sm" onClick={() => openDialog('view', location)}>
+                          <Eye />
                           <span className="text-gray-700">View</span>
-                        </button>
-                        <button onClick={() => openDialog('edit', location)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                          <Edit2 className="w-4 h-4 text-gray-600" />
+                        </Button>
+                        <Button variant="outline" size="sm" onClick={() => openDialog('edit', location)}>
+                          <Edit2 />
                           <span className="text-gray-700">Edit</span>
-                        </button>
+                        </Button>
                       </div>
                     </td>
                   </tr>
                 );
               })}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
       {dialog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="mx-4 w-full max-w-xl rounded-lg bg-white p-4 space-y-3">
-            <h3 className="text-lg font-semibold">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40">
+          <div className="mx-3 w-full max-w-xl rounded-lg bg-white p-3 space-y-3">
+            <h3 className="text-sm font-semibold">
               {dialog.mode === 'create' ? 'Add Location' : dialog.mode === 'edit' ? `Edit ${dialog.location?.locationCode}` : dialog.location?.locationCode}
             </h3>
             <fieldset disabled={dialog.mode === 'view'} className="grid grid-cols-2 gap-3">
               <label className="text-sm">
                 <span className="mb-1 block font-medium text-gray-700">Warehouse</span>
-                <select className="w-full rounded-lg border px-3 py-2" value={form.warehouseId} onChange={(e) => setForm({ ...form, warehouseId: e.target.value })}>
+                <select className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={form.warehouseId} onChange={(e) => setForm({ ...form, warehouseId: e.target.value })}>
                   <option value="">Select...</option>
                   {warehouses.map((w) => (
                     <option key={w.id} value={w.id}>{w.warehouseName ?? w.name ?? w.warehouseCode ?? w.id}</option>
@@ -412,60 +413,60 @@ export default function StorageLocationsPage() {
               </label>
               <label className="text-sm">
                 <span className="mb-1 block font-medium text-gray-700">Type</span>
-                <select className="w-full rounded-lg border px-3 py-2" value={form.locationType} onChange={(e) => setForm({ ...form, locationType: e.target.value })}>
+                <select className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={form.locationType} onChange={(e) => setForm({ ...form, locationType: e.target.value })}>
                   {LOCATION_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
                 </select>
               </label>
               <label className="text-sm">
                 <span className="mb-1 block font-medium text-gray-700">Code</span>
-                <input className="w-full rounded-lg border px-3 py-2" value={form.locationCode} onChange={(e) => setForm({ ...form, locationCode: e.target.value })} />
+                <input className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={form.locationCode} onChange={(e) => setForm({ ...form, locationCode: e.target.value })} />
               </label>
               <label className="text-sm">
                 <span className="mb-1 block font-medium text-gray-700">Name</span>
-                <input className="w-full rounded-lg border px-3 py-2" value={form.locationName} onChange={(e) => setForm({ ...form, locationName: e.target.value })} />
+                <input className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={form.locationName} onChange={(e) => setForm({ ...form, locationName: e.target.value })} />
               </label>
               <label className="text-sm">
                 <span className="mb-1 block font-medium text-gray-700">Zone</span>
-                <input className="w-full rounded-lg border px-3 py-2" value={form.zone} onChange={(e) => setForm({ ...form, zone: e.target.value })} />
+                <input className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={form.zone} onChange={(e) => setForm({ ...form, zone: e.target.value })} />
               </label>
               <label className="text-sm">
                 <span className="mb-1 block font-medium text-gray-700">Aisle</span>
-                <input className="w-full rounded-lg border px-3 py-2" value={form.aisle} onChange={(e) => setForm({ ...form, aisle: e.target.value })} />
+                <input className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={form.aisle} onChange={(e) => setForm({ ...form, aisle: e.target.value })} />
               </label>
               <label className="text-sm">
                 <span className="mb-1 block font-medium text-gray-700">Rack</span>
-                <input className="w-full rounded-lg border px-3 py-2" value={form.rack} onChange={(e) => setForm({ ...form, rack: e.target.value })} />
+                <input className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={form.rack} onChange={(e) => setForm({ ...form, rack: e.target.value })} />
               </label>
               <label className="text-sm">
                 <span className="mb-1 block font-medium text-gray-700">Bin</span>
-                <input className="w-full rounded-lg border px-3 py-2" value={form.bin} onChange={(e) => setForm({ ...form, bin: e.target.value })} />
+                <input className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={form.bin} onChange={(e) => setForm({ ...form, bin: e.target.value })} />
               </label>
               <label className="text-sm">
                 <span className="mb-1 block font-medium text-gray-700">Max Capacity</span>
-                <input type="number" min={0} className="w-full rounded-lg border px-3 py-2" value={form.maxCapacity} onChange={(e) => setForm({ ...form, maxCapacity: e.target.value })} />
+                <input type="number" min={0} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={form.maxCapacity} onChange={(e) => setForm({ ...form, maxCapacity: e.target.value })} />
               </label>
             </fieldset>
             {formError && <p className="text-sm text-red-600">{formError}</p>}
             <div className="flex justify-between pt-2">
               <div>
                 {dialog.mode === 'edit' && dialog.location && (
-                  <button onClick={() => deleteLocation(dialog.location!)} className="rounded-lg border border-red-300 px-4 py-2 text-red-700 hover:bg-red-50">
+                  <Button variant="outline" onClick={() => deleteLocation(dialog.location!)} className="text-red-700">
                     Delete
-                  </button>
+                  </Button>
                 )}
               </div>
               <div className="flex gap-2">
-                <button onClick={() => setDialog(null)} className="rounded-lg border px-4 py-2 hover:bg-gray-50">
+                <Button variant="outline" onClick={() => setDialog(null)}>
                   {dialog.mode === 'view' ? 'Close' : 'Cancel'}
-                </button>
+                </Button>
                 {dialog.mode === 'view' ? (
-                  <button onClick={() => openDialog('edit', dialog.location)} className="rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">
+                  <Button onClick={() => openDialog('edit', dialog.location)}>
                     Edit
-                  </button>
+                  </Button>
                 ) : (
-                  <button onClick={saveLocation} disabled={saving} className="rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-50">
+                  <Button onClick={saveLocation} disabled={saving}>
                     {saving ? 'Saving...' : 'Save Location'}
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>

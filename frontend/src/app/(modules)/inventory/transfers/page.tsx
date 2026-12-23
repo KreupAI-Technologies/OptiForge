@@ -1,5 +1,7 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react'
 import { WarehouseOptions } from '@/components/ui/MasterOptions';
 import {
@@ -8,15 +10,12 @@ import {
   Eye,
   Edit,
   CheckCircle,
-  TrendingUp,
   Package,
   Truck,
   DollarSign,
-  ChevronLeft,
-  ChevronRight,
   Plus,
   Filter,
-  Trash2
+  Trash2,
 } from 'lucide-react'
 import {
   CreateTransferModal,
@@ -56,8 +55,6 @@ const InventoryTransfersPage = () => {
   const [searchQuery, setSearchQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [locationFilter, setLocationFilter] = useState('all')
-  const [currentPage, setCurrentPage] = useState(1)
-  const itemsPerPage = 10
 
   // Modal state hooks
   const [isCreateOpen, setIsCreateOpen] = useState(false)
@@ -154,25 +151,25 @@ const InventoryTransfersPage = () => {
       title: 'Pending Transfers',
       value: pendingCount.toString(),
       icon: Package,
-      gradient: 'from-orange-500 to-orange-600'
+      gradient: 'bg-orange-600'
     },
     {
       title: 'In Transit',
       value: inTransitCount.toString(),
       icon: Truck,
-      gradient: 'from-blue-500 to-blue-600'
+      gradient: 'bg-primary-600'
     },
     {
       title: 'Completed',
       value: completedCount.toString(),
       icon: CheckCircle,
-      gradient: 'from-green-500 to-green-600'
+      gradient: 'bg-green-600'
     },
     {
       title: 'Total Value',
       value: totalValue > 1000000 ? `₹${(totalValue / 1000000).toFixed(1)}M` : `₹${(totalValue / 1000).toFixed(0)}K`,
       icon: DollarSign,
-      gradient: 'from-purple-500 to-purple-600'
+      gradient: 'bg-primary-600'
     }
   ]
 
@@ -208,10 +205,6 @@ const InventoryTransfersPage = () => {
     return matchesSearch && matchesStatus && matchesLocation
   })
 
-  const totalPages = Math.ceil(filteredTransfers.length / itemsPerPage)
-  const startIndex = (currentPage - 1) * itemsPerPage
-  const endIndex = startIndex + itemsPerPage
-  const currentTransfers = filteredTransfers.slice(startIndex, endIndex)
 
   const historyTransfers: Transfer[] = transfers.map((t) => ({
     id: t.id,
@@ -512,7 +505,7 @@ const InventoryTransfersPage = () => {
       <div className="w-full min-h-screen px-3 py-2 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-          <p className="mt-4 text-gray-600">Loading transfers...</p>
+          <p className="mt-3 text-gray-600">Loading transfers...</p>
         </div>
       </div>
     )
@@ -523,12 +516,11 @@ const InventoryTransfersPage = () => {
       <div className="w-full min-h-screen px-3 py-2 flex items-center justify-center">
         <div className="text-center">
           <p className="text-red-600 mb-2">{error}</p>
-          <button
+          <Button
             onClick={fetchTransfers}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
           >
             Retry
-          </button>
+          </Button>
         </div>
       </div>
     )
@@ -536,42 +528,21 @@ const InventoryTransfersPage = () => {
 
   return (
     <div className="w-full min-h-screen px-3 py-2">
-      <div className="max-w-[1600px] space-y-3">
+      <div className="max-w-[1600px] space-y-2">
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
           {stats.map((stat, index) => {
-            const gradientMap: { [key: string]: string } = {
-              'from-orange-500 to-orange-600': 'from-orange-50 to-orange-100',
-              'from-blue-500 to-blue-600': 'from-blue-50 to-blue-100',
-              'from-green-500 to-green-600': 'from-green-50 to-green-100',
-              'from-purple-500 to-purple-600': 'from-purple-50 to-purple-100'
-            }
-            const borderMap: { [key: string]: string } = {
-              'from-orange-500 to-orange-600': 'border-orange-200',
-              'from-blue-500 to-blue-600': 'border-blue-200',
-              'from-green-500 to-green-600': 'border-green-200',
-              'from-purple-500 to-purple-600': 'border-purple-200'
-            }
-            const textMap: { [key: string]: { title: string; value: string } } = {
-              'from-orange-500 to-orange-600': { title: 'text-orange-600', value: 'text-orange-900' },
-              'from-blue-500 to-blue-600': { title: 'text-blue-600', value: 'text-blue-900' },
-              'from-green-500 to-green-600': { title: 'text-green-600', value: 'text-green-900' },
-              'from-purple-500 to-purple-600': { title: 'text-purple-600', value: 'text-purple-900' }
-            }
-            const iconColor = gradientMap[stat.gradient].includes('orange') ? 'text-orange-600' :
-                            gradientMap[stat.gradient].includes('blue') ? 'text-blue-600' :
-                            gradientMap[stat.gradient].includes('green') ? 'text-green-600' : 'text-purple-600'
             return (
               <div
                 key={index}
-                className={`bg-gradient-to-br ${gradientMap[stat.gradient]} rounded-lg p-3 border ${borderMap[stat.gradient]}`}
+                className="rounded-lg border border-gray-200 bg-white p-3"
               >
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className={`text-sm font-medium ${textMap[stat.gradient].title}`}>{stat.title}</p>
-                    <p className={`text-2xl font-bold mt-1 ${textMap[stat.gradient].value}`}>{stat.value}</p>
+                    <p className="text-xs text-gray-600">{stat.title}</p>
+                    <p className="mt-0.5 text-xl font-semibold tabular-nums text-gray-900">{stat.value}</p>
                   </div>
-                  <stat.icon className={`h-8 w-8 ${iconColor}`} />
+                  <stat.icon className="h-4 w-4 text-gray-400" />
                 </div>
               </div>
             )
@@ -579,35 +550,34 @@ const InventoryTransfersPage = () => {
         </div>
 
         <div className="flex justify-between items-center">
-          <h1 className="text-2xl font-bold text-gray-900">Inventory Transfers</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Inventory Transfers</h1>
           <div className="flex gap-3">
-            <button
+            <Button
+              variant="outline"
               onClick={handleViewHistory}
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
             >
-              <Filter className="w-4 h-4" />
+              <Filter />
               View History
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={handleExport}
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
             >
-              <Download className="w-4 h-4" />
+              <Download />
               Export Report
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleCreateTransfer}
               disabled={submitting}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <Plus className="w-4 h-4" />
+              <Plus />
               Create Transfer
-            </button>
+            </Button>
           </div>
         </div>
 
         {actionError && (
-          <div className="flex items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+          <div className="flex items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             <span>{actionError}</span>
             <button
               onClick={() => setActionError(null)}
@@ -619,23 +589,23 @@ const InventoryTransfersPage = () => {
         )}
 
         {/* Filters and Search */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex flex-col lg:flex-row gap-2">
             <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
               <input
                 type="text"
                 placeholder="Search by transfer ID or warehouse..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div className="flex gap-2">
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Status</option>
                 <option value="draft">Draft</option>
@@ -647,7 +617,7 @@ const InventoryTransfersPage = () => {
               <select
                 value={locationFilter}
                 onChange={(e) => setLocationFilter(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All From Locations</option>
                 <WarehouseOptions valueKey="name" />
@@ -657,126 +627,134 @@ const InventoryTransfersPage = () => {
         </div>
 
         {/* Table */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
           <div className="overflow-x-auto overflow-y-auto max-h-[calc(100vh-24rem)]">
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b border-gray-200">
+            <DataGrid search={false}>
+              <thead>
                 <tr>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                  <th>
                     Transfer ID
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                  <th>
                     From Warehouse
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                  <th>
                     To Warehouse
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                  <th>
                     Items Count
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                  <th>
                     Total Quantity
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                  <th>
                     Transfer Date
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                  <th>
                     Expected Delivery
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                  <th>
                     Status
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                  <th>
                     Initiated By
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                  <th>
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
-                {currentTransfers.map((transfer) => (
+              <tbody>
+                {filteredTransfers.map((transfer) => (
                   <tr
                     key={transfer.id}
-                    className="hover:bg-gray-50 transition-colors cursor-pointer"
+                    className="cursor-pointer"
                     onClick={() => handleViewTransfer(transfer)}
                   >
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm font-medium text-gray-900">{transfer.transferId}</div>
+                    <td>
+                      <div className="font-medium text-gray-900">{transfer.transferId}</div>
                     </td>
-                    <td className="px-3 py-2">
-                      <div className="text-sm text-gray-900">{transfer.fromWarehouse}</div>
+                    <td>
+                      <div className="text-gray-900">{transfer.fromWarehouse}</div>
                     </td>
-                    <td className="px-3 py-2">
-                      <div className="text-sm text-gray-900">{transfer.toWarehouse}</div>
+                    <td>
+                      <div className="text-gray-900">{transfer.toWarehouse}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900 font-medium">{transfer.itemsCount} items</div>
+                    <td>
+                      <div className="text-gray-900 font-medium">{transfer.itemsCount} items</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900 font-medium">{(transfer.totalQuantity ?? 0).toLocaleString()}</div>
+                    <td>
+                      <div className="text-gray-900 font-medium">{(transfer.totalQuantity ?? 0).toLocaleString()}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-600">{transfer.transferDate}</div>
+                    <td>
+                      <div className="text-gray-600">{transfer.transferDate}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-600">{transfer.expectedDelivery}</div>
+                    <td>
+                      <div className="text-gray-600">{transfer.expectedDelivery}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <span className={`inline-flex px-2.5 py-1 rounded-full text-xs font-medium ${getStatusColor(transfer.status)}`}>
+                    <td>
+                      <span className={`inline-flex px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(transfer.status)}`}>
                         {(transfer.status ?? '').replace('_', ' ').charAt(0).toUpperCase() + (transfer.status ?? '').replace('_', ' ').slice(1)}
                       </span>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">{transfer.initiatedBy}</div>
+                    <td>
+                      <div className="text-gray-900">{transfer.initiatedBy}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
+                    <td>
                       <div className="flex items-center gap-2">
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={(e) => {
                             e.stopPropagation()
                             handleViewTransfer(transfer)
                           }}
-                          className="p-1 text-blue-600 hover:bg-blue-50 rounded transition-colors"
+                          className="h-7 w-7"
                           title="View Details"
                         >
-                          <Eye className="w-4 h-4" />
-                        </button>
-                        <button
+                          <Eye />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={(e) => {
                             e.stopPropagation()
                             handleViewTransfer(transfer)
                             setTimeout(() => handleEdit(), 100)
                           }}
-                          className="p-1 text-gray-600 hover:bg-gray-50 rounded transition-colors"
+                          className="h-7 w-7"
                           title="Edit Transfer"
                         >
-                          <Edit className="w-4 h-4" />
-                        </button>
+                          <Edit />
+                        </Button>
                         {transfer.status === 'draft' && (
                           <>
-                            <button
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={(e) => {
                                 e.stopPropagation()
                                 handleApprove(transfer.id)
                               }}
-                              className="p-1 text-green-600 hover:bg-green-50 rounded transition-colors"
+                              className="h-7 w-7"
                               title="Approve Transfer"
                             >
-                              <CheckCircle className="w-4 h-4" />
-                            </button>
-                            <button
+                              <CheckCircle />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={(e) => {
                                 e.stopPropagation()
                                 if (confirm(`Delete transfer ${transfer.transferId}? This action cannot be undone.`)) {
                                   handleDelete(transfer.id)
                                 }
                               }}
-                              className="p-1 text-red-600 hover:bg-red-50 rounded transition-colors"
+                              className="text-red-700 h-7 w-7"
                               title="Delete Transfer"
                             >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
+                              <Trash2 />
+                            </Button>
                           </>
                         )}
                       </div>
@@ -784,48 +762,10 @@ const InventoryTransfersPage = () => {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
 
           {/* Pagination */}
-          <div className="bg-gray-50 px-3 py-2 border-t border-gray-200">
-            <div className="flex items-center justify-between">
-              <div className="text-sm text-gray-600">
-                Showing {startIndex + 1} to {Math.min(endIndex, filteredTransfers.length)} of {filteredTransfers.length} transfers
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-                  disabled={currentPage === 1}
-                  className="p-2 rounded-lg border border-gray-300 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <div className="flex gap-1">
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                    <button
-                      key={page}
-                      onClick={() => setCurrentPage(page)}
-                      className={`px-3 py-1 rounded-lg text-sm font-medium transition-colors ${
-                        currentPage === page
-                          ? 'bg-blue-600 text-white'
-                          : 'text-gray-600 hover:bg-gray-100'
-                      }`}
-                    >
-                      {page}
-                    </button>
-                  ))}
-                </div>
-                <button
-                  onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-                  disabled={currentPage === totalPages}
-                  className="p-2 rounded-lg border border-gray-300 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          </div>
         </div>
 
         {/* Modal Components */}

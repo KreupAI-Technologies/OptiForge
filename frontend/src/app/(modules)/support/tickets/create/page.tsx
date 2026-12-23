@@ -11,7 +11,7 @@ function Form() {
 
 export default function CreateTicketPage() {
   return (
-    <div className="p-4 bg-gray-50 min-h-screen">
+    <div className="p-3">
       <Suspense fallback={<p className="text-sm text-gray-500">Loading…</p>}>
         <Form />
       </Suspense>

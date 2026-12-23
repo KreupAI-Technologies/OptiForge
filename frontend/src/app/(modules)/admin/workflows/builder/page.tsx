@@ -116,10 +116,10 @@ export default function WorkflowBuilder() {
     };
 
     return (
-        <div className="h-[calc(100vh-100px)] flex flex-col gap-4">
+        <div className="h-[calc(100vh-100px)] flex flex-col gap-3">
             <div className="flex justify-between items-center">
                 <div className="flex flex-col gap-1">
-                    <h1 className="text-2xl font-bold">Workflow Designer</h1>
+                    <h1 className="text-xl font-semibold">Workflow Designer</h1>
                     {message && (
                         <span
                             className={
@@ -138,7 +138,7 @@ export default function WorkflowBuilder() {
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="Workflow name"
-                        className="border rounded-md px-3 py-1 text-sm bg-background"
+                        className="h-8 rounded border border-gray-300 px-2 text-sm"
                         aria-label="Workflow name"
                     />
                     <Button onClick={addNode} variant="outline" disabled={loading}>
@@ -158,7 +158,7 @@ export default function WorkflowBuilder() {
             <div className="flex-1 border rounded-lg overflow-hidden bg-background relative">
                 {loading && (
                     <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/60">
-                        <Loader2 className="h-6 w-6 animate-spin" />
+                        <Loader2 className="h-4 w-4 animate-spin" />
                     </div>
                 )}
                 <ReactFlow

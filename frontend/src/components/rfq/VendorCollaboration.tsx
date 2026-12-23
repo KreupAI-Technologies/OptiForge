@@ -1,6 +1,6 @@
 'use client'
 
-import { Users } from 'lucide-react'
+import { DataGrid } from '@/components/data-grid';
 import type { RfqTabProps } from './rfq-tab'
 import { when } from './rfq-tab'
 
@@ -24,43 +24,42 @@ export default function VendorCollaboration({ rfqs }: RfqTabProps) {
     )
 
   return (
-    <div className="space-y-3">
-      <div className="bg-white shadow-lg p-3">
-        <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
-          <Users className="h-8 w-8 text-blue-600" />
+    <div className="space-y-2">
+      <div className="bg-white p-3">
+        <h1 className="text-xl font-semibold text-gray-900">
           Vendor Collaboration
-        </h2>
+        </h1>
         <p className="text-gray-600 mt-1">Invited vendors on open RFQs and whether they have quoted</p>
       </div>
       {rows.length === 0 ? (
-        <div className="bg-white shadow p-6 text-center text-sm text-gray-500">No vendors invited on open RFQs.</div>
+        <div className="bg-white p-3 text-center text-sm text-gray-500">No vendors invited on open RFQs.</div>
       ) : (
-        <div className="bg-white shadow overflow-x-auto">
-          <table className="min-w-full text-sm">
-            <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500">
+        <div className="bg-white overflow-x-auto">
+          <DataGrid emptyText={null}>
+            <thead className="text-gray-500">
               <tr>
-                <th className="px-3 py-2">RFQ</th>
-                <th className="px-3 py-2">Vendor</th>
-                <th className="px-3 py-2">Sent</th>
-                <th className="px-3 py-2">Deadline</th>
-                <th className="px-3 py-2">Response</th>
+                <th>RFQ</th>
+                <th>Vendor</th>
+                <th>Sent</th>
+                <th>Deadline</th>
+                <th>Response</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody>
               {rows.map((r) => (
                 <tr key={r.key}>
-                  <td className="px-3 py-2 font-medium">{r.rfq}</td>
-                  <td className="px-3 py-2">
+                  <td className="font-medium">{r.rfq}</td>
+                  <td>
                     {r.vendor}
                     {r.email && <div className="text-xs text-gray-500">{r.email}</div>}
                   </td>
-                  <td className="px-3 py-2">{when(r.sentAt)}</td>
-                  <td className="px-3 py-2">{r.deadline || '—'}</td>
-                  <td className="px-3 py-2">{r.quote}</td>
+                  <td>{when(r.sentAt)}</td>
+                  <td>{r.deadline || '—'}</td>
+                  <td>{r.quote}</td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       )}
     </div>

@@ -1,11 +1,13 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react';
 import { AfterSalesPartsService } from '@/services/after-sales-parts.service';
 import { apiErrorMessage } from '@/services/after-sales-knowledge.service';
 import { useRouter } from 'next/navigation';
-import { Search, Eye, Edit, Plus, Package, TrendingUp, TrendingDown, BarChart3, PieChart, Calendar, User, MapPin, Wrench, FileText, Download, Filter, Clock, AlertTriangle, CheckCircle } from 'lucide-react';
+import { Search, Eye, Edit, Plus, Package, TrendingUp, User, MapPin, FileText, Download, Filter, AlertTriangle, CheckCircle } from 'lucide-react';
 
 interface PartsConsumption {
   id: string;
@@ -240,7 +242,7 @@ export default function PartsConsumptionPage() {
     const avgCustomerSatisfaction = consumptions
       .filter(c => c.customerSatisfaction)
       .reduce((sum, c) => sum + (c.customerSatisfaction || 0), 0) / 
-      consumptions.filter(c => c.customerSatisfaction).length;
+      (consumptions.filter(c => c.customerSatisfaction).length || 1);
     const billableConsumptions = consumptions.filter(c => c.billable).length;
 
     return {
@@ -256,29 +258,28 @@ export default function PartsConsumptionPage() {
   const stats = calculateStats();
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Parts Consumption</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Parts Consumption</h1>
           <p className="text-gray-600">Track and analyze parts usage across service operations</p>
         </div>
         <div className="flex gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={() => setShowFilters(!showFilters)}
-            className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
           >
-            <Filter className="w-4 h-4" />
+            <Filter />
             Filters
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => router.push('/after-sales-service/parts/requisition')}
             title="Consumption is recorded when approved requisitions are issued from stock"
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
-            <Plus className="w-4 h-4" />
+            <Plus />
             Issue Parts
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -288,9 +289,9 @@ export default function PartsConsumptionPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Records</p>
-              <p className="text-2xl font-bold text-gray-900">{consumptions.length}</p>
+              <p className="text-xl font-semibold text-gray-900">{consumptions.length}</p>
             </div>
-            <FileText className="w-8 h-8 text-blue-600" />
+            <FileText className="w-5 h-5 text-blue-600" />
           </div>
         </div>
         
@@ -298,9 +299,9 @@ export default function PartsConsumptionPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Value</p>
-              <p className="text-2xl font-bold text-gray-900">₹{((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K</p>
             </div>
-            <TrendingUp className="w-8 h-8 text-green-600" />
+            <TrendingUp className="w-5 h-5 text-green-600" />
           </div>
         </div>
         
@@ -308,9 +309,9 @@ export default function PartsConsumptionPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Items Consumed</p>
-              <p className="text-2xl font-bold text-gray-900">{stats.totalItems}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.totalItems}</p>
             </div>
-            <Package className="w-8 h-8 text-blue-600" />
+            <Package className="w-5 h-5 text-blue-600" />
           </div>
         </div>
         
@@ -318,9 +319,9 @@ export default function PartsConsumptionPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Emergency</p>
-              <p className="text-2xl font-bold text-red-600">{stats.emergencyConsumptions}</p>
+              <p className="text-xl font-semibold text-red-600">{stats.emergencyConsumptions}</p>
             </div>
-            <AlertTriangle className="w-8 h-8 text-red-600" />
+            <AlertTriangle className="w-5 h-5 text-red-600" />
           </div>
         </div>
         
@@ -328,9 +329,9 @@ export default function PartsConsumptionPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Warranty</p>
-              <p className="text-2xl font-bold text-blue-600">{stats.warrantyConsumptions}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.warrantyConsumptions}</p>
             </div>
-            <CheckCircle className="w-8 h-8 text-blue-600" />
+            <CheckCircle className="w-5 h-5 text-blue-600" />
           </div>
         </div>
         
@@ -338,9 +339,9 @@ export default function PartsConsumptionPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Avg Satisfaction</p>
-              <p className="text-2xl font-bold text-green-600">{Number(stats.avgCustomerSatisfaction ?? 0).toFixed(1)}</p>
+              <p className="text-xl font-semibold text-green-600">{Number(stats.avgCustomerSatisfaction ?? 0).toFixed(1)}</p>
             </div>
-            <TrendingUp className="w-8 h-8 text-green-600" />
+            <TrendingUp className="w-5 h-5 text-green-600" />
           </div>
         </div>
       </div>
@@ -349,17 +350,17 @@ export default function PartsConsumptionPage() {
       <div className="space-y-2">
         <div className="flex gap-2">
           <div className="flex-1 relative">
-            <Search className="w-5 h-5 absolute left-3 top-3 text-gray-400" />
+            <Search className="w-4 h-4 absolute left-3 top-3 text-gray-400" />
             <input
               type="text"
               placeholder="Search consumption records..."
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
           <select
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
             value={selectedDateRange}
             onChange={(e) => setSelectedDateRange(e.target.value)}
           >
@@ -369,7 +370,7 @@ export default function PartsConsumptionPage() {
             <option value="all">All Time</option>
           </select>
           <select
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
           >
@@ -378,18 +379,18 @@ export default function PartsConsumptionPage() {
             <option value="totalItems">Sort by Items</option>
             <option value="department">Sort by Department</option>
           </select>
-          <button
+          <Button
+            variant="outline"
             onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
-            className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
           >
             {sortOrder === 'asc' ? '↑' : '↓'}
-          </button>
+          </Button>
         </div>
 
         {showFilters && (
           <div className="bg-gray-50 p-3 rounded-lg grid grid-cols-1 md:grid-cols-4 gap-2">
             <select
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
               value={selectedDepartment}
               onChange={(e) => setSelectedDepartment(e.target.value)}
             >
@@ -402,7 +403,7 @@ export default function PartsConsumptionPage() {
             </select>
             
             <select
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
               value={selectedJobType}
               onChange={(e) => setSelectedJobType(e.target.value)}
             >
@@ -416,7 +417,7 @@ export default function PartsConsumptionPage() {
             </select>
             
             <select
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
               value={selectedConsumptionType}
               onChange={(e) => setSelectedConsumptionType(e.target.value)}
             >
@@ -429,7 +430,8 @@ export default function PartsConsumptionPage() {
             </select>
             
             <div className="flex gap-2">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => {
                   setSearchTerm('');
                   setSelectedDepartment('all');
@@ -437,26 +439,26 @@ export default function PartsConsumptionPage() {
                   setSelectedConsumptionType('all');
                   setSelectedDateRange('7days');
                 }}
-                className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50"
+                className="flex-1"
               >
                 Reset filters
-              </button>
+              </Button>
             </div>
           </div>
         )}
       </div>
 
       {isLoading && (
-        <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">Loading consumption…</div>
+        <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading consumption…</div>
       )}
       {loadError && !isLoading && (
-        <div className="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <span>{loadError}</span>
           <button onClick={load} className="font-medium underline">Retry</button>
         </div>
       )}
       {!isLoading && !loadError && consumptions.length === 0 && (
-        <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No consumption recorded yet. It is recorded when approved requisitions are issued from stock.
         </div>
       )}
@@ -464,42 +466,42 @@ export default function PartsConsumptionPage() {
       {/* Consumption Records Table */}
       <div className="bg-white rounded-lg border overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50">
+          <DataGrid search={false} emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Consumption Details
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Technician & Job
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Items & Value
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Customer & Location
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Type & Status
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Performance
                 </th>
-                <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="text-right">
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody>
               {sortedConsumptions.map((consumption) => (
                 <tr 
                   key={consumption.id} 
-                  className="hover:bg-gray-50 cursor-pointer"
+                  className="cursor-pointer"
                   onClick={() => handleConsumptionClick(consumption)}
                 >
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div className="space-y-1">
-                      <div className="text-sm font-medium text-gray-900">{consumption.consumptionId}</div>
+                      <div className="font-medium text-gray-900">{consumption.consumptionId}</div>
                       <div className="text-xs text-gray-500">
                         {dateText(consumption.consumptionDate)}
                       </div>
@@ -511,16 +513,16 @@ export default function PartsConsumptionPage() {
                       )}
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div className="space-y-1">
-                      <div className="flex items-center text-sm font-medium text-gray-900">
+                      <div className="flex items-center font-medium text-gray-900">
                         <User className="w-4 h-4 mr-1" />
                         {consumption.consumedBy}
                       </div>
-                      <div className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getDepartmentColor(consumption.department)}`}>
+                      <div className={`inline-flex px-1.5 py-0.5 text-xs font-semibold rounded ${getDepartmentColor(consumption.department)}`}>
                         {consumption.department}
                       </div>
-                      <div className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getJobTypeColor(consumption.jobType)}`}>
+                      <div className={`inline-flex px-1.5 py-0.5 text-xs font-semibold rounded ${getJobTypeColor(consumption.jobType)}`}>
                         {(consumption.jobType ?? '').toUpperCase()}
                       </div>
                       <div className="text-xs text-gray-500">
@@ -528,12 +530,12 @@ export default function PartsConsumptionPage() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div className="space-y-1">
-                      <div className="text-sm font-medium text-gray-900">
+                      <div className="font-medium text-gray-900">
                         {consumption.totalItems} items
                       </div>
-                      <div className="text-sm font-medium text-gray-900">
+                      <div className="font-medium text-gray-900">
                         ₹{((Number(consumption.totalValue) || 0) / 1000).toFixed(1)}K
                       </div>
                       <div className="text-xs text-gray-500">
@@ -546,19 +548,16 @@ export default function PartsConsumptionPage() {
                       )}
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div className="space-y-1">
                       {consumption.customerName ? (
                         <>
-                          <div className="text-sm font-medium text-gray-900">
+                          <div className="font-medium text-gray-900">
                             {consumption.customerName}
-                          </div>
-                          <div className="text-xs text-gray-500">
-                            ID: {consumption.customerId}
                           </div>
                         </>
                       ) : (
-                        <div className="text-sm text-gray-500">Internal Job</div>
+                        <div className="text-gray-500">Internal Job</div>
                       )}
                       <div className="flex items-center text-xs text-gray-500">
                         <MapPin className="w-3 h-3 mr-1" />
@@ -571,12 +570,12 @@ export default function PartsConsumptionPage() {
                       )}
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div className="space-y-1">
-                      <div className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getConsumptionTypeColor(consumption.consumptionType)}`}>
+                      <div className={`inline-flex px-1.5 py-0.5 text-xs font-semibold rounded ${getConsumptionTypeColor(consumption.consumptionType)}`}>
                         {(consumption.consumptionType ?? '').toUpperCase()}
                       </div>
-                      <div className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getCompletionStatusColor(consumption.completionStatus)}`}>
+                      <div className={`inline-flex px-1.5 py-0.5 text-xs font-semibold rounded ${getCompletionStatusColor(consumption.completionStatus)}`}>
                         {(consumption.completionStatus ?? '').toUpperCase()}
                       </div>
                       <div className="text-xs text-gray-500 capitalize">
@@ -584,11 +583,11 @@ export default function PartsConsumptionPage() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div className="space-y-1">
                       {consumption.customerSatisfaction && (
                         <>
-                          <div className="text-sm font-medium text-green-600">
+                          <div className="font-medium text-green-600">
                             {Number(consumption.customerSatisfaction ?? 0).toFixed(1)} ★
                           </div>
                           <div className="text-xs text-gray-500">Customer Rating</div>
@@ -601,7 +600,7 @@ export default function PartsConsumptionPage() {
                       )}
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-right text-sm font-medium">
+                  <td className="text-right font-medium">
                     <div className="flex items-center justify-end gap-2">
                       <button
                         onClick={(e) => {
@@ -609,7 +608,6 @@ export default function PartsConsumptionPage() {
                           router.push(`/after-sales-service/parts/consumption/view/${consumption.id}`);
                         }}
                         className="text-blue-600 hover:text-blue-900"
-                       
                       >
                         <Eye className="w-4 h-4" />
                       </button>
@@ -619,7 +617,6 @@ export default function PartsConsumptionPage() {
                           router.push(`/after-sales-service/parts/consumption/edit/${consumption.id}`);
                         }}
                         className="text-gray-600 hover:text-gray-900"
-                       
                       >
                         <Edit className="w-4 h-4" />
                       </button>
@@ -630,7 +627,6 @@ export default function PartsConsumptionPage() {
                         }}
                         title="Download CSV"
                         className="text-green-600 hover:text-green-900"
-                       
                       >
                         <Download className="w-4 h-4" />
                       </button>
@@ -639,16 +635,16 @@ export default function PartsConsumptionPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* Consumption Details Modal */}
       {showConsumptionModal && selectedConsumption && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-3 z-50">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center p-3 z-50">
           <div className="bg-white rounded-lg p-3 w-full  max-h-[90vh] overflow-y-auto">
-            <div className="flex justify-between items-center mb-3">
-              <h2 className="text-xl font-bold text-gray-900">Consumption Details</h2>
+            <div className="flex justify-between items-center mb-2">
+              <h2 className="text-base font-semibold text-gray-900">Consumption Details</h2>
               <button
                 onClick={() => setShowConsumptionModal(false)}
                 className="text-gray-400 hover:text-gray-600"
@@ -657,11 +653,11 @@ export default function PartsConsumptionPage() {
               </button>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
               {/* Basic Information */}
               <div className="space-y-2">
-                <h3 className="text-lg font-semibold text-gray-900">Basic Information</h3>
-                <div className="bg-gray-50 p-3 rounded-lg space-y-3">
+                <h3 className="text-sm font-semibold text-gray-900">Basic Information</h3>
+                <div className="bg-gray-50 p-3 rounded-lg space-y-2">
                   <div className="flex justify-between">
                     <span className="text-gray-600">Consumption ID:</span>
                     <span className="font-medium">{selectedConsumption.consumptionId}</span>
@@ -676,13 +672,13 @@ export default function PartsConsumptionPage() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-600">Department:</span>
-                    <span className={`px-2 py-1 text-xs font-semibold rounded-full ${getDepartmentColor(selectedConsumption.department)}`}>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${getDepartmentColor(selectedConsumption.department)}`}>
                       {selectedConsumption.department}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-600">Job Type:</span>
-                    <span className={`px-2 py-1 text-xs font-semibold rounded-full ${getJobTypeColor(selectedConsumption.jobType)}`}>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${getJobTypeColor(selectedConsumption.jobType)}`}>
                       {(selectedConsumption.jobType ?? '').toUpperCase()}
                     </span>
                   </div>
@@ -691,8 +687,8 @@ export default function PartsConsumptionPage() {
 
               {/* Job Details */}
               <div className="space-y-2">
-                <h3 className="text-lg font-semibold text-gray-900">Job Details</h3>
-                <div className="bg-gray-50 p-3 rounded-lg space-y-3">
+                <h3 className="text-sm font-semibold text-gray-900">Job Details</h3>
+                <div className="bg-gray-50 p-3 rounded-lg space-y-2">
                   {selectedConsumption.workOrderNumber && (
                     <div className="flex justify-between">
                       <span className="text-gray-600">Work Order:</span>
@@ -711,7 +707,7 @@ export default function PartsConsumptionPage() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-600">Status:</span>
-                    <span className={`px-2 py-1 text-xs font-semibold rounded-full ${getCompletionStatusColor(selectedConsumption.completionStatus)}`}>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${getCompletionStatusColor(selectedConsumption.completionStatus)}`}>
                       {(selectedConsumption.completionStatus ?? '').toUpperCase()}
                     </span>
                   </div>
@@ -724,8 +720,8 @@ export default function PartsConsumptionPage() {
 
               {/* Financial Summary */}
               <div className="space-y-2">
-                <h3 className="text-lg font-semibold text-gray-900">Financial Summary</h3>
-                <div className="bg-gray-50 p-3 rounded-lg space-y-3">
+                <h3 className="text-sm font-semibold text-gray-900">Financial Summary</h3>
+                <div className="bg-gray-50 p-3 rounded-lg space-y-2">
                   <div className="flex justify-between">
                     <span className="text-gray-600">Total Items:</span>
                     <span className="font-medium">{selectedConsumption.totalItems}</span>
@@ -755,52 +751,52 @@ export default function PartsConsumptionPage() {
 
               {/* Consumed Items */}
               <div className="lg:col-span-3 space-y-2">
-                <h3 className="text-lg font-semibold text-gray-900">Consumed Items</h3>
+                <h3 className="text-sm font-semibold text-gray-900">Consumed Items</h3>
                 <div className="bg-gray-50 rounded-lg overflow-hidden">
-                  <table className="w-full">
-                    <thead className="bg-gray-100">
+                  <DataGrid search={false} emptyText={null}>
+                    <thead>
                       <tr>
-                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Part</th>
-                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Quantity</th>
-                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Cost</th>
-                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Stock Impact</th>
-                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Reason</th>
-                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Notes</th>
+                        <th>Part</th>
+                        <th>Quantity</th>
+                        <th>Cost</th>
+                        <th>Stock Impact</th>
+                        <th>Reason</th>
+                        <th>Notes</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-200">
+                    <tbody>
                       {(selectedConsumption.items ?? []).map((item) => (
                         <tr key={item.id}>
-                          <td className="px-4 py-2">
+                          <td>
                             <div>
-                              <div className="text-sm font-medium text-gray-900">{item.partNumber}</div>
+                              <div className="font-medium text-gray-900">{item.partNumber}</div>
                               <div className="text-xs text-gray-500">{item.partName}</div>
                               <div className="text-xs text-gray-500">{item.manufacturer}</div>
                             </div>
                           </td>
-                          <td className="px-4 py-2">
-                            <div className="text-sm font-medium text-gray-900">{item.quantityConsumed}</div>
+                          <td>
+                            <div className="font-medium text-gray-900">{item.quantityConsumed}</div>
                             {item.warranty && (
                               <div className="text-xs text-green-600">Under Warranty</div>
                             )}
                           </td>
-                          <td className="px-4 py-2">
-                            <div className="text-sm">
+                          <td>
+                            <div>
                               <div>₹{(item.unitCost ?? 0).toLocaleString()}</div>
                               <div className="text-gray-500">Total: ₹{(item.totalCost ?? 0).toLocaleString()}</div>
                             </div>
                           </td>
-                          <td className="px-4 py-2">
-                            <div className="text-sm">
+                          <td>
+                            <div>
                               <div>Before: {item.stockBefore}</div>
                               <div>After: {item.stockAfter}</div>
                             </div>
                           </td>
-                          <td className="px-4 py-2">
+                          <td>
                             <div className="text-xs text-gray-600 capitalize">{(item.reason ?? '').replace('_', ' ')}</div>
                             <div className="text-xs text-gray-500 capitalize">{item.replacementType}</div>
                           </td>
-                          <td className="px-4 py-2">
+                          <td>
                             <div className="text-xs text-gray-600">{item.notes}</div>
                             {item.batchNumber && (
                               <div className="text-xs text-blue-600">Batch: {item.batchNumber}</div>
@@ -809,14 +805,14 @@ export default function PartsConsumptionPage() {
                         </tr>
                       ))}
                     </tbody>
-                  </table>
+                  </DataGrid>
                 </div>
               </div>
 
               {/* Notes */}
               {selectedConsumption.notes && (
                 <div className="lg:col-span-3 space-y-2">
-                  <h3 className="text-lg font-semibold text-gray-900">Notes</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">Notes</h3>
                   <div className="bg-gray-50 p-3 rounded-lg">
                     <p className="text-gray-700">{selectedConsumption.notes}</p>
                   </div>
@@ -824,25 +820,23 @@ export default function PartsConsumptionPage() {
               )}
             </div>
 
-            <div className="flex justify-end gap-3 mt-6">
-              <button
+            <div className="flex justify-end gap-3 mt-3">
+              <Button
+                variant="outline"
                 onClick={() => setShowConsumptionModal(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
               >
                 Close
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() => router.push(`/after-sales-service/parts/consumption/edit/${selectedConsumption.id}`)}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
               >
                 Edit Record
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() => router.push(`/after-sales-service/parts/consumption/view/${selectedConsumption.id}`)}
-                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
               >
                 View Full Details
-              </button>
+              </Button>
             </div>
           </div>
         </div>

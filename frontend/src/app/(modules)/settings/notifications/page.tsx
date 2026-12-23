@@ -1,8 +1,10 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Bell, ChevronLeft, Loader2, AlertCircle, CheckCircle } from 'lucide-react';
+import { ChevronLeft, Loader2, AlertCircle, CheckCircle } from 'lucide-react';
 import { ItAdminService } from '@/services/it-admin.service';
 
 type Channel = 'email' | 'inApp' | 'sms';
@@ -78,77 +80,73 @@ export default function NotificationSettingsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-3">
+    <div className="p-3">
       <div className="w-full max-w-4xl">
         <Link href="/settings" className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 mb-2">
           <ChevronLeft className="w-4 h-4" /> Back to Settings
         </Link>
-        <div className="flex items-center gap-3 mb-8">
-          <div className="p-2 bg-green-100 rounded-lg">
-            <Bell className="w-6 h-6 text-green-600" />
-          </div>
+        <div className="flex items-center gap-3 mb-2">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Notification Preferences</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Notification Preferences</h1>
             <p className="text-gray-600">Choose how you receive alerts for each category</p>
           </div>
         </div>
 
         {error && (
-          <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             <AlertCircle className="w-4 h-4" />
             <span>{error}</span>
           </div>
         )}
 
-        <div className="bg-white rounded-lg shadow border border-gray-200 overflow-hidden">
+        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
           {loading ? (
-            <div className="flex items-center gap-2 text-gray-500 p-6">
+            <div className="flex items-center gap-2 text-gray-500 p-3">
               <Loader2 className="w-4 h-4 animate-spin" />
               <span className="text-sm">Loading preferences…</span>
             </div>
           ) : (
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b border-gray-200">
+            <DataGrid>
+              <thead>
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Category</th>
-                  <th className="px-4 py-3 text-center text-xs font-semibold text-gray-700 uppercase tracking-wider">Email</th>
-                  <th className="px-4 py-3 text-center text-xs font-semibold text-gray-700 uppercase tracking-wider">In-App</th>
-                  <th className="px-4 py-3 text-center text-xs font-semibold text-gray-700 uppercase tracking-wider">SMS</th>
+                  <th>Category</th>
+                  <th className="text-center">Email</th>
+                  <th className="text-center">In-App</th>
+                  <th className="text-center">SMS</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody>
                 {categories.map((cat) => (
-                  <tr key={cat.id} className="hover:bg-gray-50">
-                    <td className="px-4 py-3">
+                  <tr key={cat.id}>
+                    <td>
                       <p className="font-medium text-gray-900">{cat.name}</p>
-                      <p className="text-sm text-gray-500">{cat.description}</p>
+                      <p className="text-gray-500">{cat.description}</p>
                     </td>
                     {(['email', 'inApp', 'sms'] as Channel[]).map((ch) => (
-                      <td key={ch} className="px-4 py-3 text-center">
+                      <td key={ch} className="text-center">
                         <input
                           type="checkbox"
                           checked={cat[ch]}
                           onChange={() => toggle(cat.id, ch)}
-                          className="w-5 h-5 text-green-600 border-gray-300 rounded focus:ring-green-500 cursor-pointer"
+                          className="w-5 h-5 text-green-600 border-gray-300 rounded cursor-pointer"
                         />
                       </td>
                     ))}
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           )}
         </div>
 
-        <div className="mt-6 flex items-center gap-3">
-          <button
+        <div className="mt-3 flex items-center gap-3">
+          <Button
             onClick={handleSave}
             disabled={saving || loading}
-            className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 flex items-center gap-2"
           >
             {saving && <Loader2 className="w-4 h-4 animate-spin" />}
             Save Preferences
-          </button>
+          </Button>
           {saved && (
             <span className="inline-flex items-center gap-1 text-sm text-green-700">
               <CheckCircle className="w-4 h-4" /> Preferences saved

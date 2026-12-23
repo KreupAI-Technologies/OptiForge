@@ -1,8 +1,9 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, Calendar, Save, Clock, Mail, Users, FileText } from 'lucide-react'
+import { ArrowLeft, Save, Clock, Mail, FileText } from 'lucide-react';
 import { estimationReportScheduleService } from '@/services/estimation-report-schedule.service'
 
 export default function ScheduleReportPage() {
@@ -68,7 +69,7 @@ export default function ScheduleReportPage() {
   }
 
   return (
-    <div className="w-full h-full flex flex-col bg-gray-50">
+    <div className="w-full h-full flex flex-col">
       <div className="flex-none bg-white border-b border-gray-200 px-3 py-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -76,31 +77,29 @@ export default function ScheduleReportPage() {
               onClick={handleBack}
               className="flex items-center gap-2 text-gray-600 hover:text-gray-900"
             >
-              <ArrowLeft className="w-5 h-5" />
+              <ArrowLeft className="w-4 h-4" />
               Back
             </button>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Schedule Report</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Schedule Report</h1>
               <p className="text-sm text-gray-500 mt-1">Set up automated report generation and delivery</p>
             </div>
           </div>
-          <button
+          <Button
             onClick={handleSave}
             disabled={saving}
-            className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:opacity-60"
           >
-            <Save className="w-4 h-4" />
+            <Save />
             {saving ? 'Saving...' : 'Save Schedule'}
-          </button>
+          </Button>
         </div>
       </div>
 
       <div className="flex-1 overflow-auto p-3">
-        <div className="w-full space-y-3">
+        <div className="w-full space-y-2">
           {/* Report Selection */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <FileText className="w-5 h-5 text-blue-600" />
+            <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Report Details
             </h2>
 
@@ -112,7 +111,7 @@ export default function ScheduleReportPage() {
                 <select
                   value={reportType}
                   onChange={(e) => setReportType(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select Report Type</option>
                   {reportTypes.map(type => (
@@ -128,7 +127,7 @@ export default function ScheduleReportPage() {
                 <select
                   value={format}
                   onChange={(e) => setFormat(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="pdf">PDF</option>
                   <option value="excel">Excel</option>
@@ -141,8 +140,7 @@ export default function ScheduleReportPage() {
 
           {/* Schedule Configuration */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Calendar className="w-5 h-5 text-green-600" />
+            <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Schedule Configuration
             </h2>
 
@@ -154,7 +152,7 @@ export default function ScheduleReportPage() {
                 <select
                   value={frequency}
                   onChange={(e) => setFrequency(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="daily">Daily</option>
                   <option value="weekly">Weekly</option>
@@ -171,7 +169,7 @@ export default function ScheduleReportPage() {
                   <select
                     value={dayOfWeek}
                     onChange={(e) => setDayOfWeek(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="monday">Monday</option>
                     <option value="tuesday">Tuesday</option>
@@ -192,7 +190,7 @@ export default function ScheduleReportPage() {
                   <select
                     value={dayOfMonth}
                     onChange={(e) => setDayOfMonth(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     {Array.from({ length: 28 }, (_, i) => i + 1).map(day => (
                       <option key={day} value={day.toString()}>{day}</option>
@@ -210,7 +208,7 @@ export default function ScheduleReportPage() {
                   type="time"
                   value={time}
                   onChange={(e) => setTime(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -218,8 +216,7 @@ export default function ScheduleReportPage() {
 
           {/* Recipients */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Mail className="w-5 h-5 text-purple-600" />
+            <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Recipients
             </h2>
 
@@ -233,7 +230,7 @@ export default function ScheduleReportPage() {
                   onChange={(e) => setRecipients(e.target.value)}
                   rows={3}
                   placeholder="Enter email addresses separated by commas&#10;e.g., manager@company.com, team@company.com"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
                 <p className="text-xs text-gray-500 mt-1">Separate multiple email addresses with commas</p>
               </div>
@@ -244,7 +241,7 @@ export default function ScheduleReportPage() {
                     type="checkbox"
                     checked={isActive}
                     onChange={(e) => setIsActive(e.target.checked)}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+                    className="w-4 h-4 text-blue-600 border-gray-300 rounded"
                   />
                   <span className="text-sm text-gray-700">Active (schedule is enabled)</span>
                 </label>
@@ -253,8 +250,8 @@ export default function ScheduleReportPage() {
           </div>
 
           {/* Summary */}
-          <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-3 border border-blue-200">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Schedule Summary</h3>
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Schedule Summary</h3>
             <div className="space-y-2 text-sm">
               <div className="flex items-start gap-2">
                 <FileText className="w-4 h-4 text-blue-600 mt-0.5" />
@@ -286,21 +283,20 @@ export default function ScheduleReportPage() {
           </div>
 
           {/* Action Buttons */}
-          <div className="flex justify-end gap-3 pb-6">
-            <button
+          <div className="flex justify-end gap-3 pb-3">
+            <Button
+              variant="outline"
               onClick={handleBack}
-              className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleSave}
               disabled={saving}
-              className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:opacity-60"
             >
-              <Save className="w-4 h-4" />
+              <Save />
               {saving ? 'Saving...' : 'Save Schedule'}
-            </button>
+            </Button>
           </div>
         </div>
       </div>

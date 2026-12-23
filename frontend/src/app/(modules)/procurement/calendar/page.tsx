@@ -1,12 +1,26 @@
 'use client'
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react'
 import {
-  Calendar, ChevronLeft, ChevronRight, Package, Truck, FileText,
-  Clock, AlertCircle, CheckCircle, MapPin, User, Filter, Plus,
-  Search, Download, Settings, List, Grid, Info, X, Edit, Trash2,
-  Bell, ArrowRight, Tag, Building2, CalendarDays, Eye
-} from 'lucide-react'
+  ChevronLeft,
+  ChevronRight,
+  Truck,
+  FileText,
+  Clock,
+  CheckCircle,
+  MapPin,
+  User,
+  Plus,
+  Search,
+  Download,
+  Settings,
+  List,
+  X,
+  Edit,
+  Trash2,
+  Eye,
+} from 'lucide-react';
 import Link from 'next/link'
 import { procurementCalendarService, UpsertCalendarEventPayload } from '@/services/procurement-calendar.service'
 import { purchaseOrderService } from '@/services/purchase-order.service'
@@ -89,7 +103,7 @@ function EventForm({
 
   const input = 'w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500'
   return (
-    <form onSubmit={submit} className="p-6 space-y-2">
+    <form onSubmit={submit} className="p-3 space-y-2">
       {err && <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{err}</div>}
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">Event Title *</label>
@@ -145,12 +159,12 @@ function EventForm({
         <textarea value={form.description} onChange={(e) => set('description', e.target.value)} rows={2} className={input} />
       </div>
       <div className="flex gap-3 pt-2">
-        <button type="submit" disabled={saving} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+        <Button type="submit" disabled={saving}>
           {saving ? 'Saving…' : initial?.id ? 'Save Event' : 'Add Event'}
-        </button>
-        <button type="button" onClick={onCancel} className="px-4 py-2 border rounded-lg hover:bg-gray-50">
+        </Button>
+        <Button variant="outline" type="button" onClick={onCancel}>
           Cancel
-        </button>
+        </Button>
       </div>
     </form>
   )
@@ -369,27 +383,28 @@ export default function ProcurementCalendar() {
     .slice(0, 5)
 
   const EventModal = () => (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-lg max-w-2xl w-full mx-4">
-        <div className="p-6 border-b">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+      <div className="bg-white rounded-lg max-w-2xl w-full mx-3">
+        <div className="p-3 border-b">
           <div className="flex justify-between items-center">
-            <h3 className="text-lg font-semibold">
+            <h3 className="text-sm font-semibold">
               {editing ? 'Edit Event' : selectedEvent ? 'Event Details' : 'Add New Event'}
             </h3>
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={closeModal}
-              className="p-2 hover:bg-gray-100 rounded-lg"
             >
-              <X className="h-5 w-5" />
-            </button>
+              <X />
+            </Button>
           </div>
         </div>
 
         {selectedEvent && !editing ? (
-          <div className="p-6">
-            {actionError && <div className="mb-3 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>}
-            <div className="mb-3">
-              <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium ${
+          <div className="p-3">
+            {actionError && <div className="mb-2 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>}
+            <div className="mb-2">
+              <div className={`inline-flex items-center gap-2 px-1.5 py-0.5 rounded text-xs font-medium ${
                 eventTypes[selectedEvent.type as keyof typeof eventTypes].color
               }`}>
                 {React.createElement(eventTypes[selectedEvent.type as keyof typeof eventTypes].icon, {
@@ -399,7 +414,7 @@ export default function ProcurementCalendar() {
               </div>
             </div>
 
-            <h2 className="text-xl font-semibold mb-2">{selectedEvent.title}</h2>
+            <h2 className="text-base font-semibold mb-2">{selectedEvent.title}</h2>
 
             <div className="space-y-2">
               <div className="grid grid-cols-2 gap-2">
@@ -435,7 +450,7 @@ export default function ProcurementCalendar() {
               {selectedEvent.value && (
                 <div>
                   <label className="text-sm text-gray-500">Value</label>
-                  <p className="font-medium text-lg">₹{(selectedEvent.value ?? 0).toLocaleString('en-IN')}</p>
+                  <p className="font-medium text-base">₹{(selectedEvent.value ?? 0).toLocaleString('en-IN')}</p>
                 </div>
               )}
 
@@ -459,40 +474,40 @@ export default function ProcurementCalendar() {
             </div>
 
             {selectedEvent.description && <p className="mt-3 text-sm text-gray-700">{selectedEvent.description}</p>}
-            <div className="flex gap-3 mt-6">
+            <div className="flex gap-3 mt-3">
               {selectedEvent.poId ? (
                 <Link
                   href={`/procurement/purchase-orders/view/${selectedEvent.poId}`}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
+                  className={buttonVariants()}
                 >
-                  <Eye className="h-4 w-4" />
+                  <Eye />
                   Open Purchase Order
                 </Link>
               ) : (
                 <>
-                  <button
+                  <Button
                     onClick={() => setEditing(true)}
-                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
                   >
-                    <Edit className="h-4 w-4" />
+                    <Edit />
                     Edit Event
-                  </button>
+                  </Button>
                   {selectedEvent.status !== 'completed' && (
-                    <button
+                    <Button
+                      variant="outline"
                       onClick={completeSelected}
-                      className="px-4 py-2 border rounded-lg hover:bg-gray-50 flex items-center gap-2"
                     >
-                      <CheckCircle className="h-4 w-4" />
+                      <CheckCircle />
                       Mark Completed
-                    </button>
+                    </Button>
                   )}
-                  <button
+                  <Button
+                    variant="outline"
                     onClick={deleteSelected}
-                    className="px-4 py-2 border border-red-300 text-red-600 rounded-lg hover:bg-red-50 flex items-center gap-2"
+                    className="text-red-700"
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 />
                     Delete
-                  </button>
+                  </Button>
                 </>
               )}
             </div>
@@ -512,25 +527,25 @@ export default function ProcurementCalendar() {
   )
 
   return (
-    <div className="min-h-screen bg-gray-50 p-3">
+    <div className="p-3">
       {/* Header */}
-      <div className="bg-white rounded-lg shadow-sm p-3 mb-3">
+      <div className="bg-white rounded-lg p-3 mb-3">
         <div className="flex justify-between items-center mb-3">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Procurement Calendar</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Procurement Calendar</h1>
             <p className="text-gray-600 mt-1">Track deliveries, deadlines, and procurement events</p>
           </div>
           <div className="flex gap-3">
             <div className="relative">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setShowSettings((v) => !v)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 border rounded-lg hover:bg-gray-50"
               >
-                <Settings className="h-5 w-5 text-gray-600" />
+                <Settings />
                 <span className="text-gray-700">Settings</span>
-              </button>
+              </Button>
               {showSettings && (
-                <div className="absolute right-0 z-20 mt-2 w-72 rounded-lg border bg-white p-3 shadow-lg">
+                <div className="absolute right-0 z-20 mt-2 w-72 rounded-lg border bg-white p-3 shadow-xl">
                   <label className="flex items-start gap-2 text-sm text-gray-700">
                     <input
                       type="checkbox"
@@ -546,21 +561,20 @@ export default function ProcurementCalendar() {
                 </div>
               )}
             </div>
-            <button onClick={downloadEvents} className="inline-flex items-center gap-1.5 px-3 py-2 border rounded-lg hover:bg-gray-50">
-              <Download className="h-5 w-5 text-gray-600" />
+            <Button variant="outline" onClick={downloadEvents}>
+              <Download />
               <span className="text-gray-700">Download</span>
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => {
                 setSelectedEvent(null)
                 setEditing(false)
                 setShowEventModal(true)
               }}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               Add Event
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -586,7 +600,7 @@ export default function ProcurementCalendar() {
             <select
               value={filterType}
               onChange={(e) => setFilterType(e.target.value)}
-              className="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Events</option>
               <option value="delivery">Deliveries</option>
@@ -597,42 +611,44 @@ export default function ProcurementCalendar() {
               <option value="payment">Payments</option>
             </select>
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
                 type="text"
                 placeholder="Search events..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-2">
         {/* Calendar View */}
         <div className="lg:col-span-3">
-          <div className="bg-white rounded-lg shadow-sm">
+          <div className="bg-white rounded-lg">
             {/* Calendar Header */}
-            <div className="p-4 border-b flex justify-between items-center">
-              <button
+            <div className="p-3 border-b flex justify-between items-center">
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => navigateMonth('prev')}
-                className="p-2 hover:bg-gray-100 rounded-lg"
               >
-                <ChevronLeft className="h-5 w-5" />
-              </button>
-              <h2 className="text-lg font-semibold">{monthYear}</h2>
-              <button
+                <ChevronLeft />
+              </Button>
+              <h2 className="text-base font-semibold">{monthYear}</h2>
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => navigateMonth('next')}
-                className="p-2 hover:bg-gray-100 rounded-lg"
               >
-                <ChevronRight className="h-5 w-5" />
-              </button>
+                <ChevronRight />
+              </Button>
             </div>
 
             {/* Calendar Grid */}
-            <div className="p-4">
+            <div className="p-3">
               {/* Weekday Headers */}
               <div className="grid grid-cols-7 gap-1 mb-2">
                 {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
@@ -657,7 +673,7 @@ export default function ProcurementCalendar() {
                       className={`min-h-[100px] p-2 border rounded-lg cursor-pointer transition-colors ${
                         day.isCurrentMonth
                           ? 'bg-white hover:bg-gray-50'
-                          : 'bg-gray-50 text-gray-400'
+                          : 'bg-gray-50 text-gray-700'
                       } ${isToday ? 'ring-2 ring-blue-500' : ''} ${
                         selectedDate?.toDateString() === day.fullDate.toDateString()
                           ? 'bg-blue-50'
@@ -705,14 +721,13 @@ export default function ProcurementCalendar() {
         </div>
 
         {/* Sidebar */}
-        <div className="space-y-3">
+        <div className="space-y-2">
           {/* Today's Events */}
-          <div className="bg-white rounded-lg shadow-sm p-3">
-            <h3 className="text-lg font-semibold mb-2 flex items-center gap-2">
-              <CalendarDays className="h-5 w-5 text-blue-600" />
+          <div className="bg-white rounded-lg p-3">
+            <h3 className="text-sm font-semibold mb-2 flex items-center gap-2">
               Today's Schedule
             </h3>
-            <div className="space-y-3">
+            <div className="space-y-2">
               {getEventsForDate(new Date()).length > 0 ? (
                 getEventsForDate(new Date()).map((event) => (
                   <div
@@ -739,12 +754,11 @@ export default function ProcurementCalendar() {
           </div>
 
           {/* Upcoming Events */}
-          <div className="bg-white rounded-lg shadow-sm p-3">
-            <h3 className="text-lg font-semibold mb-2 flex items-center gap-2">
-              <Clock className="h-5 w-5 text-amber-600" />
+          <div className="bg-white rounded-lg p-3">
+            <h3 className="text-sm font-semibold mb-2 flex items-center gap-2">
               Upcoming Events
             </h3>
-            <div className="space-y-3">
+            <div className="space-y-2">
               {upcomingEvents.map((event) => (
                 <div
                   key={event.id}
@@ -773,8 +787,8 @@ export default function ProcurementCalendar() {
           </div>
 
           {/* Event Legend */}
-          <div className="bg-white rounded-lg shadow-sm p-3">
-            <h3 className="text-lg font-semibold mb-2">Event Types</h3>
+          <div className="bg-white rounded-lg p-3">
+            <h3 className="text-sm font-semibold mb-2">Event Types</h3>
             <div className="space-y-2">
               {Object.entries(eventTypes).map(([type, config]) => (
                 <div key={type} className="flex items-center gap-3">

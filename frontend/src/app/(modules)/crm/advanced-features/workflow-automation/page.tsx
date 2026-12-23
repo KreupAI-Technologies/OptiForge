@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { WorkflowBuilder } from '@/components/crm';
@@ -53,7 +54,7 @@ function toWorkflow(r: any): Workflow {
 
 export default function WorkflowAutomationPage() {
   return (
-    <Suspense fallback={<div className="p-4 text-sm text-gray-500">Loading…</div>}>
+    <Suspense fallback={<div className="p-3 text-sm text-gray-500">Loading…</div>}>
       <WorkflowAutomation />
     </Suspense>
   );
@@ -152,10 +153,10 @@ function WorkflowAutomation() {
           Back to Advanced Features
         </button>
 
-        {error && <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
-        {notice && <div className="mb-3 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">{notice}</div>}
+        {error && <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
+        {notice && <div className="mb-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">{notice}</div>}
 
-        <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-2">
           <div className="bg-white rounded-lg border border-gray-200 p-3 h-fit">
             <div className="flex items-center justify-between mb-2">
               <h3 className="font-semibold text-gray-900">Lead workflows</h3>
@@ -184,7 +185,7 @@ function WorkflowAutomation() {
           </div>
 
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h2 className="text-xl font-bold text-gray-900 mb-2">Workflow Automation Builder</h2>
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Workflow Automation Builder</h2>
             <p className="text-gray-600 mb-2">
               Active workflows run when a lead is created or updated: conditions are checked against the lead and the actions are carried out.
             </p>
@@ -243,16 +244,16 @@ function WorkflowTestDialog({ workflow, onClose }: { workflow: Workflow; onClose
     <Shell title={`Test "${workflow.name}"`} subtitle="A dry run changes nothing" onClose={onClose} onSubmit={dryRun} submitLabel="Dry run" busy={busy} error={error} wide>
       <label className="block text-sm">
         Sample lead (JSON)
-        <textarea rows={8} className="w-full border border-gray-300 rounded-lg px-3 py-2 font-mono text-xs" value={record} onChange={(e) => setRecord(e.target.value)} />
+        <textarea rows={8} className="py-1.5 w-full font-mono rounded border border-gray-300 px-2 text-sm" value={record} onChange={(e) => setRecord(e.target.value)} />
       </label>
       <div className="flex gap-2 items-end">
         <label className="flex-1 text-sm">
           Or run on a real lead (id)
-          <input className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" value={leadId} onChange={(e) => setLeadId(e.target.value)} />
+          <input className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={leadId} onChange={(e) => setLeadId(e.target.value)} />
         </label>
-        <button type="button" onClick={runOnLead} disabled={busy} className="px-3 py-2 text-sm rounded-lg border border-orange-300 text-orange-700 disabled:opacity-50">
+        <Button variant="outline" type="button" onClick={runOnLead} disabled={busy}>
           Run now
-        </button>
+        </Button>
       </div>
       {result && (
         <div className="rounded-lg border border-gray-200 p-3 text-sm space-y-2">

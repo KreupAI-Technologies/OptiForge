@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateText, percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
@@ -403,11 +405,11 @@ export default function BudgetsPage() {
 
   const getStatusBadge = (status: string) => {
     const styles = {
-      Draft: 'bg-gray-500/20 text-gray-400 border-gray-500/50',
-      Approved: 'bg-blue-500/20 text-blue-400 border-blue-500/50',
-      Active: 'bg-green-500/20 text-green-400 border-green-500/50',
-      Locked: 'bg-orange-500/20 text-orange-400 border-orange-500/50',
-      Closed: 'bg-red-500/20 text-red-400 border-red-500/50'
+      Draft: 'bg-gray-500/20 text-gray-600 border-gray-500/50',
+      Approved: 'bg-blue-50 text-blue-700 border-blue-200',
+      Active: 'bg-green-50 text-green-700 border-green-200',
+      Locked: 'bg-orange-50 text-orange-700 border-orange-200',
+      Closed: 'bg-red-50 text-red-700 border-red-200'
     };
     const icons = {
       Draft: Edit,
@@ -419,7 +421,7 @@ export default function BudgetsPage() {
     const Icon = lookup(icons, status);
 
     return (
-      <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium border ${styles[status as keyof typeof styles]}`}>
+      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium border ${styles[status as keyof typeof styles]}`}>
         <Icon className="w-3 h-3" />
         {status}
       </span>
@@ -428,14 +430,14 @@ export default function BudgetsPage() {
 
   const getBudgetTypeBadge = (type: string) => {
     const colors = {
-      Operating: 'bg-blue-500/20 text-blue-400',
-      Capital: 'bg-purple-500/20 text-purple-400',
-      Cash: 'bg-green-500/20 text-green-400',
-      Master: 'bg-orange-500/20 text-orange-400'
+      Operating: 'bg-blue-50 text-blue-700',
+      Capital: 'bg-purple-50 text-purple-700',
+      Cash: 'bg-green-50 text-green-700',
+      Master: 'bg-orange-50 text-orange-700'
     };
 
     return (
-      <span className={`px-2 py-1 rounded-full text-xs font-medium ${colors[type as keyof typeof colors]}`}>
+      <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${colors[type as keyof typeof colors]}`}>
         {type}
       </span>
     );
@@ -446,7 +448,7 @@ export default function BudgetsPage() {
   };
 
   const getUtilizationColor = (spent: number, total: number) => {
-    const percent = (spent / total) * 100;
+    const percent = (spent / (total || 1)) * 100;
     if (percent > 100) return 'bg-red-500';
     if (percent > 90) return 'bg-orange-500';
     if (percent > 75) return 'bg-yellow-500';
@@ -454,122 +456,121 @@ export default function BudgetsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-green-900 to-gray-900 p-3">
-      <div className="w-full space-y-3">
+    <div className="p-3 bg-white">
+      <div className="w-full space-y-2">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-white mb-2">Budget Management</h1>
-            <p className="text-gray-400">Create, track, and manage organizational budgets</p>
+            <h1 className="text-xl font-semibold text-gray-900 mb-2">Budget Management</h1>
+            <p className="text-gray-600">Create, track, and manage organizational budgets</p>
           </div>
-          <button
+          <Button
             onClick={handleCreateBudget}
-            className="flex items-center gap-2 px-3 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors shadow-lg"
           >
-            <Plus className="w-5 h-5" />
+            <Plus />
             Create Budget
-          </button>
+          </Button>
         </div>
 
         {isLoading && (
-          <div className="flex items-center gap-2 rounded-lg border border-blue-500/40 bg-blue-500/10 px-4 py-3 text-sm text-blue-300">
+          <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
             <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-400 border-t-transparent" />
             Loading budgets…
           </div>
         )}
         {loadError && !isLoading && (
-          <div className="flex items-center gap-2 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+          <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             <AlertCircle className="h-4 w-4" />
             {loadError}
           </div>
         )}
         {actionError && (
-          <div className="flex items-center justify-between gap-2 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+          <div className="flex items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             <span className="flex items-center gap-2"><AlertCircle className="h-4 w-4" />{actionError}</span>
-            <button onClick={() => setActionError(null)} className="text-red-300 hover:text-red-100">✕</button>
+            <button onClick={() => setActionError(null)} className="text-red-700 hover:text-red-700">✕</button>
           </div>
         )}
         {actionInfo && (
-          <div className="flex items-center justify-between gap-2 rounded-lg border border-green-500/40 bg-green-500/10 px-4 py-3 text-sm text-green-300">
+          <div className="flex items-center justify-between gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">
             <span className="flex items-center gap-2"><CheckCircle className="h-4 w-4" />{actionInfo}</span>
-            <button onClick={() => setActionInfo(null)} className="text-green-300 hover:text-green-100">✕</button>
+            <button onClick={() => setActionInfo(null)} className="text-green-700 hover:text-green-700">✕</button>
           </div>
         )}
 
         {/* Statistics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-          <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-3 text-white shadow-lg">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Target className="w-8 h-8 opacity-80" />
-              <TrendingUp className="w-5 h-5" />
+              <Target className="w-4 h-4" />
+              <TrendingUp className="w-4 h-4" />
             </div>
-            <div className="text-2xl font-bold mb-1">{formatCurrency(totalBudgeted)}</div>
-            <div className="text-blue-100 text-sm">Total Budgeted</div>
-            <div className="mt-2 text-xs text-blue-100">
+            <div className="text-xl font-semibold mb-1">{formatCurrency(totalBudgeted)}</div>
+            <div className="text-blue-700 text-sm">Total Budgeted</div>
+            <div className="mt-2 text-xs text-blue-700">
               {budgets.filter(b => b.status === 'Active').length} active budgets
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl p-3 text-white shadow-lg">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <TrendingDown className="w-8 h-8 opacity-80" />
-              <AlertCircle className="w-5 h-5" />
+              <TrendingDown className="w-4 h-4" />
+              <AlertCircle className="w-4 h-4" />
             </div>
-            <div className="text-2xl font-bold mb-1">{formatCurrency(totalSpent)}</div>
-            <div className="text-orange-100 text-sm">Total Spent</div>
-            <div className="mt-2 text-xs text-orange-100">
+            <div className="text-xl font-semibold mb-1">{formatCurrency(totalSpent)}</div>
+            <div className="text-orange-700 text-sm">Total Spent</div>
+            <div className="mt-2 text-xs text-orange-700">
               {percentText(totalSpent, totalBudgeted, 1)}% utilized
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-xl p-3 text-white shadow-lg">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <CheckCircle className="w-8 h-8 opacity-80" />
-              <TrendingUp className="w-5 h-5" />
+              <CheckCircle className="w-4 h-4" />
+              <TrendingUp className="w-4 h-4" />
             </div>
-            <div className="text-2xl font-bold mb-1">{formatCurrency(totalRemaining)}</div>
-            <div className="text-green-100 text-sm">Total Remaining</div>
-            <div className="mt-2 text-xs text-green-100">Available for allocation</div>
+            <div className="text-xl font-semibold mb-1">{formatCurrency(totalRemaining)}</div>
+            <div className="text-green-700 text-sm">Total Remaining</div>
+            <div className="mt-2 text-xs text-green-700">Available for allocation</div>
           </div>
 
-          <div className="bg-gradient-to-br from-red-500 to-red-600 rounded-xl p-3 text-white shadow-lg">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <AlertCircle className="w-8 h-8 opacity-80" />
-              <XCircle className="w-5 h-5" />
+              <AlertCircle className="w-4 h-4" />
+              <XCircle className="w-4 h-4" />
             </div>
-            <div className="text-2xl font-bold mb-1">{overBudgetCount}</div>
-            <div className="text-red-100 text-sm">Over Budget</div>
-            <div className="mt-2 text-xs text-red-100">Requires attention</div>
+            <div className="text-xl font-semibold mb-1">{overBudgetCount}</div>
+            <div className="text-red-700 text-sm">Over Budget</div>
+            <div className="mt-2 text-xs text-red-700">Requires attention</div>
           </div>
         </div>
 
         {/* Filters */}
-        <div className="bg-gray-800/50 backdrop-blur-sm rounded-xl p-3 border border-gray-700">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex-1 min-w-[300px]">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 w-4 h-4" />
                 <input
                   type="text"
                   placeholder="Search by budget name, code, or department..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full pl-8 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               {yearFilter && (
-                <button onClick={() => setYearFilter('')} className="mt-2 text-xs text-green-400 hover:underline">
+                <button onClick={() => setYearFilter('')} className="mt-2 text-xs text-green-700 hover:underline">
                   Showing fiscal year {yearFilter} only. Show all years
                 </button>
               )}
             </div>
 
             <div className="flex items-center gap-2">
-              <Filter className="w-5 h-5 text-gray-400" />
+              <Filter className="w-4 h-4 text-gray-600" />
               <select
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
-                className="px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Types</option>
                 <option value="Operating">Operating</option>
@@ -580,11 +581,11 @@ export default function BudgetsPage() {
             </div>
 
             <div className="flex items-center gap-2">
-              <Filter className="w-5 h-5 text-gray-400" />
+              <Filter className="w-4 h-4 text-gray-600" />
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Status</option>
                 <option value="Draft">Draft</option>
@@ -596,11 +597,11 @@ export default function BudgetsPage() {
             </div>
 
             <div className="flex items-center gap-2">
-              <Filter className="w-5 h-5 text-gray-400" />
+              <Filter className="w-4 h-4 text-gray-600" />
               <select
                 value={departmentFilter}
                 onChange={(e) => setDepartmentFilter(e.target.value)}
-                className="px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Departments</option>
                 <option value="Operations">Operations</option>
@@ -614,32 +615,32 @@ export default function BudgetsPage() {
               </select>
             </div>
 
-            <button
+            <Button
+              variant="outline"
               onClick={handleExportBudgets}
               disabled={isExporting}
-              className="flex items-center gap-2 px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <Download className="w-4 h-4" />
+              <Download />
               {isExporting ? 'Exporting...' : 'Export'}
-            </button>
+            </Button>
           </div>
         </div>
 
         {/* Budgets Table */}
-        <div className="bg-gray-800/50 backdrop-blur-sm rounded-xl border border-gray-700 overflow-hidden">
+        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-900/50">
+            <DataGrid search={false} emptyText={null}>
+              <thead>
                 <tr>
-                  <th className="px-3 py-2 text-left text-sm font-semibold text-gray-300">Budget Details</th>
-                  <th className="px-3 py-2 text-left text-sm font-semibold text-gray-300">Type</th>
-                  <th className="px-3 py-2 text-left text-sm font-semibold text-gray-300">Department</th>
-                  <th className="px-3 py-2 text-right text-sm font-semibold text-gray-300">Total Budget</th>
-                  <th className="px-3 py-2 text-right text-sm font-semibold text-gray-300">Spent</th>
-                  <th className="px-3 py-2 text-right text-sm font-semibold text-gray-300">Remaining</th>
-                  <th className="px-3 py-2 text-center text-sm font-semibold text-gray-300">Utilization</th>
-                  <th className="px-3 py-2 text-center text-sm font-semibold text-gray-300">Status</th>
-                  <th className="px-3 py-2 text-center text-sm font-semibold text-gray-300">Actions</th>
+                  <th>Budget Details</th>
+                  <th>Type</th>
+                  <th>Department</th>
+                  <th className="text-right">Total Budget</th>
+                  <th className="text-right">Spent</th>
+                  <th className="text-right">Remaining</th>
+                  <th className="text-center">Utilization</th>
+                  <th className="text-center">Status</th>
+                  <th className="text-center">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -648,51 +649,51 @@ export default function BudgetsPage() {
                   const isOverBudget = budget.remaining < 0;
 
                   return (
-                    <tr key={budget.id} className="border-b border-gray-700 hover:bg-gray-800/50 transition-colors">
-                      <td className="px-3 py-2">
+                    <tr key={budget.id}>
+                      <td>
                         <div>
-                          <div className="font-medium text-white">{budget.budgetName}</div>
-                          <div className="text-sm text-gray-400 font-mono">{budget.budgetCode}</div>
+                          <div className="font-medium text-gray-900">{budget.budgetName}</div>
+                          <div className="text-gray-600 font-mono">{budget.budgetCode}</div>
                           <div className="text-xs text-gray-500 mt-1">
                             {dateText(budget.startDate)} - {dateText(budget.endDate)}
                           </div>
                         </div>
                       </td>
-                      <td className="px-3 py-2">
+                      <td>
                         {getBudgetTypeBadge(budget.budgetType)}
                       </td>
-                      <td className="px-3 py-2">
-                        <div className="text-white text-sm">{budget.department}</div>
-                        <div className="text-xs text-gray-400">{budget.costCenter}</div>
+                      <td>
+                        <div className="text-gray-900">{budget.department}</div>
+                        <div className="text-xs text-gray-600">{budget.costCenter}</div>
                       </td>
-                      <td className="px-3 py-2 text-right text-white font-medium">
+                      <td className="text-right text-gray-900 font-medium">
                         {formatCurrency(budget.totalBudget)}
                       </td>
-                      <td className="px-3 py-2 text-right">
-                        <div className={`font-medium ${isOverBudget ? 'text-red-400' : 'text-orange-400'}`}>
+                      <td className="text-right">
+                        <div className={`font-medium ${isOverBudget ? 'text-red-700' : 'text-orange-700'}`}>
                           {formatCurrency(budget.spent)}
                         </div>
                       </td>
-                      <td className="px-3 py-2 text-right">
-                        <div className={`font-medium ${isOverBudget ? 'text-red-400' : 'text-green-400'}`}>
+                      <td className="text-right">
+                        <div className={`font-medium ${isOverBudget ? 'text-red-700' : 'text-green-700'}`}>
                           {isOverBudget && '('}{formatCurrency(budget.remaining)}{isOverBudget && ')'}
                         </div>
                         {budget.variance !== 0 && (
-                          <div className={`text-xs mt-1 ${budget.variance > 0 ? 'text-green-400' : 'text-red-400'}`}>
+                          <div className={`text-xs mt-1 ${budget.variance > 0 ? 'text-green-700' : 'text-red-700'}`}>
                             Variance: {budget.variance > 0 && '+'}{formatCurrency(budget.variance)}
                           </div>
                         )}
                       </td>
-                      <td className="px-3 py-2">
+                      <td>
                         <div className="flex flex-col items-center">
-                          <span className={`text-sm font-medium mb-1 ${utilizationPercent > 100 ? 'text-red-400' :
-                              utilizationPercent > 90 ? 'text-orange-400' :
-                                utilizationPercent > 75 ? 'text-yellow-400' :
-                                  'text-green-400'
+                          <span className={`font-medium mb-1 ${utilizationPercent > 100 ? 'text-red-700' :
+                              utilizationPercent > 90 ? 'text-orange-700' :
+                                utilizationPercent > 75 ? 'text-yellow-700' :
+                                  'text-green-700'
                             }`}>
                             {utilizationPercent.toFixed(1)}%
                           </span>
-                          <div className="w-full bg-gray-700 rounded-full h-2">
+                          <div className="w-full bg-gray-100 rounded-full h-2">
                             <div
                               className={`h-2 rounded-full ${getUtilizationColor(budget.spent, budget.totalBudget)}`}
                               style={{ width: `${Math.min(utilizationPercent, 100)}%` }}
@@ -700,72 +701,84 @@ export default function BudgetsPage() {
                           </div>
                         </div>
                       </td>
-                      <td className="px-3 py-2 text-center">
+                      <td className="text-center">
                         {getStatusBadge(budget.status)}
                         {budget.revisions > 0 && (
-                          <div className="text-xs text-gray-400 mt-1">Rev {budget.revisions}</div>
+                          <div className="text-xs text-gray-600 mt-1">Rev {budget.revisions}</div>
                         )}
                       </td>
-                      <td className="px-3 py-2">
+                      <td>
                         <div className="flex items-center justify-center gap-2">
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => handleViewBudget(budget)}
-                            className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
+                            className="h-7 w-7"
                             title="View Budget Details"
                           >
-                            <Eye className="w-4 h-4 text-blue-400" />
-                          </button>
-                          <button
+                            <Eye />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => handleEditBudget(budget)}
-                            className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
+                            className="h-7 w-7"
                             title="Edit Budget"
                           >
-                            <Edit className="w-4 h-4 text-green-400" />
-                          </button>
-                          <button
+                            <Edit />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => handleCopyBudget(budget)}
-                            className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
+                            className="h-7 w-7"
                             title="Copy Budget"
                           >
-                            <Copy className="w-4 h-4 text-purple-400" />
-                          </button>
+                            <Copy />
+                          </Button>
                           {budget.status === 'Active' ? (
-                            <button
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={() => handleLockBudget(budget)}
-                              className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
+                              className="h-7 w-7"
                               title="Lock Budget"
                             >
-                              <Unlock className="w-4 h-4 text-orange-400" />
-                            </button>
+                              <Unlock />
+                            </Button>
                           ) : (
-                            <button
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={() => handleUnlockBudget(budget)}
-                              className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
+                              className="h-7 w-7"
                               title="Unlock Budget"
                             >
-                              <Lock className="w-4 h-4 text-gray-400" />
-                            </button>
+                              <Lock />
+                            </Button>
                           )}
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => handleDeleteBudget(budget)}
-                            className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
+                            className="h-7 w-7"
                             title="Delete Budget"
                           >
-                            <XCircle className="w-4 h-4 text-red-400" />
-                          </button>
+                            <XCircle />
+                          </Button>
                         </div>
                       </td>
                     </tr>
                   );
                 })}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
 
           {filteredBudgets.length === 0 && (
-            <div className="text-center py-12">
-              <Target className="w-16 h-16 text-gray-600 mb-2" />
-              <p className="text-gray-400 text-lg">No budgets found</p>
+            <div className="text-center py-3">
+              <Target className="w-4 h-4 text-gray-600 mb-2" />
+              <p className="text-gray-600 text-base">No budgets found</p>
               <p className="text-gray-500 text-sm mt-2">Try adjusting your search or filters</p>
             </div>
           )}
@@ -773,107 +786,107 @@ export default function BudgetsPage() {
 
         {/* Pagination */}
         {filteredBudgets.length > 0 && (
-          <div className="flex items-center justify-between bg-gray-800/50 backdrop-blur-sm rounded-xl p-3 border border-gray-700">
-            <div className="text-gray-400 text-sm">
+          <div className="flex items-center justify-between bg-white rounded-lg p-3 border border-gray-200">
+            <div className="text-gray-600 text-sm">
               Showing {Math.min((currentPage - 1) * itemsPerPage + 1, filteredBudgets.length)} - {Math.min(currentPage * itemsPerPage, filteredBudgets.length)} of {filteredBudgets.length} budgets
             </div>
             <div className="flex gap-2">
-              <button
+              <Button
+                variant="outline"
                 onClick={handlePreviousPage}
                 disabled={currentPage === 1}
-                className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Previous
-              </button>
+              </Button>
               {Array.from({ length: Math.ceil(filteredBudgets.length / itemsPerPage) }, (_, i) => i + 1).map(page => (
                 <button
                   key={page}
                   onClick={() => handlePageChange(page)}
                   className={`px-4 py-2 rounded-lg transition-colors ${currentPage === page
                       ? 'bg-green-600 text-white'
-                      : 'bg-gray-700 hover:bg-gray-600 text-white'
+                      : 'bg-gray-100 hover:bg-gray-200 text-gray-900'
                     }`}
                 >
                   {page}
                 </button>
               ))}
-              <button
+              <Button
+                variant="outline"
                 onClick={handleNextPage}
                 disabled={currentPage === Math.ceil(filteredBudgets.length / itemsPerPage)}
-                className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Next
-              </button>
+              </Button>
             </div>
           </div>
         )}
       </div>
 
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-lg rounded-xl border border-gray-700 bg-gray-800 p-6 shadow-2xl">
-            <h3 className="mb-4 text-lg font-semibold text-white">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="w-full max-w-lg rounded-lg border border-gray-200 bg-white p-3">
+            <h3 className="mb-2 text-sm font-semibold text-gray-900">
               {editingId ? 'Edit Budget' : 'Create Budget'}
             </h3>
             {formError && (
-              <div className="mb-3 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+              <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                 {formError}
               </div>
             )}
             <div className="grid grid-cols-2 gap-3">
               <div className="col-span-2">
-                <label className="mb-1 block text-xs font-medium text-gray-400">Budget Name *</label>
+                <label className="mb-1 block text-xs font-medium text-gray-600">Budget Name *</label>
                 <input
                   type="text"
                   value={form.budgetName}
                   onChange={(e) => setForm({ ...form, budgetName: e.target.value })}
-                  className="w-full rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-400">Budget Code</label>
+                <label className="mb-1 block text-xs font-medium text-gray-600">Budget Code</label>
                 <input
                   type="text"
                   value={form.budgetCode}
                   onChange={(e) => setForm({ ...form, budgetCode: e.target.value })}
                   placeholder="Auto if blank"
-                  className="w-full rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-400">Fiscal Year</label>
+                <label className="mb-1 block text-xs font-medium text-gray-600">Fiscal Year</label>
                 <input
                   type="text"
                   value={form.fiscalYear}
                   onChange={(e) => setForm({ ...form, fiscalYear: e.target.value })}
                   placeholder="2025-26"
-                  className="w-full rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-400">Department</label>
+                <label className="mb-1 block text-xs font-medium text-gray-600">Department</label>
                 <input
                   type="text"
                   value={form.department}
                   onChange={(e) => setForm({ ...form, department: e.target.value })}
-                  className="w-full rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-400">Cost Center</label>
+                <label className="mb-1 block text-xs font-medium text-gray-600">Cost Center</label>
                 <input
                   type="text"
                   value={form.costCenter}
                   onChange={(e) => setForm({ ...form, costCenter: e.target.value })}
-                  className="w-full rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-400">Budget Type</label>
+                <label className="mb-1 block text-xs font-medium text-gray-600">Budget Type</label>
                 <select
                   value={form.budgetType}
                   onChange={(e) => setForm({ ...form, budgetType: e.target.value as Budget['budgetType'] })}
-                  className="w-full rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="Operating">Operating</option>
                   <option value="Capital">Capital</option>
@@ -882,48 +895,47 @@ export default function BudgetsPage() {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-400">Total Budget *</label>
+                <label className="mb-1 block text-xs font-medium text-gray-600">Total Budget *</label>
                 <input
                   type="number"
                   value={form.totalBudget}
                   onChange={(e) => setForm({ ...form, totalBudget: e.target.value })}
-                  className="w-full rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-400">Start Date</label>
+                <label className="mb-1 block text-xs font-medium text-gray-600">Start Date</label>
                 <input
                   type="date"
                   value={form.startDate}
                   onChange={(e) => setForm({ ...form, startDate: e.target.value })}
-                  className="w-full rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-400">End Date</label>
+                <label className="mb-1 block text-xs font-medium text-gray-600">End Date</label>
                 <input
                   type="date"
                   value={form.endDate}
                   onChange={(e) => setForm({ ...form, endDate: e.target.value })}
-                  className="w-full rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
-            <div className="mt-5 flex justify-end gap-2">
-              <button
+            <div className="mt-3 flex justify-end gap-2">
+              <Button
+                variant="outline"
                 onClick={() => setShowModal(false)}
                 disabled={submitting}
-                className="rounded-lg border border-gray-600 px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 disabled:opacity-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSubmitBudget}
                 disabled={submitting}
-                className="rounded-lg bg-green-600 px-4 py-2 text-sm text-white hover:bg-green-700 disabled:opacity-50"
               >
                 {submitting ? 'Saving...' : editingId ? 'Update Budget' : 'Create Budget'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -931,18 +943,18 @@ export default function BudgetsPage() {
 
       {/* View Budget Modal (from already-fetched data) */}
       {viewBudget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl border border-gray-700 bg-gray-800 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-gray-700 px-5 py-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-lg border border-gray-200 bg-white">
+            <div className="flex items-center justify-between border-b border-gray-200 px-3 py-2">
               <div>
-                <h2 className="text-lg font-semibold text-white">{viewBudget.budgetName}</h2>
-                <p className="text-sm text-gray-400 font-mono">{viewBudget.budgetCode}</p>
+                <h2 className="text-base font-semibold text-gray-900">{viewBudget.budgetName}</h2>
+                <p className="text-sm text-gray-600 font-mono">{viewBudget.budgetCode}</p>
               </div>
-              <button onClick={() => setViewBudget(null)} className="p-1 rounded-lg hover:bg-gray-700 text-gray-400" title="Close">
-                <X className="w-5 h-5" />
-              </button>
+              <Button variant="ghost" size="icon" onClick={() => setViewBudget(null)} title="Close">
+                <X />
+              </Button>
             </div>
-            <div className="px-5 py-4 grid grid-cols-2 gap-3 text-sm">
+            <div className="px-3 py-2 grid grid-cols-2 gap-2 text-sm">
               {[
                 ['Type', viewBudget.budgetType],
                 ['Fiscal Year', viewBudget.fiscalYear || '-'],
@@ -959,13 +971,13 @@ export default function BudgetsPage() {
                 ['Approved By', viewBudget.approvedBy || 'Pending'],
               ].map(([label, value]) => (
                 <div key={label}>
-                  <div className="text-gray-400">{label}</div>
-                  <div className="font-medium text-white">{value}</div>
+                  <div className="text-gray-600">{label}</div>
+                  <div className="font-medium text-gray-900">{value}</div>
                 </div>
               ))}
             </div>
-            <div className="flex justify-end border-t border-gray-700 px-5 py-3">
-              <button onClick={() => setViewBudget(null)} className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg">Close</button>
+            <div className="flex justify-end border-t border-gray-200 px-3 py-2">
+              <Button variant="outline" onClick={() => setViewBudget(null)}>Close</Button>
             </div>
           </div>
         </div>

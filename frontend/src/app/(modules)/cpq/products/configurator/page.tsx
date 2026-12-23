@@ -1,9 +1,10 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { AlertCircle, CheckCircle, ChevronLeft, ChevronRight, FileText, Settings } from 'lucide-react'
+import { AlertCircle, CheckCircle, ChevronLeft, ChevronRight, FileText } from 'lucide-react';
 import { crmService } from '@/services/crm.service'
 import {
   cpqProductService,
@@ -172,15 +173,15 @@ export default function CPQProductsConfiguratorPage() {
   const changed = () => config && setConfig({ ...config, status: 'draft' })
 
   return (
-    <div className="w-full p-3">
+    <div className="p-3">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold text-gray-900">
-            <Settings className="h-6 w-6 text-blue-600" /> Product Configurator
+          <h1 className="flex items-center gap-2 text-xl font-semibold text-gray-900">
+             Product Configurator
           </h1>
           <p className="text-sm text-gray-600">Choose options, let the server validate and price them, then quote</p>
         </div>
-        <select aria-label="Product" value={productId} onChange={(e) => setProductId(e.target.value)} className="rounded-lg border border-gray-300 px-3 py-2 text-sm">
+        <select aria-label="Product" value={productId} onChange={(e) => setProductId(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
           {products.length === 0 && <option value="">No configurable products</option>}
           {products.map((p) => (
             <option key={p.id} value={p.id}>
@@ -192,7 +193,7 @@ export default function CPQProductsConfiguratorPage() {
       <Notice notice={notice} onClose={() => setNotice(null)} />
 
       {products.length === 0 && (
-        <p className="rounded-lg border border-gray-200 bg-white p-4 text-sm text-gray-600">
+        <p className="rounded-lg border border-gray-200 bg-white p-3 text-sm text-gray-600">
           No active configurable products. Mark a product configurable in the{' '}
           <Link href="/cpq/products/catalog" className="text-blue-600 underline">
             catalog
@@ -206,16 +207,16 @@ export default function CPQProductsConfiguratorPage() {
       )}
 
       {product && (
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2 lg:grid-cols-3">
           <div className="lg:col-span-2">
             {/* Steps: one per option group, then review */}
-            <div className="mb-3 flex flex-wrap gap-2">
+            <div className="mb-2 flex flex-wrap gap-2">
               {groups.map((g, i) => (
                 <button
                   key={g.name}
                   type="button"
                   onClick={() => setStep(i)}
-                  className={`rounded-full px-3 py-1 text-xs font-medium ${
+                  className={`rounded px-1.5 py-0.5 text-xs font-medium ${
                     i === step ? 'bg-blue-600 text-white' : groupDone(g) ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'
                   }`}
                 >
@@ -226,13 +227,13 @@ export default function CPQProductsConfiguratorPage() {
               <button
                 type="button"
                 onClick={() => setStep(reviewStep)}
-                className={`rounded-full px-3 py-1 text-xs font-medium ${step === reviewStep ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700'}`}
+                className={`rounded px-1.5 py-0.5 text-xs font-medium ${step === reviewStep ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700'}`}
               >
                 {groups.length + 1}. Review
               </button>
             </div>
 
-            <div className="rounded-lg border border-gray-200 bg-white p-4">
+            <div className="rounded-lg border border-gray-200 bg-white p-3">
               {groups.length === 0 && step !== reviewStep && (
                 <p className="text-sm text-gray-600">
                   This product has no options yet.{' '}
@@ -248,13 +249,13 @@ export default function CPQProductsConfiguratorPage() {
                   const kind = g.list[0].selectionType
                   return (
                     <div>
-                      <h2 className="mb-2 text-lg font-semibold text-gray-900">
+                      <h2 className="mb-2 text-base font-semibold text-gray-900">
                         {g.name} {g.required && <span className="text-sm text-red-600">(required)</span>}
                       </h2>
                       {kind === 'dropdown' ? (
                         <select
                           aria-label={g.name}
-                          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           value={(g.list ?? []).find((o) => choice[o.id])?.id ?? ''}
                           onChange={(e) => {
                             pickSingle(g, e.target.value)
@@ -295,7 +296,7 @@ export default function CPQProductsConfiguratorPage() {
                               {o.selectionType === 'text' && (
                                 <input
                                   aria-label={o.optionName}
-                                  className="w-48 rounded border border-gray-300 px-2 py-1"
+                                  className="h-8 w-48 rounded border border-gray-300 px-2 text-sm"
                                   value={String(choice[o.id] ?? '')}
                                   onChange={(e) => {
                                     setChoice((c) => ({ ...c, [o.id]: e.target.value }))
@@ -308,7 +309,7 @@ export default function CPQProductsConfiguratorPage() {
                                   aria-label={o.optionName}
                                   type="number"
                                   min={0}
-                                  className="w-24 rounded border border-gray-300 px-2 py-1"
+                                  className="h-8 w-24 rounded border border-gray-300 px-2 text-sm"
                                   value={String(choice[o.id] ?? '')}
                                   onChange={(e) => {
                                     setChoice((c) => ({ ...c, [o.id]: e.target.value }))
@@ -332,7 +333,7 @@ export default function CPQProductsConfiguratorPage() {
 
               {step === reviewStep && (
                 <div>
-                  <h2 className="mb-2 text-lg font-semibold text-gray-900">Review</h2>
+                  <h2 className="mb-2 text-base font-semibold text-gray-900">Review</h2>
                   <ul className="mb-3 space-y-1 text-sm">
                     <li className="flex justify-between">
                       <span>{product.name} (base)</span>
@@ -357,42 +358,43 @@ export default function CPQProductsConfiguratorPage() {
                       ))}
                     </ul>
                   )}
-                  <button
+                  <Button
                     type="button"
                     onClick={saveAndPrice}
                     disabled={busy}
-                    className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
                   >
                     {busy ? 'Working…' : config ? 'Re-validate & price' : 'Save, validate & price'}
-                  </button>
+                  </Button>
                 </div>
               )}
 
-              <div className="mt-4 flex justify-between border-t pt-3">
-                <button
+              <div className="mt-3 flex justify-between border-t pt-3">
+                <Button
+                  variant="outline"
+                  size="sm"
                   type="button"
                   onClick={() => setStep((s) => Math.max(0, s - 1))}
                   disabled={step === 0}
-                  className="flex items-center gap-1 rounded-lg border border-gray-300 px-3 py-1.5 text-sm disabled:opacity-40"
                 >
-                  <ChevronLeft className="h-4 w-4" /> Previous Step
-                </button>
-                <button
+                  <ChevronLeft /> Previous Step
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   type="button"
                   onClick={() => setStep((s) => Math.min(reviewStep, s + 1))}
                   disabled={step === reviewStep}
-                  className="flex items-center gap-1 rounded-lg border border-gray-300 px-3 py-1.5 text-sm disabled:opacity-40"
                 >
-                  Next Step <ChevronRight className="h-4 w-4" />
-                </button>
+                  Next Step <ChevronRight />
+                </Button>
               </div>
             </div>
           </div>
 
           <div className="space-y-3">
-            <div className="rounded-lg border border-gray-200 bg-white p-4">
+            <div className="rounded-lg border border-gray-200 bg-white p-3">
               <p className="text-sm text-gray-600">Estimated price</p>
-              <p className="text-2xl font-bold text-gray-900">{money(estimate, product.currency)}</p>
+              <p className="text-xl font-semibold text-gray-900">{money(estimate, product.currency)}</p>
               {config && (
                 <div className="mt-2 border-t pt-2 text-sm">
                   <p className="flex items-center gap-1 font-medium">
@@ -408,11 +410,11 @@ export default function CPQProductsConfiguratorPage() {
               )}
             </div>
 
-            <div className="rounded-lg border border-gray-200 bg-white p-4 text-sm">
+            <div className="rounded-lg border border-gray-200 bg-white p-3 text-sm">
               <h3 className="mb-2 font-semibold text-gray-900">Quote it</h3>
               <label className="mb-2 block">
                 Customer
-                <select value={customerId} onChange={(e) => setCustomerId(e.target.value)} className="mt-1 w-full rounded border border-gray-300 px-2 py-1.5">
+                <select value={customerId} onChange={(e) => setCustomerId(e.target.value)} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm">
                   <option value="">Select a customer</option>
                   {customers.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -428,17 +430,17 @@ export default function CPQProductsConfiguratorPage() {
                   min={1}
                   value={quantity}
                   onChange={(e) => setQuantity(Number(e.target.value) || 1)}
-                  className="mt-1 w-full rounded border border-gray-300 px-2 py-1.5"
+                  className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </label>
-              <button
+              <Button
                 type="button"
                 onClick={createQuote}
                 disabled={busy || !config || config.status !== 'valid' || !customerId}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-white hover:bg-green-700 disabled:opacity-50"
+                className="w-full"
               >
-                <FileText className="h-4 w-4" /> Create draft quote
-              </button>
+                <FileText /> Create draft quote
+              </Button>
               {(!config || config.status !== 'valid') && (
                 <p className="mt-2 text-xs text-gray-500">Save and validate the configuration on the Review step first.</p>
               )}

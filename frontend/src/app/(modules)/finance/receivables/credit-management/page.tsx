@@ -1,26 +1,14 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { cn } from '@/lib/utils';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import {
-  AlertCircle,
-  AlertTriangle,
-  CheckCircle,
-  Download,
-  Edit,
-  FileText,
-  Lock,
-  Plus,
-  RefreshCw,
-  Search,
-  Trash2,
-  TrendingUp,
-  Unlock,
-} from 'lucide-react';
+import { AlertCircle, AlertTriangle, CheckCircle, Edit, FileText, Lock, Plus, RefreshCw, Search, Trash2, TrendingUp, Unlock } from 'lucide-react';
 import { Shell } from '@/components/sales/DialogShell';
 import { InvoicePartyPicker } from '@/components/finance/InvoicePartyPicker';
-import { exportToCsv } from '@/lib/export';
 import {
   CreditLimitRequest,
   CreditPosition,
@@ -197,48 +185,27 @@ export default function CreditManagementPage() {
     }
   };
 
-  const exportCsv = () =>
-    exportToCsv(
-      `credit-positions-${new Date().toISOString().slice(0, 10)}.csv`,
-      filtered.map((c) => ({
-        customer: c.customerName,
-        customerId: c.customerId ?? '',
-        creditLimit: Number(c.creditLimit),
-        outstanding: c.outstanding,
-        available: c.available,
-        utilizationPercent: c.utilizationPercent,
-        overdue: c.overdue,
-        oldestOverdueDays: c.oldestOverdueDays,
-        openInvoices: c.openInvoices,
-        paymentTerms: c.paymentTerms ?? '',
-        risk: c.riskCategory ?? '',
-        position: positionLabel[c.position],
-        nextReview: isoDay(c.reviewDate),
-      })),
-    );
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="p-3 space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Credit Management</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Credit Management</h1>
           <p className="text-sm text-gray-600">Credit limits against open receivables; invoices over the limit or on hold are not approved</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={load} className="flex items-center gap-2 px-3 py-2 border rounded-lg text-sm hover:bg-gray-50"><RefreshCw className="h-4 w-4" />Refresh</button>
-          <button onClick={exportCsv} className="flex items-center gap-2 px-3 py-2 border rounded-lg text-sm hover:bg-gray-50"><Download className="h-4 w-4" />Export</button>
-          <button
+          <Button variant="outline" onClick={load}><RefreshCw />Refresh</Button>
+          <Button
             onClick={() => open({ kind: 'new', customerId: '', customerName: '', creditLimit: '', paymentTerms: 'Net 30', creditRating: '', riskCategory: 'low', reviewDate: '', notes: '' })}
-            className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700"
           >
-            <Plus className="h-4 w-4" />New Credit Limit
-          </button>
+            <Plus />New Credit Limit
+          </Button>
         </div>
       </div>
 
       {error && <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700"><AlertCircle className="h-4 w-4" />{error}</div>}
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
         <Stat label="Total credit limit" value={money(totals.limit)} />
         <Stat label="Open receivables" value={`${money(totals.used)} (${totals.pct}%)`} />
         <Stat label="Overdue" value={money(totals.overdue)} warn={totals.overdue > 0} />
@@ -247,16 +214,16 @@ export default function CreditManagementPage() {
 
       {requests.length > 0 && (
         <div className="bg-white border rounded-lg">
-          <h2 className="px-3 py-2 border-b font-semibold text-sm">Limit change requests awaiting approval</h2>
-          <table className="w-full text-sm">
+          <h2 className="px-3 py-2 border-b font-semibold text-base">Limit change requests awaiting approval</h2>
+          <table className="of-table">
             <tbody>
               {requests.map((r) => (
                 <tr key={r.id} className="border-t">
-                  <td className="px-3 py-2">{r.requestNumber}<div className="text-xs text-gray-500">by {r.requestedBy} on {isoDay(r.createdAt)} · {r.urgency}</div></td>
-                  <td className="px-3 py-2">{r.customerName}</td>
-                  <td className="px-3 py-2">{money(r.currentLimit)} → <span className="font-semibold">{money(r.requestedLimit)}</span></td>
-                  <td className="px-3 py-2 text-gray-600">{r.justification}</td>
-                  <td className="px-3 py-2 text-right whitespace-nowrap">
+                  <td>{r.requestNumber}<div className="text-xs text-gray-500">by {r.requestedBy} on {isoDay(r.createdAt)} · {r.urgency}</div></td>
+                  <td>{r.customerName}</td>
+                  <td>{money(r.currentLimit)} → <span className="font-semibold">{money(r.requestedLimit)}</span></td>
+                  <td className="text-gray-600">{r.justification}</td>
+                  <td className="text-right">
                     <button onClick={() => open({ kind: 'decide', r, approve: true, approvedLimit: String(Number(r.requestedLimit)), notes: '', effectiveDate: new Date().toISOString().slice(0, 10) })} className="text-green-700 hover:underline mr-3">Approve</button>
                     <button onClick={() => open({ kind: 'decide', r, approve: false, approvedLimit: '', notes: '', effectiveDate: '' })} className="text-red-700 hover:underline mr-3">Reject</button>
                     <button onClick={() => cancelRequest(r)} className="text-gray-600 hover:underline">Withdraw</button>
@@ -271,45 +238,45 @@ export default function CreditManagementPage() {
       <div className="flex flex-wrap gap-2">
         <div className="relative flex-1 min-w-[220px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search customer" className="w-full pl-9 pr-3 py-2 border rounded-lg text-sm" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search customer" className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm" />
         </div>
-        <select value={positionFilter} onChange={(e) => setPositionFilter(e.target.value)} className="px-3 py-2 border rounded-lg text-sm">
+        <select value={positionFilter} onChange={(e) => setPositionFilter(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
           <option value="all">All positions</option>
           {Object.entries(positionLabel).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
-        <select value={riskFilter} onChange={(e) => setRiskFilter(e.target.value)} className="px-3 py-2 border rounded-lg text-sm">
+        <select value={riskFilter} onChange={(e) => setRiskFilter(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
           <option value="all">All risk levels</option>
           {RISKS.map((r) => <option key={r} value={r}>{r.replace('_', ' ')}</option>)}
         </select>
       </div>
 
       <div className="bg-white border rounded-lg overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-gray-600 text-left">
+        <DataGrid search={false}>
+          <thead className="text-gray-600">
             <tr>
-              <th className="px-3 py-2">Customer</th>
-              <th className="px-3 py-2 text-right">Limit</th>
-              <th className="px-3 py-2 text-right">Open receivables</th>
-              <th className="px-3 py-2 text-right">Available</th>
-              <th className="px-3 py-2 text-right">Overdue</th>
-              <th className="px-3 py-2">Position</th>
-              <th className="px-3 py-2 text-right">Actions</th>
+              <th>Customer</th>
+              <th className="text-right">Limit</th>
+              <th className="text-right">Open receivables</th>
+              <th className="text-right">Available</th>
+              <th className="text-right">Overdue</th>
+              <th>Position</th>
+              <th className="text-right">Actions</th>
             </tr>
           </thead>
           <tbody>
-            {loading && <tr><td colSpan={7} className="px-3 py-6 text-center text-gray-500">Loading…</td></tr>}
-            {!loading && filtered.length === 0 && <tr><td colSpan={7} className="px-3 py-6 text-center text-gray-500">No credit limits</td></tr>}
+            {loading && <tr><td colSpan={7} className="text-center text-gray-500">Loading…</td></tr>}
+            {!loading && filtered.length === 0 && <tr><td colSpan={7} className="text-center text-gray-500">No credit limits</td></tr>}
             {filtered.map((c) => (
               <tr key={c.id} className="border-t align-top">
-                <td className="px-3 py-2">
+                <td>
                   <div className="font-medium">{c.customerName}</div>
                   <div className="text-xs text-gray-500">
                     {[c.paymentTerms, c.riskCategory && `${(c.riskCategory ?? '').replace('_', ' ')} risk`, c.creditRating && `rating ${c.creditRating}`, c.reviewDate && `review ${isoDay(c.reviewDate)}`].filter(Boolean).join(' · ')}
                   </div>
                   {c.pendingRequest && <div className="text-xs text-blue-700">Pending: {money(c.pendingRequest.requestedLimit)} ({c.pendingRequest.requestNumber})</div>}
                 </td>
-                <td className="px-3 py-2 text-right">{money(c.creditLimit)}</td>
-                <td className="px-3 py-2 text-right">
+                <td className="text-right">{money(c.creditLimit)}</td>
+                <td className="text-right">
                   {money(c.outstanding)}
                   <div className="w-24 ml-auto bg-gray-200 rounded-full h-1.5 mt-1">
                     <div className={`h-1.5 rounded-full ${c.utilizationPercent > 100 ? 'bg-red-600' : c.utilizationPercent >= 90 ? 'bg-orange-500' : 'bg-green-600'}`} style={{ width: `${Math.min(c.utilizationPercent, 100)}%` }} />
@@ -317,27 +284,27 @@ export default function CreditManagementPage() {
                   <div className="text-xs text-gray-500">{c.utilizationPercent}% · {c.openInvoices} invoice(s)</div>
                 </td>
                 <td className={`px-3 py-2 text-right ${c.available < 0 ? 'text-red-700' : ''}`}>{money(c.available)}</td>
-                <td className="px-3 py-2 text-right">{money(c.overdue)}{c.oldestOverdueDays > 0 && <div className="text-xs text-red-700">oldest {c.oldestOverdueDays} days</div>}</td>
-                <td className="px-3 py-2"><span className={`px-2 py-0.5 rounded-full text-xs ${positionClass[c.position]}`}>{positionLabel[c.position]}</span></td>
-                <td className="px-3 py-2">
+                <td className="text-right">{money(c.overdue)}{c.oldestOverdueDays > 0 && <div className="text-xs text-red-700">oldest {c.oldestOverdueDays} days</div>}</td>
+                <td><span className={`px-1.5 py-0.5 rounded text-xs ${positionClass[c.position]}`}>{positionLabel[c.position]}</span></td>
+                <td>
                   <div className="flex justify-end gap-1">
                     {c.customerId && (
-                      <Link href={`/finance/receivables/invoices?q=${encodeURIComponent(c.customerName)}`} title="Open invoices" className="p-1.5 rounded hover:bg-gray-100"><FileText className="h-4 w-4" /></Link>
+                      <Link href={`/finance/receivables/invoices?q=${encodeURIComponent(c.customerName)}`} title="Open invoices" className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'h-7 w-7')}><FileText /></Link>
                     )}
-                    <button onClick={() => open({ kind: 'request', c, requestedLimit: '', justification: '', urgency: 'normal' })} disabled={!!c.pendingRequest} title="Request limit change" className="p-1.5 rounded hover:bg-gray-100 disabled:opacity-40"><TrendingUp className="h-4 w-4" /></button>
-                    <button onClick={() => open({ kind: 'terms', c, paymentTerms: c.paymentTerms ?? '', creditRating: c.creditRating ?? '', riskCategory: c.riskCategory ?? 'low', reviewDate: isoDay(c.reviewDate), notes: c.notes ?? '' })} title="Edit terms" className="p-1.5 rounded hover:bg-gray-100"><Edit className="h-4 w-4" /></button>
+                    <Button variant="ghost" size="icon" onClick={() => open({ kind: 'request', c, requestedLimit: '', justification: '', urgency: 'normal' })} disabled={!!c.pendingRequest} title="Request limit change" className="h-7 w-7"><TrendingUp /></Button>
+                    <Button variant="ghost" size="icon" onClick={() => open({ kind: 'terms', c, paymentTerms: c.paymentTerms ?? '', creditRating: c.creditRating ?? '', riskCategory: c.riskCategory ?? 'low', reviewDate: isoDay(c.reviewDate), notes: c.notes ?? '' })} title="Edit terms" className="h-7 w-7"><Edit /></Button>
                     {c.onHold ? (
-                      <button onClick={() => open({ kind: 'release', c, reason: '' })} title="Release hold" className="p-1.5 rounded hover:bg-green-50 text-green-700"><Unlock className="h-4 w-4" /></button>
+                      <Button variant="ghost" size="icon" onClick={() => open({ kind: 'release', c, reason: '' })} title="Release hold" className="h-7 w-7"><Unlock /></Button>
                     ) : (
-                      <button onClick={() => open({ kind: 'hold', c, reason: '' })} title="Place on credit hold" className="p-1.5 rounded hover:bg-red-50 text-red-700"><Lock className="h-4 w-4" /></button>
+                      <Button variant="ghost" size="icon" onClick={() => open({ kind: 'hold', c, reason: '' })} title="Place on credit hold" className="text-red-700 h-7 w-7"><Lock /></Button>
                     )}
-                    <button onClick={() => remove(c)} title="Remove limit" className="p-1.5 rounded hover:bg-red-50 text-red-600"><Trash2 className="h-4 w-4" /></button>
+                    <Button variant="ghost" size="icon" onClick={() => remove(c)} title="Remove limit" className="text-red-700 h-7 w-7"><Trash2 /></Button>
                   </div>
                 </td>
               </tr>
             ))}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
 
       {dialog && (
@@ -435,7 +402,7 @@ function Stat({ label, value, warn }: { label: string; value: string; warn?: boo
   return (
     <div className="bg-white border rounded-lg p-3">
       <div className="text-xs text-gray-500">{label}</div>
-      <div className={`text-lg font-semibold ${warn ? 'text-amber-700' : 'text-gray-900'}`}>{value}</div>
+      <div className={`text-base font-semibold ${warn ? 'text-amber-700' : 'text-gray-900'}`}>{value}</div>
     </div>
   );
 }

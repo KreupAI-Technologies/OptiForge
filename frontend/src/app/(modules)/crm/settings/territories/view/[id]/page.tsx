@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
@@ -13,19 +14,17 @@ import {
   Edit,
   Globe,
   Building2,
-  Target,
   BarChart3,
   CheckCircle,
   AlertCircle,
   ArrowUpRight,
   Calendar,
-  User,
   Mail,
   Phone,
   Briefcase,
   Award,
   Activity,
-  Clock
+  Clock,
 } from 'lucide-react';
 
 interface Territory {
@@ -215,16 +214,16 @@ export default function ViewTerritoryPage() {
   const quotaProgress = territory.performance.quotaAttainment;
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
-      <div className=" space-y-3">
+    <div className="p-3">
+      <div className="space-y-2">
         {isLoading && (
-          <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+          <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
             <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
             Loading territory…
           </div>
         )}
         {loadError && !isLoading && (
-          <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             <AlertCircle className="h-4 w-4" />
             {loadError}
           </div>
@@ -236,16 +235,13 @@ export default function ViewTerritoryPage() {
               onClick={handleBack}
               className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-2 transition-colors"
             >
-              <ArrowLeft className="w-5 h-5" />
+              <ArrowLeft className="w-4 h-4" />
               Back to Territories
             </button>
             <div className="flex items-center gap-2">
-              <div className="p-4 bg-blue-50 rounded-xl">
-                <TypeIcon className="w-10 h-10 text-blue-600" />
-              </div>
               <div>
                 <div className="flex items-center gap-3 mb-2">
-                  <h1 className="text-3xl font-bold text-gray-900">{territory.name}</h1>
+                  <h1 className="text-xl font-semibold text-gray-900">{territory.name}</h1>
                   <span className="px-3 py-1 bg-gray-100 text-gray-700 text-sm font-medium rounded">
                     {territory.code}
                   </span>
@@ -260,47 +256,46 @@ export default function ViewTerritoryPage() {
               </div>
             </div>
           </div>
-          <button
+          <Button
             onClick={handleEdit}
-            className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
           >
-            <Edit className="w-5 h-5" />
+            <Edit />
             Edit Territory
-          </button>
+          </Button>
         </div>
 
         {/* Performance Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-          <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-3 text-white">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-white/80 text-sm">Accounts</p>
-                <p className="text-4xl font-bold mt-1">{territory.performance.accounts}</p>
+                <p className="text-gray-600 text-sm">Accounts</p>
+                <p className="text-xl font-semibold mt-1">{territory.performance.accounts}</p>
                 <div className="flex items-center gap-1 mt-2">
                   <ArrowUpRight className="w-4 h-4" />
                   <span className="text-sm font-medium">+{territory.growth.accountsChange} this quarter</span>
                 </div>
               </div>
-              <Building2 className="w-12 h-12 text-white/30" />
+              <Building2 className="w-5 h-5 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-white/80 text-sm">Active Opportunities</p>
-                <p className="text-4xl font-bold mt-1">{territory.performance.activeOpportunities}</p>
-                <p className="text-white/70 text-sm mt-2">In pipeline</p>
+                <p className="text-gray-600 text-sm">Active Opportunities</p>
+                <p className="text-xl font-semibold mt-1">{territory.performance.activeOpportunities}</p>
+                <p className="text-gray-600 text-sm mt-2">In pipeline</p>
               </div>
-              <Activity className="w-12 h-12 text-white/30" />
+              <Activity className="w-5 h-5 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-xl p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-white/80 text-sm">Revenue</p>
-                <p className="text-4xl font-bold mt-1">
+                <p className="text-gray-600 text-sm">Revenue</p>
+                <p className="text-xl font-semibold mt-1">
                   ${((Number(territory.performance.revenue) || 0) / 1000000).toFixed(1)}M
                 </p>
                 <div className="flex items-center gap-1 mt-2">
@@ -308,15 +303,15 @@ export default function ViewTerritoryPage() {
                   <span className="text-sm font-medium">+{territory.growth.revenueChange}% growth</span>
                 </div>
               </div>
-              <DollarSign className="w-12 h-12 text-white/30" />
+              <DollarSign className="w-5 h-5 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-white/80 text-sm">Win Rate</p>
-                <p className="text-4xl font-bold mt-1">{territory.performance.winRate}%</p>
+                <p className="text-gray-600 text-sm">Win Rate</p>
+                <p className="text-xl font-semibold mt-1">{territory.performance.winRate}%</p>
                 {territory.performance.winRate >= 70 && (
                   <div className="flex items-center gap-1 mt-2">
                     <CheckCircle className="w-4 h-4" />
@@ -324,22 +319,22 @@ export default function ViewTerritoryPage() {
                   </div>
                 )}
               </div>
-              <Award className="w-12 h-12 text-white/30" />
+              <Award className="w-5 h-5 text-gray-400" />
             </div>
           </div>
         </div>
 
         {/* Main Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
           {/* Left Column */}
-          <div className="lg:col-span-2 space-y-3">
+          <div className="lg:col-span-2 space-y-2">
             {/* Quota Progress */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-xl font-bold text-gray-900 mb-2">Quota Attainment</h2>
+              <h2 className="text-base font-semibold text-gray-900 mb-2">Quota Attainment</h2>
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-medium text-gray-700">Current Progress</span>
-                  <span className={`text-lg font-bold ${
+                  <span className={`text-base font-semibold ${
                     quotaProgress >= 100 ? 'text-green-600' : quotaProgress >= 80 ? 'text-blue-600' : 'text-orange-600'
                   }`}>
                     {quotaProgress.toFixed(1)}%
@@ -347,12 +342,12 @@ export default function ViewTerritoryPage() {
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-4">
                   <div
-                    className={`h-4 rounded-full transition-all ${
+                    className={`h-4 rounded-full ${
                       quotaProgress >= 100
-                        ? 'bg-gradient-to-r from-green-500 to-green-600'
+                        ? 'bg-green-600'
                         : quotaProgress >= 80
-                        ? 'bg-gradient-to-r from-blue-500 to-blue-600'
-                        : 'bg-gradient-to-r from-orange-500 to-orange-600'
+                        ? 'bg-primary-600'
+                        : 'bg-orange-600'
                     }`}
                     style={{ width: `${Math.min(quotaProgress, 100)}%` }}
                   />
@@ -360,13 +355,13 @@ export default function ViewTerritoryPage() {
                 <div className="flex items-center justify-between text-sm">
                   <div>
                     <p className="text-gray-500">Revenue</p>
-                    <p className="text-lg font-bold text-gray-900">
+                    <p className="text-base font-semibold text-gray-900">
                       ${((Number(territory.performance.revenue) || 0) / 1000000).toFixed(2)}M
                     </p>
                   </div>
                   <div className="text-right">
                     <p className="text-gray-500">Quota</p>
-                    <p className="text-lg font-bold text-gray-900">
+                    <p className="text-base font-semibold text-gray-900">
                       ${((Number(territory.performance.quota) || 0) / 1000000).toFixed(2)}M
                     </p>
                   </div>
@@ -376,25 +371,25 @@ export default function ViewTerritoryPage() {
 
             {/* Performance Metrics */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-xl font-bold text-gray-900 mb-2">Performance Metrics</h2>
-              <div className="grid grid-cols-3 gap-3">
+              <h2 className="text-base font-semibold text-gray-900 mb-2">Performance Metrics</h2>
+              <div className="grid grid-cols-3 gap-2">
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Avg Deal Size</p>
-                  <p className="text-2xl font-bold text-gray-900">
+                  <p className="text-xl font-semibold text-gray-900">
                     ${((Number(territory.performance.avgDealSize) || 0) / 1000).toFixed(0)}K
                   </p>
                   <p className="text-xs text-gray-600 mt-1">Per opportunity</p>
                 </div>
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Total Leads</p>
-                  <p className="text-2xl font-bold text-gray-900">{territory.metrics.totalLeads}</p>
+                  <p className="text-xl font-semibold text-gray-900">{territory.metrics.totalLeads}</p>
                   <p className="text-xs text-gray-600 mt-1">
                     {territory.metrics.convertedLeads} converted
                   </p>
                 </div>
                 <div>
                   <p className="text-sm text-gray-500 mb-1">CSAT Score</p>
-                  <p className="text-2xl font-bold text-gray-900">{territory.metrics.customerSatisfaction}</p>
+                  <p className="text-xl font-semibold text-gray-900">{territory.metrics.customerSatisfaction}</p>
                   <p className="text-xs text-gray-600 mt-1">Out of 5.0</p>
                 </div>
               </div>
@@ -402,18 +397,18 @@ export default function ViewTerritoryPage() {
 
             {/* Coverage Details */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-xl font-bold text-gray-900 mb-2">Territory Coverage</h2>
+              <h2 className="text-base font-semibold text-gray-900 mb-2">Territory Coverage</h2>
               <div className="space-y-2">
                 {territory.coverage.countries && (
                   <div className="flex items-start gap-3">
-                    <Globe className="w-5 h-5 text-gray-400 mt-0.5" />
+                    <Globe className="w-4 h-4 text-gray-400 mt-0.5" />
                     <div className="flex-1">
                       <p className="text-sm font-medium text-gray-700 mb-1">Countries</p>
                       <div className="flex flex-wrap gap-2">
                         {(territory.coverage.countries ?? []).map((country) => (
                           <span
                             key={country}
-                            className="px-3 py-1 bg-blue-50 text-blue-700 text-sm rounded-full"
+                            className="px-1.5 py-0.5 bg-blue-50 text-blue-700 text-xs rounded"
                           >
                             {country}
                           </span>
@@ -425,14 +420,14 @@ export default function ViewTerritoryPage() {
 
                 {territory.coverage.states && (
                   <div className="flex items-start gap-3">
-                    <MapPin className="w-5 h-5 text-gray-400 mt-0.5" />
+                    <MapPin className="w-4 h-4 text-gray-400 mt-0.5" />
                     <div className="flex-1">
                       <p className="text-sm font-medium text-gray-700 mb-1">States/Provinces</p>
                       <div className="flex flex-wrap gap-2">
                         {(territory.coverage.states ?? []).map((state) => (
                           <span
                             key={state}
-                            className="px-3 py-1 bg-purple-50 text-purple-700 text-sm rounded-full"
+                            className="px-1.5 py-0.5 bg-purple-50 text-purple-700 text-xs rounded"
                           >
                             {state}
                           </span>
@@ -444,14 +439,14 @@ export default function ViewTerritoryPage() {
 
                 {territory.coverage.cities && (
                   <div className="flex items-start gap-3">
-                    <Building2 className="w-5 h-5 text-gray-400 mt-0.5" />
+                    <Building2 className="w-4 h-4 text-gray-400 mt-0.5" />
                     <div className="flex-1">
                       <p className="text-sm font-medium text-gray-700 mb-1">Major Cities</p>
                       <div className="flex flex-wrap gap-2">
                         {(territory.coverage.cities ?? []).map((city) => (
                           <span
                             key={city}
-                            className="px-3 py-1 bg-green-50 text-green-700 text-sm rounded-full"
+                            className="px-1.5 py-0.5 bg-green-50 text-green-700 text-xs rounded"
                           >
                             {city}
                           </span>
@@ -463,14 +458,14 @@ export default function ViewTerritoryPage() {
 
                 {territory.coverage.industries && (
                   <div className="flex items-start gap-3">
-                    <Briefcase className="w-5 h-5 text-gray-400 mt-0.5" />
+                    <Briefcase className="w-4 h-4 text-gray-400 mt-0.5" />
                     <div className="flex-1">
                       <p className="text-sm font-medium text-gray-700 mb-1">Industries</p>
                       <div className="flex flex-wrap gap-2">
                         {(territory.coverage.industries ?? []).map((industry) => (
                           <span
                             key={industry}
-                            className="px-3 py-1 bg-orange-50 text-orange-700 text-sm rounded-full"
+                            className="px-1.5 py-0.5 bg-orange-50 text-orange-700 text-xs rounded"
                           >
                             {industry}
                           </span>
@@ -482,14 +477,14 @@ export default function ViewTerritoryPage() {
 
                 {territory.coverage.accountSizes && (
                   <div className="flex items-start gap-3">
-                    <Users className="w-5 h-5 text-gray-400 mt-0.5" />
+                    <Users className="w-4 h-4 text-gray-400 mt-0.5" />
                     <div className="flex-1">
                       <p className="text-sm font-medium text-gray-700 mb-1">Account Sizes</p>
                       <div className="flex flex-wrap gap-2">
                         {(territory.coverage.accountSizes ?? []).map((size) => (
                           <span
                             key={size}
-                            className="px-3 py-1 bg-gray-50 text-gray-700 text-sm rounded-full"
+                            className="px-1.5 py-0.5 bg-gray-50 text-gray-700 text-xs rounded"
                           >
                             {size}
                           </span>
@@ -503,22 +498,22 @@ export default function ViewTerritoryPage() {
           </div>
 
           {/* Right Column */}
-          <div className="space-y-3">
+          <div className="space-y-2">
             {/* Assigned Owner */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-xl font-bold text-gray-900 mb-2">Territory Owner</h2>
+              <h2 className="text-base font-semibold text-gray-900 mb-2">Territory Owner</h2>
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
-                  <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white text-xl font-bold">
+                  <div className="w-16 h-16 rounded-full flex items-center justify-center text-xl font-semibold bg-primary-100 text-gray-900">
                     {territory.assignedTo.avatar}
                   </div>
                   <div>
-                    <h3 className="text-lg font-semibold text-gray-900">{territory.assignedTo.name}</h3>
+                    <h3 className="text-sm font-semibold text-gray-900">{territory.assignedTo.name}</h3>
                     <p className="text-sm text-gray-600">{territory.assignedTo.role}</p>
                   </div>
                 </div>
 
-                <div className="space-y-3 pt-4 border-t border-gray-200">
+                <div className="space-y-2 pt-3 border-t border-gray-200">
                   <div className="flex items-center gap-3 text-sm">
                     <Mail className="w-4 h-4 text-gray-400" />
                     <a href={`mailto:${territory.assignedTo.email}`} className="text-blue-600 hover:text-blue-700">
@@ -537,8 +532,8 @@ export default function ViewTerritoryPage() {
 
             {/* Territory Info */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-xl font-bold text-gray-900 mb-2">Territory Information</h2>
-              <div className="space-y-3">
+              <h2 className="text-base font-semibold text-gray-900 mb-2">Territory Information</h2>
+              <div className="space-y-2">
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Region</p>
                   <p className="text-base font-medium text-gray-900">{territory.region}</p>

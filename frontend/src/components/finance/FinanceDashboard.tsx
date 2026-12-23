@@ -1,5 +1,8 @@
 'use client';
 
+import { cn } from '@/lib/utils';
+import { DataGrid } from '@/components/data-grid';
+import { Button, cardLink } from '@/components/ui/button';
 import { timeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -38,7 +41,7 @@ const SECTIONS = {
 } as const;
 type SectionKey = keyof typeof SECTIONS;
 const LAYOUT_KEY = 'finance-dashboard-sections';
-const COLORS = ['#2563EB', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#64748B'];
+const COLORS = ['var(--chart-1)', 'var(--chart-4)', 'var(--chart-2)', 'var(--chart-6)', 'var(--chart-3)', 'var(--chart-5)'];
 
 const iso = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
@@ -162,10 +165,10 @@ export default function FinanceDashboard() {
   const show = (k: SectionKey) => layout[k] && !!stats;
 
   return (
-    <div className="space-y-4 p-4 print:p-0">
+    <div className="space-y-2 p-3 print:p-0">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Finance dashboard</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Finance dashboard</h1>
           <p className="text-sm text-gray-500">
             From the posted ledger{stats ? `, ${stats.from} to ${stats.to}` : ''}
             {stats ? ` · updated ${timeText(stats.lastUpdated)}` : ''}
@@ -181,7 +184,7 @@ export default function FinanceDashboard() {
                 if (key === 'custom') setCustom(range);
                 setPeriod(key);
               }}
-              className="rounded-md border px-3 py-2"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               {PERIODS.map((p) => (
                 <option key={p.key} value={p.key}>{p.label}</option>
@@ -192,31 +195,31 @@ export default function FinanceDashboard() {
             <>
               <label className="text-sm">
                 <span className="block text-gray-600">From</span>
-                <input type="date" value={custom.from} onChange={(e) => setCustom({ ...custom, from: e.target.value })} className="rounded-md border px-3 py-2" />
+                <input type="date" value={custom.from} onChange={(e) => setCustom({ ...custom, from: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm" />
               </label>
               <label className="text-sm">
                 <span className="block text-gray-600">To</span>
-                <input type="date" value={custom.to} onChange={(e) => setCustom({ ...custom, to: e.target.value })} className="rounded-md border px-3 py-2" />
+                <input type="date" value={custom.to} onChange={(e) => setCustom({ ...custom, to: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm" />
               </label>
             </>
           )}
-          <button onClick={load} disabled={loading} className="inline-flex items-center gap-2 rounded-md border bg-white px-3 py-2 text-sm hover:bg-gray-50 disabled:opacity-50">
+          <Button variant="outline" onClick={load} disabled={loading}>
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
-          </button>
-          <button onClick={() => setShowLayout((v) => !v)} className="inline-flex items-center gap-2 rounded-md border bg-white px-3 py-2 text-sm hover:bg-gray-50">
-            <SlidersHorizontal className="h-4 w-4" /> Customize
-          </button>
-          <button onClick={exportCsv} disabled={!stats} className="inline-flex items-center gap-2 rounded-md border bg-white px-3 py-2 text-sm hover:bg-gray-50 disabled:opacity-50">
-            <Download className="h-4 w-4" /> CSV
-          </button>
-          <button onClick={() => window.print()} disabled={!stats} className="inline-flex items-center gap-2 rounded-md border bg-white px-3 py-2 text-sm hover:bg-gray-50 disabled:opacity-50">
-            <Printer className="h-4 w-4" /> Print / PDF
-          </button>
+          </Button>
+          <Button variant="outline" onClick={() => setShowLayout((v) => !v)}>
+            <SlidersHorizontal /> Customize
+          </Button>
+          <Button variant="outline" onClick={exportCsv} disabled={!stats}>
+            <Download /> CSV
+          </Button>
+          <Button variant="outline" onClick={() => window.print()} disabled={!stats}>
+            <Printer /> Print / PDF
+          </Button>
         </div>
       </div>
 
       {showLayout && (
-        <div className="rounded-lg border bg-white p-4 print:hidden">
+        <div className="rounded-lg border bg-white p-3 print:hidden">
           <p className="mb-2 text-sm font-medium text-gray-700">Show on this dashboard (saved in this browser)</p>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {(Object.keys(SECTIONS) as SectionKey[]).map((k) => (
@@ -237,7 +240,7 @@ export default function FinanceDashboard() {
       {loading && !stats && <div className="h-64 animate-pulse rounded-lg bg-gray-100" />}
 
       {show('kpis') && o && stats && (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
           <Kpi title="Revenue" value={money(o.totalRevenue)} note={`Expenses ${money(o.totalExpenses)}`} />
           <Kpi
             title="Net profit"
@@ -283,7 +286,7 @@ export default function FinanceDashboard() {
         </Card>
       )}
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
         {show('trends') && stats && (
           <Card title="Revenue and profit, last 12 months">
             <ResponsiveContainer width="100%" height={260}>
@@ -293,8 +296,8 @@ export default function FinanceDashboard() {
                 <YAxis tickFormatter={compact} fontSize={12} />
                 <Tooltip formatter={(v: number) => money(v)} />
                 <Legend />
-                <Area type="monotone" dataKey="revenue" name="Revenue" stroke="#2563EB" fill="#BFDBFE" />
-                <Area type="monotone" dataKey="profit" name="Profit" stroke="#10B981" fill="#A7F3D0" />
+                <Area type="monotone" dataKey="revenue" name="Revenue" stroke="var(--chart-1)" fill="#BFDBFE" />
+                <Area type="monotone" dataKey="profit" name="Profit" stroke="var(--chart-4)" fill="#A7F3D0" />
               </AreaChart>
             </ResponsiveContainer>
           </Card>
@@ -311,9 +314,9 @@ export default function FinanceDashboard() {
                   <YAxis tickFormatter={compact} fontSize={12} />
                   <Tooltip formatter={(v: number) => money(v)} />
                   <Legend />
-                  <Bar dataKey="operating" name="Operating" fill="#2563EB" />
-                  <Bar dataKey="investing" name="Investing" fill="#F59E0B" />
-                  <Bar dataKey="financing" name="Financing" fill="#8B5CF6" />
+                  <Bar dataKey="operating" name="Operating" fill="var(--chart-1)" />
+                  <Bar dataKey="investing" name="Investing" fill="var(--chart-2)" />
+                  <Bar dataKey="financing" name="Financing" fill="var(--chart-3)" />
                 </BarChart>
               </ResponsiveContainer>
             )}
@@ -371,14 +374,14 @@ export default function FinanceDashboard() {
             <p className="text-sm text-gray-500">Nothing posted yet.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="min-w-full text-sm">
-                <thead className="text-left text-gray-500">
-                  <tr><th className="py-1 pr-3">Date</th><th className="pr-3">Journal</th><th className="pr-3">Source</th><th className="pr-3">Reference</th><th className="pr-3">Description</th><th className="text-right">Amount</th></tr>
+              <DataGrid emptyText={null}>
+                <thead className="text-gray-500">
+                  <tr><th className="pr-3">Date</th><th className="pr-3">Journal</th><th className="pr-3">Source</th><th className="pr-3">Reference</th><th className="pr-3">Description</th><th className="text-right">Amount</th></tr>
                 </thead>
-                <tbody className="divide-y">
+                <tbody>
                   {(stats.recentJournals ?? []).map((j) => (
                     <tr key={j.id}>
-                      <td className="py-1 pr-3">{j.date}</td>
+                      <td className="pr-3">{j.date}</td>
                       <td className="pr-3">
                         <Link href={`/finance/accounting/view/${j.id}`} className="text-blue-600 hover:underline">{j.journalNumber}</Link>
                       </td>
@@ -389,17 +392,17 @@ export default function FinanceDashboard() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           )}
         </Card>
       )}
 
       {layout.quickActions && (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 print:hidden">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 print:hidden">
           {quickActions.map((a) => (
-            <Link key={a.href} href={a.href} className="flex items-start gap-3 rounded-lg border bg-white p-3 hover:border-blue-300 hover:shadow-sm">
-              <a.icon className="mt-0.5 h-5 w-5 text-blue-600" />
+            <Link key={a.href} href={a.href} className={cn(cardLink, 'block')}>
+              <a.icon />
               <div>
                 <div className="font-medium text-gray-900">{a.label}</div>
                 <div className="text-xs text-gray-500">{a.description}</div>
@@ -414,8 +417,8 @@ export default function FinanceDashboard() {
 
 function Card({ title, children, action }: { title: string; children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <section className="rounded-lg border bg-white p-4">
-      <div className="mb-3 flex items-center justify-between">
+    <section className="rounded-lg border bg-white p-3">
+      <div className="mb-2 flex items-center justify-between">
         <h2 className="font-semibold text-gray-900">{title}</h2>
         {action}
       </div>
@@ -426,17 +429,17 @@ function Card({ title, children, action }: { title: string; children: React.Reac
 
 function Kpi({ title, value, note, tone, href }: { title: string; value: string; note: string; tone?: 'up' | 'down'; href?: string }) {
   const body = (
-    <div className="h-full rounded-lg border bg-white p-4">
+    <div className="h-full rounded-lg border bg-white p-3">
       <div className="flex items-center justify-between text-sm text-gray-500">
         {title}
         {tone === 'up' && <ArrowUpRight className="h-4 w-4 text-green-600" />}
         {tone === 'down' && <ArrowDownRight className="h-4 w-4 text-red-600" />}
       </div>
-      <div className="mt-1 text-xl font-bold text-gray-900">{value}</div>
+      <div className="mt-1 text-xl font-semibold text-gray-900">{value}</div>
       <div className="mt-1 text-xs text-gray-500">{note}</div>
     </div>
   );
-  return href ? <Link href={href} className="block hover:shadow-sm">{body}</Link> : body;
+  return href ? <Link href={href} className="block">{body}</Link> : body;
 }
 
 function Stat({ label, value }: { label: string; value: string }) {
@@ -451,7 +454,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 function AgingCard({ title, data, daysLabel, href }: { title: string; data: DashboardAgingSummary; daysLabel: string; href: string }) {
   return (
     <Card title={title} action={<Link href={href} className="text-sm text-blue-600 hover:underline">Details</Link>}>
-      <div className="mb-3 flex justify-between text-sm">
+      <div className="mb-2 flex justify-between text-sm">
         <span>Outstanding <b>{money(data.total)}</b></span>
         <span>Overdue <b>{money(data.overdue)}</b> ({num(data.overduePercentage, '%')})</span>
       </div>

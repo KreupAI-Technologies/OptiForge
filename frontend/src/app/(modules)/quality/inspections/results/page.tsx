@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { inspectionService as InspectionService, Inspection, InspectionResult, InspectionStatus } from '@/services/inspection.service';
+import { inspectionService as InspectionService, Inspection, InspectionResult } from '@/services/inspection.service';
 import {
   ClipboardCheck,
   CheckCircle2,
@@ -141,13 +141,13 @@ export default function InspectionResultsPage() {
   const getResultIcon = (result: InspectionResult) => {
     switch (result) {
       case InspectionResult.PASS:
-        return <CheckCircle2 className="w-5 h-5 text-green-600" />;
+        return <CheckCircle2 className="w-4 h-4 text-green-600" />;
       case InspectionResult.FAIL:
-        return <XCircle className="w-5 h-5 text-red-600" />;
+        return <XCircle className="w-4 h-4 text-red-600" />;
       case InspectionResult.CONDITIONAL:
-        return <FileBarChart className="w-5 h-5 text-orange-600" />;
+        return <FileBarChart className="w-4 h-4 text-orange-600" />;
       default:
-        return <ClipboardCheck className="w-5 h-5 text-gray-600" />;
+        return <ClipboardCheck className="w-4 h-4 text-gray-600" />;
     }
   };
 
@@ -168,11 +168,8 @@ export default function InspectionResultsPage() {
           {/* Header */}
           <div className="bg-white rounded-lg border p-3">
             <div className="flex items-center gap-2">
-              <div className="p-2 bg-green-100 rounded-lg">
-                <FileBarChart className="w-6 h-6 text-green-600" />
-              </div>
               <div>
-                <h1 className="text-3xl font-bold text-gray-900">Inspection Results</h1>
+                <h1 className="text-xl font-semibold text-gray-900">Inspection Results</h1>
                 <p className="text-sm text-gray-600 mt-1">Select a project to view completed inspection results</p>
               </div>
             </div>
@@ -184,7 +181,7 @@ export default function InspectionResultsPage() {
             <input
               type="text"
               placeholder="Search projects..."
-              className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               value={projectSearch}
               onChange={(e) => setProjectSearch(e.target.value)}
             />
@@ -192,19 +189,19 @@ export default function InspectionResultsPage() {
 
           {/* Projects Grid */}
           {projectsLoading ? (
-            <div className="flex items-center justify-center py-12">
-              <Loader2 className="h-8 w-8 animate-spin text-green-600" />
+            <div className="flex items-center justify-center py-6">
+              <Loader2 className="h-5 w-5 animate-spin text-green-600" />
               <span className="ml-2 text-gray-600">Loading projects...</span>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
               {filteredProjects.map((project) => (
-                <Card key={project.id} className="hover:shadow-lg transition-shadow cursor-pointer border-2 hover:border-green-300" onClick={() => handleProjectSelect(project)}>
+                <Card key={project.id} className="cursor-pointer border-2 hover:border-green-300" onClick={() => handleProjectSelect(project)}>
                   <CardHeader className="pb-2">
                     <div className="flex items-start justify-between">
                       <div className="flex items-center gap-2">
-                        <FolderKanban className="h-5 w-5 text-green-600" />
-                        <CardTitle className="text-lg">{project.name}</CardTitle>
+                        <FolderKanban className="h-4 w-4 text-green-600" />
+                        <CardTitle className="text-base">{project.name}</CardTitle>
                       </div>
                       <Badge variant="outline" className="capitalize">{project.status}</Badge>
                     </div>
@@ -231,16 +228,16 @@ export default function InspectionResultsPage() {
 
   // Inspection results view
   return (
-    <div className="w-full h-screen overflow-y-auto bg-gray-50">
-      <div className="px-3 py-2 space-y-3">
+    <div className="w-full h-screen overflow-y-auto">
+      <div className="px-3 py-2 space-y-2">
         {/* Header */}
         <div className="bg-white rounded-lg border p-3">
           <div className="flex items-center gap-2">
-            <button onClick={() => setSelectedProject(null)} className="p-2 hover:bg-gray-100 rounded-lg">
-              <ArrowLeft className="w-5 h-5" />
-            </button>
+            <Button variant="ghost" size="icon" onClick={() => setSelectedProject(null)}>
+              <ArrowLeft />
+            </Button>
             <div className="flex-1">
-              <h1 className="text-3xl font-bold text-gray-900">Inspection Results</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Inspection Results</h1>
               <p className="text-sm text-gray-600 mt-1">{selectedProject.name} • {selectedProject.clientName}</p>
             </div>
             <div className="flex gap-2">
@@ -256,8 +253,8 @@ export default function InspectionResultsPage() {
         </div>
 
         {loading ? (
-          <div className="flex items-center justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-green-600" />
+          <div className="flex items-center justify-center py-6">
+            <Loader2 className="h-5 w-5 animate-spin text-green-600" />
             <span className="ml-2 text-gray-600">Loading inspection results...</span>
           </div>
         ) : (
@@ -268,48 +265,48 @@ export default function InspectionResultsPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-gray-600">Total Completed</p>
-                    <p className="text-2xl font-bold">{stats.total}</p>
+                    <p className="text-xl font-semibold">{stats.total}</p>
                   </div>
-                  <ClipboardCheck className="w-8 h-8 text-gray-600" />
+                  <ClipboardCheck className="w-5 h-5 text-gray-600" />
                 </div>
               </div>
               <div className="bg-white p-3 rounded-lg border">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-green-600">Passed</p>
-                    <p className="text-2xl font-bold text-green-900">{stats.passed}</p>
+                    <p className="text-xl font-semibold text-green-900">{stats.passed}</p>
                   </div>
-                  <CheckCircle2 className="w-8 h-8 text-green-600" />
+                  <CheckCircle2 className="w-5 h-5 text-green-600" />
                 </div>
               </div>
               <div className="bg-white p-3 rounded-lg border">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-red-600">Failed</p>
-                    <p className="text-2xl font-bold text-red-900">{stats.failed}</p>
+                    <p className="text-xl font-semibold text-red-900">{stats.failed}</p>
                   </div>
-                  <XCircle className="w-8 h-8 text-red-600" />
+                  <XCircle className="w-5 h-5 text-red-600" />
                 </div>
               </div>
               <div className="bg-white p-3 rounded-lg border">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-orange-600">Conditional</p>
-                    <p className="text-2xl font-bold text-orange-900">{stats.conditional}</p>
+                    <p className="text-xl font-semibold text-orange-900">{stats.conditional}</p>
                   </div>
-                  <FileBarChart className="w-8 h-8 text-orange-600" />
+                  <FileBarChart className="w-5 h-5 text-orange-600" />
                 </div>
               </div>
               <div className="bg-white p-3 rounded-lg border">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-blue-600">Pass Rate</p>
-                    <p className="text-2xl font-bold text-blue-900">{passRate}%</p>
+                    <p className="text-xl font-semibold text-blue-900">{passRate}%</p>
                   </div>
                   {passRate >= 90 ? (
-                    <TrendingUp className="w-8 h-8 text-green-600" />
+                    <TrendingUp className="w-5 h-5 text-green-600" />
                   ) : (
-                    <TrendingDown className="w-8 h-8 text-red-600" />
+                    <TrendingDown className="w-5 h-5 text-red-600" />
                   )}
                 </div>
               </div>
@@ -318,13 +315,13 @@ export default function InspectionResultsPage() {
             {/* Filters */}
             <div className="bg-white rounded-lg border p-3">
               <div className="flex gap-2">
-                <select value={filterResult} onChange={(e) => setFilterResult(e.target.value)} className="px-4 py-2 border rounded-lg">
+                <select value={filterResult} onChange={(e) => setFilterResult(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
                   <option value="all">All Results</option>
                   <option value={InspectionResult.PASS}>Passed</option>
                   <option value={InspectionResult.FAIL}>Failed</option>
                   <option value={InspectionResult.CONDITIONAL}>Conditional</option>
                 </select>
-                <select value={filterType} onChange={(e) => setFilterType(e.target.value)} className="px-4 py-2 border rounded-lg">
+                <select value={filterType} onChange={(e) => setFilterType(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
                   <option value="all">All Types</option>
                   <option value="incoming">Incoming</option>
                   <option value="in-process">In-Process</option>
@@ -338,32 +335,32 @@ export default function InspectionResultsPage() {
             {/* Results List */}
             <div className="grid gap-2">
               {filteredInspections.length === 0 ? (
-                <div className="bg-white rounded-lg border p-8 text-center">
-                  <BarChart3 className="w-12 h-12 text-gray-400 mx-auto mb-3" />
-                  <h3 className="text-lg font-medium text-gray-600">No inspection results found</h3>
+                <div className="bg-white rounded-lg border p-3 text-center">
+                  <BarChart3 className="w-5 h-5 text-gray-400 mx-auto mb-3" />
+                  <h3 className="text-sm font-medium text-gray-600">No inspection results found</h3>
                   <p className="text-sm text-gray-500 mt-1">Completed inspections will appear here</p>
                 </div>
               ) : (
                 filteredInspections.map((inspection) => (
-                  <div key={inspection.id} className="bg-white rounded-lg border p-3 hover:shadow-lg transition">
+                  <div key={inspection.id} className="bg-white rounded-lg border p-3 transition">
                     <div className="flex items-start gap-2">
                       <div className={`w-16 h-16 rounded-lg ${inspection.overallResult === InspectionResult.PASS ? 'bg-green-500' : inspection.overallResult === InspectionResult.FAIL ? 'bg-red-500' : 'bg-orange-500'} flex items-center justify-center`}>
                         {getResultIcon(inspection.overallResult)}
-                        <ClipboardCheck className="w-8 h-8 text-white" />
+                        <ClipboardCheck className="w-5 h-5 text-white" />
                       </div>
                       <div className="flex-1">
-                        <div className="flex items-start justify-between mb-3">
+                        <div className="flex items-start justify-between mb-2">
                           <div>
-                            <h3 className="text-xl font-bold">{inspection.productName}</h3>
+                            <h3 className="text-sm font-semibold">{inspection.productName}</h3>
                             <p className="text-sm text-gray-600">{inspection.inspectionNumber}</p>
                           </div>
                           <div className="flex gap-2">
-                            <span className={`px-3 py-1 text-xs font-medium rounded-full border capitalize ${getResultColor(inspection.overallResult)}`}>
+                            <span className={`px-1.5 py-0.5 text-xs font-medium rounded border capitalize ${getResultColor(inspection.overallResult)}`}>
                               {inspection.overallResult}
                             </span>
                           </div>
                         </div>
-                        <div className="grid grid-cols-4 gap-2 mb-3 text-sm">
+                        <div className="grid grid-cols-4 gap-2 mb-2 text-sm">
                           <div>
                             <p className="text-xs text-gray-500">Inspector</p>
                             <p className="font-medium flex items-center gap-1">

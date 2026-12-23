@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { FileText, CheckCircle, XCircle, Clock, AlertTriangle, ChevronDown, ChevronRight, Filter, Loader2 } from 'lucide-react'
+import { FileText, CheckCircle, XCircle, Clock, AlertTriangle, ChevronDown, ChevronRight, Loader2 } from 'lucide-react'
 import { workflowRepositoryService, WorkflowInstanceDTO } from '@/services/workflow-repository.service'
 
 export type ExecutionStatus = 'running' | 'success' | 'failed' | 'warning' | 'cancelled';
@@ -166,15 +166,15 @@ export default function ExecutionLogs() {
   const getStatusIcon = (status: ExecutionStatus) => {
     switch (status) {
       case 'success':
-        return <CheckCircle className="h-5 w-5 text-green-600" />;
+        return <CheckCircle className="h-4 w-4 text-green-600" />;
       case 'failed':
-        return <XCircle className="h-5 w-5 text-red-600" />;
+        return <XCircle className="h-4 w-4 text-red-600" />;
       case 'warning':
-        return <AlertTriangle className="h-5 w-5 text-yellow-600" />;
+        return <AlertTriangle className="h-4 w-4 text-yellow-600" />;
       case 'running':
-        return <Clock className="h-5 w-5 text-blue-600 animate-spin" />;
+        return <Clock className="h-4 w-4 text-blue-600 animate-spin" />;
       case 'cancelled':
-        return <XCircle className="h-5 w-5 text-gray-600" />;
+        return <XCircle className="h-4 w-4 text-gray-600" />;
     }
   };
 
@@ -201,14 +201,13 @@ export default function ExecutionLogs() {
   };
 
   return (
-    <div className="space-y-3">
-      <div className="bg-white shadow-lg p-3">
-        <div className="flex items-center justify-between mb-3">
+    <div className="space-y-2">
+      <div className="bg-white p-3">
+        <div className="flex items-center justify-between mb-2">
           <div>
-            <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
-              <FileText className="h-8 w-8 text-blue-600" />
+            <h1 className="text-xl font-semibold text-gray-900">
               Execution Logs & Monitoring
-            </h2>
+            </h1>
             <p className="text-gray-600 mt-1">Real-time workflow execution tracking</p>
           </div>
         </div>
@@ -232,14 +231,14 @@ export default function ExecutionLogs() {
       </div>
 
       {loading && (
-        <div className="bg-white shadow-lg border border-gray-200 rounded-lg p-12 flex items-center justify-center gap-3 text-gray-600">
-          <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+        <div className="bg-white border border-gray-200 rounded-lg p-3 flex items-center justify-center gap-3 text-gray-600">
+          <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
           Loading execution logs...
         </div>
       )}
 
       {!loading && loadError && (
-        <div className="bg-white shadow-lg border border-red-200 rounded-lg p-6 text-center text-red-600">
+        <div className="bg-white border border-gray-200 rounded-lg p-3 text-center text-red-600">
           {loadError}
         </div>
       )}
@@ -250,14 +249,14 @@ export default function ExecutionLogs() {
         {filteredLogs.map((log) => {
           const isExpanded = expandedLogs.has(log.id);
           return (
-            <div key={log.id} className="bg-white shadow-lg border border-gray-200 rounded-lg overflow-hidden">
+            <div key={log.id} className="bg-white border border-gray-200 rounded-lg overflow-hidden">
               <div
-                className="p-4 bg-gradient-to-r from-blue-50 to-purple-50 border-b border-gray-200 cursor-pointer hover:from-blue-100 hover:to-purple-100 transition-colors"
+                className="p-3 bg-white border-b border-gray-200 cursor-pointer transition-colors"
                 onClick={() => toggleExpand(log.id)}
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3 flex-1">
-                    {isExpanded ? <ChevronDown className="h-5 w-5 text-gray-600" /> : <ChevronRight className="h-5 w-5 text-gray-600" />}
+                    {isExpanded ? <ChevronDown className="h-4 w-4 text-gray-600" /> : <ChevronRight className="h-4 w-4 text-gray-600" />}
                     {getStatusIcon(log.status)}
                     <div>
                       <h3 className="font-semibold text-gray-900">{log.workflowName}</h3>
@@ -279,7 +278,7 @@ export default function ExecutionLogs() {
                         {log.warningCount} warnings
                       </span>
                     )}
-                    <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(log.status)}`}>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(log.status)}`}>
                       {(log.status ?? '').toUpperCase()}
                     </span>
                   </div>
@@ -287,8 +286,8 @@ export default function ExecutionLogs() {
               </div>
 
               {isExpanded && (
-                <div className="p-4 bg-gray-50">
-                  <div className="space-y-3">
+                <div className="p-3 bg-gray-50">
+                  <div className="space-y-2">
                     {(log.steps ?? []).map((step, idx) => (
                       <div key={step.id} className="p-3 bg-white border border-gray-200 rounded">
                         <div className="flex items-center justify-between mb-2">
@@ -341,8 +340,8 @@ export default function ExecutionLogs() {
         })}
 
         {filteredLogs.length === 0 && (
-          <div className="bg-white shadow-lg border border-gray-200 rounded-lg p-12 text-center">
-            <FileText className="h-12 w-12 text-gray-400 mb-3" />
+          <div className="bg-white border border-gray-200 rounded-lg p-3 text-center">
+            <FileText className="h-5 w-5 text-gray-400 mb-3" />
             <p className="text-gray-600">No execution logs found for the selected filter.</p>
           </div>
         )}

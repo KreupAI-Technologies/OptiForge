@@ -68,9 +68,9 @@ export default function MasterSchedulePage() {
   const title = `${from.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} – ${end.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}`;
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="min-h-screen flex flex-col">
       <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
-        <div className=" px-3 py-4">
+        <div className="px-3 py-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Button variant="ghost" size="sm" onClick={() => router.back()}>
@@ -78,38 +78,38 @@ export default function MasterSchedulePage() {
                 Back
               </Button>
               <div>
-                <h1 className="text-xl font-bold text-gray-900">Master Schedule</h1>
+                <h1 className="text-xl font-semibold text-gray-900">Master Schedule</h1>
                 <p className="text-sm text-gray-500">Timeline view of all active resource allocations</p>
               </div>
             </div>
             <div className="flex items-center gap-3">
               <div className="flex items-center bg-gray-100 rounded-lg p-1">
                 {(Object.keys(VIEWS) as View[]).map((v) => (
-                  <Button key={v} variant="ghost" size="sm" className={view === v ? 'bg-white shadow-sm' : ''} onClick={() => setView(v)}>
+                  <Button key={v} variant="ghost" size="sm" className={view === v ? 'bg-white' : ''} onClick={() => setView(v)}>
                     {v}
                   </Button>
                 ))}
               </div>
-              <Button className="bg-blue-600 hover:bg-blue-700" onClick={() => router.push('/project-management/resource-scheduling/allocation')}>
+              <Button onClick={() => router.push('/project-management/resource-scheduling/allocation')}>
                 <Plus className="h-4 w-4 mr-2" />
                 Add Allocation
               </Button>
             </div>
           </div>
 
-          <div className="flex items-center justify-between mt-6 pb-2">
+          <div className="flex items-center justify-between mt-3 pb-2">
             <div className="flex items-center gap-2">
               <div className="relative w-64">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <input
                   type="text"
                   placeholder="Search resources..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
-              <select value={project} onChange={(e) => setProject(e.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+              <select value={project} onChange={(e) => setProject(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
                 <option value="all">All projects</option>
                 {projects.map((p) => (
                   <option key={p} value={p}>
@@ -134,12 +134,12 @@ export default function MasterSchedulePage() {
         </div>
       </div>
 
-      <div className="flex-1 overflow-auto p-3 sm:px-6 lg:px-8">
-        {isLoading && <div className="text-sm text-gray-500 mb-3">Loading allocations…</div>}
-        {loadError && <div className="text-sm text-red-600 mb-3">{loadError}</div>}
-        <div className=" bg-white rounded-lg shadow border border-gray-200 overflow-hidden">
+      <div className="flex-1 overflow-auto p-3 sm:px-3 lg:px-3">
+        {isLoading && <div className="text-sm text-gray-500 mb-2">Loading allocations…</div>}
+        {loadError && <div className="text-sm text-red-600 mb-2">{loadError}</div>}
+        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
           <div className="grid grid-cols-[250px_1fr] border-b border-gray-200">
-            <div className="p-4 border-r border-gray-200 bg-gray-50 font-medium text-gray-500 text-sm">Resource</div>
+            <div className="p-3 border-r border-gray-200 bg-gray-50 font-medium text-gray-500 text-sm">Resource</div>
             <div className="grid divide-x divide-gray-100" style={{ gridTemplateColumns: `repeat(${span}, minmax(0, 1fr))` }}>
               {dates.map((d) => (
                 <div key={d.toISOString()} className="text-center py-2 bg-gray-50">
@@ -151,10 +151,10 @@ export default function MasterSchedulePage() {
           </div>
 
           <div className="divide-y divide-gray-200">
-            {!isLoading && rows.length === 0 && <div className="p-4 text-sm text-gray-500">No allocations match.</div>}
+            {!isLoading && rows.length === 0 && <div className="p-3 text-sm text-gray-500">No allocations match.</div>}
             {rows.map((row) => (
               <div key={row.name} className="grid grid-cols-[250px_1fr] group hover:bg-gray-50">
-                <div className="p-4 border-r border-gray-200">
+                <div className="p-3 border-r border-gray-200">
                   <p className="font-medium text-gray-900 text-sm">{row.name}</p>
                   <p className="text-xs text-gray-500">{row.role}</p>
                 </div>
@@ -174,7 +174,7 @@ export default function MasterSchedulePage() {
                       <div
                         key={a.id}
                         title={`${p} · ${a.allocation}% · ${a.startDate} – ${a.endDate}`}
-                        className={`absolute top-2 bottom-2 rounded-md ${colorOf(p)} opacity-90 hover:opacity-100 flex items-center px-2 shadow-sm`}
+                        className={`absolute top-2 bottom-2 rounded-md ${colorOf(p)} opacity-90 hover:opacity-100 flex items-center px-2`}
                         style={{ left: `${first * (100 / span)}%`, width: `${(last - first + 1) * (100 / span)}%`, marginLeft: 2, marginRight: 2 }}
                       >
                         <span className="text-xs text-white font-medium truncate">

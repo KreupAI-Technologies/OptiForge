@@ -1,19 +1,9 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useMemo, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  Activity,
-  Gauge,
-  Cpu,
-  Waves,
-  Factory,
-  AlertTriangle,
-  Settings,
-  Maximize2,
-  RefreshCw,
-  Download,
-} from 'lucide-react';
+import { Activity, Gauge, Cpu, Waves, Factory, AlertTriangle, Settings, Maximize2, RefreshCw } from 'lucide-react';
 import { LiveOEEDashboard } from '@/components/industry4/LiveOEEDashboard';
 import { MachineStatusGrid, Machine } from '@/components/industry4/MachineStatusGrid';
 import { IoTSensorCharts } from '@/components/industry4/IoTSensorCharts';
@@ -24,7 +14,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { ProductionAdvancedService as api } from '@/services/production/production-advanced.service';
 import { productionSettingsService } from '@/services/production/production-settings.service';
-import { exportToCsv } from '@/lib/export';
 import { NoticeBar, avg, useActionRunner, useApiList } from '@/components/production/advanced/shared';
 import { toMachines } from '@/components/production/advanced/industry4-mappers';
 import { assessmentsFor, lineFlow, oeeView, productionAlerts, sensorSeries } from '@/components/industry4/monitoring-insights';
@@ -55,15 +44,15 @@ function QuickStats({ oee, machines, alerts }: { oee: number | null; machines: M
         const Icon = stat.icon;
         return (
           <Card key={index}>
-            <CardContent className="pt-4">
+            <CardContent className="pt-3">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-gray-500 dark:text-gray-400">{stat.label}</p>
-                  <p className={`text-2xl font-bold ${stat.color}`}>{stat.value}</p>
+                  <p className={`text-xl font-semibold ${stat.color}`}>{stat.value}</p>
                   <p className="text-xs text-gray-400 mt-1">{stat.trend}</p>
                 </div>
-                <div className={`p-3 rounded-lg bg-gray-100 dark:bg-gray-700`}>
-                  <Icon className={`w-6 h-6 ${stat.color}`} />
+                <div className="flex-shrink-0 text-gray-400">
+                  <Icon className="h-4 w-4" />
                 </div>
               </div>
             </CardContent>
@@ -103,9 +92,7 @@ function ViewSelector({
           <button
             key={view.id}
             onClick={() => onViewChange(view.id)}
-            className={`
-              flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-sm transition-colors
-              ${isActive
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-sm transition-colors ${isActive
                 ? 'bg-blue-600 text-white'
                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600'
               }
@@ -263,14 +250,6 @@ export default function RealTimeMonitoringPage() {
     setDetail({ title: alert.title, text: `${alert.message} (${alert.source}, ${alert.timestamp.toLocaleTimeString()})` });
   };
 
-  const handleExport = () =>
-    exportToCsv('equipment-health', equipmentHealth, [
-      { key: 'equipmentCode', label: 'Code' },
-      { key: 'equipmentName', label: 'Equipment' },
-      { key: 'healthScore', label: 'Health score' },
-      { key: 'healthStatus', label: 'Status' },
-      { key: 'assessmentDate', label: 'Assessed' },
-    ]);
 
   const oeeAvg = oee ? oee.oee : avg((oeeRecords.items ?? []).map((r: any) => r.oee));
 
@@ -278,7 +257,7 @@ export default function RealTimeMonitoringPage() {
     switch (currentView) {
       case 'oee':
         return (
-          <div className="space-y-3">
+          <div className="space-y-2">
             <LiveOEEDashboard data={oee} lineName={lineName} loading={oeeRecords.loading} showDetails />
           </div>
         );
@@ -318,7 +297,7 @@ export default function RealTimeMonitoringPage() {
       default:
         // Full Dashboard View
         return (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {/* Live Equipment Health (backend-fetched primary data list) */}
             <Card>
               <CardHeader>
@@ -341,33 +320,33 @@ export default function RealTimeMonitoringPage() {
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-sm">
+                    <DataGrid emptyText={null}>
                       <thead>
-                        <tr className="border-b border-gray-200 dark:border-gray-700 text-left text-xs uppercase text-gray-500 dark:text-gray-400">
-                          <th className="py-2 pr-4 font-medium">Equipment</th>
-                          <th className="py-2 pr-4 font-medium">Health Score</th>
-                          <th className="py-2 pr-4 font-medium">Status</th>
+                        <tr className="dark:border-gray-700 text-gray-500 dark:text-gray-400">
+                          <th className="pr-4">Equipment</th>
+                          <th className="pr-4">Health Score</th>
+                          <th className="pr-4">Status</th>
                         </tr>
                       </thead>
                       <tbody>
                         {equipmentHealth.map((item, index) => (
                           <tr
                             key={item?.id ?? index}
-                            className="border-b border-gray-100 dark:border-gray-800"
+                            className="dark:border-gray-800"
                           >
-                            <td className="py-2 pr-4 text-gray-900 dark:text-gray-100">
+                            <td className="pr-4 text-gray-900 dark:text-gray-100">
                               {item?.equipmentName ?? item?.name ?? item?.id ?? '—'}
                             </td>
-                            <td className="py-2 pr-4 text-gray-700 dark:text-gray-300">
+                            <td className="pr-4 text-gray-700 dark:text-gray-300">
                               {item?.healthScore ?? item?.score ?? '—'}
                             </td>
-                            <td className="py-2 pr-4 text-gray-700 dark:text-gray-300">
+                            <td className="pr-4 text-gray-700 dark:text-gray-300">
                               {item?.healthStatus ?? item?.status ?? '—'}
                             </td>
                           </tr>
                         ))}
                       </tbody>
-                    </table>
+                    </DataGrid>
                   </div>
                 )}
               </CardContent>
@@ -383,7 +362,7 @@ export default function RealTimeMonitoringPage() {
             />
 
             {/* OEE and Machine Grid */}
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
               <LiveOEEDashboard data={oee} lineName={lineName} loading={oeeRecords.loading} showDetails />
               <MachineStatusGrid
                 lineName={lineName}
@@ -405,13 +384,13 @@ export default function RealTimeMonitoringPage() {
   };
 
   return (
-    <div className="w-full py-2 space-y-3 max-w-full px-4">
+    <div className="p-3 space-y-3">
       {/* Page Header */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
-            <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-lg flex items-center justify-center">
-              <Activity className="w-6 h-6 text-white" />
+          <h1 className="text-xl font-semibold text-gray-900 dark:text-white flex items-center gap-3">
+            <div className="flex-shrink-0 text-gray-400">
+              <Activity className="h-4 w-4" />
             </div>
             Real-Time Monitoring Dashboard
           </h1>
@@ -425,7 +404,7 @@ export default function RealTimeMonitoringPage() {
           <select
             value={selectedProductionLine}
             onChange={(e) => setSelectedProductionLine(e.target.value)}
-            className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-sm"
+            className="h-8 dark:bg-gray-800 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Lines</option>
             {(lines.items ?? []).map((l: any) => (
@@ -433,10 +412,6 @@ export default function RealTimeMonitoringPage() {
             ))}
           </select>
 
-          <Button variant="outline" size="sm" onClick={handleExport}>
-            <Download className="w-4 h-4 mr-2" />
-            Export
-          </Button>
 
           <Button variant="outline" size="sm" onClick={() => router.push('/production/settings/lines')} aria-label="Production line settings">
             <Settings className="w-4 h-4" />
@@ -451,7 +426,7 @@ export default function RealTimeMonitoringPage() {
 
       {detail && (
         <Card>
-          <CardContent className="pt-4 flex items-start justify-between gap-2">
+          <CardContent className="pt-3 flex items-start justify-between gap-2">
             <div>
               <p className="font-semibold text-gray-900 dark:text-white">{detail.title}</p>
               <p className="text-sm text-gray-600 dark:text-gray-300">{detail.text}</p>
@@ -481,22 +456,23 @@ export default function RealTimeMonitoringPage() {
 
       {/* Machine detail */}
       {selectedMachine && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={() => setSelectedMachine(null)}>
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-2xl w-full mx-4 max-h-[80vh] overflow-auto" onClick={(e) => e.stopPropagation()}>
-            <div className="p-6 border-b border-gray-200 dark:border-gray-700">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50" onClick={() => setSelectedMachine(null)}>
+          <div className="bg-white dark:bg-gray-800 rounded-lg max-w-2xl w-full mx-3 max-h-[80vh] overflow-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="p-3 border-b border-gray-200 dark:border-gray-700">
               <div className="flex items-center justify-between">
-                <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+                <h2 className="text-base font-semibold text-gray-900 dark:text-white">
                   {selectedMachine.name}
                 </h2>
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => setSelectedMachine(null)}
-                  className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg"
                 >
-                  <Maximize2 className="w-5 h-5 text-gray-500" />
-                </button>
+                  <Maximize2 />
+                </Button>
               </div>
             </div>
-            <div className="px-6 pt-4 flex flex-wrap gap-2 items-center">
+            <div className="px-3 pt-3 flex flex-wrap gap-2 items-center">
               {(selectedMachine.alerts ?? []).map((a) => (
                 <span key={a} className="text-xs rounded bg-red-50 text-red-700 px-2 py-0.5">{a}</span>
               ))}
@@ -508,7 +484,7 @@ export default function RealTimeMonitoringPage() {
                 Raise maintenance request
               </Button>
             </div>
-            <div className="p-6">
+            <div className="p-3">
               <IoTSensorCharts sensors={sensors} machineName={selectedMachine.name} loading={healthLoading} />
             </div>
           </div>

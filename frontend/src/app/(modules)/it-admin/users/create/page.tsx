@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Save, X, Mail, Phone, Building2, Briefcase, Calendar, Lock } from 'lucide-react';
@@ -109,28 +110,29 @@ export default function CreateUserPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-3">
+    <div className="p-3">
       <div className="max-w-2xl">
         {/* Header */}
-        <div className="flex items-center gap-2 mb-8">
-          <button
+        <div className="flex items-center gap-2 mb-2">
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-slate-200 rounded-lg text-slate-600"
           >
-            <ArrowLeft className="w-6 h-6" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-3xl font-bold text-slate-900">Create New User</h1>
+            <h1 className="text-xl font-semibold text-slate-900">Create New User</h1>
             <p className="text-slate-600 mt-1">Add a new user to the system</p>
           </div>
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="bg-white rounded-lg shadow-sm border border-slate-200 p-8 space-y-3">
+        <form onSubmit={handleSubmit} className="bg-white rounded-lg border border-slate-200 p-3 space-y-2">
           
           {/* Personal Information */}
           <div>
-            <h2 className="text-xl font-semibold text-slate-900 mb-2">Personal Information</h2>
+            <h2 className="text-base font-semibold text-slate-900 mb-2">Personal Information</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               {/* First Name */}
               <div>
@@ -141,7 +143,7 @@ export default function CreateUserPage() {
                   value={formData.firstName}
                   onChange={handleChange}
                   placeholder="John"
-                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.firstName ? 'border-red-500' : 'border-slate-300'
                   }`}
                 />
@@ -157,7 +159,7 @@ export default function CreateUserPage() {
                   value={formData.lastName}
                   onChange={handleChange}
                   placeholder="Doe"
-                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.lastName ? 'border-red-500' : 'border-slate-300'
                   }`}
                 />
@@ -176,7 +178,7 @@ export default function CreateUserPage() {
                   value={formData.email}
                   onChange={handleChange}
                   placeholder="john@example.com"
-                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.email ? 'border-red-500' : 'border-slate-300'
                   }`}
                 />
@@ -195,7 +197,7 @@ export default function CreateUserPage() {
                   value={formData.phone}
                   onChange={handleChange}
                   placeholder="+91-98765-43210"
-                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.phone ? 'border-red-500' : 'border-slate-300'
                   }`}
                 />
@@ -206,7 +208,7 @@ export default function CreateUserPage() {
 
           {/* Work Information */}
           <div>
-            <h2 className="text-xl font-semibold text-slate-900 mb-2">Work Information</h2>
+            <h2 className="text-base font-semibold text-slate-900 mb-2">Work Information</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               {/* Department */}
               <div>
@@ -218,7 +220,7 @@ export default function CreateUserPage() {
                   name="department"
                   value={formData.department}
                   onChange={handleChange}
-                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.department ? 'border-red-500' : 'border-slate-300'
                   }`}
                 >
@@ -240,7 +242,7 @@ export default function CreateUserPage() {
                   name="role"
                   value={formData.role}
                   onChange={handleChange}
-                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.role ? 'border-red-500' : 'border-slate-300'
                   }`}
                 >
@@ -263,7 +265,7 @@ export default function CreateUserPage() {
                   name="joinDate"
                   value={formData.joinDate}
                   onChange={handleChange}
-                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.joinDate ? 'border-red-500' : 'border-slate-300'
                   }`}
                 />
@@ -274,7 +276,7 @@ export default function CreateUserPage() {
 
           {/* Security */}
           <div>
-            <h2 className="text-xl font-semibold text-slate-900 mb-2">Security</h2>
+            <h2 className="text-base font-semibold text-slate-900 mb-2">Security</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               {/* Password */}
               <div>
@@ -288,7 +290,7 @@ export default function CreateUserPage() {
                   value={formData.password}
                   onChange={handleChange}
                   placeholder="••••••••"
-                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.password ? 'border-red-500' : 'border-slate-300'
                   }`}
                 />
@@ -304,7 +306,7 @@ export default function CreateUserPage() {
                   value={formData.confirmPassword}
                   onChange={handleChange}
                   placeholder="••••••••"
-                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.confirmPassword ? 'border-red-500' : 'border-slate-300'
                   }`}
                 />
@@ -328,23 +330,24 @@ export default function CreateUserPage() {
           </div>
 
           {/* Buttons */}
-          <div className="flex gap-2 pt-6 border-t border-slate-200">
-            <button
+          <div className="flex gap-2 pt-3 border-t border-slate-200">
+            <Button
+              variant="outline"
               type="button"
               onClick={() => router.back()}
-              className="flex-1 px-3 py-2 bg-slate-200 text-slate-900 rounded-lg hover:bg-slate-300 font-medium flex items-center justify-center gap-2"
+              className="flex-1"
             >
-              <X className="w-5 h-5" />
+              <X />
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               disabled={isSubmitting}
-              className="flex-1 px-3 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-medium flex items-center justify-center gap-2 disabled:opacity-50"
+              className="flex-1"
             >
-              <Save className="w-5 h-5" />
+              <Save />
               {isSubmitting ? 'Creating...' : 'Create User'}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

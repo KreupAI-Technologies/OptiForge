@@ -1,5 +1,6 @@
 'use client';
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Calendar, CheckCircle, Clock, AlertCircle, Plus, X } from 'lucide-react';
@@ -113,83 +114,83 @@ export default function PayrollCalendarPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900">Payroll Calendar</h1>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Payroll Calendar</h1>
         <p className="text-sm text-gray-600 mt-1">Monthly payroll processing schedule and deadlines</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading payroll calendar…
         </div>
       )}
       {saveError && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {saveError}
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Upcoming</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{stats.upcoming}</p>
+              <p className="text-sm font-medium text-gray-600">Upcoming</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.upcoming}</p>
             </div>
-            <Clock className="h-8 w-8 text-blue-600" />
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-yellow-600">In Progress</p>
-              <p className="text-2xl font-bold text-yellow-900 mt-1">{stats.inProgress}</p>
+              <p className="text-sm font-medium text-gray-600">In Progress</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.inProgress}</p>
             </div>
-            <AlertCircle className="h-8 w-8 text-yellow-600" />
+            <AlertCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Completed</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{stats.completed}</p>
+              <p className="text-sm font-medium text-gray-600">Completed</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.completed}</p>
             </div>
-            <CheckCircle className="h-8 w-8 text-green-600" />
+            <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-purple-600">Next Disbursement</p>
-              <p className="text-sm font-bold text-purple-900 mt-1">
+              <p className="text-sm font-semibold text-purple-900 mt-1">
                 {stats.nextDisbursement && dateText(stats.nextDisbursement, 'en-IN')}
               </p>
             </div>
-            <Calendar className="h-8 w-8 text-purple-600" />
+            <Calendar className="h-5 w-5 text-purple-600" />
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex justify-between items-center">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Select Year</label>
             <select
               value={selectedYear}
               onChange={(e) => setSelectedYear(e.target.value)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               {[0, 1, 2].map((k) => String(new Date().getFullYear() + 1 - k)).map((y) => (
                 <option key={y} value={y}>{y}</option>
@@ -197,24 +198,23 @@ export default function PayrollCalendarPage() {
               <option value="2023">2023</option>
             </select>
           </div>
-          <button
+          <Button
             onClick={handleAdd}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2"
           >
-            <Plus className="h-4 w-4" />
+            <Plus />
             Add Calendar Entry
-          </button>
+          </Button>
         </div>
       </div>
 
       <div className="space-y-2">
         {filteredCalendar.map(event => (
-          <div key={event.id} className={`bg-white rounded-lg shadow-sm border-2 ${statusColors[event.status]} p-3`}>
+          <div key={event.id} className={`bg-white rounded-lg border-2 ${statusColors[event.status]} p-3`}>
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
-                  <h3 className="text-lg font-bold text-gray-900">{event.monthYear}</h3>
-                  <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[event.status]}`}>
+                  <h3 className="text-sm font-semibold text-gray-900">{event.monthYear}</h3>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[event.status]}`}>
                     <span className="inline-flex items-center gap-1">
                       {statusIcons[event.status]}
                       {event.status.replace('_', ' ').toUpperCase()}
@@ -222,13 +222,13 @@ export default function PayrollCalendarPage() {
                   </span>
                 </div>
                 {event.notes && (
-                  <p className="text-sm text-gray-600 mt-1">📝 {event.notes}</p>
+                  <p className="text-sm text-gray-600 mt-1">{event.notes}</p>
                 )}
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-              <div className="space-y-3">
+              <div className="space-y-2">
                 <div>
                   <p className="text-xs font-medium text-gray-600 mb-1">Attendance Cutoff</p>
                   <p className="text-sm font-semibold text-gray-900">
@@ -243,7 +243,7 @@ export default function PayrollCalendarPage() {
                 </div>
               </div>
 
-              <div className="space-y-3">
+              <div className="space-y-2">
                 <div>
                   <p className="text-xs font-medium text-gray-600 mb-1">Salary Processing</p>
                   <p className="text-sm font-semibold text-gray-900">
@@ -258,7 +258,7 @@ export default function PayrollCalendarPage() {
                 </div>
               </div>
 
-              <div className="space-y-3">
+              <div className="space-y-2">
                 <div>
                   <p className="text-xs font-medium text-gray-600 mb-1">Approval Deadline</p>
                   <p className="text-sm font-semibold text-gray-900">
@@ -266,30 +266,30 @@ export default function PayrollCalendarPage() {
                   </p>
                 </div>
                 <div className="bg-green-50 rounded-lg p-3 border border-green-200">
-                  <p className="text-xs font-medium text-green-700 mb-1">💰 Disbursement Date</p>
-                  <p className="text-sm font-bold text-green-900">
+                  <p className="text-xs font-medium text-green-700 mb-1">Disbursement Date</p>
+                  <p className="text-sm font-semibold text-green-900">
                     {dateText(event.disbursementDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="mt-4 pt-4 border-t border-gray-200">
+            <div className="mt-3 pt-3 border-t border-gray-200">
               <div className="flex items-center justify-between">
                 <div className="text-xs text-gray-500">
                   Processing window: {dateText(event.salaryProcessing, 'en-IN')} - {dateText(event.disbursementDate, 'en-IN')}
                 </div>
                 <div className="flex gap-2">
                   {event.status === 'upcoming' && (
-                    <button
+                    <Button
+                      size="sm"
                       onClick={() => handleEdit(event)}
-                      className="px-3 py-1 text-xs bg-blue-600 text-white rounded hover:bg-blue-700"
                     >
                       Edit Schedule
-                    </button>
+                    </Button>
                   )}
                   {event.status === 'completed' && (
-                    <Link href="/hr/payroll/reports" className="px-3 py-1 text-xs bg-gray-600 text-white rounded hover:bg-gray-700">
+                    <Link href="/hr/payroll/reports" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
                       View Report
                     </Link>
                   )}
@@ -298,18 +298,6 @@ export default function PayrollCalendarPage() {
             </div>
           </div>
         ))}
-      </div>
-
-      <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-blue-900 mb-2">Payroll Processing Timeline</h3>
-        <ul className="text-sm text-blue-800 space-y-1">
-          <li>• <strong>Day 25:</strong> Attendance cutoff - Last day for attendance marking</li>
-          <li>• <strong>Day 26:</strong> Attendance freeze - No changes allowed after this date</li>
-          <li>• <strong>Day 27:</strong> Salary processing - Payroll team processes salaries</li>
-          <li>• <strong>Day 28:</strong> Verification deadline - Finance team verifies calculations</li>
-          <li>• <strong>Day 29:</strong> Approval deadline - Management approves payroll</li>
-          <li>• <strong>Day 30/31:</strong> Disbursement - Salaries credited to employee accounts</li>
-        </ul>
       </div>
 
       {showModal && (
@@ -358,21 +346,21 @@ function CalendarEntryModal({ event, onSave, onClose }: CalendarEntryModalProps)
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-3 z-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center p-3 z-50">
+      <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 bg-white border-b border-gray-200 px-3 py-2 flex items-center justify-between">
-          <h2 className="text-xl font-bold text-gray-900">
+          <h2 className="text-base font-semibold text-gray-900">
             {event ? 'Edit Calendar Entry' : 'Add Calendar Entry'}
           </h2>
           <button
             onClick={onClose}
             className="text-gray-400 hover:text-gray-600 transition-colors"
           >
-            <X className="h-6 w-6" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -384,7 +372,7 @@ function CalendarEntryModal({ event, onSave, onClose }: CalendarEntryModalProps)
                 placeholder="e.g., January 2025"
                 value={formData.monthYear}
                 onChange={(e) => handleChange('monthYear', e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
@@ -396,7 +384,7 @@ function CalendarEntryModal({ event, onSave, onClose }: CalendarEntryModalProps)
                 required
                 value={formData.status}
                 onChange={(e) => handleChange('status', e.target.value as PayrollCalendarEvent['status'])}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="upcoming">Upcoming</option>
                 <option value="in_progress">In Progress</option>
@@ -405,7 +393,7 @@ function CalendarEntryModal({ event, onSave, onClose }: CalendarEntryModalProps)
             </div>
           </div>
 
-          <div className="border-t border-gray-200 pt-4">
+          <div className="border-t border-gray-200 pt-3">
             <h3 className="text-sm font-semibold text-gray-900 mb-2">Important Dates</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div>
@@ -417,7 +405,7 @@ function CalendarEntryModal({ event, onSave, onClose }: CalendarEntryModalProps)
                   required
                   value={formData.cutoffDate}
                   onChange={(e) => handleChange('cutoffDate', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -430,7 +418,7 @@ function CalendarEntryModal({ event, onSave, onClose }: CalendarEntryModalProps)
                   required
                   value={formData.attendanceFreeze}
                   onChange={(e) => handleChange('attendanceFreeze', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -443,7 +431,7 @@ function CalendarEntryModal({ event, onSave, onClose }: CalendarEntryModalProps)
                   required
                   value={formData.salaryProcessing}
                   onChange={(e) => handleChange('salaryProcessing', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -456,7 +444,7 @@ function CalendarEntryModal({ event, onSave, onClose }: CalendarEntryModalProps)
                   required
                   value={formData.verificationDeadline}
                   onChange={(e) => handleChange('verificationDeadline', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -469,7 +457,7 @@ function CalendarEntryModal({ event, onSave, onClose }: CalendarEntryModalProps)
                   required
                   value={formData.approvalDeadline}
                   onChange={(e) => handleChange('approvalDeadline', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -482,7 +470,7 @@ function CalendarEntryModal({ event, onSave, onClose }: CalendarEntryModalProps)
                   required
                   value={formData.disbursementDate}
                   onChange={(e) => handleChange('disbursementDate', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -497,25 +485,24 @@ function CalendarEntryModal({ event, onSave, onClose }: CalendarEntryModalProps)
               onChange={(e) => handleChange('notes', e.target.value)}
               placeholder="Any additional information about this payroll cycle..."
               rows={3}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
-          <div className="border-t border-gray-200 pt-4 flex items-center justify-end gap-3">
-            <button
+          <div className="border-t border-gray-200 pt-3 flex items-center justify-end gap-3">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium transition-colors flex items-center gap-2"
             >
-              <Calendar className="h-4 w-4" />
+              <Calendar />
               {event ? 'Update Entry' : 'Create Entry'}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

@@ -1,7 +1,8 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState } from 'react';
-import { AlertTriangle, FileText, Users, Clock, Save, Send, ArrowLeft, CheckCircle2, Plus, X } from 'lucide-react';
+import { Save, Send, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { ITILService } from '@/services/support.service';
 
@@ -204,9 +205,9 @@ const CreateIncidentPage = () => {
   };
 
   return (
-    <div className="p-6 max-w-[1400px]">
+    <div className="p-3 max-w-[1400px]">
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <button
           onClick={() => router.back()}
           className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-2"
@@ -216,11 +217,8 @@ const CreateIncidentPage = () => {
         </button>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-red-100 rounded-lg">
-              <AlertTriangle className="w-6 h-6 text-red-600" />
-            </div>
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Create New Incident</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Create New Incident</h1>
               <p className="text-gray-600">Report a new incident affecting system operations</p>
             </div>
           </div>
@@ -228,13 +226,12 @@ const CreateIncidentPage = () => {
       </div>
 
       <form onSubmit={handleSubmit}>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
           {/* Main Form - Left Column */}
-          <div className="lg:col-span-2 space-y-3">
+          <div className="lg:col-span-2 space-y-2">
             {/* Basic Information */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-              <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <FileText className="w-5 h-5 text-blue-600" />
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
+              <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 Incident Details
               </h2>
               
@@ -248,7 +245,7 @@ const CreateIncidentPage = () => {
                     value={formData.title}
                     onChange={(e) => handleInputChange('title', e.target.value)}
                     placeholder="Brief description of the incident"
-                    className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent ${
+                    className={`w-full px-4 py-2 border rounded-lg ${
                       errors.title ? 'border-red-500' : 'border-gray-300'
                     }`}
                   />
@@ -264,7 +261,7 @@ const CreateIncidentPage = () => {
                     onChange={(e) => handleInputChange('description', e.target.value)}
                     placeholder="Provide a detailed description of the incident, including steps to reproduce, error messages, and any relevant context..."
                     rows={6}
-                    className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent ${
+                    className={`w-full px-4 py-2 border rounded-lg ${
                       errors.description ? 'border-red-500' : 'border-gray-300'
                     }`}
                   />
@@ -279,7 +276,7 @@ const CreateIncidentPage = () => {
                     <select
                       value={formData.category}
                       onChange={(e) => handleInputChange('category', e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       {categoryOptions.map(cat => (
                         <option key={cat} value={cat}>{cat}</option>
@@ -296,7 +293,7 @@ const CreateIncidentPage = () => {
                       value={formData.impactedUsers}
                       onChange={(e) => handleInputChange('impactedUsers', e.target.value)}
                       placeholder="e.g., All users, Finance team, 50+"
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
@@ -310,7 +307,7 @@ const CreateIncidentPage = () => {
                     onChange={(e) => handleInputChange('businessImpact', e.target.value)}
                     placeholder="Describe the business impact (e.g., revenue loss, customer impact, operational delays)..."
                     rows={3}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
 
@@ -323,25 +320,25 @@ const CreateIncidentPage = () => {
                     onChange={(e) => handleInputChange('workaround', e.target.value)}
                     placeholder="Describe any temporary workaround or alternative process..."
                     rows={3}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
             </div>
 
             {/* Affected Services */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-              <h2 className="text-lg font-semibold text-gray-900 mb-2">
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
+              <h2 className="text-base font-semibold text-gray-900 mb-2">
                 Affected Services <span className="text-red-500">*</span>
               </h2>
-              {errors.services && <p className="text-red-500 text-sm mb-3">{errors.services}</p>}
+              {errors.services && <p className="text-red-500 text-sm mb-2">{errors.services}</p>}
               
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2">
                 {services.map(service => (
                   <div
                     key={service.id}
                     onClick={() => toggleService(service.id)}
-                    className={`p-3 border-2 rounded-lg cursor-pointer transition-all ${
+                    className={`p-3 border-2 rounded-lg cursor-pointer ${
                       selectedServices.includes(service.id)
                         ? 'border-red-500 bg-red-50'
                         : 'border-gray-200 hover:border-gray-300'
@@ -350,7 +347,7 @@ const CreateIncidentPage = () => {
                     <div className="flex items-center justify-between">
                       <span className="font-medium text-gray-900">{service.name}</span>
                       {selectedServices.includes(service.id) && (
-                        <CheckCircle2 className="w-5 h-5 text-red-600" />
+                        <CheckCircle2 className="w-4 h-4 text-red-600" />
                       )}
                     </div>
                   </div>
@@ -359,9 +356,8 @@ const CreateIncidentPage = () => {
             </div>
 
             {/* Reporter Information */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-              <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <Users className="w-5 h-5 text-blue-600" />
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
+              <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 Reporter Information
               </h2>
               
@@ -375,7 +371,7 @@ const CreateIncidentPage = () => {
                     value={formData.reportedBy}
                     onChange={(e) => handleInputChange('reportedBy', e.target.value)}
                     placeholder="Your name"
-                    className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent ${
+                    className={`w-full px-4 py-2 border rounded-lg ${
                       errors.reportedBy ? 'border-red-500' : 'border-gray-300'
                     }`}
                   />
@@ -391,7 +387,7 @@ const CreateIncidentPage = () => {
                     value={formData.contactEmail}
                     onChange={(e) => handleInputChange('contactEmail', e.target.value)}
                     placeholder="email@company.com"
-                    className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent ${
+                    className={`w-full px-4 py-2 border rounded-lg ${
                       errors.contactEmail ? 'border-red-500' : 'border-gray-300'
                     }`}
                   />
@@ -407,7 +403,7 @@ const CreateIncidentPage = () => {
                     value={formData.contactPhone}
                     onChange={(e) => handleInputChange('contactPhone', e.target.value)}
                     placeholder="+91 98765 43210"
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -417,8 +413,8 @@ const CreateIncidentPage = () => {
           {/* Right Sidebar */}
           <div className="space-y-3">
             {/* Priority & Severity */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-              <h2 className="text-lg font-semibold text-gray-900 mb-2">Classification</h2>
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
+              <h2 className="text-base font-semibold text-gray-900 mb-2">Classification</h2>
               
               <div className="space-y-2">
                 <div>
@@ -430,7 +426,7 @@ const CreateIncidentPage = () => {
                       <div
                         key={option.value}
                         onClick={() => handleInputChange('priority', option.value)}
-                        className={`p-3 border-2 rounded-lg cursor-pointer transition-all ${
+                        className={`p-3 border-2 rounded-lg cursor-pointer ${
                           formData.priority === option.value
                             ? `${option.bg} border-current ${option.color}`
                             : 'border-gray-200 hover:border-gray-300'
@@ -450,7 +446,7 @@ const CreateIncidentPage = () => {
                   <select
                     value={formData.severity}
                     onChange={(e) => handleInputChange('severity', e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     {severityOptions.map(option => (
                       <option key={option.value} value={option.value}>
@@ -463,9 +459,8 @@ const CreateIncidentPage = () => {
             </div>
 
             {/* Quick Info */}
-            <div className="bg-gradient-to-br from-red-50 to-orange-50 rounded-xl border border-red-200 p-3">
-              <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                <Clock className="w-5 h-5 text-red-600" />
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
+              <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 Response Times
               </h3>
               <div className="space-y-2 text-sm">
@@ -489,28 +484,30 @@ const CreateIncidentPage = () => {
             </div>
 
             {/* Action Buttons */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-              <div className="space-y-3">
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
+              <div className="space-y-2">
                 {errors.submit && (
                   <p className="text-red-600 text-sm">{errors.submit}</p>
                 )}
-                <button
+                <Button
+                  variant="destructive"
                   type="submit"
                   disabled={submitting || savingDraft}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full"
                 >
-                  <Send className="w-4 h-4" />
+                  <Send />
                   {submitting ? 'Creating…' : 'Create Incident'}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={handleSaveDraft}
                   disabled={submitting || savingDraft}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full"
                 >
-                  <Save className="w-4 h-4" />
+                  <Save />
                   {savingDraft ? 'Saving…' : 'Save as Draft'}
-                </button>
+                </Button>
               </div>
             </div>
           </div>

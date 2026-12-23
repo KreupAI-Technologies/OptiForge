@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Bell, Calendar, FileText, AlertCircle, X, Mail } from 'lucide-react';
@@ -164,73 +165,73 @@ export default function RenewalRemindersPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900">Document Renewal Reminders</h1>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Document Renewal Reminders</h1>
         <p className="text-sm text-gray-600 mt-1">Proactive reminders for upcoming document expirations</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading renewal reminders…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Total Renewals</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">{stats.total}</p>
+              <p className="text-sm font-medium text-gray-600">Total Renewals</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
             </div>
-            <Bell className="h-8 w-8 text-orange-600" />
+            <Bell className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-red-600">Urgent (≤30 days)</p>
-              <p className="text-2xl font-bold text-red-900 mt-1">{stats.urgent}</p>
+              <p className="text-sm font-medium text-gray-600">Urgent (≤30 days)</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.urgent}</p>
             </div>
-            <AlertCircle className="h-8 w-8 text-red-600" />
+            <AlertCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-yellow-600">Soon (31-60 days)</p>
-              <p className="text-2xl font-bold text-yellow-900 mt-1">{stats.soon}</p>
+              <p className="text-sm font-medium text-gray-600">Soon (31-60 days)</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.soon}</p>
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Upcoming (61-90 days)</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{stats.upcoming}</p>
+              <p className="text-sm font-medium text-gray-600">Upcoming (61-90 days)</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.upcoming}</p>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2">
           <div className="flex-1">
             <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Categories</option>
               <option value="personal">Personal Documents</option>
@@ -242,7 +243,7 @@ export default function RenewalRemindersPage() {
             <select
               value={selectedUrgency}
               onChange={(e) => setSelectedUrgency(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Urgencies</option>
               <option value="urgent">Urgent (≤30 days)</option>
@@ -255,19 +256,18 @@ export default function RenewalRemindersPage() {
 
       <div className="space-y-2">
         {filteredRenewals.map(renewal => (
-          <div key={renewal.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div key={renewal.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
-                  <h3 className="text-lg font-bold text-gray-900">{renewal.documentType}</h3>
-                  <span className={`px-3 py-1 text-xs font-semibold rounded-full ${urgencyColors[renewal.urgency]}`}>
+                  <h3 className="text-sm font-semibold text-gray-900">{renewal.documentType}</h3>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${urgencyColors[renewal.urgency]}`}>
                     {(renewal.urgency ?? '').toUpperCase()}
                   </span>
-                  <span className="px-3 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-700">
+                  <span className="px-1.5 py-0.5 text-xs font-semibold rounded bg-gray-100 text-gray-700">
                     {categoryLabels[renewal.category]}
                   </span>
                 </div>
-                <p className="text-sm text-gray-600">Renewal ID: {renewal.id}</p>
               </div>
             </div>
 
@@ -305,27 +305,27 @@ export default function RenewalRemindersPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Employee</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Employee</p>
                 <p className="text-sm font-semibold text-gray-900">{renewal.employeeName}</p>
                 <p className="text-xs text-gray-500">{renewal.employeeId}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Department</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Department</p>
                 <p className="text-sm font-semibold text-gray-900">{renewal.department}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Originally Uploaded</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Originally Uploaded</p>
                 <p className="text-sm font-semibold text-gray-900">
                   {dateText(renewal.uploadedOn, 'en-IN')}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Reminders Sent</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Reminders Sent</p>
                 <p className="text-sm font-semibold text-gray-900">{renewal.remindersSent}</p>
               </div>
               {renewal.lastReminderDate && (
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Last Reminder</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Last Reminder</p>
                   <p className="text-sm font-semibold text-gray-900">
                     {dateText(renewal.lastReminderDate, 'en-IN')}
                   </p>
@@ -333,85 +333,70 @@ export default function RenewalRemindersPage() {
               )}
             </div>
 
-            <div className="flex gap-2 pt-4 border-t border-gray-200">
-              <button onClick={() => handleSendReminder(renewal.id)} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
+            <div className="flex gap-2 pt-3 border-t border-gray-200">
+              <Button onClick={() => handleSendReminder(renewal.id)}>
                 Send Renewal Reminder
-              </button>
-              <button onClick={() => handleViewCurrentDocument(renewal)} className="px-4 py-2 text-gray-600 hover:bg-gray-50 rounded-lg font-medium text-sm">
+              </Button>
+              <Button variant="ghost" onClick={() => handleViewCurrentDocument(renewal)}>
                 View Current Document
-              </button>
-              <button onClick={() => handleContactEmployee(renewal)} className="flex items-center gap-1 px-4 py-2 text-gray-600 hover:bg-gray-50 rounded-lg font-medium text-sm">
-                <Mail className="h-4 w-4" />
+              </Button>
+              <Button variant="ghost" onClick={() => handleContactEmployee(renewal)}>
+                <Mail />
                 Contact Employee
-              </button>
-              <button onClick={() => handleResolve(renewal.id)} className="px-4 py-2 text-green-600 hover:bg-green-50 rounded-lg font-medium text-sm">
+              </Button>
+              <Button variant="ghost" onClick={() => handleResolve(renewal.id)}>
                 Mark Resolved
-              </button>
+              </Button>
             </div>
           </div>
         ))}
       </div>
 
       {filteredRenewals.length === 0 && (
-        <div className="text-center py-12 bg-white rounded-lg shadow-sm border border-gray-200">
-          <FileText className="h-12 w-12 text-gray-400 mb-2" />
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">No renewals due</h3>
+        <div className="text-center py-6 bg-white rounded-lg border border-gray-200">
+          <FileText className="h-5 w-5 text-gray-400 mb-2" />
+          <h3 className="text-sm font-semibold text-gray-900 mb-2">No renewals due</h3>
           <p className="text-gray-600">No documents require renewal in the selected timeframe</p>
         </div>
       )}
 
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-6">
-        <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-          <Bell className="h-5 w-5" />
-          Renewal Reminder Schedule
-        </h3>
-        <ul className="text-sm text-blue-800 space-y-1 ml-7">
-          <li>• <strong>Urgent (≤30 days):</strong> Weekly reminders sent automatically</li>
-          <li>• <strong>Soon (31-60 days):</strong> Bi-weekly reminders sent automatically</li>
-          <li>• <strong>Upcoming (61-90 days):</strong> Monthly advance notice sent</li>
-          <li>• First reminder sent at 90 days before expiry</li>
-          <li>• Escalation to manager if document not renewed within 15 days of expiry</li>
-          <li>• Employees can request early renewal at any time</li>
-        </ul>
-      </div>
-
       {/* View Document modal (shown when no URL is stored) */}
       {viewRenewal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-xl">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-gray-900">Document Details</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="w-full max-w-md rounded-lg bg-white p-3">
+            <div className="flex items-center justify-between mb-2">
+              <h2 className="text-base font-semibold text-gray-900">Document Details</h2>
               <button onClick={() => setViewRenewal(null)} className="text-gray-400 hover:text-gray-600">
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="grid grid-cols-2 gap-3 text-sm">
+            <div className="grid grid-cols-2 gap-2 text-sm">
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Document Type</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Document Type</p>
                 <p className="font-semibold text-gray-900">{viewRenewal.documentType}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Category</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Category</p>
                 <p className="font-semibold text-gray-900 capitalize">{viewRenewal.category}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Employee</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Employee</p>
                 <p className="font-semibold text-gray-900">{viewRenewal.employeeName}</p>
                 <p className="text-xs text-gray-500">{viewRenewal.employeeId}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Expiry Date</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Expiry Date</p>
                 <p className="font-semibold text-gray-900">{dateText(viewRenewal.expiryDate, 'en-IN')}</p>
               </div>
             </div>
             <p className="text-xs text-gray-500 mt-3">No file is stored for this document — the employee must upload the renewed copy.</p>
-            <div className="mt-5 flex justify-end">
-              <button
+            <div className="mt-3 flex justify-end">
+              <Button
+                variant="outline"
                 onClick={() => setViewRenewal(null)}
-                className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50"
               >
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -419,15 +404,15 @@ export default function RenewalRemindersPage() {
 
       {/* Contact Employee modal (shown when no email is stored) */}
       {contactRenewal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-xl">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-gray-900">Contact Employee</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="w-full max-w-md rounded-lg bg-white p-3">
+            <div className="flex items-center justify-between mb-2">
+              <h2 className="text-base font-semibold text-gray-900">Contact Employee</h2>
               <button onClick={() => setContactRenewal(null)} className="text-gray-400 hover:text-gray-600">
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="space-y-3 text-sm">
+            <div className="space-y-2 text-sm">
               <p className="text-gray-700">
                 Please contact <strong>{contactRenewal.employeeName}</strong> ({contactRenewal.employeeId}) in the{' '}
                 <strong>{contactRenewal.department}</strong> department regarding the renewal of{' '}
@@ -436,20 +421,19 @@ export default function RenewalRemindersPage() {
               </p>
               <p className="text-xs text-gray-500">No email address is stored for this employee. Reach out through internal channels or send a manual reminder.</p>
             </div>
-            <div className="mt-5 flex justify-end gap-2">
-              <button
+            <div className="mt-3 flex justify-end gap-2">
+              <Button
                 onClick={() => { handleSendReminder(contactRenewal.id); setContactRenewal(null); }}
-                className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700"
               >
-                <Bell className="h-4 w-4" />
+                <Bell />
                 Send System Reminder
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
                 onClick={() => setContactRenewal(null)}
-                className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50"
               >
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         </div>

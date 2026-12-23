@@ -1,7 +1,8 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
-import { Calendar, ChevronLeft, ChevronRight, Users, Search, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Users, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import apiClient from '@/lib/api-client';
 import { useEmployeeOptions } from '@/lib/use-employee-options';
 import { localDay } from '@/lib/local-day';
@@ -119,10 +120,9 @@ export default function AttendanceCalendarPage() {
   };
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <Calendar className="h-8 w-8 text-blue-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Attendance Calendar
         </h1>
         <p className="text-gray-600 mt-2">Visual calendar view of attendance records</p>
@@ -130,14 +130,14 @@ export default function AttendanceCalendarPage() {
       </div>
 
       {/* Employee Selector */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2">
           <div className="flex-1 relative">
-            <Users className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+            <Users className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
             <select
               value={selectedEmployee}
               onChange={(e) => setSelectedEmployee(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             >
               {employeeOptions.length === 0 && <option value="">No employees</option>}
               {employeeOptions.map(emp => (
@@ -151,64 +151,66 @@ export default function AttendanceCalendarPage() {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-white border-2 border-green-200 rounded-lg p-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Present</p>
-              <p className="text-2xl font-bold text-green-600">{stats.present}</p>
+              <p className="text-xl font-semibold text-green-600">{stats.present}</p>
             </div>
-            <CheckCircle className="h-8 w-8 text-green-400" />
+            <CheckCircle className="h-5 w-5 text-green-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-red-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Absent</p>
-              <p className="text-2xl font-bold text-red-600">{stats.absent}</p>
+              <p className="text-xl font-semibold text-red-600">{stats.absent}</p>
             </div>
-            <XCircle className="h-8 w-8 text-red-400" />
+            <XCircle className="h-5 w-5 text-red-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-yellow-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Leave</p>
-              <p className="text-2xl font-bold text-yellow-600">{stats.leave}</p>
+              <p className="text-xl font-semibold text-yellow-600">{stats.leave}</p>
             </div>
-            <AlertCircle className="h-8 w-8 text-yellow-400" />
+            <AlertCircle className="h-5 w-5 text-yellow-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-purple-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Late</p>
-              <p className="text-2xl font-bold text-purple-600">{stats.late}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.late}</p>
             </div>
-            <AlertCircle className="h-8 w-8 text-purple-400" />
+            <AlertCircle className="h-5 w-5 text-purple-400" />
           </div>
         </div>
       </div>
 
       {/* Calendar */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
         {/* Calendar Header */}
-        <div className="flex items-center justify-between mb-3">
-          <button
+        <div className="flex items-center justify-between mb-2">
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={previousMonth}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ChevronLeft className="h-5 w-5 text-gray-600" />
-          </button>
-          <h2 className="text-xl font-semibold text-gray-900">
+            <ChevronLeft />
+          </Button>
+          <h2 className="text-base font-semibold text-gray-900">
             {selectedMonth.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}
           </h2>
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={nextMonth}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ChevronRight className="h-5 w-5 text-gray-600" />
-          </button>
+            <ChevronRight />
+          </Button>
         </div>
 
         {/* Calendar Grid */}
@@ -239,7 +241,7 @@ export default function AttendanceCalendarPage() {
                 <div className="h-full flex flex-col">
                   <div className="text-sm font-semibold mb-1">{day}</div>
                   <div className="flex-1 flex items-center justify-center">
-                    <span className="text-xs font-bold">{status ? getStatusLabel(status) : ''}</span>
+                    <span className="text-xs font-semibold">{status ? getStatusLabel(status) : ''}</span>
                   </div>
                   {attendance?.checkIn && (
                     <div className="text-xs mt-1 space-y-0.5">
@@ -255,35 +257,35 @@ export default function AttendanceCalendarPage() {
       </div>
 
       {/* Legend */}
-      <div className="mt-6 bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-        <h3 className="text-lg font-semibold text-gray-900 mb-2">Legend</h3>
+      <div className="mt-3 bg-white rounded-lg border border-gray-200 p-3">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Legend</h3>
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2">
           <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded bg-green-100 border-2 border-green-300 text-green-800 text-xs font-bold flex items-center justify-center">P</span>
+            <span className="w-8 h-8 rounded bg-green-100 border-2 border-green-300 text-green-800 text-xs font-semibold flex items-center justify-center">P</span>
             <span className="text-sm text-gray-700">Present</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded bg-red-100 border-2 border-red-300 text-red-800 text-xs font-bold flex items-center justify-center">A</span>
+            <span className="w-8 h-8 rounded bg-red-100 border-2 border-red-300 text-red-800 text-xs font-semibold flex items-center justify-center">A</span>
             <span className="text-sm text-gray-700">Absent</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded bg-yellow-100 border-2 border-yellow-300 text-yellow-800 text-xs font-bold flex items-center justify-center">L</span>
+            <span className="w-8 h-8 rounded bg-yellow-100 border-2 border-yellow-300 text-yellow-800 text-xs font-semibold flex items-center justify-center">L</span>
             <span className="text-sm text-gray-700">Leave</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded bg-blue-100 border-2 border-blue-300 text-blue-800 text-xs font-bold flex items-center justify-center">H</span>
+            <span className="w-8 h-8 rounded bg-blue-100 border-2 border-blue-300 text-blue-800 text-xs font-semibold flex items-center justify-center">H</span>
             <span className="text-sm text-gray-700">Holiday</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded bg-orange-100 border-2 border-orange-300 text-orange-800 text-xs font-bold flex items-center justify-center">HD</span>
+            <span className="w-8 h-8 rounded bg-orange-100 border-2 border-orange-300 text-orange-800 text-xs font-semibold flex items-center justify-center">HD</span>
             <span className="text-sm text-gray-700">Half Day</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded bg-purple-100 border-2 border-purple-300 text-purple-800 text-xs font-bold flex items-center justify-center">LT</span>
+            <span className="w-8 h-8 rounded bg-purple-100 border-2 border-purple-300 text-purple-800 text-xs font-semibold flex items-center justify-center">LT</span>
             <span className="text-sm text-gray-700">Late</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded bg-gray-100 border-2 border-gray-300 text-gray-800 text-xs font-bold flex items-center justify-center">WO</span>
+            <span className="w-8 h-8 rounded bg-gray-100 border-2 border-gray-300 text-gray-800 text-xs font-semibold flex items-center justify-center">WO</span>
             <span className="text-sm text-gray-700">Week Off</span>
           </div>
         </div>

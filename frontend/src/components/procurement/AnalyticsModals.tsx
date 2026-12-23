@@ -1,7 +1,8 @@
 "use client"
 
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react'
-import { X, Plus, CheckCircle, Download, Calendar, BarChart3, PieChart, LineChart as LineChartIcon, Settings, Save, Mail, Clock, FileText, Eye, Filter, Target, TrendingUp, DollarSign, Users } from 'lucide-react'
+import { X, Plus, CheckCircle, Download, Calendar, BarChart3, PieChart, LineChart as LineChartIcon, Settings, Save, Clock, FileText, Target, TrendingUp, DollarSign, Users } from 'lucide-react'
 import { currentActorName } from '@/lib/current-actor';
 
 // ==================== INTERFACES ====================
@@ -132,19 +133,19 @@ export const CreateCustomReportModal: React.FC<CreateCustomReportModalProps> = (
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-3 py-2 flex justify-between items-center">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <BarChart3 className="w-6 h-6" />
+            <BarChart3 className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Create Custom Report</h2>
+              <h2 className="text-base font-semibold">Create Custom Report</h2>
               <p className="text-sm opacity-90">Step {currentStep} of 3</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-3">
@@ -157,7 +158,7 @@ export const CreateCustomReportModal: React.FC<CreateCustomReportModalProps> = (
                   type="text"
                   value={formData.reportName}
                   onChange={(e) => setFormData({ ...formData, reportName: e.target.value })}
-                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                  className={`w-full px-3 py-2 border rounded-lg ${
                     errors.reportName ? 'border-red-500' : 'border-gray-300'
                   }`}
                   placeholder="e.g., Monthly Spend Analysis"
@@ -170,7 +171,7 @@ export const CreateCustomReportModal: React.FC<CreateCustomReportModalProps> = (
                 <select
                   value={formData.reportType}
                   onChange={(e) => setFormData({ ...formData, reportType: e.target.value as any, metrics: [] })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="spend_analysis">Spend Analysis</option>
                   <option value="supplier_performance">Supplier Performance</option>
@@ -187,7 +188,7 @@ export const CreateCustomReportModal: React.FC<CreateCustomReportModalProps> = (
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Describe the purpose of this report..."
                 />
               </div>
@@ -198,7 +199,7 @@ export const CreateCustomReportModal: React.FC<CreateCustomReportModalProps> = (
                     type="checkbox"
                     checked={formData.isPublic}
                     onChange={(e) => setFormData({ ...formData, isPublic: e.target.checked })}
-                    className="text-blue-500 focus:ring-blue-500 rounded"
+                    className="text-blue-500 rounded"
                   />
                   <span className="text-sm text-gray-700">Make this report available to all users</span>
                 </label>
@@ -214,12 +215,12 @@ export const CreateCustomReportModal: React.FC<CreateCustomReportModalProps> = (
                 <p className="text-sm text-blue-700 mt-1">Choose the metrics you want to track in this report</p>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2">
                 {availableMetrics[formData.reportType].map(metric => (
                   <button
                     key={metric}
                     onClick={() => toggleMetric(metric)}
-                    className={`p-3 border-2 rounded-lg text-left transition-all ${
+                    className={`p-3 border-2 rounded-lg text-left ${
                       formData.metrics.includes(metric)
                         ? 'border-blue-500 bg-blue-50 text-blue-900'
                         : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400'
@@ -227,7 +228,7 @@ export const CreateCustomReportModal: React.FC<CreateCustomReportModalProps> = (
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-medium">{metric}</span>
-                      {formData.metrics.includes(metric) && <CheckCircle className="w-5 h-5 text-blue-600" />}
+                      {formData.metrics.includes(metric) && <CheckCircle className="w-4 h-4 text-blue-600" />}
                     </div>
                   </button>
                 ))}
@@ -248,7 +249,7 @@ export const CreateCustomReportModal: React.FC<CreateCustomReportModalProps> = (
                     ...formData,
                     filters: { ...formData.filters, dateRange: e.target.value }
                   })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="last7days">Last 7 Days</option>
                   <option value="last30days">Last 30 Days</option>
@@ -266,7 +267,7 @@ export const CreateCustomReportModal: React.FC<CreateCustomReportModalProps> = (
                 <select
                   value={formData.groupBy}
                   onChange={(e) => setFormData({ ...formData, groupBy: e.target.value as any })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="category">Category</option>
                   <option value="supplier">Supplier</option>
@@ -279,7 +280,7 @@ export const CreateCustomReportModal: React.FC<CreateCustomReportModalProps> = (
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Chart Type</label>
-                <div className="grid grid-cols-5 gap-3">
+                <div className="grid grid-cols-5 gap-2">
                   {[
                     { value: 'bar', icon: BarChart3, label: 'Bar' },
                     { value: 'line', icon: LineChartIcon, label: 'Line' },
@@ -290,13 +291,13 @@ export const CreateCustomReportModal: React.FC<CreateCustomReportModalProps> = (
                     <button
                       key={value}
                       onClick={() => setFormData({ ...formData, chartType: value as any })}
-                      className={`p-3 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${
+                      className={`p-3 border-2 rounded-lg flex flex-col items-center gap-2 ${
                         formData.chartType === value
                           ? 'border-blue-500 bg-blue-50 text-blue-900'
                           : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400'
                       }`}
                     >
-                      <Icon className="w-6 h-6" />
+                      <Icon className="w-4 h-4" />
                       <span className="text-xs font-medium">{label}</span>
                     </button>
                   ))}
@@ -309,7 +310,7 @@ export const CreateCustomReportModal: React.FC<CreateCustomReportModalProps> = (
                     type="checkbox"
                     checked={formData.includeComparisons}
                     onChange={(e) => setFormData({ ...formData, includeComparisons: e.target.checked })}
-                    className="text-blue-500 focus:ring-blue-500 rounded"
+                    className="text-blue-500 rounded"
                   />
                   <span className="text-sm text-gray-700">Include period-over-period comparisons</span>
                 </label>
@@ -321,7 +322,7 @@ export const CreateCustomReportModal: React.FC<CreateCustomReportModalProps> = (
                   <select
                     value={formData.comparisonPeriod || 'previousPeriod'}
                     onChange={(e) => setFormData({ ...formData, comparisonPeriod: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="previousPeriod">Previous Period</option>
                     <option value="previousYear">Same Period Last Year</option>
@@ -334,33 +335,31 @@ export const CreateCustomReportModal: React.FC<CreateCustomReportModalProps> = (
         </div>
 
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-between">
-          <button onClick={onClose} className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
+          </Button>
           <div className="flex gap-3">
             {currentStep > 1 && (
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setCurrentStep(currentStep - 1)}
-                className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
               >
                 Previous
-              </button>
+              </Button>
             )}
             {currentStep < 3 ? (
-              <button
+              <Button
                 onClick={handleNext}
-                className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all"
               >
                 Next
-              </button>
+              </Button>
             ) : (
-              <button
+              <Button
                 onClick={handleSubmit}
-                className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all flex items-center gap-2"
               >
-                <Save className="w-4 h-4" />
+                <Save />
                 Create Report
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -401,30 +400,30 @@ export const ExportReportModal: React.FC<ExportReportModalProps> = ({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl">
-        <div className="bg-gradient-to-r from-green-500 to-emerald-500 text-white px-3 py-2 flex justify-between items-center">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-2xl">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Download className="w-6 h-6" />
+            <Download className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Export Report</h2>
+              <h2 className="text-base font-semibold">Export Report</h2>
               {reportName && <p className="text-sm opacity-90">{reportName}</p>}
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <div className="p-6 space-y-2">
+        <div className="p-3 space-y-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Export Format</label>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2">
               {['excel', 'pdf', 'csv'].map(format => (
                 <button
                   key={format}
                   onClick={() => setFormData({ ...formData, format })}
-                  className={`px-4 py-3 border-2 rounded-lg font-medium transition-all ${
+                  className={`px-4 py-3 border-2 rounded-lg font-medium ${
                     formData.format === format
                       ? 'border-green-500 bg-green-50 text-green-700'
                       : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400'
@@ -444,7 +443,7 @@ export const ExportReportModal: React.FC<ExportReportModalProps> = ({
                   type="checkbox"
                   checked={formData.includeCharts}
                   onChange={(e) => setFormData({ ...formData, includeCharts: e.target.checked })}
-                  className="text-green-500 focus:ring-green-500 rounded"
+                  className="text-green-500 rounded"
                 />
                 <span className="text-sm text-gray-700">Include charts and visualizations</span>
               </label>
@@ -453,7 +452,7 @@ export const ExportReportModal: React.FC<ExportReportModalProps> = ({
                   type="checkbox"
                   checked={formData.includeRawData}
                   onChange={(e) => setFormData({ ...formData, includeRawData: e.target.checked })}
-                  className="text-green-500 focus:ring-green-500 rounded"
+                  className="text-green-500 rounded"
                 />
                 <span className="text-sm text-gray-700">Include raw data tables</span>
               </label>
@@ -462,7 +461,7 @@ export const ExportReportModal: React.FC<ExportReportModalProps> = ({
                   type="checkbox"
                   checked={formData.includeSummary}
                   onChange={(e) => setFormData({ ...formData, includeSummary: e.target.checked })}
-                  className="text-green-500 focus:ring-green-500 rounded"
+                  className="text-green-500 rounded"
                 />
                 <span className="text-sm text-gray-700">Include executive summary</span>
               </label>
@@ -475,7 +474,7 @@ export const ExportReportModal: React.FC<ExportReportModalProps> = ({
               <select
                 value={formData.pageOrientation}
                 onChange={(e) => setFormData({ ...formData, pageOrientation: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="portrait">Portrait</option>
                 <option value="landscape">Landscape</option>
@@ -489,7 +488,7 @@ export const ExportReportModal: React.FC<ExportReportModalProps> = ({
                 type="checkbox"
                 checked={formData.emailReport}
                 onChange={(e) => setFormData({ ...formData, emailReport: e.target.checked })}
-                className="text-green-500 focus:ring-green-500 rounded"
+                className="text-green-500 rounded"
               />
               <span className="text-sm text-gray-700">Email report after export</span>
             </label>
@@ -502,7 +501,7 @@ export const ExportReportModal: React.FC<ExportReportModalProps> = ({
                 type="text"
                 value={formData.emailRecipients}
                 onChange={(e) => setFormData({ ...formData, emailRecipients: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="email1@example.com, email2@example.com"
               />
             </div>
@@ -510,16 +509,15 @@ export const ExportReportModal: React.FC<ExportReportModalProps> = ({
         </div>
 
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-between">
-          <button onClick={onClose} className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="bg-gradient-to-r from-green-500 to-emerald-500 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all flex items-center gap-2"
           >
-            <Download className="w-4 h-4" />
+            <Download />
             Export Report
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -589,19 +587,19 @@ export const ScheduleReportModal: React.FC<ScheduleReportModalProps> = ({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-3 py-2 flex justify-between items-center">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Clock className="w-6 h-6" />
+            <Clock className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Schedule Report</h2>
+              <h2 className="text-base font-semibold">Schedule Report</h2>
               {report && <p className="text-sm opacity-90">{report.reportName}</p>}
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-3 space-y-3">
@@ -611,7 +609,7 @@ export const ScheduleReportModal: React.FC<ScheduleReportModalProps> = ({
               <select
                 value={formData.frequency}
                 onChange={(e) => setFormData({ ...formData, frequency: e.target.value as any })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="daily">Daily</option>
                 <option value="weekly">Weekly</option>
@@ -626,7 +624,7 @@ export const ScheduleReportModal: React.FC<ScheduleReportModalProps> = ({
                 type="time"
                 value={formData.time}
                 onChange={(e) => setFormData({ ...formData, time: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
@@ -637,7 +635,7 @@ export const ScheduleReportModal: React.FC<ScheduleReportModalProps> = ({
               <select
                 value={formData.dayOfWeek || 1}
                 onChange={(e) => setFormData({ ...formData, dayOfWeek: parseInt(e.target.value) })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="1">Monday</option>
                 <option value="2">Tuesday</option>
@@ -657,7 +655,7 @@ export const ScheduleReportModal: React.FC<ScheduleReportModalProps> = ({
                 type="number"
                 value={formData.dayOfMonth || 1}
                 onChange={(e) => setFormData({ ...formData, dayOfMonth: parseInt(e.target.value) || 1 })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 min="1"
                 max="31"
               />
@@ -666,12 +664,12 @@ export const ScheduleReportModal: React.FC<ScheduleReportModalProps> = ({
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Export Format</label>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2">
               {['excel', 'pdf', 'csv'].map(format => (
                 <button
                   key={format}
                   onClick={() => setFormData({ ...formData, format: format as any })}
-                  className={`px-4 py-3 border-2 rounded-lg font-medium transition-all ${
+                  className={`px-4 py-3 border-2 rounded-lg font-medium ${
                     formData.format === format
                       ? 'border-purple-500 bg-purple-50 text-purple-700'
                       : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400'
@@ -689,7 +687,7 @@ export const ScheduleReportModal: React.FC<ScheduleReportModalProps> = ({
                 type="checkbox"
                 checked={formData.includeCharts}
                 onChange={(e) => setFormData({ ...formData, includeCharts: e.target.checked })}
-                className="text-purple-500 focus:ring-purple-500 rounded"
+                className="text-purple-500 rounded"
               />
               <span className="text-sm text-gray-700">Include charts and visualizations</span>
             </label>
@@ -702,17 +700,16 @@ export const ScheduleReportModal: React.FC<ScheduleReportModalProps> = ({
                 type="email"
                 value={currentRecipient}
                 onChange={(e) => setCurrentRecipient(e.target.value)}
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                 placeholder="email@example.com"
                 onKeyPress={(e) => e.key === 'Enter' && addRecipient()}
               />
-              <button
+              <Button
                 onClick={addRecipient}
-                className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors flex items-center gap-2"
               >
-                <Plus className="w-4 h-4" />
+                <Plus />
                 Add
-              </button>
+              </Button>
             </div>
 
             {errors.recipient && <p className="text-red-500 text-xs mb-2">{errors.recipient}</p>}
@@ -739,7 +736,7 @@ export const ScheduleReportModal: React.FC<ScheduleReportModalProps> = ({
                 type="checkbox"
                 checked={formData.active}
                 onChange={(e) => setFormData({ ...formData, active: e.target.checked })}
-                className="text-purple-500 focus:ring-purple-500 rounded"
+                className="text-purple-500 rounded"
               />
               <span className="text-sm text-gray-700">Activate schedule immediately</span>
             </label>
@@ -747,16 +744,15 @@ export const ScheduleReportModal: React.FC<ScheduleReportModalProps> = ({
         </div>
 
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-between">
-          <button onClick={onClose} className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all flex items-center gap-2"
           >
-            <Calendar className="w-4 h-4" />
+            <Calendar />
             Schedule Report
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -816,23 +812,23 @@ export const DashboardCustomizationModal: React.FC<DashboardCustomizationModalPr
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="bg-gradient-to-r from-teal-500 to-cyan-500 text-white px-3 py-2 flex justify-between items-center">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Settings className="w-6 h-6" />
+            <Settings className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Customize Dashboard</h2>
+              <h2 className="text-base font-semibold">Customize Dashboard</h2>
               <p className="text-sm opacity-90">{selectedWidgets.length} widgets selected</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-3">
-          <div className="bg-teal-50 border border-teal-200 rounded-lg p-3 mb-3">
+          <div className="bg-teal-50 border border-teal-200 rounded-lg p-3 mb-2">
             <p className="font-semibold text-teal-900">Available Widgets</p>
             <p className="text-sm text-teal-700 mt-1">Select the widgets you want to display on your dashboard</p>
           </div>
@@ -846,7 +842,7 @@ export const DashboardCustomizationModal: React.FC<DashboardCustomizationModalPr
                 <button
                   key={widget.id}
                   onClick={() => toggleWidget(widget)}
-                  className={`p-4 border-2 rounded-lg text-left transition-all ${
+                  className={`p-4 border-2 rounded-lg text-left ${
                     isSelected
                       ? 'border-teal-500 bg-teal-50'
                       : 'border-gray-300 bg-white hover:border-gray-400'
@@ -862,7 +858,7 @@ export const DashboardCustomizationModal: React.FC<DashboardCustomizationModalPr
                         <p className="text-xs text-gray-500">{(widget.type ?? '').toUpperCase()}</p>
                       </div>
                     </div>
-                    {isSelected && <CheckCircle className="w-6 h-6 text-teal-600" />}
+                    {isSelected && <CheckCircle className="w-4 h-4 text-teal-600" />}
                   </div>
                 </button>
               )
@@ -871,16 +867,15 @@ export const DashboardCustomizationModal: React.FC<DashboardCustomizationModalPr
         </div>
 
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-between">
-          <button onClick={onClose} className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="bg-gradient-to-r from-teal-500 to-cyan-500 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all flex items-center gap-2"
           >
-            <Save className="w-4 h-4" />
+            <Save />
             Save Dashboard
-          </button>
+          </Button>
         </div>
       </div>
     </div>

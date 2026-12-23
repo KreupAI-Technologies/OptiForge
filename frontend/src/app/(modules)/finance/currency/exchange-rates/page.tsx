@@ -1,18 +1,16 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react'
 import {
   TrendingUp,
   TrendingDown,
   RefreshCw,
-  Calendar,
   BarChart3,
   Download,
   Filter,
   Clock,
-  AlertCircle,
-  CheckCircle
 } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
 import { toCsv } from '@/lib/csv';
@@ -214,111 +212,109 @@ export default function ExchangeRatesPage() {
   }
 
   return (
-    <div className="w-full min-h-screen bg-gradient-to-br from-slate-50 via-purple-50 to-pink-50 px-3 py-2">
-      <div className="w-full space-y-3">
+    <div className="p-3">
+      <div className="w-full space-y-2">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Exchange Rate Management</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Exchange Rate Management</h1>
             <p className="text-gray-600 mt-1">Monitor and manage foreign exchange rates</p>
           </div>
           <div className="flex items-center gap-3">
-            <button
+            <Button
+              variant="outline"
               onClick={handleExportRates}
               disabled={isExporting}
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Download className={`h-5 w-5 ${isExporting ? 'animate-bounce' : ''}`} />
               {isExporting ? 'Exporting...' : 'Export Rates'}
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleUpdateRates}
               disabled={isUpdating}
-              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg hover:from-purple-700 hover:to-pink-700 transition-all shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <RefreshCw className={`h-5 w-5 ${isUpdating ? 'animate-spin' : ''}`} />
               {isUpdating ? 'Updating...' : 'Update Rates'}
-            </button>
+            </Button>
           </div>
         </div>
 
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200 shadow-sm">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-blue-600">Currency Pairs</p>
-                <p className="text-2xl font-bold text-blue-900 mt-1">{exchangeRates.length}</p>
-                <p className="text-xs text-blue-700 mt-1">Active rates</p>
+                <p className="text-sm font-medium text-gray-600">Currency Pairs</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{exchangeRates.length}</p>
+                <p className="text-xs text-gray-600 mt-1">Active rates</p>
               </div>
-              <BarChart3 className="h-10 w-10 text-blue-600" />
+              <BarChart3 className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-5 border border-green-200 shadow-sm">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-green-600">Appreciating</p>
-                <p className="text-2xl font-bold text-green-900 mt-1">{appreciatingCurrencies}</p>
-                <p className="text-xs text-green-700 mt-1">Currencies up</p>
+                <p className="text-sm font-medium text-gray-600">Appreciating</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{appreciatingCurrencies}</p>
+                <p className="text-xs text-gray-600 mt-1">Currencies up</p>
               </div>
-              <TrendingUp className="h-10 w-10 text-green-600" />
+              <TrendingUp className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-5 border border-red-200 shadow-sm">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-red-600">Depreciating</p>
-                <p className="text-2xl font-bold text-red-900 mt-1">{depreciatingCurrencies}</p>
-                <p className="text-xs text-red-700 mt-1">Currencies down</p>
+                <p className="text-sm font-medium text-gray-600">Depreciating</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{depreciatingCurrencies}</p>
+                <p className="text-xs text-gray-600 mt-1">Currencies down</p>
               </div>
-              <TrendingDown className="h-10 w-10 text-red-600" />
+              <TrendingDown className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-5 border border-purple-200 shadow-sm">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-purple-600">Latest Effective Date</p>
-                <p className="text-sm font-bold text-purple-900 mt-1">
+                <p className="text-sm font-semibold text-purple-900 mt-1">
                   {latestEffective ? dateText(latestEffective, 'en-IN') : '—'}
                 </p>
               </div>
-              <Clock className="h-10 w-10 text-purple-600" />
+              <Clock className="h-5 w-5 text-purple-600" />
             </div>
           </div>
         </div>
 
         {/* Loading / Error states */}
         {loading && (
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 text-center text-gray-500">
+          <div className="bg-white rounded-lg border border-gray-200 p-3 text-center text-gray-500">
             Loading exchange rates...
           </div>
         )}
         {error && !loading && (
-          <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl shadow-sm p-4">
+          <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg p-3">
             {error}
           </div>
         )}
 
         {/* Current Rates */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-          <div className="p-6 border-b border-gray-200">
+        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+          <div className="p-3 border-b border-gray-200">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-gray-900">Current Exchange Rates</h2>
+              <h2 className="text-base font-semibold text-gray-900">Current Exchange Rates</h2>
               <div className="flex items-center gap-2">
-                <button
+                <Button
                   onClick={openAddRateModal}
-                  className="px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-sm"
                 >
                   Add Rate
-                </button>
-                <Filter className="h-5 w-5 text-gray-400" />
+                </Button>
+                <Filter className="h-4 w-4 text-gray-400" />
                 <select
                   value={rateType}
                   onChange={(e) => setRateType(e.target.value)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="spot">Spot Rates</option>
                   <option value="forward">Forward Rates</option>
@@ -328,48 +324,51 @@ export default function ExchangeRatesPage() {
             </div>
           </div>
 
-          <div className="p-6">
+          <div className="p-3">
             {!loading && exchangeRates.length === 0 && (
-              <p className="text-center text-gray-500 py-6">No exchange rates found.</p>
+              <p className="text-center text-gray-500 py-3">No exchange rates found.</p>
             )}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
               {exchangeRates.map((rate) => (
                 <div
                   key={rate.id}
-                  className="border-2 border-gray-200 rounded-xl p-5 hover:shadow-lg transition-all">
+                  className="border-2 border-gray-200 rounded-lg p-3">
                   <div className="flex items-center justify-between mb-2">
                     <div>
                       <p className="text-xs text-gray-600">Exchange Rate</p>
-                      <p className="text-2xl font-bold text-gray-900">{rate.fromCurrency}/{rate.toCurrency}</p>
+                      <p className="text-xl font-semibold text-gray-900">{rate.fromCurrency}/{rate.toCurrency}</p>
                     </div>
                     <div className="flex items-center gap-2">
                       <div className={`p-2 rounded-lg ${rate.change >= 0 ? 'bg-green-100' : 'bg-red-100'}`}>
                         {rate.change >= 0 ? (
-                          <TrendingUp className="h-6 w-6 text-green-600" />
+                          <TrendingUp className="h-4 w-4 text-green-600" />
                         ) : (
-                          <TrendingDown className="h-6 w-6 text-red-600" />
+                          <TrendingDown className="h-4 w-4 text-red-600" />
                         )}
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 mb-3">
-                    <button
+                  <div className="flex items-center gap-2 mb-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={() => openEditRateModal(rate)}
-                      className="px-2 py-1 text-xs bg-blue-50 text-blue-700 border border-blue-200 rounded hover:bg-blue-100"
                     >
                       Edit
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={() => handleDeleteRate(rate)}
-                      className="px-2 py-1 text-xs bg-red-50 text-red-700 border border-red-200 rounded hover:bg-red-100"
+                      className="text-red-700"
                     >
                       Delete
-                    </button>
+                    </Button>
                   </div>
 
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     <div className="flex items-baseline gap-2">
-                      <span className="text-3xl font-bold text-gray-900">{Number(rate.rate ?? 0).toFixed(4)}</span>
+                      <span className="text-xl font-semibold text-gray-900">{Number(rate.rate ?? 0).toFixed(4)}</span>
                       <span className={`text-sm font-semibold ${rate.change >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                         {rate.change >= 0 ? '+' : ''}{Number(rate.change ?? 0).toFixed(4)}
                       </span>
@@ -403,13 +402,13 @@ export default function ExchangeRatesPage() {
       </div>
 
       {showRateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
-            <h3 className="mb-4 text-lg font-semibold text-gray-900">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="w-full max-w-md rounded-lg bg-white p-3">
+            <h3 className="mb-2 text-sm font-semibold text-gray-900">
               {editingRateId ? 'Edit Exchange Rate' : 'Add Exchange Rate'}
             </h3>
             {formError && (
-              <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+              <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                 {formError}
               </div>
             )}
@@ -422,7 +421,7 @@ export default function ExchangeRatesPage() {
                     value={rateForm.fromCurrency}
                     onChange={(e) => setRateForm({ ...rateForm, fromCurrency: e.target.value })}
                     placeholder="USD"
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    className="h-8 w-full uppercase rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -432,7 +431,7 @@ export default function ExchangeRatesPage() {
                     value={rateForm.toCurrency}
                     onChange={(e) => setRateForm({ ...rateForm, toCurrency: e.target.value })}
                     placeholder="INR"
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    className="h-8 w-full uppercase rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -443,7 +442,7 @@ export default function ExchangeRatesPage() {
                   step="0.0001"
                   value={rateForm.rate}
                   onChange={(e) => setRateForm({ ...rateForm, rate: e.target.value })}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -453,7 +452,7 @@ export default function ExchangeRatesPage() {
                     type="date"
                     value={rateForm.effectiveDate}
                     onChange={(e) => setRateForm({ ...rateForm, effectiveDate: e.target.value })}
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -461,7 +460,7 @@ export default function ExchangeRatesPage() {
                   <select
                     value={rateForm.type}
                     onChange={(e) => setRateForm({ ...rateForm, type: e.target.value as ExchangeRate['type'] })}
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="spot">Spot</option>
                     <option value="forward">Forward</option>
@@ -476,25 +475,24 @@ export default function ExchangeRatesPage() {
                   value={rateForm.source}
                   onChange={(e) => setRateForm({ ...rateForm, source: e.target.value })}
                   placeholder="RBI"
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
-            <div className="mt-5 flex justify-end gap-2">
-              <button
+            <div className="mt-3 flex justify-end gap-2">
+              <Button
+                variant="outline"
                 onClick={() => setShowRateModal(false)}
                 disabled={submitting}
-                className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSubmitRate}
                 disabled={submitting}
-                className="rounded-lg bg-purple-600 px-4 py-2 text-sm text-white hover:bg-purple-700 disabled:opacity-50"
               >
                 {submitting ? 'Saving...' : editingRateId ? 'Update Rate' : 'Add Rate'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

@@ -1,23 +1,11 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import {
-  Users,
-  TrendingUp,
-  Clock,
-  DollarSign,
-  ArrowLeft,
-  Search,
-  Filter,
-  Download,
-  Wrench,
-  Activity,
-  Award,
-  AlertCircle
-} from 'lucide-react'
+import { Users, TrendingUp, DollarSign, ArrowLeft, Search, Filter, Wrench, Activity, Award, AlertCircle } from 'lucide-react';
 import { estimationLaborCostService } from '@/services/estimation-labor-cost.service'
-import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface LaborRate {
   id: string
@@ -114,31 +102,6 @@ export default function LaborCostingPage() {
     )
   })
 
-  const handleExport = () => {
-    const headers = ['Skill Code', 'Skill Name', 'Department', 'Category', 'Standard Rate', 'Actual Rate', 'Overtime Rate', 'Efficiency', 'Utilization', 'Status']
-    const rows = filteredLaborRates.map((l) => [
-      l.skillCode,
-      l.skillName,
-      l.department,
-      l.category,
-      l.standardRate,
-      l.actualRate,
-      l.overtimeRate,
-      l.efficiency,
-      l.utilization,
-      l.status,
-    ])
-    const csv = [headers, ...rows]
-      .map((r) => r.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
-      .join('\n')
-    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = 'labor-rates.csv'
-    link.click()
-    URL.revokeObjectURL(url)
-  }
 
   // Aggregate department stats from the fetched labor rates.
   const departmentStats: DepartmentStats[] = (() => {
@@ -208,125 +171,119 @@ export default function LaborCostingPage() {
   const totalMonthlyCost = laborRates.reduce((sum, l) => sum + (l.actualRate * l.headcount * l.avgHoursPerMonth), 0)
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-2 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="h-5 w-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Labor Costing</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Labor Costing</h1>
             <p className="text-sm text-gray-600 mt-1">Track labor rates and workforce productivity</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={() => document.getElementById('labor-search')?.focus()}
-            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
           >
-            <Filter className="h-4 w-4" />
+            <Filter />
             Filter
-          </button>
-          <button
-            onClick={handleExport}
-            className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2"
-          >
-            <Download className="h-4 w-4" />
-            Export
-          </button>
+          </Button>
         </div>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading labor rates…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total Workers</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{totalWorkers}</p>
-              <p className="text-xs text-blue-700 mt-1">Active workforce</p>
+              <p className="text-sm font-medium text-gray-600">Total Workers</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{totalWorkers}</p>
+              <p className="text-xs text-gray-600 mt-1">Active workforce</p>
             </div>
-            <Users className="h-10 w-10 text-blue-600" />
+            <Users className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-5 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Monthly Cost</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">₹{(totalMonthlyCost / 10000000).toFixed(2)}Cr</p>
-              <p className="text-xs text-green-700 mt-1">Total labor cost</p>
+              <p className="text-sm font-medium text-gray-600">Monthly Cost</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">₹{(totalMonthlyCost / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xs text-gray-600 mt-1">Total labor cost</p>
             </div>
-            <DollarSign className="h-10 w-10 text-green-600" />
+            <DollarSign className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-5 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Avg Efficiency</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{avgEfficiency.toFixed(1)}%</p>
-              <p className="text-xs text-purple-700 mt-1">Production efficiency</p>
+              <p className="text-sm font-medium text-gray-600">Avg Efficiency</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{avgEfficiency.toFixed(1)}%</p>
+              <p className="text-xs text-gray-600 mt-1">Production efficiency</p>
             </div>
-            <Award className="h-10 w-10 text-purple-600" />
+            <Award className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-5 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Utilization</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">{avgUtilization.toFixed(1)}%</p>
-              <p className="text-xs text-orange-700 mt-1">Workforce utilization</p>
+              <p className="text-sm font-medium text-gray-600">Utilization</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{avgUtilization.toFixed(1)}%</p>
+              <p className="text-xs text-gray-600 mt-1">Workforce utilization</p>
             </div>
-            <Activity className="h-10 w-10 text-orange-600" />
+            <Activity className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-5 border border-red-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-red-600">Over Budget</p>
-              <p className="text-2xl font-bold text-red-900 mt-1">{overBudgetCount}</p>
-              <p className="text-xs text-red-700 mt-1">Skills over-budget</p>
+              <p className="text-sm font-medium text-gray-600">Over Budget</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{overBudgetCount}</p>
+              <p className="text-xs text-gray-600 mt-1">Skills over-budget</p>
             </div>
-            <TrendingUp className="h-10 w-10 text-red-600" />
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Department Summary */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 mb-3">
-        <div className="p-6 border-b border-gray-200">
-          <h2 className="text-lg font-semibold text-gray-900">Department Summary</h2>
+      <div className="bg-white rounded-lg border border-gray-200 mb-2">
+        <div className="p-3 border-b border-gray-200">
+          <h2 className="text-base font-semibold text-gray-900">Department Summary</h2>
         </div>
-        <div className="p-6">
+        <div className="p-3">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
             {departmentStats.map((dept) => (
-              <div key={dept.department} className="p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow">
-                <div className="flex items-start justify-between mb-3">
+              <div key={dept.department} className="p-3 rounded-lg border border-gray-200">
+                <div className="flex items-start justify-between mb-2">
                   <div className="flex-1">
                     <p className="font-semibold text-gray-900 text-sm">{dept.department}</p>
                     <p className="text-xs text-gray-600 mt-1">{dept.totalWorkers} workers</p>
                   </div>
-                  <Wrench className="h-5 w-5 text-gray-400" />
+                  <Wrench className="h-4 w-4 text-gray-400" />
                 </div>
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-sm">
@@ -353,74 +310,74 @@ export default function LaborCostingPage() {
       </div>
 
       {/* Labor Rates Table */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-        <div className="p-6 border-b border-gray-200">
+      <div className="bg-white rounded-lg border border-gray-200">
+        <div className="p-3 border-b border-gray-200">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-gray-900">Labor Rate Details</h2>
+            <h2 className="text-base font-semibold text-gray-900">Labor Rate Details</h2>
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
                 id="labor-search"
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search skills..."
-                className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Skill</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Department</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Category</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Standard Rate</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Actual Rate</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Variance</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Headcount</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Performance</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                <th>Skill</th>
+                <th>Department</th>
+                <th>Category</th>
+                <th>Standard Rate</th>
+                <th>Actual Rate</th>
+                <th>Variance</th>
+                <th>Headcount</th>
+                <th>Performance</th>
+                <th>Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody>
               {filteredLaborRates.map((labor) => (
-                <tr key={labor.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+                <tr key={labor.id}>
+                  <td>
                     <div>
-                      <p className="font-medium text-gray-900 text-sm">{labor.skillName}</p>
+                      <p className="font-medium text-gray-900">{labor.skillName}</p>
                       <p className="text-xs text-gray-600 mt-1">{labor.skillCode}</p>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm text-gray-900">{labor.department}</p>
+                  <td>
+                    <p className="text-gray-900">{labor.department}</p>
                   </td>
-                  <td className="px-3 py-2">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getCategoryColor(labor.category)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getCategoryColor(labor.category)}`}>
                       {(labor.category ?? '').toUpperCase()}
                     </span>
                   </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm font-medium text-gray-900">₹{labor.standardRate}/hr</p>
+                  <td>
+                    <p className="font-medium text-gray-900">₹{labor.standardRate}/hr</p>
                     <p className="text-xs text-gray-600">OT: ₹{labor.overtimeRate}/hr</p>
                   </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm font-medium text-gray-900">₹{labor.actualRate}/hr</p>
+                  <td>
+                    <p className="font-medium text-gray-900">₹{labor.actualRate}/hr</p>
                     <p className="text-xs text-gray-600">{labor.avgHoursPerMonth} hrs/month</p>
                   </td>
-                  <td className="px-3 py-2">
-                    <p className={`text-sm font-semibold ${getVarianceColor(labor.variancePercent)}`}>
+                  <td>
+                    <p className={`font-semibold ${getVarianceColor(labor.variancePercent)}`}>
                       {labor.variancePercent > 0 ? '+' : ''}{Number(labor.variancePercent ?? 0).toFixed(1)}%
                     </p>
                     <p className="text-xs text-gray-600">₹{labor.variance > 0 ? '+' : ''}{labor.variance}/hr</p>
                   </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm font-medium text-gray-900">{labor.headcount}</p>
+                  <td>
+                    <p className="font-medium text-gray-900">{labor.headcount}</p>
                     <p className="text-xs text-gray-600">workers</p>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="space-y-1">
                       <div className="flex items-center gap-2 text-xs">
                         <span className="text-gray-600">Eff:</span>
@@ -432,15 +389,15 @@ export default function LaborCostingPage() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(labor.status)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(labor.status)}`}>
                       {(labor.status ?? '').toUpperCase().replace('-', ' ')}
                     </span>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
     </div>

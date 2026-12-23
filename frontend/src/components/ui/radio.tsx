@@ -59,11 +59,7 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(({
             {...props}
           />
           <div className={`
-            ${sizeClasses[size]}
-            border-2 rounded-full transition-all cursor-pointer
-            peer-focus:ring-2 peer-focus:ring-blue-500/20
-            peer-checked:border-blue-600 peer-checked:border-[6px]
-            ${disabled ? 'opacity-50 cursor-not-allowed' : 'border-gray-300 peer-hover:border-blue-400'}
+            ${sizeClasses[size]} border-2 rounded-full cursor-pointer peer-focus:ring-2 peer-focus:ring-blue-500/20 peer-checked:border-blue-600 peer-checked:border-[6px] ${disabled ? 'opacity-50 cursor-not-allowed' : 'border-gray-300 peer-hover:border-blue-400'}
             ${error ? 'border-red-500' : ''}
           `} />
         </div>
@@ -72,9 +68,7 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(({
       {(label || description) && (
         <div className="flex-1">
           {label && (
-            <label className={`
-              block font-medium text-gray-900 cursor-pointer
-              ${size === 'sm' ? 'text-sm' : size === 'lg' ? 'text-base' : 'text-sm'}
+            <label className={`block font-medium text-gray-900 cursor-pointer ${size === 'sm' ? 'text-sm' : size === 'lg' ? 'text-base' : 'text-sm'}
               ${disabled ? 'cursor-not-allowed opacity-60' : ''}
             `}>
               {label}
@@ -131,11 +125,11 @@ export const RadioGroup: React.FC<RadioGroupProps> = ({
       )}
 
       {description && (
-        <p className="text-sm text-gray-600 mb-3">{description}</p>
+        <p className="text-sm text-gray-600 mb-2">{description}</p>
       )}
 
       <div className={`
-        ${orientation === 'vertical' ? 'space-y-3' : 'flex flex-wrap gap-2'}
+        ${orientation === 'vertical' ? 'space-y-2' : 'flex flex-wrap gap-2'}
       `}>
         {options.map((option) => (
           <Radio

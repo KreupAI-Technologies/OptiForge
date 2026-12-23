@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, RefreshCw, ToggleLeft, ToggleRight, Clock, CheckCircle, Settings, AlertTriangle, Calendar, Package, TrendingUp, Zap, Trash2, Play } from 'lucide-react';
@@ -262,69 +264,68 @@ export default function AutoReplenishmentPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2">
+    <div className="p-3">
       {loadError && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
       {actionError && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {actionError}
         </div>
       )}
       {actionSuccess && (
-        <div className="mb-3 rounded-lg border border-green-200 bg-green-50 px-4 py-2 text-sm text-green-700">
+        <div className="mb-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">
           {actionSuccess}
         </div>
       )}
       {isLoading && (
-        <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">
+        <div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           Loading the run log…
         </div>
       )}
-      <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div className="mb-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="flex items-center gap-2">
-          <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={() => router.back()}>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Auto Replenishment</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Auto Replenishment</h1>
             <p className="text-sm text-gray-500 mt-1">Automated inventory replenishment system</p>
           </div>
         </div>
-        <button
+        <Button
           onClick={() => { setShowNewConfig((s) => !s); setActionError(null); setActionSuccess(null); }}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
         >
-          <RefreshCw className="w-4 h-4" />
+          <RefreshCw />
           <span>New Configuration</span>
-        </button>
+        </Button>
       </div>
 
       {showNewConfig && (
-        <form onSubmit={handleCreateConfig} className="bg-white rounded-xl border border-gray-200 p-4 mb-3 space-y-3">
-          <h3 className="text-lg font-semibold text-gray-900">New Auto-Replenishment Configuration</h3>
+        <form onSubmit={handleCreateConfig} className="bg-white rounded-lg border border-gray-200 p-3 mb-3 space-y-3">
+          <h3 className="text-sm font-semibold text-gray-900">New Auto-Replenishment Configuration</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Config Name <span className="text-red-500">*</span></label>
-              <input type="text" value={newConfig.configName} onChange={(e) => setNewConfig({ ...newConfig, configName: e.target.value })} required className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+              <input type="text" value={newConfig.configName} onChange={(e) => setNewConfig({ ...newConfig, configName: e.target.value })} required className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Item Pattern</label>
-              <input type="text" value={newConfig.itemPattern} onChange={(e) => setNewConfig({ ...newConfig, itemPattern: e.target.value })} placeholder="e.g. RM-*" className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+              <input type="text" value={newConfig.itemPattern} onChange={(e) => setNewConfig({ ...newConfig, itemPattern: e.target.value })} placeholder="e.g. RM-*" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div className="md:col-span-2">
               <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
-              <input type="text" value={newConfig.description} onChange={(e) => setNewConfig({ ...newConfig, description: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+              <input type="text" value={newConfig.description} onChange={(e) => setNewConfig({ ...newConfig, description: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-              <input type="text" value={newConfig.category} onChange={(e) => setNewConfig({ ...newConfig, category: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+              <input type="text" value={newConfig.category} onChange={(e) => setNewConfig({ ...newConfig, category: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Schedule</label>
-              <select value={newConfig.schedule} onChange={(e) => setNewConfig({ ...newConfig, schedule: e.target.value as AutoReplenishmentConfig['schedule'] })} className="w-full px-3 py-2 border border-gray-300 rounded-lg">
+              <select value={newConfig.schedule} onChange={(e) => setNewConfig({ ...newConfig, schedule: e.target.value as AutoReplenishmentConfig['schedule'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                 <option value="realtime">Real-time</option>
                 <option value="hourly">Hourly</option>
                 <option value="daily">Daily</option>
@@ -333,7 +334,7 @@ export default function AutoReplenishmentPage() {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Auto-send cap (0 = no cap)</label>
-              <input type="number" min="0" value={newConfig.maxOrderValue} onChange={(e) => setNewConfig({ ...newConfig, maxOrderValue: Number(e.target.value) })} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+              <input type="number" min="0" value={newConfig.maxOrderValue} onChange={(e) => setNewConfig({ ...newConfig, maxOrderValue: Number(e.target.value) })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div className="flex items-center gap-2">
               <input id="cfgAutoApprove" type="checkbox" checked={newConfig.autoApprove} onChange={(e) => setNewConfig({ ...newConfig, autoApprove: e.target.checked })} />
@@ -341,67 +342,67 @@ export default function AutoReplenishmentPage() {
             </div>
           </div>
           <div className="flex gap-2">
-            <button type="submit" disabled={creating} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+            <Button type="submit" disabled={creating}>
               {creating ? 'Creating…' : 'Create Configuration'}
-            </button>
-            <button type="button" onClick={() => setShowNewConfig(false)} className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+            </Button>
+            <Button variant="outline" type="button" onClick={() => setShowNewConfig(false)}>
               Cancel
-            </button>
+            </Button>
           </div>
         </form>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-3 border border-green-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Active Configs</p>
-              <p className="text-3xl font-bold text-green-900 mt-1">
+              <p className="text-sm font-medium text-gray-600">Active Configs</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 {configs.filter(c => c.enabled).length}
               </p>
             </div>
-            <CheckCircle className="w-6 h-6 text-green-700" />
+            <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Requisitions Raised</p>
-              <p className="text-3xl font-bold text-blue-900 mt-1">
+              <p className="text-sm font-medium text-gray-600">Requisitions Raised</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 {configs.reduce((sum, c) => sum + (Number(c.totalRequests) || 0), 0)}
               </p>
             </div>
-            <Package className="w-6 h-6 text-blue-700" />
+            <Package className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Success Rate</p>
-              <p className="text-3xl font-bold text-purple-900 mt-1">
+              <p className="text-sm font-medium text-gray-600">Success Rate</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 {(configs.length ? configs.reduce((sum, c) => sum + (Number(c.successRate) || 0), 0) / (configs.length || 1) : 0).toFixed(1)}%
               </p>
             </div>
-            <TrendingUp className="w-6 h-6 text-purple-700" />
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Real-time</p>
-              <p className="text-3xl font-bold text-orange-900 mt-1">
+              <p className="text-sm font-medium text-gray-600">Real-time</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 {configs.filter(c => c.schedule === 'realtime' && c.enabled).length}
               </p>
             </div>
-            <Zap className="w-6 h-6 text-orange-700" />
+            <Zap className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 mb-2">
         <div className="border-b border-gray-200">
           <div className="flex">
             <button
@@ -433,10 +434,10 @@ export default function AutoReplenishmentPage() {
           </div>
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           {activeTab === 'configs' && configs.length === 0 && (
-            <div className="text-center py-12">
-              <Settings className="w-12 h-12 text-gray-400 mx-auto mb-3" />
+            <div className="text-center py-6">
+              <Settings className="w-5 h-5 text-gray-400 mx-auto mb-3" />
               <p className="text-gray-600 font-medium">No auto-replenishment configurations</p>
               <p className="text-sm text-gray-400 mt-1 max-w-md mx-auto">
                 Use “New Configuration” to create one. Each run raises draft purchase
@@ -448,18 +449,18 @@ export default function AutoReplenishmentPage() {
           {activeTab === 'configs' && configs.length > 0 && (
             <div className="space-y-2">
               {configs.map((config) => (
-                <div key={config.id} className="border border-gray-200 rounded-lg p-5 hover:shadow-md transition-shadow">
-                  <div className="flex items-start justify-between mb-3">
+                <div key={config.id} className="border border-gray-200 rounded-lg p-3">
+                  <div className="flex items-start justify-between mb-2">
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2">
-                        <h3 className="text-lg font-semibold text-gray-900">{config.configName}</h3>
+                        <h3 className="text-sm font-semibold text-gray-900">{config.configName}</h3>
                         {config.enabled ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-green-100 text-green-700 rounded text-xs font-medium">
                             <CheckCircle className="w-3 h-3" />
                             Enabled
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 text-gray-700 rounded-full text-xs font-medium">
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-gray-100 text-gray-700 rounded text-xs font-medium">
                             <ToggleLeft className="w-3 h-3" />
                             Disabled
                           </span>
@@ -498,11 +499,11 @@ export default function AutoReplenishmentPage() {
                         </div>
                         <div>
                           <p className="text-xs text-gray-500">Requisitions Raised</p>
-                          <p className="text-sm font-bold text-gray-900">{config.totalRequests}</p>
+                          <p className="text-sm font-semibold text-gray-900">{config.totalRequests}</p>
                         </div>
                         <div>
                           <p className="text-xs text-gray-500">Success Rate</p>
-                          <p className="text-sm font-bold text-green-600">{config.successRate}%</p>
+                          <p className="text-sm font-semibold text-green-600">{config.successRate}%</p>
                         </div>
                         <div>
                           <p className="text-xs text-gray-500">Last Result</p>
@@ -515,34 +516,36 @@ export default function AutoReplenishmentPage() {
                     </div>
 
                     <div className="flex gap-2 ml-4">
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handleRunNow(config.id)}
                         disabled={busyConfigId === config.id}
-                        className="p-2 hover:bg-gray-100 rounded-lg transition-colors disabled:opacity-50"
                         title="Run now"
                       >
-                        <Play className="w-5 h-5 text-blue-600" />
-                      </button>
-                      <button
+                        <Play />
+                      </Button>
+                      <Button
+                        variant="ghost"
                         onClick={() => handleToggleConfig(config.id)}
                         disabled={busyConfigId === config.id}
-                        className="p-2 hover:bg-gray-100 rounded-lg transition-colors disabled:opacity-50"
                         title={config.enabled ? 'Disable' : 'Enable'}
                       >
                         {config.enabled ? (
-                          <ToggleRight className="w-5 h-5 text-green-600" />
+                          <ToggleRight className="w-4 h-4 text-green-600" />
                         ) : (
-                          <ToggleLeft className="w-5 h-5 text-gray-400" />
+                          <ToggleLeft className="w-4 h-4 text-gray-400" />
                         )}
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handleEditConfig(config.id)}
                         disabled={busyConfigId === config.id}
-                        className="p-2 hover:bg-gray-100 rounded-lg transition-colors disabled:opacity-50"
                         title="Delete configuration"
                       >
-                        <Trash2 className="w-5 h-5 text-red-600" />
-                      </button>
+                        <Trash2 />
+                      </Button>
                     </div>
                   </div>
                 </div>
@@ -552,42 +555,42 @@ export default function AutoReplenishmentPage() {
 
           {activeTab === 'logs' && (
             <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50 border-b border-gray-200">
+              <DataGrid>
+                <thead>
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Timestamp</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Item</th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Quantity</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Reason</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Configuration</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Requisition</th>
-                    <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Action</th>
+                    <th>Timestamp</th>
+                    <th>Item</th>
+                    <th className="text-right">Quantity</th>
+                    <th>Reason</th>
+                    <th>Configuration</th>
+                    <th>Requisition</th>
+                    <th className="text-center">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody>
                   {logs.length === 0 && (
-                    <tr><td colSpan={7} className="px-4 py-8 text-center text-sm text-gray-500">No runs yet</td></tr>
+                    <tr><td colSpan={7} className="text-center text-gray-500">No runs yet</td></tr>
                   )}
                   {logs.map((log) => (
-                    <tr key={log.id} className="hover:bg-gray-50">
-                      <td className="px-4 py-3 text-sm text-gray-600">
+                    <tr key={log.id}>
+                      <td className="text-gray-600">
                         <div className="flex items-center gap-1">
                           <Calendar className="w-3 h-3 text-gray-400" />
                           {log.timestamp}
                         </div>
                       </td>
-                      <td className="px-4 py-3">
-                        <div className="text-sm font-semibold text-gray-900">{log.itemCode}</div>
+                      <td>
+                        <div className="font-semibold text-gray-900">{log.itemCode}</div>
                         <div className="text-xs text-gray-500">{log.itemName}</div>
                       </td>
-                      <td className="px-4 py-3 text-right text-sm font-semibold text-gray-900">
+                      <td className="text-right font-semibold text-gray-900">
                         {log.quantity > 0 ? `${log.quantity} ${log.uom}` : '-'}
                       </td>
-                      <td className="px-4 py-3 text-sm text-gray-700">{log.reason}</td>
-                      <td className="px-4 py-3 text-sm text-gray-600">{log.config}<div className="text-xs text-gray-400">{log.trigger}</div></td>
-                      <td className="px-4 py-3 text-sm text-gray-700">{log.prNumber ?? '—'}</td>
-                      <td className="px-4 py-3 text-center">
-                        <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium border ${getActionColor(log.action)}`}>
+                      <td className="text-gray-700">{log.reason}</td>
+                      <td className="text-gray-600">{log.config}<div className="text-xs text-gray-400">{log.trigger}</div></td>
+                      <td className="text-gray-700">{log.prNumber ?? '—'}</td>
+                      <td className="text-center">
+                        <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium border ${getActionColor(log.action)}`}>
                           {getActionIcon(log.action)}
                           {log.action}
                         </span>
@@ -595,13 +598,13 @@ export default function AutoReplenishmentPage() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           )}
         </div>
       </div>
 
-      <div className="bg-blue-50 border border-blue-200 rounded-xl p-3">
+      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
         <h3 className="text-sm font-semibold text-blue-900 mb-2">How auto replenishment works</h3>
         <ul className="text-sm text-blue-700 space-y-1 list-disc list-inside">
           <li>Each run takes the items at or below their reorder point that match the category and item pattern (wildcards such as RM-*, comma separated).</li>

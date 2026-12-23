@@ -1,8 +1,9 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
-import { Calendar, Clock, CheckCircle, AlertTriangle, RefreshCw, AlertCircle, X } from 'lucide-react';
+import { Clock, CheckCircle, AlertTriangle, RefreshCw, AlertCircle, X } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
 
 interface PreventiveMaintenance {
@@ -261,53 +262,53 @@ export default function Page() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900">Preventive Maintenance</h1>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Preventive Maintenance</h1>
         <p className="text-sm text-gray-600 mt-1">Scheduled maintenance activities for assets</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading preventive maintenance schedules…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-          <p className="text-sm font-medium text-blue-600">Total Schedules</p>
-          <p className="text-2xl font-bold text-blue-900 mt-1">{stats.total}</p>
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Total Schedules</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
         </div>
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
-          <p className="text-sm font-medium text-yellow-600">Due</p>
-          <p className="text-2xl font-bold text-yellow-900 mt-1">{stats.due}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Due</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.due}</p>
         </div>
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
-          <p className="text-sm font-medium text-red-600">Overdue</p>
-          <p className="text-2xl font-bold text-red-900 mt-1">{stats.overdue}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Overdue</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.overdue}</p>
         </div>
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-          <p className="text-sm font-medium text-blue-600">Upcoming</p>
-          <p className="text-2xl font-bold text-blue-900 mt-1">{stats.upcoming}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Upcoming</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.upcoming}</p>
         </div>
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
-          <p className="text-sm font-medium text-green-600">Completed</p>
-          <p className="text-2xl font-bold text-green-900 mt-1">{stats.completed}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Completed</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.completed}</p>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-            <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Status</option>
               <option value="upcoming">Upcoming</option>
               <option value="due">Due</option>
@@ -317,7 +318,7 @@ export default function Page() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Asset Category</label>
-            <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Categories</option>
               <option value="laptop">Laptop</option>
               <option value="desktop">Desktop</option>
@@ -329,7 +330,7 @@ export default function Page() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Frequency</label>
-            <select value={selectedFrequency} onChange={(e) => setSelectedFrequency(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select value={selectedFrequency} onChange={(e) => setSelectedFrequency(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Frequencies</option>
               <option value="weekly">Weekly</option>
               <option value="monthly">Monthly</option>
@@ -339,9 +340,9 @@ export default function Page() {
             </select>
           </div>
           <div className="flex items-end">
-            <button onClick={() => setShowForm(true)} className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
+            <Button onClick={() => setShowForm(true)} className="w-full">
               Add Schedule
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -351,18 +352,18 @@ export default function Page() {
           const daysUntil = getDaysUntilMaintenance(schedule.nextMaintenanceDate);
           const completedItems = (schedule.checklist ?? []).filter(item => item.completed).length;
           const totalItems = (schedule.checklist ?? []).length;
-          const completionPercent = (completedItems / totalItems) * 100;
+          const completionPercent = (completedItems / (totalItems || 1)) * 100;
 
           return (
-            <div key={schedule.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+            <div key={schedule.id} className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <div className="h-12 w-12 bg-green-50 rounded-lg flex items-center justify-center">
-                      <RefreshCw className="h-6 w-6 text-green-600" />
+                    <div className="flex-shrink-0 text-gray-400">
+                      <RefreshCw className="h-4 w-4" />
                     </div>
                     <div>
-                      <h3 className="text-lg font-bold text-gray-900">{schedule.assetName}</h3>
+                      <h3 className="text-sm font-semibold text-gray-900">{schedule.assetName}</h3>
                       <p className="text-sm text-gray-600">Schedule: {schedule.scheduleId} • Asset: {schedule.assetTag}</p>
                     </div>
                   </div>
@@ -370,7 +371,7 @@ export default function Page() {
                     <span className={`px-2 py-1 text-xs font-semibold rounded ${priorityColors[schedule.priority]}`}>
                       {(schedule.priority ?? '').charAt(0).toUpperCase() + (schedule.priority ?? '').slice(1)} Priority
                     </span>
-                    <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[schedule.status]}`}>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[schedule.status]}`}>
                       {schedule.status === 'upcoming' ? 'Upcoming' : (schedule.status ?? '').charAt(0).toUpperCase() + (schedule.status ?? '').slice(1)}
                     </span>
                     <span className="px-2 py-1 text-xs font-semibold rounded bg-purple-100 text-purple-700">
@@ -390,8 +391,8 @@ export default function Page() {
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Next Maintenance</p>
-                  <p className="text-lg font-bold text-blue-600">{dateText(schedule.nextMaintenanceDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Next Maintenance</p>
+                  <p className="text-base font-semibold text-blue-600">{dateText(schedule.nextMaintenanceDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
                   <p className="text-xs text-gray-600 mt-1 flex items-center justify-end gap-1">
                     <Clock className="h-3 w-3" />
                     ~{schedule.estimatedDuration}h
@@ -399,31 +400,31 @@ export default function Page() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2 py-4 border-y border-gray-200">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2 py-3 border-y border-gray-200">
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Maintenance Type</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Maintenance Type</p>
                   <p className="text-sm font-semibold text-gray-900">{(schedule.maintenanceType ?? '').replace(/_/g, ' ').split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Assigned To</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Assigned To</p>
                   <p className="text-sm font-semibold text-gray-900">{schedule.assignedTo}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Last Maintenance</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Last Maintenance</p>
                   <p className="text-sm font-semibold text-gray-900">{dateText(schedule.lastMaintenanceDate, 'en-IN', { day: 'numeric', month: 'short' })}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Location</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Location</p>
                   <p className="text-sm font-semibold text-gray-900">{schedule.location}</p>
                 </div>
               </div>
 
               <div className="mb-2">
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-xs text-gray-500 uppercase font-medium">Maintenance Checklist</p>
+                  <p className="text-xs text-gray-500 font-medium">Maintenance Checklist</p>
                   <p className="text-xs font-semibold text-gray-900">{completedItems}/{totalItems} completed</p>
                 </div>
-                <div className="bg-gray-200 rounded-full h-2 mb-3">
+                <div className="bg-gray-200 rounded-full h-2 mb-2">
                   <div className={`h-2 rounded-full ${completionPercent === 100 ? 'bg-green-500' : 'bg-blue-500'}`} style={{ width: `${completionPercent}%` }}></div>
                 </div>
                 <div className="space-y-2">
@@ -444,7 +445,7 @@ export default function Page() {
 
               {schedule.remarks && (
                 <div className="bg-yellow-50 rounded-lg p-3 mb-2 border border-yellow-200">
-                  <p className="text-xs text-yellow-700 uppercase font-medium mb-1 flex items-center gap-1">
+                  <p className="text-xs text-yellow-700 font-medium mb-1 flex items-center gap-1 capitalize">
                     <AlertTriangle className="h-3 w-3" />
                     Remarks
                   </p>
@@ -454,23 +455,23 @@ export default function Page() {
 
               <div className="flex gap-2">
                 {schedule.status === 'upcoming' && (
-                  <button onClick={() => openReschedule(schedule)} className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">
+                  <Button variant="outline" onClick={() => openReschedule(schedule)}>
                     Reschedule
-                  </button>
+                  </Button>
                 )}
                 {(schedule.status === 'due' || schedule.status === 'overdue') && (
-                  <button onClick={() => handleStartMaintenance(schedule)} disabled={transitioningId === schedule.id} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm disabled:opacity-50">
+                  <Button onClick={() => handleStartMaintenance(schedule)} disabled={transitioningId === schedule.id}>
                     Start Maintenance
-                  </button>
+                  </Button>
                 )}
                 {schedule.status === 'completed' && (
-                  <button onClick={() => setDetailSchedule(schedule)} className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">
+                  <Button variant="outline" onClick={() => setDetailSchedule(schedule)}>
                     View Report
-                  </button>
+                  </Button>
                 )}
-                <button onClick={() => setDetailSchedule(schedule)} className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">
+                <Button variant="outline" onClick={() => setDetailSchedule(schedule)}>
                   View Details
-                </button>
+                </Button>
               </div>
             </div>
           );
@@ -478,91 +479,91 @@ export default function Page() {
       </div>
 
       {detailSchedule && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="bg-gradient-to-r from-green-600 to-green-700 px-4 py-3 flex items-center justify-between rounded-t-xl">
-              <h2 className="text-lg font-bold text-white">Preventive Schedule Details</h2>
-              <button onClick={() => setDetailSchedule(null)} className="text-white hover:text-gray-200">
-                <X className="h-5 w-5" />
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
+              <h2 className="text-base font-semibold text-gray-900">Preventive Schedule Details</h2>
+              <button onClick={() => setDetailSchedule(null)} className="text-gray-900 hover:text-gray-600">
+                <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="p-4">
-              <div className="grid grid-cols-2 gap-3 text-sm">
+            <div className="p-3">
+              <div className="grid grid-cols-2 gap-2 text-sm">
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Asset Name</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Asset Name</p>
                   <p className="text-gray-900 font-semibold">{detailSchedule.assetName}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Asset Tag</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Asset Tag</p>
                   <p className="text-gray-900 font-semibold">{detailSchedule.assetTag}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Schedule ID</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Schedule ID</p>
                   <p className="text-gray-900 font-semibold">{detailSchedule.scheduleId}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Maintenance Type</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Maintenance Type</p>
                   <p className="text-gray-900 font-semibold">{(detailSchedule.maintenanceType ?? '').replace(/_/g, ' ').split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Frequency</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Frequency</p>
                   <p className="text-gray-900 font-semibold">{frequencyLabel[detailSchedule.frequency]}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Assigned To</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Assigned To</p>
                   <p className="text-gray-900 font-semibold">{detailSchedule.assignedTo}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Status</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Status</p>
                   <p className="text-gray-900 font-semibold">{(detailSchedule.status ?? '').charAt(0).toUpperCase() + (detailSchedule.status ?? '').slice(1)}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Priority</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Priority</p>
                   <p className="text-gray-900 font-semibold">{(detailSchedule.priority ?? '').charAt(0).toUpperCase() + (detailSchedule.priority ?? '').slice(1)}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Last Maintenance Date</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Last Maintenance Date</p>
                   <p className="text-gray-900 font-semibold">{detailSchedule.lastMaintenanceDate}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Next Maintenance Date</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Next Maintenance Date</p>
                   <p className="text-gray-900 font-semibold">{detailSchedule.nextMaintenanceDate}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Estimated Duration</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Estimated Duration</p>
                   <p className="text-gray-900 font-semibold">{detailSchedule.estimatedDuration}h</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Location</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Location</p>
                   <p className="text-gray-900 font-semibold">{detailSchedule.location}</p>
                 </div>
                 {detailSchedule.remarks && (
                   <div className="col-span-2">
-                    <p className="text-xs text-gray-500 uppercase font-medium mb-1">Remarks</p>
+                    <p className="text-xs text-gray-500 font-medium mb-1">Remarks</p>
                     <p className="text-gray-900 font-semibold">{detailSchedule.remarks}</p>
                   </div>
                 )}
               </div>
-              <button onClick={() => setDetailSchedule(null)} className="w-full mt-4 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 font-medium text-sm">
+              <Button variant="outline" onClick={() => setDetailSchedule(null)} className="w-full mt-3">
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         </div>
       )}
 
       {showForm && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-4 py-3 flex items-center justify-between rounded-t-xl">
-              <h2 className="text-lg font-bold text-white">Add Maintenance Schedule</h2>
-              <button onClick={() => setShowForm(false)} className="text-white hover:text-gray-200">
-                <X className="h-5 w-5" />
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
+              <h2 className="text-base font-semibold text-gray-900">Add Maintenance Schedule</h2>
+              <button onClick={() => setShowForm(false)} className="text-gray-900 hover:text-gray-600">
+                <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="p-4">
+            <div className="p-3">
               {submitError && (
-                <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                   <AlertCircle className="h-4 w-4" />
                   {submitError}
                 </div>
@@ -570,15 +571,15 @@ export default function Page() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Asset Tag</label>
-                  <input value={form.assetTag} onChange={(e) => setForm({ ...form, assetTag: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input value={form.assetTag} onChange={(e) => setForm({ ...form, assetTag: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Asset Name</label>
-                  <input value={form.assetName} onChange={(e) => setForm({ ...form, assetName: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input value={form.assetName} onChange={(e) => setForm({ ...form, assetName: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Asset Category</label>
-                  <select value={form.assetCategory} onChange={(e) => setForm({ ...form, assetCategory: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <select value={form.assetCategory} onChange={(e) => setForm({ ...form, assetCategory: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                     <option value="laptop">Laptop</option>
                     <option value="desktop">Desktop</option>
                     <option value="server">Server</option>
@@ -590,7 +591,7 @@ export default function Page() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Maintenance Type</label>
-                  <select value={form.maintenanceType} onChange={(e) => setForm({ ...form, maintenanceType: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <select value={form.maintenanceType} onChange={(e) => setForm({ ...form, maintenanceType: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                     <option value="cleaning">Cleaning</option>
                     <option value="inspection">Inspection</option>
                     <option value="calibration">Calibration</option>
@@ -601,7 +602,7 @@ export default function Page() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Frequency</label>
-                  <select value={form.frequency} onChange={(e) => setForm({ ...form, frequency: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <select value={form.frequency} onChange={(e) => setForm({ ...form, frequency: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                     <option value="weekly">Weekly</option>
                     <option value="monthly">Monthly</option>
                     <option value="quarterly">Quarterly</option>
@@ -611,7 +612,7 @@ export default function Page() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-                  <select value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <select value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                     <option value="low">Low</option>
                     <option value="medium">Medium</option>
                     <option value="high">High</option>
@@ -619,32 +620,32 @@ export default function Page() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Last Maintenance Date</label>
-                  <input type="date" value={form.lastMaintenanceDate} onChange={(e) => setForm({ ...form, lastMaintenanceDate: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input type="date" value={form.lastMaintenanceDate} onChange={(e) => setForm({ ...form, lastMaintenanceDate: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Next Maintenance Date</label>
-                  <input type="date" value={form.nextMaintenanceDate} onChange={(e) => setForm({ ...form, nextMaintenanceDate: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input type="date" value={form.nextMaintenanceDate} onChange={(e) => setForm({ ...form, nextMaintenanceDate: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Assigned To</label>
-                  <input value={form.assignedTo} onChange={(e) => setForm({ ...form, assignedTo: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input value={form.assignedTo} onChange={(e) => setForm({ ...form, assignedTo: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Estimated Duration (hours)</label>
-                  <input type="number" value={form.estimatedDuration} onChange={(e) => setForm({ ...form, estimatedDuration: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input type="number" value={form.estimatedDuration} onChange={(e) => setForm({ ...form, estimatedDuration: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div className="md:col-span-2">
                   <label className="block text-sm font-medium text-gray-700 mb-1">Location</label>
-                  <input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
               </div>
-              <div className="flex gap-2 mt-4">
-                <button onClick={handleSubmit} disabled={isSubmitting} className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm disabled:opacity-60">
+              <div className="flex gap-2 mt-3">
+                <Button onClick={handleSubmit} disabled={isSubmitting} className="flex-1">
                   {isSubmitting ? 'Adding…' : 'Add Schedule'}
-                </button>
-                <button onClick={() => setShowForm(false)} className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 font-medium text-sm">
+                </Button>
+                <Button variant="outline" onClick={() => setShowForm(false)}>
                   Cancel
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -652,15 +653,15 @@ export default function Page() {
       )}
 
       {rescheduleTarget && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl max-w-md w-full" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-green-600 to-green-700 rounded-t-xl">
-              <h2 className="text-lg font-bold text-white">Reschedule Maintenance</h2>
-              <button onClick={() => setRescheduleTarget(null)} className="text-white hover:text-gray-200">
-                <X className="h-5 w-5" />
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg max-w-md w-full" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between px-3 py-2 rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
+              <h2 className="text-base font-semibold text-gray-900">Reschedule Maintenance</h2>
+              <button onClick={() => setRescheduleTarget(null)} className="text-gray-900 hover:text-gray-600">
+                <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="p-4 space-y-3">
+            <div className="p-3 space-y-3">
               <p className="text-sm text-gray-600">
                 Rescheduling: <span className="font-semibold text-gray-900">{rescheduleTarget.assetName}</span> ({rescheduleTarget.scheduleId})
               </p>
@@ -676,7 +677,7 @@ export default function Page() {
                   type="date"
                   value={rescheduleForm.nextMaintenanceDate}
                   onChange={(e) => setRescheduleForm({ ...rescheduleForm, nextMaintenanceDate: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -685,20 +686,20 @@ export default function Page() {
                   value={rescheduleForm.remarks}
                   onChange={(e) => setRescheduleForm({ ...rescheduleForm, remarks: e.target.value })}
                   placeholder="Optional reason for rescheduling"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div className="flex gap-2 pt-1">
-                <button
+                <Button
                   onClick={handleReschedule}
                   disabled={isRescheduling || !rescheduleForm.nextMaintenanceDate}
-                  className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium text-sm disabled:opacity-60"
+                  className="flex-1"
                 >
                   {isRescheduling ? 'Saving…' : 'Confirm Reschedule'}
-                </button>
-                <button onClick={() => setRescheduleTarget(null)} className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 font-medium text-sm">
+                </Button>
+                <Button variant="outline" onClick={() => setRescheduleTarget(null)}>
                   Cancel
-                </button>
+                </Button>
               </div>
             </div>
           </div>

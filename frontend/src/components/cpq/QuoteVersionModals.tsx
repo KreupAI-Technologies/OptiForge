@@ -1,7 +1,8 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { dateText, percentText } from '@/lib/date-text';
-import { X, GitBranch, TrendingUp, TrendingDown, FileText, AlertCircle, Eye, Copy, Clock } from 'lucide-react'
+import { X, GitBranch, TrendingUp, TrendingDown, FileText, Copy, Clock } from 'lucide-react'
 import { useState } from 'react'
 
 const money = (n: number, currency = 'INR') =>
@@ -64,38 +65,38 @@ export function ViewVersionModal({ isOpen, onClose, version, onCompare, onCreate
   }
 
   const getChangeTypeIcon = (type: string) => {
-    if (type === 'price-increase') return <TrendingUp className="h-5 w-5" />
-    if (type === 'price-decrease') return <TrendingDown className="h-5 w-5" />
-    return <FileText className="h-5 w-5" />
+    if (type === 'price-increase') return <TrendingUp className="h-4 w-4" />
+    if (type === 'price-decrease') return <TrendingDown className="h-4 w-4" />
+    return <FileText className="h-4 w-4" />
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full  max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-blue-600 text-white px-3 py-2 flex items-center justify-between rounded-t-lg">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <GitBranch className="h-6 w-6" />
+            <GitBranch className="h-4 w-4" />
             <div>
-              <h2 className="text-xl font-bold">{version.quoteNumber} - {version.version}</h2>
+              <h2 className="text-base font-semibold">{version.quoteNumber} - {version.version}</h2>
               <p className="text-sm opacity-90">{version.customerName}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-blue-700 rounded-lg p-1 transition-colors">
-            <X className="h-6 w-6" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-blue-700 rounded-lg p-1 transition-colors">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
           {/* Version Details */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-500 mb-1">Version ID</label>
               <p className="text-gray-900 font-mono">{version.id}</p>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-500 mb-1">Status</label>
-              <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border ${
+              <span className={`px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded border ${
                 version.status === 'current' ? 'bg-green-100 text-green-700 border-green-200' :
                 version.status === 'sent' ? 'bg-blue-100 text-blue-700 border-blue-200' :
                 version.status === 'superseded' ? 'bg-orange-100 text-orange-700 border-orange-200' :
@@ -121,9 +122,9 @@ export function ViewVersionModal({ isOpen, onClose, version, onCompare, onCreate
           </div>
 
           {/* Quote Value */}
-          <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-3 border border-green-200">
-            <h3 className="text-sm font-semibold text-gray-900 mb-3">Quote Value</h3>
-            <p className="text-4xl font-bold text-green-900">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Quote Value</h3>
+            <p className="text-xl font-semibold text-gray-900">
               {money(version.value, version.currency)}
             </p>
             <p className="text-sm text-gray-600 mt-2">
@@ -132,16 +133,16 @@ export function ViewVersionModal({ isOpen, onClose, version, onCompare, onCreate
 
           {/* Change Type */}
           <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-            <h3 className="text-sm font-semibold text-gray-900 mb-3">Change Type</h3>
-            <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border ${getChangeTypeColor(version.changeType)}`}>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Change Type</h3>
+            <div className={`inline-flex items-center gap-2 px-3 py-2 rounded-full border ${getChangeTypeColor(version.changeType)}`}>
               {getChangeTypeIcon(version.changeType)}
               <span className="font-semibold capitalize">{(version.changeType ?? '').replace(/-/g, ' ')}</span>
             </div>
           </div>
 
           {/* Changes Made */}
-          <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-3 border border-blue-200">
-            <h3 className="text-sm font-semibold text-gray-900 mb-3">Changes Made in This Version</h3>
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Changes Made in This Version</h3>
             <ul className="space-y-2">
               {(version.changes ?? []).map((change, idx) => (
                 <li key={idx} className="flex items-start gap-3 bg-white rounded-lg p-3 border border-gray-200">
@@ -155,31 +156,29 @@ export function ViewVersionModal({ isOpen, onClose, version, onCompare, onCreate
           </div>
 
           {/* Action Buttons */}
-          <div className="flex items-center justify-between pt-6 border-t">
-            <button
+          <div className="flex items-center justify-between pt-3 border-t">
+            <Button
+              variant="outline"
               onClick={onClose}
-              className="px-6 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Close
-            </button>
+            </Button>
             <div className="flex gap-3">
               {onCompare && (
-                <button
+                <Button
                   onClick={onCompare}
-                  className="px-6 py-2 text-white bg-purple-600 rounded-lg hover:bg-purple-700 transition-colors flex items-center gap-2"
                 >
-                  <GitBranch className="h-4 w-4" />
+                  <GitBranch />
                   Compare Versions
-                </button>
+                </Button>
               )}
               {onCreateNew && version.status === 'current' && (
-                <button
+                <Button
                   onClick={onCreateNew}
-                  className="px-6 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
                 >
-                  <Copy className="h-4 w-4" />
+                  <Copy />
                   Create New Version
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -196,37 +195,37 @@ export function CompareVersionsModal({ isOpen, onClose, version1, version2 }: Co
   const percentChange = percentText(valueDiff, version1.value, 2)
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full  max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-purple-600 to-purple-600 text-white px-3 py-2 flex items-center justify-between rounded-t-lg">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <GitBranch className="h-6 w-6" />
+            <GitBranch className="h-4 w-4" />
             <div>
-              <h2 className="text-xl font-bold">Compare Versions</h2>
+              <h2 className="text-base font-semibold">Compare Versions</h2>
               <p className="text-sm opacity-90">{version1.version} vs {version2.version}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-purple-700 rounded-lg p-1 transition-colors">
-            <X className="h-6 w-6" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-purple-700 rounded-lg p-1 transition-colors">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
           {/* Value Comparison */}
-          <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-3 border border-green-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <h3 className="text-sm font-semibold text-gray-900 mb-2">Value Comparison</h3>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2">
               <div>
                 <p className="text-sm text-gray-600 mb-1">{version1.version}</p>
-                <p className="text-2xl font-bold text-gray-900">{money(version1.value, version1.currency)}</p>
+                <p className="text-xl font-semibold text-gray-900">{money(version1.value, version1.currency)}</p>
               </div>
               <div className="flex flex-col items-center justify-center">
-                <div className={`flex items-center gap-2 px-4 py-2 rounded-full ${
-                  valueDiff > 0 ? 'bg-red-100 text-red-700' : valueDiff < 0 ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'
+                <div className={`flex items-center gap-2 px-3 py-2 rounded-full ${
+                  valueDiff > 0 ? 'bg-gray-100 text-gray-600' : valueDiff < 0 ? 'bg-gray-100 text-gray-600' : 'bg-gray-100 text-gray-700'
                 }`}>
-                  {valueDiff > 0 ? <TrendingUp className="h-5 w-5" /> : valueDiff < 0 ? <TrendingDown className="h-5 w-5" /> : null}
-                  <span className="font-bold">
+                  {valueDiff > 0 ? <TrendingUp className="h-4 w-4 text-gray-400" /> : valueDiff < 0 ? <TrendingDown className="h-4 w-4 text-gray-400" /> : null}
+                  <span className="font-semibold">
                     {valueDiff > 0 ? '+' : ''}{percentChange}%
                   </span>
                 </div>
@@ -236,20 +235,20 @@ export function CompareVersionsModal({ isOpen, onClose, version1, version2 }: Co
               </div>
               <div className="text-right">
                 <p className="text-sm text-gray-600 mb-1">{version2.version}</p>
-                <p className="text-2xl font-bold text-gray-900">{money(version2.value, version2.currency)}</p>
+                <p className="text-xl font-semibold text-gray-900">{money(version2.value, version2.currency)}</p>
               </div>
             </div>
           </div>
 
           {/* Side-by-Side Comparison */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2">
             {/* Version 1 */}
             <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-              <h3 className="text-sm font-semibold text-gray-900 mb-3">{version1.version}</h3>
-              <div className="space-y-3">
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">{version1.version}</h3>
+              <div className="space-y-2">
                 <div>
                   <label className="block text-xs font-medium text-gray-500 mb-1">Status</label>
-                  <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border ${
+                  <span className={`px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded border ${
                     version1.status === 'current' ? 'bg-green-100 text-green-700 border-green-200' :
                     version1.status === 'superseded' ? 'bg-orange-100 text-orange-700 border-orange-200' :
                     'bg-gray-100 text-gray-700 border-gray-200'
@@ -287,11 +286,11 @@ export function CompareVersionsModal({ isOpen, onClose, version1, version2 }: Co
 
             {/* Version 2 */}
             <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
-              <h3 className="text-sm font-semibold text-blue-900 mb-3">{version2.version}</h3>
-              <div className="space-y-3">
+              <h3 className="text-sm font-semibold text-blue-900 mb-2">{version2.version}</h3>
+              <div className="space-y-2">
                 <div>
                   <label className="block text-xs font-medium text-blue-700 mb-1">Status</label>
-                  <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border ${
+                  <span className={`px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded border ${
                     version2.status === 'current' ? 'bg-green-100 text-green-700 border-green-200' :
                     version2.status === 'superseded' ? 'bg-orange-100 text-orange-700 border-orange-200' :
                     'bg-gray-100 text-gray-700 border-gray-200'
@@ -329,13 +328,13 @@ export function CompareVersionsModal({ isOpen, onClose, version1, version2 }: Co
           </div>
 
           {/* Action Buttons */}
-          <div className="flex justify-end pt-6 border-t">
-            <button
+          <div className="flex justify-end pt-3 border-t">
+            <Button
+              variant="outline"
               onClick={onClose}
-              className="px-6 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Close
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -351,30 +350,30 @@ export function VersionTimelineModal({ isOpen, onClose, quoteNumber, versions }:
   )
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full  max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-indigo-600 to-indigo-600 text-white px-3 py-2 flex items-center justify-between rounded-t-lg">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Clock className="h-6 w-6" />
+            <Clock className="h-4 w-4" />
             <div>
-              <h2 className="text-xl font-bold">Version Timeline</h2>
+              <h2 className="text-base font-semibold">Version Timeline</h2>
               <p className="text-sm opacity-90">{quoteNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-indigo-700 rounded-lg p-1 transition-colors">
-            <X className="h-6 w-6" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-indigo-700 rounded-lg p-1 transition-colors">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           {/* Timeline */}
           <div className="relative">
             {/* Timeline Line */}
             <div className="absolute left-8 top-0 bottom-0 w-0.5 bg-gray-200"></div>
 
             {/* Timeline Items */}
-            <div className="space-y-3">
+            <div className="space-y-2">
               {sortedVersions.map((version, index) => (
                 <div key={version.id} className="relative pl-20">
                   {/* Timeline Dot */}
@@ -383,16 +382,16 @@ export function VersionTimelineModal({ isOpen, onClose, quoteNumber, versions }:
                     version.status === 'sent' ? 'bg-blue-100 border-4 border-blue-500' :
                     'bg-gray-100 border-4 border-gray-300'
                   }`}>
-                    <span className="text-lg font-bold text-gray-900">{version.version}</span>
+                    <span className="text-base font-semibold text-gray-900">{version.version}</span>
                   </div>
 
                   {/* Content Card */}
                   <div className={`bg-white rounded-lg border-2 p-3 ${
-                    version.status === 'current' ? 'border-green-300 shadow-lg' : 'border-gray-200'
+                    version.status === 'current' ? 'border-green-300' : 'border-gray-200'
                   }`}>
                     <div className="flex items-start justify-between mb-2">
                       <div>
-                        <h3 className="text-base font-semibold text-gray-900">{version.version}</h3>
+                        <h3 className="text-sm font-semibold text-gray-900">{version.version}</h3>
                         <p className="text-xs text-gray-500">
                           {dateText(version.createdDate, 'en-IN', {
                             day: '2-digit',
@@ -401,7 +400,7 @@ export function VersionTimelineModal({ isOpen, onClose, quoteNumber, versions }:
                           })}
                         </p>
                       </div>
-                      <span className={`px-2 py-1 text-xs font-semibold rounded-full ${
+                      <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${
                         version.status === 'current' ? 'bg-green-100 text-green-700' :
                         version.status === 'sent' ? 'bg-blue-100 text-blue-700' :
                         version.status === 'superseded' ? 'bg-orange-100 text-orange-700' :
@@ -411,15 +410,15 @@ export function VersionTimelineModal({ isOpen, onClose, quoteNumber, versions }:
                       </span>
                     </div>
 
-                    <div className="mb-3">
+                    <div className="mb-2">
                       <p className="text-sm text-gray-600">Created by: <span className="font-medium text-gray-900">{version.createdBy}</span></p>
-                      <p className="text-lg font-bold text-green-700 mt-1">
+                      <p className="text-base font-semibold text-green-700 mt-1">
                         {money(version.value, version.currency)}
                       </p>
                     </div>
 
-                    <div className="mb-3">
-                      <span className={`inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-full ${
+                    <div className="mb-2">
+                      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 text-xs font-semibold rounded ${
                         version.changeType === 'price-increase' ? 'bg-red-100 text-red-700' :
                         version.changeType === 'price-decrease' ? 'bg-green-100 text-green-700' :
                         version.changeType === 'items-added' ? 'bg-blue-100 text-blue-700' :
@@ -448,13 +447,13 @@ export function VersionTimelineModal({ isOpen, onClose, quoteNumber, versions }:
           </div>
 
           {/* Action Buttons */}
-          <div className="flex justify-end pt-6 mt-6 border-t">
-            <button
+          <div className="flex justify-end pt-3 mt-3 border-t">
+            <Button
+              variant="outline"
               onClick={onClose}
-              className="px-6 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Close
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -494,17 +493,17 @@ export function FilterModal({ isOpen, onClose, onApply }: FilterModalProps) {
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full max-w-2xl">
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-600 to-blue-600 text-white px-3 py-2 flex items-center justify-between rounded-t-lg">
-          <h2 className="text-xl font-bold">Filter Versions</h2>
-          <button onClick={onClose} className="text-white hover:bg-blue-700 rounded-lg p-1 transition-colors">
-            <X className="h-6 w-6" />
+        <div className="px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
+          <h2 className="text-base font-semibold">Filter Versions</h2>
+          <button onClick={onClose} className="text-gray-900 hover:bg-blue-700 rounded-lg p-1 transition-colors">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           {/* Status */}
           <div>
             <label className="block text-sm font-medium text-gray-900 mb-3">Status</label>
@@ -561,7 +560,7 @@ export function FilterModal({ isOpen, onClose, onApply }: FilterModalProps) {
                   type="date"
                   value={filters.dateRange.start}
                   onChange={(e) => setFilters({ ...filters, dateRange: { ...filters.dateRange, start: e.target.value } })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -570,33 +569,32 @@ export function FilterModal({ isOpen, onClose, onApply }: FilterModalProps) {
                   type="date"
                   value={filters.dateRange.end}
                   onChange={(e) => setFilters({ ...filters, dateRange: { ...filters.dateRange, end: e.target.value } })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
           </div>
 
           {/* Action Buttons */}
-          <div className="flex justify-between pt-6 border-t">
-            <button
+          <div className="flex justify-between pt-3 border-t">
+            <Button
+              variant="outline"
               onClick={handleReset}
-              className="px-6 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Reset Filters
-            </button>
+            </Button>
             <div className="flex gap-3">
-              <button
+              <Button
+                variant="outline"
                 onClick={onClose}
-                className="px-6 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleApply}
-                className="px-6 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors"
               >
                 Apply Filters
-              </button>
+              </Button>
             </div>
           </div>
         </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { use, useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -62,8 +63,8 @@ export default function ContractDetailPage({ params }: { params: Promise<{ id: s
     }
   };
 
-  if (error) return <div className="m-4 rounded-lg border border-red-200 bg-red-50 p-4 text-red-700">{error}</div>;
-  if (!contract) return <div className="p-4 text-sm text-gray-500">Loading contract…</div>;
+  if (error) return <div className="m-4 rounded-lg border border-red-200 bg-red-50 p-3 text-red-700">{error}</div>;
+  if (!contract) return <div className="p-3 text-sm text-gray-500">Loading contract…</div>;
 
   const can = contractActions(contract.status);
   const editing = draft !== null;
@@ -74,15 +75,15 @@ export default function ContractDetailPage({ params }: { params: Promise<{ id: s
     setDraft((d) => ({ ...d, signatories: signatories.map((s, j) => (j === i ? { ...s, ...patch } : s)) }));
 
   return (
-    <div className="min-h-screen bg-gray-50 px-4 py-3">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
+    <div className="p-3">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-3 print:hidden">
         <div className="flex items-center gap-3">
-          <button onClick={() => router.push('/cpq/contracts')} className="p-2 hover:bg-gray-100 rounded-lg" aria-label="Back to contracts">
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
-          </button>
-          <FileText className="w-6 h-6 text-blue-600" />
+          <Button variant="ghost" size="icon" onClick={() => router.push('/cpq/contracts')} aria-label="Back to contracts">
+            <ArrowLeft />
+          </Button>
+          <FileText className="w-4 h-4 text-blue-600" />
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">{contract.contractNumber}</h1>
+            <h1 className="text-xl font-semibold text-gray-900">{contract.contractNumber}</h1>
             <p className="text-sm text-gray-500">{contract.name} · version {contract.version}</p>
           </div>
         </div>
@@ -150,10 +151,10 @@ export default function ContractDetailPage({ params }: { params: Promise<{ id: s
 
       <Notice notice={notice} onClose={() => setNotice(null)} />
 
-      <div className="space-y-4">
-        <div className="bg-white rounded-xl border border-gray-200 p-4">
+      <div className="space-y-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-start justify-between">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm flex-1">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm flex-1">
               <Info k="Customer" v={contract.customerName || contract.customerId} />
               <Info k="Type" v={CONTRACT_TYPES.find((t) => t.value === contract.contractType)?.label ?? contract.contractType} />
               <Info k="Value" v={money(contract.totalValue, contract.currency)} />
@@ -182,13 +183,13 @@ export default function ContractDetailPage({ params }: { params: Promise<{ id: s
                 <Info k="Renewal of" v={<a className="text-blue-600 underline" href={`/cpq/contracts/${contract.parentContractId}`}>previous contract</a>} />
               )}
             </div>
-            <span className={`px-3 py-1 rounded-full text-xs font-medium ${CONTRACT_STATUS_STYLE[contract.status] ?? ''}`}>{contract.status}</span>
+            <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${CONTRACT_STATUS_STYLE[contract.status] ?? ''}`}>{contract.status}</span>
           </div>
           {contract.approvalNotes && <p className="mt-3 text-sm text-gray-700 whitespace-pre-line"><span className="text-gray-500">Notes: </span>{contract.approvalNotes}</p>}
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 p-4">
-          <div className="flex items-center justify-between mb-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <div className="flex items-center justify-between mb-2">
             <h3 className="font-semibold text-gray-900">Signatories</h3>
             {editing && (
               <button className="text-sm text-blue-600 flex items-center gap-1"
@@ -203,10 +204,10 @@ export default function ContractDetailPage({ params }: { params: Promise<{ id: s
               <div key={i} className="flex flex-wrap items-center gap-2 rounded-lg border border-gray-200 p-2 text-sm">
                 {editing ? (
                   <>
-                    <input className="border rounded px-2 py-1" placeholder="Name" value={s.name} onChange={(e) => setSig(i, { name: e.target.value })} />
-                    <input className="border rounded px-2 py-1" placeholder="Email" value={s.email} onChange={(e) => setSig(i, { email: e.target.value })} />
-                    <input className="border rounded px-2 py-1" placeholder="Title" value={s.title} onChange={(e) => setSig(i, { title: e.target.value })} />
-                    <input className="border rounded px-2 py-1" placeholder="Organization" value={s.organization} onChange={(e) => setSig(i, { organization: e.target.value })} />
+                    <input className="h-8 rounded border border-gray-300 px-2 text-sm" placeholder="Name" value={s.name} onChange={(e) => setSig(i, { name: e.target.value })} />
+                    <input className="h-8 rounded border border-gray-300 px-2 text-sm" placeholder="Email" value={s.email} onChange={(e) => setSig(i, { email: e.target.value })} />
+                    <input className="h-8 rounded border border-gray-300 px-2 text-sm" placeholder="Title" value={s.title} onChange={(e) => setSig(i, { title: e.target.value })} />
+                    <input className="h-8 rounded border border-gray-300 px-2 text-sm" placeholder="Organization" value={s.organization} onChange={(e) => setSig(i, { organization: e.target.value })} />
                     <button aria-label="Remove signatory" className="p-1 text-red-600" onClick={() => setDraft((d) => ({ ...d, signatories: signatories.filter((_, j) => j !== i) }))}>
                       <X className="w-4 h-4" />
                     </button>
@@ -215,13 +216,13 @@ export default function ContractDetailPage({ params }: { params: Promise<{ id: s
                   <>
                     <span className="font-medium">{s.name}</span>
                     <span className="text-gray-500">{s.title}, {s.organization} · {s.email}</span>
-                    <span className={`ml-auto px-2 py-0.5 rounded-full text-xs ${s.signatureStatus === 'signed' ? 'bg-green-100 text-green-700' : s.signatureStatus === 'declined' ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-600'}`}>
+                    <span className={`ml-auto px-1.5 py-0.5 rounded text-xs ${s.signatureStatus === 'signed' ? 'bg-green-100 text-green-700' : s.signatureStatus === 'declined' ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-600'}`}>
                       {s.signatureStatus}{s.signedAt ? ` ${day(s.signedAt)}` : ''}
                     </span>
                     {can.sign && s.signatureStatus === 'pending' && (
-                      <button className="px-2 py-1 text-xs rounded border border-blue-300 text-blue-700 flex items-center gap-1 print:hidden" onClick={() => setDialog({ sign: s })}>
-                        <PenTool className="w-3 h-3" /> Record signature
-                      </button>
+                      <Button variant="outline" size="sm" className="print:hidden" onClick={() => setDialog({ sign: s })}>
+                        <PenTool /> Record signature
+                      </Button>
                     )}
                   </>
                 )}
@@ -230,10 +231,10 @@ export default function ContractDetailPage({ params }: { params: Promise<{ id: s
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 p-4">
-          <h3 className="font-semibold text-gray-900 mb-3">Clauses ({contract.clauses?.length ?? 0})</h3>
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h3 className="font-semibold text-gray-900 mb-2">Clauses ({contract.clauses?.length ?? 0})</h3>
           {(contract.clauses ?? []).sort((a, b) => a.order - b.order).map((c) => (
-            <div key={c.clauseId + c.order} className="mb-3">
+            <div key={c.clauseId + c.order} className="mb-2">
               <p className="font-medium text-gray-900">{c.order}. {c.title}{c.isRequired ? ' (required)' : ''}</p>
               <p className="text-sm text-gray-700 whitespace-pre-line">{c.content}</p>
             </div>

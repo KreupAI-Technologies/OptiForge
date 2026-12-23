@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -103,11 +104,11 @@ export default function ExpenseClaimsPage() {
     };
 
     return (
-        <div className="w-full p-3">
+        <div className="p-3">
             {/* Header */}
-            <div className="flex justify-between items-center mb-3">
+            <div className="flex justify-between items-center mb-2">
                 <div>
-                    <h1 className="text-3xl font-bold mb-2">Expense Claims</h1>
+                    <h1 className="text-xl font-semibold mb-2">Expense Claims</h1>
                     <p className="text-gray-600">Submit and manage employee expense claims</p>
                 </div>
                 <Button onClick={() => setShowForm(true)}>
@@ -117,14 +118,14 @@ export default function ExpenseClaimsPage() {
             </div>
 
             {/* Summary Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
                         <CardTitle className="text-sm font-medium text-gray-600">Total Claims</CardTitle>
                         <DollarSign className="h-4 w-4 text-blue-600" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{stats.total}</div>
+                        <div className="text-xl font-semibold">{stats.total}</div>
                         <p className="text-xs text-gray-500 mt-1">All time</p>
                     </CardContent>
                 </Card>
@@ -135,7 +136,7 @@ export default function ExpenseClaimsPage() {
                         <Clock className="h-4 w-4 text-yellow-600" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-yellow-600">{stats.pending}</div>
+                        <div className="text-xl font-semibold text-yellow-600">{stats.pending}</div>
                         <p className="text-xs text-gray-500 mt-1">Awaiting approval</p>
                     </CardContent>
                 </Card>
@@ -146,7 +147,7 @@ export default function ExpenseClaimsPage() {
                         <CheckCircle className="h-4 w-4 text-green-600" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-green-600">{stats.approved}</div>
+                        <div className="text-xl font-semibold text-green-600">{stats.approved}</div>
                         <p className="text-xs text-gray-500 mt-1">This month</p>
                     </CardContent>
                 </Card>
@@ -157,14 +158,14 @@ export default function ExpenseClaimsPage() {
                         <DollarSign className="h-4 w-4 text-purple-600" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">${(stats.totalAmount ?? 0).toLocaleString()}</div>
+                        <div className="text-xl font-semibold">${(stats.totalAmount ?? 0).toLocaleString()}</div>
                         <p className="text-xs text-gray-500 mt-1">Total claimed</p>
                     </CardContent>
                 </Card>
             </div>
 
             {/* Filter Tabs */}
-            <div className="flex gap-2 mb-3">
+            <div className="flex gap-2 mb-2">
                 {['all', 'draft', 'pending', 'approved', 'rejected', 'paid'].map((status) => (
                     <Button
                         key={status}
@@ -179,11 +180,11 @@ export default function ExpenseClaimsPage() {
 
             {/* Claims List */}
             {loading ? (
-                <div className="text-center py-12">Loading claims...</div>
+                <div className="text-center py-6">Loading claims...</div>
             ) : filteredClaims.length === 0 ? (
                 <Card>
                     <CardContent className="text-center py-12">
-                        <DollarSign className="mx-auto h-12 w-12 text-gray-400 mb-2" />
+                        <DollarSign className="mx-auto h-5 w-5 text-gray-400 mb-2" />
                         <p className="text-gray-500 mb-2">No expense claims found</p>
                         <Button onClick={() => setShowForm(true)}>
                             <Plus className="mr-2 h-4 w-4" />
@@ -195,34 +196,34 @@ export default function ExpenseClaimsPage() {
                 <Card>
                     <CardContent className="p-0">
                         <div className="overflow-x-auto">
-                            <table className="w-full">
-                                <thead className="bg-gray-50">
+                            <DataGrid emptyText={null}>
+                                <thead>
                                     <tr>
-                                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Claim #</th>
-                                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Employee</th>
-                                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Category</th>
-                                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Date</th>
-                                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Amount</th>
-                                        <th className="px-4 py-3 text-center text-xs font-medium text-gray-500">Status</th>
-                                        <th className="px-4 py-3 text-center text-xs font-medium text-gray-500">Actions</th>
+                                        <th>Claim #</th>
+                                        <th>Employee</th>
+                                        <th>Category</th>
+                                        <th>Date</th>
+                                        <th className="text-right">Amount</th>
+                                        <th className="text-center">Status</th>
+                                        <th className="text-center">Actions</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y">
+                                <tbody>
                                     {filteredClaims.map((claim) => (
-                                        <tr key={claim.id} className="hover:bg-gray-50">
-                                            <td className="px-4 py-3 text-sm font-medium">{claim.claimNumber}</td>
-                                            <td className="px-4 py-3 text-sm">{claim.employeeName}</td>
-                                            <td className="px-4 py-3 text-sm">{claim.category}</td>
-                                            <td className="px-4 py-3 text-sm">
+                                        <tr key={claim.id}>
+                                            <td className="font-medium">{claim.claimNumber}</td>
+                                            <td>{claim.employeeName}</td>
+                                            <td>{claim.category}</td>
+                                            <td>
                                                 {dateText(claim.claimDate)}
                                             </td>
-                                            <td className="px-4 py-3 text-sm text-right font-medium">
+                                            <td className="text-right font-medium">
                                                 ${Number(claim.totalAmount).toLocaleString()}
                                             </td>
-                                            <td className="px-4 py-3 text-center">
+                                            <td className="text-center">
                                                 {getStatusBadge(claim.status)}
                                             </td>
-                                            <td className="px-4 py-3 text-center">
+                                            <td className="text-center">
                                                 <Link href={`/finance/expense-claims/${claim.id}`}>
                                                     <Button size="sm" variant="outline">
                                                         View
@@ -232,7 +233,7 @@ export default function ExpenseClaimsPage() {
                                         </tr>
                                     ))}
                                 </tbody>
-                            </table>
+                            </DataGrid>
                         </div>
                     </CardContent>
                 </Card>
@@ -240,8 +241,8 @@ export default function ExpenseClaimsPage() {
 
             {/* Quick Submit Form Modal (simplified) */}
             {showForm && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                    <Card className="w-full max-w-2xl mx-4">
+                <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+                    <Card className="w-full max-w-2xl mx-3">
                         <CardHeader>
                             <CardTitle>Submit New Expense Claim</CardTitle>
                         </CardHeader>
@@ -288,11 +289,11 @@ export default function ExpenseClaimsPage() {
                                 <div>
                                     <Label>Receipts</Label>
                                     <div className="border-2 border-dashed rounded-lg p-3 text-center">
-                                        <Upload className="mx-auto h-8 w-8 text-gray-400 mb-2" />
+                                        <Upload className="mx-auto h-5 w-5 text-gray-400 mb-2" />
                                         <p className="text-sm text-gray-600">Click to upload receipts</p>
                                     </div>
                                 </div>
-                                <div className="flex gap-2 pt-4">
+                                <div className="flex gap-2 pt-3">
                                     <Button className="flex-1" onClick={handleSubmitClaim} disabled={submitting}>
                                         {submitting ? 'Submitting…' : 'Submit Claim'}
                                     </Button>

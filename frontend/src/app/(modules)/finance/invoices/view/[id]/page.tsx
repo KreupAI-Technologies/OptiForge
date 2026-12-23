@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
@@ -11,23 +13,17 @@ import {
   Receipt,
   Send,
   Download,
-  DollarSign,
   Calendar,
   Building2,
   Mail,
   Phone,
-  MapPin,
   CreditCard,
   CheckCircle,
   Clock,
   AlertCircle,
   FileText,
-  Printer,
-  Share2,
   XCircle,
-  IndianRupee,
   Package,
-  User,
 } from 'lucide-react';
 
 interface Invoice {
@@ -267,7 +263,7 @@ export default function ViewInvoicePage() {
   if (isLoading && !invoice) {
     return (
       <div className="w-full min-h-screen bg-gray-50 px-3 py-2">
-        <div className="mb-3 bg-blue-50 border border-blue-200 rounded-lg p-2 text-sm text-blue-700">
+        <div className="mb-2 bg-blue-50 border border-blue-200 rounded-lg p-2 text-sm text-blue-700">
           Loading…
         </div>
       </div>
@@ -278,12 +274,12 @@ export default function ViewInvoicePage() {
     return (
       <div className="w-full min-h-screen bg-gray-50 px-3 py-2">
         {loadError && (
-          <div className="mb-3 bg-red-50 border border-red-200 rounded-lg p-2 text-sm text-red-700 flex items-center">
+          <div className="mb-2 bg-red-50 border border-red-200 rounded-lg p-2 text-sm text-red-700 flex items-center">
             <AlertCircle className="h-4 w-4 mr-1" />
             {loadError}
           </div>
         )}
-        <div className="p-6 text-gray-500">Invoice not found</div>
+        <div className="p-3 text-gray-500">Invoice not found</div>
       </div>
     );
   }
@@ -299,43 +295,40 @@ export default function ViewInvoicePage() {
   ];
 
   return (
-    <div className="w-full min-h-screen bg-gray-50 px-3 py-2">
+    <div className="p-3">
       {isLoading && (
-        <div className="mb-3 bg-blue-50 border border-blue-200 rounded-lg p-2 text-sm text-blue-700">
+        <div className="mb-2 bg-blue-50 border border-blue-200 rounded-lg p-2 text-sm text-blue-700">
           Loading…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 bg-red-50 border border-red-200 rounded-lg p-2 text-sm text-red-700 flex items-center">
+        <div className="mb-2 bg-red-50 border border-red-200 rounded-lg p-2 text-sm text-red-700 flex items-center">
           <AlertCircle className="h-4 w-4 mr-1" />
           {loadError}
         </div>
       )}
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <button
           onClick={() => router.push('/finance/invoices')}
           className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 mb-2"
         >
-          <ArrowLeft className="h-5 w-5" />
+          <ArrowLeft className="h-4 w-4" />
           <span className="font-medium">Back to Invoices</span>
         </button>
 
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           {/* Invoice Header Info */}
-          <div className="flex items-start justify-between mb-3">
-            <div className="flex items-start space-x-4 flex-1">
-              <div className="h-16 w-16 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center">
-                <Receipt className="h-8 w-8 text-white" />
-              </div>
+          <div className="flex items-start justify-between mb-2">
+            <div className="flex items-start space-x-3 flex-1">
               <div className="flex-1">
-                <h1 className="text-3xl font-bold text-gray-900">{invoice.invoiceNumber}</h1>
-                <div className="flex items-center space-x-4 mt-2">
+                <h1 className="text-xl font-semibold text-gray-900">{invoice.invoiceNumber}</h1>
+                <div className="flex items-center space-x-3 mt-2">
                   <div className="flex items-center space-x-2">
                     <Building2 className="h-4 w-4 text-gray-400" />
-                    <span className="text-lg text-gray-600">{invoice.customer}</span>
+                    <span className="text-base text-gray-600">{invoice.customer}</span>
                   </div>
-                  <span className={`px-3 py-1 text-sm font-semibold rounded-full border ${statusInfo.color}`}>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded border ${statusInfo.color}`}>
                     <StatusIcon className="h-4 w-4 inline mr-1" />
                     {statusInfo.label}
                   </span>
@@ -350,13 +343,12 @@ export default function ViewInvoicePage() {
 
             <div className="flex items-center space-x-2 flex-wrap gap-y-2">
               {invoice.status === 'draft' && (
-                <button
+                <Button
                   onClick={() => router.push(`/finance/invoices/edit/${invoiceId}`)}
-                  className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
                 >
-                  <Edit className="h-4 w-4" />
+                  <Edit />
                   <span>Edit</span>
-                </button>
+                </Button>
               )}
               {(
                 [
@@ -367,79 +359,75 @@ export default function ViewInvoicePage() {
               )
                 .filter(([st]) => invoice.status === st)
                 .map(([, step, label]) => (
-                  <button
+                  <Button
                     key={step}
                     onClick={() => handleStep(step)}
                     disabled={isStepping}
-                    className="flex items-center space-x-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50"
                   >
-                    <CheckCircle className="h-4 w-4" />
+                    <CheckCircle />
                     <span>{label}</span>
-                  </button>
+                  </Button>
                 ))}
               {apiInvoice?.isPosted && !['cancelled', 'void'].includes(invoice.status) && (
-                <button
+                <Button
                   onClick={() => setShowSendModal(true)}
-                  className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
                 >
-                  <Send className="h-4 w-4" />
+                  <Send />
                   <span>Send Email</span>
-                </button>
+                </Button>
               )}
               {apiInvoice?.isPosted && invoice.balanceDue > 0 && !['cancelled', 'void'].includes(invoice.status) && (
-                <button
+                <Button
                   onClick={() => setShowPaymentModal(true)}
-                  className="flex items-center space-x-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
                 >
-                  <CreditCard className="h-4 w-4" />
+                  <CreditCard />
                   <span>Record Payment</span>
-                </button>
+                </Button>
               )}
-              <button
+              <Button
                 onClick={handleDownloadPdf}
-                className="flex items-center space-x-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
               >
-                <Download className="h-4 w-4" />
+                <Download />
                 <span>Print / PDF</span>
-              </button>
+              </Button>
               {!['cancelled', 'void', 'paid', 'partially_paid'].includes(invoice.status) && (
-                <button
+                <Button
+                  variant="destructive"
                   onClick={() => setShowVoidModal(true)}
-                  className="flex items-center space-x-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
                 >
-                  <XCircle className="h-4 w-4" />
+                  <XCircle />
                   <span>{apiInvoice?.isPosted ? 'Void' : 'Cancel'}</span>
-                </button>
+                </Button>
               )}
             </div>
           </div>
           {notice && (
-            <div className="mb-3 bg-green-50 border border-green-200 rounded-lg p-2 text-sm text-green-800">{notice}</div>
+            <div className="mb-2 bg-green-50 border border-green-200 rounded-lg p-2 text-sm text-green-800">{notice}</div>
           )}
 
           {/* Quick Stats */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-            <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-              <p className="text-xs font-medium text-blue-600 uppercase mb-1">Invoice Amount</p>
-              <p className="text-2xl font-bold text-blue-900">₹{(invoice.total ?? 0).toLocaleString('en-IN')}</p>
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <p className="text-xs font-medium text-gray-600 mb-1">Invoice Amount</p>
+              <p className="text-xl font-semibold text-gray-900">₹{(invoice.total ?? 0).toLocaleString('en-IN')}</p>
             </div>
-            <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
-              <p className="text-xs font-medium text-green-600 uppercase mb-1">Paid Amount</p>
-              <p className="text-2xl font-bold text-green-900">₹{(invoice.paidAmount ?? 0).toLocaleString('en-IN')}</p>
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <p className="text-xs font-medium text-gray-600 mb-1">Paid Amount</p>
+              <p className="text-xl font-semibold text-gray-900">₹{(invoice.paidAmount ?? 0).toLocaleString('en-IN')}</p>
             </div>
-            <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
-              <p className="text-xs font-medium text-orange-600 uppercase mb-1">Balance Due</p>
-              <p className="text-2xl font-bold text-orange-900">₹{(invoice.balanceDue ?? 0).toLocaleString('en-IN')}</p>
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <p className="text-xs font-medium text-gray-600 mb-1">Balance Due</p>
+              <p className="text-xl font-semibold text-gray-900">₹{(invoice.balanceDue ?? 0).toLocaleString('en-IN')}</p>
             </div>
-            <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
-              <p className="text-xs font-medium text-purple-600 uppercase mb-1">Due Date</p>
-              <p className="text-lg font-semibold text-purple-900">{invoice.dueDate}</p>
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
+              <p className="text-xs font-medium text-purple-600 mb-1">Due Date</p>
+              <p className="text-base font-semibold text-purple-900">{invoice.dueDate}</p>
             </div>
           </div>
 
           {/* Progress Tracker */}
-          <div className="bg-gradient-to-br from-gray-50 to-blue-50 rounded-lg p-3 border border-gray-200">
-            <h3 className="text-sm font-bold text-gray-700 uppercase mb-2">Invoice Status Progress</h3>
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
+            <h3 className="text-sm font-semibold text-gray-700 mb-2">Invoice Status Progress</h3>
             <div className="relative">
               <div className="flex items-center justify-between">
                 {progressStages.map((stage, index) => {
@@ -448,7 +436,7 @@ export default function ViewInvoicePage() {
                   return (
                     <div key={stage.id} className="flex items-center flex-1">
                       <div className="flex flex-col items-center relative z-10">
-                        <div className={`h-12 w-12 rounded-full flex items-center justify-center border-2 transition-all ${
+                        <div className={`h-12 w-12 rounded-full flex items-center justify-center border-2 ${
                           stage.completed
                             ? 'bg-green-500 border-green-600'
                             : stage.current
@@ -456,9 +444,9 @@ export default function ViewInvoicePage() {
                             : 'bg-gray-200 border-gray-300'
                         }`}>
                           {stage.completed ? (
-                            <CheckCircle className="h-6 w-6 text-white" />
+                            <CheckCircle className="h-4 w-4 text-white" />
                           ) : stage.current ? (
-                            <Clock className="h-6 w-6 text-white" />
+                            <Clock className="h-4 w-4 text-white" />
                           ) : (
                             <div className="h-3 w-3 bg-gray-400 rounded-full"></div>
                           )}
@@ -487,9 +475,9 @@ export default function ViewInvoicePage() {
       </div>
 
       {/* Tabs */}
-      <div className="mb-3">
+      <div className="mb-2">
         <div className="border-b border-gray-200 bg-white rounded-t-lg">
-          <nav className="flex space-x-8 px-6">
+          <nav className="flex space-x-3 px-3">
             {tabs.map((tab) => {
               const TabIcon = tab.icon;
               return (
@@ -502,7 +490,7 @@ export default function ViewInvoicePage() {
                       : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                   }`}
                 >
-                  <TabIcon className="h-5 w-5" />
+                  <TabIcon className="h-4 w-4" />
                   <span>{tab.name}</span>
                 </button>
               );
@@ -515,33 +503,32 @@ export default function ViewInvoicePage() {
       <div className="bg-white rounded-lg border border-gray-200 p-3">
         {/* Overview Tab */}
         {activeTab === 'overview' && (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {/* Customer and Invoice Information */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
               {/* Customer Information */}
               <div>
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <Building2 className="h-5 w-5 mr-2 text-blue-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   {invoice.side} Information
                 </h3>
-                <div className="bg-gray-50 rounded-lg p-3 space-y-3">
+                <div className="bg-gray-50 rounded-lg p-3 space-y-2">
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">{invoice.side} Name</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1 capitalize">{invoice.side} Name</p>
                     <p className="text-sm font-semibold text-gray-900">{invoice.customer}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">GST Number</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">GST Number</p>
                     <p className="text-sm text-gray-900">{invoice.customerGST}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Contact Email</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Contact Email</p>
                     <div className="flex items-center space-x-2">
                       <Mail className="h-4 w-4 text-gray-400" />
                       <p className="text-sm text-gray-900">procurement@tatasteel.com</p>
                     </div>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Contact Phone</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Contact Phone</p>
                     <div className="flex items-center space-x-2">
                       <Phone className="h-4 w-4 text-gray-400" />
                       <p className="text-sm text-gray-900">+91 657 2345678</p>
@@ -552,35 +539,34 @@ export default function ViewInvoicePage() {
 
               {/* Invoice Details */}
               <div>
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <Receipt className="h-5 w-5 mr-2 text-blue-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Invoice Details
                 </h3>
-                <div className="bg-gray-50 rounded-lg p-3 space-y-3">
+                <div className="bg-gray-50 rounded-lg p-3 space-y-2">
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Invoice Number</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Invoice Number</p>
                     <p className="text-sm font-semibold text-gray-900">{invoice.invoiceNumber}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Invoice Date</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Invoice Date</p>
                     <div className="flex items-center space-x-2">
                       <Calendar className="h-4 w-4 text-gray-400" />
                       <p className="text-sm text-gray-900">{invoice.invoiceDate}</p>
                     </div>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Due Date</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Due Date</p>
                     <div className="flex items-center space-x-2">
                       <Calendar className="h-4 w-4 text-gray-400" />
                       <p className="text-sm text-gray-900">{invoice.dueDate}</p>
                     </div>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Payment Terms</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Payment Terms</p>
                     <p className="text-sm text-gray-900">{invoice.paymentTerms}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">PO Reference</p>
+                    <p className="text-xs font-medium text-gray-500 mb-1">PO Reference</p>
                     <p className="text-sm text-gray-900">{invoice.poReference}</p>
                   </div>
                 </div>
@@ -588,11 +574,10 @@ export default function ViewInvoicePage() {
             </div>
 
             {/* Addresses */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
               {/* Billing Address */}
               <div>
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <MapPin className="h-5 w-5 mr-2 text-blue-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Billing Address
                 </h3>
                 <div className="bg-gray-50 rounded-lg p-3">
@@ -605,8 +590,7 @@ export default function ViewInvoicePage() {
 
               {/* Shipping Address */}
               <div>
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <MapPin className="h-5 w-5 mr-2 text-blue-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Shipping Address
                 </h3>
                 <div className="bg-gray-50 rounded-lg p-3">
@@ -620,8 +604,7 @@ export default function ViewInvoicePage() {
 
             {/* Notes */}
             <div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                <FileText className="h-5 w-5 mr-2 text-blue-600" />
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                 Notes
               </h3>
               <div className="bg-gray-50 rounded-lg p-3">
@@ -634,41 +617,41 @@ export default function ViewInvoicePage() {
         {/* Line Items Tab */}
         {activeTab === 'line_items' && (
           <div>
-            <h3 className="text-xl font-bold text-gray-900 mb-2">Invoice Line Items</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Invoice Line Items</h3>
             <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
               <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead className="bg-gradient-to-r from-blue-50 to-blue-100 border-b border-gray-200">
+                <DataGrid>
+                  <thead>
                     <tr>
-                      <th className="px-3 py-2 text-left text-xs font-bold text-gray-700 uppercase">Item</th>
-                      <th className="px-3 py-2 text-left text-xs font-bold text-gray-700 uppercase">HSN Code</th>
-                      <th className="px-3 py-2 text-right text-xs font-bold text-gray-700 uppercase">Quantity</th>
-                      <th className="px-3 py-2 text-right text-xs font-bold text-gray-700 uppercase">Unit Price</th>
-                      <th className="px-3 py-2 text-right text-xs font-bold text-gray-700 uppercase">Tax Rate</th>
-                      <th className="px-3 py-2 text-right text-xs font-bold text-gray-700 uppercase">Tax Amount</th>
-                      <th className="px-3 py-2 text-right text-xs font-bold text-gray-700 uppercase">Total</th>
+                      <th>Item</th>
+                      <th>HSN Code</th>
+                      <th className="text-right">Quantity</th>
+                      <th className="text-right">Unit Price</th>
+                      <th className="text-right">Tax Rate</th>
+                      <th className="text-right">Tax Amount</th>
+                      <th className="text-right">Total</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-200">
+                  <tbody>
                     {lineItems.map((item) => (
-                      <tr key={item.id} className="hover:bg-gray-50">
-                        <td className="px-3 py-2">
-                          <p className="text-sm font-medium text-gray-900">{item.item}</p>
+                      <tr key={item.id}>
+                        <td>
+                          <p className="font-medium text-gray-900">{item.item}</p>
                           <p className="text-xs text-gray-500 mt-1">{item.description}</p>
                         </td>
-                        <td className="px-3 py-2 text-sm text-gray-900">{item.hsn}</td>
-                        <td className="px-3 py-2 text-sm text-gray-900 text-right">{item.quantity}</td>
-                        <td className="px-3 py-2 text-sm text-gray-900 text-right">₹{(item.unitPrice ?? 0).toLocaleString('en-IN')}</td>
-                        <td className="px-3 py-2 text-sm text-gray-900 text-right">
+                        <td className="text-gray-900">{item.hsn}</td>
+                        <td className="text-gray-900 text-right">{item.quantity}</td>
+                        <td className="text-gray-900 text-right">₹{(item.unitPrice ?? 0).toLocaleString('en-IN')}</td>
+                        <td className="text-gray-900 text-right">
                           {item.taxRate}%
                           <span className="block text-xs text-gray-500">{item.taxType}</span>
                         </td>
-                        <td className="px-3 py-2 text-sm text-gray-900 text-right">₹{(item.taxAmount ?? 0).toLocaleString('en-IN')}</td>
-                        <td className="px-3 py-2 text-sm font-bold text-gray-900 text-right">₹{(item.total ?? 0).toLocaleString('en-IN')}</td>
+                        <td className="text-gray-900 text-right">₹{(item.taxAmount ?? 0).toLocaleString('en-IN')}</td>
+                        <td className="font-semibold text-gray-900 text-right">₹{(item.total ?? 0).toLocaleString('en-IN')}</td>
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
 
               {/* Totals Section */}
@@ -704,8 +687,8 @@ export default function ViewInvoicePage() {
                   )}
                   <div className="border-t border-gray-300 pt-2 mt-2">
                     <div className="flex justify-between">
-                      <span className="text-base font-bold text-gray-900">Total Amount:</span>
-                      <span className="text-xl font-bold text-blue-900">₹{(invoice.total ?? 0).toLocaleString('en-IN')}</span>
+                      <span className="text-base font-semibold text-gray-900">Total Amount:</span>
+                      <span className="text-xl font-semibold text-gray-900">₹{(invoice.total ?? 0).toLocaleString('en-IN')}</span>
                     </div>
                   </div>
                 </div>
@@ -717,33 +700,32 @@ export default function ViewInvoicePage() {
         {/* Payment History Tab */}
         {activeTab === 'payment_history' && (
           <div>
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xl font-bold text-gray-900">Payment History</h3>
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-sm font-semibold text-gray-900">Payment History</h3>
               {apiInvoice?.isPosted && invoice.balanceDue > 0 && !['cancelled', 'void'].includes(invoice.status) && (
-                <button
+                <Button
                   onClick={() => setShowPaymentModal(true)}
-                  className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
                 >
-                  <CreditCard className="h-4 w-4" />
+                  <CreditCard />
                   <span>Record New Payment</span>
-                </button>
+                </Button>
               )}
             </div>
 
             {/* Payment Summary */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-3">
-              <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-                <p className="text-xs font-medium text-blue-600 uppercase mb-1">Total Invoice</p>
-                <p className="text-2xl font-bold text-blue-900">₹{(invoice.total ?? 0).toLocaleString('en-IN')}</p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-xs font-medium text-gray-600 mb-1">Total Invoice</p>
+                <p className="text-xl font-semibold text-gray-900">₹{(invoice.total ?? 0).toLocaleString('en-IN')}</p>
               </div>
-              <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
-                <p className="text-xs font-medium text-green-600 uppercase mb-1">Amount Paid</p>
-                <p className="text-2xl font-bold text-green-900">₹{(invoice.paidAmount ?? 0).toLocaleString('en-IN')}</p>
-                <p className="text-xs text-green-600 mt-1">{percentText(invoice.paidAmount, invoice.total, 1)}% paid</p>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-xs font-medium text-gray-600 mb-1">Amount Paid</p>
+                <p className="text-xl font-semibold text-gray-900">₹{(invoice.paidAmount ?? 0).toLocaleString('en-IN')}</p>
+                <p className="text-xs text-gray-600 mt-1">{percentText(invoice.paidAmount, invoice.total, 1)}% paid</p>
               </div>
-              <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
-                <p className="text-xs font-medium text-orange-600 uppercase mb-1">Balance Due</p>
-                <p className="text-2xl font-bold text-orange-900">₹{(invoice.balanceDue ?? 0).toLocaleString('en-IN')}</p>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-xs font-medium text-gray-600 mb-1">Balance Due</p>
+                <p className="text-xl font-semibold text-gray-900">₹{(invoice.balanceDue ?? 0).toLocaleString('en-IN')}</p>
               </div>
             </div>
 
@@ -758,41 +740,41 @@ export default function ViewInvoicePage() {
                       <div className="absolute left-5 top-16 bottom-0 w-0.5 bg-gray-300"></div>
                     )}
 
-                    <div className="flex items-start space-x-4">
-                      <div className="h-10 w-10 rounded-full flex items-center justify-center border-2 flex-shrink-0 bg-green-100 text-green-600 border-green-200">
-                        <CheckCircle className="h-5 w-5" />
+                    <div className="flex items-start space-x-3">
+                      <div className="flex-shrink-0 text-gray-400">
+                        <CheckCircle className="h-4 w-4" />
                       </div>
 
-                      <div className="flex-1 bg-gradient-to-br from-gray-50 to-green-50 rounded-lg p-3 border border-gray-200 hover:shadow-md transition-shadow">
+                      <div className="flex-1 bg-white rounded-lg p-3 border border-gray-200">
                         <div className="flex items-start justify-between mb-2">
                           <div>
-                            <h4 className="text-base font-bold text-gray-900">Payment Received</h4>
+                            <h4 className="text-sm font-semibold text-gray-900">Payment Received</h4>
                             <p className="text-sm text-gray-500 mt-1">
                               Recorded by {payment.recordedBy} • {payment.date}
                             </p>
                           </div>
                           <div className="text-right">
-                            <p className="text-2xl font-bold text-green-900">₹{(payment.amount ?? 0).toLocaleString('en-IN')}</p>
+                            <p className="text-xl font-semibold text-green-900">₹{(payment.amount ?? 0).toLocaleString('en-IN')}</p>
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3">
                           <div>
-                            <p className="text-xs font-medium text-gray-500 uppercase mb-1">Payment Method</p>
+                            <p className="text-xs font-medium text-gray-500 mb-1">Payment Method</p>
                             <div className="flex items-center space-x-2">
                               <CreditCard className="h-4 w-4 text-gray-400" />
                               <p className="text-sm text-gray-900">{payment.paymentMethod}</p>
                             </div>
                           </div>
                           <div>
-                            <p className="text-xs font-medium text-gray-500 uppercase mb-1">Transaction ID</p>
+                            <p className="text-xs font-medium text-gray-500 mb-1">Transaction ID</p>
                             <p className="text-sm text-gray-900 font-mono">{payment.transactionId}</p>
                           </div>
                         </div>
 
                         {payment.notes && (
                           <div className="mt-3 pt-3 border-t border-gray-200">
-                            <p className="text-xs font-medium text-gray-500 uppercase mb-1">Notes</p>
+                            <p className="text-xs font-medium text-gray-500 mb-1">Notes</p>
                             <p className="text-sm text-gray-700">{payment.notes}</p>
                           </div>
                         )}
@@ -804,19 +786,19 @@ export default function ViewInvoicePage() {
 
               {/* Invoice Created */}
               <div className="relative">
-                <div className="flex items-start space-x-4">
-                  <div className="h-10 w-10 rounded-full flex items-center justify-center border-2 flex-shrink-0 bg-blue-100 text-blue-600 border-blue-200">
-                    <Receipt className="h-5 w-5" />
+                <div className="flex items-start space-x-3">
+                  <div className="flex-shrink-0 text-gray-400">
+                    <Receipt className="h-4 w-4" />
                   </div>
 
                   <div className="flex-1 bg-gray-50 rounded-lg p-3 border border-gray-200">
                     <div className="flex items-start justify-between">
                       <div>
-                        <h4 className="text-base font-bold text-gray-900">Invoice Created</h4>
+                        <h4 className="text-sm font-semibold text-gray-900">Invoice Created</h4>
                         <p className="text-sm text-gray-500 mt-1">{invoice.invoiceDate}</p>
                       </div>
                       <div className="text-right">
-                        <p className="text-lg font-bold text-blue-900">₹{(invoice.total ?? 0).toLocaleString('en-IN')}</p>
+                        <p className="text-base font-semibold text-blue-900">₹{(invoice.total ?? 0).toLocaleString('en-IN')}</p>
                       </div>
                     </div>
                   </div>
@@ -847,38 +829,38 @@ export default function ViewInvoicePage() {
         }}
       />
       {showVoidModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-3">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 px-3">
+          <div className="bg-white rounded-lg w-full max-w-md p-3">
             <div className="flex items-center space-x-2 mb-2">
-              <XCircle className="h-5 w-5 text-red-600" />
-              <h3 className="text-lg font-bold text-gray-900">Void Invoice</h3>
+              <XCircle className="h-4 w-4 text-red-600" />
+              <h3 className="text-sm font-semibold text-gray-900">Void Invoice</h3>
             </div>
-            <p className="text-sm text-gray-600 mb-3">
+            <p className="text-sm text-gray-600 mb-2">
               Voiding <span className="font-semibold">{invoice.invoiceNumber}</span> cannot be undone. Please provide a reason.
             </p>
             <textarea
               value={voidReason}
               onChange={(e) => setVoidReason(e.target.value)}
               rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="Reason for voiding this invoice"
             />
             <div className="flex items-center justify-end space-x-2 mt-3">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => { setShowVoidModal(false); setVoidReason(''); }}
                 disabled={isVoiding}
-                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 disabled:opacity-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="destructive"
                 onClick={handleVoid}
                 disabled={isVoiding || !voidReason.trim()}
-                className="flex items-center space-x-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50"
               >
-                <XCircle className="h-4 w-4" />
+                <XCircle />
                 <span>{isVoiding ? 'Voiding…' : 'Void Invoice'}</span>
-              </button>
+              </Button>
             </div>
           </div>
         </div>

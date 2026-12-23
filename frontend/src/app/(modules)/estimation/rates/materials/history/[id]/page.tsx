@@ -3,7 +3,7 @@
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { useRouter, useParams } from 'next/navigation'
-import { ArrowLeft, TrendingUp, TrendingDown, Calendar, User, DollarSign, Package, Clock } from 'lucide-react'
+import { ArrowLeft, TrendingUp, TrendingDown, Calendar, User, DollarSign, Clock } from 'lucide-react';
 import { estimationMaterialCostService } from '@/services/estimation-material-cost.service'
 
 interface RateHistory {
@@ -100,7 +100,7 @@ export default function MaterialRateHistoryPage() {
   const totalChanges = history.length
 
   return (
-    <div className="w-full h-full flex flex-col bg-gray-50">
+    <div className="w-full h-full flex flex-col">
       <div className="flex-none bg-white border-b border-gray-200 px-3 py-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -108,15 +108,15 @@ export default function MaterialRateHistoryPage() {
               onClick={handleBack}
               className="flex items-center gap-2 text-gray-600 hover:text-gray-900"
             >
-              <ArrowLeft className="w-5 h-5" />
+              <ArrowLeft className="w-4 h-4" />
               Back
             </button>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Rate History</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Rate History</h1>
               <p className="text-sm text-gray-500 mt-1">{materialInfo.materialCode} - {materialInfo.materialName}</p>
             </div>
           </div>
-          <div className={`px-3 py-1 rounded-full text-sm font-medium ${
+          <div className={`px-1.5 py-0.5 rounded text-xs font-medium ${
             materialInfo.status === 'active'
               ? 'bg-green-100 text-green-800'
               : 'bg-gray-100 text-gray-800'
@@ -127,14 +127,13 @@ export default function MaterialRateHistoryPage() {
       </div>
 
       <div className="flex-1 overflow-auto p-3">
-        <div className="space-y-3">
+        <div className="space-y-2">
           {/* Material Summary */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Package className="w-5 h-5 text-blue-600" />
+            <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Material Information
             </h2>
-            <div className="grid grid-cols-4 gap-3">
+            <div className="grid grid-cols-4 gap-2">
               <div>
                 <p className="text-sm text-gray-500 mb-1">Material Code</p>
                 <p className="text-base font-semibold text-gray-900">{materialInfo.materialCode}</p>
@@ -149,76 +148,75 @@ export default function MaterialRateHistoryPage() {
               </div>
               <div>
                 <p className="text-sm text-gray-500 mb-1">Current Rate</p>
-                <p className="text-base font-bold text-blue-600">₹{Number(materialInfo.currentRate ?? 0).toFixed(2)}</p>
+                <p className="text-base font-semibold text-blue-600">₹{Number(materialInfo.currentRate ?? 0).toFixed(2)}</p>
               </div>
             </div>
           </div>
 
           {/* Statistics */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-            <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-blue-600">Current Rate</p>
-                  <p className="text-2xl font-bold text-blue-900 mt-1">₹{Number(materialInfo.currentRate ?? 0).toFixed(2)}</p>
-                  <p className="text-xs text-blue-700 mt-1">per {materialInfo.unit}</p>
+                  <p className="text-sm font-medium text-gray-600">Current Rate</p>
+                  <p className="text-xl font-semibold text-gray-900 mt-1">₹{Number(materialInfo.currentRate ?? 0).toFixed(2)}</p>
+                  <p className="text-xs text-gray-600 mt-1">per {materialInfo.unit}</p>
                 </div>
-                <DollarSign className="h-10 w-10 text-blue-600" />
+                <DollarSign className="h-4 w-4 text-gray-400" />
               </div>
             </div>
 
-            <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-5 border border-green-200">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-green-600">Average Rate</p>
-                  <p className="text-2xl font-bold text-green-900 mt-1">₹{avgRate.toFixed(2)}</p>
-                  <p className="text-xs text-green-700 mt-1">Historical avg</p>
+                  <p className="text-sm font-medium text-gray-600">Average Rate</p>
+                  <p className="text-xl font-semibold text-gray-900 mt-1">₹{avgRate.toFixed(2)}</p>
+                  <p className="text-xs text-gray-600 mt-1">Historical avg</p>
                 </div>
-                <TrendingUp className="h-10 w-10 text-green-600" />
+                <TrendingUp className="h-4 w-4 text-gray-400" />
               </div>
             </div>
 
-            <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-5 border border-orange-200">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-orange-600">Rate Range</p>
-                  <p className="text-2xl font-bold text-orange-900 mt-1">₹{minRate} - ₹{maxRate}</p>
-                  <p className="text-xs text-orange-700 mt-1">Min - Max</p>
+                  <p className="text-sm font-medium text-gray-600">Rate Range</p>
+                  <p className="text-xl font-semibold text-gray-900 mt-1">₹{minRate} - ₹{maxRate}</p>
+                  <p className="text-xs text-gray-600 mt-1">Min - Max</p>
                 </div>
-                <TrendingDown className="h-10 w-10 text-orange-600" />
+                <TrendingDown className="h-4 w-4 text-gray-400" />
               </div>
             </div>
 
-            <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-5 border border-purple-200">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-purple-600">Total Changes</p>
-                  <p className="text-2xl font-bold text-purple-900 mt-1">{totalChanges}</p>
-                  <p className="text-xs text-purple-700 mt-1">Rate revisions</p>
+                  <p className="text-sm font-medium text-gray-600">Total Changes</p>
+                  <p className="text-xl font-semibold text-gray-900 mt-1">{totalChanges}</p>
+                  <p className="text-xs text-gray-600 mt-1">Rate revisions</p>
                 </div>
-                <Clock className="h-10 w-10 text-purple-600" />
+                <Clock className="h-4 w-4 text-gray-400" />
               </div>
             </div>
           </div>
 
           {/* Rate History Timeline */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Clock className="w-5 h-5 text-blue-600" />
+            <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Rate Change History
             </h2>
 
             <div className="space-y-2">
               {history.length === 0 && (
-                <div className="text-center py-12 text-gray-500">
-                  <Clock className="w-10 h-10 mx-auto mb-3 text-gray-300" />
+                <div className="text-center py-6 text-gray-500">
+                  <Clock className="w-5 h-5 mx-auto mb-3 text-gray-300" />
                   <p className="text-sm">No rate change history available for this material.</p>
                 </div>
               )}
               {history.map((record, index) => (
                 <div
                   key={record.id}
-                  className={`border rounded-lg p-5 ${
+                  className={`border rounded-lg p-3 ${
                     index === 0 ? 'border-blue-300 bg-blue-50' : 'border-gray-200 bg-white'
                   }`}
                 >
@@ -229,7 +227,7 @@ export default function MaterialRateHistoryPage() {
                       </div>
                       <div>
                         <div className="flex items-center gap-3">
-                          <p className="text-2xl font-bold text-gray-900">₹{Number(record.rate ?? 0).toFixed(2)}</p>
+                          <p className="text-xl font-semibold text-gray-900">₹{Number(record.rate ?? 0).toFixed(2)}</p>
                           {record.changePercentage !== null && (
                             <span className={`px-2 py-1 rounded text-sm font-semibold ${getTrendColor(record.changePercentage)}`}>
                               {record.changePercentage > 0 ? '+' : ''}{Number(record.changePercentage ?? 0).toFixed(2)}%

@@ -1,6 +1,8 @@
 'use client'
 
-
+import { cn } from '@/lib/utils';
+import { DataGrid } from '@/components/data-grid';
+import { Button, cardLink } from '@/components/ui/button';
 import { useState } from 'react'
 import {
   X,
@@ -13,22 +15,11 @@ import {
   CheckCircle,
   XCircle,
   AlertCircle,
-  MessageSquare,
   FileText,
   User,
   Calendar,
-  Package,
-  Building2,
-  DollarSign,
-  ArrowRight,
-  History,
   Download,
-  Filter,
-  Search,
-  Eye,
-  Users,
-  Zap
-} from 'lucide-react'
+} from 'lucide-react';
 import { exportToCsv } from '@/lib/export'
 
 // ==================== TYPES ====================
@@ -114,28 +105,24 @@ export function ApproveModal({ isOpen, onClose, request, onApprove }: ApprovalMo
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-green-600 to-emerald-600 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-white/20 rounded-lg">
-              <ThumbsUp className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Approve Request</h2>
-              <p className="text-green-100 text-sm">{request?.documentNumber} - {request?.title}</p>
+              <h2 className="text-base font-semibold">Approve Request</h2>
+              <p className="text-gray-600 text-sm">{request?.documentNumber} - {request?.title}</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-white/20 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           {/* Request Summary */}
-          <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-5 border border-green-200">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
             <h3 className="text-sm font-semibold text-green-900 mb-2 flex items-center gap-2">
-              <FileText className="w-4 h-4" />
               Request Summary
             </h3>
             <div className="grid grid-cols-2 gap-2 text-sm">
@@ -163,14 +150,14 @@ export function ApproveModal({ isOpen, onClose, request, onApprove }: ApprovalMo
           </div>
 
           {/* Approval Level Progress */}
-          <div className="bg-blue-50 rounded-xl p-5 border border-blue-200">
+          <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-blue-900">Approval Progress</span>
               <span className="text-sm text-blue-700">Level {request?.approvalLevel} of {request?.totalLevels}</span>
             </div>
             <div className="w-full bg-blue-200 rounded-full h-3">
               <div
-                className="bg-gradient-to-r from-blue-600 to-blue-500 h-3 rounded-full transition-all"
+                className="bg-primary-600 h-3 rounded-full"
                 style={{ width: `${((request?.approvalLevel || 1) / (request?.totalLevels || 1)) * 100}%` }}
               />
             </div>
@@ -191,7 +178,7 @@ export function ApproveModal({ isOpen, onClose, request, onApprove }: ApprovalMo
               onChange={(e) => setComments(e.target.value)}
               rows={4}
               required
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent resize-none"
+              className="py-1.5 w-full resize-none rounded border border-gray-300 px-2 text-sm"
               placeholder="Enter your approval comments and any recommendations..."
             />
             <p className="text-xs text-gray-500 mt-1">Your comments will be visible to all approvers in the chain</p>
@@ -204,7 +191,7 @@ export function ApproveModal({ isOpen, onClose, request, onApprove }: ApprovalMo
                 type="checkbox"
                 checked={addConditions}
                 onChange={(e) => setAddConditions(e.target.checked)}
-                className="w-4 h-4 text-green-600 rounded focus:ring-green-500"
+                className="w-4 h-4 text-green-600 rounded"
               />
               <div className="flex-1">
                 <span className="text-sm font-medium text-gray-900">Add Conditions to Approval</span>
@@ -216,7 +203,7 @@ export function ApproveModal({ isOpen, onClose, request, onApprove }: ApprovalMo
                 value={conditions}
                 onChange={(e) => setConditions(e.target.value)}
                 rows={3}
-                className="w-full px-3 py-2 mt-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                className="py-1.5 w-full mt-3 rounded border border-gray-300 px-2 text-sm"
                 placeholder="E.g., Approval valid only if final price is within 5% of quote..."
               />
             )}
@@ -229,7 +216,7 @@ export function ApproveModal({ isOpen, onClose, request, onApprove }: ApprovalMo
                 type="checkbox"
                 checked={notifyNext}
                 onChange={(e) => setNotifyNext(e.target.checked)}
-                className="w-4 h-4 text-green-600 rounded focus:ring-green-500"
+                className="w-4 h-4 text-green-600 rounded"
               />
               <div>
                 <span className="text-sm font-medium text-gray-900">Notify next approver</span>
@@ -242,7 +229,7 @@ export function ApproveModal({ isOpen, onClose, request, onApprove }: ApprovalMo
                 type="checkbox"
                 checked={attachFiles}
                 onChange={(e) => setAttachFiles(e.target.checked)}
-                className="w-4 h-4 text-green-600 rounded focus:ring-green-500"
+                className="w-4 h-4 text-green-600 rounded"
               />
               <div>
                 <span className="text-sm font-medium text-gray-900">Attach supporting documents</span>
@@ -253,7 +240,7 @@ export function ApproveModal({ isOpen, onClose, request, onApprove }: ApprovalMo
 
           {/* Impact Warning */}
           <div className="bg-green-50 border border-green-200 rounded-lg p-3 flex gap-3">
-            <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
+            <CheckCircle className="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" />
             <div className="flex-1">
               <h4 className="text-sm font-semibold text-green-900">Approval Impact</h4>
               <p className="text-sm text-green-700 mt-1">
@@ -265,21 +252,22 @@ export function ApproveModal({ isOpen, onClose, request, onApprove }: ApprovalMo
           </div>
 
           {/* Action Buttons */}
-          <div className="flex gap-3 pt-4 border-t">
-            <button
+          <div className="flex gap-3 pt-3 border-t">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="flex-1 px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium transition-colors"
+              className="flex-1"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="flex-1 px-3 py-2 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-lg hover:from-green-700 hover:to-emerald-700 font-medium transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
+              className="flex-1"
             >
-              <ThumbsUp className="w-4 h-4" />
+              <ThumbsUp />
               Approve Request
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -312,28 +300,24 @@ export function RejectModal({ isOpen, onClose, request, onReject }: ApprovalModa
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-red-600 to-rose-600 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-white/20 rounded-lg">
-              <ThumbsDown className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Reject Request</h2>
-              <p className="text-red-100 text-sm">{request?.documentNumber} - {request?.title}</p>
+              <h2 className="text-base font-semibold">Reject Request</h2>
+              <p className="text-gray-600 text-sm">{request?.documentNumber} - {request?.title}</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-white/20 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           {/* Request Summary */}
-          <div className="bg-gradient-to-br from-red-50 to-rose-50 rounded-xl p-5 border border-red-200">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
             <h3 className="text-sm font-semibold text-red-900 mb-2 flex items-center gap-2">
-              <FileText className="w-4 h-4" />
               Request Summary
             </h3>
             <div className="grid grid-cols-2 gap-2 text-sm">
@@ -365,7 +349,7 @@ export function RejectModal({ isOpen, onClose, request, onReject }: ApprovalModa
               value={category}
               onChange={(e) => setCategory(e.target.value)}
               required
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="">Select a category</option>
               <option value="budget">Budget Exceeded / Not Available</option>
@@ -390,7 +374,7 @@ export function RejectModal({ isOpen, onClose, request, onReject }: ApprovalModa
               onChange={(e) => setReason(e.target.value)}
               rows={4}
               required
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent resize-none"
+              className="py-1.5 w-full resize-none rounded border border-gray-300 px-2 text-sm"
               placeholder="Provide clear and specific reasons for rejecting this request..."
             />
             <p className="text-xs text-gray-500 mt-1">Be specific to help the requester understand the decision</p>
@@ -405,7 +389,7 @@ export function RejectModal({ isOpen, onClose, request, onReject }: ApprovalModa
               value={suggestions}
               onChange={(e) => setSuggestions(e.target.value)}
               rows={3}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent resize-none"
+              className="py-1.5 w-full resize-none rounded border border-gray-300 px-2 text-sm"
               placeholder="E.g., Reduce quantity by 20%, get quotes from 3 vendors, align with Q2 budget..."
             />
             <p className="text-xs text-gray-500 mt-1">Help the requester by suggesting how to address the issues</p>
@@ -418,7 +402,7 @@ export function RejectModal({ isOpen, onClose, request, onReject }: ApprovalModa
                 type="checkbox"
                 checked={notifyRequester}
                 onChange={(e) => setNotifyRequester(e.target.checked)}
-                className="w-4 h-4 text-red-600 rounded focus:ring-red-500"
+                className="w-4 h-4 text-red-600 rounded"
               />
               <div>
                 <span className="text-sm font-medium text-gray-900">Notify requester immediately</span>
@@ -431,7 +415,7 @@ export function RejectModal({ isOpen, onClose, request, onReject }: ApprovalModa
                 type="checkbox"
                 checked={allowResubmission}
                 onChange={(e) => setAllowResubmission(e.target.checked)}
-                className="w-4 h-4 text-red-600 rounded focus:ring-red-500"
+                className="w-4 h-4 text-red-600 rounded"
               />
               <div>
                 <span className="text-sm font-medium text-gray-900">Allow resubmission</span>
@@ -442,7 +426,7 @@ export function RejectModal({ isOpen, onClose, request, onReject }: ApprovalModa
 
           {/* Warning */}
           <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex gap-3">
-            <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+            <AlertCircle className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
             <div className="flex-1">
               <h4 className="text-sm font-semibold text-red-900">Rejection Impact</h4>
               <p className="text-sm text-red-700 mt-1">
@@ -453,21 +437,23 @@ export function RejectModal({ isOpen, onClose, request, onReject }: ApprovalModa
           </div>
 
           {/* Action Buttons */}
-          <div className="flex gap-3 pt-4 border-t">
-            <button
+          <div className="flex gap-3 pt-3 border-t">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="flex-1 px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium transition-colors"
+              className="flex-1"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="destructive"
               type="submit"
-              className="flex-1 px-3 py-2 bg-gradient-to-r from-red-600 to-rose-600 text-white rounded-lg hover:from-red-700 hover:to-rose-700 font-medium transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
+              className="flex-1"
             >
-              <ThumbsDown className="w-4 h-4" />
+              <ThumbsDown />
               Reject Request
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -509,24 +495,21 @@ export function DelegateModalFixed({ isOpen, onClose, request, onDelegate }: App
   ]
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-white/20 rounded-lg">
-              <UserCheck className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Delegate Approval</h2>
-              <p className="text-purple-100 text-sm">Transfer approval authority temporarily</p>
+              <h2 className="text-base font-semibold">Delegate Approval</h2>
+              <p className="text-gray-600 text-sm">Transfer approval authority temporarily</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-white/20 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           {/* Current Request Info (if specific) */}
           {request?.documentNumber && (
             <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
@@ -544,7 +527,7 @@ export function DelegateModalFixed({ isOpen, onClose, request, onDelegate }: App
               value={delegateTo}
               onChange={(e) => setDelegateTo(e.target.value)}
               required
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="">Select approver</option>
               {availableApprovers.map((approver, index) => (
@@ -566,7 +549,7 @@ export function DelegateModalFixed({ isOpen, onClose, request, onDelegate }: App
                 onChange={(e) => setStartDate(e.target.value)}
                 required
                 min={new Date().toISOString().split('T')[0]}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -579,7 +562,7 @@ export function DelegateModalFixed({ isOpen, onClose, request, onDelegate }: App
                 onChange={(e) => setEndDate(e.target.value)}
                 required
                 min={startDate || new Date().toISOString().split('T')[0]}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
@@ -594,7 +577,7 @@ export function DelegateModalFixed({ isOpen, onClose, request, onDelegate }: App
               onChange={(e) => setReason(e.target.value)}
               rows={3}
               required
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent resize-none"
+              className="py-1.5 w-full resize-none rounded border border-gray-300 px-2 text-sm"
               placeholder="E.g., On vacation, attending conference, focus on urgent project..."
             />
           </div>
@@ -606,7 +589,7 @@ export function DelegateModalFixed({ isOpen, onClose, request, onDelegate }: App
                 type="checkbox"
                 checked={delegateAll}
                 onChange={(e) => setDelegateAll(e.target.checked)}
-                className="w-4 h-4 text-purple-600 rounded focus:ring-purple-500"
+                className="w-4 h-4 text-purple-600 rounded"
               />
               <div className="flex-1">
                 <span className="text-sm font-medium text-gray-900">Delegate all pending approvals</span>
@@ -622,7 +605,7 @@ export function DelegateModalFixed({ isOpen, onClose, request, onDelegate }: App
                 type="checkbox"
                 checked={notifyDelegate}
                 onChange={(e) => setNotifyDelegate(e.target.checked)}
-                className="w-4 h-4 text-purple-600 rounded focus:ring-purple-500"
+                className="w-4 h-4 text-purple-600 rounded"
               />
               <div>
                 <span className="text-sm font-medium text-gray-900">Notify delegate</span>
@@ -633,7 +616,7 @@ export function DelegateModalFixed({ isOpen, onClose, request, onDelegate }: App
 
           {/* Info Box */}
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 flex gap-3">
-            <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+            <AlertCircle className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
             <div className="flex-1">
               <h4 className="text-sm font-semibold text-blue-900">Delegation Notes</h4>
               <ul className="text-sm text-blue-700 mt-2 space-y-1 list-disc list-inside">
@@ -646,21 +629,22 @@ export function DelegateModalFixed({ isOpen, onClose, request, onDelegate }: App
           </div>
 
           {/* Action Buttons */}
-          <div className="flex gap-3 pt-4 border-t">
-            <button
+          <div className="flex gap-3 pt-3 border-t">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="flex-1 px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium transition-colors"
+              className="flex-1"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="flex-1 px-3 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-lg hover:from-purple-700 hover:to-indigo-700 font-medium transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
+              className="flex-1"
             >
-              <UserCheck className="w-4 h-4" />
+              <UserCheck />
               Delegate Approval
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -687,24 +671,21 @@ export function ReturnModalFixed({ isOpen, onClose, request, onReturn }: Approva
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-yellow-500 to-amber-500 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-white/20 rounded-lg">
-              <RotateCcw className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Return for Clarification</h2>
-              <p className="text-yellow-100 text-sm">{request?.documentNumber} - {request?.title}</p>
+              <h2 className="text-base font-semibold">Return for Clarification</h2>
+              <p className="text-gray-600 text-sm">{request?.documentNumber} - {request?.title}</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-white/20 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
             <p className="text-sm text-yellow-800">
               Returning a request allows the requester to provide additional information without rejecting the entire request. The workflow will pause until clarification is provided.
@@ -720,7 +701,7 @@ export function ReturnModalFixed({ isOpen, onClose, request, onReturn }: Approva
               onChange={(e) => setReason(e.target.value)}
               rows={3}
               required
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent resize-none"
+              className="py-1.5 w-full resize-none rounded border border-gray-300 px-2 text-sm"
               placeholder="Why are you returning this request?"
             />
           </div>
@@ -734,26 +715,27 @@ export function ReturnModalFixed({ isOpen, onClose, request, onReturn }: Approva
               onChange={(e) => setQuestions(e.target.value)}
               rows={4}
               required
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent resize-none"
+              className="py-1.5 w-full resize-none rounded border border-gray-300 px-2 text-sm"
               placeholder="List specific questions or data points needed..."
             />
           </div>
 
-          <div className="flex gap-3 pt-4 border-t">
-            <button
+          <div className="flex gap-3 pt-3 border-t">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="flex-1 px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium transition-colors"
+              className="flex-1"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="flex-1 px-3 py-2 bg-gradient-to-r from-yellow-500 to-amber-500 text-white rounded-lg hover:from-yellow-600 hover:to-amber-600 font-medium transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
+              className="flex-1"
             >
-              <Send className="w-4 h-4" />
+              <Send />
               Return Request
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -767,22 +749,22 @@ export function ViewHistoryModal({ isOpen, onClose, request }: ApprovalModalProp
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         <div className="px-3 py-2 border-b flex items-center justify-between">
-          <h2 className="text-xl font-bold text-gray-900">Approval History</h2>
-          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-            <X className="w-5 h-5 text-gray-500" />
-          </button>
+          <h2 className="text-base font-semibold text-gray-900">Approval History</h2>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <div className="p-6">
-          <div className="mb-3">
+        <div className="p-3">
+          <div className="mb-2">
             <h3 className="font-semibold text-gray-900 mb-1">{request?.title}</h3>
             <p className="text-sm text-gray-500">{request?.documentNumber}</p>
           </div>
 
-          <div className="relative pl-6 border-l-2 border-gray-200 space-y-8">
+          <div className="relative pl-6 border-l-2 border-gray-200 space-y-2">
             {request?.approvalHistory && (request.approvalHistory ?? []).map((history, index) => (
               <div key={index} className="relative">
                 <div className={`absolute -left-[33px] p-2 rounded-full border-2 ${history.action === 'approved' ? 'bg-green-100 border-green-500 text-green-600' :
@@ -831,23 +813,23 @@ export function ViewDetailsModal({ isOpen, onClose, request }: ApprovalModalProp
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl w-full  max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 bg-white border-b px-3 py-2 flex items-center justify-between z-10">
           <div>
-            <h2 className="text-xl font-bold text-gray-900">Request Details</h2>
+            <h2 className="text-base font-semibold text-gray-900">Request Details</h2>
             <p className="text-sm text-gray-500">{request?.documentNumber}</p>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-            <X className="w-5 h-5 text-gray-500" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           {/* Header Info */}
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 mb-8 bg-gray-50 p-3 rounded-xl border border-gray-200">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 mb-2 bg-gray-50 p-3 rounded-lg border border-gray-200">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900 mb-1">{request?.title}</h1>
+              <h1 className="text-xl font-semibold text-gray-900 mb-1">{request?.title}</h1>
               <div className="flex items-center gap-2 text-sm text-gray-500">
                 <span className="flex items-center gap-1">
                   <Calendar className="w-4 h-4" />
@@ -861,32 +843,31 @@ export function ViewDetailsModal({ isOpen, onClose, request }: ApprovalModalProp
             </div>
             <div className="text-right">
               <p className="text-sm text-gray-500 mb-1">Total Amount</p>
-              <p className="text-3xl font-bold text-gray-900">{request?.currency} {request?.amount?.toLocaleString()}</p>
+              <p className="text-xl font-semibold text-gray-900">{request?.currency} {request?.amount?.toLocaleString()}</p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <div className="space-y-3">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+            <div className="space-y-2">
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                  <Building2 className="w-5 h-5 text-gray-400" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                   General Information
                 </h3>
                 <div className="bg-white border rounded-lg overflow-hidden">
-                  <table className="w-full text-sm text-left">
-                    <tbody className="divide-y divide-gray-100">
-                      <tr className="hover:bg-gray-50">
-                        <td className="px-4 py-3 font-medium text-gray-600 bg-gray-50 w-1/3">Department</td>
-                        <td className="px-4 py-3">{request?.department}</td>
+                  <table className="of-table">
+                    <tbody>
+                      <tr>
+                        <td className="font-medium text-gray-600 bg-gray-50 w-1/3">Department</td>
+                        <td>{request?.department}</td>
                       </tr>
-                      <tr className="hover:bg-gray-50">
-                        <td className="px-4 py-3 font-medium text-gray-600 bg-gray-50">Document Type</td>
-                        <td className="px-4 py-3 capitalize">{request?.documentType?.replace('_', ' ')}</td>
+                      <tr>
+                        <td className="font-medium text-gray-600 bg-gray-50">Document Type</td>
+                        <td className="capitalize">{request?.documentType?.replace('_', ' ')}</td>
                       </tr>
-                      <tr className="hover:bg-gray-50">
-                        <td className="px-4 py-3 font-medium text-gray-600 bg-gray-50">Priority</td>
-                        <td className="px-4 py-3 capitalize">
-                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${request?.priority === 'urgent' ? 'bg-red-100 text-red-800' :
+                      <tr>
+                        <td className="font-medium text-gray-600 bg-gray-50">Priority</td>
+                        <td className="capitalize">
+                          <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${request?.priority === 'urgent' ? 'bg-red-100 text-red-800' :
                             request?.priority === 'high' ? 'bg-orange-100 text-orange-800' :
                               'bg-green-100 text-green-800'
                             }`}>
@@ -894,9 +875,9 @@ export function ViewDetailsModal({ isOpen, onClose, request }: ApprovalModalProp
                           </span>
                         </td>
                       </tr>
-                      <tr className="hover:bg-gray-50">
-                        <td className="px-4 py-3 font-medium text-gray-600 bg-gray-50">Due Date</td>
-                        <td className="px-4 py-3">{request?.dueDate}</td>
+                      <tr>
+                        <td className="font-medium text-gray-600 bg-gray-50">Due Date</td>
+                        <td>{request?.dueDate}</td>
                       </tr>
                     </tbody>
                   </table>
@@ -904,8 +885,7 @@ export function ViewDetailsModal({ isOpen, onClose, request }: ApprovalModalProp
               </div>
 
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                  <FileText className="w-5 h-5 text-gray-400" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                   Justification
                 </h3>
                 <div className="bg-gray-50 p-3 rounded-lg border text-gray-700 leading-relaxed">
@@ -914,17 +894,16 @@ export function ViewDetailsModal({ isOpen, onClose, request }: ApprovalModalProp
               </div>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                  <Users className="w-5 h-5 text-gray-400" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                   Vendor Information
                 </h3>
                 <div className="bg-white border rounded-lg p-3">
                   {request?.vendor ? (
                     <>
-                      <div className="flex items-center gap-3 mb-3">
-                        <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold">
+                      <div className="flex items-center gap-3 mb-2">
+                        <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-semibold">
                           {(request.vendor ?? '').charAt(0)}
                         </div>
                         <div>
@@ -932,7 +911,7 @@ export function ViewDetailsModal({ isOpen, onClose, request }: ApprovalModalProp
                           <p className="text-sm text-gray-500">Vendor ID: V-2024-001</p>
                         </div>
                       </div>
-                      <div className="grid grid-cols-2 gap-2 text-sm mt-4 pt-4 border-t">
+                      <div className="grid grid-cols-2 gap-2 text-sm mt-3 pt-3 border-t">
                         <div>
                           <p className="text-gray-500 mb-1">Status</p>
                           <span className="text-green-600 bg-green-50 px-2 py-1 rounded text-xs font-medium">Preferred</span>
@@ -950,42 +929,41 @@ export function ViewDetailsModal({ isOpen, onClose, request }: ApprovalModalProp
               </div>
 
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                  <Package className="w-5 h-5 text-gray-400" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                   Line Items (Summary)
                 </h3>
                 <div className="border rounded-lg overflow-hidden">
-                  <table className="w-full text-sm text-left">
-                    <thead className="bg-gray-50 text-gray-600">
+                  <DataGrid emptyText={null}>
+                    <thead className="text-gray-600">
                       <tr>
-                        <th className="px-4 py-2">Item</th>
-                        <th className="px-4 py-2 text-right">Qty</th>
-                        <th className="px-4 py-2 text-right">Total</th>
+                        <th>Item</th>
+                        <th className="text-right">Qty</th>
+                        <th className="text-right">Total</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y">
+                    <tbody>
                       <tr>
-                        <td className="px-4 py-2">Industrial Components</td>
-                        <td className="px-4 py-2 text-right">500</td>
-                        <td className="px-4 py-2 text-right">$45,000</td>
+                        <td>Industrial Components</td>
+                        <td className="text-right">500</td>
+                        <td className="text-right">$45,000</td>
                       </tr>
                       <tr>
-                        <td className="px-4 py-2">Shipping</td>
-                        <td className="px-4 py-2 text-right">1</td>
-                        <td className="px-4 py-2 text-right">$5,000</td>
+                        <td>Shipping</td>
+                        <td className="text-right">1</td>
+                        <td className="text-right">$5,000</td>
                       </tr>
                     </tbody>
-                  </table>
+                  </DataGrid>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="sticky bottom-0 bg-white border-t px-3 py-2 flex justify-end gap-3 rounded-b-xl z-10 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)]">
-          <button onClick={onClose} className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 font-medium">
+        <div className="sticky bottom-0 bg-white border-t px-3 py-2 flex justify-end gap-3 rounded-b-lg z-10 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)]">
+          <Button variant="outline" onClick={onClose}>
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1023,16 +1001,15 @@ export function BulkActionsModal({ isOpen, onClose, selectedCount, onExecute, on
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-lg">
         <div className="px-3 py-2 border-b">
-          <h2 className="text-xl font-bold flex items-center gap-2">
-            <Zap className="w-5 h-5 text-purple-600" />
+          <h2 className="text-base font-semibold flex items-center gap-2">
             Bulk Actions
           </h2>
         </div>
 
-        <div className="p-6 space-y-2">
+        <div className="p-3 space-y-2">
           <div className="bg-purple-50 p-3 rounded-lg border border-purple-100">
             <p className="font-medium text-purple-900">
               You defined {selectedCount} items for bulk action.
@@ -1082,7 +1059,7 @@ export function BulkActionsModal({ isOpen, onClose, selectedCount, onExecute, on
               value={comments}
               onChange={(e) => setComments(e.target.value)}
               rows={3}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent resize-none"
+              className="py-1.5 w-full resize-none rounded border border-gray-300 px-2 text-sm"
               placeholder="Enter bulk action comments..."
               required
             />
@@ -1090,7 +1067,7 @@ export function BulkActionsModal({ isOpen, onClose, selectedCount, onExecute, on
           {error && <p className="text-sm text-red-600">{error}</p>}
         </div>
 
-        <div className="px-3 py-2 border-t flex justify-end gap-3 bg-gray-50 rounded-b-xl">
+        <div className="px-3 py-2 border-t flex justify-end gap-3 bg-gray-50 rounded-b-lg">
           <button
             onClick={onClose}
             className="px-4 py-2 text-gray-600 hover:text-gray-800 font-medium"
@@ -1152,48 +1129,47 @@ export function ExportApprovalsModal({ isOpen, onClose, rows = [] }: ExportModal
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-md">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-md">
         <div className="px-3 py-2 border-b flex justify-between items-center">
-          <h2 className="text-lg font-bold flex items-center gap-2">
-            <Download className="w-5 h-5 text-blue-600" />
+          <h2 className="text-base font-semibold flex items-center gap-2">
             Export Data
           </h2>
           <button onClick={onClose}>
-            <X className="w-5 h-5 text-gray-400 hover:text-gray-600" />
+            <X className="w-4 h-4 text-gray-400 hover:text-gray-600" />
           </button>
         </div>
 
-        <div className="p-6 space-y-2">
+        <div className="p-3 space-y-2">
           <p className="text-gray-600 text-sm">
             Select the format to export your approval history and current requests.
           </p>
 
-          <div className="grid grid-cols-1 gap-3">
-            <button onClick={printReport} className="flex items-center justify-between p-3 border rounded-lg hover:bg-blue-50 hover:border-blue-200 group transition-colors">
+          <div className="grid grid-cols-1 gap-2">
+            <button type="button" onClick={printReport} className={cn(cardLink, 'flex items-center justify-between group')}>
               <div className="flex items-center gap-3">
                 <div className="bg-red-100 p-2 rounded text-red-600">
-                  <FileText className="w-6 h-6" />
+                  <FileText className="w-4 h-4" />
                 </div>
                 <div className="text-left">
                   <p className="font-semibold text-gray-900 group-hover:text-blue-700">Print / Save as PDF</p>
                   <p className="text-xs text-gray-500">Opens the browser print dialog for this page</p>
                 </div>
               </div>
-              <Download className="w-4 h-4 text-gray-400 group-hover:text-blue-600" />
+              <Download />
             </button>
 
-            <button onClick={exportCsv} disabled={rows.length === 0} className="flex items-center justify-between p-3 border rounded-lg hover:bg-blue-50 hover:border-blue-200 group transition-colors disabled:opacity-50">
+            <button type="button" onClick={exportCsv} disabled={rows.length === 0} className={cn(cardLink, 'flex items-center justify-between group')}>
               <div className="flex items-center gap-3">
                 <div className="bg-green-100 p-2 rounded text-green-600">
-                  <FileText className="w-6 h-6" />
+                  <FileText className="w-4 h-4" />
                 </div>
                 <div className="text-left">
                   <p className="font-semibold text-gray-900 group-hover:text-blue-700">Excel / CSV</p>
                   <p className="text-xs text-gray-500">{rows.length} request(s) in the current view</p>
                 </div>
               </div>
-              <Download className="w-4 h-4 text-gray-400 group-hover:text-blue-600" />
+              <Download />
             </button>
           </div>
         </div>

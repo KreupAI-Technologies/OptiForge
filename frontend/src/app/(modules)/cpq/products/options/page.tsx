@@ -54,7 +54,7 @@ export default function CPQProductsOptionsPage() {
       <label htmlFor="opt-product" className="font-medium text-gray-700">
         Product
       </label>
-      <select id="opt-product" value={productId} onChange={(e) => setProductId(e.target.value)} className="rounded border border-gray-300 px-2 py-1.5">
+      <select id="opt-product" value={productId} onChange={(e) => setProductId(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
         {products.map((p) => (
           <option key={p.id} value={p.id}>
             {p.sku} — {p.name}
@@ -72,7 +72,7 @@ export default function CPQProductsOptionsPage() {
   if (!resource)
     return (
       <div className="p-3">
-        <h1 className="text-2xl font-bold text-gray-900">Product Options</h1>
+        <h1 className="text-xl font-semibold text-gray-900">Product Options</h1>
         {picker}
         {!error && <p className="text-sm text-gray-500">Add a product to the catalog first.</p>}
       </div>

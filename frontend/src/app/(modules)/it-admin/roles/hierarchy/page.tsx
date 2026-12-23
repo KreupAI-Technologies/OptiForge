@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Users, ChevronRight, Shield, Crown, Star, UserCog, Eye, Edit, Trash2, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
@@ -120,15 +121,15 @@ export default function RoleHierarchyPage() {
   const renderHierarchyTree = () => {
     const levels = [1, 2, 3, 4];
     return (
-      <div className="space-y-3">
+      <div className="space-y-2">
         {levels.map((level) => {
           const rolesAtLevel = hierarchy.filter(r => r.level === level);
           if (rolesAtLevel.length === 0) return null;
 
           return (
             <div key={level}>
-              <div className="flex items-center gap-3 mb-3">
-                <div className="bg-gradient-to-r from-blue-500 to-purple-500 text-white px-3 py-1 rounded-full text-xs font-bold">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="bg-primary-600 text-white px-1.5 py-0.5 rounded text-xs font-semibold">
                   Level {level}
                 </div>
                 <div className="flex-1 h-px bg-gray-200"></div>
@@ -139,7 +140,7 @@ export default function RoleHierarchyPage() {
                   <button
                     key={role.id}
                     onClick={() => setSelectedRole(role.id)}
-                    className={`text-left p-3 rounded-lg border-2 transition-all ${getColorClasses(role.color, selectedRole === role.id)}`}
+                    className={`text-left p-3 rounded-lg border-2 ${getColorClasses(role.color, selectedRole === role.id)}`}
                   >
                     <div className="flex items-center gap-2 mb-2">
                       {getIcon(role.icon)}
@@ -168,7 +169,7 @@ export default function RoleHierarchyPage() {
 
               {level < 4 && rolesAtLevel.some(r => (r.directReports ?? []).length > 0) && (
                 <div className="flex justify-center my-2">
-                  <ChevronRight className="w-6 h-6 text-gray-400 transform rotate-90" />
+                  <ChevronRight className="w-4 h-4 text-gray-400 rotate-90" />
                 </div>
               )}
             </div>
@@ -179,17 +180,17 @@ export default function RoleHierarchyPage() {
   };
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-gradient-to-br from-gray-50 via-amber-50 to-yellow-50">
+    <div className="h-screen flex flex-col overflow-hidden bg-white border border-gray-200">
       {/* Toast Notification */}
       {toast && (
-        <div className={`fixed top-4 right-4 z-50 flex items-center gap-2 px-4 py-3 rounded-lg shadow-lg ${
+        <div className={`fixed top-4 right-4 z-50 flex items-center gap-2 px-3 py-2 rounded-lg shadow-xl ${
           toast.type === 'success' ? 'bg-green-50 text-green-800 border border-green-200' :
           toast.type === 'error' ? 'bg-red-50 text-red-800 border border-red-200' :
           'bg-blue-50 text-blue-800 border border-blue-200'
         }`}>
-          {toast.type === 'success' && <CheckCircle className="w-5 h-5" />}
-          {toast.type === 'error' && <XCircle className="w-5 h-5" />}
-          {toast.type === 'info' && <AlertCircle className="w-5 h-5" />}
+          {toast.type === 'success' && <CheckCircle className="w-4 h-4" />}
+          {toast.type === 'error' && <XCircle className="w-4 h-4" />}
+          {toast.type === 'info' && <AlertCircle className="w-4 h-4" />}
           <span className="font-medium">{toast.message}</span>
         </div>
       )}
@@ -197,15 +198,12 @@ export default function RoleHierarchyPage() {
       {/* Header Section */}
       <div className="flex-none px-3 py-2">
         <div className="flex items-center gap-2">
-          <button onClick={() => router.back()} className="p-2 bg-white rounded-lg border border-amber-200 hover:bg-amber-50 transition-colors">
-            <ArrowLeft className="w-5 h-5 text-amber-600" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={() => router.back()}>
+            <ArrowLeft />
+          </Button>
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-amber-100 rounded-lg">
-              <Users className="w-6 h-6 text-amber-600" />
-            </div>
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Role Hierarchy</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Role Hierarchy</h1>
               <p className="text-gray-600">Visualize role relationships and reporting structure</p>
             </div>
           </div>
@@ -213,49 +211,39 @@ export default function RoleHierarchyPage() {
       </div>
 
       {/* Scrollable Content Area */}
-      <div className="flex-1 overflow-hidden px-6">
+      <div className="flex-1 overflow-hidden px-3">
         <div className="h-full overflow-auto">
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
         {/* Hierarchy Visualization */}
-        <div className="lg:col-span-2 bg-white rounded-xl border border-gray-200 p-3">
-          <div className="mb-3">
-            <h2 className="text-lg font-bold text-gray-900 mb-2">Organizational Hierarchy</h2>
+        <div className="lg:col-span-2 bg-white rounded-lg border border-gray-200 p-3">
+          <div className="mb-2">
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Organizational Hierarchy</h2>
             <p className="text-sm text-gray-600">Click on any role to view detailed relationships</p>
           </div>
 
           {renderHierarchyTree()}
-
-          <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-3">
-            <h3 className="text-sm font-semibold text-blue-900 mb-2">Hierarchy Rules:</h3>
-            <ul className="text-sm text-blue-700 space-y-1">
-              <li>" Higher-level roles can approve actions from lower-level roles</li>
-              <li>" Direct reports indicate supervisory relationships</li>
-              <li>" Permission inheritance flows from top to bottom</li>
-              <li>" Delegation rights allow temporary permission transfers</li>
-            </ul>
-          </div>
         </div>
 
         {/* Role Details Panel */}
-        <div className="lg:col-span-1 space-y-3">
-          <div className="bg-white rounded-xl border border-gray-200 p-3">
+        <div className="lg:col-span-1 space-y-2">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
-              <h2 className="text-lg font-bold text-gray-900">Role Details</h2>
+              <h2 className="text-base font-semibold text-gray-900">Role Details</h2>
               <div className="flex gap-2">
-                <button
+                <Button
+                  variant="outline"
                   onClick={() => selectedRoleData && handleEdit(selectedRoleData.id)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 border border-amber-300 rounded-lg hover:bg-amber-50 text-sm"
                 >
-                  <Edit className="w-4 h-4 text-amber-600" />
+                  <Edit />
                   <span className="text-amber-700">Edit</span>
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
                   onClick={() => selectedRoleData && handleDelete(selectedRoleData.id, selectedRoleData.name)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-sm"
                 >
-                  <Trash2 className="w-4 h-4 text-red-600" />
+                  <Trash2 />
                   <span className="text-red-600">Delete</span>
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -264,19 +252,19 @@ export default function RoleHierarchyPage() {
                 <div className={`flex items-center gap-3 p-3 rounded-lg border-2 ${getColorClasses(selectedRoleData.color, true)}`}>
                   {getIcon(selectedRoleData.icon)}
                   <div>
-                    <p className="font-bold">{selectedRoleData.name}</p>
+                    <p className="font-semibold">{selectedRoleData.name}</p>
                     <p className="text-xs">Level {selectedRoleData.level}</p>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-2">
                   <div className="bg-gray-50 p-3 rounded-lg">
                     <p className="text-xs text-gray-600 mb-1">Users</p>
-                    <p className="text-2xl font-bold text-gray-900">{selectedRoleData.userCount}</p>
+                    <p className="text-xl font-semibold text-gray-900">{selectedRoleData.userCount}</p>
                   </div>
                   <div className="bg-gray-50 p-3 rounded-lg">
                     <p className="text-xs text-gray-600 mb-1">Permissions</p>
-                    <p className="text-2xl font-bold text-gray-900">{selectedRoleData.permissions}%</p>
+                    <p className="text-xl font-semibold text-gray-900">{selectedRoleData.permissions}%</p>
                   </div>
                 </div>
 
@@ -307,8 +295,8 @@ export default function RoleHierarchyPage() {
           </div>
 
           {reportingRoles.length > 0 && (
-            <div className="bg-white rounded-xl border border-gray-200 p-3">
-              <h3 className="text-sm font-bold text-gray-900 mb-3">Direct Reports</h3>
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Direct Reports</h3>
               <div className="space-y-2">
                 {reportingRoles.map((role) => (
                   <div key={role?.id} className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg">
@@ -325,8 +313,8 @@ export default function RoleHierarchyPage() {
           )}
 
           {approvalRoles.length > 0 && (
-            <div className="bg-white rounded-xl border border-gray-200 p-3">
-              <h3 className="text-sm font-bold text-gray-900 mb-3">Can Approve</h3>
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Can Approve</h3>
               <div className="space-y-2">
                 {approvalRoles.slice(0, 3).map((role) => (
                   <div key={role?.id} className="flex items-center gap-2 p-2 bg-green-50 rounded-lg">
@@ -343,23 +331,23 @@ export default function RoleHierarchyPage() {
             </div>
           )}
 
-          <div className="bg-gradient-to-br from-purple-50 to-blue-50 border border-purple-200 rounded-xl p-3">
-            <div className="flex items-center gap-2 mb-3">
-              <Users className="w-5 h-5 text-purple-600" />
-              <h3 className="text-sm font-bold text-purple-900">Hierarchy Stats</h3>
+          <div className="bg-white border border-gray-200 rounded-lg p-3">
+            <div className="flex items-center gap-2 mb-2">
+              <Users className="w-4 h-4 text-purple-600" />
+              <h3 className="text-sm font-semibold text-purple-900">Hierarchy Stats</h3>
             </div>
             <div className="space-y-2">
               <div className="flex justify-between items-center">
                 <span className="text-xs text-purple-700">Total Roles</span>
-                <span className="text-sm font-bold text-purple-900">{hierarchy.length}</span>
+                <span className="text-sm font-semibold text-purple-900">{hierarchy.length}</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-xs text-purple-700">Hierarchy Levels</span>
-                <span className="text-sm font-bold text-purple-900">4</span>
+                <span className="text-sm font-semibold text-purple-900">4</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-xs text-purple-700">Total Users</span>
-                <span className="text-sm font-bold text-purple-900">
+                <span className="text-sm font-semibold text-purple-900">
                   {hierarchy.reduce((sum, r) => sum + (Number(r.userCount) || 0), 0)}
                 </span>
               </div>

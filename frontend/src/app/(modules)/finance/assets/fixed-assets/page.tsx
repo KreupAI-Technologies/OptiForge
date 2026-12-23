@@ -1,25 +1,10 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateText, percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
-import {
-  Package,
-  TrendingDown,
-  Calendar,
-  Wrench,
-  AlertCircle,
-  Plus,
-  Search,
-  Filter,
-  Download,
-  Edit,
-  Eye,
-  Trash2,
-  CheckCircle,
-  XCircle,
-  X
-} from 'lucide-react';
-import { exportToCsv } from '@/lib/export';
+import { Package, TrendingDown, Calendar, Wrench, AlertCircle, Plus, Search, Filter, Edit, Eye, CheckCircle, XCircle, X } from 'lucide-react';
 import { FinanceService } from '@/services/finance.service';
 import { lookup } from '@/lib/lookup';
 
@@ -217,9 +202,6 @@ export default function FixedAssetsPage() {
     }
   };
 
-  const handleExport = () => {
-    exportToCsv('fixed-assets', filteredAssets as unknown as Record<string, unknown>[]);
-  };
 
   const filteredAssets = fixedAssets.filter(asset => {
     const matchesSearch =
@@ -273,7 +255,7 @@ export default function FixedAssetsPage() {
     const Icon = lookup(icons, status);
 
     return (
-      <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium border ${styles[status as keyof typeof styles]}`}>
+      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium border ${styles[status as keyof typeof styles]}`}>
         <Icon className="w-3 h-3" />
         {status}
       </span>
@@ -297,20 +279,20 @@ export default function FixedAssetsPage() {
   };
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50">
+    <div className="h-screen flex flex-col overflow-hidden bg-white border border-gray-200">
       <div className="flex-1 overflow-y-auto overflow-x-hidden">
         <div className="w-full p-3">
-          <div className="w-full space-y-3">
+          <div className="w-full space-y-2">
             {/* Toast Notification */}
             {toast && (
-              <div className={`fixed top-4 right-4 z-50 px-3 py-2 rounded-lg shadow-lg border-l-4 animate-slide-in ${toast.type === 'success' ? 'bg-green-50 border-green-500 text-green-800' :
+              <div className={`fixed top-4 right-4 z-50 px-3 py-2 rounded-lg shadow-xl border-l-4 animate-slide-in ${toast.type === 'success' ? 'bg-green-50 border-green-500 text-green-800' :
                   toast.type === 'error' ? 'bg-red-50 border-red-500 text-red-800' :
                     'bg-blue-50 border-blue-500 text-blue-800'
                 }`}>
                 <div className="flex items-center gap-3">
-                  {toast.type === 'success' && <CheckCircle className="w-5 h-5 text-green-600" />}
-                  {toast.type === 'error' && <XCircle className="w-5 h-5 text-red-600" />}
-                  {toast.type === 'info' && <AlertCircle className="w-5 h-5 text-blue-600" />}
+                  {toast.type === 'success' && <CheckCircle className="w-4 h-4 text-green-600" />}
+                  {toast.type === 'error' && <XCircle className="w-4 h-4 text-red-600" />}
+                  {toast.type === 'info' && <AlertCircle className="w-4 h-4 text-blue-600" />}
                   <span className="font-medium">{toast.message}</span>
                 </div>
               </div>
@@ -318,13 +300,13 @@ export default function FixedAssetsPage() {
 
             {/* Loading / Error Banners */}
             {isLoading && (
-              <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+              <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
                 <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
                 Loading fixed assets…
               </div>
             )}
             {loadError && !isLoading && (
-              <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                 <AlertCircle className="h-4 w-4" />
                 {loadError}
               </div>
@@ -333,84 +315,83 @@ export default function FixedAssetsPage() {
             {/* Header */}
             <div className="flex items-center justify-between">
               <div>
-                <h1 className="text-3xl font-bold text-gray-900 mb-2">Fixed Assets Register</h1>
+                <h1 className="text-xl font-semibold text-gray-900 mb-2">Fixed Assets Register</h1>
                 <p className="text-gray-600">Track and manage fixed assets and depreciation</p>
               </div>
-              <button
-                onClick={handleAddAsset}
-                className="flex items-center gap-2 px-3 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-lg transition-colors shadow-lg">
-                <Plus className="w-5 h-5" />
+              <Button
+                onClick={handleAddAsset}>
+                <Plus />
                 Add Asset
-              </button>
+              </Button>
             </div>
 
             {/* Statistics Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-              <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-3 text-white shadow-lg">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <Package className="w-8 h-8 opacity-80" />
-                  <TrendingDown className="w-5 h-5" />
+                  <Package className="w-5 h-5" />
+                  <TrendingDown className="w-4 h-4" />
                 </div>
-                <div className="text-2xl font-bold mb-1">{formatCurrency(totalGrossValue)}</div>
-                <div className="text-blue-100 text-sm">Total Gross Value</div>
-                <div className="mt-2 text-xs text-blue-100">{fixedAssets.filter(a => a.status !== 'Disposed').length} active assets</div>
+                <div className="text-xl font-semibold mb-1">{formatCurrency(totalGrossValue)}</div>
+                <div className="text-gray-600 text-sm">Total Gross Value</div>
+                <div className="mt-2 text-xs text-gray-600">{fixedAssets.filter(a => a.status !== 'Disposed').length} active assets</div>
               </div>
 
-              <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl p-3 text-white shadow-lg">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <TrendingDown className="w-8 h-8 opacity-80" />
-                  <Calendar className="w-5 h-5" />
+                  <TrendingDown className="w-5 h-5" />
+                  <Calendar className="w-4 h-4" />
                 </div>
-                <div className="text-2xl font-bold mb-1">{formatCurrency(totalDepreciation)}</div>
-                <div className="text-orange-100 text-sm">Accumulated Depreciation</div>
-                <div className="mt-2 text-xs text-orange-100">
+                <div className="text-xl font-semibold mb-1">{formatCurrency(totalDepreciation)}</div>
+                <div className="text-gray-600 text-sm">Accumulated Depreciation</div>
+                <div className="mt-2 text-xs text-gray-600">
                   {percentText(totalDepreciation, totalGrossValue, 1)}% of gross value
                 </div>
               </div>
 
-              <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-xl p-3 text-white shadow-lg">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <Package className="w-8 h-8 opacity-80" />
-                  <CheckCircle className="w-5 h-5" />
+                  <Package className="w-5 h-5" />
+                  <CheckCircle className="w-4 h-4" />
                 </div>
-                <div className="text-2xl font-bold mb-1">{formatCurrency(totalNetValue)}</div>
-                <div className="text-green-100 text-sm">Net Book Value</div>
-                <div className="mt-2 text-xs text-green-100">Current asset value</div>
+                <div className="text-xl font-semibold mb-1">{formatCurrency(totalNetValue)}</div>
+                <div className="text-gray-600 text-sm">Net Book Value</div>
+                <div className="mt-2 text-xs text-gray-600">Current asset value</div>
               </div>
 
-              <div className="bg-gradient-to-br from-red-500 to-red-600 rounded-xl p-3 text-white shadow-lg">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <Wrench className="w-8 h-8 opacity-80" />
-                  <AlertCircle className="w-5 h-5" />
+                  <Wrench className="w-5 h-5" />
+                  <AlertCircle className="w-4 h-4" />
                 </div>
-                <div className="text-2xl font-bold mb-1">{maintenanceCount}</div>
-                <div className="text-red-100 text-sm">Under Maintenance</div>
-                <div className="mt-2 text-xs text-red-100">Requires attention</div>
+                <div className="text-xl font-semibold mb-1">{maintenanceCount}</div>
+                <div className="text-gray-600 text-sm">Under Maintenance</div>
+                <div className="mt-2 text-xs text-gray-600">Requires attention</div>
               </div>
             </div>
 
             {/* Filters */}
-            <div className="bg-white rounded-xl p-3 border border-gray-200 shadow-sm">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <div className="flex flex-wrap items-center gap-2">
                 <div className="flex-1 min-w-[300px]">
                   <div className="relative">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                     <input
                       type="text"
                       placeholder="Search by asset name, code, or location..."
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      className="w-full pl-10 pr-4 py-2 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="h-8 w-full pl-8 text-gray-900 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <Filter className="w-5 h-5 text-gray-400" />
+                  <Filter className="w-4 h-4 text-gray-400" />
                   <select
                     value={categoryFilter}
                     onChange={(e) => setCategoryFilter(e.target.value)}
-                    className="px-4 py-2 bg-white border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 text-gray-900 rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Categories</option>
                     <option value="Land & Building">Land & Building</option>
@@ -423,11 +404,11 @@ export default function FixedAssetsPage() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <Filter className="w-5 h-5 text-gray-400" />
+                  <Filter className="w-4 h-4 text-gray-400" />
                   <select
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value)}
-                    className="px-4 py-2 bg-white border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 text-gray-900 rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Status</option>
                     <option value="Active">Active</option>
@@ -437,55 +418,49 @@ export default function FixedAssetsPage() {
                   </select>
                 </div>
 
-                <button
-                  onClick={handleExport}
-                  className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 rounded-lg transition-colors shadow-sm">
-                  <Download className="w-4 h-4" />
-                  Export
-                </button>
               </div>
             </div>
 
             {/* Fixed Assets Table */}
-            <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+            <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
               <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead className="bg-gray-50 border-b border-gray-200">
+                <DataGrid importer="fixed-assets" search={false} emptyText={null}>
+                  <thead>
                     <tr>
-                      <th className="px-3 py-2 text-left text-sm font-semibold text-gray-700">Asset Details</th>
-                      <th className="px-3 py-2 text-left text-sm font-semibold text-gray-700">Category</th>
-                      <th className="px-3 py-2 text-left text-sm font-semibold text-gray-700">Location</th>
-                      <th className="px-3 py-2 text-right text-sm font-semibold text-gray-700">Purchase Value</th>
-                      <th className="px-3 py-2 text-right text-sm font-semibold text-gray-700">Depreciation</th>
-                      <th className="px-3 py-2 text-right text-sm font-semibold text-gray-700">Net Book Value</th>
-                      <th className="px-3 py-2 text-center text-sm font-semibold text-gray-700">Status</th>
-                      <th className="px-3 py-2 text-center text-sm font-semibold text-gray-700">Actions</th>
+                      <th>Asset Details</th>
+                      <th>Category</th>
+                      <th>Location</th>
+                      <th className="text-right">Purchase Value</th>
+                      <th className="text-right">Depreciation</th>
+                      <th className="text-right">Net Book Value</th>
+                      <th className="text-center">Status</th>
+                      <th className="text-center">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filteredAssets.map((asset, index) => (
-                      <tr key={asset.id} className="border-b border-gray-200 hover:bg-gray-50 transition-colors">
-                        <td className="px-3 py-2">
+                      <tr key={asset.id}>
+                        <td>
                           <div>
                             <div className="font-medium text-gray-900">{asset.assetName}</div>
-                            <div className="text-sm text-gray-600 font-mono">{asset.assetCode}</div>
+                            <div className="text-gray-600 font-mono">{asset.assetCode}</div>
                             <div className="text-xs text-gray-500 mt-1">
                               Purchased: {dateText(asset.purchaseDate)}
                             </div>
                           </div>
                         </td>
-                        <td className="px-3 py-2">
-                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${getCategoryColor(asset.category)}`}>
+                        <td>
+                          <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getCategoryColor(asset.category)}`}>
                             {asset.category}
                           </span>
                           <div className="text-xs text-gray-600 mt-1">{asset.depreciationMethod}</div>
                         </td>
-                        <td className="px-3 py-2 text-gray-700 text-sm">{asset.location}</td>
-                        <td className="px-3 py-2 text-right">
+                        <td className="text-gray-700">{asset.location}</td>
+                        <td className="text-right">
                           <div className="text-gray-900 font-medium">{formatCurrency(asset.purchaseValue)}</div>
                           <div className="text-xs text-gray-600 mt-1">Life: {asset.usefulLife} years</div>
                         </td>
-                        <td className="px-3 py-2 text-right">
+                        <td className="text-right">
                           <div className="text-orange-600 font-medium">{formatCurrency(asset.accumulatedDepreciation)}</div>
                           <div className="text-xs text-gray-600 mt-1">
                             {getDepreciationPercentage(asset.accumulatedDepreciation, asset.purchaseValue)}%
@@ -499,13 +474,13 @@ export default function FixedAssetsPage() {
                             />
                           </div>
                         </td>
-                        <td className="px-3 py-2 text-right">
+                        <td className="text-right">
                           <div className="text-green-600 font-medium">{formatCurrency(asset.netBookValue)}</div>
                           <div className="text-xs text-gray-600 mt-1">
                             Salvage: {formatCurrency(asset.salvageValue)}
                           </div>
                         </td>
-                        <td className="px-3 py-2 text-center">
+                        <td className="text-center">
                           {getStatusBadge(asset.status)}
                           {asset.warrantyExpiry && (
                             <div className="text-xs text-gray-600 mt-1">
@@ -513,42 +488,48 @@ export default function FixedAssetsPage() {
                             </div>
                           )}
                         </td>
-                        <td className="px-3 py-2">
+                        <td>
                           <div className="flex items-center justify-center gap-2">
-                            <button
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={() => handleViewAsset(asset)}
-                              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                              className="h-7 w-7"
                               title="View Details"
                             >
-                              <Eye className="w-4 h-4 text-blue-600" />
-                            </button>
-                            <button
+                              <Eye />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={() => handleEditAsset(asset)}
-                              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                              className="h-7 w-7"
                               title="Edit Asset"
                             >
-                              <Edit className="w-4 h-4 text-green-600" />
-                            </button>
-                            <button
+                              <Edit />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={() => handleDepreciation(asset)}
                               disabled={depreciatingId === asset.id || asset.status === 'Disposed'}
-                              className="p-2 hover:bg-gray-100 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                              className="h-7 w-7"
                               title="Run Depreciation"
                             >
-                              <TrendingDown className="w-4 h-4 text-orange-600" />
-                            </button>
+                              <TrendingDown />
+                            </Button>
                           </div>
                         </td>
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
 
               {filteredAssets.length === 0 && (
-                <div className="text-center py-12">
-                  <Package className="w-16 h-16 text-gray-400 mb-2" />
-                  <p className="text-gray-600 text-lg">No fixed assets found</p>
+                <div className="text-center py-6">
+                  <Package className="w-5 h-5 text-gray-400 mb-2" />
+                  <p className="text-gray-600 text-base">No fixed assets found</p>
                   <p className="text-gray-500 text-sm mt-2">Try adjusting your search or filters</p>
                 </div>
               )}
@@ -556,7 +537,7 @@ export default function FixedAssetsPage() {
 
             {/* Count */}
             {filteredAssets.length > 0 && (
-              <div className="flex items-center justify-between bg-white rounded-xl p-3 border border-gray-200 shadow-sm">
+              <div className="flex items-center justify-between bg-white rounded-lg p-3 border border-gray-200">
                 <div className="text-gray-600 text-sm">
                   Showing {filteredAssets.length} of {fixedAssets.length} assets
                 </div>
@@ -568,15 +549,15 @@ export default function FixedAssetsPage() {
 
       {/* View Asset Modal (from already-fetched data) */}
       {viewAsset && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[85vh] overflow-y-auto">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200">
-              <h2 className="text-lg font-bold text-gray-900">{viewAsset.assetName}</h2>
-              <button onClick={() => setViewAsset(null)} className="p-2 hover:bg-gray-100 rounded-lg">
-                <X className="w-5 h-5 text-gray-600" />
-              </button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="bg-white rounded-lg w-full max-w-2xl max-h-[85vh] overflow-y-auto">
+            <div className="flex items-center justify-between px-3 py-2 border-b border-gray-200">
+              <h2 className="text-base font-semibold text-gray-900">{viewAsset.assetName}</h2>
+              <Button variant="ghost" size="icon" onClick={() => setViewAsset(null)}>
+                <X />
+              </Button>
             </div>
-            <div className="p-4 grid grid-cols-2 gap-3 text-sm">
+            <div className="p-3 grid grid-cols-2 gap-2 text-sm">
               {[
                 ['Asset Code', viewAsset.assetCode],
                 ['Category', viewAsset.category],
@@ -599,10 +580,10 @@ export default function FixedAssetsPage() {
                 </div>
               ))}
             </div>
-            <div className="flex justify-end px-4 py-3 border-t border-gray-200">
-              <button onClick={() => setViewAsset(null)} className="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg">
+            <div className="flex justify-end px-3 py-2 border-t border-gray-200">
+              <Button variant="outline" onClick={() => setViewAsset(null)}>
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -610,31 +591,31 @@ export default function FixedAssetsPage() {
 
       {/* Add / Edit Asset Modal */}
       {formMode && formAsset && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[85vh] overflow-y-auto">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200">
-              <h2 className="text-lg font-bold text-gray-900">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="bg-white rounded-lg w-full max-w-2xl max-h-[85vh] overflow-y-auto">
+            <div className="flex items-center justify-between px-3 py-2 border-b border-gray-200">
+              <h2 className="text-base font-semibold text-gray-900">
                 {formMode === 'edit' ? 'Edit Asset' : 'Add Asset'}
               </h2>
-              <button onClick={() => { setFormMode(null); setFormAsset(null); }} className="p-2 hover:bg-gray-100 rounded-lg">
-                <X className="w-5 h-5 text-gray-600" />
-              </button>
+              <Button variant="ghost" size="icon" onClick={() => { setFormMode(null); setFormAsset(null); }}>
+                <X />
+              </Button>
             </div>
-            <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="p-3 grid grid-cols-1 md:grid-cols-2 gap-3">
               <label className="text-sm">
                 <span className="text-gray-700">Asset Code</span>
                 <input value={formAsset.assetCode} onChange={(e) => setFormAsset({ ...formAsset, assetCode: e.target.value })}
-                  className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
               <label className="text-sm">
                 <span className="text-gray-700">Asset Name *</span>
                 <input value={formAsset.assetName} onChange={(e) => setFormAsset({ ...formAsset, assetName: e.target.value })}
-                  className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
               <label className="text-sm">
                 <span className="text-gray-700">Category</span>
                 <select value={formAsset.category} onChange={(e) => setFormAsset({ ...formAsset, category: e.target.value as FixedAsset['category'] })}
-                  className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm">
                   {['Land & Building', 'Plant & Machinery', 'Furniture & Fixtures', 'Vehicles', 'Computers', 'Office Equipment'].map((c) => (
                     <option key={c} value={c}>{c}</option>
                   ))}
@@ -643,17 +624,17 @@ export default function FixedAssetsPage() {
               <label className="text-sm">
                 <span className="text-gray-700">Location</span>
                 <input value={formAsset.location} onChange={(e) => setFormAsset({ ...formAsset, location: e.target.value })}
-                  className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
               <label className="text-sm">
                 <span className="text-gray-700">Purchase Date</span>
                 <input type="date" value={formAsset.purchaseDate?.slice(0, 10) ?? ''} onChange={(e) => setFormAsset({ ...formAsset, purchaseDate: e.target.value })}
-                  className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
               <label className="text-sm">
                 <span className="text-gray-700">Depreciation Method</span>
                 <select value={formAsset.depreciationMethod} onChange={(e) => setFormAsset({ ...formAsset, depreciationMethod: e.target.value as FixedAsset['depreciationMethod'] })}
-                  className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm">
                   {['Straight Line', 'Written Down Value', 'Double Declining', 'Units of Production', 'Sum of Years Digits'].map((m) => (
                     <option key={m} value={m}>{m}</option>
                   ))}
@@ -662,37 +643,35 @@ export default function FixedAssetsPage() {
               <label className="text-sm">
                 <span className="text-gray-700">Purchase Value</span>
                 <input type="number" value={formAsset.purchaseValue} onChange={(e) => setFormAsset({ ...formAsset, purchaseValue: Number(e.target.value) })}
-                  className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
               <label className="text-sm">
                 <span className="text-gray-700">Salvage Value</span>
                 <input type="number" value={formAsset.salvageValue} onChange={(e) => setFormAsset({ ...formAsset, salvageValue: Number(e.target.value) })}
-                  className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
               <label className="text-sm">
                 <span className="text-gray-700">Useful Life (years)</span>
                 <input type="number" value={formAsset.usefulLife} onChange={(e) => setFormAsset({ ...formAsset, usefulLife: Number(e.target.value) })}
-                  className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
               <label className="text-sm">
                 <span className="text-gray-700">Status</span>
                 <select value={formAsset.status} onChange={(e) => setFormAsset({ ...formAsset, status: e.target.value as FixedAsset['status'] })}
-                  className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm">
                   {['Active', 'Disposed', 'Under Maintenance', 'Idle'].map((s) => (
                     <option key={s} value={s}>{s}</option>
                   ))}
                 </select>
               </label>
             </div>
-            <div className="flex justify-end gap-2 px-4 py-3 border-t border-gray-200">
-              <button onClick={() => { setFormMode(null); setFormAsset(null); }}
-                className="px-4 py-2 bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 rounded-lg">
+            <div className="flex justify-end gap-2 px-3 py-2 border-t border-gray-200">
+              <Button variant="outline" onClick={() => { setFormMode(null); setFormAsset(null); }}>
                 Cancel
-              </button>
-              <button onClick={handleSaveAsset} disabled={saving}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg disabled:opacity-50">
+              </Button>
+              <Button onClick={handleSaveAsset} disabled={saving}>
                 {saving ? 'Saving…' : formMode === 'edit' ? 'Update' : 'Create'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

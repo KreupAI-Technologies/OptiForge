@@ -22,7 +22,7 @@ export function Notice({
       ? 'border-green-200 bg-green-50 text-green-800'
       : 'border-red-200 bg-red-50 text-red-700';
   return (
-    <div className={`mb-3 flex items-start justify-between gap-3 rounded-lg border px-4 py-2 text-sm ${tone}`} role="status">
+    <div className={`mb-2 flex items-start justify-between gap-3 rounded-lg border px-3 py-2 text-sm ${tone}`} role="status">
       <span>{notice.text}</span>
       <button type="button" onClick={onClose} className="text-xs underline">
         Dismiss
@@ -109,7 +109,7 @@ export function ReasonDialog({
           value={text}
           onChange={(e) => setText(e.target.value)}
           rows={4}
-          className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+          className="py-1.5 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
         />
       </label>
     </Shell>
@@ -201,11 +201,11 @@ export function exportDashboardCsv(filename: string, sections: Record<string, re
 /** Row of KPI tiles computed from a dashboard's metrics. */
 export function KpiRow({ items }: { items: { label: string; value: React.ReactNode; hint?: string }[] }) {
   return (
-    <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-4">
+    <div className="mb-2 grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-4">
       {items.map((k) => (
-        <div key={k.label} className="rounded-lg border border-gray-200 bg-white p-4">
+        <div key={k.label} className="rounded-lg border border-gray-200 bg-white p-3">
           <p className="text-sm font-medium text-gray-600">{k.label}</p>
-          <p className="mt-1 text-2xl font-bold text-gray-900">{k.value}</p>
+          <p className="mt-1 text-xl font-semibold text-gray-900">{k.value}</p>
           {k.hint && <p className="mt-1 text-xs text-gray-500">{k.hint}</p>}
         </div>
       ))}

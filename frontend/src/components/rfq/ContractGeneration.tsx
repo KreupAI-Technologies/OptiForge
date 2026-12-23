@@ -1,7 +1,8 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { FileText, CheckCircle, Download, Send, Eye, Plus, RefreshCw } from 'lucide-react'
+import { CheckCircle, Download, Send, Eye, Plus, RefreshCw } from 'lucide-react';
 import { Shell } from '@/components/sales/DialogShell'
 import {
   procurementContractService,
@@ -201,38 +202,36 @@ export default function ContractGeneration() {
 
   return (
     <div className="space-y-3">
-      <div className="bg-white shadow-lg p-3 flex items-start justify-between gap-2">
+      <div className="bg-white p-3 flex items-start justify-between gap-2">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
-            <FileText className="h-8 w-8 text-emerald-600" />
+          <h2 className="text-base font-semibold text-gray-900 flex items-center gap-3">
             Contract Generation
           </h2>
           <p className="text-gray-600 mt-1">Supplier contracts drawn up from awarded RFQ bids</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={load} className="px-3 py-2 border rounded-lg text-sm flex items-center gap-1"><RefreshCw className="h-4 w-4" />Refresh</button>
-          <button
+          <Button variant="outline" onClick={load}><RefreshCw />Refresh</Button>
+          <Button
             onClick={() => { setFormError(null); setAward(null); setForm((f) => ({ ...f, rfqId: '' })); setGenerating(true) }}
-            className="px-3 py-2 bg-emerald-600 text-white rounded-lg text-sm flex items-center gap-1"
           >
-            <Plus className="h-4 w-4" />Generate Contract
-          </button>
+            <Plus />Generate Contract
+          </Button>
         </div>
       </div>
       {error && <div className="p-3 bg-red-50 border border-red-200 rounded text-sm text-red-700">{error}</div>}
       {notice && <div className="p-3 bg-green-50 border border-green-200 rounded text-sm text-green-700">{notice}</div>}
 
-      <div className="bg-white shadow-lg border border-gray-200 p-3">
-        {contracts.length === 0 && <p className="text-sm text-gray-500 p-6 text-center">No contracts generated from RFQs yet.</p>}
+      <div className="bg-white border border-gray-200 p-3">
+        {contracts.length === 0 && <p className="text-sm text-gray-500 p-3 text-center">No contracts generated from RFQs yet.</p>}
         <div className="space-y-2">
           {contracts.map((contract) => (
-            <div key={contract.id} className="p-5 border border-gray-200 rounded-lg">
+            <div key={contract.id} className="p-3 border border-gray-200 rounded-lg">
               <div className="flex items-start justify-between mb-2">
                 <div>
-                  <h4 className="text-lg font-bold text-gray-900">{contract.contractId}</h4>
+                  <h4 className="text-sm font-semibold text-gray-900">{contract.contractId}</h4>
                   <p className="text-sm text-gray-600 mt-1">{contract.vendor}</p>
                 </div>
-                <span className={`px-3 py-1 rounded-full text-sm font-medium ${statusColor[contract.status] ?? 'bg-gray-100 text-gray-700'}`}>
+                <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${statusColor[contract.status] ?? 'bg-gray-100 text-gray-700'}`}>
                   {(contract.status ?? '').replace('_', ' ').toUpperCase()}
                 </span>
               </div>
@@ -240,11 +239,11 @@ export default function ContractGeneration() {
               <div className="grid grid-cols-2 gap-2 mb-2">
                 <div className="p-3 bg-blue-50 rounded-lg">
                   <p className="text-xs text-blue-600 font-medium">RFQ Reference</p>
-                  <p className="text-lg font-bold text-blue-900">{contract.rfqId}</p>
+                  <p className="text-base font-semibold text-blue-900">{contract.rfqId}</p>
                 </div>
                 <div className="p-3 bg-green-50 rounded-lg">
                   <p className="text-xs text-green-600 font-medium">Contract Value</p>
-                  <p className="text-lg font-bold text-green-900">{formatCurrency(contract.value, contract.currency)}</p>
+                  <p className="text-base font-semibold text-green-900">{formatCurrency(contract.value, contract.currency)}</p>
                 </div>
               </div>
 
@@ -265,23 +264,24 @@ export default function ContractGeneration() {
               <div className="flex items-center justify-between">
                 <p className="text-xs text-gray-600">Generated: {contract.generatedDate}</p>
                 <div className="flex gap-2">
-                  <button onClick={() => setViewing(contract)} className="px-3 py-1 bg-blue-100 text-blue-700 rounded text-sm flex items-center gap-1">
-                    <Eye className="h-4 w-4" />
+                  <Button variant="outline" size="sm" onClick={() => setViewing(contract)}>
+                    <Eye />
                     View
-                  </button>
-                  <button onClick={() => download(contract)} className="px-3 py-1 bg-green-100 text-green-700 rounded text-sm flex items-center gap-1">
-                    <Download className="h-4 w-4" />
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={() => download(contract)}>
+                    <Download />
                     Download
-                  </button>
+                  </Button>
                   {contract.status === 'draft' && (
-                    <button
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={() => send(contract)}
                       disabled={busy === contract.id}
-                      className="px-3 py-1 bg-purple-100 text-purple-700 rounded text-sm flex items-center gap-1 disabled:opacity-50"
                     >
-                      <Send className="h-4 w-4" />
+                      <Send />
                       Send for approval
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>
@@ -329,7 +329,7 @@ export default function ContractGeneration() {
         >
           <div className="grid grid-cols-2 gap-3 text-sm">
             <label className="col-span-2">RFQ
-              <select className="mt-1 w-full border rounded px-2 py-1.5" value={form.rfqId} onChange={(e) => pickRfq(e.target.value)}>
+              <select className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={form.rfqId} onChange={(e) => pickRfq(e.target.value)}>
                 <option value="">Choose an RFQ</option>
                 {rfqs.map((r) => <option key={r.id} value={r.id}>{r.rfqNumber} - {r.title}</option>)}
               </select>
@@ -345,15 +345,15 @@ export default function ContractGeneration() {
               </div>
             )}
             <label>Contract type
-              <select className="mt-1 w-full border rounded px-2 py-1.5 capitalize" value={form.contractType} onChange={(e) => setForm({ ...form, contractType: e.target.value })}>
+              <select className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={form.contractType} onChange={(e) => setForm({ ...form, contractType: e.target.value })}>
                 {CONTRACT_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
               </select>
             </label>
-            <label>Payment terms<input className="mt-1 w-full border rounded px-2 py-1.5" value={form.paymentTerms} onChange={(e) => setForm({ ...form, paymentTerms: e.target.value })} /></label>
-            <label>Start date<input type="date" className="mt-1 w-full border rounded px-2 py-1.5" value={form.startDate} onChange={(e) => setForm({ ...form, startDate: e.target.value })} /></label>
-            <label>End date<input type="date" className="mt-1 w-full border rounded px-2 py-1.5" value={form.endDate} onChange={(e) => setForm({ ...form, endDate: e.target.value })} /></label>
+            <label>Payment terms<input className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={form.paymentTerms} onChange={(e) => setForm({ ...form, paymentTerms: e.target.value })} /></label>
+            <label>Start date<input type="date" className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={form.startDate} onChange={(e) => setForm({ ...form, startDate: e.target.value })} /></label>
+            <label>End date<input type="date" className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={form.endDate} onChange={(e) => setForm({ ...form, endDate: e.target.value })} /></label>
             <label className="col-span-2">Terms (one per line)
-              <textarea rows={4} className="mt-1 w-full border rounded px-2 py-1.5" value={form.terms} onChange={(e) => setForm({ ...form, terms: e.target.value })} />
+              <textarea rows={4} className="py-1.5 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={form.terms} onChange={(e) => setForm({ ...form, terms: e.target.value })} />
             </label>
           </div>
         </Shell>

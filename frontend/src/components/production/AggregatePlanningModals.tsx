@@ -1,7 +1,9 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState } from 'react'
-import { X, Save, TrendingUp, Calendar, Package, DollarSign, Users, Factory, Download, BarChart3, FileText, Layers } from 'lucide-react'
+import { X, Save, Download, BarChart3, Layers } from 'lucide-react';
 
 interface AggregatePlan {
   id: string
@@ -73,27 +75,26 @@ export function NewPlanModal({ isOpen, onClose, plan, onSave }: NewPlanModalProp
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3" onClick={onClose}>
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3" onClick={onClose}>
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-3 py-2 flex items-center justify-between sticky top-0 z-10">
+        <div className="px-3 py-2 flex items-center justify-between sticky top-0 z-10 bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Layers className="h-6 w-6" />
-            <h2 className="text-xl font-semibold">
+            <Layers className="h-4 w-4" />
+            <h2 className="text-base font-semibold">
               {plan ? 'Edit Aggregate Plan' : 'New Aggregate Plan'}
             </h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-blue-800 p-1 rounded">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-blue-800 p-1 rounded">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="p-6">
+        <form onSubmit={handleSubmit} className="p-3">
           {/* Plan Information */}
           <div className="mb-3">
-            <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-              <FileText className="h-4 w-4" />
+            <h3 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
               Plan Information
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -103,7 +104,7 @@ export function NewPlanModal({ isOpen, onClose, plan, onSave }: NewPlanModalProp
                   type="text"
                   value={formData.planNumber}
                   onChange={(e) => setFormData({ ...formData, planNumber: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="AP-2025-Q4"
                   required
                 />
@@ -114,7 +115,7 @@ export function NewPlanModal({ isOpen, onClose, plan, onSave }: NewPlanModalProp
                   type="text"
                   value={formData.planningPeriod}
                   onChange={(e) => setFormData({ ...formData, planningPeriod: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Q4 2025"
                   required
                 />
@@ -125,7 +126,7 @@ export function NewPlanModal({ isOpen, onClose, plan, onSave }: NewPlanModalProp
                   type="text"
                   value={formData.planName}
                   onChange={(e) => setFormData({ ...formData, planName: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Q4 2025 Aggregate Production Plan - Kitchen Products"
                   required
                 />
@@ -136,7 +137,7 @@ export function NewPlanModal({ isOpen, onClose, plan, onSave }: NewPlanModalProp
                   type="date"
                   value={formData.startDate}
                   onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 />
               </div>
@@ -146,7 +147,7 @@ export function NewPlanModal({ isOpen, onClose, plan, onSave }: NewPlanModalProp
                   type="date"
                   value={formData.endDate}
                   onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 />
               </div>
@@ -155,7 +156,7 @@ export function NewPlanModal({ isOpen, onClose, plan, onSave }: NewPlanModalProp
                 <select
                   value={formData.status}
                   onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="draft">Draft</option>
                   <option value="active">Active</option>
@@ -168,66 +169,65 @@ export function NewPlanModal({ isOpen, onClose, plan, onSave }: NewPlanModalProp
 
           {/* Monthly Planning Parameters */}
           <div className="mb-3">
-            <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-              <Calendar className="h-4 w-4" />
+            <h3 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
               Monthly Planning Parameters
             </h3>
             <div className="overflow-x-auto">
-              <table className="w-full border border-gray-200 rounded-lg">
-                <thead className="bg-gray-50">
+              <table className="of-table rounded-lg">
+                <thead>
                   <tr>
-                    <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Month</th>
-                    <th className="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase">Forecasted Demand</th>
-                    <th className="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase">Regular Capacity</th>
-                    <th className="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase">Overtime Capacity</th>
-                    <th className="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase">Inventory Target</th>
+                    <th>Month</th>
+                    <th className="text-right">Forecasted Demand</th>
+                    <th className="text-right">Regular Capacity</th>
+                    <th className="text-right">Overtime Capacity</th>
+                    <th className="text-right">Inventory Target</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody>
                   {monthlyPlans.map((month, idx) => (
                     <tr key={idx}>
-                      <td className="px-4 py-2">
+                      <td>
                         <input
                           type="text"
                           value={month.month}
                           onChange={(e) => updateMonthlyPlan(idx, 'month', e.target.value)}
-                          className="w-full px-2 py-1 border border-gray-300 rounded text-sm"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="Oct 2025"
                         />
                       </td>
-                      <td className="px-4 py-2">
+                      <td>
                         <input
                           type="number"
                           value={month.forecastedDemand}
                           onChange={(e) => updateMonthlyPlan(idx, 'forecastedDemand', Number(e.target.value))}
-                          className="w-full px-2 py-1 border border-gray-300 rounded text-sm text-right"
+                          className="h-8 w-full text-right rounded border border-gray-300 px-2 text-sm"
                           min="0"
                         />
                       </td>
-                      <td className="px-4 py-2">
+                      <td>
                         <input
                           type="number"
                           value={month.regularTimeCapacity}
                           onChange={(e) => updateMonthlyPlan(idx, 'regularTimeCapacity', Number(e.target.value))}
-                          className="w-full px-2 py-1 border border-gray-300 rounded text-sm text-right"
+                          className="h-8 w-full text-right rounded border border-gray-300 px-2 text-sm"
                           min="0"
                         />
                       </td>
-                      <td className="px-4 py-2">
+                      <td>
                         <input
                           type="number"
                           value={month.overtimeCapacity}
                           onChange={(e) => updateMonthlyPlan(idx, 'overtimeCapacity', Number(e.target.value))}
-                          className="w-full px-2 py-1 border border-gray-300 rounded text-sm text-right"
+                          className="h-8 w-full text-right rounded border border-gray-300 px-2 text-sm"
                           min="0"
                         />
                       </td>
-                      <td className="px-4 py-2">
+                      <td>
                         <input
                           type="number"
                           value={month.inventoryTarget}
                           onChange={(e) => updateMonthlyPlan(idx, 'inventoryTarget', Number(e.target.value))}
-                          className="w-full px-2 py-1 border border-gray-300 rounded text-sm text-right"
+                          className="h-8 w-full text-right rounded border border-gray-300 px-2 text-sm"
                           min="0"
                         />
                       </td>
@@ -237,29 +237,31 @@ export function NewPlanModal({ isOpen, onClose, plan, onSave }: NewPlanModalProp
               </table>
             </div>
             <div className="mt-3 flex gap-2">
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 onClick={() => setMonthlyPlans([...monthlyPlans, { month: `Month ${monthlyPlans.length + 1}`, forecastedDemand: 0, regularTimeCapacity: 0, overtimeCapacity: 0, inventoryTarget: 0 }])}
-                className="px-3 py-1.5 text-sm text-blue-600 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100"
               >
                 + Add Month
-              </button>
+              </Button>
               {monthlyPlans.length > 1 && (
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   type="button"
                   onClick={() => setMonthlyPlans(monthlyPlans.slice(0, -1))}
-                  className="px-3 py-1.5 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100"
+                  className="text-red-700"
                 >
                   - Remove Last Month
-                </button>
+                </Button>
               )}
             </div>
           </div>
 
           {/* Cost Parameters */}
-          <div className="mb-3">
-            <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-              <DollarSign className="h-4 w-4" />
+          <div className="mb-2">
+            <h3 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
               Cost Parameters (Optional)
             </h3>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
@@ -283,21 +285,20 @@ export function NewPlanModal({ isOpen, onClose, plan, onSave }: NewPlanModalProp
           </div>
 
           {/* Actions */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t">
-            <button
+          <div className="flex items-center justify-end gap-3 pt-3 border-t">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-6 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-6 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2"
             >
-              <Save className="h-4 w-4" />
+              <Save />
               {plan ? 'Update Plan' : 'Create Plan'}
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -326,28 +327,28 @@ export function ExportPlanModal({ isOpen, onClose, onExport }: ExportPlanModalPr
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3" onClick={onClose}>
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3" onClick={onClose}>
+      <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
-        <div className="bg-gradient-to-r from-green-600 to-green-700 text-white px-3 py-2 flex items-center justify-between sticky top-0 z-10">
+        <div className="px-3 py-2 flex items-center justify-between sticky top-0 z-10 bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Download className="h-6 w-6" />
-            <h2 className="text-xl font-semibold">Export Aggregate Plan</h2>
+            <Download className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Export Aggregate Plan</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-green-800 p-1 rounded">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-green-800 p-1 rounded">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           {/* Export Format */}
-          <div className="mb-3">
+          <div className="mb-2">
             <label className="block text-sm font-medium text-gray-700 mb-3">Export Format</label>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => setExportFormat('excel')}
-                className={`p-4 border-2 rounded-lg text-center transition-all ${
+                className={`p-4 border-2 rounded-lg text-center ${
                   exportFormat === 'excel'
                     ? 'border-green-600 bg-green-50 text-green-700'
                     : 'border-gray-200 hover:border-gray-300'
@@ -359,7 +360,7 @@ export function ExportPlanModal({ isOpen, onClose, onExport }: ExportPlanModalPr
               <button
                 type="button"
                 onClick={() => setExportFormat('csv')}
-                className={`p-4 border-2 rounded-lg text-center transition-all ${
+                className={`p-4 border-2 rounded-lg text-center ${
                   exportFormat === 'csv'
                     ? 'border-green-600 bg-green-50 text-green-700'
                     : 'border-gray-200 hover:border-gray-300'
@@ -371,7 +372,7 @@ export function ExportPlanModal({ isOpen, onClose, onExport }: ExportPlanModalPr
               <button
                 type="button"
                 onClick={() => setExportFormat('pdf')}
-                className={`p-4 border-2 rounded-lg text-center transition-all ${
+                className={`p-4 border-2 rounded-lg text-center ${
                   exportFormat === 'pdf'
                     ? 'border-green-600 bg-green-50 text-green-700'
                     : 'border-gray-200 hover:border-gray-300'
@@ -392,7 +393,7 @@ export function ExportPlanModal({ isOpen, onClose, onExport }: ExportPlanModalPr
                   type="checkbox"
                   checked={includeMonthlyDetails}
                   onChange={(e) => setIncludeMonthlyDetails(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 text-green-600 rounded focus:ring-green-500"
+                  className="mt-0.5 w-4 h-4 text-green-600 rounded"
                 />
                 <div>
                   <p className="text-sm font-medium text-gray-900">Monthly Details</p>
@@ -404,7 +405,7 @@ export function ExportPlanModal({ isOpen, onClose, onExport }: ExportPlanModalPr
                   type="checkbox"
                   checked={includeCostBreakdown}
                   onChange={(e) => setIncludeCostBreakdown(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 text-green-600 rounded focus:ring-green-500"
+                  className="mt-0.5 w-4 h-4 text-green-600 rounded"
                 />
                 <div>
                   <p className="text-sm font-medium text-gray-900">Cost Breakdown</p>
@@ -416,7 +417,7 @@ export function ExportPlanModal({ isOpen, onClose, onExport }: ExportPlanModalPr
                   type="checkbox"
                   checked={includeCapacityAnalysis}
                   onChange={(e) => setIncludeCapacityAnalysis(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 text-green-600 rounded focus:ring-green-500"
+                  className="mt-0.5 w-4 h-4 text-green-600 rounded"
                 />
                 <div>
                   <p className="text-sm font-medium text-gray-900">Capacity Analysis</p>
@@ -428,7 +429,7 @@ export function ExportPlanModal({ isOpen, onClose, onExport }: ExportPlanModalPr
                   type="checkbox"
                   checked={includeCharts}
                   onChange={(e) => setIncludeCharts(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 text-green-600 rounded focus:ring-green-500"
+                  className="mt-0.5 w-4 h-4 text-green-600 rounded"
                   disabled={exportFormat === 'csv'}
                 />
                 <div>
@@ -442,21 +443,20 @@ export function ExportPlanModal({ isOpen, onClose, onExport }: ExportPlanModalPr
           </div>
 
           {/* Actions */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t">
-            <button
+          <div className="flex items-center justify-end gap-3 pt-3 border-t">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-6 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleExport}
-              className="px-6 py-2 text-white bg-green-600 rounded-lg hover:bg-green-700 flex items-center gap-2"
             >
-              <Download className="h-4 w-4" />
+              <Download />
               Export Data
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -510,22 +510,22 @@ export function ScenarioComparisonModal({ isOpen, onClose, currentPlan }: Scenar
   ]
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3" onClick={onClose}>
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3" onClick={onClose}>
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
-        <div className="bg-gradient-to-r from-purple-600 to-purple-700 text-white px-3 py-2 flex items-center justify-between sticky top-0 z-10">
+        <div className="px-3 py-2 flex items-center justify-between sticky top-0 z-10 bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <BarChart3 className="h-6 w-6" />
-            <h2 className="text-xl font-semibold">Scenario Comparison</h2>
+            <BarChart3 className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Scenario Comparison</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-purple-800 p-1 rounded">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-purple-800 p-1 rounded">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Tabs */}
         <div className="border-b border-gray-200 bg-gray-50">
-          <div className="flex gap-1 px-6 overflow-x-auto">
+          <div className="flex gap-1 px-3 overflow-x-auto">
             <button
               onClick={() => setActiveTab('cost')}
               className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
@@ -560,12 +560,12 @@ export function ScenarioComparisonModal({ isOpen, onClose, currentPlan }: Scenar
         </div>
 
         {/* Content */}
-        <div className="p-6">
+        <div className="p-3">
           {activeTab === 'cost' && (
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Total Cost Comparison</h3>
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Total Cost Comparison</h3>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
                 {scenarios.map((scenario, idx) => (
                   <div
                     key={idx}
@@ -578,44 +578,35 @@ export function ScenarioComparisonModal({ isOpen, onClose, currentPlan }: Scenar
                     }`}
                   >
                     <p className="text-sm font-medium text-gray-600">{scenario.name}</p>
-                    <p className="text-2xl font-bold text-gray-900 mt-1">
+                    <p className="text-xl font-semibold text-gray-900 mt-1">
                       ₹{((Number(scenario.totalCost) || 0) / 10000000).toFixed(1)}Cr
                     </p>
                     {scenario.type === 'current' && (
-                      <span className="inline-block mt-2 px-2 py-0.5 bg-blue-600 text-white text-xs rounded-full">
+                      <span className="inline-block mt-2 px-1.5 py-0.5 bg-blue-600 text-white text-xs rounded">
                         Current
                       </span>
                     )}
                     {scenario.totalCost === Math.min(...scenarios.map(s => s.totalCost)) && scenario.type !== 'current' && (
-                      <span className="inline-block mt-2 px-2 py-0.5 bg-green-600 text-white text-xs rounded-full">
+                      <span className="inline-block mt-2 px-1.5 py-0.5 bg-green-600 text-white text-xs rounded">
                         Lowest Cost
                       </span>
                     )}
                   </div>
                 ))}
               </div>
-
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                <h4 className="text-sm font-semibold text-blue-900 mb-2">Cost Insights</h4>
-                <ul className="text-sm text-blue-800 space-y-1">
-                  <li>• Hybrid Strategy offers 4.5% cost savings compared to current plan</li>
-                  <li>• Level Strategy has higher inventory costs but lower workforce variability</li>
-                  <li>• Chase Strategy minimizes inventory but increases hiring/layoff costs</li>
-                </ul>
-              </div>
             </div>
           )}
 
           {activeTab === 'capacity' && (
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Capacity Utilization Comparison</h3>
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Capacity Utilization Comparison</h3>
 
-              <div className="space-y-2 mb-3">
+              <div className="space-y-2 mb-2">
                 {scenarios.map((scenario, idx) => (
                   <div key={idx} className="border border-gray-200 rounded-lg p-3">
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-sm font-medium text-gray-700">{scenario.name}</span>
-                      <span className="text-sm font-bold text-gray-900">{scenario.avgCapacityUtilization}%</span>
+                      <span className="text-sm font-semibold text-gray-900">{scenario.avgCapacityUtilization}%</span>
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-3">
                       <div
@@ -638,47 +629,38 @@ export function ScenarioComparisonModal({ isOpen, onClose, currentPlan }: Scenar
                   </div>
                 ))}
               </div>
-
-              <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
-                <h4 className="text-sm font-semibold text-orange-900 mb-2">Capacity Insights</h4>
-                <ul className="text-sm text-orange-800 space-y-1">
-                  <li>• Level Strategy maximizes capacity utilization at 92%</li>
-                  <li>• Chase Strategy has lower utilization but minimal overtime</li>
-                  <li>• Current plan maintains balanced 85% utilization</li>
-                </ul>
-              </div>
             </div>
           )}
 
           {activeTab === 'workforce' && (
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Workforce & Resource Requirements</h3>
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Workforce & Resource Requirements</h3>
 
-              <div className="overflow-x-auto mb-3">
-                <table className="w-full border border-gray-200 rounded-lg">
-                  <thead className="bg-gray-50">
+              <div className="overflow-x-auto mb-2">
+                <DataGrid className="rounded-lg">
+                  <thead>
                     <tr>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Strategy</th>
-                      <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Avg Workforce</th>
-                      <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Overtime Hours</th>
-                      <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Inventory Level</th>
-                      <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Flexibility</th>
+                      <th>Strategy</th>
+                      <th className="text-right">Avg Workforce</th>
+                      <th className="text-right">Overtime Hours</th>
+                      <th className="text-right">Inventory Level</th>
+                      <th className="text-center">Flexibility</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-200">
+                  <tbody>
                     {scenarios.map((scenario, idx) => (
                       <tr key={idx} className={scenario.type === 'current' ? 'bg-blue-50' : ''}>
-                        <td className="px-4 py-3 text-sm font-medium text-gray-900">
+                        <td className="font-medium text-gray-900">
                           {scenario.name}
                           {scenario.type === 'current' && (
-                            <span className="ml-2 px-2 py-0.5 bg-blue-600 text-white text-xs rounded-full">Current</span>
+                            <span className="ml-2 px-1.5 py-0.5 bg-blue-600 text-white text-xs rounded">Current</span>
                           )}
                         </td>
-                        <td className="px-4 py-3 text-sm text-gray-700 text-right">{scenario.avgWorkforce}</td>
-                        <td className="px-4 py-3 text-sm text-gray-700 text-right">{(scenario.overtimeHours ?? 0).toLocaleString()} hrs</td>
-                        <td className="px-4 py-3 text-sm text-gray-700 text-right">{(scenario.inventoryLevel ?? 0).toLocaleString()} units</td>
-                        <td className="px-4 py-3 text-center">
-                          <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                        <td className="text-gray-700 text-right">{scenario.avgWorkforce}</td>
+                        <td className="text-gray-700 text-right">{(scenario.overtimeHours ?? 0).toLocaleString()} hrs</td>
+                        <td className="text-gray-700 text-right">{(scenario.inventoryLevel ?? 0).toLocaleString()} units</td>
+                        <td className="text-center">
+                          <span className={`inline-flex px-1.5 py-0.5 text-xs font-semibold rounded ${
                             scenario.type === 'chase'
                               ? 'bg-green-100 text-green-700'
                               : scenario.type === 'level'
@@ -691,16 +673,7 @@ export function ScenarioComparisonModal({ isOpen, onClose, currentPlan }: Scenar
                       </tr>
                     ))}
                   </tbody>
-                </table>
-              </div>
-
-              <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-                <h4 className="text-sm font-semibold text-green-900 mb-2">Workforce Insights</h4>
-                <ul className="text-sm text-green-800 space-y-1">
-                  <li>• Level Strategy maintains stable workforce with minimal hiring/layoff</li>
-                  <li>• Chase Strategy adjusts workforce dynamically based on demand</li>
-                  <li>• Hybrid approach balances workforce stability with flexibility</li>
-                </ul>
+                </DataGrid>
               </div>
             </div>
           )}
@@ -709,12 +682,12 @@ export function ScenarioComparisonModal({ isOpen, onClose, currentPlan }: Scenar
         {/* Footer */}
         <div className="border-t border-gray-200 px-3 py-2 bg-gray-50">
           <div className="flex items-center justify-end gap-3">
-            <button
+            <Button
+              variant="outline"
               onClick={onClose}
-              className="px-6 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
             >
               Close
-            </button>
+            </Button>
           </div>
         </div>
       </div>

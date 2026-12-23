@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
@@ -15,26 +17,16 @@ import {
   Minimize2,
   RefreshCw,
   Eye,
-  Lock,
-  Unlock,
   Grid,
   Save,
   X,
   TrendingUp,
   TrendingDown,
-  Activity,
-  AlertTriangle,
   CheckCircle,
-  Clock,
   Target,
   BarChart3,
-  PieChart,
-  Calendar,
-  Filter,
   Search,
   Star,
-  Bookmark,
-  ExternalLink,
 } from 'lucide-react';
 import {
   BarChart,
@@ -145,10 +137,10 @@ export default function DashboardsPage() {
   const categories = ['All', 'Overview', 'Sales', 'Operations', 'Finance', 'Analytics', 'Custom'];
 
   const widgetTypes = [
-    { id: 'metric', name: 'Metric Card', icon: <Target className="w-5 h-5" /> },
-    { id: 'chart', name: 'Chart', icon: <BarChart3 className="w-5 h-5" /> },
-    { id: 'table', name: 'Data Table', icon: <Grid className="w-5 h-5" /> },
-    { id: 'list', name: 'List', icon: <CheckCircle className="w-5 h-5" /> },
+    { id: 'metric', name: 'Metric Card', icon: <Target className="w-4 h-4" /> },
+    { id: 'chart', name: 'Chart', icon: <BarChart3 className="w-4 h-4" /> },
+    { id: 'table', name: 'Data Table', icon: <Grid className="w-4 h-4" /> },
+    { id: 'list', name: 'List', icon: <CheckCircle className="w-4 h-4" /> },
   ];
 
   const [shareNote, setShareNote] = useState<string | null>(null);
@@ -406,7 +398,7 @@ export default function DashboardsPage() {
 
   const renderMetricWidget = (title: string, value: string, change: number, icon: React.ReactNode, color: string, href?: string) => {
     const content = (
-      <div className={`bg-white rounded-lg shadow-sm p-3 hover:shadow-md transition-shadow ${href ? 'cursor-pointer hover:border-blue-500 border border-transparent' : ''}`}>
+      <div className={`bg-white rounded-lg p-3 ${href ? 'cursor-pointer hover:border-blue-500 border border-transparent' : ''}`}>
         <div className="flex justify-between items-start mb-2">
           <div className={`${color} p-3 rounded-lg text-white`}>{icon}</div>
           <div className="flex items-center gap-1">
@@ -421,7 +413,7 @@ export default function DashboardsPage() {
           </div>
         </div>
         <h3 className="text-gray-600 text-sm font-medium mb-1">{title}</h3>
-        <p className="text-3xl font-bold text-gray-900">{value}</p>
+        <p className="text-xl font-semibold text-gray-900">{value}</p>
       </div>
     );
 
@@ -440,18 +432,18 @@ export default function DashboardsPage() {
         : [];
     const pieData: any[] = Array.isArray(data?.pieData) ? data.pieData : series;
     return (
-      <div className="bg-white rounded-lg shadow-sm p-3">
+      <div className="bg-white rounded-lg p-3">
         <div className="flex justify-between items-center mb-2">
-          <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
-          <button
+          <h3 className="text-sm font-semibold text-gray-900">{title}</h3>
+          <Button
+            variant="ghost"
             onClick={handleCycleChartType}
             disabled={selectedDashboard?.isLocked}
             title="Change chart style"
-            className="inline-flex items-center gap-1.5 px-3 py-2 hover:bg-gray-100 rounded-lg text-sm disabled:opacity-50"
           >
-            <Settings className="w-4 h-4 text-gray-600" />
+            <Settings />
             <span className="text-gray-700 capitalize">{type} chart</span>
-          </button>
+          </Button>
         </div>
         {series.length === 0 ? (
           <div className="h-[250px] flex items-center justify-center text-sm text-gray-500">
@@ -466,7 +458,7 @@ export default function DashboardsPage() {
                 <YAxis />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="value" fill="#3b82f6" />
+                <Bar dataKey="value" fill="var(--chart-1)" />
               </BarChart>
             ) : type === 'area' ? (
               <AreaChart data={series}>
@@ -475,7 +467,7 @@ export default function DashboardsPage() {
                 <YAxis />
                 <Tooltip />
                 <Legend />
-                <Area type="monotone" dataKey="value" stroke="#3b82f6" fill="#3b82f6" fillOpacity={0.6} />
+                <Area type="monotone" dataKey="value" stroke="var(--chart-1)" fill="var(--chart-1)" fillOpacity={0.6} />
               </AreaChart>
             ) : type === 'pie' ? (
               <RechartsPie>
@@ -486,11 +478,11 @@ export default function DashboardsPage() {
                   labelLine={false}
                   label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
                   outerRadius={80}
-                  fill="#8884d8"
+                  fill="var(--chart-3)"
                   dataKey="value"
                 >
                   {pieData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color ?? '#3b82f6'} />
+                    <Cell key={`cell-${index}`} fill={entry.color ?? 'var(--chart-1)'} />
                   ))}
                 </Pie>
                 <Tooltip />
@@ -502,7 +494,7 @@ export default function DashboardsPage() {
                 <YAxis />
                 <Tooltip />
                 <Legend />
-                <Line type="monotone" dataKey="value" stroke="#3b82f6" strokeWidth={2} />
+                <Line type="monotone" dataKey="value" stroke="var(--chart-1)" strokeWidth={2} />
               </LineChart>
             )}
           </ResponsiveContainer>
@@ -519,36 +511,36 @@ export default function DashboardsPage() {
         ? Object.keys(rows[0]).filter((k) => k !== 'id')
         : [];
     return (
-      <div className="bg-white rounded-lg shadow-sm p-3">
+      <div className="bg-white rounded-lg p-3">
         <div className="flex justify-between items-center mb-2">
-          <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
+          <h3 className="text-sm font-semibold text-gray-900">{title}</h3>
         </div>
         {rows.length === 0 ? (
-          <div className="py-8 text-center text-sm text-gray-500">No data available</div>
+          <div className="py-6 text-center text-sm text-gray-500">No data available</div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50">
+            <DataGrid search={false} emptyText={null}>
+              <thead>
                 <tr>
                   {columns.map((col) => (
-                    <th key={col} className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                    <th key={col}>
                       {col}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody>
                 {rows.map((row, i) => (
-                  <tr key={row.id ?? i} className="hover:bg-gray-50">
+                  <tr key={row.id ?? i}>
                     {columns.map((col) => (
-                      <td key={col} className="px-4 py-3 text-sm text-gray-700">
+                      <td key={col} className="text-gray-700">
                         {String(row[col] ?? '')}
                       </td>
                     ))}
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         )}
       </div>
@@ -572,18 +564,18 @@ export default function DashboardsPage() {
     };
 
     return (
-      <div className="bg-white rounded-lg shadow-sm p-3">
+      <div className="bg-white rounded-lg p-3">
         <div className="flex justify-between items-center mb-2">
-          <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
+          <h3 className="text-sm font-semibold text-gray-900">{title}</h3>
         </div>
         {items.length === 0 ? (
-          <div className="py-8 text-center text-sm text-gray-500">No items</div>
+          <div className="py-6 text-center text-sm text-gray-500">No items</div>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {items.map((item, i) => (
               <div key={item.id ?? i} className="flex items-start gap-3 p-3 hover:bg-gray-50 rounded-lg">
                 <div className={getIconColor(item.type)}>
-                  <CheckCircle className="w-5 h-5" />
+                  <CheckCircle className="w-4 h-4" />
                 </div>
                 <div className="flex-1">
                   <p className="text-sm text-gray-900">{item.text}</p>
@@ -609,20 +601,20 @@ export default function DashboardsPage() {
     const [category, setCategory] = useState('');
 
     return (
-      <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-        <div className="bg-white rounded-lg shadow-xl w-full max-w-md">
-          <div className="p-6 border-b border-gray-200">
+      <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+        <div className="bg-white rounded-lg w-full max-w-md">
+          <div className="p-3 border-b border-gray-200">
             <div className="flex justify-between items-center">
-              <h3 className="text-xl font-bold text-gray-900">Create New Dashboard</h3>
+              <h3 className="text-sm font-semibold text-gray-900">Create New Dashboard</h3>
               <button
                 onClick={() => setIsCreating(false)}
                 className="text-gray-500 hover:text-gray-700"
               >
-                <X className="w-6 h-6" />
+                <X className="w-4 h-4" />
               </button>
             </div>
           </div>
-          <div className="p-6 space-y-2">
+          <div className="p-3 space-y-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Dashboard Name
@@ -631,7 +623,7 @@ export default function DashboardsPage() {
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="Enter dashboard name"
               />
             </div>
@@ -642,7 +634,7 @@ export default function DashboardsPage() {
               <textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 rows={3}
                 placeholder="Describe your dashboard"
               />
@@ -654,7 +646,7 @@ export default function DashboardsPage() {
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select category</option>
                 {categories.slice(1).map((cat) => (
@@ -665,20 +657,19 @@ export default function DashboardsPage() {
               </select>
             </div>
           </div>
-          <div className="p-6 border-t border-gray-200 flex justify-end gap-3">
-            <button
+          <div className="p-3 border-t border-gray-200 flex justify-end gap-3">
+            <Button
+              variant="outline"
               onClick={() => setIsCreating(false)}
-              className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => handleSaveDashboard(name, description, category)}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
             >
-              <Save className="w-4 h-4" />
+              <Save />
               Create Dashboard
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -687,46 +678,45 @@ export default function DashboardsPage() {
 
   return (
     <div className={`w-full min-h-screen ${isFullscreen ? 'p-0' : 'px-3 py-2'}`}>
-      <div className={`mx-auto space-y-3 ${isFullscreen ? 'max-w-full' : 'w-full max-w-full'}`}>
+      <div className={`mx-auto space-y-2 ${isFullscreen ? 'max-w-full' : 'w-full max-w-full'}`}>
         {!isFullscreen && (
           <>
             {/* Header */}
-            <div className="bg-white rounded-lg shadow-sm p-3">
+            <div className="bg-white rounded-lg p-3">
               <div className="flex justify-end items-start gap-2 mb-2">
-                <button
+                <Button
+                  variant="outline"
                   onClick={handleRefreshDashboard}
-                  className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors flex items-center gap-2"
                 >
-                  <RefreshCw className="w-4 h-4" />
+                  <RefreshCw />
                   Refresh
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={handleCreateDashboard}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
                 >
-                  <Plus className="w-5 h-5" />
+                  <Plus />
                   Create Dashboard
-                </button>
+                </Button>
               </div>
 
               {/* Search and Filters */}
               <div className="flex flex-wrap gap-2">
                 <div className="flex-1 min-w-[300px]">
                   <div className="relative">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                     <input
                       type="text"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search dashboards..."
-                      className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
                 <select
                   value={selectedCategory}
                   onChange={(e) => setSelectedCategory(e.target.value)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   {categories.map((cat) => (
                     <option key={cat} value={cat.toLowerCase()}>
@@ -738,17 +728,17 @@ export default function DashboardsPage() {
             </div>
 
             {/* Dashboard List */}
-            <div className="bg-white rounded-lg shadow-sm p-3">
-              <h2 className="text-xl font-bold text-gray-900 mb-2">My Dashboards</h2>
+            <div className="bg-white rounded-lg p-3">
+              <h2 className="text-base font-semibold text-gray-900 mb-2">My Dashboards</h2>
               {loadError && (
-                <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                   {loadError}
                 </div>
               )}
               {isLoading ? (
-                <div className="py-8 text-center text-gray-500">Loading dashboards…</div>
+                <div className="py-6 text-center text-gray-500">Loading dashboards…</div>
               ) : !loadError && filteredDashboards.length === 0 ? (
-                <div className="py-8 text-center text-gray-500">
+                <div className="py-6 text-center text-gray-500">
                   No dashboards found. Create your first dashboard to get started.
                 </div>
               ) : (
@@ -756,15 +746,15 @@ export default function DashboardsPage() {
                 {filteredDashboards.map((dashboard) => (
                   <div
                     key={dashboard.id}
-                    className={`border-2 rounded-lg p-3 cursor-pointer transition-all ${selectedDashboard?.id === dashboard.id
+                    className={`border-2 rounded-lg p-3 cursor-pointer ${selectedDashboard?.id === dashboard.id
                       ? 'border-blue-500 bg-blue-50'
                       : 'border-gray-200 hover:border-gray-300'
                       }`}
                     onClick={() => setSelectedDashboard(dashboard)}
                   >
-                    <div className="flex justify-between items-start mb-3">
+                    <div className="flex justify-between items-start mb-2">
                       <div className="flex items-center gap-2">
-                        <LayoutDashboard className="w-5 h-5 text-blue-600" />
+                        <LayoutDashboard className="w-4 h-4 text-blue-600" />
                         <h3 className="font-semibold text-gray-900">{dashboard.name}</h3>
                       </div>
                       <div className="flex gap-1">
@@ -784,49 +774,54 @@ export default function DashboardsPage() {
                         )}
                       </div>
                     </div>
-                    <p className="text-sm text-gray-600 mb-3">{dashboard.description}</p>
+                    <p className="text-sm text-gray-600 mb-2">{dashboard.description}</p>
                     <div className="flex items-center justify-between">
                       <span className="px-2 py-1 bg-blue-100 text-blue-600 text-xs rounded">
                         {dashboard.category}
                       </span>
                       <div className="flex gap-1">
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={(e) => {
                             e.stopPropagation();
                             setSelectedDashboard(dashboard);
                           }}
-                          className="p-1 hover:bg-gray-100 rounded"
                         >
-                          <Eye className="w-4 h-4" />
-                        </button>
-                        <button
+                          <Eye />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={(e) => {
                             e.stopPropagation();
                             setIsEditing(true);
                           }}
-                          className="p-1 hover:bg-gray-100 rounded"
                         >
-                          <Edit className="w-4 h-4" />
-                        </button>
-                        <button
+                          <Edit />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={(e) => {
                             e.stopPropagation();
                             handleDuplicateDashboard(dashboard);
                           }}
-                          className="p-1 hover:bg-gray-100 rounded"
                         >
-                          <Copy className="w-4 h-4" />
-                        </button>
+                          <Copy />
+                        </Button>
                         {!dashboard.isDefault && (
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={(e) => {
                               e.stopPropagation();
                               handleDeleteDashboard(dashboard.id);
                             }}
-                            className="p-1 hover:bg-red-50 text-red-600 rounded"
+                            className="text-red-700"
                           >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                            <Trash2 />
+                          </Button>
                         )}
                       </div>
                     </div>
@@ -840,10 +835,10 @@ export default function DashboardsPage() {
 
         {/* Dashboard View */}
         {selectedDashboard && (
-          <div className={`bg-white rounded-lg shadow-sm ${isFullscreen ? 'min-h-screen' : 'p-6'}`}>
+          <div className={`bg-white rounded-lg ${isFullscreen ? 'min-h-screen' : 'p-3'}`}>
             <div className="flex justify-between items-center mb-3 p-3">
               <div>
-                <h2 className="text-2xl font-bold text-gray-900">{selectedDashboard.name}</h2>
+                <h2 className="text-base font-semibold text-gray-900">{selectedDashboard.name}</h2>
                 <p className="text-gray-600 mt-1">{selectedDashboard.description}</p>
               </div>
               <div className="flex gap-2">
@@ -856,37 +851,36 @@ export default function DashboardsPage() {
                   />
                   Auto-refresh ({refreshInterval}s)
                 </label>
-                <button
+                <Button
+                  variant="outline"
                   onClick={() => setIsFullscreen(!isFullscreen)}
-                  className="p-2 bg-gray-100 hover:bg-gray-200 rounded-lg"
                 >
-                  {isFullscreen ? <Minimize2 className="w-5 h-5" /> : <Maximize2 className="w-5 h-5" />}
-                </button>
-                <button
+                  {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+                </Button>
+                <Button
+                  variant="outline"
                   onClick={handleShareDashboard}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm"
                 >
-                  <Share2 className="w-4 h-4 text-gray-600" />
+                  <Share2 />
                   <span className="text-gray-700">Share</span>
-                </button>
+                </Button>
                 {shareNote && (
                   <span className="text-xs text-gray-600 max-w-xs break-all" role="status">{shareNote}</span>
                 )}
-                <button
+                <Button
+                  variant="outline"
                   onClick={handleExportDashboard}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm"
                 >
-                  <Download className="w-4 h-4 text-gray-600" />
+                  <Download />
                   <span className="text-gray-700">Download</span>
-                </button>
+                </Button>
                 {isEditing && (
-                  <button
+                  <Button
                     onClick={() => setShowWidgetLibrary(true)}
-                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
                   >
-                    <Plus className="w-4 h-4" />
+                    <Plus />
                     Add Widget
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>
@@ -894,13 +888,13 @@ export default function DashboardsPage() {
             {/* Widgets Grid */}
             <div className="p-3">
               {isLoadingWidgets && (selectedDashboard.widgets ?? []).length === 0 ? (
-                <div className="rounded-lg border-2 border-dashed border-gray-200 p-12 text-center flex flex-col items-center">
-                  <RefreshCw className="w-8 h-8 text-gray-300 mb-3 animate-spin" />
+                <div className="rounded-lg border-2 border-dashed border-gray-200 p-3 text-center flex flex-col items-center">
+                  <RefreshCw className="w-5 h-5 text-gray-300 mb-3 animate-spin" />
                   <p className="text-gray-500 text-sm">Loading widgets…</p>
                 </div>
               ) : (selectedDashboard.widgets ?? []).length === 0 ? (
-                <div className="rounded-lg border-2 border-dashed border-gray-200 p-12 text-center">
-                  <Grid className="w-10 h-10 text-gray-300 mb-3" />
+                <div className="rounded-lg border-2 border-dashed border-gray-200 p-3 text-center">
+                  <Grid className="w-5 h-5 text-gray-300 mb-3" />
                   <p className="text-gray-600 font-medium">No widgets configured</p>
                   <p className="text-gray-500 text-sm mt-1">
                     {isEditing
@@ -909,7 +903,7 @@ export default function DashboardsPage() {
                   </p>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                   {(selectedDashboard.widgets ?? []).map((widget) => (
                     <div
                       key={widget.id}
@@ -927,7 +921,7 @@ export default function DashboardsPage() {
                             })
                           }
                           title="Remove from dashboard"
-                          className="absolute right-2 top-2 z-10 rounded bg-white/90 p-1 text-gray-500 shadow hover:text-red-600"
+                          className="absolute right-2 top-2 z-10 rounded bg-white p-1 text-gray-500 hover:text-red-600"
                         >
                           <X className="w-4 h-4" />
                         </button>
@@ -937,7 +931,7 @@ export default function DashboardsPage() {
                             widget.title,
                             String(widget.data?.value ?? ''),
                             Number(widget.data?.change ?? 0),
-                            <Target className="w-6 h-6" />,
+                            <Target className="w-4 h-4" />,
                             'bg-blue-500',
                             widget.config?.dataSource,
                           )
@@ -957,20 +951,20 @@ export default function DashboardsPage() {
 
       {/* Widget Library Modal */}
       {showWidgetLibrary && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl">
-            <div className="p-6 border-b border-gray-200">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-w-2xl">
+            <div className="p-3 border-b border-gray-200">
               <div className="flex justify-between items-center">
-                <h3 className="text-xl font-bold text-gray-900">Widget Library</h3>
+                <h3 className="text-sm font-semibold text-gray-900">Widget Library</h3>
                 <button
                   onClick={() => setShowWidgetLibrary(false)}
                   className="text-gray-500 hover:text-gray-700"
                 >
-                  <X className="w-6 h-6" />
+                  <X className="w-4 h-4" />
                 </button>
               </div>
             </div>
-            <div className="p-6">
+            <div className="p-3">
               <div className="grid grid-cols-2 gap-2">
                 {widgetTypes.map((widget) => (
                   <button
@@ -978,7 +972,7 @@ export default function DashboardsPage() {
                     onClick={() => handleAddWidget(widget.id as Widget['type'])}
                     disabled={!(selectedDashboard?.layout.hiddenWidgets ?? []).includes(widget.id as Widget['type'])}
                     title={(selectedDashboard?.layout.hiddenWidgets ?? []).includes(widget.id as Widget['type']) ? 'Add to dashboard' : 'Already on this dashboard'}
-                    className="disabled:opacity-50 p-4 border-2 border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-all flex items-center gap-3"
+                    className="disabled:opacity-50 p-4 border-2 border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 flex items-center gap-3"
                   >
                     <div className="p-2 bg-blue-100 text-blue-600 rounded-lg">
                       {widget.icon}

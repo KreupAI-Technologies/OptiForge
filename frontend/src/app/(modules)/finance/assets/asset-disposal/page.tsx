@@ -1,10 +1,11 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertCircle, CheckCircle, Download, Eye, Plus, Printer, RefreshCw, Search, XCircle } from 'lucide-react';
+import { AlertCircle, CheckCircle, Eye, Plus, Printer, RefreshCw, Search, XCircle } from 'lucide-react';
 import apiClient from '@/lib/api-client';
 import { Shell } from '@/components/sales/DialogShell';
-import { exportToCsv } from '@/lib/export';
 import { FinanceService } from '@/services/finance.service';
 import { isoDay, money } from '@/services/finance-banking.service';
 
@@ -159,91 +160,78 @@ export default function AssetDisposalPage() {
   const estGainLoss = picked && form ? (Number(form.saleProceeds) || 0) - (Number(form.disposalCost) || 0) - Number(picked.netBookValue || 0) : null;
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="p-3 space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Asset Disposal</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Asset Disposal</h1>
           <p className="text-sm text-gray-600">Sale, scrap, donation or write-off of fixed assets, approved by a second person</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={load} className="flex items-center gap-2 px-3 py-2 border rounded-lg text-sm hover:bg-gray-50"><RefreshCw className="h-4 w-4" />Refresh</button>
-          <button
-            onClick={() =>
-              exportToCsv('asset-disposals.csv', filtered.map((d) => ({
-                number: d.disposalNumber, asset: `${d.assetCode} ${d.assetName}`, method: METHODS[d.disposalMethod], date: isoDay(d.disposalDate),
-                proceeds: Number(d.saleProceeds), disposalCost: Number(d.disposalCost), bookValue: d.bookValue ?? '', gainLoss: d.gainLoss ?? '',
-                buyer: d.buyer ?? '', status: d.status, requestedBy: d.requestedBy ?? '', approvedBy: d.approvedBy ?? '',
-              })))
-            }
-            className="flex items-center gap-2 px-3 py-2 border rounded-lg text-sm hover:bg-gray-50"
-          >
-            <Download className="h-4 w-4" />Export
-          </button>
-          <button
+          <Button variant="outline" onClick={load}><RefreshCw />Refresh</Button>
+          <Button
             onClick={() => { setFormError(null); setForm({ assetId: '', disposalMethod: 'sale', disposalDate: new Date().toISOString().slice(0, 10), saleProceeds: '', disposalCost: '', buyer: '', reason: '' }); }}
-            className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700"
           >
-            <Plus className="h-4 w-4" />Initiate Disposal
-          </button>
+            <Plus />Initiate Disposal
+          </Button>
         </div>
       </div>
 
       {error && <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700"><AlertCircle className="h-4 w-4" />{error}</div>}
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
         {[
           ['Cost of disposed assets', money(totals.cost)],
           ['Proceeds', money(totals.proceeds)],
           ['Net gain / loss', money(totals.gainLoss)],
           ['Awaiting approval', String(totals.pending)],
         ].map(([k, v]) => (
-          <div key={k} className="bg-white border rounded-lg p-3"><div className="text-xs text-gray-500">{k}</div><div className="text-lg font-semibold">{v}</div></div>
+          <div key={k} className="bg-white border rounded-lg p-3"><div className="text-xs text-gray-500">{k}</div><div className="text-base font-semibold">{v}</div></div>
         ))}
       </div>
 
       <div className="flex flex-wrap gap-2">
         <div className="relative flex-1 min-w-[220px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search number, asset, buyer" className="w-full pl-9 pr-3 py-2 border rounded-lg text-sm" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search number, asset, buyer" className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm" />
         </div>
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="px-3 py-2 border rounded-lg text-sm">
+        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
           <option value="all">All statuses</option>
           {Object.keys(STATUS_CLASS).map((s) => <option key={s} value={s}>{s}</option>)}
         </select>
-        <select value={methodFilter} onChange={(e) => setMethodFilter(e.target.value)} className="px-3 py-2 border rounded-lg text-sm">
+        <select value={methodFilter} onChange={(e) => setMethodFilter(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
           <option value="all">All methods</option>
           {Object.entries(METHODS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
       </div>
 
       <div className="bg-white border rounded-lg overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-gray-600 text-left">
-            <tr><th className="px-3 py-2">Disposal</th><th className="px-3 py-2">Asset</th><th className="px-3 py-2">Method</th><th className="px-3 py-2 text-right">Proceeds</th><th className="px-3 py-2 text-right">Gain / loss</th><th className="px-3 py-2">Status</th><th className="px-3 py-2 text-right">Actions</th></tr>
+        <DataGrid search={false}>
+          <thead className="text-gray-600">
+            <tr><th>Disposal</th><th>Asset</th><th>Method</th><th className="text-right">Proceeds</th><th className="text-right">Gain / loss</th><th>Status</th><th className="text-right">Actions</th></tr>
           </thead>
           <tbody>
-            {loading && <tr><td colSpan={7} className="px-3 py-6 text-center text-gray-500">Loading…</td></tr>}
-            {!loading && filtered.length === 0 && <tr><td colSpan={7} className="px-3 py-6 text-center text-gray-500">No disposals</td></tr>}
+            {loading && <tr><td colSpan={7} className="text-center text-gray-500">Loading…</td></tr>}
+            {!loading && filtered.length === 0 && <tr><td colSpan={7} className="text-center text-gray-500">No disposals</td></tr>}
             {filtered.map((d) => (
               <tr key={d.id} className="border-t">
-                <td className="px-3 py-2"><div className="font-medium">{d.disposalNumber}</div><div className="text-xs text-gray-500">{isoDay(d.disposalDate)}</div></td>
-                <td className="px-3 py-2">{d.assetName}<div className="text-xs text-gray-500">{d.assetCode}</div></td>
-                <td className="px-3 py-2">{METHODS[d.disposalMethod]}{d.buyer && <div className="text-xs text-gray-500">{d.buyer}</div>}</td>
-                <td className="px-3 py-2 text-right">{money(d.saleProceeds)}</td>
+                <td><div className="font-medium">{d.disposalNumber}</div><div className="text-xs text-gray-500">{isoDay(d.disposalDate)}</div></td>
+                <td>{d.assetName}<div className="text-xs text-gray-500">{d.assetCode}</div></td>
+                <td>{METHODS[d.disposalMethod]}{d.buyer && <div className="text-xs text-gray-500">{d.buyer}</div>}</td>
+                <td className="text-right">{money(d.saleProceeds)}</td>
                 <td className={`px-3 py-2 text-right ${Number(d.gainLoss) < 0 ? 'text-red-700' : 'text-green-700'}`}>{d.gainLoss == null ? '—' : money(d.gainLoss)}</td>
-                <td className="px-3 py-2"><span className={`px-2 py-0.5 rounded-full text-xs ${STATUS_CLASS[d.status]}`}>{d.status}</span></td>
-                <td className="px-3 py-2">
+                <td><span className={`px-1.5 py-0.5 rounded text-xs ${STATUS_CLASS[d.status]}`}>{d.status}</span></td>
+                <td>
                   <div className="flex justify-end gap-1">
-                    <button onClick={() => setView(d)} title="View details" className="p-1.5 rounded hover:bg-gray-100"><Eye className="h-4 w-4" /></button>
-                    {d.status === 'pending' && <button onClick={() => act(d, 'approve')} title="Approve" className="p-1.5 rounded hover:bg-green-50 text-green-700"><CheckCircle className="h-4 w-4" /></button>}
-                    {d.status === 'approved' && <button onClick={() => act(d, 'complete')} className="px-2 py-1 rounded bg-green-600 text-white text-xs">Complete</button>}
-                    {(d.status === 'pending' || d.status === 'approved') && <button onClick={() => act(d, 'cancel')} title="Cancel" className="p-1.5 rounded hover:bg-red-50 text-red-600"><XCircle className="h-4 w-4" /></button>}
+                    <Button variant="ghost" size="icon" onClick={() => setView(d)} title="View details" className="h-7 w-7"><Eye /></Button>
+                    {d.status === 'pending' && <Button variant="ghost" size="icon" onClick={() => act(d, 'approve')} title="Approve" className="h-7 w-7"><CheckCircle /></Button>}
+                    {d.status === 'approved' && <Button size="sm" onClick={() => act(d, 'complete')}>Complete</Button>}
+                    {(d.status === 'pending' || d.status === 'approved') && <Button variant="ghost" size="icon" onClick={() => act(d, 'cancel')} title="Cancel" className="text-red-700 h-7 w-7"><XCircle /></Button>}
                   </div>
                 </td>
               </tr>
             ))}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
 
       {view && (

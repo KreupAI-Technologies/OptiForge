@@ -49,7 +49,7 @@ export const TONE: Record<string, string> = {
 };
 
 export function Badge({ value }: { value: string }) {
-  return <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${TONE[value] ?? 'bg-gray-100 text-gray-700'}`}>{value}</span>;
+  return <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${TONE[value] ?? 'bg-gray-100 text-gray-700'}`}>{value}</span>;
 }
 
 export function Field({
@@ -81,7 +81,7 @@ const TABS = [
 export function RecruitmentTabs() {
   const path = usePathname();
   return (
-    <nav className="flex gap-1 border-b border-gray-200 mb-4">
+    <nav className="flex gap-1 border-b border-gray-200 mb-3">
       {TABS.map((t) => (
         <Link
           key={t.href}

@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Download, Plus } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
@@ -76,10 +77,10 @@ export default function AdvancesBoard({
     );
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="p-3 space-y-2">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
+          <h1 className="text-xl font-semibold text-gray-900">{title}</h1>
           {subtitle && <p className="text-sm text-gray-600">{subtitle}</p>}
         </div>
         <div className="flex gap-2">
@@ -115,7 +116,7 @@ export default function AdvancesBoard({
       />
 
       {(loadError || error) && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 flex justify-between">
+        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 flex justify-between">
           <span>{loadError || error}</span>
           {error && (
             <button type="button" className="text-xs underline" onClick={() => setError(null)}>
@@ -126,28 +127,28 @@ export default function AdvancesBoard({
       )}
 
       <div className="bg-white border border-gray-200 rounded-lg overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500">
+        <DataGrid>
+          <thead className="text-gray-500">
             <tr>
-              <th className="px-3 py-2">Advance</th>
-              <th className="px-3 py-2">Employee</th>
-              <th className="px-3 py-2">Trip</th>
-              <th className="px-3 py-2 text-right">Amount</th>
-              <th className="px-3 py-2">Status</th>
-              <th className="px-3 py-2">Actions</th>
+              <th>Advance</th>
+              <th>Employee</th>
+              <th>Trip</th>
+              <th className="text-right">Amount</th>
+              <th>Status</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody>
             {loading && (
               <tr>
-                <td colSpan={6} className="px-3 py-6 text-center text-gray-500">
+                <td colSpan={6} className="text-center text-gray-500">
                   Loading...
                 </td>
               </tr>
             )}
             {!loading && !shown.length && (
               <tr>
-                <td colSpan={6} className="px-3 py-6 text-center text-gray-500">
+                <td colSpan={6} className="text-center text-gray-500">
                   No advances here.
                 </td>
               </tr>
@@ -157,23 +158,23 @@ export default function AdvancesBoard({
                 const k = (x: string) => `${x}:${a.id}`;
                 const bal = Number(a.balanceAmount);
                 return (
-                  <tr key={a.id} className="border-t border-gray-100 align-top">
-                    <td className="px-3 py-2">
+                  <tr key={a.id} className="border-t align-top">
+                    <td>
                       <div className="font-medium text-gray-900">{a.advanceNumber}</div>
                       <div className="text-xs text-gray-500">Requested {day(a.requestedDate)}</div>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <div>{a.employeeName}</div>
                       <div className="text-xs text-gray-500">{a.department ?? ''}</div>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <div>
                         {a.tripNumber} · {a.destination}
                       </div>
                       <div className="text-xs text-gray-500">{a.travelDates}</div>
                     </td>
-                    <td className="px-3 py-2 text-right font-medium">{money(a.advanceAmount)}</td>
-                    <td className="px-3 py-2">
+                    <td className="text-right font-medium">{money(a.advanceAmount)}</td>
+                    <td>
                       <StatusPill status={a.status} label={ADVANCE_STATUS_LABEL[a.status]} />
                       {a.rejectionReason && <div className="text-xs text-red-600 mt-1">{a.rejectionReason}</div>}
                       {a.paymentReference && <div className="text-xs text-gray-500 mt-1">Ref {a.paymentReference}</div>}
@@ -184,7 +185,7 @@ export default function AdvancesBoard({
                         </div>
                       )}
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <div className="flex flex-wrap gap-2">
                         {a.status === 'pending' && (
                           <>
@@ -222,7 +223,7 @@ export default function AdvancesBoard({
                 );
               })}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
 
       {creating && <AdvanceDialog trips={trips} onClose={() => setCreating(false)} onSaved={load} />}

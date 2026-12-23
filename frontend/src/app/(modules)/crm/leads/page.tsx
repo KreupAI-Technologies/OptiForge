@@ -1,10 +1,43 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { stageState } from '@/lib/stage-progress';
 import { useRouter } from 'next/navigation';
-import { Plus, Search, Eye, Edit, Trash2, Phone, Mail, Building2, User, Users, Calendar, TrendingUp, X, Globe, Clock, CheckCircle, MessageSquare, FileText, PhoneCall, Video, Send, Activity, ArrowRight, Circle, ChevronLeft, ChevronRight, Download, RefreshCw, Upload, Filter, Save, Check, UserPlus, MoreVertical, FileSpreadsheet, ArrowUpDown } from 'lucide-react';
-import { DataTable, EmptyState, LoadingState, PageToolbar, ConfirmDialog, useToast } from '@/components/ui';
+import {
+  Plus,
+  Search,
+  Eye,
+  Edit,
+  Trash2,
+  Phone,
+  Mail,
+  User,
+  Users,
+  Calendar,
+  TrendingUp,
+  X,
+  Clock,
+  CheckCircle,
+  MessageSquare,
+  FileText,
+  PhoneCall,
+  Video,
+  Activity,
+  ArrowRight,
+  Circle,
+  Download,
+  RefreshCw,
+  Upload,
+  Filter,
+  Save,
+  Check,
+  UserPlus,
+  FileSpreadsheet,
+  ArrowUpDown,
+} from 'lucide-react';
+import { EmptyState, LoadingState, PageToolbar, ConfirmDialog, useToast } from '@/components/ui';
 import { LeadService, Lead as LeadFromService, LeadActivity } from '@/services/lead.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { parseCsv } from '@/lib/import';
@@ -37,7 +70,6 @@ interface SavedFilter {
     dateTo: string;
   };
 }
-
 
 const STAGE_META = [
   { id: 'new', name: 'New Lead', icon: Circle, color: 'blue' },
@@ -102,7 +134,6 @@ export default function LeadsPage() {
   const [showDetailModal, setShowDetailModal] = useState(false);
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
   const [selectedLeadActivities, setSelectedLeadActivities] = useState<LeadActivity[]>([]);
-  const [currentPage, setCurrentPage] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
@@ -194,7 +225,6 @@ export default function LeadsPage() {
     setActivitiesReloadKey((k) => k + 1);
   };
 
-  const itemsPerPage = 10;
 
   // Fetch leads data on mount
   useEffect(() => {
@@ -304,9 +334,6 @@ export default function LeadsPage() {
   });
 
   // Pagination logic
-  const totalPages = Math.ceil(filteredLeads.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedLeads = filteredLeads.slice(startIndex, startIndex + itemsPerPage);
 
   const stats = {
     total: leads.length,
@@ -348,10 +375,10 @@ export default function LeadsPage() {
   };
 
   const handleSelectAll = () => {
-    if (selectedLeadIds.size === paginatedLeads.length) {
+    if (selectedLeadIds.size === filteredLeads.length) {
       setSelectedLeadIds(new Set());
     } else {
-      setSelectedLeadIds(new Set(paginatedLeads.map(l => l.id)));
+      setSelectedLeadIds(new Set(filteredLeads.map(l => l.id)));
     }
   };
 
@@ -564,8 +591,8 @@ export default function LeadsPage() {
     return (
       <div className="w-full h-full px-3 py-2">
         <div className="animate-pulse">
-          <div className="h-10 bg-gray-200 rounded w-1/4 mb-3"></div>
-          <div className="grid grid-cols-4 gap-2 mb-3">
+          <div className="h-10 bg-gray-200 rounded w-1/4 mb-2"></div>
+          <div className="grid grid-cols-4 gap-2 mb-2">
             {[1, 2, 3, 4].map((i) => (
               <div key={i} className="h-24 bg-gray-200 rounded"></div>
             ))}
@@ -577,15 +604,11 @@ export default function LeadsPage() {
   }
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
+    <div className="p-3">
       {/* Page Header with Toolbar */}
       <PageToolbar
 
         subtitle={`${stats.total} leads · ${stats.newLeads} new · ${stats.qualified} qualified`}
-        breadcrumbs={[
-          { label: 'CRM', href: '/crm' },
-          { label: 'Leads' }
-        ]}
         actions={[
           {
             label: 'Import',
@@ -622,45 +645,45 @@ export default function LeadsPage() {
       />
 
       {/* Stats Grid (moved below toolbar) */}
-      <div className="mb-3 mt-6">
+      <div className="mb-2 mt-3">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total Leads</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{stats.total}</p>
+              <p className="text-sm font-medium text-gray-600">Total Leads</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
             </div>
-            <User className="h-8 w-8 text-blue-600" />
+            <User className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">New Leads</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{stats.newLeads}</p>
+              <p className="text-sm font-medium text-gray-600">New Leads</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.newLeads}</p>
             </div>
-            <TrendingUp className="h-8 w-8 text-purple-600" />
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Qualified</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{stats.qualified}</p>
+              <p className="text-sm font-medium text-gray-600">Qualified</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.qualified}</p>
             </div>
-            <Calendar className="h-8 w-8 text-green-600" />
+            <Calendar className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-lg p-3 border border-indigo-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-indigo-600">Total Value</p>
-              <p className="text-2xl font-bold text-indigo-900 mt-1">${((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-sm font-medium text-gray-600">Total Value</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K</p>
             </div>
-            <TrendingUp className="h-8 w-8 text-indigo-600" />
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
@@ -671,47 +694,49 @@ export default function LeadsPage() {
         <div className="mb-2 bg-blue-50 border border-blue-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
-              <Check className="h-5 w-5 text-blue-600" />
+              <Check className="h-4 w-4 text-blue-600" />
               <span className="text-sm font-medium text-blue-900">
                 {selectedLeadIds.size} lead{selectedLeadIds.size > 1 ? 's' : ''} selected
               </span>
             </div>
             <div className="flex items-center space-x-2">
-              <button
+              <Button
+                size="sm"
                 onClick={() => setShowBulkAssignDialog(true)}
-                className="flex items-center space-x-1 px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
               >
-                <UserPlus className="h-4 w-4" />
+                <UserPlus />
                 <span>Assign</span>
-              </button>
-              <button
+              </Button>
+              <Button
+                size="sm"
                 onClick={() => setShowBulkStatusDialog(true)}
-                className="flex items-center space-x-1 px-3 py-1.5 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm font-medium"
               >
-                <ArrowUpDown className="h-4 w-4" />
+                <ArrowUpDown />
                 <span>Change Status</span>
-              </button>
-              <button
+              </Button>
+              <Button
+                size="sm"
                 onClick={handleExportExcel}
-                className="flex items-center space-x-1 px-3 py-1.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium"
               >
-                <FileSpreadsheet className="h-4 w-4" />
+                <FileSpreadsheet />
                 <span>Export</span>
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="destructive"
+                size="sm"
                 onClick={() => setShowBulkDeleteDialog(true)}
-                className="flex items-center space-x-1 px-3 py-1.5 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm font-medium"
               >
-                <Trash2 className="h-4 w-4" />
+                <Trash2 />
                 <span>Delete</span>
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => setSelectedLeadIds(new Set())}
-                className="flex items-center space-x-1 px-3 py-1.5 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors text-sm font-medium"
               >
-                <X className="h-4 w-4" />
+                <X />
                 <span>Clear</span>
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -721,13 +746,13 @@ export default function LeadsPage() {
       <div className="mb-3">
         <div className="flex gap-2 mb-2">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search leads..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <button
@@ -738,17 +763,18 @@ export default function LeadsPage() {
                 : 'border-gray-300 text-gray-700 hover:bg-gray-50'
             }`}
           >
-            <Filter className="h-5 w-5" />
+            <Filter className="h-4 w-4" />
             <span>Advanced Filters</span>
           </button>
           {(sourceFilter !== 'all' || assignedToFilter !== 'all' || valueMinFilter || valueMaxFilter || dateFromFilter || dateToFilter) && (
-            <button
+            <Button
+              variant="outline"
               onClick={clearAllFilters}
-              className="flex items-center space-x-2 px-4 py-2 border border-red-300 text-red-700 rounded-lg hover:bg-red-50 transition-colors"
+              className="text-red-700"
             >
-              <X className="h-5 w-5" />
+              <X />
               <span>Clear All</span>
-            </button>
+            </Button>
           )}
         </div>
 
@@ -761,7 +787,7 @@ export default function LeadsPage() {
                 <select
                   value={sourceFilter}
                   onChange={(e) => setSourceFilter(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Sources</option>
                   {LEAD_SOURCES.map(source => (
@@ -775,7 +801,7 @@ export default function LeadsPage() {
                 <select
                   value={assignedToFilter}
                   onChange={(e) => setAssignedToFilter(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Users</option>
                   {assignableUsers.map(user => (
@@ -789,7 +815,7 @@ export default function LeadsPage() {
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Status</option>
                   {LEAD_STATUSES.map(status => (
@@ -807,7 +833,7 @@ export default function LeadsPage() {
                   value={valueMinFilter}
                   onChange={(e) => setValueMinFilter(e.target.value)}
                   placeholder="0"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -818,7 +844,7 @@ export default function LeadsPage() {
                   value={valueMaxFilter}
                   onChange={(e) => setValueMaxFilter(e.target.value)}
                   placeholder="999999"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -828,7 +854,7 @@ export default function LeadsPage() {
                   type="date"
                   value={dateFromFilter}
                   onChange={(e) => setDateFromFilter(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -838,20 +864,20 @@ export default function LeadsPage() {
                   type="date"
                   value={dateToFilter}
                   onChange={(e) => setDateToFilter(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-between mt-4 pt-4 border-t border-gray-300">
+            <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-300">
               <div className="flex items-center space-x-2">
-                <button
+                <Button
+                  size="sm"
                   onClick={() => setShowSaveFilterDialog(true)}
-                  className="flex items-center space-x-1 px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
                 >
-                  <Save className="h-4 w-4" />
+                  <Save />
                   <span>Save Filter</span>
-                </button>
+                </Button>
 
                 {savedFilters.length > 0 && (
                   <select
@@ -859,7 +885,7 @@ export default function LeadsPage() {
                       const filter = savedFilters.find(f => f.id === e.target.value);
                       if (filter) loadSavedFilter(filter);
                     }}
-                    className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="">Load Saved Filter...</option>
                     {savedFilters.map(filter => (
@@ -907,83 +933,83 @@ export default function LeadsPage() {
           }
         />
       ) : (
-        <div className="bg-white rounded-lg shadow overflow-hidden">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+        <div className="bg-white rounded-lg overflow-hidden">
+          <DataGrid search={false} emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-4 py-3 text-left">
+                <th>
                   <input
                     type="checkbox"
-                    checked={selectedLeadIds.size === paginatedLeads.length && paginatedLeads.length > 0}
+                    checked={selectedLeadIds.size === filteredLeads.length && filteredLeads.length > 0}
                     onChange={handleSelectAll}
-                    className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                    className="h-4 w-4 text-blue-600 border-gray-300 rounded"
                   />
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Lead
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Company
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Contact
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Status
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Value
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Quick Actions
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {paginatedLeads.map((lead) => (
+            <tbody>
+              {filteredLeads.map((lead) => (
                 <tr
                   key={lead.id}
                   className={`hover:bg-gray-50 transition-colors ${selectedLeadIds.has(lead.id) ? 'bg-blue-50' : ''}`}
                 >
-                  <td className="px-4 py-4">
+                  <td>
                     <input
                       type="checkbox"
                       checked={selectedLeadIds.has(lead.id)}
                       onChange={() => handleSelectLead(lead.id)}
-                      className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                      className="h-4 w-4 text-blue-600 border-gray-300 rounded"
                       onClick={(e) => e.stopPropagation()}
                     />
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div>
                       <div className="font-medium text-gray-900">{lead.name}</div>
-                      <div className="text-sm text-gray-500">{lead.source}</div>
+                      <div className="text-gray-500">{lead.source}</div>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                  <td className="text-gray-900">
                     {lead.company}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="text-sm text-gray-900">{lead.email}</div>
-                    <div className="text-sm text-gray-500">{lead.phone}</div>
+                  <td>
+                    <div className="text-gray-900">{lead.email}</div>
+                    <div className="text-gray-500">{lead.phone}</div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div className="relative">
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
                           setStatusDropdownOpen(statusDropdownOpen === lead.id ? null : lead.id);
                         }}
-                        className={`px-2 py-1 text-xs font-semibold rounded-full ${statusColors[lead.status]} hover:opacity-80 transition-opacity cursor-pointer`}
+                        className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[lead.status]} hover:opacity-80 transition-opacity cursor-pointer`}
                       >
                         {(lead.status ?? '').charAt(0).toUpperCase() + (lead.status ?? '').slice(1)}
                       </button>
 
                       {statusDropdownOpen === lead.id && (
-                        <div className="absolute z-10 mt-2 w-40 bg-white rounded-lg shadow-lg border border-gray-200">
+                        <div className="absolute z-10 mt-2 w-40 bg-white rounded-lg shadow-xl border border-gray-200">
                           {LEAD_STATUSES.map(status => (
                             <button
                               key={status}
@@ -991,7 +1017,7 @@ export default function LeadsPage() {
                                 e.stopPropagation();
                                 handleStatusChange(lead.id, status);
                               }}
-                              className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-100 first:rounded-t-lg last:rounded-b-lg ${
+                              className={`w-full text-left px-4 py-2 hover:bg-gray-100 first:rounded-t-lg last:rounded-b-lg ${
                                 lead.status === status ? 'bg-gray-50 font-semibold' : ''
                               }`}
                             >
@@ -1002,137 +1028,84 @@ export default function LeadsPage() {
                       )}
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <span className="font-semibold text-gray-900">${(lead.value ?? 0).toLocaleString()}</span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div className="flex items-center space-x-1">
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={(e) => handleQuickCall(lead, e)}
-                        className="p-1.5 text-blue-600 hover:bg-blue-50 rounded transition-colors"
+                        className="h-7 w-7"
                         title="Call"
                       >
-                        <Phone className="h-4 w-4" />
-                      </button>
-                      <button
+                        <Phone />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={(e) => handleQuickEmail(lead, e)}
-                        className="p-1.5 text-purple-600 hover:bg-purple-50 rounded transition-colors"
+                        className="h-7 w-7"
                         title="Email"
                       >
-                        <Mail className="h-4 w-4" />
-                      </button>
-                      <button
+                        <Mail />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={(e) => handleQuickConvert(lead, e)}
-                        className="p-1.5 text-green-600 hover:bg-green-50 rounded transition-colors"
+                        className="h-7 w-7"
                         title="Convert to Opportunity"
                       >
-                        <TrendingUp className="h-4 w-4" />
-                      </button>
+                        <TrendingUp />
+                      </Button>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div className="flex items-center space-x-1">
-                      <button
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={(e) => {
                           e.stopPropagation();
                           handleViewLead(lead);
                         }}
-                        className="flex items-center space-x-1 px-3 py-1.5 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors text-sm font-medium"
-
                       >
-                        <Eye className="h-4 w-4" />
+                        <Eye />
                         <span>View</span>
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={(e) => {
                           e.stopPropagation();
                           router.push(`/crm/leads/edit/${lead.id}`);
                         }}
-                        className="flex items-center space-x-1 px-3 py-1.5 text-green-600 bg-green-50 hover:bg-green-100 rounded-lg transition-colors text-sm font-medium"
-
                       >
-                        <Edit className="h-4 w-4" />
+                        <Edit />
                         <span>Edit</span>
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={(e) => {
                           e.stopPropagation();
                           handleDeleteLead(lead);
                         }}
-                        className="flex items-center space-x-1 px-3 py-1.5 text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors text-sm font-medium"
-
+                        className="text-red-700"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 />
                         <span>Delete</span>
-                      </button>
+                      </Button>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
 
           {/* Pagination */}
-          {totalPages > 1 && (
-            <div className="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200">
-              <div className="flex-1 flex justify-between sm:hidden">
-                <button
-                  onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-                  disabled={currentPage === 1}
-                  className="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50"
-                >
-                  Previous
-                </button>
-                <button
-                  onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-                  disabled={currentPage === totalPages}
-                  className="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50"
-                >
-                  Next
-                </button>
-              </div>
-              <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
-                <div>
-                  <p className="text-sm text-gray-700">
-                    Showing <span className="font-medium">{startIndex + 1}</span> to{' '}
-                    <span className="font-medium">{Math.min(startIndex + itemsPerPage, filteredLeads.length)}</span> of{' '}
-                    <span className="font-medium">{filteredLeads.length}</span> results
-                  </p>
-                </div>
-                <div>
-                  <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
-                    <button
-                      onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-                      disabled={currentPage === 1}
-                      className="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50"
-                    >
-                      <ChevronLeft className="h-5 w-5" />
-                    </button>
-                    {[...Array(totalPages)].map((_, i) => (
-                      <button
-                        key={i + 1}
-                        onClick={() => setCurrentPage(i + 1)}
-                        className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${
-                          currentPage === i + 1
-                            ? 'z-10 bg-blue-50 border-blue-500 text-blue-600'
-                            : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50'
-                        }`}
-                      >
-                        {i + 1}
-                      </button>
-                    ))}
-                    <button
-                      onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-                      disabled={currentPage === totalPages}
-                      className="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50"
-                    >
-                      <ChevronRight className="h-5 w-5" />
-                    </button>
-                  </nav>
-                </div>
-              </div>
-            </div>
-          )}
         </div>
       )}
 
@@ -1164,16 +1137,16 @@ export default function LeadsPage() {
 
       {/* Bulk Assign Dialog */}
       {showBulkAssignDialog && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Assign Leads</h3>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg w-full max-w-md p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Assign Leads</h3>
             <p className="text-sm text-gray-600 mb-2">
               Assign {selectedLeadIds.size} lead{selectedLeadIds.size > 1 ? 's' : ''} to:
             </p>
             <select
               value={bulkAssignUser}
               onChange={(e) => setBulkAssignUser(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 mb-2"
+              className="h-8 w-full mb-2 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="">Select User...</option>
               {assignableUsers.map(user => (
@@ -1181,22 +1154,23 @@ export default function LeadsPage() {
               ))}
             </select>
             <div className="flex items-center space-x-3">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => {
                   setShowBulkAssignDialog(false);
                   setBulkAssignUser('');
                 }}
-                className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                className="flex-1"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleBulkAssign}
                 disabled={!bulkAssignUser}
-                className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+                className="flex-1"
               >
                 Assign
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -1204,16 +1178,16 @@ export default function LeadsPage() {
 
       {/* Bulk Status Change Dialog */}
       {showBulkStatusDialog && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Change Status</h3>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg w-full max-w-md p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Change Status</h3>
             <p className="text-sm text-gray-600 mb-2">
               Change status for {selectedLeadIds.size} lead{selectedLeadIds.size > 1 ? 's' : ''} to:
             </p>
             <select
               value={bulkStatus}
               onChange={(e) => setBulkStatus(e.target.value as Lead['status'])}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 mb-2"
+              className="h-8 w-full mb-2 rounded border border-gray-300 px-2 text-sm"
             >
               {LEAD_STATUSES.map(status => (
                 <option key={status} value={status}>
@@ -1222,18 +1196,19 @@ export default function LeadsPage() {
               ))}
             </select>
             <div className="flex items-center space-x-3">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setShowBulkStatusDialog(false)}
-                className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                className="flex-1"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleBulkStatusChange}
-                className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                className="flex-1"
               >
                 Update Status
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -1241,9 +1216,9 @@ export default function LeadsPage() {
 
       {/* Save Filter Dialog */}
       {showSaveFilterDialog && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Save Filter</h3>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg w-full max-w-md p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Save Filter</h3>
             <p className="text-sm text-gray-600 mb-2">
               Give your filter a name to save it for future use.
             </p>
@@ -1252,25 +1227,26 @@ export default function LeadsPage() {
               value={filterName}
               onChange={(e) => setFilterName(e.target.value)}
               placeholder="Filter name..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 mb-2"
+              className="h-8 w-full mb-2 rounded border border-gray-300 px-2 text-sm"
             />
             <div className="flex items-center space-x-3">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => {
                   setShowSaveFilterDialog(false);
                   setFilterName('');
                 }}
-                className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                className="flex-1"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSaveFilter}
                 disabled={!filterName.trim()}
-                className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+                className="flex-1"
               >
                 Save
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -1278,19 +1254,19 @@ export default function LeadsPage() {
 
       {/* Import Dialog */}
       {showImportDialog && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl p-3">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg w-full max-w-2xl p-3">
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-lg font-semibold text-gray-900">Import Leads</h3>
+              <h3 className="text-sm font-semibold text-gray-900">Import Leads</h3>
               <button
                 onClick={() => setShowImportDialog(false)}
                 className="text-gray-400 hover:text-gray-600"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
-              <Upload className="h-12 w-12 text-gray-400 mb-2" />
+            <div className="border-2 border-dashed border-gray-300 rounded-lg p-3 text-center">
+              <Upload className="h-5 w-5 text-gray-400 mb-2" />
               <p className="text-sm text-gray-600 mb-2">
                 Drag and drop your CSV or Excel file here, or click to browse
               </p>
@@ -1309,7 +1285,7 @@ export default function LeadsPage() {
               </label>
             </div>
             {importResult && (
-              <div className={`mt-4 rounded-lg border p-3 text-sm ${(importResult.failed ?? []).length ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-green-200 bg-green-50 text-green-900'}`}>
+              <div className={`mt-3 rounded-lg border p-3 text-sm ${(importResult.failed ?? []).length ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-green-200 bg-green-50 text-green-900'}`}>
                 <p className="font-medium">{importResult.created} lead(s) imported{(importResult.failed ?? []).length ? `, ${(importResult.failed ?? []).length} row(s) skipped` : ''}.</p>
                 {(importResult.failed ?? []).length > 0 && (
                   <ul className="mt-1 list-disc pl-5 max-h-32 overflow-y-auto">
@@ -1318,7 +1294,7 @@ export default function LeadsPage() {
                 )}
               </div>
             )}
-            <div className="mt-4 bg-blue-50 border border-blue-200 rounded-lg p-3">
+            <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
               <p className="text-sm text-blue-900 font-medium mb-2">Import Requirements:</p>
               <ul className="text-sm text-blue-700 space-y-1">
                 <li>- File must be in CSV format</li>
@@ -1333,7 +1309,7 @@ export default function LeadsPage() {
 
       {/* Keyboard Shortcuts Help */}
       {selectedLeadIds.size === 1 && (
-        <div className="fixed bottom-4 left-4 bg-gray-900 text-white text-xs rounded-lg p-3 shadow-lg">
+        <div className="fixed bottom-4 left-4 bg-gray-900 text-white text-xs rounded-lg p-3 shadow-xl">
           <p className="font-semibold mb-1">Keyboard Shortcuts:</p>
           <p>Press <kbd className="px-1 py-0.5 bg-gray-700 rounded">D</kbd> to Delete</p>
           <p>Press <kbd className="px-1 py-0.5 bg-gray-700 rounded">E</kbd> to Edit</p>
@@ -1343,65 +1319,62 @@ export default function LeadsPage() {
 
       {/* Lead Detail Modal - Enhanced View */}
       {showDetailModal && selectedLead && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl shadow-2xl w-full  max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
             {/* Header */}
-            <div className="flex items-center justify-between p-3 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-indigo-50">
-              <div className="flex items-center space-x-4">
-                <div className="h-12 w-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center">
-                  <User className="h-6 w-6 text-white" />
-                </div>
+            <div className="flex items-center justify-between p-3 border-b border-gray-200 bg-white">
+              <div className="flex items-center space-x-3">
                 <div>
-                  <h2 className="text-2xl font-bold text-gray-900">{selectedLead.name}</h2>
+                  <h2 className="text-base font-semibold text-gray-900">{selectedLead.name}</h2>
                   <p className="text-sm text-gray-600">{selectedLead.company}</p>
                 </div>
               </div>
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => setShowDetailModal(false)}
-                className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
               >
-                <X className="h-6 w-6" />
-              </button>
+                <X />
+              </Button>
             </div>
 
             {/* Content */}
             <div className="flex-1 overflow-y-auto p-3">
               {/* Status and Value Banner */}
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-                <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
-                  <p className="text-xs font-medium text-green-600 uppercase mb-1">Status</p>
-                  <span className={`inline-block px-3 py-1 text-sm font-semibold rounded-full ${statusColors[selectedLead.status]}`}>
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+                <div className="bg-white rounded-lg p-3 border border-gray-200">
+                  <p className="text-xs font-medium text-green-600 mb-1">Status</p>
+                  <span className={`inline-block px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[selectedLead.status]}`}>
                     {(selectedLead.status ?? '').charAt(0).toUpperCase() + (selectedLead.status ?? '').slice(1)}
                   </span>
                 </div>
-                <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-                  <p className="text-xs font-medium text-blue-600 uppercase mb-1">Deal Value</p>
-                  <p className="text-2xl font-bold text-blue-900">${(selectedLead.value ?? 0).toLocaleString()}</p>
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <p className="text-xs font-medium text-gray-600 mb-1">Deal Value</p>
+                  <p className="text-xl font-semibold text-gray-900">${(selectedLead.value ?? 0).toLocaleString()}</p>
                 </div>
-                <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
-                  <p className="text-xs font-medium text-purple-600 uppercase mb-1">Source</p>
-                  <p className="text-lg font-semibold text-purple-900">{selectedLead.source}</p>
+                <div className="bg-white rounded-lg p-3 border border-gray-200">
+                  <p className="text-xs font-medium text-purple-600 mb-1">Source</p>
+                  <p className="text-base font-semibold text-purple-900">{selectedLead.source}</p>
                 </div>
-                <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
-                  <p className="text-xs font-medium text-orange-600 uppercase mb-1">Assigned To</p>
-                  <p className="text-lg font-semibold text-orange-900">{selectedLead.assignedTo}</p>
+                <div className="bg-white rounded-lg p-3 border border-gray-200">
+                  <p className="text-xs font-medium text-orange-600 mb-1">Assigned To</p>
+                  <p className="text-base font-semibold text-orange-900">{selectedLead.assignedTo}</p>
                 </div>
               </div>
 
               {/* Basic Information */}
-              <div className="mb-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <User className="h-5 w-5 mr-2 text-blue-600" />
+              <div className="mb-2">
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Basic Information
                 </h3>
                 <div className="bg-gray-50 rounded-lg p-3">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">Full Name</p>
+                      <p className="text-xs font-medium text-gray-500 mb-1">Full Name</p>
                       <p className="text-sm font-semibold text-gray-900">{selectedLead.name}</p>
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">Job Title</p>
+                      <p className="text-xs font-medium text-gray-500 mb-1">Job Title</p>
                       <p className="text-sm text-gray-900">-</p>
                     </div>
                   </div>
@@ -1409,27 +1382,26 @@ export default function LeadsPage() {
               </div>
 
               {/* Company Information */}
-              <div className="mb-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <Building2 className="h-5 w-5 mr-2 text-blue-600" />
+              <div className="mb-2">
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Company Information
                 </h3>
                 <div className="bg-gray-50 rounded-lg p-3">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">Company Name</p>
+                      <p className="text-xs font-medium text-gray-500 mb-1">Company Name</p>
                       <p className="text-sm font-semibold text-gray-900">{selectedLead.company}</p>
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">Website</p>
+                      <p className="text-xs font-medium text-gray-500 mb-1">Website</p>
                       <p className="text-sm text-gray-900">-</p>
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">Industry</p>
+                      <p className="text-xs font-medium text-gray-500 mb-1">Industry</p>
                       <p className="text-sm text-gray-900">-</p>
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">Company Size</p>
+                      <p className="text-xs font-medium text-gray-500 mb-1">Company Size</p>
                       <p className="text-sm text-gray-900">-</p>
                     </div>
                   </div>
@@ -1437,33 +1409,32 @@ export default function LeadsPage() {
               </div>
 
               {/* Contact Information */}
-              <div className="mb-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <Phone className="h-5 w-5 mr-2 text-blue-600" />
+              <div className="mb-2">
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Contact Information
                 </h3>
                 <div className="bg-gray-50 rounded-lg p-3">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     <div className="flex items-start space-x-3">
-                      <Mail className="h-5 w-5 text-gray-400 mt-0.5" />
+                      <Mail className="h-4 w-4 text-gray-400 mt-0.5" />
                       <div className="flex-1">
-                        <p className="text-xs font-medium text-gray-500 uppercase">Email</p>
+                        <p className="text-xs font-medium text-gray-500">Email</p>
                         <a href={`mailto:${selectedLead.email}`} className="text-sm text-blue-600 hover:underline break-all">{selectedLead.email}</a>
                       </div>
                     </div>
                     <div className="flex items-start space-x-3">
-                      <Phone className="h-5 w-5 text-gray-400 mt-0.5" />
+                      <Phone className="h-4 w-4 text-gray-400 mt-0.5" />
                       <div className="flex-1">
-                        <p className="text-xs font-medium text-gray-500 uppercase">Phone</p>
+                        <p className="text-xs font-medium text-gray-500">Phone</p>
                         <a href={`tel:${selectedLead.phone}`} className="text-sm text-blue-600 hover:underline">{selectedLead.phone}</a>
                       </div>
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">Mobile</p>
+                      <p className="text-xs font-medium text-gray-500 mb-1">Mobile</p>
                       <p className="text-sm text-gray-900">-</p>
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">Fax</p>
+                      <p className="text-xs font-medium text-gray-500 mb-1">Fax</p>
                       <p className="text-sm text-gray-900">-</p>
                     </div>
                   </div>
@@ -1471,31 +1442,30 @@ export default function LeadsPage() {
               </div>
 
               {/* Address Information */}
-              <div className="mb-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <Building2 className="h-5 w-5 mr-2 text-blue-600" />
+              <div className="mb-2">
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Address
                 </h3>
                 <div className="bg-gray-50 rounded-lg p-3">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     <div className="md:col-span-2">
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">Street Address</p>
+                      <p className="text-xs font-medium text-gray-500 mb-1">Street Address</p>
                       <p className="text-sm text-gray-900">-</p>
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">City</p>
+                      <p className="text-xs font-medium text-gray-500 mb-1">City</p>
                       <p className="text-sm text-gray-900">-</p>
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">State/Province</p>
+                      <p className="text-xs font-medium text-gray-500 mb-1">State/Province</p>
                       <p className="text-sm text-gray-900">-</p>
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">Postal Code</p>
+                      <p className="text-xs font-medium text-gray-500 mb-1">Postal Code</p>
                       <p className="text-sm text-gray-900">-</p>
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">Country</p>
+                      <p className="text-xs font-medium text-gray-500 mb-1">Country</p>
                       <p className="text-sm text-gray-900">-</p>
                     </div>
                   </div>
@@ -1503,37 +1473,36 @@ export default function LeadsPage() {
               </div>
 
               {/* Lead Details */}
-              <div className="mb-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <TrendingUp className="h-5 w-5 mr-2 text-blue-600" />
+              <div className="mb-2">
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Lead Details
                 </h3>
                 <div className="bg-gray-50 rounded-lg p-3">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">Lead Status</p>
-                      <span className={`inline-block px-3 py-1 text-xs font-semibold rounded-full ${statusColors[selectedLead.status]}`}>
+                      <p className="text-xs font-medium text-gray-500 mb-1">Lead Status</p>
+                      <span className={`inline-block px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[selectedLead.status]}`}>
                         {(selectedLead.status ?? '').charAt(0).toUpperCase() + (selectedLead.status ?? '').slice(1)}
                       </span>
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">Lead Rating</p>
+                      <p className="text-xs font-medium text-gray-500 mb-1">Lead Rating</p>
                       <p className="text-sm text-gray-900">-</p>
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">Lead Source</p>
+                      <p className="text-xs font-medium text-gray-500 mb-1">Lead Source</p>
                       <p className="text-sm font-semibold text-gray-900">{selectedLead.source}</p>
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">Sub-Source</p>
+                      <p className="text-xs font-medium text-gray-500 mb-1">Sub-Source</p>
                       <p className="text-sm text-gray-900">-</p>
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">Referred By</p>
+                      <p className="text-xs font-medium text-gray-500 mb-1">Referred By</p>
                       <p className="text-sm text-gray-900">-</p>
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">Campaign</p>
+                      <p className="text-xs font-medium text-gray-500 mb-1">Campaign</p>
                       <p className="text-sm text-gray-900">-</p>
                     </div>
                   </div>
@@ -1541,27 +1510,26 @@ export default function LeadsPage() {
               </div>
 
               {/* Opportunity Information */}
-              <div className="mb-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <TrendingUp className="h-5 w-5 mr-2 text-blue-600" />
+              <div className="mb-2">
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Opportunity Information
                 </h3>
                 <div className="bg-gray-50 rounded-lg p-3">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">Estimated Value</p>
-                      <p className="text-lg font-bold text-blue-900">${(selectedLead.value ?? 0).toLocaleString()}</p>
+                      <p className="text-xs font-medium text-gray-500 mb-1">Estimated Value</p>
+                      <p className="text-base font-semibold text-blue-900">${(selectedLead.value ?? 0).toLocaleString()}</p>
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">Expected Close Date</p>
+                      <p className="text-xs font-medium text-gray-500 mb-1">Expected Close Date</p>
                       <p className="text-sm text-gray-900">-</p>
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">Win Probability</p>
+                      <p className="text-xs font-medium text-gray-500 mb-1">Win Probability</p>
                       <p className="text-sm text-gray-900">-</p>
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">Product Interest</p>
+                      <p className="text-xs font-medium text-gray-500 mb-1">Product Interest</p>
                       <p className="text-sm text-gray-900">-</p>
                     </div>
                   </div>
@@ -1569,23 +1537,22 @@ export default function LeadsPage() {
               </div>
 
               {/* Social Media */}
-              <div className="mb-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <Globe className="h-5 w-5 mr-2 text-blue-600" />
+              <div className="mb-2">
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Social Media
                 </h3>
                 <div className="bg-gray-50 rounded-lg p-3">
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">LinkedIn</p>
+                      <p className="text-xs font-medium text-gray-500 mb-1">LinkedIn</p>
                       <p className="text-sm text-gray-900">-</p>
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">Twitter</p>
+                      <p className="text-xs font-medium text-gray-500 mb-1">Twitter</p>
                       <p className="text-sm text-gray-900">-</p>
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">Facebook</p>
+                      <p className="text-xs font-medium text-gray-500 mb-1">Facebook</p>
                       <p className="text-sm text-gray-900">-</p>
                     </div>
                   </div>
@@ -1593,12 +1560,11 @@ export default function LeadsPage() {
               </div>
 
               {/* Lead Progress Tracker */}
-              <div className="mb-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <TrendingUp className="h-5 w-5 mr-2 text-blue-600" />
+              <div className="mb-2">
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Lead Progress
                 </h3>
-                <div className="bg-gradient-to-br from-gray-50 to-blue-50 rounded-lg p-3">
+                <div className="bg-white border border-gray-200 rounded-lg p-3">
                   {/* Progress Stages */}
                   <div className="relative">
                     <div className="flex items-center justify-between">
@@ -1610,7 +1576,7 @@ export default function LeadsPage() {
                           <div key={stage.id} className="flex items-center flex-1">
                             <div className="flex flex-col items-center relative z-10">
                               {/* Stage Icon */}
-                              <div className={`h-12 w-12 rounded-full flex items-center justify-center border-2 transition-all ${
+                              <div className={`h-12 w-12 rounded-full flex items-center justify-center border-2 ${
                                 stage.status === 'completed'
                                   ? 'bg-green-500 border-green-600'
                                   : stage.status === 'current'
@@ -1652,34 +1618,33 @@ export default function LeadsPage() {
               </div>
 
               {/* Activity Timeline */}
-              <div className="mb-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <Activity className="h-5 w-5 mr-2 text-blue-600" />
+              <div className="mb-2">
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Activity Timeline
                 </h3>
                 <div className="bg-gray-50 rounded-lg p-3">
                   {/* Add Activity Actions */}
                   <div className="mb-2 flex flex-wrap gap-2">
-                    <button onClick={() => setActivityDialog('call')} className="flex items-center space-x-1 px-3 py-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors text-sm font-medium">
-                      <PhoneCall className="h-4 w-4" />
+                    <Button variant="outline" size="sm" onClick={() => setActivityDialog('call')}>
+                      <PhoneCall />
                       <span>Log Call</span>
-                    </button>
-                    <button onClick={() => setActivityDialog('email')} className="flex items-center space-x-1 px-3 py-1.5 bg-purple-50 text-purple-600 hover:bg-purple-100 rounded-lg transition-colors text-sm font-medium">
-                      <Mail className="h-4 w-4" />
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={() => setActivityDialog('email')}>
+                      <Mail />
                       <span>Log Email</span>
-                    </button>
-                    <button onClick={() => setActivityDialog('meeting')} className="flex items-center space-x-1 px-3 py-1.5 bg-green-50 text-green-600 hover:bg-green-100 rounded-lg transition-colors text-sm font-medium">
-                      <Calendar className="h-4 w-4" />
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={() => setActivityDialog('meeting')}>
+                      <Calendar />
                       <span>Schedule Meeting</span>
-                    </button>
-                    <button onClick={() => setActivityDialog('note')} className="flex items-center space-x-1 px-3 py-1.5 bg-yellow-50 text-yellow-600 hover:bg-yellow-100 rounded-lg transition-colors text-sm font-medium">
-                      <FileText className="h-4 w-4" />
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={() => setActivityDialog('note')}>
+                      <FileText />
                       <span>Add Note</span>
-                    </button>
+                    </Button>
                   </div>
 
                   {/* Activities List */}
-                  <div className="space-y-3 max-h-96 overflow-y-auto">
+                  <div className="space-y-2 max-h-96 overflow-y-auto">
                     {selectedLeadActivities
                       .filter(activity => activity.leadId === selectedLead.id)
                       .map((activity, index) => {
@@ -1695,15 +1660,15 @@ export default function LeadsPage() {
 
                             <div className="flex items-start space-x-3">
                               {/* Activity Icon */}
-                              <div className={`h-10 w-10 rounded-full flex items-center justify-center border-2 flex-shrink-0 ${activityColors[activity.type]}`}>
-                                <ActivityIcon className="h-5 w-5" />
+                              <div className="flex-shrink-0 text-gray-400">
+                                <ActivityIcon className="h-4 w-4" />
                               </div>
 
                               {/* Activity Content */}
-                              <div className="flex-1 bg-white rounded-lg p-3 border border-gray-200 hover:shadow-md transition-shadow">
+                              <div className="flex-1 bg-white rounded-lg p-3 border border-gray-200">
                                 <div className="flex items-start justify-between mb-1">
                                   <div>
-                                    <h4 className="text-sm font-bold text-gray-900">{activity.title}</h4>
+                                    <h4 className="text-sm font-semibold text-gray-900">{activity.title}</h4>
                                     <p className="text-xs text-gray-500 mt-0.5">
                                       by {activity.performedBy} • {activity.timestamp}
                                     </p>
@@ -1757,36 +1722,35 @@ export default function LeadsPage() {
 
               {/* Quick Stats */}
               <div>
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <Clock className="h-5 w-5 mr-2 text-blue-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
                   Key Dates
                 </h3>
                 <div className="bg-gray-50 rounded-lg p-3">
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                     <div className="flex items-start space-x-3">
-                      <div className="h-8 w-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
-                        <Calendar className="h-4 w-4 text-blue-600" />
+                      <div className="flex-shrink-0 text-gray-400">
+                        <Calendar className="h-4 w-4" />
                       </div>
                       <div>
-                        <p className="text-xs font-medium text-gray-500 uppercase">Created</p>
+                        <p className="text-xs font-medium text-gray-500">Created</p>
                         <p className="text-sm font-semibold text-gray-900">{selectedLead.createdAt}</p>
                       </div>
                     </div>
                     <div className="flex items-start space-x-3">
-                      <div className="h-8 w-8 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
-                        <PhoneCall className="h-4 w-4 text-green-600" />
+                      <div className="flex-shrink-0 text-gray-400">
+                        <PhoneCall className="h-4 w-4" />
                       </div>
                       <div>
-                        <p className="text-xs font-medium text-gray-500 uppercase">Last Contact</p>
+                        <p className="text-xs font-medium text-gray-500">Last Contact</p>
                         <p className="text-sm font-semibold text-gray-900">{selectedLead.lastContact}</p>
                       </div>
                     </div>
                     <div className="flex items-start space-x-3">
-                      <div className="h-8 w-8 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0">
-                        <Activity className="h-4 w-4 text-purple-600" />
+                      <div className="flex-shrink-0 text-gray-400">
+                        <Activity className="h-4 w-4" />
                       </div>
                       <div>
-                        <p className="text-xs font-medium text-gray-500 uppercase">Activities</p>
+                        <p className="text-xs font-medium text-gray-500">Activities</p>
                         <p className="text-sm font-semibold text-gray-900">{selectedLeadActivities.filter(a => a.leadId === selectedLead.id).length} Total</p>
                       </div>
                     </div>
@@ -1797,20 +1761,19 @@ export default function LeadsPage() {
 
             {/* Footer Actions */}
             <div className="flex items-center justify-between p-3 border-t border-gray-200 bg-gray-50">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setShowDetailModal(false)}
-                className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-white transition-colors"
               >
                 Close
-              </button>
+              </Button>
               <div className="flex items-center space-x-3">
-                <button
+                <Button
                   onClick={() => router.push(`/crm/leads/edit/${selectedLead.id}`)}
-                  className="flex items-center space-x-2 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
                 >
-                  <Edit className="h-4 w-4" />
+                  <Edit />
                   <span>Edit Lead</span>
-                </button>
+                </Button>
                 <a
                   href={selectedLead.email ? `mailto:${selectedLead.email}` : undefined}
                   aria-disabled={!selectedLead.email}

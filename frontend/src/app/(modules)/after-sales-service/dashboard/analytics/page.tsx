@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -36,7 +38,7 @@ const RENEWAL_COLORS: Record<string, { bar: string; bg: string }> = {
   Renewed: { bar: 'bg-green-500', bg: 'bg-green-50' },
   'Not Renewed': { bar: 'bg-red-500', bg: 'bg-red-50' },
 };
-const TYPE_HEX = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#06B6D4'];
+const TYPE_HEX = ['var(--chart-1)', 'var(--chart-4)', 'var(--chart-2)', 'var(--chart-6)', 'var(--chart-3)', 'var(--chart-7)'];
 const TYPE_BG = ['bg-blue-500', 'bg-green-500', 'bg-yellow-500', 'bg-red-500', 'bg-violet-500', 'bg-cyan-500'];
 
 const formatCurrency = (amount: number) =>
@@ -192,10 +194,10 @@ export default function AnalyticsDashboard() {
   const hasActivity = sla.some((d) => d.requests > 0) || totalJobs > 0 || totalContracts > 0 || sat.some((s) => s.npsResponses + s.csatResponses > 0);
 
   return (
-    <div className="p-6 space-y-3 w-full">
+    <div className="p-3 space-y-2">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Analytics Dashboard</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Analytics Dashboard</h1>
           <p className="text-sm text-gray-500 mt-1">
             Service requests, field jobs, contracts and feedback
             {data ? ` from ${dateText(data.from, 'en-IN')}` : ''}
@@ -208,7 +210,7 @@ export default function AnalyticsDashboard() {
               aria-label="Period"
               value={months}
               onChange={(e) => setMonths(Number(e.target.value))}
-              className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               {RANGES.map((r) => (
                 <option key={r.label} value={r.months}>
@@ -217,33 +219,32 @@ export default function AnalyticsDashboard() {
               ))}
             </select>
           </div>
-          <button
+          <Button
+            variant="outline"
             onClick={() => load(months)}
             disabled={loading}
-            className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             Refresh
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={exportReport}
             disabled={!data || loading}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 disabled:opacity-50"
           >
-            <Download className="w-4 h-4" />
+            <Download />
             Export Report
-          </button>
+          </Button>
         </div>
       </div>
 
       {loading && !data && (
-        <div className="flex items-center justify-center py-20 text-gray-500">
-          <Loader2 className="w-6 h-6 animate-spin mr-2" /> Loading analytics…
+        <div className="flex items-center justify-center py-6 text-gray-500">
+          <Loader2 className="w-4 h-4 animate-spin mr-2" /> Loading analytics…
         </div>
       )}
 
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg p-4 flex items-center justify-between">
+        <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg p-3 flex items-center justify-between">
           <span>{error}</span>
           <button onClick={() => load(months)} className="text-sm font-medium underline">
             Try again
@@ -252,8 +253,8 @@ export default function AnalyticsDashboard() {
       )}
 
       {data && !hasActivity && !loading && (
-        <div className="bg-white border border-gray-200 rounded-lg p-8 text-center text-gray-600">
-          <BarChart3 className="w-10 h-10 mx-auto text-gray-300 mb-2" />
+        <div className="bg-white border border-gray-200 rounded-lg p-3 text-center text-gray-600">
+          <BarChart3 className="w-5 h-5 mx-auto text-gray-300 mb-2" />
           No after-sales activity in this period yet. Figures appear here as service requests, field jobs, contracts
           and feedback are recorded.
           <div className="mt-3">
@@ -272,7 +273,7 @@ export default function AnalyticsDashboard() {
                 <span className="text-sm text-gray-600">Response SLA</span>
                 <Clock className="w-4 h-4 text-blue-600" />
               </div>
-              <div className="text-2xl font-bold text-gray-900">{kpis.response === null ? '—' : `${kpis.response}%`}</div>
+              <div className="text-xl font-semibold text-gray-900">{kpis.response === null ? '—' : `${kpis.response}%`}</div>
               <Trend value={kpis.responseTrend} unit=" pts" />
             </div>
             <div className="bg-white p-3 rounded-lg border border-gray-200">
@@ -280,7 +281,7 @@ export default function AnalyticsDashboard() {
                 <span className="text-sm text-gray-600">Resolution SLA</span>
                 <CheckCircle2 className="w-4 h-4 text-green-600" />
               </div>
-              <div className="text-2xl font-bold text-gray-900">
+              <div className="text-xl font-semibold text-gray-900">
                 {kpis.resolution === null ? '—' : `${kpis.resolution}%`}
               </div>
               <Trend value={kpis.resolutionTrend} unit=" pts" />
@@ -290,7 +291,7 @@ export default function AnalyticsDashboard() {
                 <span className="text-sm text-gray-600">NPS Score</span>
                 <Activity className="w-4 h-4 text-purple-600" />
               </div>
-              <div className="text-2xl font-bold text-gray-900">{kpis.nps ?? '—'}</div>
+              <div className="text-xl font-semibold text-gray-900">{kpis.nps ?? '—'}</div>
               <Trend value={kpis.npsTrend} unit="" />
             </div>
             <div className="bg-white p-3 rounded-lg border border-gray-200">
@@ -298,7 +299,7 @@ export default function AnalyticsDashboard() {
                 <span className="text-sm text-gray-600">Avg Response Time</span>
                 <Clock className="w-4 h-4 text-orange-600" />
               </div>
-              <div className="text-2xl font-bold text-gray-900">
+              <div className="text-xl font-semibold text-gray-900">
                 {kpis.avgResponse === null ? '—' : `${Number(kpis.avgResponse ?? 0).toFixed(1)}h`}
               </div>
               <div className="text-xs text-gray-500 mt-1">Latest month with acknowledged requests</div>
@@ -306,16 +307,16 @@ export default function AnalyticsDashboard() {
           </div>
 
           <div className="bg-white p-3 rounded-lg border border-gray-200">
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between mb-2">
               <div>
-                <h2 className="text-lg font-semibold text-gray-900">SLA Performance Trend</h2>
+                <h2 className="text-base font-semibold text-gray-900">SLA Performance Trend</h2>
                 <p className="text-sm text-gray-500 mt-1">Share of requests that met the response and resolution SLA</p>
               </div>
-              <BarChart3 className="w-5 h-5 text-gray-400" />
+              <BarChart3 className="w-4 h-4 text-gray-400" />
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div>
-                <div className="text-sm font-medium text-gray-700 mb-8">Response Time SLA Compliance</div>
+                <div className="text-sm font-medium text-gray-700 mb-2">Response Time SLA Compliance</div>
                 <Bars
                   data={sla.map((d) => ({ label: d.month, value: d.responseTimeSLA }))}
                   max={100}
@@ -325,7 +326,7 @@ export default function AnalyticsDashboard() {
                 />
               </div>
               <div>
-                <div className="text-sm font-medium text-gray-700 mb-8">Resolution Time SLA Compliance</div>
+                <div className="text-sm font-medium text-gray-700 mb-2">Resolution Time SLA Compliance</div>
                 <Bars
                   data={sla.map((d) => ({ label: d.month, value: d.resolutionTimeSLA }))}
                   max={100}
@@ -337,24 +338,24 @@ export default function AnalyticsDashboard() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
             <div className="bg-white p-3 rounded-lg border border-gray-200">
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center justify-between mb-2">
                 <div>
-                  <h2 className="text-lg font-semibold text-gray-900">Contract Renewal Pipeline</h2>
+                  <h2 className="text-base font-semibold text-gray-900">Contract Renewal Pipeline</h2>
                   <p className="text-sm text-gray-500 mt-1">Expiring in the next 60 days, renewals and lapses</p>
                 </div>
-                <Activity className="w-5 h-5 text-gray-400" />
+                <Activity className="w-4 h-4 text-gray-400" />
               </div>
               {totalContracts === 0 ? (
-                <p className="text-sm text-gray-500 py-6 text-center">No contracts are due for renewal.</p>
+                <p className="text-sm text-gray-500 py-3 text-center">No contracts are due for renewal.</p>
               ) : (
                 <div className="space-y-2">
                   {renewals.map((item) => {
                     const share = (item.count / totalContracts) * 100;
                     const c = RENEWAL_COLORS[item.status] ?? { bar: 'bg-gray-500', bg: 'bg-gray-50' };
                     return (
-                      <div key={item.status} className={`p-4 rounded-lg ${c.bg}`}>
+                      <div key={item.status} className={`p-3 rounded-lg ${c.bg}`}>
                         <div className="flex items-center justify-between mb-2">
                           <span className="text-sm font-medium text-gray-900">{item.status}</span>
                           <span className="text-sm font-semibold text-gray-900">{item.count} contracts</span>
@@ -374,18 +375,18 @@ export default function AnalyticsDashboard() {
             </div>
 
             <div className="bg-white p-3 rounded-lg border border-gray-200">
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center justify-between mb-2">
                 <div>
-                  <h2 className="text-lg font-semibold text-gray-900">Service Type Breakdown</h2>
+                  <h2 className="text-base font-semibold text-gray-900">Service Type Breakdown</h2>
                   <p className="text-sm text-gray-500 mt-1">Field jobs scheduled in the period, by type</p>
                 </div>
-                <PieChart className="w-5 h-5 text-gray-400" />
+                <PieChart className="w-4 h-4 text-gray-400" />
               </div>
               {totalJobs === 0 ? (
-                <p className="text-sm text-gray-500 py-6 text-center">No field jobs in this period.</p>
+                <p className="text-sm text-gray-500 py-3 text-center">No field jobs in this period.</p>
               ) : (
                 <>
-                  <div className="flex items-center justify-center mb-3">
+                  <div className="flex items-center justify-center mb-2">
                     <div
                       className="relative w-48 h-48 rounded-full"
                       style={{
@@ -400,13 +401,13 @@ export default function AnalyticsDashboard() {
                     >
                       <div className="absolute inset-8 bg-white rounded-full flex items-center justify-center">
                         <div className="text-center">
-                          <div className="text-2xl font-bold text-gray-900">{totalJobs}</div>
+                          <div className="text-xl font-semibold text-gray-900">{totalJobs}</div>
                           <div className="text-xs text-gray-500">Total Jobs</div>
                         </div>
                       </div>
                     </div>
                   </div>
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {types.map((item, i) => (
                       <div key={item.type} className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
@@ -422,9 +423,9 @@ export default function AnalyticsDashboard() {
                       </div>
                     ))}
                   </div>
-                  <div className="mt-4 pt-4 border-t border-gray-200 flex items-center justify-between">
+                  <div className="mt-3 pt-3 border-t border-gray-200 flex items-center justify-between">
                     <span className="text-sm font-medium text-gray-700">Total job value</span>
-                    <span className="text-lg font-bold text-gray-900">
+                    <span className="text-base font-semibold text-gray-900">
                       {formatCurrency(types.reduce((s, t) => s + (Number(t.revenue) || 0), 0))}
                     </span>
                   </div>
@@ -434,44 +435,44 @@ export default function AnalyticsDashboard() {
           </div>
 
           <div className="bg-white p-3 rounded-lg border border-gray-200">
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between mb-2">
               <div>
-                <h2 className="text-lg font-semibold text-gray-900">Engineer Performance Leaderboard</h2>
+                <h2 className="text-base font-semibold text-gray-900">Engineer Performance Leaderboard</h2>
                 <p className="text-sm text-gray-500 mt-1">Jobs completed in the period, ratings and SLA compliance</p>
               </div>
-              <Users className="w-5 h-5 text-gray-400" />
+              <Users className="w-4 h-4 text-gray-400" />
             </div>
             {engineers.length === 0 ? (
-              <p className="text-sm text-gray-500 py-6 text-center">No engineer activity in this period.</p>
+              <p className="text-sm text-gray-500 py-3 text-center">No engineer activity in this period.</p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead className="bg-gray-50 border-y border-gray-200">
+                <DataGrid emptyText={null}>
+                  <thead>
                     <tr>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Rank</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Engineer</th>
-                      <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Jobs Completed</th>
-                      <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Avg Resolution Time</th>
-                      <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Customer Rating</th>
-                      <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">SLA Compliance</th>
+                      <th>Rank</th>
+                      <th>Engineer</th>
+                      <th className="text-center">Jobs Completed</th>
+                      <th className="text-center">Avg Resolution Time</th>
+                      <th className="text-center">Customer Rating</th>
+                      <th className="text-center">SLA Compliance</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-200">
+                  <tbody>
                     {engineers.map((e, index) => (
-                      <tr key={e.engineerId} className="hover:bg-gray-50">
-                        <td className="px-4 py-3 text-sm font-medium text-gray-600">{index + 1}</td>
-                        <td className="px-4 py-3">
-                          <div className="text-sm font-medium text-gray-900">{e.engineerName}</div>
+                      <tr key={e.engineerId}>
+                        <td className="font-medium text-gray-600">{index + 1}</td>
+                        <td>
+                          <div className="font-medium text-gray-900">{e.engineerName}</div>
                           <div className="text-xs text-gray-500">{e.engineerId}</div>
                         </td>
-                        <td className="px-4 py-3 text-center text-sm font-semibold text-gray-900">{e.completedJobs}</td>
-                        <td className="px-4 py-3 text-center text-sm text-gray-600">{Number(e.avgResolutionTime ?? 0).toFixed(1)}h</td>
-                        <td className="px-4 py-3 text-center text-sm font-medium text-gray-900">
-                          {e.customerRating ? `${Number(e.customerRating ?? 0).toFixed(1)} ⭐` : '—'}
+                        <td className="text-center font-semibold text-gray-900">{e.completedJobs}</td>
+                        <td className="text-center text-gray-600">{Number(e.avgResolutionTime ?? 0).toFixed(1)}h</td>
+                        <td className="text-center font-medium text-gray-900">
+                          {e.customerRating ? `${Number(e.customerRating ?? 0).toFixed(1)} ` : '—'}
                         </td>
-                        <td className="px-4 py-3">
+                        <td>
                           {e.slaCompliance === null ? (
-                            <div className="text-center text-sm text-gray-400">—</div>
+                            <div className="text-center text-gray-400">—</div>
                           ) : (
                             <div className="flex items-center justify-center gap-2">
                               <div className="w-16 bg-gray-200 rounded-full h-2">
@@ -482,29 +483,29 @@ export default function AnalyticsDashboard() {
                                   style={{ width: `${e.slaCompliance}%` }}
                                 />
                               </div>
-                              <span className="text-sm font-medium text-gray-900">{e.slaCompliance}%</span>
+                              <span className="font-medium text-gray-900">{e.slaCompliance}%</span>
                             </div>
                           )}
                         </td>
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
             )}
           </div>
 
           <div className="bg-white p-3 rounded-lg border border-gray-200">
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between mb-2">
               <div>
-                <h2 className="text-lg font-semibold text-gray-900">Customer Satisfaction Trends</h2>
+                <h2 className="text-base font-semibold text-gray-900">Customer Satisfaction Trends</h2>
                 <p className="text-sm text-gray-500 mt-1">NPS answers, service ratings and the share of closed requests rated</p>
               </div>
-              <Activity className="w-5 h-5 text-gray-400" />
+              <Activity className="w-4 h-4 text-gray-400" />
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
               <div>
-                <h3 className="text-sm font-medium text-gray-700 mb-8">Net Promoter Score (-100 to 100)</h3>
+                <h3 className="text-sm font-medium text-gray-700 mb-2">Net Promoter Score (-100 to 100)</h3>
                 <Bars
                   data={sat.map((d) => ({ label: d.month, value: d.npsScore === null ? null : d.npsScore + 100 }))}
                   max={200}
@@ -514,7 +515,7 @@ export default function AnalyticsDashboard() {
                 />
               </div>
               <div>
-                <h3 className="text-sm font-medium text-gray-700 mb-8">Customer Satisfaction (1 to 5)</h3>
+                <h3 className="text-sm font-medium text-gray-700 mb-2">Customer Satisfaction (1 to 5)</h3>
                 <Bars
                   data={sat.map((d) => ({ label: d.month, value: d.csatScore }))}
                   max={5}
@@ -524,7 +525,7 @@ export default function AnalyticsDashboard() {
                 />
               </div>
               <div>
-                <h3 className="text-sm font-medium text-gray-700 mb-8">Rating Response Rate</h3>
+                <h3 className="text-sm font-medium text-gray-700 mb-2">Rating Response Rate</h3>
                 <Bars
                   data={sat.map((d) => ({ label: d.month, value: d.responseRate }))}
                   max={100}
@@ -534,20 +535,20 @@ export default function AnalyticsDashboard() {
                 />
               </div>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-6 pt-6 border-t border-gray-200">
-              <div className="bg-purple-50 p-3 rounded-lg">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-3 pt-3 border-t border-gray-200">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="text-sm text-gray-600 mb-1">Current NPS</div>
-                <div className="text-2xl font-bold text-purple-600">{kpis.nps ?? '—'}</div>
+                <div className="text-xl font-semibold text-gray-900">{kpis.nps ?? '—'}</div>
               </div>
-              <div className="bg-indigo-50 p-3 rounded-lg">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="text-sm text-gray-600 mb-1">Current CSAT</div>
-                <div className="text-2xl font-bold text-indigo-600">
+                <div className="text-xl font-semibold text-gray-900">
                   {kpis.csat === null ? '—' : `${Number(kpis.csat ?? 0).toFixed(1)} / 5.0`}
                 </div>
               </div>
-              <div className="bg-teal-50 p-3 rounded-lg">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="text-sm text-gray-600 mb-1">Response Rate</div>
-                <div className="text-2xl font-bold text-teal-600">
+                <div className="text-xl font-semibold text-gray-900">
                   {kpis.responseRate === null ? '—' : `${kpis.responseRate}%`}
                 </div>
               </div>
@@ -556,7 +557,7 @@ export default function AnalyticsDashboard() {
 
           {error === null && renewals[0]?.count > 0 && (
             <div className="bg-orange-50 p-3 rounded-lg border border-orange-200 flex items-center gap-3">
-              <AlertCircle className="w-5 h-5 text-orange-600" />
+              <AlertCircle className="w-4 h-4 text-orange-600" />
               <span className="text-sm text-gray-700">
                 {renewals[0].count} contract{renewals[0].count === 1 ? '' : 's'} worth {formatCurrency(renewals[0].value)}{' '}
                 expire in the next 60 days.{' '}

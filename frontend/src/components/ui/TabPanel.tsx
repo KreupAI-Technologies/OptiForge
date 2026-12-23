@@ -87,17 +87,12 @@ export const TabPanel: React.FC<TabPanelProps> = ({
               ${config.tab}
               ${isActive ? config.activeTab : 'text-gray-600'}
               ${fullWidth ? 'flex-1' : ''}
-              ${tab.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
-              font-medium transition-all duration-200
-              flex items-center justify-center gap-2
-            `}
+              ${tab.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'} font-medium flex items-center justify-center gap-2`}
           >
             {Icon && <Icon className="h-4 w-4" />}
             <span>{tab.label}</span>
             {tab.count !== undefined && (
-              <span className={`
-                ml-1 px-2 py-0.5 text-xs font-semibold rounded-full
-                ${isActive
+              <span className={`ml-1 px-1.5 py-0.5 text-xs font-semibold rounded ${isActive
                   ? 'bg-blue-100 text-blue-700'
                   : 'bg-gray-200 text-gray-700'
                 }
@@ -106,7 +101,7 @@ export const TabPanel: React.FC<TabPanelProps> = ({
               </span>
             )}
             {tab.badge && (
-              <span className="ml-1 px-1.5 py-0.5 text-xs font-semibold bg-red-500 text-white rounded-full">
+              <span className="ml-1 px-1.5 py-0.5 text-xs font-semibold bg-red-500 text-white rounded">
                 {tab.badge}
               </span>
             )}

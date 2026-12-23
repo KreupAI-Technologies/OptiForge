@@ -95,28 +95,28 @@ export default function ScheduleSiteVisitPage() {
   };
 
   return (
-    <div className="w-full h-screen overflow-y-auto overflow-x-hidden bg-gray-50 flex flex-col">
+    <div className="w-full h-screen overflow-y-auto overflow-x-hidden flex flex-col">
       {!projectId ? (
-        <div className="w-full py-2 space-y-6">
-          <div className="flex items-center gap-2 mb-3">
+        <div className="w-full py-2 space-y-2">
+          <div className="flex items-center gap-2 mb-2">
             <Button variant="ghost" onClick={() => router.back()} className="p-0 hover:bg-transparent">
-              <ArrowLeft className="w-6 h-6 text-gray-600" />
+              <ArrowLeft className="w-4 h-4 text-gray-600" />
             </Button>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Select Project for Site Visit</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Select Project for Site Visit</h1>
               <p className="text-sm text-gray-500">Choose a project to coordinate site access</p>
             </div>
           </div>
 
           {loading ? (
-            <div className="flex flex-col items-center justify-center py-20">
+            <div className="flex flex-col items-center justify-center py-6">
               <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
-              <p className="mt-4 text-gray-500">Loading projects...</p>
+              <p className="mt-3 text-gray-500">Loading projects...</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
               {projects.map((project) => (
-                <Card key={project.id} className="hover:shadow-md transition-shadow">
+                <Card key={project.id}>
                   <CardHeader className="pb-3">
                     <div className="flex justify-between items-start">
                       <Badge variant="outline" className="mb-2">{project.projectCode}</Badge>
@@ -154,13 +154,13 @@ export default function ScheduleSiteVisitPage() {
         </div>
       ) : (
         <div className="w-full py-2 space-y-3">
-          <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
               <Button variant="ghost" onClick={() => router.push('/project-management/site-visit/schedule')} className="p-0 hover:bg-transparent">
-                <ArrowLeft className="w-6 h-6 text-gray-600" />
+                <ArrowLeft className="w-4 h-4 text-gray-600" />
               </Button>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">Schedule Site Visit</h1>
+                <h1 className="text-xl font-semibold text-gray-900">Schedule Site Visit</h1>
                 <p className="text-sm text-gray-500">
                   {selectedProject?.name} • Step 2.4: Coordinate with client for site access
                 </p>
@@ -208,7 +208,7 @@ export default function ScheduleSiteVisitPage() {
                     <Input id="contact" placeholder="Name & Phone" className="pl-9" value={booking.contactName} onChange={(e) => setBooking({ ...booking, contactName: e.target.value })} />
                   </div>
                 </div>
-                <Button className="w-full bg-blue-600 hover:bg-blue-700" onClick={handleBooking} disabled={saving}>{saving ? 'Booking...' : 'Confirm Booking'}</Button>
+                <Button className="w-full" onClick={handleBooking} disabled={saving}>{saving ? 'Booking...' : 'Confirm Booking'}</Button>
               </CardContent>
             </Card>
 
@@ -219,13 +219,13 @@ export default function ScheduleSiteVisitPage() {
               </CardHeader>
               <CardContent className="space-y-2">
                 {visits.length === 0 ? (
-                  <p className="text-center py-8 text-gray-500">No upcoming visits scheduled.</p>
+                  <p className="text-center py-6 text-gray-500">No upcoming visits scheduled.</p>
                 ) : (
                   visits.map((visit) => (
                     <div key={visit.id} className="p-3 border rounded-lg bg-gray-50">
                       <div className="flex justify-between items-start mb-2">
                         <span className="font-semibold text-gray-900">{visit.location}</span>
-                        <span className={`text-xs px-2 py-0.5 rounded-full ${visit.status === 'Confirmed' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
+                        <span className={`text-xs px-1.5 py-0.5 rounded ${visit.status === 'Confirmed' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
                           }`}>{visit.status}</span>
                       </div>
                       <div className="text-xs text-gray-500 flex items-center gap-2">

@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import { useMemo, useState } from 'react';
 import { useLoader } from '@/components/ui/LiveTabShell';
 import { FinancialReportsService } from '@/services/financial-reports.service';
@@ -50,7 +51,7 @@ export default function CashFlowStatementPage() {
     >
       {cf && (
         <>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-4">
             <Figure label="Opening cash and bank" value={formatAmount(cf.openingCash, cur)} />
             <Figure
               label="Operating activities"
@@ -80,36 +81,36 @@ export default function CashFlowStatementPage() {
           <ActivityTable activity={cf.activities.investing} currency={cur} />
           <ActivityTable activity={cf.activities.financing} currency={cur} />
           {(cf.cashAccounts ?? []).some((a) => a.opening || a.closing) && (
-            <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
-              <table className="w-full text-sm">
-                <thead className="bg-gray-100 text-xs uppercase text-gray-600">
+            <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+              <DataGrid emptyText={null}>
+                <thead className="text-gray-600">
                   <tr>
-                    <th className="px-4 py-2 text-left">Cash and bank account</th>
-                    <th className="px-4 py-2 text-right">Opening</th>
-                    <th className="px-4 py-2 text-right">Closing</th>
+                    <th>Cash and bank account</th>
+                    <th className="text-right">Opening</th>
+                    <th className="text-right">Closing</th>
                   </tr>
                 </thead>
                 <tbody>
                   {cf.cashAccounts
                     .filter((a) => a.opening || a.closing)
                     .map((a) => (
-                      <tr key={a.accountId} className="border-t border-gray-100">
-                        <td className="px-4 py-1.5">
+                      <tr key={a.accountId} className="border-t">
+                        <td>
                           <span className="mr-2 font-mono text-xs text-gray-400">
                             {a.accountCode}
                           </span>
                           {a.accountName}
                         </td>
-                        <td className="px-4 py-1.5 text-right tabular-nums">
+                        <td className="text-right tabular-nums">
                           {formatAmount(a.opening, cur)}
                         </td>
-                        <td className="px-4 py-1.5 text-right tabular-nums">
+                        <td className="text-right tabular-nums">
                           {formatAmount(a.closing, cur)}
                         </td>
                       </tr>
                     ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           )}
           <p className="text-xs text-gray-500">

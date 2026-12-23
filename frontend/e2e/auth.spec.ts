@@ -42,7 +42,7 @@ test.describe('Authentication', () => {
   test('should persist session on page refresh', async ({ page }) => {
     await login(page, testUsers.admin);
     await page.reload();
-    await expect(page.getByRole('heading', { name: 'Command Center' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
 
     // Should still be on dashboard, not redirected to login
     await expect(page).not.toHaveURL(/.*login.*/);

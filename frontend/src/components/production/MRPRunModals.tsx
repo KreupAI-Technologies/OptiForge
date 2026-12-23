@@ -1,7 +1,8 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useState } from 'react'
-import { X, Play, Settings, Eye, CheckCircle, AlertTriangle, Clock, Package, BarChart3, Calendar } from 'lucide-react'
+import { X, Play, CheckCircle, AlertTriangle } from 'lucide-react';
 
 // Run MRP Modal
 interface RunMRPModalProps {
@@ -37,24 +38,21 @@ export function RunMRPModal({ isOpen, onClose, onRun }: RunMRPModalProps) {
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden">
-        <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-hidden">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="bg-white/20 p-2 rounded-lg">
-              <Play className="h-6 w-6 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Run MRP</h2>
-              <p className="text-sm text-blue-100">Configure and execute Material Requirements Planning</p>
+              <h2 className="text-base font-semibold text-gray-900">Run MRP</h2>
+              <p className="text-sm text-gray-600">Configure and execute Material Requirements Planning</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-180px)]">
+        <div className="p-3 overflow-y-auto max-h-[calc(90vh-180px)]">
           {/* Planning Horizon */}
           <div className="mb-3">
             <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -66,7 +64,7 @@ export function RunMRPModal({ isOpen, onClose, onRun }: RunMRPModalProps) {
               onChange={(e) => setConfig({ ...config, planningHorizon: parseInt(e.target.value) })}
               min={1}
               max={52}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
             <p className="text-xs text-gray-500 mt-1">Forward looking period for material planning (1-52 weeks)</p>
           </div>
@@ -79,7 +77,7 @@ export function RunMRPModal({ isOpen, onClose, onRun }: RunMRPModalProps) {
             <select
               value={config.reorderPointMethod}
               onChange={(e) => setConfig({ ...config, reorderPointMethod: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="Dynamic">Dynamic - Based on demand variability</option>
               <option value="Fixed">Fixed - Based on historical average</option>
@@ -94,7 +92,7 @@ export function RunMRPModal({ isOpen, onClose, onRun }: RunMRPModalProps) {
                 type="checkbox"
                 checked={config.leadTimeConsideration}
                 onChange={(e) => setConfig({ ...config, leadTimeConsideration: e.target.checked })}
-                className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                className="w-4 h-4 text-blue-600 rounded"
               />
               <div>
                 <span className="text-sm font-medium text-gray-700">Lead Time Consideration</span>
@@ -107,7 +105,7 @@ export function RunMRPModal({ isOpen, onClose, onRun }: RunMRPModalProps) {
                 type="checkbox"
                 checked={config.safetyStockConsideration}
                 onChange={(e) => setConfig({ ...config, safetyStockConsideration: e.target.checked })}
-                className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                className="w-4 h-4 text-blue-600 rounded"
               />
               <div>
                 <span className="text-sm font-medium text-gray-700">Safety Stock Consideration</span>
@@ -120,7 +118,7 @@ export function RunMRPModal({ isOpen, onClose, onRun }: RunMRPModalProps) {
                 type="checkbox"
                 checked={config.includeLotSizing}
                 onChange={(e) => setConfig({ ...config, includeLotSizing: e.target.checked })}
-                className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                className="w-4 h-4 text-blue-600 rounded"
               />
               <div>
                 <span className="text-sm font-medium text-gray-700">Include Lot Sizing</span>
@@ -133,7 +131,7 @@ export function RunMRPModal({ isOpen, onClose, onRun }: RunMRPModalProps) {
                 type="checkbox"
                 checked={config.considerSupplierConstraints}
                 onChange={(e) => setConfig({ ...config, considerSupplierConstraints: e.target.checked })}
-                className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                className="w-4 h-4 text-blue-600 rounded"
               />
               <div>
                 <span className="text-sm font-medium text-gray-700">Consider Supplier Constraints</span>
@@ -145,7 +143,7 @@ export function RunMRPModal({ isOpen, onClose, onRun }: RunMRPModalProps) {
           {/* Info Box */}
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
             <div className="flex items-start gap-2">
-              <AlertTriangle className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
+              <AlertTriangle className="h-4 w-4 text-blue-600 flex-shrink-0 mt-0.5" />
               <div className="text-sm text-blue-800">
                 <p className="font-semibold mb-1">Before Running MRP</p>
                 <ul className="list-disc list-inside space-y-1 text-xs">
@@ -160,19 +158,18 @@ export function RunMRPModal({ isOpen, onClose, onRun }: RunMRPModalProps) {
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end gap-3 border-t border-gray-200">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
           >
-            <Play className="h-4 w-4" />
+            <Play />
             Run MRP
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -208,28 +205,24 @@ export function ConfigureMRPModal({ isOpen, onClose, onSave, currentSettings }: 
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-hidden">
-        <div className="bg-gradient-to-r from-purple-600 to-purple-700 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-hidden">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="bg-white/20 p-2 rounded-lg">
-              <Settings className="h-6 w-6 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">MRP Configuration</h2>
-              <p className="text-sm text-purple-100">System-wide MRP settings and parameters</p>
+              <h2 className="text-base font-semibold text-gray-900">MRP Configuration</h2>
+              <p className="text-sm text-gray-600">System-wide MRP settings and parameters</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-180px)]">
+        <div className="p-3 overflow-y-auto max-h-[calc(90vh-180px)]">
           {/* Planning Parameters */}
           <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Calendar className="h-5 w-5 text-purple-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Planning Parameters
             </h3>
             <div className="grid grid-cols-2 gap-2">
@@ -243,7 +236,7 @@ export function ConfigureMRPModal({ isOpen, onClose, onSave, currentSettings }: 
                   onChange={(e) => setSettings({ ...settings, planningHorizon: parseInt(e.target.value) })}
                   min={1}
                   max={52}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -253,7 +246,7 @@ export function ConfigureMRPModal({ isOpen, onClose, onSave, currentSettings }: 
                 <select
                   value={settings.reorderPointMethod}
                   onChange={(e) => setSettings({ ...settings, reorderPointMethod: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="Dynamic">Dynamic</option>
                   <option value="Fixed">Fixed</option>
@@ -265,8 +258,7 @@ export function ConfigureMRPModal({ isOpen, onClose, onSave, currentSettings }: 
 
           {/* Threshold Settings */}
           <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <BarChart3 className="h-5 w-5 text-purple-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Threshold Settings
             </h3>
             <div className="grid grid-cols-2 gap-2">
@@ -279,7 +271,7 @@ export function ConfigureMRPModal({ isOpen, onClose, onSave, currentSettings }: 
                   value={settings.autoApproveThreshold}
                   onChange={(e) => setSettings({ ...settings, autoApproveThreshold: parseInt(e.target.value) })}
                   min={0}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
                 <p className="text-xs text-gray-500 mt-1">Orders below this value are auto-approved</p>
               </div>
@@ -293,7 +285,7 @@ export function ConfigureMRPModal({ isOpen, onClose, onSave, currentSettings }: 
                   onChange={(e) => setSettings({ ...settings, criticalShortageThreshold: parseInt(e.target.value) })}
                   min={0}
                   max={30}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
                 <p className="text-xs text-gray-500 mt-1">Mark as critical if required within</p>
               </div>
@@ -307,7 +299,7 @@ export function ConfigureMRPModal({ isOpen, onClose, onSave, currentSettings }: 
                   onChange={(e) => setSettings({ ...settings, excessStockThreshold: parseInt(e.target.value) })}
                   min={0}
                   max={100}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
                 <p className="text-xs text-gray-500 mt-1">Above this % of requirement is excess</p>
               </div>
@@ -316,14 +308,14 @@ export function ConfigureMRPModal({ isOpen, onClose, onSave, currentSettings }: 
 
           {/* Processing Options */}
           <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Processing Options</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Processing Options</h3>
             <div className="space-y-3">
               <label className="flex items-center gap-3 cursor-pointer p-3 rounded-lg hover:bg-gray-50">
                 <input
                   type="checkbox"
                   checked={settings.leadTimeConsideration}
                   onChange={(e) => setSettings({ ...settings, leadTimeConsideration: e.target.checked })}
-                  className="w-4 h-4 text-purple-600 rounded focus:ring-purple-500"
+                  className="w-4 h-4 text-purple-600 rounded"
                 />
                 <div>
                   <span className="text-sm font-medium text-gray-700">Lead Time Consideration</span>
@@ -336,7 +328,7 @@ export function ConfigureMRPModal({ isOpen, onClose, onSave, currentSettings }: 
                   type="checkbox"
                   checked={settings.safetyStockConsideration}
                   onChange={(e) => setSettings({ ...settings, safetyStockConsideration: e.target.checked })}
-                  className="w-4 h-4 text-purple-600 rounded focus:ring-purple-500"
+                  className="w-4 h-4 text-purple-600 rounded"
                 />
                 <div>
                   <span className="text-sm font-medium text-gray-700">Safety Stock Consideration</span>
@@ -348,19 +340,18 @@ export function ConfigureMRPModal({ isOpen, onClose, onSave, currentSettings }: 
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end gap-3 border-t border-gray-200">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 flex items-center gap-2"
           >
-            <CheckCircle className="h-4 w-4" />
+            <CheckCircle />
             Save Configuration
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -378,42 +369,39 @@ export function ViewItemDetailsModal({ isOpen, onClose, item }: ViewItemDetailsM
   if (!isOpen || !item) return null
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl  w-full max-h-[90vh] overflow-hidden">
-        <div className="bg-gradient-to-r from-indigo-600 to-indigo-700 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="bg-white/20 p-2 rounded-lg">
-              <Eye className="h-6 w-6 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Material Details</h2>
-              <p className="text-sm text-indigo-100">{item.itemCode}</p>
+              <h2 className="text-base font-semibold text-gray-900">Material Details</h2>
+              <p className="text-sm text-gray-600">{item.itemCode}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-180px)]">
+        <div className="p-3 overflow-y-auto max-h-[calc(90vh-180px)]">
           {/* Summary Header */}
-          <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-lg p-3 mb-3">
+          <div className="bg-white border border-gray-200 rounded-lg p-3 mb-2">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
               <div>
                 <p className="text-sm text-indigo-600 mb-1">Item Code</p>
-                <p className="font-bold text-indigo-900">{item.itemCode}</p>
+                <p className="font-semibold text-indigo-900">{item.itemCode}</p>
               </div>
               <div>
                 <p className="text-sm text-indigo-600 mb-1">Category</p>
-                <p className="font-bold text-indigo-900">{item.category}</p>
+                <p className="font-semibold text-indigo-900">{item.category}</p>
               </div>
               <div>
                 <p className="text-sm text-indigo-600 mb-1">UOM</p>
-                <p className="font-bold text-indigo-900">{item.uom}</p>
+                <p className="font-semibold text-indigo-900">{item.uom}</p>
               </div>
               <div>
                 <p className="text-sm text-indigo-600 mb-1">Status</p>
-                <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${
                   item.status === 'Critical' ? 'bg-red-100 text-red-700' :
                   item.status === 'Warning' ? 'bg-yellow-100 text-yellow-700' :
                   'bg-green-100 text-green-700'
@@ -425,9 +413,9 @@ export function ViewItemDetailsModal({ isOpen, onClose, item }: ViewItemDetailsM
           </div>
 
           {/* Material Information */}
-          <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Material Information</h3>
-            <div className="bg-gray-50 rounded-lg p-3 space-y-3">
+          <div className="mb-2">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Material Information</h3>
+            <div className="bg-gray-50 rounded-lg p-3 space-y-2">
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <p className="text-sm text-gray-600">Material Name</p>
@@ -442,58 +430,57 @@ export function ViewItemDetailsModal({ isOpen, onClose, item }: ViewItemDetailsM
           </div>
 
           {/* Inventory Status */}
-          <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Package className="h-5 w-5 text-indigo-600" />
+          <div className="mb-2">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Inventory Status
             </h3>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-              <div className="bg-blue-50 rounded-lg p-3">
-                <p className="text-sm text-blue-600 mb-1">Gross Requirement</p>
-                <p className="text-2xl font-bold text-blue-900">{item.grossRequirement?.toLocaleString()}</p>
-                <p className="text-xs text-blue-600">{item.uom}</p>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-sm text-gray-600 mb-1">Gross Requirement</p>
+                <p className="text-xl font-semibold text-gray-900">{item.grossRequirement?.toLocaleString()}</p>
+                <p className="text-xs text-gray-600">{item.uom}</p>
               </div>
-              <div className="bg-green-50 rounded-lg p-3">
-                <p className="text-sm text-green-600 mb-1">Scheduled Receipts</p>
-                <p className="text-2xl font-bold text-green-900">{item.scheduledReceipts?.toLocaleString()}</p>
-                <p className="text-xs text-green-600">{item.uom}</p>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-sm text-gray-600 mb-1">Scheduled Receipts</p>
+                <p className="text-xl font-semibold text-gray-900">{item.scheduledReceipts?.toLocaleString()}</p>
+                <p className="text-xs text-gray-600">{item.uom}</p>
               </div>
-              <div className="bg-purple-50 rounded-lg p-3">
-                <p className="text-sm text-purple-600 mb-1">On Hand Inventory</p>
-                <p className="text-2xl font-bold text-purple-900">{item.onHandInventory?.toLocaleString()}</p>
-                <p className="text-xs text-purple-600">{item.uom}</p>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-sm text-gray-600 mb-1">On Hand Inventory</p>
+                <p className="text-xl font-semibold text-gray-900">{item.onHandInventory?.toLocaleString()}</p>
+                <p className="text-xs text-gray-600">{item.uom}</p>
               </div>
-              <div className="bg-yellow-50 rounded-lg p-3">
-                <p className="text-sm text-yellow-600 mb-1">Allocated Quantity</p>
-                <p className="text-2xl font-bold text-yellow-900">{item.allocatedQty?.toLocaleString()}</p>
-                <p className="text-xs text-yellow-600">{item.uom}</p>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-sm text-gray-600 mb-1">Allocated Quantity</p>
+                <p className="text-xl font-semibold text-gray-900">{item.allocatedQty?.toLocaleString()}</p>
+                <p className="text-xs text-gray-600">{item.uom}</p>
               </div>
               <div className="bg-gray-50 rounded-lg p-3">
                 <p className="text-sm text-gray-600 mb-1">Available Quantity</p>
-                <p className="text-2xl font-bold text-gray-900">{item.availableQty?.toLocaleString()}</p>
+                <p className="text-xl font-semibold text-gray-900">{item.availableQty?.toLocaleString()}</p>
                 <p className="text-xs text-gray-600">{item.uom}</p>
               </div>
-              <div className="bg-orange-50 rounded-lg p-3">
-                <p className="text-sm text-orange-600 mb-1">Safety Stock</p>
-                <p className="text-2xl font-bold text-orange-900">{item.safetyStock?.toLocaleString()}</p>
-                <p className="text-xs text-orange-600">{item.uom}</p>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-sm text-gray-600 mb-1">Safety Stock</p>
+                <p className="text-xl font-semibold text-gray-900">{item.safetyStock?.toLocaleString()}</p>
+                <p className="text-xs text-gray-600">{item.uom}</p>
               </div>
             </div>
           </div>
 
           {/* Net Requirement & Planned Order */}
-          <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Planning Details</h3>
+          <div className="mb-2">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Planning Details</h3>
             <div className="grid grid-cols-2 gap-2">
               <div className={`rounded-lg p-3 ${item.netRequirement > 0 ? 'bg-red-50 border-2 border-red-200' : 'bg-green-50 border-2 border-green-200'}`}>
                 <p className="text-sm font-medium mb-1">Net Requirement</p>
-                <p className={`text-3xl font-bold ${item.netRequirement > 0 ? 'text-red-600' : 'text-green-600'}`}>
+                <p className={`text-xl font-semibold ${item.netRequirement > 0 ? 'text-red-600' : 'text-green-600'}`}>
                   {item.netRequirement?.toLocaleString()} {item.uom}
                 </p>
               </div>
-              <div className="bg-blue-50 border-2 border-blue-200 rounded-lg p-3">
-                <p className="text-sm text-blue-600 font-medium mb-1">Planned Order Release</p>
-                <p className="text-3xl font-bold text-blue-600">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-sm text-gray-600 font-medium mb-1">Planned Order Release</p>
+                <p className="text-xl font-semibold text-gray-900">
                   {item.plannedOrderRelease?.toLocaleString()} {item.uom}
                 </p>
               </div>
@@ -501,8 +488,8 @@ export function ViewItemDetailsModal({ isOpen, onClose, item }: ViewItemDetailsM
           </div>
 
           {/* Procurement Information */}
-          <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Procurement Information</h3>
+          <div className="mb-2">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Procurement Information</h3>
             <div className="bg-gray-50 rounded-lg p-3 grid grid-cols-2 gap-2">
               <div>
                 <p className="text-sm text-gray-600">Suggested Action</p>
@@ -534,10 +521,10 @@ export function ViewItemDetailsModal({ isOpen, onClose, item }: ViewItemDetailsM
           {/* Affected Work Orders */}
           {item.affectedWOs && (item.affectedWOs ?? []).length > 0 && (
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Affected Work Orders</h3>
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Affected Work Orders</h3>
               <div className="flex flex-wrap gap-2">
                 {(item.affectedWOs ?? []).map((wo: string, idx: number) => (
-                  <span key={idx} className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-medium">
+                  <span key={idx} className="px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs font-medium">
                     {wo}
                   </span>
                 ))}
@@ -547,12 +534,12 @@ export function ViewItemDetailsModal({ isOpen, onClose, item }: ViewItemDetailsM
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end border-t border-gray-200">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
           >
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>

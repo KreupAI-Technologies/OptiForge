@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react'
 import { OmnichannelService, type OmnichannelInteraction } from '@/services/support.service'
 import { supportDesk, type Ticket } from '@/services/support-desk.service'
@@ -12,14 +13,13 @@ import {
   TabContent,
   DrawerPanel,
   TimelineView,
-  Input,
   Textarea,
   useToast,
   ToastProvider,
-  PageToolbar
+  PageToolbar,
 } from '@/components/ui'
 import type { Channel, ConversationMessage, QueueItem, QueueStats, TimelineEvent } from '@/components/ui'
-import { Send, Paperclip, Phone, MoreVertical, User, Tag as TagIcon, X } from 'lucide-react'
+import { Send, Paperclip, Phone, User, Tag as TagIcon, X } from 'lucide-react'
 
 function OmnichannelSupportPageContent() {
   const [selectedChannel, setSelectedChannel] = useState<Channel>('all')
@@ -187,10 +187,6 @@ function OmnichannelSupportPageContent() {
         <PageToolbar
          
           subtitle="Unified inbox across all communication channels"
-          breadcrumbs={[
-            { label: 'Support', href: '/support' },
-            { label: 'Omnichannel' }
-          ]}
         />
       </div>
 
@@ -208,7 +204,7 @@ function OmnichannelSupportPageContent() {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Tab Navigation */}
-        <div className="bg-white border-b border-gray-200 px-6">
+        <div className="bg-white border-b border-gray-200 px-3">
           <TabPanel
             tabs={[
               { id: 'inbox', label: 'Inbox', count: filteredConversations.filter(c => c.status !== 'resolved' && c.status !== 'closed').length },
@@ -305,9 +301,9 @@ function OmnichannelSupportPageContent() {
           <div className="space-y-3">
             {/* Customer Info */}
             <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center justify-between mb-2">
                 <h3 className="text-sm font-semibold text-gray-900">Customer Information</h3>
-                <User className="h-5 w-5 text-gray-400" />
+                <User className="h-4 w-4 text-gray-400" />
               </div>
               <div className="space-y-2">
                 <div>
@@ -327,14 +323,14 @@ function OmnichannelSupportPageContent() {
 
             {/* Ticket Info */}
             <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center justify-between mb-2">
                 <h3 className="text-sm font-semibold text-gray-900">Ticket Details</h3>
-                <TagIcon className="h-5 w-5 text-gray-400" />
+                <TagIcon className="h-4 w-4 text-gray-400" />
               </div>
               <div className="space-y-2">
                 <div>
                   <p className="text-xs text-gray-600">Status</p>
-                  <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                  <span className={`inline-flex px-1.5 py-0.5 text-xs font-semibold rounded ${
                     selectedConvData.status === 'open' ? 'bg-blue-100 text-blue-700' :
                     selectedConvData.status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
                     selectedConvData.status === 'resolved' ? 'bg-green-100 text-green-700' :
@@ -345,7 +341,7 @@ function OmnichannelSupportPageContent() {
                 </div>
                 <div>
                   <p className="text-xs text-gray-600">Priority</p>
-                  <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                  <span className={`inline-flex px-1.5 py-0.5 text-xs font-semibold rounded ${
                     selectedConvData.priority === 'critical' ? 'bg-red-100 text-red-700' :
                     selectedConvData.priority === 'high' ? 'bg-orange-100 text-orange-700' :
                     selectedConvData.priority === 'medium' ? 'bg-yellow-100 text-yellow-700' :
@@ -377,7 +373,7 @@ function OmnichannelSupportPageContent() {
 
             {/* Timeline */}
             <div>
-              <h3 className="text-sm font-semibold text-gray-900 mb-3">Activity Timeline</h3>
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Activity Timeline</h3>
               <TimelineView
                 events={timeline}
                 showAvatars
@@ -387,23 +383,23 @@ function OmnichannelSupportPageContent() {
 
             {/* Quick Actions */}
             <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-              <h3 className="text-sm font-semibold text-gray-900 mb-3">Quick Actions</h3>
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Quick Actions</h3>
               <div className="grid grid-cols-1 gap-2">
-                <button onClick={handleCallCustomer} disabled={calling} className="flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50">
-                  <Phone className="h-4 w-4" />
+                <Button variant="outline" onClick={handleCallCustomer} disabled={calling}>
+                  <Phone />
                   Call Customer
-                </button>
+                </Button>
               </div>
             </div>
 
             {/* Reply Section */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h3 className="text-sm font-semibold text-gray-900 mb-3">Send Reply</h3>
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Send Reply</h3>
               <div className="space-y-3">
                 <select
                   value={replyMode}
                   onChange={e => setReplyMode(e.target.value as 'reply' | 'internal')}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="reply">Reply to customer</option>
                   <option value="internal">Internal note</option>
@@ -436,14 +432,13 @@ function OmnichannelSupportPageContent() {
                     <Paperclip className="h-4 w-4" />
                     Attach file
                   </button>
-                  <button
+                  <Button
                     onClick={handleSendMessage}
                     disabled={sending || (!replyText.trim() && !replyFiles.length)}
-                    className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50"
                   >
-                    <Send className="h-4 w-4" />
+                    <Send />
                     Send
-                  </button>
+                  </Button>
                 </div>
               </div>
             </div>

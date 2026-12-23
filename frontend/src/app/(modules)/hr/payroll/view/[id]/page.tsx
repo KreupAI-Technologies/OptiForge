@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { use, useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -24,17 +25,17 @@ const date = (v?: string | null) => (v ? dateText(v, 'en-IN') : '—');
 
 function LinesTable({ title, lines, total, tone }: { title: string; lines: SalarySlipLine[]; total: number | string; tone: string }) {
   return (
-    <div className="bg-white rounded-lg border border-gray-200 p-4">
-      <h3 className="text-sm font-semibold text-gray-900 mb-3">{title}</h3>
+    <div className="bg-white rounded-lg border border-gray-200 p-3">
+      <h3 className="text-sm font-semibold text-gray-900 mb-2">{title}</h3>
       {lines.length === 0 ? (
         <p className="text-sm text-gray-500">None</p>
       ) : (
-        <table className="w-full text-sm">
-          <tbody className="divide-y divide-gray-100">
+        <table className="of-table">
+          <tbody>
             {lines.map((l, i) => (
               <tr key={`${l.component}-${i}`}>
-                <td className="py-1.5 text-gray-700">{l.component}</td>
-                <td className="py-1.5 text-right text-gray-900">{money(l.amount)}</td>
+                <td className="text-gray-700">{l.component}</td>
+                <td className="text-right text-gray-900">{money(l.amount)}</td>
               </tr>
             ))}
           </tbody>
@@ -87,18 +88,18 @@ export default function ViewSalarySlipPage({ params }: { params: Promise<{ id: s
 
   if (error) {
     return (
-      <div className="p-6">
-        <button onClick={() => router.back()} className="flex items-center gap-1 text-sm text-gray-600 mb-4">
+      <div className="p-3">
+        <button onClick={() => router.back()} className="flex items-center gap-1 text-sm text-gray-600 mb-3">
           <ArrowLeft className="h-4 w-4" /> Back
         </button>
-        <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>
+        <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>
       </div>
     );
   }
   if (!slip) {
     return (
-      <div className="p-6 flex items-center gap-2 text-gray-600">
-        <Loader2 className="h-5 w-5 animate-spin" /> Loading salary slip…
+      <div className="p-3 flex items-center gap-2 text-gray-600">
+        <Loader2 className="h-4 w-4 animate-spin" /> Loading salary slip…
       </div>
     );
   }
@@ -114,14 +115,14 @@ export default function ViewSalarySlipPage({ params }: { params: Promise<{ id: s
   ];
 
   return (
-    <div className="w-full px-3 py-2 space-y-3">
+    <div className="p-3 space-y-2">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <button onClick={() => router.push('/hr/payroll')} className="p-2 rounded-lg hover:bg-gray-100">
-            <ArrowLeft className="h-5 w-5 text-gray-600" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={() => router.push('/hr/payroll')}>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-xl font-bold text-gray-900">
+            <h1 className="text-xl font-semibold text-gray-900">
               {slip.employeeName} · {period}
             </h1>
             <p className="text-sm text-gray-500">
@@ -129,15 +130,15 @@ export default function ViewSalarySlipPage({ params }: { params: Promise<{ id: s
             </p>
           </div>
         </div>
-        <button
+        <Button
+          variant="outline"
           onClick={printCurrentView}
-          className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50"
         >
-          <Printer className="h-4 w-4" /> Print
-        </button>
+          <Printer /> Print
+        </Button>
       </div>
 
-      <div className="bg-white rounded-lg border border-gray-200 p-4 grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 grid grid-cols-2 md:grid-cols-4 gap-2">
         <Field label="Employee code" value={slip.employeeCode} />
         <Field label="Department" value={slip.department} />
         <Field label="Designation" value={slip.designation} />
@@ -148,28 +149,28 @@ export default function ViewSalarySlipPage({ params }: { params: Promise<{ id: s
         <Field label="Payment date" value={date(slip.paymentDate)} />
       </div>
 
-      <div className="grid grid-cols-3 gap-3">
-        <div className="bg-white rounded-lg border border-gray-200 p-4">
+      <div className="grid grid-cols-3 gap-2">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-xs text-gray-500">Gross</div>
-          <div className="text-lg font-semibold text-gray-900">{money(slip.grossSalary)}</div>
+          <div className="text-base font-semibold text-gray-900">{money(slip.grossSalary)}</div>
         </div>
-        <div className="bg-white rounded-lg border border-gray-200 p-4">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-xs text-gray-500">Deductions</div>
-          <div className="text-lg font-semibold text-red-600">{money(slip.totalDeductions)}</div>
+          <div className="text-base font-semibold text-red-600">{money(slip.totalDeductions)}</div>
         </div>
-        <div className="bg-white rounded-lg border border-gray-200 p-4">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-xs text-gray-500">Net pay</div>
-          <div className="text-lg font-semibold text-green-700">{money(slip.netSalary)}</div>
+          <div className="text-base font-semibold text-green-700">{money(slip.netSalary)}</div>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg border border-gray-200 p-4 grid grid-cols-3 gap-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 grid grid-cols-3 gap-2">
         <Field label="Working days" value={String(slip.workingDays ?? 0)} />
         <Field label="Paid days" value={String(slip.paidDays ?? 0)} />
         <Field label="Loss of pay days" value={String(slip.lopDays ?? 0)} />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
         <LinesTable title="Earnings" lines={slip.earnings} total={slip.grossSalary} tone="text-gray-900" />
         <LinesTable title="Deductions" lines={slip.deductions} total={slip.totalDeductions} tone="text-red-600" />
         <LinesTable
@@ -180,7 +181,7 @@ export default function ViewSalarySlipPage({ params }: { params: Promise<{ id: s
         />
       </div>
 
-      <div className="bg-white rounded-lg border border-gray-200 p-4 grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 grid grid-cols-2 md:grid-cols-4 gap-2">
         <Field
           label="Payroll run"
           value={

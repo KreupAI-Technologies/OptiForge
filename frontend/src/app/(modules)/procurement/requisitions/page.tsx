@@ -1,5 +1,7 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import {
@@ -11,17 +13,15 @@ import {
   CheckCircle,
   XCircle,
   ShoppingCart,
-  ChevronLeft,
-  ChevronRight,
   FileText,
   Users,
   Clock,
   DollarSign,
   Loader2,
   AlertCircle,
-  X
+  X,
 } from 'lucide-react'
-import { purchaseRequisitionService, PurchaseRequisition as PRServiceType, PRStatus, PRPriority } from '@/services/purchase-requisition.service'
+import { purchaseRequisitionService, PRStatus, PRPriority } from '@/services/purchase-requisition.service'
 import { exportToCsv } from '@/lib/export'
 import { apiErrorMessage } from '@/services/purchase-requisition.service'
 import ConvertRequisitionToPoModal from '@/components/procurement/ConvertRequisitionToPoModal'
@@ -52,12 +52,10 @@ export default function ProcurementRequisitionsPage() {
   const [searchTerm, setSearchTerm] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [departmentFilter, setDepartmentFilter] = useState('all')
-  const [currentPage, setCurrentPage] = useState(1)
   const [rejectModal, setRejectModal] = useState<{ id: string } | null>(null)
   const [rejectReason, setRejectReason] = useState('')
   const [rejectSubmitting, setRejectSubmitting] = useState(false)
   const [convertFor, setConvertFor] = useState<{ id: string; prNumber: string } | null>(null)
-  const itemsPerPage = 10
 
   // Map service status to local status
   const mapStatus = (status: PRStatus): PurchaseRequisition['status'] => {
@@ -130,9 +128,6 @@ export default function ProcurementRequisitionsPage() {
     return matchesSearch && matchesStatus && matchesDepartment
   })
 
-  const totalPages = Math.ceil(filteredRequisitions.length / itemsPerPage)
-  const startIndex = (currentPage - 1) * itemsPerPage
-  const paginatedRequisitions = filteredRequisitions.slice(startIndex, startIndex + itemsPerPage)
 
   const stats = {
     pendingApprovals: requisitions.filter(r => r.status === 'pending_approval').length,
@@ -234,96 +229,98 @@ export default function ProcurementRequisitionsPage() {
     return (
       <div className="w-full min-h-screen px-3 py-2 flex items-center justify-center">
         <div className="text-center">
-          <Loader2 className="h-12 w-12 animate-spin text-blue-600" />
-          <p className="mt-4 text-gray-600">Loading requisitions...</p>
+          <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
+          <p className="mt-3 text-gray-600">Loading requisitions...</p>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="w-full min-h-screen px-3 py-2">
-      <div className="w-full space-y-3">
+    <div className="p-3">
+      <div className="w-full space-y-2">
         {/* Error Display */}
         {error && (
           <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-center gap-3">
-            <AlertCircle className="h-5 w-5 text-red-600" />
+            <AlertCircle className="h-4 w-4 text-red-600" />
             <span className="text-red-700">{error}</span>
-            <button
+            <Button
+              variant="destructive"
+              size="sm"
               onClick={loadRequisitions}
-              className="ml-auto px-3 py-1 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm"
+              className="ml-auto"
             >
               Retry
-            </button>
+            </Button>
           </div>
         )}
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
-          <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-yellow-600">Pending Approvals</p>
-                <p className="text-2xl font-bold text-yellow-900 mt-1">{stats.pendingApprovals}</p>
+                <p className="text-sm font-medium text-gray-600">Pending Approvals</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.pendingApprovals}</p>
               </div>
-              <Clock className="h-8 w-8 text-yellow-600" />
+              <Clock className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-green-600">Approved</p>
-                <p className="text-2xl font-bold text-green-900 mt-1">{stats.approved}</p>
+                <p className="text-sm font-medium text-gray-600">Approved</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.approved}</p>
               </div>
-              <CheckCircle className="h-8 w-8 text-green-600" />
+              <CheckCircle className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-blue-600">In Progress</p>
-                <p className="text-2xl font-bold text-blue-900 mt-1">{stats.inProgress}</p>
+                <p className="text-sm font-medium text-gray-600">In Progress</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.inProgress}</p>
               </div>
-              <FileText className="h-8 w-8 text-blue-600" />
+              <FileText className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-purple-600">Total Value</p>
-                <p className="text-2xl font-bold text-purple-900 mt-1">{formatCurrency(stats.totalValue)}</p>
+                <p className="text-sm font-medium text-gray-600">Total Value</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{formatCurrency(stats.totalValue)}</p>
               </div>
-              <DollarSign className="h-8 w-8 text-purple-600" />
+              <DollarSign className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>
 
         {/* Filters and Actions */}
-        <div className="bg-white rounded-2xl shadow-lg p-3 border border-gray-100">
+        <div className="bg-white rounded-lg p-3 border border-gray-100">
           <div className="flex flex-col lg:flex-row gap-2 items-center justify-between">
             <div className="flex-1 w-full lg:w-auto">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <input
                   type="text"
                   placeholder="Search by PR number, requestor, or department..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
 
             <div className="flex flex-wrap gap-3 w-full lg:w-auto">
               <div className="relative">
-                <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                <Filter className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="pl-10 pr-8 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none bg-white cursor-pointer transition-all"
+                  className="h-8 pl-8 pr-8 appearance-none cursor-pointer rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Status</option>
                   <option value="draft">Draft</option>
@@ -336,11 +333,11 @@ export default function ProcurementRequisitionsPage() {
               </div>
 
               <div className="relative">
-                <Users className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                <Users className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <select
                   value={departmentFilter}
                   onChange={(e) => setDepartmentFilter(e.target.value)}
-                  className="pl-10 pr-8 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none bg-white cursor-pointer transition-all"
+                  className="h-8 pl-8 pr-8 appearance-none cursor-pointer rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Departments</option>
                   <option value="Production">Production</option>
@@ -351,207 +348,175 @@ export default function ProcurementRequisitionsPage() {
                 </select>
               </div>
 
-              <button
+              <Button
                 onClick={handleExport}
-                className="px-3 py-2 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl hover:from-green-700 hover:to-emerald-700 transition-all duration-300 flex items-center gap-2 shadow-lg hover:shadow-xl font-medium"
               >
-                <Download className="w-4 h-4" />
+                <Download />
                 Export Report
-              </button>
+              </Button>
             </div>
           </div>
         </div>
 
         {/* Requisitions Table */}
-        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+        <div className="bg-white rounded-lg border border-gray-100 overflow-hidden">
           <div className="overflow-x-auto overflow-y-auto max-h-[calc(100vh-24rem)]">
-            <table className="w-full">
+            <DataGrid search={false}>
               <thead>
-                <tr className="bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200">
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                <tr>
+                  <th>
                     PR Number
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Requested By
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Department
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Request Date
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Items Count
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Total Value
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Priority
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Status
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Approver
                   </th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                  <th>
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
-                {paginatedRequisitions.map((req) => (
-                  <tr key={req.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-3 py-2 whitespace-nowrap">
+              <tbody>
+                {filteredRequisitions.map((req) => (
+                  <tr key={req.id}>
+                    <td>
                       <div className="flex items-center">
-                        <div className="text-sm font-semibold text-gray-900">{req.prNumber}</div>
+                        <div className="font-semibold text-gray-900">{req.prNumber}</div>
                       </div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">{req.requestedBy}</div>
+                    <td>
+                      <div className="text-gray-900">{req.requestedBy}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">{req.department}</div>
+                    <td>
+                      <div className="text-gray-900">{req.department}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-600">{req.requestDate}</div>
+                    <td>
+                      <div className="text-gray-600">{req.requestDate}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900 text-center">{req.itemsCount}</div>
+                    <td>
+                      <div className="text-gray-900 text-center">{req.itemsCount}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm font-semibold text-gray-900">{formatCurrency(req.totalValue)}</div>
+                    <td>
+                      <div className="font-semibold text-gray-900">{formatCurrency(req.totalValue)}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border ${getPriorityBadge(req.priority)}`}>
+                    <td>
+                      <span className={`px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded border ${getPriorityBadge(req.priority)}`}>
                         {(req.priority ?? '').charAt(0).toUpperCase() + (req.priority ?? '').slice(1)}
                       </span>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border ${getStatusBadge(req.status)}`}>
+                    <td>
+                      <span className={`px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded border ${getStatusBadge(req.status)}`}>
                         {formatStatus(req.status)}
                       </span>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">{req.approver}</div>
+                    <td>
+                      <div className="text-gray-900">{req.approver}</div>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm">
+                    <td>
                       <div className="flex items-center gap-2">
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => handleView(req.id)}
-                          className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-
+                          className="h-7 w-7"
                         >
-                          <Eye className="w-4 h-4" />
-                        </button>
+                          <Eye />
+                        </Button>
                         {(req.status === 'draft' || req.status === 'rejected') && (
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => handleEdit(req.id)}
                             title="Edit"
-                            className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                            className="h-7 w-7"
                           >
-                            <Edit2 className="w-4 h-4" />
-                          </button>
+                            <Edit2 />
+                          </Button>
                         )}
                         {req.status === 'pending_approval' && (
                           <>
-                            <button
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={() => handleApprove(req.id)}
                               disabled={actioningId === req.id}
                               title="Approve"
-                              className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors disabled:opacity-50"
+                              className="h-7 w-7"
                             >
-                              <CheckCircle className="w-4 h-4" />
-                            </button>
-                            <button
+                              <CheckCircle />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={() => handleReject(req.id)}
                               disabled={actioningId === req.id}
                               title="Reject"
-                              className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50"
+                              className="text-red-700 h-7 w-7"
                             >
-                              <XCircle className="w-4 h-4" />
-                            </button>
+                              <XCircle />
+                            </Button>
                           </>
                         )}
                         {req.status === 'approved' && (
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => handleConvertToPO(req.id)}
                             disabled={actioningId === req.id}
                             title="Convert to PO"
-                            className="p-2 text-purple-600 hover:bg-purple-50 rounded-lg transition-colors disabled:opacity-50"
+                            className="h-7 w-7"
                           >
-                            <ShoppingCart className="w-4 h-4" />
-                          </button>
+                            <ShoppingCart />
+                          </Button>
                         )}
                       </div>
                     </td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
 
           {/* Pagination */}
-          <div className="bg-gray-50 px-3 py-2 border-t border-gray-200">
-            <div className="flex items-center justify-between">
-              <div className="text-sm text-gray-600">
-                Showing <span className="font-semibold">{startIndex + 1}</span> to{' '}
-                <span className="font-semibold">{Math.min(startIndex + itemsPerPage, filteredRequisitions.length)}</span> of{' '}
-                <span className="font-semibold">{filteredRequisitions.length}</span> requisitions
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-                  disabled={currentPage === 1}
-                  className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                  Previous
-                </button>
-                <div className="flex items-center gap-1">
-                  {[...Array(totalPages)].map((_, i) => (
-                    <button
-                      key={i + 1}
-                      onClick={() => setCurrentPage(i + 1)}
-                      className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${currentPage === i + 1
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
-                        }`}
-                    >
-                      {i + 1}
-                    </button>
-                  ))}
-                </div>
-                <button
-                  onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-                  disabled={currentPage === totalPages}
-                  className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
-                >
-                  Next
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
 
       {/* Reject Requisition Modal */}
       {rejectModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-md">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200">
-              <h2 className="text-lg font-semibold text-gray-900">Reject Requisition</h2>
-              <button
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="bg-white rounded-lg w-full max-w-md">
+            <div className="flex items-center justify-between px-3 py-3 border-b border-gray-200">
+              <h2 className="text-base font-semibold text-gray-900">Reject Requisition</h2>
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => setRejectModal(null)}
                 disabled={rejectSubmitting}
-                className="p-1 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors disabled:opacity-50"
               >
-                <X className="w-5 h-5" />
-              </button>
+                <X />
+              </Button>
             </div>
-            <div className="px-5 py-4">
+            <div className="px-3 py-3">
               <label htmlFor="reject-reason" className="block text-sm font-medium text-gray-700 mb-2">
                 Reason for rejection
               </label>
@@ -561,25 +526,25 @@ export default function ProcurementRequisitionsPage() {
                 onChange={(e) => setRejectReason(e.target.value)}
                 rows={4}
                 placeholder="Enter a reason for rejecting this requisition..."
-                className="w-full px-3 py-2 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all resize-none"
+                className="py-1.5 w-full resize-none rounded border border-gray-300 px-2 text-sm"
               />
             </div>
-            <div className="flex items-center justify-end gap-3 px-5 py-4 border-t border-gray-200">
-              <button
+            <div className="flex items-center justify-end gap-3 px-3 py-3 border-t border-gray-200">
+              <Button
+                variant="outline"
                 onClick={() => setRejectModal(null)}
                 disabled={rejectSubmitting}
-                className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors disabled:opacity-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="destructive"
                 onClick={confirmReject}
                 disabled={rejectSubmitting}
-                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-50 flex items-center gap-2"
               >
                 {rejectSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
                 Reject
-              </button>
+              </Button>
             </div>
           </div>
         </div>

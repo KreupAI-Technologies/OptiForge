@@ -1,5 +1,6 @@
 'use client';
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import {
@@ -19,8 +20,6 @@ import {
   Volume2,
   VolumeX,
   X,
-  ExternalLink,
-  Filter,
 } from 'lucide-react';
 import { useNotifications, Notification, NotificationCategory } from '@/context/NotificationContext';
 
@@ -121,10 +120,8 @@ function NotificationItem({ notification, onMarkAsRead, onArchive, onDelete, onC
 
   return (
     <div
-      className={`
-        group relative p-3 border-b border-gray-100 hover:bg-gray-50 transition-all
-        ${notification.status === 'unread' ? 'bg-blue-50/50' : ''}
-        ${isEscalated ? 'animate-pulse bg-red-50 border-l-4 border-l-red-500' : ''}
+      className={`group relative p-3 border-b border-gray-100 hover:bg-gray-50 ${notification.status === 'unread' ? 'bg-blue-50/50' : ''}
+        ${isEscalated ? 'animate-pulse bg-red-50 border border-red-200' : ''}
       `}
     >
       {/* Priority indicator */}
@@ -185,9 +182,7 @@ function NotificationItem({ notification, onMarkAsRead, onArchive, onDelete, onC
                     key={action.id}
                     href={action.href}
                     onClick={() => handleActionClick(action)}
-                    className={`
-                      px-3 py-1.5 text-xs font-medium rounded-lg transition-colors
-                      ${action.variant === 'primary'
+                    className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${action.variant === 'primary'
                         ? 'bg-blue-600 text-white hover:bg-blue-700'
                         : action.variant === 'destructive'
                         ? 'bg-red-600 text-white hover:bg-red-700'
@@ -201,9 +196,7 @@ function NotificationItem({ notification, onMarkAsRead, onArchive, onDelete, onC
                   <button
                     key={action.id}
                     onClick={() => handleActionClick(action)}
-                    className={`
-                      px-3 py-1.5 text-xs font-medium rounded-lg transition-colors
-                      ${action.variant === 'primary'
+                    className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${action.variant === 'primary'
                         ? 'bg-blue-600 text-white hover:bg-blue-700'
                         : action.variant === 'destructive'
                         ? 'bg-red-600 text-white hover:bg-red-700'
@@ -222,37 +215,40 @@ function NotificationItem({ notification, onMarkAsRead, onArchive, onDelete, onC
         {/* Quick actions */}
         <div className="flex-shrink-0 flex flex-col gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
           {notification.status === 'unread' && (
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={(e) => {
                 e.stopPropagation();
                 onMarkAsRead(notification.id);
               }}
-              className="p-1.5 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded transition-colors"
               title="Mark as read"
             >
-              <Check className="w-4 h-4" />
-            </button>
+              <Check />
+            </Button>
           )}
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={(e) => {
               e.stopPropagation();
               onArchive(notification.id);
             }}
-            className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors"
             title="Archive"
           >
-            <Archive className="w-4 h-4" />
-          </button>
-          <button
+            <Archive />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={(e) => {
               e.stopPropagation();
               onDelete(notification.id);
             }}
-            className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors"
             title="Delete"
           >
-            <Trash2 className="w-4 h-4" />
-          </button>
+            <Trash2 />
+          </Button>
         </div>
       </div>
 
@@ -352,20 +348,15 @@ export default function NotificationCenter() {
       <button
         ref={buttonRef}
         onClick={togglePanel}
-        className={`
-          relative p-2 rounded-lg transition-colors
-          ${isOpen
-            ? 'text-blue-600 bg-blue-50'
-            : 'text-gray-400 hover:text-blue-600 hover:bg-blue-50'
-          }
+        className={`relative inline-flex h-8 w-8 items-center justify-center rounded ${isOpen ? 'bg-primary-50 text-primary-700' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'}
         `}
         aria-label="Notifications"
         aria-haspopup="true"
         aria-expanded={isOpen}
       >
-        <Bell className="h-5 w-5" />
+        <Bell className="h-[18px] w-[18px]" />
         {unreadCount > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-xs font-bold text-white bg-red-500 rounded-full ring-2 ring-white animate-pulse">
+          <span className="absolute -top-0.5 -right-0.5 flex items-center justify-center min-w-[16px] h-4 px-1.5 text-xs font-semibold text-white bg-red-500 rounded ring-2 ring-white">
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
         )}
@@ -376,32 +367,32 @@ export default function NotificationCenter() {
         <>
           {/* Backdrop for mobile */}
           <div
-            className="fixed inset-0 bg-black/20 z-40 lg:hidden"
+            className="fixed inset-0 bg-gray-950/40 z-40 lg:hidden"
             onClick={() => setIsOpen(false)}
           />
 
           <div
             ref={panelRef}
-            className="absolute right-0 top-full mt-2 w-[420px] max-w-[calc(100vw-2rem)] bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden z-50"
+            className="absolute right-0 top-full mt-2 w-[420px] max-w-[calc(100vw-2rem)] bg-white rounded-lg shadow-xl border border-gray-200 overflow-hidden z-50"
             role="dialog"
             aria-label="Notifications"
           >
             {/* Header */}
-            <div className="px-4 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+            <div className="px-3 py-2 border-b border-gray-200 text-gray-900">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Bell className="w-5 h-5" />
+                  <Bell className="w-4 h-4" />
                   <h3 className="font-semibold">Notifications</h3>
                   {unreadCount > 0 && (
-                    <span className="px-2 py-0.5 bg-white/20 rounded-full text-xs">
+                    <span className="text-xs text-gray-500">
                       {unreadCount} new
                     </span>
                   )}
                 </div>
                 <div className="flex items-center gap-1">
-                  <button
+                  <Button
+                    variant="ghost"
                     onClick={toggleSound}
-                    className="p-1.5 hover:bg-white/20 rounded-lg transition-colors"
                     title={preferences.soundEnabled ? 'Mute sounds' : 'Enable sounds'}
                   >
                     {preferences.soundEnabled ? (
@@ -409,50 +400,50 @@ export default function NotificationCenter() {
                     ) : (
                       <VolumeX className="w-4 h-4" />
                     )}
-                  </button>
+                  </Button>
                   <Link
                     href="/notifications/preferences"
-                    className="p-1.5 hover:bg-white/20 rounded-lg transition-colors"
+                    className={buttonVariants({ variant: 'ghost', size: 'icon' })}
                     onClick={() => setIsOpen(false)}
                     title="Notification settings"
                   >
-                    <Settings className="w-4 h-4" />
+                    <Settings />
                   </Link>
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     onClick={() => setIsOpen(false)}
-                    className="p-1.5 hover:bg-white/20 rounded-lg transition-colors lg:hidden"
+                    className="lg:hidden"
                     title="Close"
                   >
-                    <X className="w-4 h-4" />
-                  </button>
+                    <X />
+                  </Button>
                 </div>
               </div>
             </div>
 
             {/* Push notification prompt */}
             {isPushSupported && !isPushEnabled && (
-              <div className="px-4 py-3 bg-amber-50 border-b border-amber-100 flex items-center justify-between">
+              <div className="px-3 py-2 bg-amber-50 border-b border-amber-100 flex items-center justify-between">
                 <div className="flex items-center gap-2 text-sm text-amber-800">
                   <Bell className="w-4 h-4" />
                   <span>Enable push notifications for critical alerts</span>
                 </div>
-                <button
+                <Button
+                  size="sm"
                   onClick={handleEnablePush}
-                  className="px-3 py-1 text-xs font-medium bg-amber-600 text-white rounded-lg hover:bg-amber-700"
                 >
                   Enable
-                </button>
+                </Button>
               </div>
             )}
 
             {/* Category Filters */}
-            <div className="px-4 py-2 border-b border-gray-100 overflow-x-auto">
+            <div className="px-3 py-2 border-b border-gray-100 overflow-x-auto">
               <div className="flex gap-2">
                 <button
                   onClick={() => setActiveFilter('all')}
-                  className={`
-                    px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap transition-colors
-                    ${activeFilter === 'all'
+                  className={`px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap transition-colors ${activeFilter === 'all'
                       ? 'bg-blue-100 text-blue-700'
                       : 'text-gray-600 hover:bg-gray-100'
                     }
@@ -469,9 +460,7 @@ export default function NotificationCenter() {
                     <button
                       key={category}
                       onClick={() => setActiveFilter(category)}
-                      className={`
-                        flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap transition-colors
-                        ${activeFilter === category
+                      className={`flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap transition-colors ${activeFilter === category
                           ? `${config.bgColor} ${config.color}`
                           : 'text-gray-600 hover:bg-gray-100'
                         }
@@ -488,10 +477,10 @@ export default function NotificationCenter() {
             {/* Notifications List */}
             <div className="max-h-[400px] overflow-y-auto">
               {filteredNotifications.length === 0 ? (
-                <div className="py-12 text-center">
-                  <BellOff className="w-12 h-12 text-gray-300 mb-3" />
+                <div className="py-6 text-center">
+                  <BellOff className="w-5 h-5 text-gray-300 mb-3" />
                   <p className="text-gray-500 font-medium">No notifications</p>
-                  <p className="text-sm text-gray-400">You're all caught up!</p>
+                  <p className="text-sm text-gray-400">No new notifications</p>
                 </div>
               ) : (
                 filteredNotifications.slice(0, 10).map(notification => (
@@ -508,7 +497,7 @@ export default function NotificationCenter() {
             </div>
 
             {/* Footer */}
-            <div className="px-4 py-3 bg-gray-50 border-t border-gray-100 flex items-center justify-between">
+            <div className="px-3 py-2 bg-gray-50 border-t border-gray-100 flex items-center justify-between">
               <button
                 onClick={markAllAsRead}
                 disabled={unreadCount === 0}

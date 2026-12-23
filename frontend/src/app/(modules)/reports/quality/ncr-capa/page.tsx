@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -64,10 +65,10 @@ export default function NCRCAPAReport() {
     }, []);
 
     return (
-        <div className="w-full p-3">
-            <div className="flex justify-between items-center mb-3">
+        <div className="p-3">
+            <div className="flex justify-between items-center mb-2">
                 <div>
-                    <h1 className="text-3xl font-bold mb-2">NCR & CAPA Detailed Report</h1>
+                    <h1 className="text-xl font-semibold mb-2">NCR & CAPA Detailed Report</h1>
                     <p className="text-gray-600">Non-conformance and corrective actions</p>
                 </div>
                 <Button variant="outline" onClick={() => exportReport('NCR & CAPA Detailed Report', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
@@ -76,7 +77,7 @@ export default function NCRCAPAReport() {
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
             {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
                 <ClickableKPICard
                     title="Open NCRs"
                     value={data.openNCRs.toString()}
@@ -109,37 +110,37 @@ export default function NCRCAPAReport() {
                 />
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
                 <Card>
                     <CardHeader><CardTitle>Open NCRs</CardTitle></CardHeader>
                     <CardContent className="p-0">
-                        <table className="w-full">
-                            <thead className="bg-gray-50">
+                        <DataGrid>
+                            <thead>
                                 <tr>
-                                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">NCR #</th>
-                                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Issue</th>
-                                    <th className="px-4 py-3 text-center text-xs font-medium text-gray-500">Severity</th>
-                                    <th className="px-4 py-3 text-center text-xs font-medium text-gray-500">Age</th>
+                                    <th>NCR #</th>
+                                    <th>Issue</th>
+                                    <th className="text-center">Severity</th>
+                                    <th className="text-center">Age</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y">
+                            <tbody>
                                 {(data.ncrs ?? []).map((ncr, idx) => (
                                     <ClickableTableRow
                                         key={idx}
                                         onClick={() => router.push(`/quality/ncr/${encodeURIComponent(ncr.id || ncr.number)}`)}
                                     >
-                                        <td className="px-4 py-3 text-sm font-medium text-blue-600">{ncr.number}</td>
-                                        <td className="px-4 py-3 text-sm">{ncr.issue}</td>
-                                        <td className="px-4 py-3 text-center">
-                                            <Badge className={ncr.severity === 'Critical' ? 'bg-red-600' : ncr.severity === 'Major' ? 'bg-orange-600' : 'bg-yellow-600'}>
+                                        <td className="font-medium text-blue-600">{ncr.number}</td>
+                                        <td>{ncr.issue}</td>
+                                        <td className="text-center">
+                                            <Badge className={ncr.severity === 'Critical' ? 'bg-red-100 text-red-800' : ncr.severity === 'Major' ? 'bg-orange-100 text-orange-800' : 'bg-yellow-100 text-yellow-800'}>
                                                 {ncr.severity}
                                             </Badge>
                                         </td>
-                                        <td className="px-4 py-3 text-center text-sm">{ncr.age} days</td>
+                                        <td className="text-center">{ncr.age} days</td>
                                     </ClickableTableRow>
                                 ))}
                             </tbody>
-                        </table>
+                        </DataGrid>
                     </CardContent>
                 </Card>
 
@@ -150,7 +151,7 @@ export default function NCRCAPAReport() {
                             {(data.capas ?? []).map((capa, idx) => (
                                 <div
                                     key={idx}
-                                    className="border-b pb-4 last:border-0 cursor-pointer hover:bg-gray-50 p-2 rounded transition-colors"
+                                    className="border-b pb-3 last:border-0 cursor-pointer hover:bg-gray-50 p-2 rounded transition-colors"
                                     onClick={() => router.push(`/quality/capa/${encodeURIComponent(capa.id || capa.number)}`)}
                                 >
                                     <div className="flex justify-between mb-2">

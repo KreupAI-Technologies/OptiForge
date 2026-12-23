@@ -1,27 +1,24 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { exportToCsv } from '@/lib/export';
 import { projectManagementService, PmMilestoneTemplate } from '@/services/ProjectManagementService';
 import {
- Flag,
- Plus,
- Edit,
- Copy,
- Trash2,
- Eye,
- Clock,
- CheckCircle,
- Calendar,
- DollarSign,
- FileText,
- Users,
- AlertCircle,
- TrendingUp,
- Settings,
- Download,
- Upload,
+  Flag,
+  Plus,
+  Edit,
+  Copy,
+  Trash2,
+  Eye,
+  Clock,
+  CheckCircle,
+  FileText,
+  TrendingUp,
+  Settings,
+  Download,
+  Upload,
 } from 'lucide-react';
 import {
  CreateMilestoneTemplateModal,
@@ -276,82 +273,81 @@ export default function MilestoneTemplatesPage() {
    <div className="flex-1 overflow-y-auto overflow-x-hidden">
     <div className="px-3 py-2">
      {/* Action Bar */}
-     <div className="mb-3">
+     <div className="mb-2">
       <div className="flex items-center justify-end gap-3 mb-2">
-       <button
+       <Button
+        variant="outline"
         onClick={() => setShowImportModal(true)}
-        className="flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
        >
-        <Upload className="w-4 h-4" />
+        <Upload />
         Import Template
-       </button>
-       <button
+       </Button>
+       <Button
         onClick={() => setShowCreateModal(true)}
-        className="flex items-center gap-2 px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700"
        >
-        <Plus className="w-4 h-4" />
+        <Plus />
         Create Template
-       </button>
+       </Button>
       </div>
 
       {/* Quick Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-     <div className="bg-white p-3 rounded-lg shadow-sm border border-gray-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+     <div className="bg-white p-3 rounded-lg border border-gray-200">
       <div className="flex items-center justify-between">
        <div>
         <p className="text-sm text-gray-600">Total Templates</p>
-        <p className="text-2xl font-bold text-gray-900 mt-1">{effectiveTemplates.length}</p>
+        <p className="text-xl font-semibold text-gray-900 mt-1">{effectiveTemplates.length}</p>
         <p className="text-xs text-green-600 mt-1">{effectiveTemplates.filter(t => t.isActive).length} active</p>
        </div>
-       <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-        <Flag className="w-6 h-6 text-blue-600" />
+       <div className="flex-shrink-0 text-gray-400">
+        <Flag className="h-4 w-4" />
        </div>
       </div>
      </div>
 
-     <div className="bg-white p-3 rounded-lg shadow-sm border border-gray-200">
+     <div className="bg-white p-3 rounded-lg border border-gray-200">
       <div className="flex items-center justify-between">
        <div>
         <p className="text-sm text-gray-600">Total Milestones</p>
-        <p className="text-2xl font-bold text-gray-900 mt-1">
+        <p className="text-xl font-semibold text-gray-900 mt-1">
          {effectiveTemplates.reduce((sum, t) => sum + (Number(t.totalMilestones) || 0), 0)}
         </p>
         <p className="text-xs text-gray-500 mt-1">Across all templates</p>
        </div>
-       <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-        <CheckCircle className="w-6 h-6 text-green-600" />
+       <div className="flex-shrink-0 text-gray-400">
+        <CheckCircle className="h-4 w-4" />
        </div>
       </div>
      </div>
 
-     <div className="bg-white p-3 rounded-lg shadow-sm border border-gray-200">
+     <div className="bg-white p-3 rounded-lg border border-gray-200">
       <div className="flex items-center justify-between">
        <div>
         <p className="text-sm text-gray-600">Most Used</p>
-        <p className="text-lg font-bold text-gray-900 mt-1 truncate">
+        <p className="text-base font-semibold text-gray-900 mt-1 truncate">
          {[...effectiveTemplates].sort((a, b) => b.usageCount - a.usageCount)[0]?.templateName.split('-')[0]}
         </p>
         <p className="text-xs text-gray-500 mt-1">
          {[...effectiveTemplates].sort((a, b) => b.usageCount - a.usageCount)[0]?.usageCount} times
         </p>
        </div>
-       <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-        <TrendingUp className="w-6 h-6 text-purple-600" />
+       <div className="flex-shrink-0 text-gray-400">
+        <TrendingUp className="h-4 w-4" />
        </div>
       </div>
      </div>
 
-     <div className="bg-white p-3 rounded-lg shadow-sm border border-gray-200">
+     <div className="bg-white p-3 rounded-lg border border-gray-200">
       <div className="flex items-center justify-between">
        <div>
         <p className="text-sm text-gray-600">Total Usage</p>
-        <p className="text-2xl font-bold text-gray-900 mt-1">
+        <p className="text-xl font-semibold text-gray-900 mt-1">
          {effectiveTemplates.reduce((sum, t) => sum + (Number(t.usageCount) || 0), 0)}
         </p>
         <p className="text-xs text-gray-500 mt-1">Projects created</p>
        </div>
-       <div className="w-12 h-12 bg-cyan-100 rounded-lg flex items-center justify-center">
-        <FileText className="w-6 h-6 text-cyan-600" />
+       <div className="flex-shrink-0 text-gray-400">
+        <FileText className="h-4 w-4" />
        </div>
       </div>
      </div>
@@ -359,7 +355,7 @@ export default function MilestoneTemplatesPage() {
    </div>
 
    {/* Filters */}
-   <div className="bg-white p-3 rounded-lg shadow-sm border border-gray-200 mb-3">
+   <div className="bg-white p-3 rounded-lg border border-gray-200 mb-3">
     <div className="flex flex-col md:flex-row gap-2">
      <div className="flex-1">
       <input
@@ -367,13 +363,13 @@ export default function MilestoneTemplatesPage() {
        placeholder="Search templates..."
        value={searchTerm}
        onChange={(e) => setSearchTerm(e.target.value)}
-       className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
+       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       />
      </div>
      <select
       value={projectTypeFilter}
       onChange={(e) => setProjectTypeFilter(e.target.value)}
-      className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
+      className="h-8 rounded border border-gray-300 px-2 text-sm"
      >
       <option value="all">All Project Types</option>
       <option value="Commercial Kitchen">Commercial Kitchen</option>
@@ -384,23 +380,24 @@ export default function MilestoneTemplatesPage() {
    </div>
 
    {/* Templates Grid */}
-   <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+   <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
     {filteredTemplates.map((template) => (
-     <div key={template.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 hover:shadow-md transition-shadow">
+     <div key={template.id} className="bg-white rounded-lg border border-gray-200 p-3">
       <div className="flex items-start justify-between mb-2">
        <div className="flex-1">
-        <h3 className="text-lg font-semibold text-gray-900 mb-2">{template.templateName}</h3>
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">{template.templateName}</h3>
         <p className="text-sm text-gray-600">{template.description}</p>
        </div>
-       <button
+       <Button
+        variant="ghost"
+        size="icon"
         onClick={() => {
          setSelectedTemplate(template);
          setShowViewDetailsModal(true);
         }}
-        className="p-2 text-cyan-600 hover:bg-cyan-50 rounded-lg"
        >
-        <Eye className="w-4 h-4" />
-       </button>
+        <Eye />
+       </Button>
       </div>
 
       <div className="grid grid-cols-2 gap-2 mb-2">
@@ -418,74 +415,80 @@ export default function MilestoneTemplatesPage() {
 
       <div className="grid grid-cols-3 gap-2 mb-2 text-center">
        <div className="bg-blue-50 rounded-lg p-2">
-        <p className="text-lg font-bold text-blue-600">{template.totalMilestones}</p>
+        <p className="text-base font-semibold text-blue-600">{template.totalMilestones}</p>
         <p className="text-xs text-gray-600">Milestones</p>
        </div>
        <div className="bg-green-50 rounded-lg p-2">
-        <p className="text-lg font-bold text-green-600">
+        <p className="text-base font-semibold text-green-600">
          {(template.milestones ?? []).filter(m => m.criticalMilestone).length}
         </p>
         <p className="text-xs text-gray-600">Critical</p>
        </div>
        <div className="bg-purple-50 rounded-lg p-2">
-        <p className="text-lg font-bold text-purple-600">{template.usageCount}</p>
+        <p className="text-base font-semibold text-purple-600">{template.usageCount}</p>
         <p className="text-xs text-gray-600">Usage</p>
        </div>
       </div>
 
-      <div className="border-t border-gray-200 pt-4">
-       <p className="text-xs text-gray-500 mb-3">
+      <div className="border-t border-gray-200 pt-3">
+       <p className="text-xs text-gray-500 mb-2">
         Last used {dateText(template.lastUsed, 'en-IN')} • Created by {template.createdBy}
        </p>
        <div className="space-y-2">
         <div className="flex gap-2">
-         <button
+         <Button
+          variant="outline"
           onClick={() => handleViewDetails(template)}
-          className="flex-1 flex items-center justify-center gap-2 px-3 py-2 border border-cyan-600 text-cyan-600 rounded-lg hover:bg-cyan-50 text-sm"
+          className="flex-1"
          >
-          <Eye className="w-4 h-4" />
+          <Eye />
           View Details
-         </button>
-         <button
+         </Button>
+         <Button
+          variant="ghost"
           onClick={() => handleDuplicate(template)}
-          className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
           title="Duplicate"
          >
-          <Copy className="w-4 h-4 text-gray-600" />
-         </button>
-         <button
+          <Copy />
+         </Button>
+         <Button
+          variant="ghost"
           onClick={() => handleEdit(template)}
-          className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
           title="Edit"
          >
-          <Edit className="w-4 h-4 text-gray-600" />
-         </button>
+          <Edit />
+         </Button>
         </div>
 
         <div className="flex gap-2">
-         <button
+         <Button
+          variant="outline"
+          size="sm"
           onClick={() => handleManageMilestones(template)}
-          className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 text-xs"
+          className="flex-1"
           title="Manage Milestones"
          >
-          <Settings className="w-3.5 h-3.5 text-gray-600" />
+          <Settings />
           <span className="text-gray-700">Milestones</span>
-         </button>
-         <button
+         </Button>
+         <Button
+          variant="outline"
+          size="sm"
           onClick={() => handleExport(template)}
-          className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 text-xs"
+          className="flex-1"
           title="Export"
          >
-          <Download className="w-3.5 h-3.5 text-gray-600" />
+          <Download />
           <span className="text-gray-700">Export</span>
-         </button>
-         <button
+         </Button>
+         <Button
+          variant="ghost"
+          size="sm"
           onClick={() => handleDelete(template)}
-          className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 border border-red-300 rounded-lg hover:bg-red-50 text-xs"
           title="Delete"
          >
-          <Trash2 className="w-3.5 h-3.5 text-red-600" />
-         </button>
+          <Trash2 />
+         </Button>
         </div>
        </div>
       </div>

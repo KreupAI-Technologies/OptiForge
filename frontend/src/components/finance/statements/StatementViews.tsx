@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
@@ -52,7 +54,7 @@ export function ProfitLossSectionView(props: {
     >
       {pl && (
         <>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
             <Figure label="This period" value={formatAmount(total, cur)} note={`${pl.periodStart} to ${pl.periodEnd}`} />
             <Figure label="Previous period" value={formatAmount(previous, cur)} note={`${pl.comparePeriod.start} to ${pl.comparePeriod.end}`} />
             <Figure
@@ -105,13 +107,13 @@ export function BalanceSheetSectionView(props: {
       controls={
         <label className="text-sm">
           <span className="mb-1 block text-xs text-gray-500">As at</span>
-          <input type="date" value={asOf} onChange={(e) => setAsOf(e.target.value)} className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm" />
+          <input type="date" value={asOf} onChange={(e) => setAsOf(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm" />
         </label>
       }
     >
       {bs && (
         <>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
             <Figure label={`Total at ${bs.asOfDate}`} value={formatAmount(total, cur)} />
             <Figure label={`Total at ${bs.compareAsOfDate}`} value={formatAmount(previous, cur)} />
             <Figure label="Accounts" value={chosen.reduce((s, x) => s + (x.items ?? []).length, 0)} />
@@ -136,46 +138,46 @@ export function BalanceSheetSectionView(props: {
 
 export function ActivityTable({ activity, currency }: { activity: CashFlowActivity; currency: string }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
-      <table className="w-full">
-        <thead className="bg-gray-100 text-xs uppercase text-gray-600">
+    <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+      <DataGrid>
+        <thead className="text-gray-600">
           <tr>
-            <th className="px-4 py-2 text-left">{activity.name}: posted against</th>
-            <th className="px-4 py-2 text-right">Inflow</th>
-            <th className="px-4 py-2 text-right">Outflow</th>
-            <th className="px-4 py-2 text-right">Net</th>
+            <th>{activity.name}: posted against</th>
+            <th className="text-right">Inflow</th>
+            <th className="text-right">Outflow</th>
+            <th className="text-right">Net</th>
           </tr>
         </thead>
         <tbody>
           {(activity.items ?? []).length ? (
             (activity.items ?? []).map((i) => (
-              <tr key={i.accountId ?? 'none'} className="border-t border-gray-100 text-sm">
-                <td className="px-4 py-1.5">
+              <tr key={i.accountId ?? 'none'} className="border-t">
+                <td>
                   {i.accountCode && <span className="mr-2 font-mono text-xs text-gray-400">{i.accountCode}</span>}
                   {i.accountName}
                 </td>
-                <td className="px-4 py-1.5 text-right tabular-nums text-green-700">{i.inflow ? formatAmount(i.inflow, currency) : ''}</td>
-                <td className="px-4 py-1.5 text-right tabular-nums text-red-600">{i.outflow ? formatAmount(i.outflow, currency) : ''}</td>
-                <td className="px-4 py-1.5 text-right tabular-nums">{formatAmount(i.net, currency)}</td>
+                <td className="text-right tabular-nums text-green-700">{i.inflow ? formatAmount(i.inflow, currency) : ''}</td>
+                <td className="text-right tabular-nums text-red-600">{i.outflow ? formatAmount(i.outflow, currency) : ''}</td>
+                <td className="text-right tabular-nums">{formatAmount(i.net, currency)}</td>
               </tr>
             ))
           ) : (
             <tr>
-              <td colSpan={4} className="px-4 py-2 text-sm text-gray-400">
+              <td colSpan={4} className="text-gray-400">
                 No cash moved
               </td>
             </tr>
           )}
-          <tr className="border-t border-gray-200 bg-gray-50 text-sm font-semibold">
-            <td className="px-4 py-2">Net cash from {(activity.name ?? '').toLowerCase()}</td>
-            <td className="px-4 py-2 text-right tabular-nums">{formatAmount(activity.inflow, currency)}</td>
-            <td className="px-4 py-2 text-right tabular-nums">{formatAmount(activity.outflow, currency)}</td>
+          <tr className="border-t bg-gray-50 font-semibold">
+            <td>Net cash from {(activity.name ?? '').toLowerCase()}</td>
+            <td className="text-right tabular-nums">{formatAmount(activity.inflow, currency)}</td>
+            <td className="text-right tabular-nums">{formatAmount(activity.outflow, currency)}</td>
             <td className={`px-4 py-2 text-right tabular-nums ${activity.net < 0 ? 'text-red-600' : 'text-green-700'}`}>
               {formatAmount(activity.net, currency)}
             </td>
           </tr>
         </tbody>
-      </table>
+      </DataGrid>
     </div>
   );
 }
@@ -203,7 +205,7 @@ export function CashActivityView({ activity, title }: { activity: CashFlowActivi
     >
       {a && (
         <>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
             <Figure label="Cash in" value={formatAmount(a.inflow, cur)} tone="text-green-700" />
             <Figure label="Cash out" value={formatAmount(a.outflow, cur)} tone="text-red-600" />
             <Figure label="Net" value={formatAmount(a.net, cur)} tone={a.net < 0 ? 'text-red-600' : 'text-green-700'} />
@@ -266,7 +268,7 @@ export function LedgerView({
         <>
           <label className="text-sm">
             <span className="mb-1 block text-xs text-gray-500">Account</span>
-            <select value={accountId} onChange={(e) => setPicked(e.target.value)} className="max-w-xs rounded-lg border border-gray-300 px-3 py-1.5 text-sm">
+            <select value={accountId} onChange={(e) => setPicked(e.target.value)} className="h-8 max-w-xs rounded border border-gray-300 px-2 text-sm">
               <option value="">All accounts</option>
               {(accounts.data?.data ?? []).map((a) => (
                 <option key={a.accountId} value={a.accountId}>
@@ -276,7 +278,9 @@ export function LedgerView({
             </select>
           </label>
           <PeriodControls period={period} onPeriod={setPeriod} custom={custom} onCustom={setCustom} />
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             onClick={() =>
               gl &&
               exportToCsv(
@@ -295,24 +299,24 @@ export function LedgerView({
               )
             }
             disabled={!gl?.entries.length}
-            className="ml-auto inline-flex items-center gap-1 rounded-lg border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50 disabled:opacity-50"
+            className="ml-auto"
           >
-            <Download className="h-4 w-4" /> Lines CSV
-          </button>
+            <Download /> Lines CSV
+          </Button>
         </>
       }
     >
       {gl && (
         <>
           {one ? (
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
+            <div className="grid grid-cols-1 gap-2 md:grid-cols-4">
               <Figure label="Opening balance" value={signed(one.openingBalance)} />
               <Figure label="Debits" value={formatAmount(one.totalDebit, cur)} />
               <Figure label="Credits" value={formatAmount(one.totalCredit, cur)} />
               <Figure label="Closing balance" value={signed(one.closingBalance)} />
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
               <Figure label="Accounts with postings" value={(gl.accounts ?? []).length} />
               <Figure label="Debits" value={formatAmount((gl.entries ?? []).reduce((s, e) => s + (Number(e.debit) || 0), 0), cur)} />
               <Figure label="Credits" value={formatAmount((gl.entries ?? []).reduce((s, e) => s + (Number(e.credit) || 0), 0), cur)} />
@@ -323,30 +327,30 @@ export function LedgerView({
               Only the first {(gl.entries ?? []).length} lines are shown. Pick one account or a shorter period.
             </div>
           )}
-          <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-100 text-xs uppercase text-gray-600">
+          <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+            <DataGrid>
+              <thead className="text-gray-600">
                 <tr>
-                  <th className="px-3 py-2 text-left">Date</th>
-                  {!one && <th className="px-3 py-2 text-left">Account</th>}
-                  <th className="px-3 py-2 text-left">Reference</th>
-                  <th className="px-3 py-2 text-left">Description</th>
-                  <th className="px-3 py-2 text-right">Debit</th>
-                  <th className="px-3 py-2 text-right">Credit</th>
-                  <th className="px-3 py-2 text-right">Balance</th>
+                  <th>Date</th>
+                  {!one && <th>Account</th>}
+                  <th>Reference</th>
+                  <th>Description</th>
+                  <th className="text-right">Debit</th>
+                  <th className="text-right">Credit</th>
+                  <th className="text-right">Balance</th>
                 </tr>
               </thead>
               <tbody>
                 {(gl.entries ?? []).map((e) => (
-                  <tr key={e.id} className="border-t border-gray-100">
-                    <td className="whitespace-nowrap px-3 py-1.5">{e.date}</td>
+                  <tr key={e.id} className="border-t">
+                    <td>{e.date}</td>
                     {!one && (
-                      <td className="px-3 py-1.5">
+                      <td>
                         <span className="mr-1 font-mono text-xs text-gray-400">{e.accountCode}</span>
                         {e.accountName}
                       </td>
                     )}
-                    <td className="px-3 py-1.5">
+                    <td>
                       {e.journalEntryId ? (
                         <Link href={`/finance/accounting/view/${e.journalEntryId}`} className="text-blue-700 hover:underline">
                           {e.referenceNumber ?? e.transactionNumber}
@@ -356,24 +360,24 @@ export function LedgerView({
                       )}
                       <div className="text-xs text-gray-400">{e.referenceType ?? e.transactionType}</div>
                     </td>
-                    <td className="px-3 py-1.5">
+                    <td>
                       {e.description}
                       {e.partyName && <div className="text-xs text-gray-400">{e.partyName}</div>}
                     </td>
-                    <td className="px-3 py-1.5 text-right tabular-nums">{e.debit ? formatAmount(e.debit, cur) : ''}</td>
-                    <td className="px-3 py-1.5 text-right tabular-nums">{e.credit ? formatAmount(e.credit, cur) : ''}</td>
-                    <td className="px-3 py-1.5 text-right tabular-nums">{signed(e.runningBalance)}</td>
+                    <td className="text-right tabular-nums">{e.debit ? formatAmount(e.debit, cur) : ''}</td>
+                    <td className="text-right tabular-nums">{e.credit ? formatAmount(e.credit, cur) : ''}</td>
+                    <td className="text-right tabular-nums">{signed(e.runningBalance)}</td>
                   </tr>
                 ))}
                 {!gl.entries.length && (
                   <tr>
-                    <td colSpan={7} className="px-3 py-4 text-center text-gray-500">
+                    <td colSpan={7} className="text-center text-gray-500">
                       Nothing was posted in this period.
                     </td>
                   </tr>
                 )}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         </>
       )}

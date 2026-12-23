@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import type { JSX } from 'react';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
@@ -21,25 +23,16 @@ import {
   Calendar,
   User,
   CheckCircle,
-  Clock,
   FileText,
   ChevronDown,
   ChevronRight,
-  Box,
-  Wrench,
-  ShoppingCart,
   AlertTriangle,
-  TrendingUp,
-  PieChart,
   BarChart3,
   ListTree,
   Network,
   Factory,
   CircleDot,
-  Minus,
-  Plus,
   Link2,
-  Activity,
 } from 'lucide-react';
 import { lookup } from '@/lib/lookup';
 
@@ -400,20 +393,21 @@ export default function BOMViewPage() {
     const StockIcon = lookup(stockStatusIcons, component.stockStatus);
 
     const rows: JSX.Element[] = [
-      <tr key={component.id} className="hover:bg-gray-50 border-b border-gray-200">
-        <td className="px-4 py-3">
+      <tr key={component.id}>
+        <td>
           <div className="flex items-center space-x-2" style={{ paddingLeft: `${component.level * 24}px` }}>
             {hasChildren ? (
-              <button
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={() => toggleComponent(component.id)}
-                className="p-0.5 hover:bg-gray-200 rounded"
               >
                 {isExpanded ? (
                   <ChevronDown className="h-4 w-4 text-gray-600" />
                 ) : (
                   <ChevronRight className="h-4 w-4 text-gray-600" />
                 )}
-              </button>
+              </Button>
             ) : (
               <span className="w-5"></span>
             )}
@@ -422,9 +416,9 @@ export default function BOMViewPage() {
             </span>
           </div>
         </td>
-        <td className="px-4 py-3">
-          <div className="font-mono text-sm font-semibold text-gray-900">{component.itemCode}</div>
-          <div className="text-sm text-gray-600 mt-0.5">{component.itemName}</div>
+        <td>
+          <div className="font-mono font-semibold text-gray-900">{component.itemCode}</div>
+          <div className="text-gray-600 mt-0.5">{component.itemName}</div>
           <div className="text-xs text-gray-500 mt-0.5">{component.description}</div>
           {component.isPhantom && (
             <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-purple-100 text-purple-700 mt-1">
@@ -437,44 +431,44 @@ export default function BOMViewPage() {
             </span>
           )}
         </td>
-        <td className="px-4 py-3 text-center">
+        <td className="text-center">
           <div className="font-semibold text-gray-900">{component.quantity}</div>
         </td>
-        <td className="px-4 py-3 text-center">
-          <span className="text-sm text-gray-700">{component.uom}</span>
+        <td className="text-center">
+          <span className="text-gray-700">{component.uom}</span>
         </td>
-        <td className="px-4 py-3">
-          <span className={`px-2.5 py-1 text-xs font-semibold rounded-full ${itemTypeColors[component.itemType]}`}>
+        <td>
+          <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${itemTypeColors[component.itemType]}`}>
             {itemTypeLabels[component.itemType]}
           </span>
         </td>
-        <td className="px-4 py-3">
+        <td>
           <div className="flex items-center space-x-1">
             <StockIcon className={`h-4 w-4 ${stockStatusColors[component.stockStatus]}`} />
-            <span className={`text-sm font-semibold ${stockStatusColors[component.stockStatus]}`}>
+            <span className={`font-semibold ${stockStatusColors[component.stockStatus]}`}>
               {component.stockAvailable}
             </span>
           </div>
         </td>
-        <td className="px-4 py-3 text-right">
+        <td className="text-right">
           <div className="flex items-center justify-end text-gray-900">
             <IndianRupee className="h-3.5 w-3.5" />
             <span className="font-semibold">{Number(component.costPerUnit ?? 0).toFixed(2)}</span>
           </div>
         </td>
-        <td className="px-4 py-3 text-right">
-          <div className="flex items-center justify-end text-blue-900 font-bold">
+        <td className="text-right">
+          <div className="flex items-center justify-end text-gray-900 font-semibold">
             <IndianRupee className="h-4 w-4" />
             <span>{Number(component.extendedCost ?? 0).toFixed(2)}</span>
           </div>
         </td>
-        <td className="px-4 py-3 text-center">
-          <span className={`px-2.5 py-1 text-xs font-semibold rounded-full ${component.makeOrBuy === 'make' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'
+        <td className="text-center">
+          <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${component.makeOrBuy === 'make' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'
             }`}>
             {component.makeOrBuy === 'make' ? 'Make' : 'Buy'}
           </span>
         </td>
-        <td className="px-4 py-3">
+        <td>
           {component.alternatives && (component.alternatives ?? []).length > 0 && (
             <div className="text-xs text-gray-600">
               {(component.alternatives ?? []).map((alt, idx) => (
@@ -511,8 +505,8 @@ export default function BOMViewPage() {
 
   if (loading) {
     return (
-      <div className="w-full h-full flex items-center justify-center px-4 py-6">
-        <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">
+      <div className="w-full h-full flex items-center justify-center px-3 py-3">
+        <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           Loading BOM…
         </div>
       </div>
@@ -521,25 +515,24 @@ export default function BOMViewPage() {
 
   if (error) {
     return (
-      <div className="w-full h-full flex flex-col items-center justify-center gap-3 px-4 py-6">
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 flex items-center gap-2">
+      <div className="w-full h-full flex flex-col items-center justify-center gap-3 px-3 py-3">
+        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 flex items-center gap-2">
           <AlertTriangle className="h-4 w-4" />
           {error}
         </div>
         <div className="flex items-center gap-2">
-          <button
+          <Button
             onClick={loadBom}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
             Retry
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={() => router.push('/production/bom')}
-            className="inline-flex items-center gap-2 px-4 py-2 border rounded-lg hover:bg-gray-50"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft />
             Back to BOM List
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -547,33 +540,33 @@ export default function BOMViewPage() {
 
   if (notFound || !bom) {
     return (
-      <div className="w-full h-full flex flex-col items-center justify-center gap-3 px-4 py-6">
+      <div className="w-full h-full flex flex-col items-center justify-center gap-3 px-3 py-3">
         <div className="text-center">
-          <ListTree className="h-10 w-10 text-gray-400 mb-2 mx-auto" />
-          <h3 className="text-lg font-semibold text-gray-900">BOM not found</h3>
+          <ListTree className="h-5 w-5 text-gray-400 mb-2 mx-auto" />
+          <h3 className="text-sm font-semibold text-gray-900">BOM not found</h3>
           <p className="text-sm text-gray-600 mt-1">No BOM exists for ID {bomId}.</p>
         </div>
-        <button
+        <Button
+          variant="outline"
           onClick={() => router.push('/production/bom')}
-          className="inline-flex items-center gap-2 px-4 py-2 border rounded-lg hover:bg-gray-50"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft />
           Back to BOM List
-        </button>
+        </Button>
       </div>
     );
   }
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {actionNotice && (
-        <div className="mb-3 flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <span>{actionNotice}</span>
           <button onClick={() => setActionNotice(null)} className="text-red-500 hover:text-red-800">Dismiss</button>
         </div>
       )}
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <button
           onClick={() => router.push('/production/bom')}
           className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 mb-2"
@@ -583,20 +576,17 @@ export default function BOMViewPage() {
         </button>
 
         <div className="flex items-start justify-between">
-          <div className="flex items-start space-x-4">
-            <div className="h-16 w-16 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center flex-shrink-0">
-              <ListTree className="h-8 w-8 text-white" />
-            </div>
+          <div className="flex items-start space-x-3">
             <div>
               <div className="flex items-center space-x-3">
-                <h1 className="text-2xl font-bold text-gray-900">{bom.bomNumber}</h1>
-                <span className={`px-3 py-1 text-sm font-semibold rounded-full border ${statusColors[bom.status]}`}>
+                <h1 className="text-xl font-semibold text-gray-900">{bom.bomNumber}</h1>
+                <span className={`px-1.5 py-0.5 text-xs font-semibold rounded border ${statusColors[bom.status]}`}>
                   {statusLabels[bom.status]}
                 </span>
               </div>
-              <p className="text-lg text-gray-700 mt-1 font-semibold">{bom.productName}</p>
+              <p className="text-base text-gray-700 mt-1 font-semibold">{bom.productName}</p>
               <p className="text-sm text-gray-500 mt-0.5">{bom.productCode}</p>
-              <div className="flex items-center space-x-4 mt-2 text-sm text-gray-600">
+              <div className="flex items-center space-x-3 mt-2 text-sm text-gray-600">
                 <div className="flex items-center space-x-1">
                   <GitBranch className="h-4 w-4" />
                   <span>{bom.version} / {bom.revision}</span>
@@ -610,23 +600,22 @@ export default function BOMViewPage() {
           </div>
 
           <div className="flex items-center space-x-2">
-            <button
+            <Button
               onClick={() => router.push(`/production/bom/edit/${params.id}`)}
-              className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
             >
-              <Edit className="h-4 w-4" />
+              <Edit />
               <span>Edit</span>
-            </button>
-            <button onClick={() => copyBom(false)} disabled={acting} className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50">
-              <Copy className="h-4 w-4" />
+            </Button>
+            <Button variant="outline" onClick={() => copyBom(false)} disabled={acting}>
+              <Copy />
               <span>Copy</span>
-            </button>
-            <button onClick={() => copyBom(true)} disabled={acting} className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50">
-              <GitBranch className="h-4 w-4" />
+            </Button>
+            <Button variant="outline" onClick={() => copyBom(true)} disabled={acting}>
+              <GitBranch />
               <span>New Version</span>
-            </button>
-            <button onClick={toggleActive} disabled={acting} className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50">
-              <Power className="h-4 w-4" />
+            </Button>
+            <Button variant="outline" onClick={toggleActive} disabled={acting}>
+              <Power />
               <span>
                 {bom.rawStatus === 'Draft'
                   ? 'Submit & Approve'
@@ -636,61 +625,61 @@ export default function BOMViewPage() {
                       ? 'Deactivate'
                       : 'Activate'}
               </span>
-            </button>
-            <button onClick={exportComponents} className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
-              <Download className="h-4 w-4" />
+            </Button>
+            <Button variant="outline" onClick={exportComponents}>
+              <Download />
               <span>Export</span>
-            </button>
-            <button onClick={printCurrentView} className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
-              <Printer className="h-4 w-4" />
+            </Button>
+            <Button variant="outline" onClick={printCurrentView}>
+              <Printer />
               <span>Print</span>
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       {/* Quick Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total Components</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{bom.totalComponents}</p>
+              <p className="text-sm font-medium text-gray-600">Total Components</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{bom.totalComponents}</p>
             </div>
-            <Package className="h-8 w-8 text-blue-600" />
+            <Package className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Total Levels</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{bom.totalLevels}</p>
+              <p className="text-sm font-medium text-gray-600">Total Levels</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{bom.totalLevels}</p>
             </div>
-            <Layers className="h-8 w-8 text-purple-600" />
+            <Layers className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Total Cost</p>
-              <div className="flex items-center text-2xl font-bold text-green-900 mt-1">
-                <IndianRupee className="h-5 w-5" />
+              <p className="text-sm font-medium text-gray-600">Total Cost</p>
+              <div className="flex items-center text-xl font-semibold text-gray-900 mt-1">
+                <IndianRupee className="h-4 w-4 text-gray-400" />
                 <span>{Number(bom.totalCost ?? 0).toFixed(2)}</span>
               </div>
             </div>
-            <IndianRupee className="h-8 w-8 text-green-600" />
+            <IndianRupee className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Scrap %</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">{bom.scrapPercentage}%</p>
+              <p className="text-sm font-medium text-gray-600">Scrap %</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{bom.scrapPercentage}%</p>
             </div>
-            <Percent className="h-8 w-8 text-orange-600" />
+            <Percent className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
@@ -744,15 +733,14 @@ export default function BOMViewPage() {
 
         {/* Overview Tab */}
         {activeTab === 'overview' && (
-          <div className="p-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <div className="p-3">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
               {/* Product Information */}
-              <div className="bg-gray-50 rounded-lg p-5 border border-gray-200">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center space-x-2">
-                  <Box className="h-5 w-5 text-blue-600" />
+              <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center space-x-2">
                   <span>Product Information</span>
                 </h3>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div className="flex justify-between">
                     <span className="text-sm font-medium text-gray-600">Product Code:</span>
                     <span className="text-sm font-semibold text-gray-900">{bom.productCode}</span>
@@ -777,12 +765,11 @@ export default function BOMViewPage() {
               </div>
 
               {/* BOM Details */}
-              <div className="bg-gray-50 rounded-lg p-5 border border-gray-200">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center space-x-2">
-                  <FileText className="h-5 w-5 text-purple-600" />
+              <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center space-x-2">
                   <span>BOM Details</span>
                 </h3>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div className="flex justify-between">
                     <span className="text-sm font-medium text-gray-600">Version:</span>
                     <span className="text-sm font-semibold text-gray-900">{bom.version}</span>
@@ -819,12 +806,11 @@ export default function BOMViewPage() {
               </div>
 
               {/* BOM Type & Category */}
-              <div className="bg-gray-50 rounded-lg p-5 border border-gray-200">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center space-x-2">
-                  <Wrench className="h-5 w-5 text-green-600" />
+              <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center space-x-2">
                   <span>BOM Type & Category</span>
                 </h3>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div className="flex justify-between">
                     <span className="text-sm font-medium text-gray-600">BOM Type:</span>
                     <span className="text-sm font-semibold text-gray-900">{bomTypeLabels[bom.bomType]}</span>
@@ -837,12 +823,11 @@ export default function BOMViewPage() {
               </div>
 
               {/* Manufacturing Details */}
-              <div className="bg-gray-50 rounded-lg p-5 border border-gray-200">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center space-x-2">
-                  <Factory className="h-5 w-5 text-orange-600" />
+              <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center space-x-2">
                   <span>Manufacturing Details</span>
                 </h3>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div className="flex justify-between">
                     <span className="text-sm font-medium text-gray-600">Batch Size:</span>
                     <span className="text-sm font-semibold text-gray-900">{bom.batchSize} units</span>
@@ -859,12 +844,11 @@ export default function BOMViewPage() {
               </div>
 
               {/* Notes */}
-              <div className="bg-gray-50 rounded-lg p-5 border border-gray-200 lg:col-span-2">
-                <h3 className="text-lg font-bold text-gray-900 mb-3 flex items-center space-x-2">
-                  <FileText className="h-5 w-5 text-gray-600" />
+              <div className="bg-gray-50 rounded-lg p-3 border border-gray-200 lg:col-span-2">
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center space-x-2">
                   <span>Notes and Specifications</span>
                 </h3>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div>
                     <p className="text-sm font-medium text-gray-600 mb-1">Notes:</p>
                     <p className="text-sm text-gray-900">{bom.notes}</p>
@@ -881,38 +865,38 @@ export default function BOMViewPage() {
 
         {/* Component Tree Tab */}
         {activeTab === 'tree' && (
-          <div className="p-6">
+          <div className="p-3">
             <div className="mb-2 flex items-center justify-between">
               <div>
-                <h3 className="text-lg font-bold text-gray-900">Bill of Materials - Hierarchical Structure</h3>
+                <h3 className="text-sm font-semibold text-gray-900">Bill of Materials - Hierarchical Structure</h3>
                 <p className="text-sm text-gray-600 mt-1">Multi-level indented BOM tree view</p>
               </div>
-              <button onClick={exportComponents} className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
-                <Download className="h-4 w-4" />
+              <Button onClick={exportComponents}>
+                <Download />
                 <span>Export to CSV</span>
-              </button>
+              </Button>
             </div>
 
             <div className="overflow-x-auto border border-gray-200 rounded-lg">
-              <table className="w-full">
-                <thead className="bg-gray-100 border-b border-gray-200">
+              <DataGrid>
+                <thead>
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Level</th>
-                    <th className="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Item Details</th>
-                    <th className="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase">Qty/Parent</th>
-                    <th className="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase">UOM</th>
-                    <th className="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Type</th>
-                    <th className="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Stock</th>
-                    <th className="px-4 py-3 text-right text-xs font-bold text-gray-700 uppercase">Cost/Unit</th>
-                    <th className="px-4 py-3 text-right text-xs font-bold text-gray-700 uppercase">Extended Cost</th>
-                    <th className="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase">Make/Buy</th>
-                    <th className="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Alternatives</th>
+                    <th>Level</th>
+                    <th>Item Details</th>
+                    <th className="text-center">Qty/Parent</th>
+                    <th className="text-center">UOM</th>
+                    <th>Type</th>
+                    <th>Stock</th>
+                    <th className="text-right">Cost/Unit</th>
+                    <th className="text-right">Extended Cost</th>
+                    <th className="text-center">Make/Buy</th>
+                    <th>Alternatives</th>
                   </tr>
                 </thead>
                 <tbody>
                   {(bom.components ?? []).length === 0 && (
                     <tr>
-                      <td colSpan={10} className="px-4 py-6 text-center text-sm text-gray-500">
+                      <td colSpan={10} className="text-center text-gray-500">
                         No components found for this BOM.
                       </td>
                     </tr>
@@ -921,41 +905,41 @@ export default function BOMViewPage() {
                 </tbody>
                 <tfoot className="bg-gray-50 border-t-2 border-gray-300">
                   <tr>
-                    <td colSpan={7} className="px-4 py-4 text-right">
-                      <span className="text-lg font-bold text-gray-900">Total Rolled-up Cost:</span>
+                    <td colSpan={7} className="text-right">
+                      <span className="text-base font-semibold text-gray-900">Total Rolled-up Cost:</span>
                     </td>
-                    <td colSpan={3} className="px-4 py-4">
-                      <div className="flex items-center text-xl font-bold text-green-700">
-                        <IndianRupee className="h-5 w-5" />
+                    <td colSpan={3}>
+                      <div className="flex items-center text-xl font-semibold text-green-700">
+                        <IndianRupee className="h-4 w-4" />
                         <span>{calculateTotalRolledUpCost(bom.components).toFixed(2)}</span>
                       </div>
                     </td>
                   </tr>
                 </tfoot>
-              </table>
+              </DataGrid>
             </div>
           </div>
         )}
 
         {/* Cost Analysis Tab */}
         {activeTab === 'cost' && (
-          <div className="p-6">
-            <h3 className="text-lg font-bold text-gray-900 mb-3">Cost Analysis & Breakdown</h3>
+          <div className="p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Cost Analysis & Breakdown</h3>
             {costBreakdown ? (
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
-                <div className="bg-gray-50 rounded-lg p-5 border border-gray-200">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mb-2">
+                <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
                   <div className="flex justify-between items-center py-2">
                     <span className="text-sm font-medium text-gray-600">Total Cost:</span>
-                    <div className="flex items-center text-xl font-bold text-green-700">
-                      <IndianRupee className="h-5 w-5" />
+                    <div className="flex items-center text-xl font-semibold text-green-700">
+                      <IndianRupee className="h-4 w-4" />
                       <span>{(costBreakdown as CostBreakdown).totalCost.toFixed(2)}</span>
                     </div>
                   </div>
                 </div>
               </div>
             ) : (
-              <div className="bg-gray-50 rounded-lg p-8 border border-gray-200 text-center">
-                <BarChart3 className="h-10 w-10 text-gray-400 mb-2 mx-auto" />
+              <div className="bg-gray-50 rounded-lg p-3 border border-gray-200 text-center">
+                <BarChart3 className="h-5 w-5 text-gray-400 mb-2 mx-auto" />
                 <p className="text-sm text-gray-600">Cost analysis is not available for this BOM.</p>
               </div>
             )}
@@ -964,128 +948,128 @@ export default function BOMViewPage() {
 
         {/* Where Used Tab */}
         {activeTab === 'where_used' && (
-          <div className="p-6">
-            <h3 className="text-lg font-bold text-gray-900 mb-3">Where This BOM/Component is Used</h3>
+          <div className="p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Where This BOM/Component is Used</h3>
 
             {/* Parent Products */}
-            <div className="bg-gray-50 rounded-lg p-5 border border-gray-200 mb-3">
-              <h4 className="text-md font-bold text-gray-900 mb-2 flex items-center space-x-2">
-                <Network className="h-5 w-5 text-blue-600" />
+            <div className="bg-gray-50 rounded-lg p-3 border border-gray-200 mb-2">
+              <h4 className="text-md font-semibold text-gray-900 mb-2 flex items-center space-x-2">
+                <Network className="h-4 w-4 text-blue-600" />
                 <span>Parent Products Using This BOM</span>
               </h4>
               <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead className="bg-white border-b border-gray-200">
+                <DataGrid>
+                  <thead>
                     <tr>
-                      <th className="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Product Code</th>
-                      <th className="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Product Name</th>
-                      <th className="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">BOM Number</th>
-                      <th className="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase">Quantity</th>
-                      <th className="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase">Level</th>
-                      <th className="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Status</th>
+                      <th>Product Code</th>
+                      <th>Product Name</th>
+                      <th>BOM Number</th>
+                      <th className="text-center">Quantity</th>
+                      <th className="text-center">Level</th>
+                      <th>Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-200">
+                  <tbody>
                     {whereUsedData.length === 0 && (
                       <tr>
-                        <td colSpan={6} className="px-4 py-6 text-center text-sm text-gray-500">
+                        <td colSpan={6} className="text-center text-gray-500">
                           No parent products found.
                         </td>
                       </tr>
                     )}
                     {whereUsedData.map((item, index) => (
                       <tr key={index} className="hover:bg-white">
-                        <td className="px-4 py-3">
-                          <span className="font-mono text-sm font-semibold text-blue-600">{item.productCode}</span>
+                        <td>
+                          <span className="font-mono font-semibold text-blue-600">{item.productCode}</span>
                         </td>
-                        <td className="px-4 py-3">
-                          <span className="text-sm font-medium text-gray-900">{item.productName}</span>
+                        <td>
+                          <span className="font-medium text-gray-900">{item.productName}</span>
                         </td>
-                        <td className="px-4 py-3">
-                          <span className="text-sm font-semibold text-gray-900">{item.bomNumber}</span>
+                        <td>
+                          <span className="font-semibold text-gray-900">{item.bomNumber}</span>
                         </td>
-                        <td className="px-4 py-3 text-center">
-                          <span className="text-sm font-bold text-gray-900">{item.quantity}</span>
+                        <td className="text-center">
+                          <span className="font-semibold text-gray-900">{item.quantity}</span>
                         </td>
-                        <td className="px-4 py-3 text-center">
+                        <td className="text-center">
                           <span className="inline-flex items-center justify-center h-6 w-6 rounded-full bg-purple-100 text-purple-700 text-xs font-semibold">
                             {item.level}
                           </span>
                         </td>
-                        <td className="px-4 py-3">
-                          <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-700">
+                        <td>
+                          <span className="px-1.5 py-0.5 text-xs font-semibold rounded bg-green-100 text-green-700">
                             {item.status}
                           </span>
                         </td>
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
             </div>
 
             {/* Work Order Usage */}
-            <div className="bg-gray-50 rounded-lg p-5 border border-gray-200 mb-3">
-              <h4 className="text-md font-bold text-gray-900 mb-2 flex items-center space-x-2">
-                <Factory className="h-5 w-5 text-green-600" />
+            <div className="bg-gray-50 rounded-lg p-3 border border-gray-200 mb-2">
+              <h4 className="text-md font-semibold text-gray-900 mb-2 flex items-center space-x-2">
+                <Factory className="h-4 w-4 text-green-600" />
                 <span>Work Order Usage</span>
               </h4>
               <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead className="bg-white border-b border-gray-200">
+                <DataGrid>
+                  <thead>
                     <tr>
-                      <th className="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">WO Number</th>
-                      <th className="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Product Name</th>
-                      <th className="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase">Quantity</th>
-                      <th className="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Status</th>
-                      <th className="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Start Date</th>
-                      <th className="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Due Date</th>
+                      <th>WO Number</th>
+                      <th>Product Name</th>
+                      <th className="text-center">Quantity</th>
+                      <th>Status</th>
+                      <th>Start Date</th>
+                      <th>Due Date</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-200">
+                  <tbody>
                     {workOrderUsage.length === 0 && (
                       <tr>
-                        <td colSpan={6} className="px-4 py-6 text-center text-sm text-gray-500">
+                        <td colSpan={6} className="text-center text-gray-500">
                           No work order usage found.
                         </td>
                       </tr>
                     )}
                     {workOrderUsage.map((wo, index) => (
                       <tr key={index} className="hover:bg-white">
-                        <td className="px-4 py-3">
-                          <span className="font-mono text-sm font-semibold text-blue-600">{wo.woNumber}</span>
+                        <td>
+                          <span className="font-mono font-semibold text-blue-600">{wo.woNumber}</span>
                         </td>
-                        <td className="px-4 py-3">
-                          <span className="text-sm font-medium text-gray-900">{wo.productName}</span>
+                        <td>
+                          <span className="font-medium text-gray-900">{wo.productName}</span>
                         </td>
-                        <td className="px-4 py-3 text-center">
-                          <span className="text-sm font-bold text-gray-900">{wo.quantity}</span>
+                        <td className="text-center">
+                          <span className="font-semibold text-gray-900">{wo.quantity}</span>
                         </td>
-                        <td className="px-4 py-3">
-                          <span className={`px-2.5 py-1 text-xs font-semibold rounded-full ${wo.status === 'active' ? 'bg-yellow-100 text-yellow-700' :
+                        <td>
+                          <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${wo.status === 'active' ? 'bg-yellow-100 text-yellow-700' :
                               wo.status === 'completed' ? 'bg-green-100 text-green-700' :
                                 'bg-blue-100 text-blue-700'
                             }`}>
                             {(wo.status ?? '').charAt(0).toUpperCase() + (wo.status ?? '').slice(1)}
                           </span>
                         </td>
-                        <td className="px-4 py-3">
-                          <span className="text-sm text-gray-900">{wo.startDate}</span>
+                        <td>
+                          <span className="text-gray-900">{wo.startDate}</span>
                         </td>
-                        <td className="px-4 py-3">
-                          <span className="text-sm text-gray-900">{wo.dueDate}</span>
+                        <td>
+                          <span className="text-gray-900">{wo.dueDate}</span>
                         </td>
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
             </div>
 
             {/* Impact Analysis */}
-            <div className="bg-orange-50 rounded-lg p-5 border border-orange-200">
-              <h4 className="text-md font-bold text-gray-900 mb-3 flex items-center space-x-2">
-                <AlertTriangle className="h-5 w-5 text-orange-600" />
+            <div className="bg-orange-50 rounded-lg p-3 border border-orange-200">
+              <h4 className="text-md font-semibold text-gray-900 mb-2 flex items-center space-x-2">
+                <AlertTriangle className="h-4 w-4 text-orange-600" />
                 <span>Impact Analysis for Changes</span>
               </h4>
               <div className="text-sm text-gray-700 space-y-2">
@@ -1106,18 +1090,17 @@ export default function BOMViewPage() {
       </div>
 
       {/* Activity Timeline */}
-      <div className="mt-6 bg-white rounded-lg border border-gray-200 p-3">
-        <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center space-x-2">
-          <Activity className="h-5 w-5 text-gray-600" />
+      <div className="mt-3 bg-white rounded-lg border border-gray-200 p-3">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center space-x-2">
           <span>Activity Timeline</span>
         </h3>
-        <div className="space-y-3">
+        <div className="space-y-2">
           {activityTimeline.length === 0 && (
             <p className="text-sm text-gray-500">No activity recorded.</p>
           )}
           {activityTimeline.map((activity, index) => (
-            <div key={index} className="flex items-start space-x-4 pb-3 border-b border-gray-100 last:border-0">
-              <div className="flex items-center justify-center h-8 w-8 rounded-full bg-blue-100 text-blue-700 flex-shrink-0">
+            <div key={index} className="flex items-start space-x-3 pb-3 border-b border-gray-100 last:border-0">
+              <div className="flex-shrink-0 text-gray-400">
                 <CircleDot className="h-4 w-4" />
               </div>
               <div className="flex-1">

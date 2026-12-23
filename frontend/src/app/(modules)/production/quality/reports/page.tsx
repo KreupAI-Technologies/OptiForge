@@ -1,8 +1,10 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Download, Filter, BarChart3, TrendingUp, TrendingDown, Calendar, FileText, Award, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, Download, BarChart3, TrendingUp, TrendingDown, Calendar, FileText, Award, AlertTriangle } from 'lucide-react';
 import { ExportQualityReportModal } from '@/components/quality/QualityExportModals';
 import { exportToCsv } from '@/lib/export';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
@@ -238,39 +240,40 @@ export default function QualityReportsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2">
-      {isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
-      {loadError && !isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</div>)}
+    <div className="p-3">
+      {isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
+      {loadError && !isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
       {/* Inline Header */}
-      <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div className="mb-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Quality Reports & Analytics</h1>
-            <p className="text-sm text-gray-500 mt-1">Comprehensive quality performance metrics and trends</p>
+            <h1 className="text-xl font-semibold text-gray-900">Quality Reports & Analytics</h1>
+            <p className="text-sm text-gray-500 mt-1">Quality performance metrics and trends</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={handleExport} className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2">
-            <Download className="w-4 h-4" />
+          <Button variant="outline" onClick={handleExport}>
+            <Download />
             <span>Export Report</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Period Selector */}
-      <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex items-center gap-2">
-          <Calendar className="w-5 h-5 text-gray-400" />
+          <Calendar className="w-4 h-4 text-gray-400" />
           <select
             value={selectedPeriod}
             onChange={(e) => setSelectedPeriod(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="current-month">Current Month</option>
             <option value="last-month">Last Month</option>
@@ -279,117 +282,117 @@ export default function QualityReportsPage() {
       </div>
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-3 border border-green-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Pass Rate</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{currentMetrics.passRate}%</p>
-              <p className="text-xs text-green-600 mt-1">
+              <p className="text-sm font-medium text-gray-600">Pass Rate</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{currentMetrics.passRate}%</p>
+              <p className="text-xs text-gray-600 mt-1">
                 {currentMetrics.passRate > previousMetrics.passRate ? '↑' : '↓'}
                 {Math.abs(currentMetrics.passRate - previousMetrics.passRate).toFixed(1)}% vs last month
               </p>
             </div>
-            <div className="p-3 bg-green-200 rounded-lg">
-              <Award className="w-6 h-6 text-green-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Award className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">First Pass Yield</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{currentMetrics.firstPassYield}%</p>
-              <p className="text-xs text-blue-600 mt-1">
+              <p className="text-sm font-medium text-gray-600">First Pass Yield</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{currentMetrics.firstPassYield}%</p>
+              <p className="text-xs text-gray-600 mt-1">
                 {currentMetrics.firstPassYield > previousMetrics.firstPassYield ? '↑' : '↓'}
                 {Math.abs(currentMetrics.firstPassYield - previousMetrics.firstPassYield).toFixed(1)}% vs last month
               </p>
             </div>
-            <div className="p-3 bg-blue-200 rounded-lg">
-              <BarChart3 className="w-6 h-6 text-blue-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <BarChart3 className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-xl p-3 border border-red-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-red-600">Rejection Rate</p>
-              <p className="text-2xl font-bold text-red-900 mt-1">{currentMetrics.rejectionRate}%</p>
-              <p className="text-xs text-red-600 mt-1">
+              <p className="text-sm font-medium text-gray-600">Rejection Rate</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{currentMetrics.rejectionRate}%</p>
+              <p className="text-xs text-gray-600 mt-1">
                 {currentMetrics.rejectedCount} units rejected
               </p>
             </div>
-            <div className="p-3 bg-red-200 rounded-lg">
-              <AlertTriangle className="w-6 h-6 text-red-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <AlertTriangle className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Cost of Quality</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">₹{((Number(currentMetrics.costOfQuality) || 0) / 100000).toFixed(1)}L</p>
-              <p className="text-xs text-orange-600 mt-1">
+              <p className="text-sm font-medium text-gray-600">Cost of Quality</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(currentMetrics.costOfQuality) || 0) / 100000).toFixed(1)}L</p>
+              <p className="text-xs text-gray-600 mt-1">
                 {currentMetrics.ncrCount} NCRs this month
               </p>
             </div>
-            <div className="p-3 bg-orange-200 rounded-lg">
-              <FileText className="w-6 h-6 text-orange-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <FileText className="h-4 w-4" />
             </div>
           </div>
         </div>
       </div>
 
       {/* Monthly Trend */}
-      <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3">
-        <h3 className="text-lg font-bold text-gray-900 mb-2">Monthly Quality Trend</h3>
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Monthly Quality Trend</h3>
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid>
+            <thead>
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Period</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Produced</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Passed</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Pass Rate</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">FPY</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Rework</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Scrap</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">NCRs</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Cost</th>
+                <th>Period</th>
+                <th className="text-right">Produced</th>
+                <th className="text-right">Passed</th>
+                <th className="text-right">Pass Rate</th>
+                <th className="text-right">FPY</th>
+                <th className="text-right">Rework</th>
+                <th className="text-right">Scrap</th>
+                <th className="text-right">NCRs</th>
+                <th className="text-right">Cost</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody>
               {qualityMetrics.map((metric, idx) => (
-                <tr key={idx} className="hover:bg-gray-50">
-                  <td className="px-4 py-3 text-sm font-medium text-gray-900">{metric.period}</td>
-                  <td className="px-4 py-3 text-sm text-gray-900 text-right">{(metric.totalProduced ?? 0).toLocaleString()}</td>
-                  <td className="px-4 py-3 text-sm text-green-600 text-right">{(metric.totalPassed ?? 0).toLocaleString()}</td>
-                  <td className="px-4 py-3 text-sm font-bold text-right">
+                <tr key={idx}>
+                  <td className="font-medium text-gray-900">{metric.period}</td>
+                  <td className="text-gray-900 text-right">{(metric.totalProduced ?? 0).toLocaleString()}</td>
+                  <td className="text-green-600 text-right">{(metric.totalPassed ?? 0).toLocaleString()}</td>
+                  <td className="font-semibold text-right">
                     <span className={getQualityScoreColor(metric.passRate)}>{metric.passRate}%</span>
                   </td>
-                  <td className="px-4 py-3 text-sm text-blue-600 text-right">{metric.firstPassYield}%</td>
-                  <td className="px-4 py-3 text-sm text-yellow-600 text-right">{metric.reworkCount}</td>
-                  <td className="px-4 py-3 text-sm text-red-600 text-right">{metric.scrapCount}</td>
-                  <td className="px-4 py-3 text-sm text-orange-600 text-right">{metric.ncrCount}</td>
-                  <td className="px-4 py-3 text-sm text-gray-900 text-right">₹{((Number(metric.costOfQuality) || 0) / 100000).toFixed(1)}L</td>
+                  <td className="text-blue-600 text-right">{metric.firstPassYield}%</td>
+                  <td className="text-yellow-600 text-right">{metric.reworkCount}</td>
+                  <td className="text-red-600 text-right">{metric.scrapCount}</td>
+                  <td className="text-orange-600 text-right">{metric.ncrCount}</td>
+                  <td className="text-gray-900 text-right">₹{((Number(metric.costOfQuality) || 0) / 100000).toFixed(1)}L</td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* Product-wise Quality */}
-      <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex items-center justify-between mb-2">
-          <h3 className="text-lg font-bold text-gray-900">Product-wise Quality Performance</h3>
+          <h3 className="text-sm font-semibold text-gray-900">Product-wise Quality Performance</h3>
           <select
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Categories</option>
             {Array.from(new Set(productQuality.map((p) => p.category))).map((c) => (
@@ -397,14 +400,14 @@ export default function QualityReportsPage() {
             ))}
           </select>
         </div>
-        <div className="space-y-3">
+        <div className="space-y-2">
           {filteredProducts.map((product, idx) => (
-            <div key={idx} className="p-4 bg-gray-50 rounded-lg">
+            <div key={idx} className="p-3 bg-gray-50 rounded-lg">
               <div className="flex items-center justify-between mb-2">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
-                    <h4 className="text-sm font-bold text-gray-900">{product.productCode}</h4>
-                    <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${getTrendColor(product.trend)}`}>
+                    <h4 className="text-sm font-semibold text-gray-900">{product.productCode}</h4>
+                    <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${getTrendColor(product.trend)}`}>
                       {getTrendIcon(product.trend)}
                       {product.trend}
                     </span>
@@ -413,7 +416,7 @@ export default function QualityReportsPage() {
                 </div>
                 <div className="text-right">
                   <p className="text-sm text-gray-500">Quality Score</p>
-                  <p className={`text-2xl font-bold ${getQualityScoreColor(product.qualityScore)}`}>
+                  <p className={`text-xl font-semibold ${getQualityScoreColor(product.qualityScore)}`}>
                     {product.qualityScore}%
                   </p>
                 </div>
@@ -442,36 +445,36 @@ export default function QualityReportsPage() {
       </div>
 
       {/* Defect Analysis */}
-      <div className="bg-white rounded-xl border border-gray-200 p-3">
-        <h3 className="text-lg font-bold text-gray-900 mb-2">Defect Analysis - Pareto Chart</h3>
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Defect Analysis - Pareto Chart</h3>
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid>
+            <thead>
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Defect Type</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Occurrences</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Percentage</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Products</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Est. Cost</th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Trend</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Visual</th>
+                <th>Defect Type</th>
+                <th className="text-right">Occurrences</th>
+                <th className="text-right">Percentage</th>
+                <th className="text-right">Products</th>
+                <th className="text-right">Est. Cost</th>
+                <th className="text-center">Trend</th>
+                <th>Visual</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody>
               {defectAnalysis.map((defect, idx) => (
-                <tr key={idx} className="hover:bg-gray-50">
-                  <td className="px-4 py-3 text-sm font-medium text-gray-900">{defect.defectType}</td>
-                  <td className="px-4 py-3 text-sm text-gray-900 text-right">{defect.occurrences}</td>
-                  <td className="px-4 py-3 text-sm font-bold text-gray-900 text-right">{defect.percentage}%</td>
-                  <td className="px-4 py-3 text-sm text-gray-700 text-right">{defect.affectedProducts}</td>
-                  <td className="px-4 py-3 text-sm text-orange-600 text-right">₹{(defect.estimatedCost ?? 0).toLocaleString()}</td>
-                  <td className="px-4 py-3 text-center">
-                    <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${getTrendColor(defect.trend)}`}>
+                <tr key={idx}>
+                  <td className="font-medium text-gray-900">{defect.defectType}</td>
+                  <td className="text-gray-900 text-right">{defect.occurrences}</td>
+                  <td className="font-semibold text-gray-900 text-right">{defect.percentage}%</td>
+                  <td className="text-gray-700 text-right">{defect.affectedProducts}</td>
+                  <td className="text-orange-600 text-right">₹{(defect.estimatedCost ?? 0).toLocaleString()}</td>
+                  <td className="text-center">
+                    <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${getTrendColor(defect.trend)}`}>
                       {getTrendIcon(defect.trend)}
                       {defect.trend}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <div className="w-full bg-gray-200 rounded-full h-2">
                       <div
                         className="bg-red-500 h-2 rounded-full"
@@ -482,7 +485,7 @@ export default function QualityReportsPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 

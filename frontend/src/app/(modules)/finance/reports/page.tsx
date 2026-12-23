@@ -1,8 +1,10 @@
 'use client';
 
+import { cn } from '@/lib/utils';
+import { cardLink } from '@/components/ui/button';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { BarChart3, FileText, TrendingUp, Wallet, BookOpen, ArrowRight, RefreshCw } from 'lucide-react';
+import { FileText, TrendingUp, Wallet, BookOpen, ArrowRight, RefreshCw } from 'lucide-react';
 import { FinanceService } from '@/services/finance.service';
 
 export default function FinancialReportsPage() {
@@ -107,41 +109,38 @@ export default function FinancialReportsPage() {
   ];
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-gradient-to-br from-gray-50 to-blue-50">
+    <div className="h-screen flex flex-col overflow-hidden bg-white border border-gray-200">
       <div className="flex-1 overflow-y-auto overflow-x-hidden">
         <div className="w-full px-3 py-2 ">
-          <div className="w-full space-y-3">
+          <div className="w-full space-y-2">
             {/* Live outstanding summary */}
             {loading && (
-              <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+              <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
                 <RefreshCw className="h-4 w-4 animate-spin" /> Loading live report summary…
               </div>
             )}
             {error && !loading && (
-              <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                 Failed to load live summary: {error}
               </div>
             )}
             {summary && !loading && !error && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <div className="bg-white rounded-lg border border-gray-200 p-3">
                   <p className="text-xs text-gray-500">Total Outstanding Receivable</p>
-                  <p className="text-2xl font-bold text-green-600">{fmt(summary.receivable)}</p>
+                  <p className="text-xl font-semibold text-green-600">{fmt(summary.receivable)}</p>
                 </div>
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+                <div className="bg-white rounded-lg border border-gray-200 p-3">
                   <p className="text-xs text-gray-500">Total Outstanding Payable</p>
-                  <p className="text-2xl font-bold text-red-600">{fmt(summary.payable)}</p>
+                  <p className="text-xl font-semibold text-red-600">{fmt(summary.payable)}</p>
                 </div>
               </div>
             )}
             {/* Report Categories */}
             {reportCategories.map((category) => (
-              <div key={category.title} className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+              <div key={category.title} className="bg-white rounded-lg border border-gray-200 p-3">
                 <div className="flex items-center gap-3 mb-2">
-                  <div className={`w-10 h-10 bg-${category.color}-100 rounded-lg flex items-center justify-center`}>
-                    <category.icon className={`w-6 h-6 text-${category.color}-600`} />
-                  </div>
-                  <h2 className="text-xl font-bold text-gray-900">{category.title}</h2>
+                  <h2 className="text-base font-semibold text-gray-900">{category.title}</h2>
                 </div>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
@@ -149,7 +148,7 @@ export default function FinancialReportsPage() {
                     <Link
                       key={report.name}
                       href={report.href}
-                      className="group p-3 rounded-lg border border-gray-200 hover:border-blue-500 hover:shadow-md transition-all"
+                      className={cn(cardLink, 'block group')}
                     >
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
@@ -158,7 +157,7 @@ export default function FinancialReportsPage() {
                           </h3>
                           <p className="text-sm text-gray-600">{report.description}</p>
                         </div>
-                        <ArrowRight className="w-5 h-5 text-gray-400 group-hover:text-blue-600 group-hover:translate-x-1 transition-all" />
+                        <ArrowRight className="w-4 h-4 text-gray-400 group-hover:text-blue-600" />
                       </div>
                     </Link>
                   ))}

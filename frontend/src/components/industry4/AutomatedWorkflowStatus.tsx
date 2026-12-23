@@ -72,7 +72,7 @@ export function AutomatedWorkflowStatus({
     <Card>
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center gap-2 text-base">
-          <Workflow className="w-5 h-5 text-blue-600" />
+          <Workflow className="w-4 h-4 text-blue-600" />
           Automated Workflows
         </CardTitle>
         <p className="text-xs text-gray-500">
@@ -102,7 +102,7 @@ export function AutomatedWorkflowStatus({
                   </p>
                 </button>
                 <div className="flex items-center gap-2">
-                  <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_STYLE[w.status] ?? STATUS_STYLE.draft}`}>{w.status}</span>
+                  <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${STATUS_STYLE[w.status] ?? STATUS_STYLE.draft}`}>{w.status}</span>
                   {w.status === 'active' ? (
                     <>
                       <Button size="sm" variant="outline" disabled={busy} onClick={() => onStartWorkflow?.(w.id)} aria-label={`Run ${w.workflowName}`}>
@@ -131,7 +131,7 @@ export function AutomatedWorkflowStatus({
                 <span>Next run: {when(w.nextScheduledRun)}</span>
               </div>
               {open === w.id && (
-                <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
                   <div>
                     <p className="font-medium text-gray-700 dark:text-gray-200 mb-1">Steps</p>
                     {steps.length === 0 ? (

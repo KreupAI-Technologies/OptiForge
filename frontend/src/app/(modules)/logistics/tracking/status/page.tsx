@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Search, Package, Truck, CheckCircle, Clock, AlertTriangle, XCircle, Filter, TrendingUp, AlertCircle } from 'lucide-react';
@@ -138,100 +140,100 @@ export default function TrackingStatusPage() {
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case 'delivered': return <CheckCircle className="w-5 h-5" />;
-      case 'in-transit': return <Truck className="w-5 h-5" />;
-      case 'out-for-delivery': return <TrendingUp className="w-5 h-5" />;
-      case 'picked-up': return <Package className="w-5 h-5" />;
-      case 'delayed': return <AlertTriangle className="w-5 h-5" />;
-      case 'failed': return <XCircle className="w-5 h-5" />;
-      case 'pending': return <Clock className="w-5 h-5" />;
-      case 'returned': return <ArrowLeft className="w-5 h-5" />;
-      default: return <Package className="w-5 h-5" />;
+      case 'delivered': return <CheckCircle className="w-4 h-4" />;
+      case 'in-transit': return <Truck className="w-4 h-4" />;
+      case 'out-for-delivery': return <TrendingUp className="w-4 h-4" />;
+      case 'picked-up': return <Package className="w-4 h-4" />;
+      case 'delayed': return <AlertTriangle className="w-4 h-4" />;
+      case 'failed': return <XCircle className="w-4 h-4" />;
+      case 'pending': return <Clock className="w-4 h-4" />;
+      case 'returned': return <ArrowLeft className="w-4 h-4" />;
+      default: return <Package className="w-4 h-4" />;
     }
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2">
-      <div className="mb-3 flex items-center gap-2">
-        <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-          <ArrowLeft className="w-5 h-5 text-gray-600" />
-        </button>
+    <div className="p-3">
+      <div className="mb-2 flex items-center gap-2">
+        <Button variant="ghost" size="icon" onClick={() => router.back()}>
+          <ArrowLeft />
+        </Button>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Shipment Status Tracking</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Shipment Status Tracking</h1>
           <p className="text-sm text-gray-500 mt-1">Monitor all shipment statuses in real-time</p>
         </div>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading shipment statuses…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {!isLoading && !loadError && shipments.length === 0 && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No shipments found.
         </div>
       )}
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-xl p-3 shadow-sm">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 mb-2">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Package className="w-8 h-8 opacity-80" />
-            <span className="text-2xl font-bold">{statusStats.total}</span>
+            <Package className="w-5 h-5" />
+            <span className="text-xl font-semibold">{statusStats.total}</span>
           </div>
-          <p className="text-sm font-medium opacity-90">Total Shipments</p>
+          <p className="text-sm font-medium">Total Shipments</p>
         </div>
 
-        <div className="bg-gradient-to-br from-green-500 to-green-600 text-white rounded-xl p-3 shadow-sm">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <CheckCircle className="w-8 h-8 opacity-80" />
-            <span className="text-2xl font-bold">{statusStats.delivered}</span>
+            <CheckCircle className="w-5 h-5" />
+            <span className="text-xl font-semibold">{statusStats.delivered}</span>
           </div>
-          <p className="text-sm font-medium opacity-90">Delivered</p>
+          <p className="text-sm font-medium">Delivered</p>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-400 to-blue-500 text-white rounded-xl p-3 shadow-sm">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Truck className="w-8 h-8 opacity-80" />
-            <span className="text-2xl font-bold">{statusStats.inTransit}</span>
+            <Truck className="w-5 h-5" />
+            <span className="text-xl font-semibold">{statusStats.inTransit}</span>
           </div>
-          <p className="text-sm font-medium opacity-90">In Transit</p>
+          <p className="text-sm font-medium">In Transit</p>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-500 to-purple-600 text-white rounded-xl p-3 shadow-sm">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <TrendingUp className="w-8 h-8 opacity-80" />
-            <span className="text-2xl font-bold">{statusStats.outForDelivery}</span>
+            <TrendingUp className="w-5 h-5" />
+            <span className="text-xl font-semibold">{statusStats.outForDelivery}</span>
           </div>
-          <p className="text-sm font-medium opacity-90">Out for Delivery</p>
+          <p className="text-sm font-medium">Out for Delivery</p>
         </div>
 
-        <div className="bg-gradient-to-br from-red-500 to-red-600 text-white rounded-xl p-3 shadow-sm">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <AlertTriangle className="w-8 h-8 opacity-80" />
-            <span className="text-2xl font-bold">{statusStats.delayed + statusStats.failed}</span>
+            <AlertTriangle className="w-5 h-5" />
+            <span className="text-xl font-semibold">{statusStats.delayed + statusStats.failed}</span>
           </div>
-          <p className="text-sm font-medium opacity-90">Issues</p>
+          <p className="text-sm font-medium">Issues</p>
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search by shipment no, tracking number, customer, or order no..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
@@ -239,7 +241,7 @@ export default function TrackingStatusPage() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Status</option>
               <option value="pending">Pending</option>
@@ -255,7 +257,7 @@ export default function TrackingStatusPage() {
             <select
               value={priorityFilter}
               onChange={(e) => setPriorityFilter(e.target.value)}
-              className="px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Priority</option>
               <option value="express">Express</option>
@@ -265,44 +267,44 @@ export default function TrackingStatusPage() {
           </div>
         </div>
 
-        <div className="mt-4 flex items-center gap-2 text-sm text-gray-600">
+        <div className="mt-3 flex items-center gap-2 text-sm text-gray-600">
           <Filter className="w-4 h-4" />
           <span>Showing {filteredShipments.length} of {statusStats.total} shipments</span>
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid search={false} emptyText={null}>
+            <thead>
               <tr>
-                <th className="text-left px-3 py-2 text-xs font-semibold text-gray-600 uppercase tracking-wider">Shipment Details</th>
-                <th className="text-left px-3 py-2 text-xs font-semibold text-gray-600 uppercase tracking-wider">Customer</th>
-                <th className="text-left px-3 py-2 text-xs font-semibold text-gray-600 uppercase tracking-wider">Route</th>
-                <th className="text-left px-3 py-2 text-xs font-semibold text-gray-600 uppercase tracking-wider">Status</th>
-                <th className="text-left px-3 py-2 text-xs font-semibold text-gray-600 uppercase tracking-wider">Priority</th>
-                <th className="text-left px-3 py-2 text-xs font-semibold text-gray-600 uppercase tracking-wider">Delivery Timeline</th>
-                <th className="text-left px-3 py-2 text-xs font-semibold text-gray-600 uppercase tracking-wider">Current Location</th>
+                <th>Shipment Details</th>
+                <th>Customer</th>
+                <th>Route</th>
+                <th>Status</th>
+                <th>Priority</th>
+                <th>Delivery Timeline</th>
+                <th>Current Location</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody>
               {filteredShipments.map((shipment) => (
-                <tr key={shipment.id} className="hover:bg-gray-50 transition-colors">
-                  <td className="px-3 py-2">
+                <tr key={shipment.id}>
+                  <td>
                     <div>
-                      <p className="text-sm font-semibold text-gray-900">{shipment.shipmentNo}</p>
+                      <p className="font-semibold text-gray-900">{shipment.shipmentNo}</p>
                       <p className="text-xs text-gray-500 font-mono mt-0.5">{shipment.trackingNumber}</p>
                       <p className="text-xs text-blue-600 mt-0.5">{shipment.orderNo}</p>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm font-medium text-gray-900">{shipment.customer}</p>
+                  <td>
+                    <p className="font-medium text-gray-900">{shipment.customer}</p>
                     <div className="flex items-center gap-2 mt-1">
                       <Package className="w-3 h-3 text-gray-400" />
                       <span className="text-xs text-gray-500">{shipment.items} items " {shipment.weight}kg</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="text-xs">
                       <p className="text-gray-600 mb-1">
                         <span className="font-medium">From:</span> {shipment.origin}
@@ -312,18 +314,18 @@ export default function TrackingStatusPage() {
                       </p>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(shipment.status)}`}>
+                  <td>
+                    <span className={`inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(shipment.status)}`}>
                       {getStatusIcon(shipment.status)}
                       {(shipment.status ?? '').replace('-', ' ')}
                     </span>
                   </td>
-                  <td className="px-3 py-2">
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getPriorityColor(shipment.priority)}`}>
+                  <td>
+                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium border ${getPriorityColor(shipment.priority)}`}>
                       {shipment.priority}
                     </span>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="text-xs">
                       <p className="text-gray-600 mb-1">
                         <span className="font-medium">Shipped:</span> {shipment.shipmentDate}
@@ -338,7 +340,7 @@ export default function TrackingStatusPage() {
                       )}
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <p className="text-xs text-gray-900 font-medium mb-1">{shipment.currentLocation}</p>
                     <p className="text-xs text-gray-500">
                       <span className="font-medium">Carrier:</span> {shipment.carrier}
@@ -350,19 +352,19 @@ export default function TrackingStatusPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         {filteredShipments.length === 0 && (
-          <div className="text-center py-12">
-            <Package className="w-16 h-16 text-gray-400 mb-2" />
-            <p className="text-gray-500 text-lg mb-2">No shipments found</p>
+          <div className="text-center py-6">
+            <Package className="w-5 h-5 text-gray-400 mb-2" />
+            <p className="text-gray-500 text-base mb-2">No shipments found</p>
             <p className="text-sm text-gray-400">Try adjusting your search or filter criteria</p>
           </div>
         )}
       </div>
 
-      <div className="mt-6 bg-blue-50 border border-blue-200 rounded-xl p-3">
+      <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
         <h3 className="text-sm font-semibold text-blue-900 mb-2">Status Definitions:</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-blue-700">
           <div className="flex items-start gap-2">

@@ -1,11 +1,17 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
-  MapPin, Plus, Search, Filter, Edit2, Trash2, MoreVertical,
-  Building2, Globe, Phone, Mail, Navigation, Clock, Shield,
-  Map, Thermometer, Users, Truck, Package, AlertTriangle,
-  FileText, CheckCircle2, XCircle, AlertCircle, ChevronRight
+  MapPin,
+  Plus,
+  Search,
+  Edit2,
+  Trash2,
+  AlertTriangle,
+  CheckCircle2,
+  XCircle,
 } from 'lucide-react';
 import { commonMastersService } from '@/services/common-masters.service';
 import { lookup } from '@/lib/lookup';
@@ -240,7 +246,7 @@ export default function LocationMaster() {
     const config = lookup(statusConfig, status);
     const Icon = config.icon;
     return (
-      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
+      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${config.bg} ${config.text}`}>
         <Icon className="h-3 w-3" />
         {status}
       </span>
@@ -258,7 +264,7 @@ export default function LocationMaster() {
     };
     const config = typeConfig[type as keyof typeof typeConfig] || { bg: 'bg-gray-100', text: 'text-gray-800' };
     return (
-      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
+      <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${config.bg} ${config.text}`}>
         {type}
       </span>
     );
@@ -302,14 +308,12 @@ export default function LocationMaster() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={() => handleEdit(node)}
-                  className="p-1 hover:bg-gray-100 rounded">
-            <Edit2 className="h-4 w-4 text-gray-600" />
-          </button>
-          <button onClick={() => handleDelete(node.id)}
-                  className="p-1 hover:bg-red-100 rounded">
-            <Trash2 className="h-4 w-4 text-red-600" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={() => handleEdit(node)}>
+            <Edit2 />
+          </Button>
+          <Button variant="ghost" size="icon" onClick={() => handleDelete(node.id)}>
+            <Trash2 />
+          </Button>
         </div>
       </div>
       {node.children && (node.children ?? []).length > 0 && (
@@ -334,14 +338,14 @@ export default function LocationMaster() {
   const locationTree = buildLocationTree(filteredLocations);
 
   return (
-    <div className="p-6 ">
-      <div className="mb-3">
-        <h2 className="text-2xl font-bold mb-2">Location Master</h2>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Location Master</h1>
         <p className="text-gray-600">Manage geographical locations and facilities</p>
       </div>
 
-      <div className="bg-white rounded-lg shadow">
-        <div className="p-4 border-b border-gray-200">
+      <div className="bg-white rounded-lg">
+        <div className="p-3 border-b border-gray-200">
           <div className="flex flex-col sm:flex-row gap-2 items-start sm:items-center justify-between">
             <div className="flex flex-1 gap-2">
               <div className="relative flex-1 max-w-md">
@@ -351,13 +355,13 @@ export default function LocationMaster() {
                   placeholder="Search locations..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 pl-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <select
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Types</option>
                 <option value="Country">Country</option>
@@ -370,7 +374,7 @@ export default function LocationMaster() {
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Status</option>
                 <option value="Active">Active</option>
@@ -382,86 +386,85 @@ export default function LocationMaster() {
               <div className="flex bg-gray-100 rounded-lg p-1">
                 <button
                   onClick={() => setViewMode('tree')}
-                  className={`px-3 py-1 rounded ${viewMode === 'tree' ? 'bg-white shadow' : ''}`}
+                  className={`px-3 py-1 rounded ${viewMode === 'tree' ? 'bg-white' : ''}`}
                 >
                   Tree
                 </button>
                 <button
                   onClick={() => setViewMode('list')}
-                  className={`px-3 py-1 rounded ${viewMode === 'list' ? 'bg-white shadow' : ''}`}
+                  className={`px-3 py-1 rounded ${viewMode === 'list' ? 'bg-white' : ''}`}
                 >
                   List
                 </button>
               </div>
-              <button
+              <Button
                 onClick={() => {
                   setSelectedLocation(null);
                   setIsModalOpen(true);
                   setCurrentTab('basic');
                 }}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
               >
-                <Plus className="h-4 w-4" />
+                <Plus />
                 Add Location
-              </button>
+              </Button>
             </div>
           </div>
         </div>
 
-        <div className="p-4">
+        <div className="p-3">
           {viewMode === 'tree' ? (
             <div>
               {locationTree.map(node => renderTreeNode(node))}
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
+              <DataGrid search={false} emptyText={null}>
+                <thead>
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th>
                       Code
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th>
                       Name
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th>
                       Type
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th>
                       Address
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th>
                       Time Zone
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th>
                       Status
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th>
                       Actions
                     </th>
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
+                <tbody>
                   {filteredLocations.map((location) => (
-                    <tr key={location.id} className="hover:bg-gray-50">
-                      <td className="px-4 py-3 text-sm font-mono">{location.code}</td>
-                      <td className="px-4 py-3">
+                    <tr key={location.id}>
+                      <td className="font-mono">{location.code}</td>
+                      <td>
                         <div className="flex items-center gap-2">
                           <MapPin className="h-4 w-4 text-gray-400" />
                           <span className="font-medium">{location.name}</span>
                         </div>
                       </td>
-                      <td className="px-4 py-3">
+                      <td>
                         {getTypeBadge(location.type)}
                       </td>
-                      <td className="px-4 py-3 text-sm text-gray-600">
+                      <td className="text-gray-600">
                         {location.address.city}, {location.address.state}
                       </td>
-                      <td className="px-4 py-3 text-sm">{location.operational.timeZone}</td>
-                      <td className="px-4 py-3">
+                      <td>{location.operational.timeZone}</td>
+                      <td>
                         {getStatusBadge(location.status)}
                       </td>
-                      <td className="px-4 py-3">
+                      <td>
                         <div className="flex items-center gap-2">
                           <button onClick={() => handleEdit(location)}
                                   className="text-blue-600 hover:text-blue-800">
@@ -476,17 +479,17 @@ export default function LocationMaster() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           )}
         </div>
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg w-full  max-h-[90vh] overflow-hidden">
-            <div className="p-4 border-b border-gray-200">
-              <h3 className="text-lg font-semibold">
+            <div className="p-3 border-b border-gray-200">
+              <h3 className="text-sm font-semibold">
                 {selectedLocation ? 'Edit Location' : 'Add New Location'}
               </h3>
             </div>
@@ -507,7 +510,7 @@ export default function LocationMaster() {
               ))}
             </div>
 
-            <div ref={formRef} className="p-6 overflow-y-auto max-h-[calc(90vh-180px)]">
+            <div ref={formRef} className="p-3 overflow-y-auto max-h-[calc(90vh-180px)]">
               {currentTab === 'basic' && (
                 <div className="space-y-2">
                   <div className="grid grid-cols-2 gap-2">
@@ -519,7 +522,7 @@ export default function LocationMaster() {
                         type="text"
                         data-field="code"
                         defaultValue={selectedLocation?.code}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="LOC-XXX-XXX"
                       />
                     </div>
@@ -531,7 +534,7 @@ export default function LocationMaster() {
                         type="text"
                         data-field="name"
                         defaultValue={selectedLocation?.name}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Enter location name"
                       />
                     </div>
@@ -543,7 +546,7 @@ export default function LocationMaster() {
                         Type *
                       </label>
                       <select data-field="type" defaultValue={selectedLocation?.type || 'Site'}
-                              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                              className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                         <option value="Country">Country</option>
                         <option value="State">State</option>
                         <option value="City">City</option>
@@ -557,7 +560,7 @@ export default function LocationMaster() {
                         Parent Location
                       </label>
                       <select data-field="parentId" defaultValue={selectedLocation?.parentId}
-                              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                              className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                         <option value="">None</option>
                         {locations.map(loc => (
                           <option key={loc.id} value={loc.id}>{loc.name}</option>
@@ -575,7 +578,7 @@ export default function LocationMaster() {
                         type="text"
                         data-field="phone"
                         defaultValue={selectedLocation?.contact.phone}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="+1-xxx-xxx-xxxx"
                       />
                     </div>
@@ -587,7 +590,7 @@ export default function LocationMaster() {
                         type="email"
                         data-field="email"
                         defaultValue={selectedLocation?.contact.email}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="location@company.com"
                       />
                     </div>
@@ -598,7 +601,7 @@ export default function LocationMaster() {
                       Status
                     </label>
                     <select data-field="status" defaultValue={selectedLocation?.status || 'Active'}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                       <option value="Active">Active</option>
                       <option value="Inactive">Inactive</option>
                       <option value="Restricted">Restricted</option>
@@ -617,7 +620,7 @@ export default function LocationMaster() {
                       type="text"
                       data-field="line1"
                       defaultValue={selectedLocation?.address.line1}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="Street address"
                     />
                   </div>
@@ -630,7 +633,7 @@ export default function LocationMaster() {
                       type="text"
                       data-field="line2"
                       defaultValue={selectedLocation?.address.line2}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="Suite, floor, etc."
                     />
                   </div>
@@ -644,7 +647,7 @@ export default function LocationMaster() {
                         type="text"
                         data-field="city"
                         defaultValue={selectedLocation?.address.city}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -655,7 +658,7 @@ export default function LocationMaster() {
                         type="text"
                         data-field="state"
                         defaultValue={selectedLocation?.address.state}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -669,7 +672,7 @@ export default function LocationMaster() {
                         type="text"
                         data-field="country"
                         defaultValue={selectedLocation?.address.country}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -680,7 +683,7 @@ export default function LocationMaster() {
                         type="text"
                         data-field="pincode"
                         defaultValue={selectedLocation?.address.pincode}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -695,7 +698,7 @@ export default function LocationMaster() {
                         step="0.000001"
                         data-field="latitude"
                         defaultValue={selectedLocation?.coordinates?.latitude}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -707,7 +710,7 @@ export default function LocationMaster() {
                         step="0.000001"
                         data-field="longitude"
                         defaultValue={selectedLocation?.coordinates?.longitude}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -721,7 +724,7 @@ export default function LocationMaster() {
                       Time Zone *
                     </label>
                     <select data-field="timeZone" defaultValue={selectedLocation?.operational.timeZone || 'America/New_York'}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                       <option value="America/New_York">America/New_York</option>
                       <option value="America/Los_Angeles">America/Los_Angeles</option>
                       <option value="America/Chicago">America/Chicago</option>
@@ -763,7 +766,7 @@ export default function LocationMaster() {
                       type="text"
                       data-field="workingHours"
                       defaultValue={selectedLocation?.operational.workingHours || '09:00 - 17:00'}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="09:00 - 17:00"
                     />
                   </div>
@@ -776,7 +779,7 @@ export default function LocationMaster() {
                       type="text"
                       data-field="climate"
                       defaultValue={selectedLocation?.operational.climate}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="Temperate, Tropical, etc."
                     />
                   </div>
@@ -788,7 +791,7 @@ export default function LocationMaster() {
                     <textarea
                       data-field="accessibility"
                       defaultValue={selectedLocation?.operational.accessibility}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                       rows={2}
                       placeholder="Access restrictions and requirements"
                     />
@@ -827,7 +830,7 @@ export default function LocationMaster() {
                         type="text"
                         data-field="nearestAirport"
                         defaultValue={selectedLocation?.logistics.nearestAirport}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Airport code - distance"
                       />
                     </div>
@@ -839,7 +842,7 @@ export default function LocationMaster() {
                         type="text"
                         data-field="nearestSeaport"
                         defaultValue={selectedLocation?.logistics.nearestSeaport}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Port name - distance"
                       />
                     </div>
@@ -873,7 +876,7 @@ export default function LocationMaster() {
                       type="text"
                       data-field="deliveryTime"
                       defaultValue={selectedLocation?.logistics.deliveryTime}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="e.g., Same day for local, 2-3 days national"
                     />
                   </div>
@@ -905,7 +908,7 @@ export default function LocationMaster() {
                     <textarea
                       data-field="restrictions"
                       defaultValue={selectedLocation?.restrictions?.join(', ')}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                       rows={2}
                       placeholder="e.g., Weight limits, hazardous materials restrictions"
                     />
@@ -924,7 +927,7 @@ export default function LocationMaster() {
                         type="text"
                         data-field="taxJurisdiction"
                         defaultValue={selectedLocation?.compliance.taxJurisdiction}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="e.g., California State"
                       />
                     </div>
@@ -936,7 +939,7 @@ export default function LocationMaster() {
                         type="text"
                         data-field="regulatoryZone"
                         defaultValue={selectedLocation?.compliance.regulatoryZone}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="e.g., US West Coast"
                       />
                     </div>
@@ -951,7 +954,7 @@ export default function LocationMaster() {
                         type="text"
                         data-field="customsCode"
                         defaultValue={selectedLocation?.compliance.customsCode}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Customs territory code"
                       />
                     </div>
@@ -963,7 +966,7 @@ export default function LocationMaster() {
                         type="text"
                         data-field="environmentalZone"
                         defaultValue={selectedLocation?.compliance.environmentalZone}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="e.g., Green Zone"
                       />
                     </div>
@@ -984,19 +987,18 @@ export default function LocationMaster() {
               )}
             </div>
 
-            <div className="p-4 border-t border-gray-200 flex justify-end gap-2">
-              <button
+            <div className="p-3 border-t border-gray-200 flex justify-end gap-2">
+              <Button
+                variant="outline"
                 onClick={() => setIsModalOpen(false)}
-                className="px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSave}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
               >
                 {selectedLocation ? 'Update' : 'Create'} Location
-              </button>
+              </Button>
             </div>
           </div>
         </div>

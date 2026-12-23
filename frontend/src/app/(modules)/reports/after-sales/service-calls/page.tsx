@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Download, Wrench, Clock, CheckCircle } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { fetchReportDataset } from '@/services/reports-management.service';
 import { exportReport } from '@/lib/report-export';
@@ -64,14 +64,14 @@ export default function ServiceCallReport() {
     }, []);
 
     return (
-        <div className="w-full p-3">
+        <div className="p-3">
             <div className="flex justify-between items-center mb-3">
                 <div>
-                    <h1 className="text-3xl font-bold mb-2">Service Call Report</h1>
+                    <h1 className="text-xl font-semibold mb-2">Service Call Report</h1>
                     <p className="text-gray-600">Service request tracking and metrics</p>
                 </div>
                 <div className="flex gap-2">
-                    <select value={period} onChange={(e) => setPeriod(e.target.value)} className="px-4 py-2 border rounded-lg">
+                    <select value={period} onChange={(e) => setPeriod(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
                         <option value="this-month">This Month</option>
                         <option value="this-quarter">This Quarter</option>
                     </select>
@@ -82,7 +82,7 @@ export default function ServiceCallReport() {
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
             {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
                 <ClickableKPICard
                     title="Total Service Calls"
                     value={data.totalCalls.toString()}
@@ -108,19 +108,19 @@ export default function ServiceCallReport() {
                 />
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
                 <Card>
                     <CardHeader><CardTitle>Calls by Priority</CardTitle></CardHeader>
                     <CardContent>
-                        <div className="space-y-3">
+                        <div className="space-y-2">
                             {(data.byPriority ?? []).map((item, idx) => (
                                 <div key={idx}>
                                     <div className="flex justify-between mb-2">
-                                        <Badge className={item.priority === 'Critical' ? 'bg-red-600' : item.priority === 'High' ? 'bg-orange-600' : item.priority === 'Medium' ? 'bg-blue-600' : 'bg-gray-600'}>{item.priority}</Badge>
+                                        <Badge className={item.priority === 'Critical' ? 'bg-red-100 text-red-800' : item.priority === 'High' ? 'bg-orange-100 text-orange-800' : item.priority === 'Medium' ? 'bg-blue-100 text-blue-800' : 'bg-gray-600'}>{item.priority}</Badge>
                                         <span className="text-sm"><span className="font-semibold">{item.count} calls</span><span className="text-gray-500 ml-2">({item.avgTime}hr avg)</span></span>
                                     </div>
                                     <div className="w-full bg-gray-200 rounded-full h-2">
-                                        <div className="bg-blue-600 h-2 rounded-full" style={{ width: `${(item.count / data.totalCalls) * 100}%` }} />
+                                        <div className="bg-blue-600 h-2 rounded-full" style={{ width: `${(item.count / (data.totalCalls || 1)) * 100}%` }} />
                                     </div>
                                 </div>
                             ))}
@@ -131,13 +131,13 @@ export default function ServiceCallReport() {
                 <Card>
                     <CardHeader><CardTitle>Calls by Status</CardTitle></CardHeader>
                     <CardContent>
-                        <div className="space-y-3">
+                        <div className="space-y-2">
                             {(data.byStatus ?? []).map((item, idx) => (
                                 <div key={idx} className="flex items-center justify-between cursor-pointer hover:bg-gray-50 p-1 rounded" onClick={() => router.push(`/reports/after-sales/service-calls/status?status=${item.status}`)}>
                                     <span className="font-medium">{item.status}</span>
                                     <div className="flex items-center gap-3">
                                         <div className="w-32 bg-gray-200 rounded-full h-2">
-                                            <div className={`h-2 rounded-full ${item.status === 'Resolved' ? 'bg-green-600' : item.status === 'In Progress' ? 'bg-blue-600' : 'bg-gray-600'}`} style={{ width: `${(item.count / data.totalCalls) * 100}%` }} />
+                                            <div className={`h-2 rounded-full ${item.status === 'Resolved' ? 'bg-green-600' : item.status === 'In Progress' ? 'bg-blue-600' : 'bg-gray-600'}`} style={{ width: `${(item.count / (data.totalCalls || 1)) * 100}%` }} />
                                         </div>
                                         <span className="font-semibold w-12 text-right">{item.count}</span>
                                     </div>

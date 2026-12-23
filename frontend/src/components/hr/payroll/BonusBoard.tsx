@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Calculator, Download, Plus, RefreshCw, Search } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
@@ -145,34 +147,34 @@ export default function BonusBoard({ view, title, subtitle }: { view: BonusView;
   const btn = 'px-2 py-1 text-xs rounded border disabled:opacity-50';
 
   return (
-    <div className="w-full h-full px-3 py-2 space-y-3">
+    <div className="w-full h-full px-3 py-2 space-y-2">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
+          <h1 className="text-xl font-semibold text-gray-900">{title}</h1>
           <p className="text-sm text-gray-600">{subtitle}</p>
         </div>
         <div className="flex flex-wrap gap-2 items-center">
           {view !== 'schemes' && (
-            <input aria-label="Financial year" className="border rounded-lg px-2 py-2 text-sm w-24" value={fy} onChange={(e) => setFy(e.target.value)} />
+            <input aria-label="Financial year" className="h-8 w-24 rounded border border-gray-300 px-2 text-sm" value={fy} onChange={(e) => setFy(e.target.value)} />
           )}
-          <button onClick={load} className="px-3 py-2 text-sm border rounded-lg flex items-center gap-1">
-            <RefreshCw className="h-4 w-4" /> Refresh
-          </button>
-          <button onClick={handleExport} className="px-3 py-2 text-sm border rounded-lg flex items-center gap-1">
-            <Download className="h-4 w-4" /> Export
-          </button>
+          <Button variant="outline" onClick={load}>
+            <RefreshCw /> Refresh
+          </Button>
+          <Button variant="outline" onClick={handleExport}>
+            <Download /> Export
+          </Button>
           {view === 'schemes' ? (
-            <button onClick={() => setDialog({ kind: 'scheme' })} className="px-3 py-2 text-sm rounded-lg bg-blue-600 text-white flex items-center gap-1">
-              <Plus className="h-4 w-4" /> New scheme
-            </button>
+            <Button onClick={() => setDialog({ kind: 'scheme' })}>
+              <Plus /> New scheme
+            </Button>
           ) : (
             <>
-              <button onClick={approveAll} disabled={busy} className="px-3 py-2 text-sm border rounded-lg disabled:opacity-50">
+              <Button variant="outline" onClick={approveAll} disabled={busy}>
                 Approve all drafts
-              </button>
-              <button onClick={() => setDialog({ kind: 'generate' })} className="px-3 py-2 text-sm rounded-lg bg-blue-600 text-white flex items-center gap-1">
-                <Calculator className="h-4 w-4" /> Compute bonuses
-              </button>
+              </Button>
+              <Button onClick={() => setDialog({ kind: 'generate' })}>
+                <Calculator /> Compute bonuses
+              </Button>
             </>
           )}
         </div>
@@ -199,37 +201,37 @@ export default function BonusBoard({ view, title, subtitle }: { view: BonusView;
 
       {view === 'schemes' ? (
         <div className="bg-white border rounded-lg overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-left text-gray-600">
+          <DataGrid search={false}>
+            <thead className="text-gray-600">
               <tr>
-                <th className="px-3 py-2">Scheme</th>
-                <th className="px-3 py-2">Basis</th>
-                <th className="px-3 py-2">Frequency</th>
-                <th className="px-3 py-2">Status</th>
-                <th className="px-3 py-2">Actions</th>
+                <th>Scheme</th>
+                <th>Basis</th>
+                <th>Frequency</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {!loading && types.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-3 py-6 text-center text-gray-500">No bonus schemes yet.</td>
+                  <td colSpan={5} className="text-center text-gray-500">No bonus schemes yet.</td>
                 </tr>
               )}
               {types.map((t) => (
                 <tr key={t.id} className="border-t">
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="font-medium">{t.name}</div>
                     <div className="text-xs text-gray-500">
                       {t.code}
                       {t.isStatutory ? ' · statutory (Payment of Bonus Act)' : ''}
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     {CALC_LABEL[t.calculationType]} {t.calculationType === 'Fixed' ? inr(t.defaultAmount) : t.defaultPercent != null ? `${t.defaultPercent}%` : ''}
                   </td>
-                  <td className="px-3 py-2">{t.frequency}</td>
-                  <td className="px-3 py-2">{t.isActive ? 'Active' : 'Inactive'}</td>
-                  <td className="px-3 py-2">
+                  <td>{t.frequency}</td>
+                  <td>{t.isActive ? 'Active' : 'Inactive'}</td>
+                  <td>
                     <div className="flex gap-1">
                       <button
                         className={btn}
@@ -250,16 +252,16 @@ export default function BonusBoard({ view, title, subtitle }: { view: BonusView;
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       ) : (
         <>
           <div className="flex flex-wrap gap-2 items-center">
             <div className="relative w-72">
               <Search className="h-4 w-4 absolute left-2 top-2.5 text-gray-400" />
-              <input className="pl-8 pr-3 py-2 border rounded-lg text-sm w-full" placeholder="Search employee or scheme" value={search} onChange={(e) => setSearch(e.target.value)} />
+              <input className="h-8 pl-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder="Search employee or scheme" value={search} onChange={(e) => setSearch(e.target.value)} />
             </div>
-            <select aria-label="Status" className="border rounded-lg px-2 py-2 text-sm" value={status} onChange={(e) => setStatus(e.target.value)}>
+            <select aria-label="Status" className="h-8 rounded border border-gray-300 px-2 text-sm" value={status} onChange={(e) => setStatus(e.target.value)}>
               {['all', 'Draft', 'Approved', 'Paid'].map((s) => (
                 <option key={s} value={s}>
                   {s === 'all' ? 'All statuses' : s}
@@ -268,49 +270,49 @@ export default function BonusBoard({ view, title, subtitle }: { view: BonusView;
             </select>
           </div>
           <div className="bg-white border rounded-lg overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-left text-gray-600">
+            <DataGrid search={false}>
+              <thead className="text-gray-600">
                 <tr>
-                  <th className="px-3 py-2">Employee</th>
-                  <th className="px-3 py-2">Scheme</th>
-                  <th className="px-3 py-2 text-right">Bonusable</th>
-                  <th className="px-3 py-2 text-right">Calculated</th>
-                  <th className="px-3 py-2 text-right">Adjustment</th>
-                  <th className="px-3 py-2 text-right">Bonus</th>
-                  <th className="px-3 py-2">Status</th>
-                  <th className="px-3 py-2">Actions</th>
+                  <th>Employee</th>
+                  <th>Scheme</th>
+                  <th className="text-right">Bonusable</th>
+                  <th className="text-right">Calculated</th>
+                  <th className="text-right">Adjustment</th>
+                  <th className="text-right">Bonus</th>
+                  <th>Status</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {loading && (
                   <tr>
-                    <td colSpan={8} className="px-3 py-6 text-center text-gray-500">Loading…</td>
+                    <td colSpan={8} className="text-center text-gray-500">Loading…</td>
                   </tr>
                 )}
                 {!loading && shown.length === 0 && (
                   <tr>
-                    <td colSpan={8} className="px-3 py-6 text-center text-gray-500">No bonuses for {fy}. Compute them for a scheme.</td>
+                    <td colSpan={8} className="text-center text-gray-500">No bonuses for {fy}. Compute them for a scheme.</td>
                   </tr>
                 )}
                 {shown.map((c) => (
                   <tr key={c.id} className="border-t">
-                    <td className="px-3 py-2">
+                    <td>
                       {empName(byId.get(c.employeeId))}
                       <div className="text-xs text-gray-500">{byId.get(c.employeeId)?.employeeCode}</div>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       {c.bonusType?.name}
                       {c.period && <span className="text-xs text-gray-500"> · {c.period}</span>}
                     </td>
-                    <td className="px-3 py-2 text-right">{inr(c.bonusableAmount)}</td>
-                    <td className="px-3 py-2 text-right">{inr(c.calculatedAmount)}</td>
-                    <td className="px-3 py-2 text-right">{c.adjustments ? inr(c.adjustments) : '—'}</td>
-                    <td className="px-3 py-2 text-right font-medium">{inr(c.finalAmount)}</td>
-                    <td className="px-3 py-2">
-                      <span className={`px-2 py-0.5 rounded-full text-xs ${TONE[c.status] ?? 'bg-gray-100'}`}>{c.status}</span>
+                    <td className="text-right">{inr(c.bonusableAmount)}</td>
+                    <td className="text-right">{inr(c.calculatedAmount)}</td>
+                    <td className="text-right">{c.adjustments ? inr(c.adjustments) : '—'}</td>
+                    <td className="text-right font-medium">{inr(c.finalAmount)}</td>
+                    <td>
+                      <span className={`px-1.5 py-0.5 rounded text-xs ${TONE[c.status] ?? 'bg-gray-100'}`}>{c.status}</span>
                       {c.status === 'Approved' && c.payslipId && <div className="text-xs text-gray-500">on a processed payroll</div>}
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       {c.status === 'Draft' && (
                         <div className="flex flex-wrap gap-1">
                           <button className={`${btn} bg-green-600 text-white border-green-600`} disabled={busy} onClick={() => run(() => HrBonusService.approve(c.id), 'Bonus approved')}>
@@ -328,7 +330,7 @@ export default function BonusBoard({ view, title, subtitle }: { view: BonusView;
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         </>
       )}
@@ -419,7 +421,7 @@ function SchemeDialog({
             ))}
           </select>
         </label>
-        <label className="text-sm flex items-center gap-2 mt-6">
+        <label className="text-sm flex items-center gap-2 mt-3">
           <input type="checkbox" checked={f.isStatutory} onChange={(e) => set('isStatutory', e.target.checked)} /> Statutory bonus (8.33% to 20% of basic up to 7,000, basic up to 21,000)
         </label>
       </div>

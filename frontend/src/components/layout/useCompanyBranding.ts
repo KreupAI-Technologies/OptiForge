@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import apiClient from '@/lib/api-client';
-import { foregroundHsl, hexToHslTriplet, hexToRgbTriplet } from '@/lib/branding';
+import { useUserPreferenceOptional } from '@/contexts/UserPreferenceContext';
+import { hexToRgbTriplet } from '@/lib/branding';
 
 export interface CompanyBranding {
   primaryColor: string | null;
@@ -12,28 +13,18 @@ export interface CompanyBranding {
   companyName: string | null;
 }
 
-/** Sets the brand CSS variables for the signed-in company (or restores the defaults). */
-export function applyBranding(b: Pick<CompanyBranding, 'primaryColor' | 'accentColor'> | null): void {
+/** Sets the company's accent colour (or restores the palette's own). */
+export function applyAccent(accentColor: string | null | undefined): void {
   if (typeof document === 'undefined') return;
-  const root = document.documentElement.style;
-  const primaryRgb = hexToRgbTriplet(b?.primaryColor);
-  const primaryHsl = hexToHslTriplet(b?.primaryColor);
-  const accentRgb = hexToRgbTriplet(b?.accentColor);
-  if (primaryRgb && primaryHsl) {
-    root.setProperty('--brand-blue', primaryRgb);
-    root.setProperty('--primary', primaryHsl);
-    root.setProperty('--primary-foreground', foregroundHsl(b?.primaryColor));
-    root.setProperty('--ring', primaryHsl);
-  } else {
-    ['--brand-blue', '--primary', '--primary-foreground', '--ring'].forEach((v) => root.removeProperty(v));
-  }
-  if (accentRgb) root.setProperty('--brand-red', accentRgb);
-  else root.removeProperty('--brand-red');
+  const rgb = hexToRgbTriplet(accentColor);
+  if (rgb) document.documentElement.style.setProperty('--brand-accent', rgb);
+  else document.documentElement.style.removeProperty('--brand-accent');
 }
 
 /** The signed-in company's branding, applied to the page once loaded. */
 export function useCompanyBranding(): CompanyBranding | null {
   const [branding, setBranding] = useState<CompanyBranding | null>(null);
+  const setCompanyColor = useUserPreferenceOptional()?.setCompanyColor;
   useEffect(() => {
     let cancelled = false;
     apiClient
@@ -41,7 +32,8 @@ export function useCompanyBranding(): CompanyBranding | null {
       .then((res) => {
         if (cancelled) return;
         setBranding(res.data);
-        applyBranding(res.data);
+        setCompanyColor?.(res.data?.primaryColor ?? null);
+        applyAccent(res.data?.accentColor);
       })
       .catch(() => {
         // not signed in yet, or no branding: keep the product look
@@ -49,6 +41,6 @@ export function useCompanyBranding(): CompanyBranding | null {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [setCompanyColor]);
   return branding;
 }

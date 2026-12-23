@@ -1,9 +1,10 @@
 'use client';
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { AlertTriangle, ArrowLeft, CheckCircle, Copy, Globe, Lock, RefreshCw, Save, Server, Shield, XCircle } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, CheckCircle, Copy, Lock, RefreshCw, Save, XCircle } from 'lucide-react';
 import { ItAdminService, SsoProvider, SsoSettingsDto, SsoSettingsInput } from '@/services/it-admin.service';
 
 const PROVIDERS: { id: SsoProvider; label: string; mark: string; issuerHint: string; help: string }[] = [
@@ -170,15 +171,15 @@ export default function SSOPage() {
   const label = 'block text-sm font-medium text-gray-700 mb-1';
 
   return (
-    <div className="w-full min-h-screen bg-gray-50 p-3">
-      <div className="mb-4 flex items-center justify-between gap-2">
+    <div className="p-3">
+      <div className="mb-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Link href="/it-admin" className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
+          <Link href="/it-admin" className={buttonVariants({ variant: 'outline' })}>
+            <ArrowLeft />
             <span className="text-gray-700">Back</span>
           </Link>
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Single Sign-On (SSO)</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Single Sign-On (SSO)</h1>
             <p className="text-gray-600 mt-1">Let your people sign in with your company identity provider (OpenID Connect)</p>
           </div>
         </div>
@@ -187,28 +188,27 @@ export default function SSOPage() {
             <input type="checkbox" checked={form.enabled} onChange={(e) => set('enabled', e.target.checked)} className="w-4 h-4" />
             SSO on
           </label>
-          <button
+          <Button
+            variant="outline"
             onClick={() => void test()}
             disabled={testing || !form.issuer}
-            className="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm flex items-center gap-1.5 disabled:opacity-50"
           >
             <RefreshCw className={`w-4 h-4 ${testing ? 'animate-spin' : ''}`} />
             Check provider
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => void save()}
             disabled={!dirty || saving}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm flex items-center gap-1.5 disabled:opacity-50"
           >
-            <Save className="w-4 h-4" />
+            <Save />
             {saving ? 'Saving…' : 'Save'}
-          </button>
+          </Button>
         </div>
       </div>
 
       {banner && (
         <div
-          className={`mb-3 rounded-lg p-3 text-sm border flex items-start gap-2 ${banner.ok ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700'}`}
+          className={`mb-2 rounded-lg p-3 text-sm border flex items-start gap-2 ${banner.ok ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700'}`}
         >
           {banner.ok ? <CheckCircle className="w-4 h-4 mt-0.5" /> : <XCircle className="w-4 h-4 mt-0.5" />}
           <span className="break-words">{banner.text}</span>
@@ -217,12 +217,11 @@ export default function SSOPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
         <div className="lg:col-span-2 space-y-3">
-          <div className="bg-white rounded-xl border border-gray-200 p-3">
-            <h2 className="text-lg font-bold text-gray-900 mb-3 flex items-center gap-2">
-              <Server className="w-5 h-5 text-blue-600" />
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Identity provider
             </h2>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2">
               {PROVIDERS.map((p) => (
                 <button
                   key={p.id}
@@ -231,14 +230,14 @@ export default function SSOPage() {
                     set('provider', p.id);
                     if (!form.issuer && p.id === 'google') set('issuer', p.issuerHint);
                   }}
-                  className={`flex flex-col items-center p-3 border rounded-xl text-sm ${form.provider === p.id ? 'border-blue-500 bg-blue-50 text-blue-700 ring-1 ring-blue-500' : 'border-gray-200 hover:bg-gray-50'}`}
+                  className={`flex flex-col items-center p-3 border rounded-lg text-sm ${form.provider === p.id ? 'border-blue-500 bg-blue-50 text-blue-700 ring-1 ring-blue-500' : 'border-gray-200 hover:bg-gray-50'}`}
                 >
-                  <span className="w-8 h-8 mb-1 rounded-full bg-white shadow-sm flex items-center justify-center font-bold">{p.mark}</span>
+                  <span className="w-8 h-8 mb-1 rounded-full bg-white flex items-center justify-center font-semibold">{p.mark}</span>
                   {p.label}
                 </button>
               ))}
             </div>
-            <p className="text-xs text-gray-500 mb-3">{provider.help}</p>
+            <p className="text-xs text-gray-500 mb-2">{provider.help}</p>
             <div className="space-y-2">
               <div>
                 <label className={label}>Issuer URL *</label>
@@ -268,9 +267,8 @@ export default function SSOPage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-200 p-3">
-            <h2 className="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
-              <Globe className="w-5 h-5 text-green-600" />
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Email domains
             </h2>
             <p className="text-sm text-gray-600 mb-2">
@@ -290,14 +288,14 @@ export default function SSOPage() {
                 placeholder="yourcompany.com"
                 className={input}
               />
-              <button type="button" onClick={addDomain} className="px-3 py-2 bg-gray-800 text-white rounded-lg text-sm">
+              <Button variant="outline" type="button" onClick={addDomain}>
                 Add
-              </button>
+              </Button>
             </div>
             <div className="flex flex-wrap gap-2">
               {(form.allowedDomains ?? []).length === 0 && <span className="text-sm text-gray-400">No domains yet</span>}
               {(form.allowedDomains ?? []).map((d) => (
-                <span key={d} className="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 rounded-full text-sm">
+                <span key={d} className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-gray-100 rounded text-xs">
                   {d}
                   <button
                     type="button"
@@ -312,7 +310,7 @@ export default function SSOPage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-200 p-3">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <label className="flex items-start gap-3 cursor-pointer">
               <input
                 type="checkbox"
@@ -331,10 +329,9 @@ export default function SSOPage() {
           </div>
         </div>
 
-        <div className="space-y-3">
-          <div className="bg-blue-50 border border-blue-200 rounded-xl p-3">
-            <h3 className="font-bold text-blue-900 mb-2 flex items-center gap-2">
-              <Shield className="w-5 h-5" />
+        <div className="space-y-2">
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+            <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
               Redirect URI
             </h3>
             <p className="text-sm text-blue-800 mb-2">Register this address at your identity provider:</p>
@@ -345,8 +342,8 @@ export default function SSOPage() {
             </button>
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-200 p-3 text-sm space-y-1">
-            <h3 className="font-bold text-gray-900 mb-1">Status</h3>
+          <div className="bg-white rounded-lg border border-gray-200 p-3 text-sm space-y-1">
+            <h3 className="font-semibold text-gray-900 mb-1">Status</h3>
             <div className="flex justify-between">
               <span className="text-gray-500">SSO</span>
               <span className={saved.enabled ? 'text-green-700 font-medium' : 'text-gray-600'}>{saved.enabled ? 'On' : 'Off'}</span>
@@ -357,9 +354,9 @@ export default function SSOPage() {
             </div>
           </div>
 
-          <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-3">
-            <h3 className="font-bold text-yellow-800 mb-1 flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5" />
+          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+            <h3 className="font-semibold text-yellow-800 mb-1 flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4" />
               Before requiring SSO
             </h3>
             <p className="text-sm text-yellow-700">

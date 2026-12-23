@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -10,7 +12,6 @@ import {
   Package,
   Layers,
   TrendingUp,
-  Calendar,
   Edit2,
   Copy,
   Eye,
@@ -18,7 +19,7 @@ import {
   Clock,
   AlertCircle,
   FileWarning,
-  Loader2
+  Loader2,
 } from 'lucide-react';
 import {
   CreateBOMModal,
@@ -155,7 +156,7 @@ export default function BOMPage() {
   // Summary stats
   const totalBOMs = boms.length;
   const activeBOMs = boms.filter(b => b.status === 'active').length;
-  const avgComponents = Math.round(boms.reduce((sum, b) => sum + (Number(b.totalComponents) || 0), 0) / totalBOMs);
+  const avgComponents = Math.round(boms.reduce((sum, b) => sum + (Number(b.totalComponents) || 0), 0) / (totalBOMs || 1));
   const totalMfgValue = boms.filter(b => b.status === 'active').reduce((sum, b) => sum + (Number(b.totalMfgCost) || 0), 0);
 
   // Modal handler functions
@@ -256,7 +257,7 @@ export default function BOMPage() {
     return (
       <div className="w-full px-3 py-2 flex items-center justify-center min-h-[400px]">
         <div className="text-center">
-          <Loader2 className="w-12 h-12 text-blue-600 animate-spin mb-2" />
+          <Loader2 className="w-5 h-5 text-blue-600 animate-spin mb-2" />
           <p className="text-gray-600">Loading BOMs...</p>
         </div>
       </div>
@@ -268,114 +269,113 @@ export default function BOMPage() {
     return (
       <div className="w-full px-3 py-2 flex items-center justify-center min-h-[400px]">
         <div className="text-center">
-          <AlertCircle className="w-12 h-12 text-red-600 mb-2" />
+          <AlertCircle className="w-5 h-5 text-red-600 mb-2" />
           <p className="text-gray-900 font-semibold mb-2">Error Loading BOMs</p>
           <p className="text-gray-600">{error}</p>
-          <button
+          <Button
             onClick={() => window.location.reload()}
-            className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+            className="mt-3"
           >
             Retry
-          </button>
+          </Button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="w-full px-3 py-2">
+    <div className="p-3">
       {/* Inline Header */}
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-2 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <button
             onClick={() => router.back()}
             className="flex items-center gap-2 text-gray-600 hover:text-gray-900"
           >
-            <ArrowLeft className="h-5 w-5" />
+            <ArrowLeft className="h-4 w-4" />
             <span>Back</span>
           </button>
           <div className="h-6 w-px bg-gray-300" />
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Bill of Materials (BOM)</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Bill of Materials (BOM)</h1>
             <p className="text-sm text-gray-600">Manage product BOMs and component structures</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="outline"
             onClick={() => router.push('/production/bom/multi-level')}
-            className="flex items-center gap-2 bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200"
           >
-            <Layers className="h-4 w-4" />
+            <Layers />
             Multi-Level View
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleCreate}
-            className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
           >
-            <Plus className="h-4 w-4" />
+            <Plus />
             New BOM
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-blue-900">Total BOMs</span>
-            <FileText className="h-5 w-5 text-blue-600" />
+            <span className="text-sm font-medium text-gray-600">Total BOMs</span>
+            <FileText className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-blue-900">{totalBOMs}</div>
-          <div className="text-xs text-blue-700 mt-1">{activeBOMs} active</div>
+          <div className="text-xl font-semibold text-gray-900">{totalBOMs}</div>
+          <div className="text-xs text-gray-600 mt-1">{activeBOMs} active</div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-green-900">Avg Components</span>
-            <Package className="h-5 w-5 text-green-600" />
+            <span className="text-sm font-medium text-gray-600">Avg Components</span>
+            <Package className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-green-900">{avgComponents}</div>
-          <div className="text-xs text-green-700 mt-1">Per BOM</div>
+          <div className="text-xl font-semibold text-gray-900">{avgComponents}</div>
+          <div className="text-xs text-gray-600 mt-1">Per BOM</div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-purple-900">Mfg Cost</span>
-            <TrendingUp className="h-5 w-5 text-purple-600" />
+            <span className="text-sm font-medium text-gray-600">Mfg Cost</span>
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-purple-900">₹{(totalMfgValue / 100000).toFixed(1)}L</div>
-          <div className="text-xs text-purple-700 mt-1">Active BOMs</div>
+          <div className="text-xl font-semibold text-gray-900">₹{(totalMfgValue / 100000).toFixed(1)}L</div>
+          <div className="text-xs text-gray-600 mt-1">Active BOMs</div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-orange-900">Pending</span>
-            <Clock className="h-5 w-5 text-orange-600" />
+            <span className="text-sm font-medium text-gray-600">Pending</span>
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-orange-900">
+          <div className="text-xl font-semibold text-gray-900">
             {boms.filter(b => b.status === 'pending-approval' || b.status === 'draft').length}
           </div>
-          <div className="text-xs text-orange-700 mt-1">Approval needed</div>
+          <div className="text-xs text-gray-600 mt-1">Approval needed</div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col sm:flex-row gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search BOMs..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <select
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             {categories.map(cat => (
               <option key={cat} value={cat}>{cat === 'all' ? 'All Categories' : cat}</option>
@@ -384,7 +384,7 @@ export default function BOMPage() {
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value as any)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="active">Active</option>
@@ -396,86 +396,86 @@ export default function BOMPage() {
       </div>
 
       {/* BOMs Table */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   BOM Code
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Product
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Version
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Structure
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Material Cost
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Labor Cost
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Total Mfg Cost
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Status
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredBOMs.map((bom) => {
                 const statusInfo = getStatusBadge(bom.status);
                 const StatusIcon = statusInfo.icon;
                 return (
-                  <tr key={bom.id} className="hover:bg-gray-50">
-                    <td className="px-4 py-4">
+                  <tr key={bom.id}>
+                    <td>
                       <div>
-                        <div className="text-sm font-medium text-gray-900">{bom.bomCode}</div>
+                        <div className="font-medium text-gray-900">{bom.bomCode}</div>
                         <div className="text-xs text-gray-500">{bom.category}</div>
                       </div>
                     </td>
-                    <td className="px-4 py-4">
+                    <td>
                       <div>
-                        <div className="text-sm font-medium text-gray-900">{bom.productName}</div>
+                        <div className="font-medium text-gray-900">{bom.productName}</div>
                         <div className="text-xs text-gray-500">{bom.productCode}</div>
                       </div>
                     </td>
-                    <td className="px-4 py-4">
+                    <td>
                       <div>
-                        <div className="text-sm font-medium text-gray-900">{bom.version}</div>
+                        <div className="font-medium text-gray-900">{bom.version}</div>
                         <div className="text-xs text-gray-500">Rev {bom.revision}</div>
                       </div>
                     </td>
-                    <td className="px-4 py-4">
+                    <td>
                       <div>
-                        <div className="text-sm font-medium text-gray-900">{bom.levels} levels</div>
+                        <div className="font-medium text-gray-900">{bom.levels} levels</div>
                         <div className="text-xs text-gray-500">{bom.totalComponents} components</div>
                       </div>
                     </td>
-                    <td className="px-4 py-4">
-                      <div className="text-sm font-medium text-gray-900">₹{(bom.totalCost ?? 0).toLocaleString()}</div>
+                    <td>
+                      <div className="font-medium text-gray-900">₹{(bom.totalCost ?? 0).toLocaleString()}</div>
                     </td>
-                    <td className="px-4 py-4">
-                      <div className="text-sm font-medium text-gray-900">₹{(bom.laborCost ?? 0).toLocaleString()}</div>
+                    <td>
+                      <div className="font-medium text-gray-900">₹{(bom.laborCost ?? 0).toLocaleString()}</div>
                     </td>
-                    <td className="px-4 py-4">
-                      <div className="text-sm font-medium text-blue-900">₹{(bom.totalMfgCost ?? 0).toLocaleString()}</div>
+                    <td>
+                      <div className="font-medium text-gray-900">₹{(bom.totalMfgCost ?? 0).toLocaleString()}</div>
                     </td>
-                    <td className="px-4 py-4">
-                      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${statusInfo.color}`}>
+                    <td>
+                      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${statusInfo.color}`}>
                         <StatusIcon className="h-3 w-3" />
                         {bom.status}
                       </span>
                     </td>
-                    <td className="px-4 py-4">
+                    <td>
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => handleView(bom)}
@@ -504,12 +504,12 @@ export default function BOMPage() {
                 );
               })}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* Footer Info */}
-      <div className="mt-4 text-sm text-gray-600">
+      <div className="mt-3 text-sm text-gray-600">
         Showing {filteredBOMs.length} of {totalBOMs} BOMs
       </div>
 

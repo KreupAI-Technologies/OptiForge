@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { ArrowLeft, FileText, Plus, Edit, Trash2, Eye, CheckCircle, Clock } from 'lucide-react'
@@ -129,76 +130,77 @@ export default function TermsSettingsPage() {
   }
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {/* Inline Header */}
-      <div className="flex items-center justify-between mb-3">
+      <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="h-5 w-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Terms & Conditions</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Terms & Conditions</h1>
             <p className="text-sm text-gray-600 mt-1">Manage sales terms and conditions templates</p>
           </div>
         </div>
-        <button onClick={() => setDialog({})} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
-          <Plus className="h-5 w-5" />
+        <Button onClick={() => setDialog({})}>
+          <Plus />
           New Template
-        </button>
+        </Button>
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-5 text-white shadow-lg">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-100">Total Templates</p>
-              <p className="text-3xl font-bold mt-1">{stats.totalTemplates}</p>
-              <p className="text-xs text-blue-100 mt-1">Active + Draft</p>
+              <p className="text-sm font-medium text-gray-600">Total Templates</p>
+              <p className="text-xl font-semibold mt-1">{stats.totalTemplates}</p>
+              <p className="text-xs text-gray-600 mt-1">Active + Draft</p>
             </div>
-            <FileText className="h-10 w-10 text-blue-200" />
+            <FileText className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-5 text-white shadow-lg">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-100">Active</p>
-              <p className="text-3xl font-bold mt-1">{stats.activeTemplates}</p>
-              <p className="text-xs text-green-100 mt-1">In use</p>
+              <p className="text-sm font-medium text-gray-600">Active</p>
+              <p className="text-xl font-semibold mt-1">{stats.activeTemplates}</p>
+              <p className="text-xs text-gray-600 mt-1">In use</p>
             </div>
-            <CheckCircle className="h-10 w-10 text-green-200" />
+            <CheckCircle className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-lg p-5 text-white shadow-lg">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-yellow-100">Draft</p>
-              <p className="text-3xl font-bold mt-1">{stats.draftTemplates}</p>
-              <p className="text-xs text-yellow-100 mt-1">Pending review</p>
+              <p className="text-sm font-medium text-gray-600">Draft</p>
+              <p className="text-xl font-semibold mt-1">{stats.draftTemplates}</p>
+              <p className="text-xs text-gray-600 mt-1">Pending review</p>
             </div>
-            <Clock className="h-10 w-10 text-yellow-200" />
+            <Clock className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-5 text-white shadow-lg">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-100">Total Usage</p>
-              <p className="text-3xl font-bold mt-1">{((Number(stats.totalUsage) || 0) / 1000).toFixed(1)}K</p>
-              <p className="text-xs text-purple-100 mt-1">Times used</p>
+              <p className="text-sm font-medium text-gray-600">Total Usage</p>
+              <p className="text-xl font-semibold mt-1">{((Number(stats.totalUsage) || 0) / 1000).toFixed(1)}K</p>
+              <p className="text-xs text-gray-600 mt-1">Times used</p>
             </div>
-            <FileText className="h-10 w-10 text-purple-200" />
+            <FileText className="h-5 w-5 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Filter */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex flex-wrap gap-2">
           {termTypes.map(type => (
             <button
@@ -217,27 +219,27 @@ export default function TermsSettingsPage() {
       </div>
 
       {/* Templates Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         {filteredTemplates.map((template) => (
-          <div key={template.id} className="bg-white rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
-            <div className="p-6">
+          <div key={template.id} className="bg-white rounded-lg border border-gray-200">
+            <div className="p-3">
               {/* Header */}
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-2">
-                    <FileText className="h-5 w-5 text-blue-600" />
+                    <FileText className="h-4 w-4 text-blue-600" />
                     <h3 className="font-semibold text-gray-900">{template.name}</h3>
                   </div>
                   <p className="text-sm text-gray-600">{template.category}</p>
                 </div>
-                <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(template.status)}`}>
+                <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(template.status)}`}>
                   {(template.status ?? '').toUpperCase()}
                 </span>
               </div>
 
               {/* Type Badge */}
               <div className="mb-2">
-                <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium border ${getTypeColor(template.type)}`}>
+                <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium border ${getTypeColor(template.type)}`}>
                   {(template.type ?? '').toUpperCase()}
                 </span>
               </div>
@@ -260,7 +262,7 @@ export default function TermsSettingsPage() {
               </div>
 
               {/* Metadata */}
-              <div className="mb-2 grid grid-cols-2 gap-3 text-sm">
+              <div className="mb-2 grid grid-cols-2 gap-2 text-sm">
                 <div>
                   <p className="text-gray-600">Created</p>
                   <p className="font-medium text-gray-900">{dateText(template.createdDate, 'en-IN')}</p>
@@ -279,18 +281,18 @@ export default function TermsSettingsPage() {
 
               {/* Actions */}
               <div className="flex gap-2">
-                <button onClick={() => setPreview(template)} className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center justify-center gap-2">
-                  <Eye className="h-4 w-4" />
+                <Button variant="outline" onClick={() => setPreview(template)} className="flex-1">
+                  <Eye />
                   Preview
-                </button>
-                <button onClick={() => setDialog({ row: template })} className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center justify-center gap-2">
-                  <Edit className="h-4 w-4" />
+                </Button>
+                <Button onClick={() => setDialog({ row: template })} className="flex-1">
+                  <Edit />
                   Edit
-                </button>
-                <button onClick={() => remove(template)} className="inline-flex items-center gap-1.5 px-4 py-2 border border-red-300 text-red-700 rounded-lg hover:bg-red-50 text-sm">
-                  <Trash2 className="h-4 w-4" />
+                </Button>
+                <Button variant="outline" onClick={() => remove(template)} className="text-red-700">
+                  <Trash2 />
                   <span>Delete</span>
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -298,8 +300,8 @@ export default function TermsSettingsPage() {
       </div>
 
       {filteredTemplates.length === 0 && (
-        <div className="text-center py-12">
-          <FileText className="h-12 w-12 text-gray-400 mb-2" />
+        <div className="text-center py-6">
+          <FileText className="h-5 w-5 text-gray-400 mb-2" />
           <p className="text-gray-600">No templates found matching your criteria</p>
         </div>
       )}

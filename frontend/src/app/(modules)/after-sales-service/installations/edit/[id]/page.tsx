@@ -14,7 +14,7 @@ export default function EditInstallationPage() {
     installations.get(id).then(setInst).catch((e) => setError(e.message));
   }, [id]);
   return (
-    <div className="p-4 bg-gray-50 min-h-screen">
+    <div className="p-3">
       {error && <p className="text-red-600">{error}</p>}
       {inst && !['pending', 'scheduled'].includes(inst.status) && (
         <p className="text-amber-700">Only installations that have not started can be edited.</p>

@@ -158,100 +158,99 @@ export default function ProgramCatalogPage() {
   };
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <BookOpen className="h-8 w-8 text-indigo-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Training Program Catalog
         </h1>
         <p className="text-gray-600 mt-2">Browse and enroll in available training programs</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading training programs…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {enrollError && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {enrollError}
         </div>
       )}
       {enrollSuccess && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">
           <Award className="h-4 w-4" />
           {enrollSuccess}
         </div>
       )}
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-3">
-        <div className="bg-white border-2 border-indigo-200 rounded-lg p-3">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Programs</p>
-              <p className="text-2xl font-bold text-indigo-600">{stats.total}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.total}</p>
             </div>
-            <BookOpen className="h-10 w-10 text-indigo-400" />
+            <BookOpen className="h-5 w-5 text-indigo-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-green-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Active</p>
-              <p className="text-2xl font-bold text-green-600">{stats.active}</p>
+              <p className="text-xl font-semibold text-green-600">{stats.active}</p>
             </div>
-            <Award className="h-10 w-10 text-green-400" />
+            <Award className="h-5 w-5 text-green-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Upcoming</p>
-              <p className="text-2xl font-bold text-blue-600">{stats.upcoming}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.upcoming}</p>
             </div>
-            <Calendar className="h-10 w-10 text-blue-400" />
+            <Calendar className="h-5 w-5 text-blue-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-purple-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Enrolled</p>
-              <p className="text-2xl font-bold text-purple-600">{stats.totalEnrolled}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.totalEnrolled}</p>
             </div>
-            <Users className="h-10 w-10 text-purple-400" />
+            <Users className="h-5 w-5 text-purple-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-orange-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">With Certificate</p>
-              <p className="text-2xl font-bold text-orange-600">{stats.withCertification}</p>
+              <p className="text-xl font-semibold text-orange-600">{stats.withCertification}</p>
             </div>
-            <Award className="h-10 w-10 text-orange-400" />
+            <Award className="h-5 w-5 text-orange-400" />
           </div>
         </div>
       </div>
 
       {/* Search and Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
             <input
               type="text"
               placeholder="Search programs..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <button
@@ -266,13 +265,13 @@ export default function ProgramCatalogPage() {
         </div>
 
         {showFilters && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-4 pt-4 border-t">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-3 pt-3 border-t">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Category</label>
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Categories</option>
                 <option value="technical">Technical</option>
@@ -288,7 +287,7 @@ export default function ProgramCatalogPage() {
               <select
                 value={selectedMode}
                 onChange={(e) => setSelectedMode(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Modes</option>
                 <option value="classroom">Classroom</option>
@@ -302,7 +301,7 @@ export default function ProgramCatalogPage() {
               <select
                 value={selectedLevel}
                 onChange={(e) => setSelectedLevel(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Levels</option>
                 <option value="beginner">Beginner</option>
@@ -315,13 +314,13 @@ export default function ProgramCatalogPage() {
       </div>
 
       {/* Programs Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
         {filteredPrograms.map(program => (
-          <div key={program.id} className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow">
-            <div className="p-5">
-              <div className="flex items-start justify-between mb-3">
+          <div key={program.id} className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+            <div className="p-3">
+              <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
-                  <h3 className="font-semibold text-gray-900 text-lg mb-1">{program.title}</h3>
+                  <h3 className="font-semibold text-gray-900 text-sm mb-1">{program.title}</h3>
                   <p className="text-xs text-gray-500">{program.code}</p>
                 </div>
                 <StatusBadge status={program.status} />
@@ -342,10 +341,10 @@ export default function ProgramCatalogPage() {
 
               <div className="space-y-2 mb-2">
                 <div className="flex items-center gap-2">
-                  <span className={`px-2 py-1 text-xs font-semibold rounded-full ${getCategoryColor(program.category)}`}>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${getCategoryColor(program.category)}`}>
                     {(program.category ?? '').replace('_', ' ').toUpperCase()}
                   </span>
-                  <span className={`px-2 py-1 text-xs font-semibold rounded-full ${getLevelColor(program.level)}`}>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${getLevelColor(program.level)}`}>
                     {(program.level ?? '').toUpperCase()}
                   </span>
                 </div>
@@ -392,13 +391,13 @@ export default function ProgramCatalogPage() {
                 )}
               </div>
 
-              <div className="pt-4 border-t border-gray-200">
+              <div className="pt-3 border-t border-gray-200">
                 <p className="text-xs text-gray-500 mb-2">Instructor: {program.instructor}</p>
                 <button
                   onClick={() => handleEnroll(program)}
                   className={`w-full px-4 py-2 rounded-lg font-medium transition-colors ${
                     program.enrolled >= program.capacity
-                      ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                      ? 'bg-gray-100 text-gray-700 cursor-not-allowed'
                       : 'bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-60'
                   }`}
                   disabled={program.enrolled >= program.capacity || enrollingId === program.id}
@@ -416,7 +415,7 @@ export default function ProgramCatalogPage() {
       </div>
 
       {rows.length === 0 && !isLoading ? (
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+        <div className="bg-white rounded-lg border border-gray-200">
           <EmptyState
             icon={BookOpen}
             title="No training programs found"
@@ -424,24 +423,11 @@ export default function ProgramCatalogPage() {
           />
         </div>
       ) : filteredPrograms.length === 0 && (
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center">
-          <BookOpen className="h-12 w-12 text-gray-400 mb-2 mx-auto" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3 text-center">
+          <BookOpen className="h-5 w-5 text-gray-400 mb-2 mx-auto" />
           <p className="text-gray-600">No programs found matching your criteria</p>
         </div>
       )}
-
-      {/* Info Box */}
-      <div className="mt-6 bg-indigo-50 border border-indigo-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-indigo-900 mb-2">Training Program Information</h3>
-        <ul className="text-sm text-indigo-800 space-y-1">
-          <li>• Programs with certification provide official completion certificates</li>
-          <li>• Enrollment is subject to manager approval and seat availability</li>
-          <li>• Training costs may be fully or partially covered by the department budget</li>
-          <li>• Online programs offer flexible learning schedules</li>
-          <li>• Hybrid programs combine classroom and online learning</li>
-          <li>• Contact HR for custom training requests or group enrollments</li>
-        </ul>
-      </div>
     </div>
   );
 }

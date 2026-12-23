@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
@@ -72,26 +74,26 @@ export function KitFormDialog({ kit, onClose, onSaved }: { kit: Kit | null; onCl
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3">
-      <form onSubmit={handleSubmit} className="w-full max-w-lg rounded-xl bg-white p-4 space-y-3">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+      <form onSubmit={handleSubmit} className="w-full max-w-lg rounded-lg bg-white p-3 space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold">{kit ? `Edit ${kit.kitNumber}` : 'Create Kit'}</h2>
+          <h2 className="text-base font-semibold">{kit ? `Edit ${kit.kitNumber}` : 'Create Kit'}</h2>
           <button type="button" onClick={onClose} aria-label="Close">
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
         <label className="block text-sm">
           Kit name
-          <input value={kitName} onChange={(e) => setKitName(e.target.value)} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" />
+          <input value={kitName} onChange={(e) => setKitName(e.target.value)} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
         </label>
         <div className="grid grid-cols-2 gap-2">
           <label className="block text-sm">
             Category
-            <input value={category} onChange={(e) => setCategory(e.target.value)} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" />
+            <input value={category} onChange={(e) => setCategory(e.target.value)} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
           </label>
           <label className="block text-sm">
             Status
-            <select value={status} onChange={(e) => setStatus(e.target.value)} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2">
+            <select value={status} onChange={(e) => setStatus(e.target.value)} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="active">Active</option>
               <option value="draft">Draft</option>
               <option value="inactive">Inactive</option>
@@ -99,11 +101,11 @@ export function KitFormDialog({ kit, onClose, onSaved }: { kit: Kit | null; onCl
           </label>
           <label className="block text-sm">
             Output quantity
-            <input type="number" min="1" value={outputQuantity} onChange={(e) => setOutputQuantity(e.target.value)} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" />
+            <input type="number" min="1" value={outputQuantity} onChange={(e) => setOutputQuantity(e.target.value)} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
           </label>
           <label className="block text-sm">
             Output unit
-            <input value={outputUOM} onChange={(e) => setOutputUOM(e.target.value)} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" />
+            <input value={outputUOM} onChange={(e) => setOutputUOM(e.target.value)} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
           </label>
         </div>
         <label className="block text-sm">
@@ -112,7 +114,7 @@ export function KitFormDialog({ kit, onClose, onSaved }: { kit: Kit | null; onCl
             value={outputItemCode}
             onChange={(e) => setOutputItemCode(e.target.value)}
             placeholder="e.g. KIT-BURNER-4"
-            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 font-mono"
+            className="h-8 mt-1 w-full font-mono rounded border border-gray-300 px-2 text-sm"
           />
         </label>
         <label className="block text-sm">
@@ -122,16 +124,16 @@ export function KitFormDialog({ kit, onClose, onSaved }: { kit: Kit | null; onCl
             onChange={(e) => setComponents(e.target.value)}
             rows={6}
             placeholder={'SS-304-2MM, 4, Nos, Steel sheet\nBOLT-M8, 16, Nos'}
-            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 font-mono text-xs"
+            className="py-1.5 mt-1 w-full font-mono rounded border border-gray-300 px-2 text-sm"
           />
         </label>
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg">
+          <Button variant="outline" type="button" onClick={onClose}>
             Cancel
-          </button>
-          <button type="submit" disabled={saving} className="px-4 py-2 bg-blue-600 text-white rounded-lg disabled:opacity-50">
+          </Button>
+          <Button type="submit" disabled={saving}>
             {saving ? 'Saving…' : 'Save'}
-          </button>
+          </Button>
         </div>
       </form>
     </div>
@@ -141,23 +143,23 @@ export function KitFormDialog({ kit, onClose, onSaved }: { kit: Kit | null; onCl
 /** Read-only view of a kit and its components. */
 export function KitViewDialog({ kit, onClose, onEdit }: { kit: Kit; onClose: () => void; onEdit: () => void }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3" onClick={onClose}>
-      <div className="w-full max-w-lg rounded-xl bg-white p-4" onClick={(e) => e.stopPropagation()}>
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-bold">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" onClick={onClose}>
+      <div className="w-full max-w-lg rounded-lg bg-white p-3" onClick={(e) => e.stopPropagation()}>
+        <div className="mb-2 flex items-center justify-between">
+          <h2 className="text-base font-semibold">
             {kit.kitNumber} - {kit.kitName}
           </h2>
           <button onClick={onClose} aria-label="Close">
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
         <p className="text-sm text-gray-600 mb-2">
           {kit.category ?? 'No category'} - makes {kit.outputQuantity} {kit.outputUOM ?? ''}{' '}
           {kit.outputItemCode ? `of ${kit.outputItemCode}${kit.outputItemName ? ` (${kit.outputItemName})` : ''}` : '(no output item set)'} - assembled {kit.assemblyCount} time(s) - {kit.status}
         </p>
-        <table className="w-full text-sm">
+        <DataGrid>
           <thead>
-            <tr className="text-left text-gray-500">
+            <tr className="text-gray-500">
               <th>Item</th>
               <th>Name</th>
               <th className="text-right">Qty</th>
@@ -166,7 +168,7 @@ export function KitViewDialog({ kit, onClose, onEdit }: { kit: Kit; onClose: () 
           <tbody>
             {(kit.components ?? []).map((c, i) => (
               <tr key={i} className="border-t">
-                <td className="py-1 font-mono">{c.itemCode}</td>
+                <td className="font-mono">{c.itemCode}</td>
                 <td>{c.itemName ?? ''}</td>
                 <td className="text-right">
                   {c.quantity} {c.uom ?? ''}
@@ -174,11 +176,11 @@ export function KitViewDialog({ kit, onClose, onEdit }: { kit: Kit; onClose: () 
               </tr>
             ))}
           </tbody>
-        </table>
-        <div className="mt-4 flex justify-end">
-          <button onClick={onEdit} className="px-4 py-2 bg-blue-600 text-white rounded-lg">
+        </DataGrid>
+        <div className="mt-3 flex justify-end">
+          <Button onClick={onEdit}>
             Edit
-          </button>
+          </Button>
         </div>
       </div>
     </div>

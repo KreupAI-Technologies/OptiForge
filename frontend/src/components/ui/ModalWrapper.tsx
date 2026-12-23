@@ -77,7 +77,7 @@ export const ModalWrapper: React.FC<ModalWrapperProps> = ({
     <div className="fixed inset-0 z-50 overflow-y-auto">
       {/* Overlay */}
       <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-gray-950/40 transition-opacity"
         onClick={closeOnOverlayClick ? onClose : undefined}
         aria-hidden="true"
       />
@@ -85,9 +85,7 @@ export const ModalWrapper: React.FC<ModalWrapperProps> = ({
       {/* Modal */}
       <div className="flex min-h-full items-center justify-center p-3">
         <div
-          className={`
-            relative bg-white rounded-xl shadow-2xl w-full ${sizeClasses[size]}
-            transform transition-all ${className}
+          className={`relative bg-white rounded-lg w-full ${sizeClasses[size]}  ${className}
           `}
           onClick={(e) => e.stopPropagation()}
           role="dialog"
@@ -101,7 +99,7 @@ export const ModalWrapper: React.FC<ModalWrapperProps> = ({
                 {title && (
                   <h3
                     id="modal-title"
-                    className="text-xl font-semibold text-gray-900"
+                    className="text-sm font-semibold text-gray-900"
                   >
                     {title}
                   </h3>
@@ -116,20 +114,20 @@ export const ModalWrapper: React.FC<ModalWrapperProps> = ({
                   className="ml-4 text-gray-400 hover:text-gray-600 transition-colors"
                   aria-label="Close modal"
                 >
-                  <X className="h-6 w-6" />
+                  <X className="h-4 w-4" />
                 </button>
               )}
             </div>
           )}
 
           {/* Content */}
-          <div className="p-6 max-h-[calc(100vh-200px)] overflow-y-auto">
+          <div className="p-3 max-h-[calc(100vh-200px)] overflow-y-auto">
             {children}
           </div>
 
           {/* Footer */}
           {footer && (
-            <div className="flex items-center justify-end gap-3 p-3 border-t border-gray-200 bg-gray-50 rounded-b-xl">
+            <div className="flex items-center justify-end gap-3 p-3 border-t border-gray-200 bg-gray-50 rounded-b-lg">
               {footer}
             </div>
           )}

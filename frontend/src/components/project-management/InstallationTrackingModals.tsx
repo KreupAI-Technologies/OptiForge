@@ -1,11 +1,12 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { Attachment, AttachmentsService } from '@/services/attachments.service';
 
 /** Installation photos are attachments of the activity under this entity type. */
 export const INSTALLATION_PHOTO_ENTITY = 'installation_activity';
-import { X, Plus, Edit, Eye, Wrench, Upload, CheckCircle, AlertTriangle, Users, Calendar, FileText, TrendingUp, Package, Link, Download } from 'lucide-react';
+import { X, Upload, AlertTriangle } from 'lucide-react';
 import { ProjectOptions } from '@/components/ui/MasterOptions';
 
 // ==================== 1. Add Installation Activity Modal ====================
@@ -38,21 +39,18 @@ export function AddInstallationActivityModal({ isOpen, onClose, onAdd }: AddInst
   const isValid = formData.activityNumber && formData.projectId && formData.equipmentItem && formData.location && formData.plannedStartDate && formData.plannedEndDate;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl  w-full max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="bg-gradient-to-r from-blue-500 to-blue-600 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Plus className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Add Installation Activity</h2>
-              <p className="text-blue-100 text-sm">Create new equipment installation task</p>
+              <h2 className="text-base font-semibold text-gray-900">Add Installation Activity</h2>
+              <p className="text-gray-600 text-sm">Create new equipment installation task</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-3">
@@ -64,7 +62,7 @@ export function AddInstallationActivityModal({ isOpen, onClose, onAdd }: AddInst
                 value={formData.activityNumber}
                 onChange={(e) => setFormData({ ...formData, activityNumber: e.target.value })}
                 placeholder="e.g., INST-2025-001"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -72,7 +70,7 @@ export function AddInstallationActivityModal({ isOpen, onClose, onAdd }: AddInst
               <select
                 value={formData.projectId}
                 onChange={(e) => setFormData({ ...formData, projectId: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select Project</option>
                 <ProjectOptions />
@@ -85,7 +83,7 @@ export function AddInstallationActivityModal({ isOpen, onClose, onAdd }: AddInst
                 value={formData.equipmentItem}
                 onChange={(e) => setFormData({ ...formData, equipmentItem: e.target.value })}
                 placeholder="e.g., Gas Cooking Range - 6 Burner"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -95,7 +93,7 @@ export function AddInstallationActivityModal({ isOpen, onClose, onAdd }: AddInst
                 value={formData.equipmentCode}
                 onChange={(e) => setFormData({ ...formData, equipmentCode: e.target.value })}
                 placeholder="e.g., EQ-CK-001"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -103,7 +101,7 @@ export function AddInstallationActivityModal({ isOpen, onClose, onAdd }: AddInst
               <select
                 value={formData.installationType}
                 onChange={(e) => setFormData({ ...formData, installationType: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="New Installation">New Installation</option>
                 <option value="Replacement">Replacement</option>
@@ -118,7 +116,7 @@ export function AddInstallationActivityModal({ isOpen, onClose, onAdd }: AddInst
                 value={formData.location}
                 onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                 placeholder="e.g., Main Kitchen - Cooking Section"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -128,7 +126,7 @@ export function AddInstallationActivityModal({ isOpen, onClose, onAdd }: AddInst
                 value={formData.zone}
                 onChange={(e) => setFormData({ ...formData, zone: e.target.value })}
                 placeholder="e.g., Zone A"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -137,7 +135,7 @@ export function AddInstallationActivityModal({ isOpen, onClose, onAdd }: AddInst
                 type="date"
                 value={formData.plannedStartDate}
                 onChange={(e) => setFormData({ ...formData, plannedStartDate: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -146,7 +144,7 @@ export function AddInstallationActivityModal({ isOpen, onClose, onAdd }: AddInst
                 type="date"
                 value={formData.plannedEndDate}
                 onChange={(e) => setFormData({ ...formData, plannedEndDate: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -156,7 +154,7 @@ export function AddInstallationActivityModal({ isOpen, onClose, onAdd }: AddInst
                 value={formData.assignedTeam}
                 onChange={(e) => setFormData({ ...formData, assignedTeam: e.target.value })}
                 placeholder="e.g., Installation Team A"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -166,7 +164,7 @@ export function AddInstallationActivityModal({ isOpen, onClose, onAdd }: AddInst
                 value={formData.teamSize}
                 onChange={(e) => setFormData({ ...formData, teamSize: e.target.value })}
                 placeholder="e.g., 4"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -176,7 +174,7 @@ export function AddInstallationActivityModal({ isOpen, onClose, onAdd }: AddInst
                 value={formData.supervisor}
                 onChange={(e) => setFormData({ ...formData, supervisor: e.target.value })}
                 placeholder="Supervisor name"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div className="md:col-span-2">
@@ -186,7 +184,7 @@ export function AddInstallationActivityModal({ isOpen, onClose, onAdd }: AddInst
                 value={formData.toolsRequired}
                 onChange={(e) => setFormData({ ...formData, toolsRequired: e.target.value })}
                 placeholder="Comma-separated list of tools"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div className="md:col-span-2">
@@ -196,23 +194,22 @@ export function AddInstallationActivityModal({ isOpen, onClose, onAdd }: AddInst
                 value={formData.remarks}
                 onChange={(e) => setFormData({ ...formData, remarks: e.target.value })}
                 placeholder="Additional notes..."
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => onAdd(formData)}
             disabled={!isValid}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Add Activity
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -243,21 +240,18 @@ export function EditInstallationActivityModal({ isOpen, onClose, onEdit, activit
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl  w-full max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="bg-gradient-to-r from-green-500 to-green-600 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Edit className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Edit Installation Activity</h2>
-              <p className="text-green-100 text-sm">{activity.activityNumber}</p>
+              <h2 className="text-base font-semibold text-gray-900">Edit Installation Activity</h2>
+              <p className="text-gray-600 text-sm">{activity.activityNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-3">
@@ -268,7 +262,7 @@ export function EditInstallationActivityModal({ isOpen, onClose, onEdit, activit
                 type="text"
                 value={formData.equipmentItem}
                 onChange={(e) => setFormData({ ...formData, equipmentItem: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -277,7 +271,7 @@ export function EditInstallationActivityModal({ isOpen, onClose, onEdit, activit
                 type="text"
                 value={formData.location}
                 onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -286,7 +280,7 @@ export function EditInstallationActivityModal({ isOpen, onClose, onEdit, activit
                 type="text"
                 value={formData.zone}
                 onChange={(e) => setFormData({ ...formData, zone: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -295,7 +289,7 @@ export function EditInstallationActivityModal({ isOpen, onClose, onEdit, activit
                 type="date"
                 value={formData.plannedStartDate}
                 onChange={(e) => setFormData({ ...formData, plannedStartDate: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -304,7 +298,7 @@ export function EditInstallationActivityModal({ isOpen, onClose, onEdit, activit
                 type="date"
                 value={formData.plannedEndDate}
                 onChange={(e) => setFormData({ ...formData, plannedEndDate: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -313,7 +307,7 @@ export function EditInstallationActivityModal({ isOpen, onClose, onEdit, activit
                 type="text"
                 value={formData.assignedTeam}
                 onChange={(e) => setFormData({ ...formData, assignedTeam: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -322,7 +316,7 @@ export function EditInstallationActivityModal({ isOpen, onClose, onEdit, activit
                 type="number"
                 value={formData.teamSize}
                 onChange={(e) => setFormData({ ...formData, teamSize: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -331,7 +325,7 @@ export function EditInstallationActivityModal({ isOpen, onClose, onEdit, activit
                 type="text"
                 value={formData.supervisor}
                 onChange={(e) => setFormData({ ...formData, supervisor: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div className="md:col-span-2">
@@ -340,22 +334,21 @@ export function EditInstallationActivityModal({ isOpen, onClose, onEdit, activit
                 rows={3}
                 value={formData.remarks}
                 onChange={(e) => setFormData({ ...formData, remarks: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => onEdit(formData)}
-            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
           >
             Save Changes
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -381,24 +374,21 @@ export function UpdateProgressModal({ isOpen, onClose, onUpdate, activity }: Upd
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full">
-        <div className="bg-gradient-to-r from-purple-500 to-purple-600 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <TrendingUp className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Update Progress</h2>
-              <p className="text-purple-100 text-sm">{activity.activityNumber}</p>
+              <h2 className="text-base font-semibold text-gray-900">Update Progress</h2>
+              <p className="text-gray-600 text-sm">{activity.activityNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Progress: {formData.progress}%
@@ -427,7 +417,7 @@ export function UpdateProgressModal({ isOpen, onClose, onUpdate, activity }: Upd
                 type="date"
                 value={formData.actualStartDate}
                 onChange={(e) => setFormData({ ...formData, actualStartDate: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -436,7 +426,7 @@ export function UpdateProgressModal({ isOpen, onClose, onUpdate, activity }: Upd
                 type="date"
                 value={formData.actualEndDate}
                 onChange={(e) => setFormData({ ...formData, actualEndDate: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
@@ -448,21 +438,20 @@ export function UpdateProgressModal({ isOpen, onClose, onUpdate, activity }: Upd
               value={formData.remarks}
               onChange={(e) => setFormData({ ...formData, remarks: e.target.value })}
               placeholder="Describe progress updates..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => onUpdate(formData)}
-            className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
           >
             Update Progress
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -489,26 +478,23 @@ export function UploadPhotosModal({ isOpen, onClose, onUpload, activity }: Uploa
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full">
-        <div className="bg-gradient-to-r from-orange-500 to-orange-600 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Upload className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Upload Installation Photos</h2>
-              <p className="text-orange-100 text-sm">{activity.activityNumber} - Current: {activity.photos} photos</p>
+              <h2 className="text-base font-semibold text-gray-900">Upload Installation Photos</h2>
+              <p className="text-gray-600 text-sm">{activity.activityNumber} - Current: {activity.photos} photos</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <div className="p-6 space-y-3">
-          <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
-            <Upload className="w-12 h-12 text-gray-400 mb-2" />
+        <div className="p-3 space-y-3">
+          <div className="border-2 border-dashed border-gray-300 rounded-lg p-3 text-center">
+            <Upload className="w-4 h-4 text-gray-600 mb-2" />
             <p className="text-sm text-gray-600 mb-2">
               Drag and drop photos here, or click to select files
             </p>
@@ -549,16 +535,15 @@ export function UploadPhotosModal({ isOpen, onClose, onUpload, activity }: Uploa
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => selectedFiles && onUpload(selectedFiles)}
             disabled={!selectedFiles}
-            className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Upload Photos
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -593,21 +578,18 @@ export function MarkSafetyChecklistModal({ isOpen, onClose, onMark, activity }: 
   const allChecked = checklistItems.every(item => item.checked);
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="bg-gradient-to-r from-green-500 to-green-600 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <CheckCircle className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Safety Checklist</h2>
-              <p className="text-green-100 text-sm">{activity.activityNumber}</p>
+              <h2 className="text-base font-semibold text-gray-900">Safety Checklist</h2>
+              <p className="text-gray-600 text-sm">{activity.activityNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-3 space-y-3">
@@ -622,7 +604,7 @@ export function MarkSafetyChecklistModal({ isOpen, onClose, onMark, activity }: 
                     newItems[index].checked = e.target.checked;
                     setChecklistItems(newItems);
                   }}
-                  className="mt-1 w-5 h-5 text-green-600 rounded focus:ring-2 focus:ring-green-500"
+                  className="mt-1 w-5 h-5 text-green-600 rounded"
                 />
                 <span className="text-sm text-gray-900">{item.item}</span>
               </label>
@@ -636,7 +618,7 @@ export function MarkSafetyChecklistModal({ isOpen, onClose, onMark, activity }: 
               value={inspector}
               onChange={(e) => setInspector(e.target.value)}
               placeholder="Inspector name"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
@@ -647,7 +629,7 @@ export function MarkSafetyChecklistModal({ isOpen, onClose, onMark, activity }: 
               value={remarks}
               onChange={(e) => setRemarks(e.target.value)}
               placeholder="Additional safety notes..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
@@ -661,16 +643,15 @@ export function MarkSafetyChecklistModal({ isOpen, onClose, onMark, activity }: 
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => onMark({ checklistItems, inspector, remarks })}
             disabled={!allChecked || !inspector}
-            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Mark as Completed
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -699,21 +680,18 @@ export function MarkQualityCheckpointModal({ isOpen, onClose, onMark, activity }
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="bg-gradient-to-r from-indigo-500 to-indigo-600 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <CheckCircle className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Quality Checkpoint</h2>
-              <p className="text-indigo-100 text-sm">{activity.activityNumber}</p>
+              <h2 className="text-base font-semibold text-gray-900">Quality Checkpoint</h2>
+              <p className="text-gray-600 text-sm">{activity.activityNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-3 space-y-3">
@@ -724,7 +702,7 @@ export function MarkQualityCheckpointModal({ isOpen, onClose, onMark, activity }
               value={formData.inspector}
               onChange={(e) => setFormData({ ...formData, inspector: e.target.value })}
               placeholder="Inspector name"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
@@ -733,7 +711,7 @@ export function MarkQualityCheckpointModal({ isOpen, onClose, onMark, activity }
             <select
               value={formData.result}
               onChange={(e) => setFormData({ ...formData, result: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="Passed">Passed</option>
               <option value="Passed with Minor Issues">Passed with Minor Issues</option>
@@ -748,7 +726,7 @@ export function MarkQualityCheckpointModal({ isOpen, onClose, onMark, activity }
               value={formData.measurements}
               onChange={(e) => setFormData({ ...formData, measurements: e.target.value })}
               placeholder="e.g., Level variance: ±2mm, Alignment: Within tolerance"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
@@ -759,7 +737,7 @@ export function MarkQualityCheckpointModal({ isOpen, onClose, onMark, activity }
               value={formData.defects}
               onChange={(e) => setFormData({ ...formData, defects: e.target.value })}
               placeholder="List any defects or issues..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
@@ -769,7 +747,7 @@ export function MarkQualityCheckpointModal({ isOpen, onClose, onMark, activity }
                 type="checkbox"
                 checked={formData.correctionRequired}
                 onChange={(e) => setFormData({ ...formData, correctionRequired: e.target.checked })}
-                className="w-4 h-4 text-indigo-600 rounded focus:ring-2 focus:ring-indigo-500"
+                className="w-4 h-4 text-indigo-600 rounded"
               />
               <span className="text-sm font-medium text-gray-700">Correction Required</span>
             </label>
@@ -783,7 +761,7 @@ export function MarkQualityCheckpointModal({ isOpen, onClose, onMark, activity }
                 value={formData.correctionDetails}
                 onChange={(e) => setFormData({ ...formData, correctionDetails: e.target.value })}
                 placeholder="Describe required corrections..."
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           )}
@@ -795,22 +773,21 @@ export function MarkQualityCheckpointModal({ isOpen, onClose, onMark, activity }
               value={formData.remarks}
               onChange={(e) => setFormData({ ...formData, remarks: e.target.value })}
               placeholder="Additional notes..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => onMark(formData)}
             disabled={!formData.inspector}
-            className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Submit Quality Check
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -838,31 +815,28 @@ export function ReportIssueModal({ isOpen, onClose, onReport, activity }: Report
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full">
-        <div className="bg-gradient-to-r from-red-500 to-red-600 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <AlertTriangle className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Report Issue</h2>
-              <p className="text-red-100 text-sm">{activity.activityNumber}</p>
+              <h2 className="text-base font-semibold text-gray-900">Report Issue</h2>
+              <p className="text-gray-600 text-sm">{activity.activityNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Issue Type</label>
               <select
                 value={formData.issueType}
                 onChange={(e) => setFormData({ ...formData, issueType: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="Technical">Technical</option>
                 <option value="Material">Material</option>
@@ -877,7 +851,7 @@ export function ReportIssueModal({ isOpen, onClose, onReport, activity }: Report
               <select
                 value={formData.severity}
                 onChange={(e) => setFormData({ ...formData, severity: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="Low">Low</option>
                 <option value="Medium">Medium</option>
@@ -894,7 +868,7 @@ export function ReportIssueModal({ isOpen, onClose, onReport, activity }: Report
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               placeholder="Describe the issue in detail..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
@@ -905,7 +879,7 @@ export function ReportIssueModal({ isOpen, onClose, onReport, activity }: Report
               value={formData.impact}
               onChange={(e) => setFormData({ ...formData, impact: e.target.value })}
               placeholder="Describe the impact..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
@@ -916,7 +890,7 @@ export function ReportIssueModal({ isOpen, onClose, onReport, activity }: Report
               value={formData.suggestedAction}
               onChange={(e) => setFormData({ ...formData, suggestedAction: e.target.value })}
               placeholder="Suggest corrective action..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
@@ -927,22 +901,22 @@ export function ReportIssueModal({ isOpen, onClose, onReport, activity }: Report
               value={formData.reportedBy}
               onChange={(e) => setFormData({ ...formData, reportedBy: e.target.value })}
               placeholder="Your name"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="destructive"
             onClick={() => onReport(formData)}
             disabled={!formData.description || !formData.reportedBy}
-            className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Report Issue
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -967,30 +941,27 @@ export function UpdateStatusModal({ isOpen, onClose, onUpdate, activity }: Updat
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-xl w-full">
-        <div className="bg-gradient-to-r from-yellow-500 to-yellow-600 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-xl w-full">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <AlertTriangle className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Update Status</h2>
-              <p className="text-yellow-100 text-sm">{activity.activityNumber}</p>
+              <h2 className="text-base font-semibold text-gray-900">Update Status</h2>
+              <p className="text-gray-600 text-sm">{activity.activityNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Current Status: {activity.status}</label>
             <select
               value={formData.status}
               onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="Not Started">Not Started</option>
               <option value="In Progress">In Progress</option>
@@ -1008,7 +979,7 @@ export function UpdateStatusModal({ isOpen, onClose, onUpdate, activity }: Updat
                 value={formData.reason}
                 onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
                 placeholder="Explain the reason..."
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           )}
@@ -1020,21 +991,20 @@ export function UpdateStatusModal({ isOpen, onClose, onUpdate, activity }: Updat
               value={formData.remarks}
               onChange={(e) => setFormData({ ...formData, remarks: e.target.value })}
               placeholder="Additional notes..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => onUpdate(formData)}
-            className="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700"
           >
             Update Status
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1061,24 +1031,21 @@ export function AssignTeamModal({ isOpen, onClose, onAssign, activity }: AssignT
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full">
-        <div className="bg-gradient-to-r from-cyan-500 to-cyan-600 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Users className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Assign Team</h2>
-              <p className="text-cyan-100 text-sm">{activity.activityNumber}</p>
+              <h2 className="text-base font-semibold text-gray-900">Assign Team</h2>
+              <p className="text-gray-600 text-sm">{activity.activityNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Team Name</label>
             <input
@@ -1086,7 +1053,7 @@ export function AssignTeamModal({ isOpen, onClose, onAssign, activity }: AssignT
               value={formData.assignedTeam}
               onChange={(e) => setFormData({ ...formData, assignedTeam: e.target.value })}
               placeholder="e.g., Installation Team A"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
@@ -1098,7 +1065,7 @@ export function AssignTeamModal({ isOpen, onClose, onAssign, activity }: AssignT
                 value={formData.teamSize}
                 onChange={(e) => setFormData({ ...formData, teamSize: e.target.value })}
                 placeholder="Number of members"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -1108,7 +1075,7 @@ export function AssignTeamModal({ isOpen, onClose, onAssign, activity }: AssignT
                 value={formData.supervisor}
                 onChange={(e) => setFormData({ ...formData, supervisor: e.target.value })}
                 placeholder="Supervisor name"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
@@ -1120,7 +1087,7 @@ export function AssignTeamModal({ isOpen, onClose, onAssign, activity }: AssignT
               value={formData.teamMembers}
               onChange={(e) => setFormData({ ...formData, teamMembers: e.target.value })}
               placeholder="List team member names (one per line)..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
@@ -1131,22 +1098,21 @@ export function AssignTeamModal({ isOpen, onClose, onAssign, activity }: AssignT
               value={formData.specialSkills}
               onChange={(e) => setFormData({ ...formData, specialSkills: e.target.value })}
               placeholder="e.g., Welding, Electrical, HVAC"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => onAssign(formData)}
             disabled={!formData.assignedTeam || !formData.supervisor}
-            className="px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Assign Team
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1174,24 +1140,21 @@ export function ScheduleActivityModal({ isOpen, onClose, onSchedule, activity }:
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full">
-        <div className="bg-gradient-to-r from-pink-500 to-pink-600 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Calendar className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Schedule Activity</h2>
-              <p className="text-pink-100 text-sm">{activity.activityNumber}</p>
+              <h2 className="text-base font-semibold text-gray-900">Schedule Activity</h2>
+              <p className="text-gray-600 text-sm">{activity.activityNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Planned Start Date</label>
@@ -1199,7 +1162,7 @@ export function ScheduleActivityModal({ isOpen, onClose, onSchedule, activity }:
                 type="date"
                 value={formData.plannedStartDate}
                 onChange={(e) => setFormData({ ...formData, plannedStartDate: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -1208,7 +1171,7 @@ export function ScheduleActivityModal({ isOpen, onClose, onSchedule, activity }:
                 type="date"
                 value={formData.plannedEndDate}
                 onChange={(e) => setFormData({ ...formData, plannedEndDate: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
@@ -1221,7 +1184,7 @@ export function ScheduleActivityModal({ isOpen, onClose, onSchedule, activity }:
                 value={formData.estimatedDuration}
                 onChange={(e) => setFormData({ ...formData, estimatedDuration: e.target.value })}
                 placeholder="e.g., 3"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -1229,7 +1192,7 @@ export function ScheduleActivityModal({ isOpen, onClose, onSchedule, activity }:
               <select
                 value={formData.workingHours}
                 onChange={(e) => setFormData({ ...formData, workingHours: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="4">4 hours (Half Day)</option>
                 <option value="8">8 hours (Full Day)</option>
@@ -1244,7 +1207,7 @@ export function ScheduleActivityModal({ isOpen, onClose, onSchedule, activity }:
             <select
               value={formData.shiftType}
               onChange={(e) => setFormData({ ...formData, shiftType: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="Day">Day Shift</option>
               <option value="Night">Night Shift</option>
@@ -1260,22 +1223,21 @@ export function ScheduleActivityModal({ isOpen, onClose, onSchedule, activity }:
               value={formData.remarks}
               onChange={(e) => setFormData({ ...formData, remarks: e.target.value })}
               placeholder="Additional scheduling details..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => onSchedule(formData)}
             disabled={!formData.plannedStartDate || !formData.plannedEndDate}
-            className="px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Update Schedule
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1303,30 +1265,27 @@ export function UpdateMaterialsModal({ isOpen, onClose, onUpdate, activity }: Up
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full">
-        <div className="bg-gradient-to-r from-teal-500 to-teal-600 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Package className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Update Materials Status</h2>
-              <p className="text-teal-100 text-sm">{activity.activityNumber}</p>
+              <h2 className="text-base font-semibold text-gray-900">Update Materials Status</h2>
+              <p className="text-gray-600 text-sm">{activity.activityNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Material Availability Status</label>
             <select
               value={formData.materialAvailability}
               onChange={(e) => setFormData({ ...formData, materialAvailability: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="Available">All Available</option>
               <option value="Partial">Partially Available</option>
@@ -1341,7 +1300,7 @@ export function UpdateMaterialsModal({ isOpen, onClose, onUpdate, activity }: Up
               value={formData.availableItems}
               onChange={(e) => setFormData({ ...formData, availableItems: e.target.value })}
               placeholder="List available materials..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
@@ -1354,7 +1313,7 @@ export function UpdateMaterialsModal({ isOpen, onClose, onUpdate, activity }: Up
                   value={formData.missingItems}
                   onChange={(e) => setFormData({ ...formData, missingItems: e.target.value })}
                   placeholder="List missing materials..."
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -1365,7 +1324,7 @@ export function UpdateMaterialsModal({ isOpen, onClose, onUpdate, activity }: Up
                     type="date"
                     value={formData.expectedDelivery}
                     onChange={(e) => setFormData({ ...formData, expectedDelivery: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -1375,7 +1334,7 @@ export function UpdateMaterialsModal({ isOpen, onClose, onUpdate, activity }: Up
                     value={formData.supplier}
                     onChange={(e) => setFormData({ ...formData, supplier: e.target.value })}
                     placeholder="Supplier name"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -1389,21 +1348,20 @@ export function UpdateMaterialsModal({ isOpen, onClose, onUpdate, activity }: Up
               value={formData.remarks}
               onChange={(e) => setFormData({ ...formData, remarks: e.target.value })}
               placeholder="Additional notes..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => onUpdate(formData)}
-            className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700"
           >
             Update Materials
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1442,24 +1400,21 @@ export function AddDependenciesModal({ isOpen, onClose, onAdd, activity }: AddDe
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full">
-        <div className="bg-gradient-to-r from-violet-500 to-violet-600 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Link className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Manage Dependencies</h2>
-              <p className="text-violet-100 text-sm">{activity.activityNumber}</p>
+              <h2 className="text-base font-semibold text-gray-900">Manage Dependencies</h2>
+              <p className="text-gray-600 text-sm">{activity.activityNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-3">
               Dependent Activities (Must be completed before this activity)
@@ -1474,7 +1429,7 @@ export function AddDependenciesModal({ isOpen, onClose, onAdd, activity }: AddDe
                     type="checkbox"
                     checked={selectedDependencies.includes(dep)}
                     onChange={() => toggleDependency(dep)}
-                    className="w-4 h-4 text-violet-600 rounded focus:ring-2 focus:ring-violet-500"
+                    className="w-4 h-4 text-violet-600 rounded"
                   />
                   <span className="text-sm text-gray-900">{dep}</span>
                 </label>
@@ -1488,7 +1443,7 @@ export function AddDependenciesModal({ isOpen, onClose, onAdd, activity }: AddDe
                 type="checkbox"
                 checked={prerequisitesCompleted}
                 onChange={(e) => setPrerequisitesCompleted(e.target.checked)}
-                className="w-5 h-5 text-violet-600 rounded focus:ring-2 focus:ring-violet-500"
+                className="w-5 h-5 text-violet-600 rounded"
               />
               <span className="text-sm font-medium text-gray-900">
                 Mark all prerequisites as completed
@@ -1503,7 +1458,7 @@ export function AddDependenciesModal({ isOpen, onClose, onAdd, activity }: AddDe
               value={remarks}
               onChange={(e) => setRemarks(e.target.value)}
               placeholder="Additional notes about dependencies..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
@@ -1522,15 +1477,14 @@ export function AddDependenciesModal({ isOpen, onClose, onAdd, activity }: AddDe
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => onAdd({ dependencies: selectedDependencies, prerequisitesCompleted, remarks })}
-            className="px-4 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700"
           >
             Save Dependencies
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1559,30 +1513,27 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate }: GenerateRep
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full">
-        <div className="bg-gradient-to-r from-emerald-500 to-emerald-600 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <FileText className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Generate Installation Report</h2>
-              <p className="text-emerald-100 text-sm">Create comprehensive activity reports</p>
+              <h2 className="text-base font-semibold text-gray-900">Generate Installation Report</h2>
+              <p className="text-gray-600 text-sm">Create activity reports</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Report Type</label>
             <select
               value={formData.reportType}
               onChange={(e) => setFormData({ ...formData, reportType: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="Progress">Progress Summary</option>
               <option value="Detailed">Detailed Activity Report</option>
@@ -1599,7 +1550,7 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate }: GenerateRep
                 type="date"
                 value={formData.dateFrom}
                 onChange={(e) => setFormData({ ...formData, dateFrom: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -1608,7 +1559,7 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate }: GenerateRep
                 type="date"
                 value={formData.dateTo}
                 onChange={(e) => setFormData({ ...formData, dateTo: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
@@ -1619,7 +1570,7 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate }: GenerateRep
               <select
                 value={formData.projects}
                 onChange={(e) => setFormData({ ...formData, projects: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Projects</option>
                 <ProjectOptions />
@@ -1630,7 +1581,7 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate }: GenerateRep
               <select
                 value={formData.status}
                 onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Status</option>
                 <option value="Completed">Completed</option>
@@ -1647,7 +1598,7 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate }: GenerateRep
                 type="checkbox"
                 checked={formData.includePhotos}
                 onChange={(e) => setFormData({ ...formData, includePhotos: e.target.checked })}
-                className="w-4 h-4 text-emerald-600 rounded focus:ring-2 focus:ring-emerald-500"
+                className="w-4 h-4 text-emerald-600 rounded"
               />
               <span className="text-sm text-gray-700">Include installation photos</span>
             </label>
@@ -1656,7 +1607,7 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate }: GenerateRep
                 type="checkbox"
                 checked={formData.includeIssues}
                 onChange={(e) => setFormData({ ...formData, includeIssues: e.target.checked })}
-                className="w-4 h-4 text-emerald-600 rounded focus:ring-2 focus:ring-emerald-500"
+                className="w-4 h-4 text-emerald-600 rounded"
               />
               <span className="text-sm text-gray-700">Include issues and delays</span>
             </label>
@@ -1667,7 +1618,7 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate }: GenerateRep
             <select
               value={formData.format}
               onChange={(e) => setFormData({ ...formData, format: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="PDF">PDF Document</option>
               <option value="Excel">Excel Spreadsheet</option>
@@ -1677,15 +1628,14 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate }: GenerateRep
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => onGenerate(formData)}
-            className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700"
           >
             Generate Report
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1711,30 +1661,27 @@ export function ExportDataModal({ isOpen, onClose, onExport }: ExportDataModalPr
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-xl w-full">
-        <div className="bg-gradient-to-r from-amber-500 to-amber-600 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-xl w-full">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Download className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Export Installation Data</h2>
-              <p className="text-amber-100 text-sm">Export activities to file</p>
+              <h2 className="text-base font-semibold text-gray-900">Export Installation Data</h2>
+              <p className="text-gray-600 text-sm">Export activities to file</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Export Scope</label>
             <select
               value={formData.exportType}
               onChange={(e) => setFormData({ ...formData, exportType: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="Current">Current View (Filtered)</option>
               <option value="All">All Activities</option>
@@ -1748,7 +1695,7 @@ export function ExportDataModal({ isOpen, onClose, onExport }: ExportDataModalPr
             <select
               value={formData.format}
               onChange={(e) => setFormData({ ...formData, format: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="Excel">Excel (.xlsx)</option>
               <option value="CSV">CSV (.csv)</option>
@@ -1764,7 +1711,7 @@ export function ExportDataModal({ isOpen, onClose, onExport }: ExportDataModalPr
                   type="checkbox"
                   checked={formData.includeCompleted}
                   onChange={(e) => setFormData({ ...formData, includeCompleted: e.target.checked })}
-                  className="w-4 h-4 text-amber-600 rounded focus:ring-2 focus:ring-amber-500"
+                  className="w-4 h-4 text-amber-600 rounded"
                 />
                 <span className="text-sm text-gray-700">Completed</span>
               </label>
@@ -1773,7 +1720,7 @@ export function ExportDataModal({ isOpen, onClose, onExport }: ExportDataModalPr
                   type="checkbox"
                   checked={formData.includeInProgress}
                   onChange={(e) => setFormData({ ...formData, includeInProgress: e.target.checked })}
-                  className="w-4 h-4 text-amber-600 rounded focus:ring-2 focus:ring-amber-500"
+                  className="w-4 h-4 text-amber-600 rounded"
                 />
                 <span className="text-sm text-gray-700">In Progress</span>
               </label>
@@ -1782,7 +1729,7 @@ export function ExportDataModal({ isOpen, onClose, onExport }: ExportDataModalPr
                   type="checkbox"
                   checked={formData.includeNotStarted}
                   onChange={(e) => setFormData({ ...formData, includeNotStarted: e.target.checked })}
-                  className="w-4 h-4 text-amber-600 rounded focus:ring-2 focus:ring-amber-500"
+                  className="w-4 h-4 text-amber-600 rounded"
                 />
                 <span className="text-sm text-gray-700">Not Started</span>
               </label>
@@ -1791,15 +1738,14 @@ export function ExportDataModal({ isOpen, onClose, onExport }: ExportDataModalPr
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => onExport(formData)}
-            className="px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700"
           >
             Export Data
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1833,24 +1779,21 @@ export function ViewFullDetailsModal({ isOpen, onClose, activity }: ViewFullDeta
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl  w-full max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="bg-gradient-to-r from-slate-700 to-slate-800 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="bg-gray-200 px-3 py-2 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Eye className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">{activity.activityNumber}</h2>
+              <h2 className="text-base font-semibold text-gray-900">{activity.activityNumber}</h2>
               <p className="text-slate-200 text-sm">{activity.equipmentItem}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-3 space-y-3">
+        <div className="flex-1 overflow-y-auto p-3 space-y-2">
           {/* Project & Location */}
           <div className="grid grid-cols-3 gap-2">
             <div>
@@ -1870,7 +1813,7 @@ export function ViewFullDetailsModal({ isOpen, onClose, activity }: ViewFullDeta
 
           {/* Equipment Details */}
           <div className="bg-blue-50 border border-blue-200 p-3 rounded-lg">
-            <h4 className="text-sm font-semibold text-gray-900 mb-3">Equipment Details</h4>
+            <h4 className="text-sm font-semibold text-gray-900 mb-2">Equipment Details</h4>
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <p className="text-sm text-gray-600">Equipment Code</p>
@@ -1885,7 +1828,7 @@ export function ViewFullDetailsModal({ isOpen, onClose, activity }: ViewFullDeta
 
           {/* Timeline */}
           <div className="bg-green-50 border border-green-200 p-3 rounded-lg">
-            <h4 className="text-sm font-semibold text-gray-900 mb-3">Timeline</h4>
+            <h4 className="text-sm font-semibold text-gray-900 mb-2">Timeline</h4>
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <p className="text-sm text-gray-600">Planned: {activity.plannedStartDate} to {activity.plannedEndDate}</p>
@@ -1902,7 +1845,7 @@ export function ViewFullDetailsModal({ isOpen, onClose, activity }: ViewFullDeta
 
           {/* Team & Resources */}
           <div className="bg-purple-50 border border-purple-200 p-3 rounded-lg">
-            <h4 className="text-sm font-semibold text-gray-900 mb-3">Team & Resources</h4>
+            <h4 className="text-sm font-semibold text-gray-900 mb-2">Team & Resources</h4>
             <div className="grid grid-cols-3 gap-2">
               <div>
                 <p className="text-sm text-gray-600">Team</p>
@@ -1924,7 +1867,7 @@ export function ViewFullDetailsModal({ isOpen, onClose, activity }: ViewFullDeta
             <h4 className="text-sm font-semibold text-gray-900 mb-2">Tools Required</h4>
             <div className="flex flex-wrap gap-2">
               {(activity.toolsRequired ?? []).map((tool: string, index: number) => (
-                <span key={index} className="inline-flex items-center px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">
+                <span key={index} className="inline-flex items-center px-1.5 py-0.5 bg-gray-100 text-gray-700 rounded text-xs">
                   {tool}
                 </span>
               ))}
@@ -1933,19 +1876,19 @@ export function ViewFullDetailsModal({ isOpen, onClose, activity }: ViewFullDeta
 
           {/* Status Indicators */}
           <div className="grid grid-cols-3 gap-2">
-            <div className={`p-4 rounded-lg ${activity.prerequisitesCompleted ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
+            <div className={`p-3 rounded-lg ${activity.prerequisitesCompleted ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
               <p className="text-sm text-gray-600">Prerequisites</p>
               <p className={`font-semibold ${activity.prerequisitesCompleted ? 'text-green-600' : 'text-red-600'}`}>
                 {activity.prerequisitesCompleted ? 'Completed' : 'Pending'}
               </p>
             </div>
-            <div className={`p-4 rounded-lg ${activity.safetyChecklist ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
+            <div className={`p-3 rounded-lg ${activity.safetyChecklist ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
               <p className="text-sm text-gray-600">Safety Checklist</p>
               <p className={`font-semibold ${activity.safetyChecklist ? 'text-green-600' : 'text-red-600'}`}>
                 {activity.safetyChecklist ? 'Completed' : 'Pending'}
               </p>
             </div>
-            <div className={`p-4 rounded-lg ${activity.qualityCheckpoint ? 'bg-green-50 border border-green-200' : 'bg-yellow-50 border border-yellow-200'}`}>
+            <div className={`p-3 rounded-lg ${activity.qualityCheckpoint ? 'bg-green-50 border border-green-200' : 'bg-yellow-50 border border-yellow-200'}`}>
               <p className="text-sm text-gray-600">Quality Check</p>
               <p className={`font-semibold ${activity.qualityCheckpoint ? 'text-green-600' : 'text-yellow-600'}`}>
                 {activity.qualityCheckpoint ? 'Passed' : 'Pending'}
@@ -1956,7 +1899,7 @@ export function ViewFullDetailsModal({ isOpen, onClose, activity }: ViewFullDeta
           {/* Material Availability */}
           <div>
             <p className="text-sm text-gray-600 mb-1">Material Availability</p>
-            <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${
+            <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${
               activity.materialAvailability === 'Available' ? 'bg-green-100 text-green-800' :
               activity.materialAvailability === 'Partial' ? 'bg-yellow-100 text-yellow-800' :
               'bg-red-100 text-red-800'
@@ -2003,13 +1946,13 @@ export function ViewFullDetailsModal({ isOpen, onClose, activity }: ViewFullDeta
               <p className="text-sm text-gray-600">Installation Photos</p>
               <p className="font-medium text-gray-900">{activity.photos} photos uploaded</p>
             </div>
-            <button
+            <Button
+              variant="outline"
               onClick={loadPhotos}
               disabled={photosLoading}
-              className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 disabled:opacity-50"
             >
               {photosLoading ? 'Loading…' : photos ? 'Refresh Photos' : 'View Photos'}
-            </button>
+            </Button>
           </div>
           {photosError && <p className="text-sm text-red-600">{photosError}</p>}
           {photos && photos.length === 0 && <p className="text-sm text-gray-500">No photos uploaded yet.</p>}
@@ -2032,12 +1975,12 @@ export function ViewFullDetailsModal({ isOpen, onClose, activity }: ViewFullDeta
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end bg-gray-50">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 bg-slate-600 text-white rounded-lg hover:bg-slate-700"
           >
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>

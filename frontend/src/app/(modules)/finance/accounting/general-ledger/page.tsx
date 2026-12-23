@@ -1,22 +1,12 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { FinanceService, Account } from '@/services/finance.service';
-import { exportToCsv, printCurrentView } from '@/lib/export';
-import {
-  BookOpen,
-  Calendar,
-  Download,
-  Filter,
-  Search,
-  Eye,
-  ChevronDown,
-  ChevronRight,
-  TrendingUp,
-  TrendingDown,
-  FileText
-} from 'lucide-react';
+import { printCurrentView } from '@/lib/export';
+import { BookOpen, Search, Eye, ChevronDown, ChevronRight, TrendingUp, TrendingDown, FileText } from 'lucide-react';
 import { monthRange } from '@/lib/local-day';
 
 interface LedgerEntry {
@@ -207,66 +197,53 @@ export default function GeneralLedgerPage() {
 
   const getVoucherTypeBadge = (type: string) => {
     const colors = {
-      'Journal Entry': 'bg-purple-500/20 text-purple-400',
-      'Invoice': 'bg-green-500/20 text-green-400',
-      'Payment': 'bg-red-500/20 text-red-400',
-      'Receipt': 'bg-blue-500/20 text-blue-400',
-      'Adjustment': 'bg-orange-500/20 text-orange-400'
+      'Journal Entry': 'bg-purple-50 text-purple-700',
+      'Invoice': 'bg-green-50 text-green-700',
+      'Payment': 'bg-red-50 text-red-700',
+      'Receipt': 'bg-blue-50 text-blue-700',
+      'Adjustment': 'bg-orange-50 text-orange-700'
     };
 
     return (
-      <span className={`px-2 py-1 rounded-full text-xs font-medium ${colors[type as keyof typeof colors]}`}>
+      <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${colors[type as keyof typeof colors]}`}>
         {type}
       </span>
     );
   };
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900">
+    <div className="h-screen flex flex-col overflow-hidden bg-white">
       <div className="flex-1 overflow-y-auto overflow-x-hidden">
         <div className="w-full px-3 py-2">
-          <div className="space-y-3">
+          <div className="space-y-2">
             {/* Action Bar */}
             <div className="flex items-center justify-end">
               <div className="flex gap-3">
-                <button
-                  onClick={() =>
-                    exportToCsv(
-                      `general-ledger-${ledgerData.accountCode || 'account'}`,
-                      filteredEntries as unknown as Record<string, unknown>[],
-                    )
-                  }
-                  disabled={filteredEntries.length === 0}
-                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <Download className="w-4 h-4" />
-                  Export
-                </button>
-                <button
+                <Button
+                  variant="outline"
                   onClick={() => printCurrentView()}
-                  className="flex items-center gap-2 px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors"
                 >
-                  <FileText className="w-4 h-4" />
+                  <FileText />
                   Print Ledger
-                </button>
+                </Button>
               </div>
             </div>
 
             {/* Account Selection */}
-            <div className="bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-xl p-3 text-white shadow-lg">
+            <div className="rounded-lg p-3 bg-white border border-gray-200 text-gray-900">
               <div className="flex items-center justify-between">
                 <div>
                   <div className="flex items-center gap-3 mb-2">
-                    <BookOpen className="w-8 h-8" />
+                    <BookOpen className="w-4 h-4" />
                     <div>
-                      <h2 className="text-2xl font-bold">{ledgerData.accountName}</h2>
-                      <p className="text-indigo-100 text-sm">Account Code: {ledgerData.accountCode} | Type: {ledgerData.accountType}</p>
+                      <h1 className="text-xl font-semibold text-gray-900">{ledgerData.accountName}</h1>
+                      <p className="text-gray-600 text-sm">Account Code: {ledgerData.accountCode} | Type: {ledgerData.accountType}</p>
                     </div>
                   </div>
                 </div>
                 <div className="text-right">
                   <div className="text-sm opacity-90 mb-1">Period</div>
-                  <div className="text-xl font-bold">
+                  <div className="text-xl font-semibold">
                     {dateText(startDate)} - {dateText(endDate)}
                   </div>
                 </div>
@@ -275,66 +252,66 @@ export default function GeneralLedgerPage() {
 
             {/* Statistics Cards */}
             <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
-              <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-3 text-white shadow-lg">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <TrendingUp className="w-8 h-8 opacity-80" />
-                  <BookOpen className="w-5 h-5" />
+                  <TrendingUp className="w-4 h-4" />
+                  <BookOpen className="w-4 h-4" />
                 </div>
-                <div className="text-2xl font-bold mb-1">{formatCurrency(ledgerData.openingBalance)}</div>
-                <div className="text-blue-100 text-sm">Opening Balance</div>
-                <div className="mt-2 text-xs text-blue-100">As on {dateText(startDate)}</div>
+                <div className="text-xl font-semibold mb-1">{formatCurrency(ledgerData.openingBalance)}</div>
+                <div className="text-blue-700 text-sm">Opening Balance</div>
+                <div className="mt-2 text-xs text-blue-700">As on {dateText(startDate)}</div>
               </div>
 
-              <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-xl p-3 text-white shadow-lg">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <TrendingUp className="w-8 h-8 opacity-80" />
-                  <TrendingUp className="w-5 h-5" />
+                  <TrendingUp className="w-4 h-4" />
+                  <TrendingUp className="w-4 h-4" />
                 </div>
-                <div className="text-2xl font-bold mb-1">{formatCurrency(totalDebit)}</div>
-                <div className="text-green-100 text-sm">Total Debits</div>
-                <div className="mt-2 text-xs text-green-100">{(ledgerData.entries ?? []).filter(e => e.debit > 0).length} transactions</div>
+                <div className="text-xl font-semibold mb-1">{formatCurrency(totalDebit)}</div>
+                <div className="text-green-700 text-sm">Total Debits</div>
+                <div className="mt-2 text-xs text-green-700">{(ledgerData.entries ?? []).filter(e => e.debit > 0).length} transactions</div>
               </div>
 
-              <div className="bg-gradient-to-br from-red-500 to-red-600 rounded-xl p-3 text-white shadow-lg">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <TrendingDown className="w-8 h-8 opacity-80" />
-                  <TrendingDown className="w-5 h-5" />
+                  <TrendingDown className="w-4 h-4" />
+                  <TrendingDown className="w-4 h-4" />
                 </div>
-                <div className="text-2xl font-bold mb-1">{formatCurrency(totalCredit)}</div>
-                <div className="text-red-100 text-sm">Total Credits</div>
-                <div className="mt-2 text-xs text-red-100">{(ledgerData.entries ?? []).filter(e => e.credit > 0).length} transactions</div>
+                <div className="text-xl font-semibold mb-1">{formatCurrency(totalCredit)}</div>
+                <div className="text-red-700 text-sm">Total Credits</div>
+                <div className="mt-2 text-xs text-red-700">{(ledgerData.entries ?? []).filter(e => e.credit > 0).length} transactions</div>
               </div>
 
-              <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl p-3 text-white shadow-lg">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <TrendingUp className="w-8 h-8 opacity-80" />
-                  {netMovement >= 0 ? <TrendingUp className="w-5 h-5" /> : <TrendingDown className="w-5 h-5" />}
+                  <TrendingUp className="w-4 h-4" />
+                  {netMovement >= 0 ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
                 </div>
-                <div className="text-2xl font-bold mb-1">{formatCurrency(Math.abs(netMovement))}</div>
-                <div className="text-purple-100 text-sm">Net Movement</div>
-                <div className="mt-2 text-xs text-purple-100">{netMovement >= 0 ? 'Increase' : 'Decrease'}</div>
+                <div className="text-xl font-semibold mb-1">{formatCurrency(Math.abs(netMovement))}</div>
+                <div className="text-purple-700 text-sm">Net Movement</div>
+                <div className="mt-2 text-xs text-purple-700">{netMovement >= 0 ? 'Increase' : 'Decrease'}</div>
               </div>
 
-              <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl p-3 text-white shadow-lg">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <BookOpen className="w-8 h-8 opacity-80" />
-                  <TrendingUp className="w-5 h-5" />
+                  <BookOpen className="w-4 h-4" />
+                  <TrendingUp className="w-4 h-4" />
                 </div>
-                <div className="text-2xl font-bold mb-1">{formatCurrency(ledgerData.closingBalance)}</div>
-                <div className="text-orange-100 text-sm">Closing Balance</div>
-                <div className="mt-2 text-xs text-orange-100">As on {dateText(endDate)}</div>
+                <div className="text-xl font-semibold mb-1">{formatCurrency(ledgerData.closingBalance)}</div>
+                <div className="text-orange-700 text-sm">Closing Balance</div>
+                <div className="mt-2 text-xs text-orange-700">As on {dateText(endDate)}</div>
               </div>
             </div>
 
             {/* Filters */}
-            <div className="bg-gray-800/50 backdrop-blur-sm rounded-xl p-3 border border-gray-700">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2">
                 <div>
-                  <label className="block text-sm font-medium text-gray-400 mb-2">Account</label>
+                  <label className="block text-sm font-medium text-gray-600 mb-2">Account</label>
                   <select
                     value={selectedAccount}
                     onChange={(e) => setSelectedAccount(e.target.value)}
-                    className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     {accounts.length === 0 && <option value="">No accounts</option>}
                     {accounts.map((acc) => (
@@ -346,31 +323,31 @@ export default function GeneralLedgerPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-400 mb-2">Start Date</label>
+                  <label className="block text-sm font-medium text-gray-600 mb-2">Start Date</label>
                   <input
                     type="date"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
-                    className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-400 mb-2">End Date</label>
+                  <label className="block text-sm font-medium text-gray-600 mb-2">End Date</label>
                   <input
                     type="date"
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}
-                    className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-400 mb-2">Voucher Type</label>
+                  <label className="block text-sm font-medium text-gray-600 mb-2">Voucher Type</label>
                   <select
                     value={voucherTypeFilter}
                     onChange={(e) => setVoucherTypeFilter(e.target.value)}
-                    className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Types</option>
                     <option value="Journal Entry">Journal Entry</option>
@@ -382,87 +359,87 @@ export default function GeneralLedgerPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-400 mb-2">Search</label>
+                  <label className="block text-sm font-medium text-gray-600 mb-2">Search</label>
                   <div className="relative">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 w-4 h-4" />
                     <input
                       type="text"
                       placeholder="Search..."
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      className="w-full pl-10 pr-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full pl-8 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 mt-4">
-                <label className="flex items-center gap-2 text-gray-300 cursor-pointer">
+              <div className="flex items-center gap-2 mt-3">
+                <label className="flex items-center gap-2 text-gray-700 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={showReconciled}
                     onChange={(e) => setShowReconciled(e.target.checked)}
-                    className="w-4 h-4 text-blue-600 bg-gray-700 border-gray-600 rounded focus:ring-blue-500"
+                    className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded"
                   />
                   Show Reconciled
                 </label>
-                <div className="text-gray-400 text-sm ml-auto">
+                <div className="text-gray-600 text-sm ml-auto">
                   {loading
                     ? 'Loading…'
                     : error
-                      ? <span className="text-red-400">{error}</span>
+                      ? <span className="text-red-700">{error}</span>
                       : `Showing ${filteredEntries.length} of ${(ledgerData.entries ?? []).length} entries`}
                 </div>
               </div>
             </div>
 
             {/* Ledger Entries Table */}
-            <div className="bg-gray-800/50 backdrop-blur-sm rounded-xl border border-gray-700 overflow-hidden">
+            <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
               <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead className="bg-gray-900/50">
+                <DataGrid search={false}>
+                  <thead>
                     <tr>
-                      <th className="px-3 py-2 text-left text-sm font-semibold text-gray-300">Date</th>
-                      <th className="px-3 py-2 text-left text-sm font-semibold text-gray-300">Voucher</th>
-                      <th className="px-3 py-2 text-left text-sm font-semibold text-gray-300">Description</th>
-                      <th className="px-3 py-2 text-right text-sm font-semibold text-gray-300">Debit</th>
-                      <th className="px-3 py-2 text-right text-sm font-semibold text-gray-300">Credit</th>
-                      <th className="px-3 py-2 text-right text-sm font-semibold text-gray-300">Balance</th>
-                      <th className="px-3 py-2 text-center text-sm font-semibold text-gray-300">Status</th>
-                      <th className="px-3 py-2 text-center text-sm font-semibold text-gray-300">Actions</th>
+                      <th>Date</th>
+                      <th>Voucher</th>
+                      <th>Description</th>
+                      <th className="text-right">Debit</th>
+                      <th className="text-right">Credit</th>
+                      <th className="text-right">Balance</th>
+                      <th className="text-center">Status</th>
+                      <th className="text-center">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {/* Opening Balance Row */}
-                    <tr className="bg-blue-900/20 border-b-2 border-blue-600">
-                      <td className="px-3 py-2 text-blue-400 font-medium">{dateText(startDate)}</td>
-                      <td className="px-3 py-2 text-blue-400 font-medium" colSpan={2}>Opening Balance</td>
-                      <td className="px-3 py-2 text-right text-gray-400">-</td>
-                      <td className="px-3 py-2 text-right text-gray-400">-</td>
-                      <td className="px-3 py-2 text-right text-blue-400 font-bold">{formatCurrency(ledgerData.openingBalance)}</td>
-                      <td className="px-3 py-2"></td>
-                      <td className="px-3 py-2"></td>
+                    <tr className="bg-blue-50 border-b-2 border-blue-600">
+                      <td className="text-blue-700 font-medium">{dateText(startDate)}</td>
+                      <td className="text-blue-700 font-medium" colSpan={2}>Opening Balance</td>
+                      <td className="text-right text-gray-600">-</td>
+                      <td className="text-right text-gray-600">-</td>
+                      <td className="text-right text-blue-700 font-semibold">{formatCurrency(ledgerData.openingBalance)}</td>
+                      <td></td>
+                      <td></td>
                     </tr>
 
                     {/* Transaction Rows */}
                     {filteredEntries.map((entry, index) => (
                       <React.Fragment key={entry.id}>
-                        <tr className="border-b border-gray-700 hover:bg-gray-800/50 transition-colors">
-                          <td className="px-3 py-2 text-white text-sm">
+                        <tr>
+                          <td className="text-gray-900">
                             {dateText(entry.date)}
                           </td>
-                          <td className="px-3 py-2">
+                          <td>
                             <div>
-                              <div className="text-white font-mono text-sm">{entry.voucherNumber}</div>
+                              <div className="text-gray-900 font-mono">{entry.voucherNumber}</div>
                               <div className="mt-1">{getVoucherTypeBadge(entry.voucherType)}</div>
                             </div>
                           </td>
-                          <td className="px-3 py-2">
-                            <div className="text-white text-sm">{entry.description}</div>
+                          <td>
+                            <div className="text-gray-900">{entry.description}</div>
                             {(entry.costCenter || entry.department || entry.project) && (
                               <div className="flex items-center gap-2 mt-1">
                                 {entry.department && (
-                                  <span className="text-xs text-gray-400">{entry.department}</span>
+                                  <span className="text-xs text-gray-600">{entry.department}</span>
                                 )}
                                 {entry.costCenter && (
                                   <span className="text-xs text-gray-500">• {entry.costCenter}</span>
@@ -473,85 +450,87 @@ export default function GeneralLedgerPage() {
                               </div>
                             )}
                           </td>
-                          <td className="px-3 py-2 text-right">
-                            <span className={`font-medium ${entry.debit > 0 ? 'text-green-400' : 'text-gray-600'}`}>
+                          <td className="text-right">
+                            <span className={`font-medium ${entry.debit > 0 ? 'text-green-700' : 'text-gray-600'}`}>
                               {entry.debit > 0 ? formatCurrency(entry.debit) : '-'}
                             </span>
                           </td>
-                          <td className="px-3 py-2 text-right">
-                            <span className={`font-medium ${entry.credit > 0 ? 'text-red-400' : 'text-gray-600'}`}>
+                          <td className="text-right">
+                            <span className={`font-medium ${entry.credit > 0 ? 'text-red-700' : 'text-gray-600'}`}>
                               {entry.credit > 0 ? formatCurrency(entry.credit) : '-'}
                             </span>
                           </td>
-                          <td className="px-3 py-2 text-right text-white font-medium">
+                          <td className="text-right text-gray-900 font-medium">
                             {formatCurrency(entry.balance)}
                           </td>
-                          <td className="px-3 py-2 text-center">
+                          <td className="text-center">
                             {entry.reconciled ? (
-                              <span className="inline-flex items-center gap-1 px-2 py-1 bg-green-500/20 text-green-400 rounded-full text-xs">
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-green-50 text-green-700 rounded text-xs">
                                 Reconciled
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 px-2 py-1 bg-orange-500/20 text-orange-400 rounded-full text-xs">
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-orange-50 text-orange-700 rounded text-xs">
                                 Pending
                               </span>
                             )}
                           </td>
-                          <td className="px-3 py-2">
+                          <td>
                             <div className="flex items-center justify-center gap-2">
-                              <button
+                              <Button
+                                variant="ghost"
+                                size="sm"
                                 onClick={() => setExpandedEntry(expandedEntry === entry.id ? null : entry.id)}
-                                className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
-
                               >
                                 {expandedEntry === entry.id ? (
-                                  <ChevronDown className="w-4 h-4 text-blue-400" />
+                                  <ChevronDown className="w-4 h-4 text-blue-700" />
                                 ) : (
-                                  <ChevronRight className="w-4 h-4 text-blue-400" />
+                                  <ChevronRight className="w-4 h-4 text-blue-700" />
                                 )}
-                              </button>
-                              <button
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="icon"
                                 onClick={() => setExpandedEntry(expandedEntry === entry.id ? null : entry.id)}
                                 title="View Entry Details"
-                                className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
+                                className="h-7 w-7"
                               >
-                                <Eye className="w-4 h-4 text-purple-400" />
-                              </button>
+                                <Eye />
+                              </Button>
                             </div>
                           </td>
                         </tr>
                         {expandedEntry === entry.id && (
-                          <tr className="bg-gray-900/50 border-b border-gray-700">
-                            <td colSpan={8} className="px-3 py-2">
-                              <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-sm">
+                          <tr className="bg-gray-50">
+                            <td colSpan={8}>
+                              <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                                 <div>
-                                  <span className="text-gray-400">Voucher Number:</span>
-                                  <span className="text-white ml-2 font-mono">{entry.voucherNumber}</span>
+                                  <span className="text-gray-600">Voucher Number:</span>
+                                  <span className="text-gray-900 ml-2 font-mono">{entry.voucherNumber}</span>
                                 </div>
                                 <div>
-                                  <span className="text-gray-400">Voucher Type:</span>
-                                  <span className="text-white ml-2">{entry.voucherType}</span>
+                                  <span className="text-gray-600">Voucher Type:</span>
+                                  <span className="text-gray-900 ml-2">{entry.voucherType}</span>
                                 </div>
                                 <div>
-                                  <span className="text-gray-400">Date:</span>
-                                  <span className="text-white ml-2">{dateText(entry.date)}</span>
+                                  <span className="text-gray-600">Date:</span>
+                                  <span className="text-gray-900 ml-2">{dateText(entry.date)}</span>
                                 </div>
                                 {entry.costCenter && (
                                   <div>
-                                    <span className="text-gray-400">Cost Center:</span>
-                                    <span className="text-white ml-2">{entry.costCenter}</span>
+                                    <span className="text-gray-600">Cost Center:</span>
+                                    <span className="text-gray-900 ml-2">{entry.costCenter}</span>
                                   </div>
                                 )}
                                 {entry.department && (
                                   <div>
-                                    <span className="text-gray-400">Department:</span>
-                                    <span className="text-white ml-2">{entry.department}</span>
+                                    <span className="text-gray-600">Department:</span>
+                                    <span className="text-gray-900 ml-2">{entry.department}</span>
                                   </div>
                                 )}
                                 {entry.project && (
                                   <div>
-                                    <span className="text-gray-400">Project:</span>
-                                    <span className="text-white ml-2">{entry.project}</span>
+                                    <span className="text-gray-600">Project:</span>
+                                    <span className="text-gray-900 ml-2">{entry.project}</span>
                                   </div>
                                 )}
                               </div>
@@ -562,52 +541,52 @@ export default function GeneralLedgerPage() {
                     ))}
 
                     {/* Closing Balance Row */}
-                    <tr className="bg-orange-900/20 border-t-2 border-orange-600">
-                      <td className="px-3 py-2 text-orange-400 font-medium">{dateText(endDate)}</td>
-                      <td className="px-3 py-2 text-orange-400 font-medium" colSpan={2}>Closing Balance</td>
-                      <td className="px-3 py-2 text-right text-green-400 font-bold">{formatCurrency(totalDebit)}</td>
-                      <td className="px-3 py-2 text-right text-red-400 font-bold">{formatCurrency(totalCredit)}</td>
-                      <td className="px-3 py-2 text-right text-orange-400 font-bold text-lg">{formatCurrency(ledgerData.closingBalance)}</td>
-                      <td className="px-3 py-2"></td>
-                      <td className="px-3 py-2"></td>
+                    <tr className="bg-orange-50 border-t-2 border-orange-600">
+                      <td className="text-orange-700 font-medium">{dateText(endDate)}</td>
+                      <td className="text-orange-700 font-medium" colSpan={2}>Closing Balance</td>
+                      <td className="text-right text-green-700 font-semibold">{formatCurrency(totalDebit)}</td>
+                      <td className="text-right text-red-700 font-semibold">{formatCurrency(totalCredit)}</td>
+                      <td className="text-right text-orange-700 font-semibold">{formatCurrency(ledgerData.closingBalance)}</td>
+                      <td></td>
+                      <td></td>
                     </tr>
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
             </div>
 
             {/* Summary */}
-            <div className="bg-gray-800/50 backdrop-blur-sm rounded-xl p-3 border border-gray-700">
-              <h3 className="text-xl font-bold text-white mb-2">Ledger Summary</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div className="space-y-3">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Ledger Summary</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-gray-400">Total Entries:</span>
-                    <span className="text-white font-medium">{(ledgerData.entries ?? []).length}</span>
+                    <span className="text-gray-600">Total Entries:</span>
+                    <span className="text-gray-900 font-medium">{(ledgerData.entries ?? []).length}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-gray-400">Reconciled:</span>
-                    <span className="text-green-400 font-medium">{reconciledCount}</span>
+                    <span className="text-gray-600">Reconciled:</span>
+                    <span className="text-green-700 font-medium">{reconciledCount}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-gray-400">Pending:</span>
-                    <span className="text-orange-400 font-medium">{(ledgerData.entries ?? []).length - reconciledCount}</span>
+                    <span className="text-gray-600">Pending:</span>
+                    <span className="text-orange-700 font-medium">{(ledgerData.entries ?? []).length - reconciledCount}</span>
                   </div>
                 </div>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-gray-400">Opening Balance:</span>
-                    <span className="text-white font-medium">{formatCurrency(ledgerData.openingBalance)}</span>
+                    <span className="text-gray-600">Opening Balance:</span>
+                    <span className="text-gray-900 font-medium">{formatCurrency(ledgerData.openingBalance)}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-gray-400">Net Movement:</span>
-                    <span className={`font-medium ${netMovement >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+                    <span className="text-gray-600">Net Movement:</span>
+                    <span className={`font-medium ${netMovement >= 0 ? 'text-green-700' : 'text-red-700'}`}>
                       {netMovement >= 0 ? '+' : ''}{formatCurrency(netMovement)}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between border-t border-gray-700 pt-3">
-                    <span className="text-white font-semibold">Closing Balance:</span>
-                    <span className="text-white font-bold">{formatCurrency(ledgerData.closingBalance)}</span>
+                  <div className="flex items-center justify-between border-t border-gray-200 pt-3">
+                    <span className="text-gray-900 font-semibold">Closing Balance:</span>
+                    <span className="text-gray-900 font-semibold">{formatCurrency(ledgerData.closingBalance)}</span>
                   </div>
                 </div>
               </div>

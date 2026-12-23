@@ -1,8 +1,9 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText, timeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
-import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Plus, Users, Phone, Mail, CheckSquare, Clock, MapPin } from 'lucide-react';
+import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Users, Phone, Mail, CheckSquare, Clock, MapPin } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
 
 interface CalendarEvent {
@@ -164,21 +165,21 @@ export default function CalendarPage() {
     .slice(0, 5);
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
+    <div className="p-3">
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
-      <div className="mb-8">
+      <div className="mb-2">
         {/* View Toggle & Navigation */}
-        <div className="flex justify-between items-center mb-3">
+        <div className="flex justify-between items-center mb-2">
           <div className="flex gap-2">
             <button
               onClick={() => setView('day')}
@@ -201,41 +202,43 @@ export default function CalendarPage() {
           </div>
 
           <div className="flex items-center gap-2">
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => {
                 const newDate = new Date(currentDate);
                 newDate.setMonth(currentDate.getMonth() - 1);
                 setCurrentDate(newDate);
               }}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
             >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-            <h2 className="text-xl font-bold min-w-[200px] text-center">
+              <ChevronLeft />
+            </Button>
+            <h2 className="text-base font-semibold min-w-[200px] text-center">
               {currentDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
             </h2>
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => {
                 const newDate = new Date(currentDate);
                 newDate.setMonth(currentDate.getMonth() + 1);
                 setCurrentDate(newDate);
               }}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
             >
-              <ChevronRight className="w-5 h-5" />
-            </button>
+              <ChevronRight />
+            </Button>
           </div>
 
-          <button
+          <Button
+            variant="outline"
             onClick={() => setCurrentDate(new Date())}
-            className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
           >
             Today
-          </button>
+          </Button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-2">
         {/* Calendar View */}
         <div className="lg:col-span-3">
           <div className="bg-white rounded-lg border border-gray-200 p-3">
@@ -326,10 +329,10 @@ export default function CalendarPage() {
         {/* Upcoming Events Sidebar */}
         <div className="lg:col-span-1">
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h2 className="text-lg font-bold text-gray-900 mb-2">Upcoming Events</h2>
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Upcoming Events</h2>
             <div className="space-y-2">
               {upcomingEvents.map((event) => (
-                <div key={event.id} className={`border-l-4 pl-3 py-2 ${getEventColor(event.type)}`}>
+                <div key={event.id} className={`border pl-3 py-2 ${getEventColor(event.type)}`}>
                   <div className="flex items-center gap-2 mb-1">
                     {getEventIcon(event.type)}
                     <span className="text-xs font-medium">{event.type}</span>

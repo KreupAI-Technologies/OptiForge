@@ -162,7 +162,7 @@ export default function QuestionnairePage() {
         csvName="cpq-questionnaires"
         search={(r) => `${r.name} ${r.industry ?? ''} ${r.productCategory ?? ''}`}
         rowLabel={(r) => `Questionnaire ${r.name}`}
-        toolbar={last ? <p className="mb-3 flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800"><ClipboardList className="h-4 w-4" />{last}</p> : null}
+        toolbar={last ? <p className="mb-2 flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800"><ClipboardList className="h-4 w-4" />{last}</p> : null}
         beforeSave={(d) => ({
           ...d,
           questions: (d.questions ?? []).map((q: Record<string, unknown>, i: number) => ({

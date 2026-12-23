@@ -1,5 +1,6 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
 import { changeOrdersService, type ChangeOrderRecord } from '@/services/project-change-orders.service'
 import { LiveTabShell, StatCard, money, useLoader } from '@/components/ui/LiveTabShell'
 
@@ -27,38 +28,38 @@ export default function ChangeControl() {
       emptyText="No change orders have been raised yet."
       onRetry={retry}
     >
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
         <StatCard label="Total" value={rows.length} />
         <StatCard label="Awaiting approval" value={count('Submitted')} tone="text-amber-600" />
         <StatCard label="Approved / in progress" value={count('Approved') + count('In Progress')} tone="text-blue-600" />
         <StatCard label="Approved cost impact" value={money(costImpact)} tone="text-purple-600" />
         <StatCard label="Approved schedule impact" value={`${daysImpact} d`} tone="text-orange-600" />
       </div>
-      <div className="overflow-x-auto rounded-lg bg-white shadow-sm">
-        <table className="min-w-full text-sm">
-          <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500">
+      <div className="overflow-x-auto rounded-lg bg-white">
+        <DataGrid>
+          <thead className="text-gray-500">
             <tr>
-              <th className="px-3 py-2">Number</th>
-              <th className="px-3 py-2">Project</th>
-              <th className="px-3 py-2">Title</th>
-              <th className="px-3 py-2">Status</th>
-              <th className="px-3 py-2 text-right">Cost impact</th>
-              <th className="px-3 py-2 text-right">Days</th>
+              <th>Number</th>
+              <th>Project</th>
+              <th>Title</th>
+              <th>Status</th>
+              <th className="text-right">Cost impact</th>
+              <th className="text-right">Days</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody>
             {(open.length ? open : rows).slice(0, 25).map((r) => (
               <tr key={r.id}>
-                <td className="px-3 py-2 font-medium text-gray-900">{r.changeOrderNumber}</td>
-                <td className="px-3 py-2">{r.projectName}</td>
-                <td className="px-3 py-2">{r.title}</td>
-                <td className="px-3 py-2">{r.status}</td>
-                <td className="px-3 py-2 text-right">{money(Number(r.impactOnCost) || 0)}</td>
-                <td className="px-3 py-2 text-right">{Number(r.impactOnSchedule) || 0}</td>
+                <td className="font-medium text-gray-900">{r.changeOrderNumber}</td>
+                <td>{r.projectName}</td>
+                <td>{r.title}</td>
+                <td>{r.status}</td>
+                <td className="text-right">{money(Number(r.impactOnCost) || 0)}</td>
+                <td className="text-right">{Number(r.impactOnSchedule) || 0}</td>
               </tr>
             ))}
           </tbody>
-        </table>
+        </DataGrid>
         <p className="px-3 py-2 text-xs text-gray-500">
           {open.length ? 'Showing open change orders (draft or submitted).' : 'No open change orders; showing the latest.'}
         </p>

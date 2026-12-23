@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText, percentOf } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -7,12 +8,9 @@ import {
   AlertTriangle,
   ChevronRight,
   Frown,
-  Heart,
   Loader2,
   Meh,
   MessageCircle,
-  MessageSquare,
-  PieChart,
   Search,
   Share2,
   Smile,
@@ -198,16 +196,16 @@ export default function CustomerFeedbackLoop() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-20 text-slate-500">
-        <Loader2 className="h-6 w-6 animate-spin mr-2" /> Loading customer feedback…
+      <div className="flex items-center justify-center py-3 text-slate-500">
+        <Loader2 className="h-4 w-4 animate-spin mr-2" /> Loading customer feedback…
       </div>
     );
   }
   if (error) {
     return (
-      <div className="bg-red-50 border border-red-200 text-red-700 rounded-2xl p-4 flex items-center justify-between">
+      <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg p-3 flex items-center justify-between">
         <span>{error}</span>
-        <button onClick={load} className="text-sm font-bold underline">
+        <button onClick={load} className="text-sm font-semibold underline">
           Try again
         </button>
       </div>
@@ -215,15 +213,12 @@ export default function CustomerFeedbackLoop() {
   }
 
   return (
-    <div className="space-y-3">
-      <div className="bg-white rounded-3xl shadow-sm border border-slate-200 p-8 flex flex-col md:flex-row md:items-center justify-between gap-3 relative overflow-hidden">
+    <div className="space-y-2">
+      <div className="bg-white rounded-lg border border-slate-200 p-3 flex flex-col md:flex-row md:items-center justify-between gap-3 relative overflow-hidden">
         <div className="relative z-10 flex items-center gap-3">
-          <div className="p-4 bg-yellow-400 rounded-3xl shadow-xl shadow-yellow-100">
-            <Heart className="h-8 w-8 text-white fill-white" />
-          </div>
           <div>
-            <h2 className="text-3xl font-black text-slate-900 tracking-tight">Customer Voice Hub</h2>
-            <div className="flex items-center gap-3 text-slate-500 mt-1 font-bold text-sm">
+            <h1 className="text-xl font-semibold text-gray-900">Customer Voice Hub</h1>
+            <div className="flex items-center gap-3 text-slate-500 mt-1 font-semibold text-sm">
               <span className="flex items-center gap-1.5">
                 <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" /> {csat === null ? '—' : csat.toFixed(1)} Avg Rating
               </span>
@@ -233,43 +228,42 @@ export default function CustomerFeedbackLoop() {
           </div>
         </div>
         <div className="flex items-center gap-3 relative z-10">
-          <button
+          <Button
+            variant="outline"
             onClick={exportInsights}
-            className="px-3 py-2 bg-slate-900 text-white rounded-2xl font-black hover:bg-black transition-all shadow-lg active:scale-95 flex items-center gap-2"
           >
-            <Share2 className="h-4 w-4" />
+            <Share2 />
             Export Insights
-          </button>
+          </Button>
         </div>
-        <Sparkles className="absolute -right-6 -top-6 h-48 w-48 text-slate-50 pointer-events-none" />
+        <Sparkles className="absolute -right-6 -top-6 h-4 w-4 text-slate-50 pointer-events-none" />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
         {[
           { label: 'Overall CSAT', value: csat === null ? '—' : csat.toFixed(1), icon: Star, color: 'text-yellow-600', bg: 'bg-yellow-50', note: `${ratings.length} ratings` },
           { label: 'Positive Sentiment', value: feed.length ? `${share(counts.Positive)}%` : '—', icon: Smile, color: 'text-green-600', bg: 'bg-green-50', note: `${counts.Positive} of ${feed.length}` },
           { label: 'Open Complaints', value: String(openComplaints.length), icon: MessageCircle, color: 'text-blue-600', bg: 'bg-blue-50', note: `${complaints.length} total` },
           { label: 'NPS Score', value: nps?.summary.nps ?? '—', icon: TrendingUp, color: 'text-indigo-600', bg: 'bg-indigo-50', note: `${nps?.summary.responses ?? 0} responses` },
         ].map((stat) => (
-          <div key={stat.label} className="bg-white p-3 rounded-2xl shadow-sm border border-slate-200">
+          <div key={stat.label} className="bg-white p-3 rounded-lg border border-slate-200">
             <div className="flex items-center justify-between mb-2">
-              <div className={`p-3 ${stat.bg} rounded-2xl`}>
-                <stat.icon className={`h-6 w-6 ${stat.color}`} />
+              <div className="flex-shrink-0 text-gray-600">
+                <stat.icon className="h-4 w-4" />
               </div>
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{stat.note}</span>
+              <span className="text-xs font-semibold text-slate-400 capitalize">{stat.note}</span>
             </div>
-            <div className="text-3xl font-black text-slate-900 mb-1">{stat.value}</div>
-            <div className="text-sm font-bold text-slate-400 uppercase tracking-tight">{stat.label}</div>
+            <div className="text-xl font-semibold text-slate-900 mb-1">{stat.value}</div>
+            <div className="text-sm font-semibold text-slate-400 capitalize">{stat.label}</div>
           </div>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
         <div className="lg:col-span-2 space-y-3">
-          <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-            <div className="p-6 border-b border-slate-100 flex items-center justify-between flex-wrap gap-2">
-              <h3 className="font-bold text-slate-900 flex items-center gap-2">
-                <MessageSquare className="h-5 w-5 text-indigo-600" />
+          <div className="bg-white rounded-lg border border-slate-200 overflow-hidden">
+            <div className="p-3 border-b border-slate-100 flex items-center justify-between flex-wrap gap-2">
+              <h3 className="font-semibold text-slate-900 flex items-center gap-2">
                 Feedback Stream
               </h3>
               <div className="flex items-center gap-2">
@@ -282,7 +276,7 @@ export default function CustomerFeedbackLoop() {
                       setShown(PAGE);
                     }}
                     placeholder="Search feedback"
-                    className="pl-7 pr-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-sm"
+                    className="h-8 pl-7 bg-slate-50 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <select
@@ -292,7 +286,7 @@ export default function CustomerFeedbackLoop() {
                     setSentiment(e.target.value as typeof sentiment);
                     setShown(PAGE);
                   }}
-                  className="py-1.5 px-2 bg-slate-50 border border-slate-200 rounded-lg text-sm"
+                  className="h-8 bg-slate-50 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All sentiment</option>
                   <option value="Positive">Positive</option>
@@ -303,7 +297,7 @@ export default function CustomerFeedbackLoop() {
             </div>
 
             {filtered.length === 0 ? (
-              <div className="p-10 text-center text-slate-500 text-sm">
+              <div className="p-3 text-center text-slate-500 text-sm">
                 {feed.length === 0
                   ? 'No ratings or NPS answers recorded yet.'
                   : 'No feedback matches the current filters.'}
@@ -311,11 +305,11 @@ export default function CustomerFeedbackLoop() {
             ) : (
               <div className="divide-y divide-slate-50">
                 {filtered.slice(0, shown).map((rev) => (
-                  <div key={rev.id} className="p-6 hover:bg-slate-50/50 transition-colors">
+                  <div key={rev.id} className="p-3 hover:bg-slate-50/50 transition-colors">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-start gap-2">
                         <div
-                          className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
+                          className={`w-12 h-12 rounded-lg flex items-center justify-center ${
                             rev.sentiment === 'Positive'
                               ? 'bg-green-100 text-green-600'
                               : rev.sentiment === 'Negative'
@@ -324,48 +318,50 @@ export default function CustomerFeedbackLoop() {
                           }`}
                         >
                           {rev.sentiment === 'Positive' ? (
-                            <Smile className="h-6 w-6" />
+                            <Smile className="h-4 w-4" />
                           ) : rev.sentiment === 'Negative' ? (
-                            <Frown className="h-6 w-6" />
+                            <Frown className="h-4 w-4" />
                           ) : (
-                            <Meh className="h-6 w-6" />
+                            <Meh className="h-4 w-4" />
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
-                            <h4 className="font-bold text-slate-900">{rev.customer}</h4>
+                            <h4 className="font-semibold text-slate-900">{rev.customer}</h4>
                             <span className="text-slate-300">•</span>
-                            <span className="text-xs font-bold text-slate-400">{ago(rev.date)}</span>
+                            <span className="text-xs font-semibold text-slate-400">{ago(rev.date)}</span>
                           </div>
                           {rev.kind === 'Rating' ? (
                             <div className="flex gap-0.5 mb-2">
                               {[...Array(5)].map((_, i) => (
-                                <Star key={i} className={`h-3 w-3 ${i < rev.score ? 'text-yellow-400 fill-yellow-400' : 'text-slate-200'}`} />
+                                <Star key={i} className={`h-3 w-3 ${i < rev.score ? 'text-yellow-700 fill-yellow-400' : 'text-slate-200'}`} />
                               ))}
                             </div>
                           ) : (
-                            <div className="text-xs font-bold text-slate-500 mb-2">NPS {rev.score}/10</div>
+                            <div className="text-xs font-semibold text-slate-500 mb-2">NPS {rev.score}/10</div>
                           )}
-                          {rev.comment && <p className="text-slate-600 text-sm leading-relaxed mb-3">&ldquo;{rev.comment}&rdquo;</p>}
+                          {rev.comment && <p className="text-slate-600 text-sm leading-relaxed mb-2">&ldquo;{rev.comment}&rdquo;</p>}
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">{rev.reference}</span>
+                            <span className="text-xs font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">{rev.reference}</span>
                             {rev.context && (
-                              <span className="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">{rev.context}</span>
+                              <span className="text-xs font-semibold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded">{rev.context}</span>
                             )}
                           </div>
                         </div>
                       </div>
                       {rev.sentiment === 'Negative' &&
                         (followedUp(rev) ? (
-                          <span className="text-xs font-bold text-green-600 whitespace-nowrap">Follow-up open</span>
+                          <span className="text-xs font-semibold text-green-600 whitespace-nowrap">Follow-up open</span>
                         ) : (
-                          <button
+                          <Button
+                            variant="outline"
+                            size="sm"
                             onClick={() => followUp(rev)}
                             disabled={following !== null}
-                            className="text-xs font-bold text-red-600 border border-red-200 rounded-lg px-2 py-1 hover:bg-red-50 whitespace-nowrap disabled:opacity-50"
+                            className="text-red-700 whitespace-nowrap"
                           >
                             {following === rev.id ? 'Opening…' : 'Open follow-up'}
-                          </button>
+                          </Button>
                         ))}
                     </div>
                   </div>
@@ -373,10 +369,10 @@ export default function CustomerFeedbackLoop() {
               </div>
             )}
             {filtered.length > shown && (
-              <div className="p-6 bg-slate-50 border-t border-slate-100 text-center">
+              <div className="p-3 bg-slate-50 border-t border-slate-100 text-center">
                 <button
                   onClick={() => setShown((s) => s + PAGE)}
-                  className="text-sm font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2 mx-auto"
+                  className="text-sm font-semibold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2 mx-auto"
                 >
                   Load More ({filtered.length - shown} more) <ChevronRight className="h-4 w-4" />
                 </button>
@@ -385,29 +381,28 @@ export default function CustomerFeedbackLoop() {
           </div>
         </div>
 
-        <div className="space-y-3">
-          <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-3">
-            <h3 className="font-bold text-slate-900 mb-3 flex items-center gap-2">
-              <PieChart className="h-5 w-5 text-purple-600" />
+        <div className="space-y-2">
+          <div className="bg-white rounded-lg border border-slate-200 p-3">
+            <h3 className="font-semibold text-slate-900 mb-2 flex items-center gap-2">
               Sentiment Breakdown
             </h3>
-            <div className="flex items-center gap-8 mb-8">
+            <div className="flex items-center gap-3 mb-2">
               <div className="relative w-24 h-24">
                 <svg className="w-full h-full" viewBox="0 0 36 36">
                   <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#f1f5f9" strokeWidth="4" />
                   <path
                     d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                     fill="none"
-                    stroke="#22c55e"
+                    stroke="var(--chart-4)"
                     strokeWidth="4"
                     strokeDasharray={`${share(counts.Positive)}, 100`}
                   />
                 </svg>
                 <div className="absolute inset-0 flex items-center justify-center flex-col">
-                  <span className="text-xl font-black text-slate-900">{feed.length ? `${share(counts.Positive)}%` : '—'}</span>
+                  <span className="text-xl font-semibold text-slate-900">{feed.length ? `${share(counts.Positive)}%` : '—'}</span>
                 </div>
               </div>
-              <div className="space-y-3 flex-1">
+              <div className="space-y-2 flex-1">
                 {(
                   [
                     ['Positive', 'bg-green-500'],
@@ -418,28 +413,28 @@ export default function CustomerFeedbackLoop() {
                   <div key={label} className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <div className={`w-2 h-2 ${dot} rounded-full`} />
-                      <span className="text-xs font-bold text-slate-500 uppercase">{label}</span>
+                      <span className="text-xs font-semibold text-slate-500 capitalize">{label}</span>
                     </div>
-                    <span className="text-xs font-black text-slate-900">{share(counts[label])}%</span>
+                    <span className="text-xs font-semibold text-slate-900">{share(counts[label])}%</span>
                   </div>
                 ))}
               </div>
             </div>
             <Link
               href="/after-sales-service/dashboard/analytics"
-              className="block text-center w-full py-3 border-2 border-slate-100 rounded-xl text-slate-600 font-bold hover:bg-slate-50 transition-all text-sm"
+              className="block text-center w-full py-3 border-2 border-slate-100 rounded-lg text-slate-600 font-semibold hover:bg-slate-50 text-sm"
             >
               Full Analysis Report
             </Link>
           </div>
 
-          <div className="bg-slate-900 rounded-2xl p-3 text-white overflow-hidden relative shadow-xl">
-            <h4 className="font-bold text-slate-200 mb-3 flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-yellow-400" />
+          <div className="rounded-lg p-3 overflow-hidden relative border border-gray-200 bg-white">
+            <h4 className="font-semibold text-gray-500 mb-2 flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-gray-500" />
               Most Mentioned Words
             </h4>
             {keywords.length === 0 ? (
-              <p className="text-xs text-slate-400">Words from customer comments appear here.</p>
+              <p className="text-xs text-gray-500">Words from customer comments appear here.</p>
             ) : (
               <div className="flex flex-wrap gap-2 relative z-10">
                 {keywords.map(([word, count], idx) => (
@@ -450,8 +445,8 @@ export default function CustomerFeedbackLoop() {
                       setSearch(word);
                       setShown(PAGE);
                     }}
-                    className={`px-3 py-1.5 rounded-full font-bold transition-all hover:scale-110 ${
-                      idx === 0 ? 'text-xl bg-white/20 text-white' : idx < 3 ? 'text-sm bg-white/10 text-slate-300' : 'text-[10px] bg-white/5 text-slate-400'
+                    className={`px-3 py-1.5 rounded-full font-semibold ${
+                      idx === 0 ? 'text-xl bg-gray-50 text-gray-900' : idx < 3 ? 'text-sm bg-gray-50 text-slate-300' : 'text-xs bg-gray-50 text-slate-400'
                     }`}
                   >
                     {word}
@@ -459,18 +454,18 @@ export default function CustomerFeedbackLoop() {
                 ))}
               </div>
             )}
-            <TrendingUp className="absolute -right-6 -bottom-6 h-32 w-32 text-indigo-500 opacity-20 pointer-events-none" />
+            <TrendingUp className="absolute -right-6 -bottom-6 h-4 w-4 text-indigo-500 pointer-events-none" />
           </div>
 
-          <div className="bg-indigo-50 rounded-2xl p-3 border border-indigo-100">
-            <p className="text-xs font-black text-indigo-500 uppercase tracking-widest mb-2 flex items-center gap-1">
+          <div className="bg-indigo-50 rounded-lg p-3 border border-indigo-100">
+            <p className="text-xs font-semibold text-indigo-500 mb-2 flex items-center gap-1 capitalize">
               <AlertTriangle className="h-3 w-3" /> Needs attention
             </p>
             {openComplaints.length === 0 ? (
               <p className="text-xs text-indigo-700 leading-relaxed mb-2">No open complaints. Low ratings can be turned into a follow-up from the stream.</p>
             ) : (
               <>
-                <h4 className="font-bold text-indigo-900 mb-1">
+                <h4 className="font-semibold text-indigo-900 mb-1">
                   {openComplaints.length} open complaint{openComplaints.length === 1 ? '' : 's'}
                 </h4>
                 {topComplaintCategory && (
@@ -483,7 +478,7 @@ export default function CustomerFeedbackLoop() {
             )}
             <Link
               href="/after-sales-service/feedback/complaints"
-              className="flex items-center gap-1 text-xs font-black text-indigo-900 hover:gap-2 transition-all"
+              className="flex items-center gap-1 text-xs font-semibold text-indigo-900 hover:gap-2"
             >
               Work the complaints <ChevronRight className="h-3 w-3" />
             </Link>

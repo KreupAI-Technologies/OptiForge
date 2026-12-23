@@ -1,12 +1,13 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import { percentText } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Download, Package, AlertTriangle } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { fetchReportDataset } from '@/services/reports-management.service';
 import { exportReport } from '@/lib/report-export';
 
@@ -59,10 +60,10 @@ export default function StockAgingReport() {
     }, []);
 
     return (
-        <div className="w-full p-3">
-            <div className="flex justify-between items-center mb-3">
+        <div className="p-3">
+            <div className="flex justify-between items-center mb-2">
                 <div>
-                    <h1 className="text-3xl font-bold mb-2">Stock Aging Report</h1>
+                    <h1 className="text-xl font-semibold mb-2">Stock Aging Report</h1>
                     <p className="text-gray-600">Slow-moving and obsolete inventory analysis</p>
                 </div>
                 <Button variant="outline" onClick={() => exportReport('Stock Aging Report', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
@@ -71,11 +72,11 @@ export default function StockAgingReport() {
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
             {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
-                <Card><CardContent className="pt-6"><p className="text-sm text-gray-600">Total Stock Value</p><p className="text-2xl font-bold text-blue-600">${((Number(data.totalValue) || 0) / 1000000).toFixed(2)}M</p></CardContent></Card>
-                <Card><CardContent className="pt-6"><p className="text-sm text-gray-600">Slow-Moving</p><p className="text-2xl font-bold text-orange-600">${((Number(data.slowMoving) || 0) / 1000).toFixed(0)}K</p><p className="text-xs text-gray-500 mt-1">{percentText(data.slowMoving, data.totalValue, 0)}% of total</p></CardContent></Card>
-                <Card><CardContent className="pt-6"><p className="text-sm text-gray-600">Obsolete</p><p className="text-2xl font-bold text-red-600">${((Number(data.obsolete) || 0) / 1000).toFixed(0)}K</p><p className="text-xs text-gray-500 mt-1">{percentText(data.obsolete, data.totalValue, 0)}% of total</p></CardContent></Card>
-                <Card><CardContent className="pt-6"><p className="text-sm text-gray-600">Risk Level</p><p className="text-2xl font-bold text-orange-600">Medium</p></CardContent></Card>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+                <Card><CardContent className="pt-3"><p className="text-sm text-gray-600">Total Stock Value</p><p className="text-xl font-semibold text-gray-900">${((Number(data.totalValue) || 0) / 1000000).toFixed(2)}M</p></CardContent></Card>
+                <Card><CardContent className="pt-3"><p className="text-sm text-gray-600">Slow-Moving</p><p className="text-xl font-semibold text-orange-600">${((Number(data.slowMoving) || 0) / 1000).toFixed(0)}K</p><p className="text-xs text-gray-500 mt-1">{percentText(data.slowMoving, data.totalValue, 0)}% of total</p></CardContent></Card>
+                <Card><CardContent className="pt-3"><p className="text-sm text-gray-600">Obsolete</p><p className="text-xl font-semibold text-red-600">${((Number(data.obsolete) || 0) / 1000).toFixed(0)}K</p><p className="text-xs text-gray-500 mt-1">{percentText(data.obsolete, data.totalValue, 0)}% of total</p></CardContent></Card>
+                <Card><CardContent className="pt-3"><p className="text-sm text-gray-600">Risk Level</p><p className="text-xl font-semibold text-orange-600">Medium</p></CardContent></Card>
             </div>
 
             <Card className="mb-3">
@@ -93,7 +94,7 @@ export default function StockAgingReport() {
                                     <span className="text-sm"><span className="font-semibold">${((Number(bucket.value) || 0) / 1000).toFixed(0)}K</span><span className="text-gray-500 ml-2">({bucket.count} items)</span></span>
                                 </div>
                                 <div className="w-full bg-gray-200 rounded-full h-3">
-                                    <div className={`h-3 rounded-full ${idx === 0 ? 'bg-green-600' : idx === 1 ? 'bg-blue-600' : idx === 2 ? 'bg-orange-600' : idx === 3 ? 'bg-red-500' : 'bg-red-700'}`} style={{ width: `${(bucket.value / data.totalValue) * 100}%` }} />
+                                    <div className={`h-3 rounded-full ${idx === 0 ? 'bg-green-600' : idx === 1 ? 'bg-blue-600' : idx === 2 ? 'bg-orange-600' : idx === 3 ? 'bg-red-500' : 'bg-red-700'}`} style={{ width: `${(bucket.value / (data.totalValue || 1)) * 100}%` }} />
                                 </div>
                             </div>
                         ))}
@@ -104,36 +105,36 @@ export default function StockAgingReport() {
             <Card>
                 <CardHeader><CardTitle>Slow-Moving / Obsolete Items</CardTitle></CardHeader>
                 <CardContent className="p-0">
-                    <table className="w-full">
-                        <thead className="bg-gray-50">
+                    <DataGrid>
+                        <thead>
                             <tr>
-                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Item</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Quantity</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Value</th>
-                                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500">Age (Days)</th>
-                                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500">Status</th>
+                                <th>Item</th>
+                                <th className="text-right">Quantity</th>
+                                <th className="text-right">Value</th>
+                                <th className="text-center">Age (Days)</th>
+                                <th className="text-center">Status</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y">
+                        <tbody>
                             {(data.slowMovingItems ?? []).map((item, idx) => (
                                 <tr
                                     key={idx}
-                                    className="hover:bg-gray-50 cursor-pointer"
+                                    className="cursor-pointer"
                                     onClick={() => router.push(`/inventory/items/${item.id}`)}
                                 >
-                                    <td className="px-4 py-3 text-sm font-medium text-blue-600">{item.item}</td>
-                                    <td className="px-4 py-3 text-sm text-right">{item.qty}</td>
-                                    <td className="px-4 py-3 text-sm text-right font-semibold">${(item.value ?? 0).toLocaleString()}</td>
-                                    <td className="px-4 py-3 text-center text-sm font-semibold">{item.age}</td>
-                                    <td className="px-4 py-3 text-center">
-                                        <Badge className={item.age > 365 ? 'bg-red-600' : item.age > 180 ? 'bg-orange-600' : 'bg-yellow-600'}>
+                                    <td className="font-medium text-blue-600">{item.item}</td>
+                                    <td className="text-right">{item.qty}</td>
+                                    <td className="text-right font-semibold">${(item.value ?? 0).toLocaleString()}</td>
+                                    <td className="text-center font-semibold">{item.age}</td>
+                                    <td className="text-center">
+                                        <Badge className={item.age > 365 ? 'bg-red-100 text-red-800' : item.age > 180 ? 'bg-orange-100 text-orange-800' : 'bg-yellow-100 text-yellow-800'}>
                                             {item.age > 365 ? 'Obsolete' : item.age > 180 ? 'Slow-Moving' : 'At Risk'}
                                         </Badge>
                                     </td>
                                 </tr>
                             ))}
                         </tbody>
-                    </table>
+                    </DataGrid>
                 </CardContent>
             </Card>
         </div>

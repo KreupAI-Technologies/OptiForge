@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Target,
@@ -7,13 +8,8 @@ import {
   TrendingDown,
   AlertTriangle,
   CheckCircle,
-  Calendar,
-  Clock,
   BarChart3,
-  LineChart,
-  RefreshCw,
   Download,
-  Settings,
   Info,
   Layers,
 } from 'lucide-react';
@@ -278,28 +274,28 @@ function MetricSummaryCard({
   return (
     <div
       onClick={onClick}
-      className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-all cursor-pointer"
+      className="p-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 cursor-pointer"
     >
-      <div className="flex items-start justify-between mb-3">
+      <div className="flex items-start justify-between mb-2">
         <div>
           <h4 className="font-semibold text-gray-900 dark:text-white">{metric.name}</h4>
-          <span className={`inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full ${risk.bgColor} ${risk.color}`}>
+          <span className={`inline-flex items-center px-1.5 py-0.5 text-xs font-medium rounded ${risk.bgColor} ${risk.color}`}>
             {risk.label}
           </span>
         </div>
         <TrendIcon className={`w-5 h-5 ${trendColor}`} />
       </div>
 
-      <div className="grid grid-cols-2 gap-2 mb-3">
+      <div className="grid grid-cols-2 gap-2 mb-2">
         <div>
           <p className="text-xs text-gray-500">Current</p>
-          <p className="text-lg font-bold text-gray-900 dark:text-white">
+          <p className="text-base font-semibold text-gray-900 dark:text-white">
             {Number(metric.currentValue ?? 0).toFixed(2)}{metric.unit}
           </p>
         </div>
         <div>
           <p className="text-xs text-gray-500">Predicted</p>
-          <p className="text-lg font-bold text-purple-600">
+          <p className="text-base font-semibold text-purple-600">
             {Number(metric.predictedValue ?? 0).toFixed(2)}{metric.unit}
           </p>
         </div>
@@ -347,22 +343,21 @@ export function PredictiveQualityCharts({
   const selectedMetric = metrics.find((m) => m.id === selectedId) ?? metrics[0] ?? null;
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+    <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
       {/* Header */}
-      <div className="px-3 py-2 bg-gradient-to-r from-green-600 to-emerald-600 text-white">
+      <div className="px-3 py-2 bg-white border-b border-gray-200 text-gray-900">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <LineChart className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-lg font-semibold">Predictive Quality Charts</h2>
-              <p className="text-sm text-green-100">{sourceLabel}</p>
+              <h2 className="text-base font-semibold">Predictive Quality Charts</h2>
+              <p className="text-sm text-gray-600">{sourceLabel}</p>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() =>
                 exportToCsv('quality-metrics', metrics.map(m => ({
                   metric: m.name,
@@ -372,23 +367,22 @@ export function PredictiveQualityCharts({
                   target: m.target,
                 })))
               }
-              className="p-2 hover:bg-white/10 rounded-lg transition-colors"
               aria-label="Export quality metrics"
             >
-              <Download className="w-5 h-5" />
-            </button>
+              <Download />
+            </Button>
           </div>
         </div>
       </div>
 
-      <div className="p-6">
+      <div className="p-3">
         {metrics.length === 0 && (
           <p className="text-sm text-gray-500 dark:text-gray-400">
             {loading ? 'Loading quality forecasts…' : 'No quality forecast recorded yet. Forecasts with a historical baseline and forecast periods appear here.'}
           </p>
         )}
         {/* Metric Summary Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
           {metrics.map(metric => (
             <MetricSummaryCard
               key={metric.id}
@@ -403,7 +397,7 @@ export function PredictiveQualityCharts({
 
         {/* Main Chart */}
         {selectedMetric && (
-          <div className="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-3">
+          <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-3">
             <div className="flex items-center justify-between mb-2">
               <div>
                 <h3 className="font-semibold text-gray-900 dark:text-white">
@@ -432,10 +426,10 @@ export function PredictiveQualityCharts({
             )}
 
             {/* Forecast Summary */}
-            <div className="mt-4 p-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+            <div className="mt-3 p-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
               <div className="flex items-start gap-3">
-                <div className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
-                  <Info className="w-4 h-4 text-purple-600" />
+                <div className="flex-shrink-0 text-gray-400">
+                  <Info className="h-4 w-4" />
                 </div>
                 <div>
                   <h4 className="font-medium text-gray-900 dark:text-white">Forecast Summary</h4>

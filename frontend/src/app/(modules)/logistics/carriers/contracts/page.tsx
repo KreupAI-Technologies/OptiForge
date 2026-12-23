@@ -1,28 +1,10 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { LogisticsService } from '@/services/logistics.service';
-import {
-    FileText,
-    Search,
-    Plus,
-    Filter,
-    Calendar,
-    DollarSign,
-    Clock,
-    CheckCircle2,
-    AlertTriangle,
-    XCircle,
-    ChevronRight,
-    MoreVertical,
-    Download,
-    Eye,
-    Edit,
-    Truck,
-    Building2,
-    AlertCircle
-} from 'lucide-react';
-import { exportToCsv } from '@/lib/export';
+import { FileText, Search, Plus, DollarSign, Clock, CheckCircle2, AlertTriangle, XCircle, ChevronRight, MoreVertical, Eye, Edit, AlertCircle } from 'lucide-react';
 import {
     RecordDetailsDialog,
     RecordFormDialog,
@@ -207,126 +189,122 @@ export default function CarrierContractsPage() {
     });
 
     return (
-        <div className="p-6 space-y-3 text-sm font-medium">
+        <div className="p-3 space-y-2 text-sm font-medium">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-                        <FileText className="h-8 w-8 text-orange-600" />
+                    <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
                         Carrier Contracts
                     </h1>
-                    <p className="text-gray-500 mt-1 uppercase text-[10px] font-black tracking-widest leading-none">
+                    <p className="text-gray-500 mt-1 text-xs font-semibold leading-none">
                         Manage carrier agreements, rates, and SLAs
                     </p>
                 </div>
                 <div className="flex items-center gap-3">
-                    <button onClick={() => exportToCsv('carrier-contracts', filteredContracts)} className="px-4 py-2 border border-gray-200 bg-white text-gray-600 rounded-lg font-black uppercase text-[10px] tracking-widest hover:bg-gray-50 transition-colors flex items-center gap-2">
-                        <Download className="w-4 h-4" /> Export
-                    </button>
-                    <button onClick={() => setForm({})} className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 flex items-center gap-2 shadow-md font-black uppercase text-[10px] tracking-widest">
-                        <Plus className="w-4 h-4" /> New Contract
-                    </button>
+                    <Button onClick={() => setForm({})}>
+                        <Plus /> New Contract
+                    </Button>
                 </div>
             </div>
 
             {/* Stats Cards */}
             <div className="grid grid-cols-1 md:grid-cols-6 gap-2">
-                <div className="bg-white p-3 rounded-xl border border-gray-100 shadow-sm">
+                <div className="bg-white p-3 rounded-lg border border-gray-100">
                     <div className="flex justify-between items-start">
                         <div>
-                            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Total Contracts</p>
-                            <p className="text-2xl font-black text-gray-900 mt-1 italic tracking-tighter">{contractStats.totalContracts}</p>
+                            <p className="text-xs font-semibold text-gray-400">Total Contracts</p>
+                            <p className="text-xl font-semibold text-gray-900 mt-1 italic">{contractStats.totalContracts}</p>
                         </div>
-                        <div className="p-2 bg-gray-100 rounded-lg text-gray-600">
-                            <FileText className="w-4 h-4" />
+                        <div className="flex-shrink-0 text-gray-400">
+                            <FileText className="h-4 w-4" />
                         </div>
                     </div>
                 </div>
 
-                <div className="bg-white p-3 rounded-xl border border-green-100 shadow-sm">
+                <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <div className="flex justify-between items-start">
                         <div>
-                            <p className="text-[10px] font-black text-green-600 uppercase tracking-widest">Active</p>
-                            <p className="text-2xl font-black text-green-600 mt-1 italic tracking-tighter">{contractStats.active}</p>
+                            <p className="text-xs font-semibold text-green-600">Active</p>
+                            <p className="text-xl font-semibold text-green-600 mt-1 italic">{contractStats.active}</p>
                         </div>
-                        <div className="p-2 bg-green-50 rounded-lg text-green-600">
-                            <CheckCircle2 className="w-4 h-4" />
+                        <div className="flex-shrink-0 text-gray-400">
+                            <CheckCircle2 className="h-4 w-4" />
                         </div>
                     </div>
                 </div>
 
-                <div className="bg-white p-3 rounded-xl border border-yellow-100 shadow-sm">
+                <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <div className="flex justify-between items-start">
                         <div>
-                            <p className="text-[10px] font-black text-yellow-600 uppercase tracking-widest">Expiring Soon</p>
-                            <p className="text-2xl font-black text-yellow-600 mt-1 italic tracking-tighter">{contractStats.expiringSoon}</p>
+                            <p className="text-xs font-semibold text-yellow-600">Expiring Soon</p>
+                            <p className="text-xl font-semibold text-yellow-600 mt-1 italic">{contractStats.expiringSoon}</p>
                         </div>
-                        <div className="p-2 bg-yellow-50 rounded-lg text-yellow-600">
-                            <AlertTriangle className="w-4 h-4" />
+                        <div className="flex-shrink-0 text-gray-400">
+                            <AlertTriangle className="h-4 w-4" />
                         </div>
                     </div>
                 </div>
 
-                <div className="bg-white p-3 rounded-xl border border-red-100 shadow-sm">
+                <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <div className="flex justify-between items-start">
                         <div>
-                            <p className="text-[10px] font-black text-red-600 uppercase tracking-widest">Expired</p>
-                            <p className="text-2xl font-black text-red-600 mt-1 italic tracking-tighter">{contractStats.expired}</p>
+                            <p className="text-xs font-semibold text-red-600">Expired</p>
+                            <p className="text-xl font-semibold text-red-600 mt-1 italic">{contractStats.expired}</p>
                         </div>
-                        <div className="p-2 bg-red-50 rounded-lg text-red-600">
-                            <XCircle className="w-4 h-4" />
+                        <div className="flex-shrink-0 text-gray-400">
+                            <XCircle className="h-4 w-4" />
                         </div>
                     </div>
                 </div>
 
-                <div className="bg-white p-3 rounded-xl border border-blue-100 shadow-sm">
+                <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <div className="flex justify-between items-start">
                         <div>
-                            <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest">Draft / Pending</p>
-                            <p className="text-2xl font-black text-blue-600 mt-1 italic tracking-tighter">{contractStats.pendingRenewal}</p>
+                            <p className="text-xs font-semibold text-blue-600">Draft / Pending</p>
+                            <p className="text-xl font-semibold text-gray-900 mt-1 italic">{contractStats.pendingRenewal}</p>
                         </div>
-                        <div className="p-2 bg-blue-50 rounded-lg text-blue-600">
-                            <Clock className="w-4 h-4" />
+                        <div className="flex-shrink-0 text-gray-400">
+                            <Clock className="h-4 w-4" />
                         </div>
                     </div>
                 </div>
 
-                <div className="bg-gray-900 p-3 rounded-xl text-white shadow-xl">
+                <div className="p-3 rounded-lg border border-gray-200 bg-white">
                     <div className="flex justify-between items-start">
                         <div>
-                            <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest">Total Value</p>
-                            <p className="text-xl font-black text-white mt-1 italic tracking-tighter">
+                            <p className="text-xs font-semibold text-gray-500">Total Value</p>
+                            <p className="text-xl font-semibold text-gray-900 mt-1 italic">
                                 ₹{((Number(contractStats.totalValue) || 0) / 1000000).toFixed(2)}M
                             </p>
                         </div>
-                        <div className="p-2 bg-gray-800 rounded-lg text-green-500">
-                            <DollarSign className="w-4 h-4" />
+                        <div className="flex-shrink-0 text-gray-400">
+                            <DollarSign className="h-4 w-4" />
                         </div>
                     </div>
                 </div>
             </div>
 
             {loadError && (
-                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded-lg text-sm">
+                <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-lg text-sm">
                     {loadError}
                 </div>
             )}
             {notice && (
-                <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-2 rounded-lg text-sm flex justify-between">
+                <div className="bg-green-50 border border-green-200 text-green-700 px-3 py-2 rounded-lg text-sm flex justify-between">
                     <span>{notice}</span>
                     <button onClick={() => setNotice(null)} className="text-green-700">×</button>
                 </div>
             )}
 
             {/* Filters & Search */}
-            <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-3">
+            <div className="bg-white rounded-lg border border-gray-100 p-3">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-2 flex-wrap">
                         {['all', 'active', 'expiring', 'expired', 'pending', 'review'].map((f) => (
                             <button
                                 key={f}
                                 onClick={() => setFilter(f)}
-                                className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-colors ${filter === f
+                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold uppercase transition-colors ${filter === f
                                         ? 'bg-orange-600 text-white'
                                         : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                                     }`}
@@ -342,100 +320,97 @@ export default function CarrierContractsPage() {
                             placeholder="Search contracts..."
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-xs"
+                            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                         />
                     </div>
                 </div>
             </div>
 
             {/* Contracts Table */}
-            <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+            <div className="bg-white rounded-lg border border-gray-100 overflow-hidden">
                 <div className="overflow-x-auto">
-                    <table className="w-full text-left">
-                        <thead className="bg-gray-50 text-[10px] uppercase font-black text-gray-400 border-b border-gray-100">
+                    <DataGrid search={false}>
+                        <thead className="font-semibold text-gray-400">
                             <tr>
-                                <th className="px-3 py-2">Contract ID</th>
-                                <th className="px-3 py-2">Carrier</th>
-                                <th className="px-3 py-2">Type</th>
-                                <th className="px-3 py-2">Duration</th>
-                                <th className="px-3 py-2 text-center">Value</th>
-                                <th className="px-3 py-2 text-center">SLA</th>
-                                <th className="px-3 py-2 text-center">Term</th>
-                                <th className="px-3 py-2 text-center">Status</th>
-                                <th className="px-3 py-2 text-right">Actions</th>
+                                <th>Contract ID</th>
+                                <th>Carrier</th>
+                                <th>Type</th>
+                                <th>Duration</th>
+                                <th className="text-center">Value</th>
+                                <th className="text-center">SLA</th>
+                                <th className="text-center">Term</th>
+                                <th className="text-center">Status</th>
+                                <th className="text-right">Actions</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-50">
+                        <tbody>
                             {filteredContracts.map((contract) => (
-                                <tr key={contract.id} onClick={() => setViewing(contract)} className="hover:bg-gray-50 transition-colors group cursor-pointer">
-                                    <td className="px-3 py-2">
-                                        <span className="font-black text-gray-900 group-hover:text-orange-600 transition-colors">
+                                <tr key={contract.id} onClick={() => setViewing(contract)} className="group cursor-pointer">
+                                    <td>
+                                        <span className="font-semibold text-gray-900 group-hover:text-orange-600 transition-colors">
                                             {contract.contractNo}
                                         </span>
                                     </td>
-                                    <td className="px-3 py-2">
+                                    <td>
                                         <div className="flex items-center gap-3">
-                                            <div className="w-8 h-8 bg-orange-50 rounded-lg flex items-center justify-center text-orange-600">
-                                                <Truck className="w-4 h-4" />
-                                            </div>
                                             <div>
-                                                <span className="font-bold text-gray-900">{contract.carrier}</span>
-                                                <p className="text-[10px] text-gray-400">{contract.name}</p>
+                                                <span className="font-semibold text-gray-900">{contract.carrier}</span>
+                                                <p className="text-xs text-gray-400">{contract.name}</p>
                                             </div>
                                         </div>
                                     </td>
-                                    <td className="px-3 py-2">
-                                        <span className="text-[10px] font-black text-gray-600 bg-gray-100 px-2 py-1 rounded uppercase">
+                                    <td>
+                                        <span className="text-xs font-semibold text-gray-600 bg-gray-100 px-2 py-1 rounded capitalize">
                                             {contract.type}
                                         </span>
                                     </td>
-                                    <td className="px-3 py-2">
-                                        <div className="text-[10px]">
-                                            <p className="text-gray-600 font-bold">{contract.startDate}</p>
+                                    <td>
+                                        <div className="text-xs">
+                                            <p className="text-gray-600 font-semibold">{contract.startDate}</p>
                                             <p className="text-gray-400">to {contract.endDate}</p>
                                         </div>
                                     </td>
-                                    <td className="px-3 py-2 text-center">
-                                        <span className="font-bold text-gray-900">₹{(contract.value ?? 0).toLocaleString()}</span>
+                                    <td className="text-center">
+                                        <span className="font-semibold text-gray-900">₹{(contract.value ?? 0).toLocaleString()}</span>
                                     </td>
-                                    <td className="px-3 py-2 text-center">
-                                        <span className="text-[10px] font-black text-blue-600">{contract.sla}</span>
+                                    <td className="text-center">
+                                        <span className="text-xs font-semibold text-blue-600">{contract.sla}</span>
                                     </td>
-                                    <td className="px-3 py-2 text-center">
-                                        <div className="text-[10px]">
-                                            <p className="font-bold text-gray-900">
+                                    <td className="text-center">
+                                        <div className="text-xs">
+                                            <p className="font-semibold text-gray-900">
                                                 {contract.status === 'active' ? `${contract.daysToExpiry} days left` : '—'}
                                             </p>
                                             <p className="text-gray-400">{contract.reviewDue ? 'Rate review due' : ''}</p>
                                         </div>
                                     </td>
-                                    <td className="px-3 py-2 text-center">
+                                    <td className="text-center">
                                         <div>
-                                            <span className={`inline-block px-2 py-0.5 rounded text-[9px] font-black uppercase border ${getStatusColor(contract)}`}>
+                                            <span className={`inline-block px-2 py-0.5 rounded text-xs font-semibold uppercase border ${getStatusColor(contract)}`}>
                                                 {contract.expiring ? 'Expiring Soon' : STATUS_LABEL[contract.status] ?? contract.status}
                                             </span>
-                                            <p className={`text-[9px] mt-1 font-bold ${getRenewalColor(contract.renewalStatus)}`}>
+                                            <p className={`text-xs mt-1 font-semibold ${getRenewalColor(contract.renewalStatus)}`}>
                                                 {contract.renewalStatus}
                                             </p>
                                         </div>
                                     </td>
-                                    <td className="px-3 py-2 text-right">
+                                    <td className="text-right">
                                         <div className="relative flex items-center gap-2 justify-end" onClick={(e) => e.stopPropagation()}>
-                                            <button onClick={() => setViewing(contract)} title="View" className="p-1.5 bg-gray-100 rounded-lg text-gray-500 hover:bg-gray-200 transition-colors">
-                                                <Eye className="w-3 h-3" />
-                                            </button>
+                                            <Button variant="ghost" size="icon" onClick={() => setViewing(contract)} title="View" className="h-7 w-7">
+                                                <Eye />
+                                            </Button>
                                             {contract.status === 'draft' && (
-                                                <button onClick={() => setForm({ record: contract })} title="Edit draft" className="p-1.5 bg-blue-100 rounded-lg text-blue-600 hover:bg-blue-200 transition-colors">
-                                                    <Edit className="w-3 h-3" />
-                                                </button>
+                                                <Button variant="ghost" size="icon" onClick={() => setForm({ record: contract })} title="Edit draft" className="h-7 w-7">
+                                                    <Edit />
+                                                </Button>
                                             )}
                                             {actionsFor(contract).length > 0 && (
-                                                <button onClick={() => setMenuFor(menuFor === contract.id ? null : contract.id)} title="Actions" className="p-1.5 bg-gray-100 rounded-lg text-gray-500 hover:bg-gray-200 transition-colors">
-                                                    <MoreVertical className="w-3 h-3" />
-                                                </button>
+                                                <Button variant="ghost" size="icon" onClick={() => setMenuFor(menuFor === contract.id ? null : contract.id)} title="Actions" className="h-7 w-7">
+                                                    <MoreVertical />
+                                                </Button>
                                             )}
                                             {menuFor === contract.id && (
-                                                <div className="absolute right-0 top-8 z-10 w-48 bg-white border border-gray-200 rounded-lg shadow-lg py-1 text-left">
+                                                <div className="absolute right-0 top-8 z-10 w-48 bg-white border border-gray-200 rounded-lg shadow-xl py-1 text-left">
                                                     {actionsFor(contract).map((a) => (
                                                         <button key={a.key} disabled={busy} onClick={() => runAction(contract, a.key)} className="block w-full text-left px-3 py-1.5 text-xs hover:bg-gray-50 disabled:opacity-50">
                                                             {a.label}
@@ -448,44 +423,44 @@ export default function CarrierContractsPage() {
                                 </tr>
                             ))}
                             {filteredContracts.length === 0 && (
-                                <tr><td colSpan={9} className="px-3 py-8 text-center text-gray-400 text-xs">No contracts match.</td></tr>
+                                <tr><td colSpan={9} className="text-center text-gray-400">No contracts match.</td></tr>
                             )}
                         </tbody>
-                    </table>
+                    </DataGrid>
                 </div>
             </div>
 
             {/* Alert Banners */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                <div className="bg-yellow-50 p-3 rounded-xl border border-yellow-100 flex items-start gap-2">
-                    <div className="p-2 bg-yellow-100 rounded-lg text-yellow-600">
-                        <AlertTriangle className="w-5 h-5" />
+                <div className="bg-yellow-50 p-3 rounded-lg border border-yellow-100 flex items-start gap-2">
+                    <div className="flex-shrink-0 text-gray-400">
+                        <AlertTriangle className="h-4 w-4" />
                     </div>
                     <div>
-                        <h4 className="text-xs font-black text-yellow-800 uppercase tracking-widest mb-1">Expiring Soon</h4>
-                        <p className="text-[11px] text-yellow-700">
+                        <h4 className="text-sm font-semibold text-yellow-800 mb-1">Expiring Soon</h4>
+                        <p className="text-xs text-yellow-700">
                             {expiringNames.length
                                 ? `${expiringNames.join(', ')} ${expiringNames.length === 1 ? 'contract expires' : 'contracts expire'} within 90 days. Review and draft renewals.`
                                 : 'No active contract expires within 90 days.'}
                         </p>
-                        <button onClick={() => setFilter('expiring')} className="mt-2 text-[10px] font-black text-yellow-800 uppercase tracking-widest flex items-center gap-1 hover:text-yellow-900">
+                        <button onClick={() => setFilter('expiring')} className="mt-2 text-xs font-semibold text-yellow-800 flex items-center gap-1 hover:text-yellow-900 capitalize">
                             Review Contracts <ChevronRight className="w-3 h-3" />
                         </button>
                     </div>
                 </div>
 
-                <div className="bg-blue-50 p-3 rounded-xl border border-blue-100 flex items-start gap-2">
-                    <div className="p-2 bg-blue-100 rounded-lg text-blue-600">
-                        <AlertCircle className="w-5 h-5" />
+                <div className="bg-blue-50 p-3 rounded-lg border border-blue-100 flex items-start gap-2">
+                    <div className="flex-shrink-0 text-gray-400">
+                        <AlertCircle className="h-4 w-4" />
                     </div>
                     <div>
-                        <h4 className="text-xs font-black text-blue-800 uppercase tracking-widest mb-1">Rate Review Due</h4>
-                        <p className="text-[11px] text-blue-700">
+                        <h4 className="text-sm font-semibold text-blue-800 mb-1">Rate Review Due</h4>
+                        <p className="text-xs text-blue-700">
                             {reviewDue
                                 ? `Annual rate review is due for ${reviewDue} active contract${reviewDue === 1 ? '' : 's'} (in force for a year or more).`
                                 : 'No active contract is due its annual rate review.'}
                         </p>
-                        <button onClick={() => setFilter('review')} className="mt-2 text-[10px] font-black text-blue-800 uppercase tracking-widest flex items-center gap-1 hover:text-blue-900">
+                        <button onClick={() => setFilter('review')} className="mt-2 text-xs font-semibold text-blue-800 flex items-center gap-1 hover:text-blue-900 capitalize">
                             Show Review Due <ChevronRight className="w-3 h-3" />
                         </button>
                     </div>
@@ -510,9 +485,9 @@ export default function CarrierContractsPage() {
                     hide={['id', 'carrierId', 'companyId', 'expiring', 'reviewDue']}
                     onClose={() => setViewing(null)}
                     actions={actionsFor(viewing).map((a) => (
-                        <button key={a.key} disabled={busy} onClick={() => runAction(viewing, a.key)} className="px-3 py-2 text-sm rounded-lg border border-gray-300 bg-white hover:bg-gray-50 disabled:opacity-50">
+                        <Button variant="outline" key={a.key} disabled={busy} onClick={() => runAction(viewing, a.key)}>
                             {a.label}
-                        </button>
+                        </Button>
                     ))}
                 />
             )}

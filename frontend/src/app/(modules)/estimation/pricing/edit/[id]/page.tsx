@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { AlertCircle, ArrowLeft } from 'lucide-react';
@@ -35,15 +36,15 @@ export default function EditPriceListPage() {
   }, [id]);
 
   return (
-    <div className="min-h-screen bg-gray-50 p-3 space-y-3 max-w-4xl">
+    <div className="p-3 space-y-2 max-w-4xl">
       <div className="flex items-center gap-3">
-        <button onClick={() => router.back()} className="p-2 hover:bg-white rounded-lg" aria-label="Back">
-          <ArrowLeft className="w-5 h-5 text-gray-600" />
-        </button>
-        <h1 className="text-2xl font-bold text-gray-900">Edit price list</h1>
+        <Button variant="ghost" size="icon" onClick={() => router.back()} aria-label="Back">
+          <ArrowLeft />
+        </Button>
+        <h1 className="text-xl font-semibold text-gray-900">Edit price list</h1>
       </div>
       {error && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" /> {error}
         </div>
       )}

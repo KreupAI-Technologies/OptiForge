@@ -9,7 +9,7 @@ export default function ActivityManagementTrackingPage() {
   const router = useRouter();
 
   return (
-    <div className="w-full h-full flex flex-col bg-gray-50">
+    <div className="w-full h-full flex flex-col">
 
       <div className="flex-1 px-3 py-2 overflow-auto">
         <button
@@ -21,9 +21,9 @@ export default function ActivityManagementTrackingPage() {
         </button>
 
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-2">Activity Management & Tracking</h2>
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Activity Management & Tracking</h2>
           <p className="text-gray-600 mb-2">
-            Track all customer interactions including calls, emails, meetings, and tasks with comprehensive activity logging.
+            Track all customer interactions including calls, emails, meetings, and tasks with activity logging.
           </p>
           <ActivityManagementTracking />
         </div>

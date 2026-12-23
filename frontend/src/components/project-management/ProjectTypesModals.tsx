@@ -1,7 +1,8 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState } from 'react';
-import { X, FolderKanban, Edit, Copy, Trash2, Settings, Eye, FileText, Tag, Upload } from 'lucide-react';
+import { X, Edit, Trash2 } from 'lucide-react';
 
 // ==================== 1. Create Project Type Modal ====================
 interface CreateProjectTypeModalProps {
@@ -28,21 +29,18 @@ export function CreateProjectTypeModal({ isOpen, onClose, onCreate }: CreateProj
   const isValid = formData.typeName && formData.typeCode && formData.description && formData.industry;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-500 to-blue-600 px-3 py-2 flex items-center justify-between">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <FolderKanban className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Create Project Type</h2>
-              <p className="text-blue-100 text-sm">Define a new project type with custom settings</p>
+              <h2 className="text-base font-semibold text-gray-900">Create Project Type</h2>
+              <p className="text-gray-600 text-sm">Define a new project type with custom settings</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
@@ -56,7 +54,7 @@ export function CreateProjectTypeModal({ isOpen, onClose, onCreate }: CreateProj
                 value={formData.typeName}
                 onChange={(e) => setFormData({ ...formData, typeName: e.target.value })}
                 placeholder="e.g., Commercial Kitchen - Full Installation"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
@@ -68,7 +66,7 @@ export function CreateProjectTypeModal({ isOpen, onClose, onCreate }: CreateProj
                   value={formData.typeCode}
                   onChange={(e) => setFormData({ ...formData, typeCode: e.target.value })}
                   placeholder="e.g., CK-FULL"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -77,7 +75,7 @@ export function CreateProjectTypeModal({ isOpen, onClose, onCreate }: CreateProj
                 <select
                   value={formData.category}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="Manufacturing">Manufacturing</option>
                   <option value="Service">Service</option>
@@ -93,7 +91,7 @@ export function CreateProjectTypeModal({ isOpen, onClose, onCreate }: CreateProj
                 value={formData.industry}
                 onChange={(e) => setFormData({ ...formData, industry: e.target.value })}
                 placeholder="e.g., Hospitality & F&B"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
@@ -104,7 +102,7 @@ export function CreateProjectTypeModal({ isOpen, onClose, onCreate }: CreateProj
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 placeholder="Describe the project type and its purpose..."
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
@@ -116,7 +114,7 @@ export function CreateProjectTypeModal({ isOpen, onClose, onCreate }: CreateProj
                   value={formData.defaultDuration}
                   onChange={(e) => setFormData({ ...formData, defaultDuration: e.target.value })}
                   placeholder="e.g., 3-4 months"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -127,7 +125,7 @@ export function CreateProjectTypeModal({ isOpen, onClose, onCreate }: CreateProj
                   value={formData.budgetRange}
                   onChange={(e) => setFormData({ ...formData, budgetRange: e.target.value })}
                   placeholder="e.g., ₹50L - ₹1Cr"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -140,7 +138,7 @@ export function CreateProjectTypeModal({ isOpen, onClose, onCreate }: CreateProj
                 max="5"
                 value={formData.requiredApprovals}
                 onChange={(e) => setFormData({ ...formData, requiredApprovals: parseInt(e.target.value) })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
@@ -151,7 +149,7 @@ export function CreateProjectTypeModal({ isOpen, onClose, onCreate }: CreateProj
                 value={formData.defaultWorkflow}
                 onChange={(e) => setFormData({ ...formData, defaultWorkflow: e.target.value })}
                 placeholder="e.g., Design → Approval → Procurement → Installation"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
@@ -159,23 +157,22 @@ export function CreateProjectTypeModal({ isOpen, onClose, onCreate }: CreateProj
 
         {/* Footer */}
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => {
               if (isValid) {
                 onCreate(formData);
               }
             }}
             disabled={!isValid}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
           >
             Create Project Type
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -194,20 +191,17 @@ export function EditProjectTypeModal({ isOpen, onClose, onSave, type }: EditProj
   if (!isOpen || !type) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="bg-gradient-to-r from-green-500 to-green-600 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Edit className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Edit Project Type</h2>
-              <p className="text-green-100 text-sm">{type.typeName}</p>
+              <h2 className="text-base font-semibold text-gray-900">Edit Project Type</h2>
+              <p className="text-gray-600 text-sm">{type.typeName}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
@@ -216,15 +210,14 @@ export function EditProjectTypeModal({ isOpen, onClose, onSave, type }: EditProj
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => onSave({})}
-            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
           >
             Save Changes
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -245,23 +238,20 @@ export function DuplicateProjectTypeModal({ isOpen, onClose, onDuplicate, type }
   if (!isOpen || !type) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-md w-full">
-        <div className="bg-gradient-to-r from-purple-500 to-purple-600 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-md w-full">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Copy className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Duplicate Project Type</h2>
+              <h2 className="text-base font-semibold text-gray-900">Duplicate Project Type</h2>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           <p className="text-gray-600 mb-2">Create a copy of "{type.typeName}"</p>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">New Type Name</label>
@@ -270,22 +260,21 @@ export function DuplicateProjectTypeModal({ isOpen, onClose, onDuplicate, type }
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               placeholder={`${type.typeName} (Copy)`}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => onDuplicate({ ...type, newName })}
             disabled={!newName}
-            className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:bg-gray-300"
           >
             Duplicate
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -304,23 +293,20 @@ export function DeleteProjectTypeModal({ isOpen, onClose, onDelete, type }: Dele
   if (!isOpen || !type) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-md w-full">
-        <div className="bg-gradient-to-r from-red-500 to-red-600 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-md w-full">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Trash2 className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Delete Project Type</h2>
+              <h2 className="text-base font-semibold text-gray-900">Delete Project Type</h2>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           <p className="text-gray-700 mb-2">
             Are you sure you want to delete <strong>{type.typeName}</strong>?
           </p>
@@ -332,12 +318,12 @@ export function DeleteProjectTypeModal({ isOpen, onClose, onDelete, type }: Dele
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button onClick={onDelete} className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">
+          </Button>
+          <Button variant="destructive" onClick={onDelete}>
             Delete Type
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -372,20 +358,17 @@ export function ManageCustomFieldsModal({ isOpen, onClose, onSave, type }: Manag
   const invalid = fields.some((f) => !f.fieldName.trim());
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="bg-gradient-to-r from-orange-500 to-orange-600 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Settings className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Manage Custom Fields</h2>
-              <p className="text-orange-100 text-sm">{type.typeName}</p>
+              <h2 className="text-base font-semibold text-gray-900">Manage Custom Fields</h2>
+              <p className="text-gray-600 text-sm">{type.typeName}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
@@ -400,9 +383,9 @@ export function ManageCustomFieldsModal({ isOpen, onClose, onSave, type }: Manag
                       autoFocus
                       value={field.fieldName}
                       onChange={(e) => patch(idx, { fieldName: e.target.value })}
-                      className="flex-1 min-w-[160px] border border-gray-300 rounded px-2 py-1 text-sm"
+                      className="h-8 flex-1 min-w-[160px] rounded border border-gray-300 px-2 text-sm"
                     />
-                    <select value={field.fieldType} onChange={(e) => patch(idx, { fieldType: e.target.value })} className="border border-gray-300 rounded px-2 py-1 text-sm">
+                    <select value={field.fieldType} onChange={(e) => patch(idx, { fieldType: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm">
                       {['Text', 'Number', 'Date', 'Dropdown', 'Checkbox', 'Currency'].map((t) => (
                         <option key={t}>{t}</option>
                       ))}
@@ -411,7 +394,7 @@ export function ManageCustomFieldsModal({ isOpen, onClose, onSave, type }: Manag
                       <input type="checkbox" checked={field.isMandatory} onChange={(e) => patch(idx, { isMandatory: e.target.checked })} />
                       Required
                     </label>
-                    <button onClick={() => setEditing(null)} className="px-3 py-1 text-sm bg-blue-600 text-white rounded">Done</button>
+                    <Button size="sm" onClick={() => setEditing(null)}>Done</Button>
                   </div>
                 ) : (
                   <div className="flex items-center justify-between">
@@ -425,16 +408,18 @@ export function ManageCustomFieldsModal({ isOpen, onClose, onSave, type }: Manag
                       <p className="text-sm text-gray-600">Type: {field.fieldType}</p>
                     </div>
                     <div className="flex gap-2">
-                      <button onClick={() => setEditing(idx)} title="Edit field" className="p-2 text-blue-600 hover:bg-blue-50 rounded">
-                        <Edit className="w-4 h-4" />
-                      </button>
-                      <button
+                      <Button variant="ghost" size="icon" onClick={() => setEditing(idx)} title="Edit field">
+                        <Edit />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => setFields((list) => list.filter((_, i) => i !== idx))}
                         title="Remove field"
-                        className="p-2 text-red-600 hover:bg-red-50 rounded"
+                        className="text-red-700"
                       >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                        <Trash2 />
+                      </Button>
                     </div>
                   </div>
                 )}
@@ -444,20 +429,19 @@ export function ManageCustomFieldsModal({ isOpen, onClose, onSave, type }: Manag
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-between bg-gray-50">
-          <button onClick={addField} className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+          <Button variant="outline" onClick={addField}>
             + Add Field
-          </button>
+          </Button>
           <div className="flex gap-3">
-            <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+            <Button variant="outline" onClick={onClose}>
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => onSave({ customFields: fields.map((f) => ({ ...f, fieldName: (f.fieldName ?? '').trim() })) })}
               disabled={invalid}
-              className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 disabled:opacity-50"
             >
               Save Changes
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -476,27 +460,24 @@ export function ViewTypeDetailsModal({ isOpen, onClose, type }: ViewTypeDetailsM
   if (!isOpen || !type) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl  w-full max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="bg-gradient-to-r from-indigo-500 to-indigo-600 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Eye className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">{type.typeName}</h2>
-              <p className="text-indigo-100 text-sm">{type.typeCode}</p>
+              <h2 className="text-base font-semibold text-gray-900">{type.typeName}</h2>
+              <p className="text-gray-600 text-sm">{type.typeCode}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-3">
-          <div className="space-y-3">
+          <div className="space-y-2">
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-3">Overview</h3>
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Overview</h3>
               <div className="bg-gray-50 rounded-lg p-3">
                 <p className="text-gray-700">{type.description}</p>
               </div>
@@ -522,22 +503,22 @@ export function ViewTypeDetailsModal({ isOpen, onClose, type }: ViewTypeDetailsM
             </div>
 
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-3">Performance Metrics</h3>
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Performance Metrics</h3>
               <div className="grid grid-cols-4 gap-2">
-                <div className="bg-blue-50 rounded-lg p-3 text-center">
-                  <p className="text-2xl font-bold text-blue-600">{type.projectCount}</p>
+                <div className="rounded-lg text-center px-3 py-2 bg-white border border-gray-200">
+                  <p className="text-xl font-semibold text-gray-900">{type.projectCount}</p>
                   <p className="text-xs text-gray-600">Total Projects</p>
                 </div>
-                <div className="bg-green-50 rounded-lg p-3 text-center">
-                  <p className="text-2xl font-bold text-green-600">{type.activeProjects}</p>
+                <div className="rounded-lg text-center px-3 py-2 bg-white border border-gray-200">
+                  <p className="text-xl font-semibold text-gray-900">{type.activeProjects}</p>
                   <p className="text-xs text-gray-600">Active</p>
                 </div>
-                <div className="bg-purple-50 rounded-lg p-3 text-center">
-                  <p className="text-2xl font-bold text-purple-600">{type.avgSuccessRate}%</p>
+                <div className="rounded-lg text-center px-3 py-2 bg-white border border-gray-200">
+                  <p className="text-xl font-semibold text-gray-900">{type.avgSuccessRate}%</p>
                   <p className="text-xs text-gray-600">Success Rate</p>
                 </div>
-                <div className="bg-cyan-50 rounded-lg p-3 text-center">
-                  <p className="text-xl font-bold text-cyan-600">₹{((Number(type.totalRevenue) || 0) / 10000000).toFixed(1)}Cr</p>
+                <div className="rounded-lg text-center px-3 py-2 bg-white border border-gray-200">
+                  <p className="text-xl font-semibold text-gray-900">₹{((Number(type.totalRevenue) || 0) / 10000000).toFixed(1)}Cr</p>
                   <p className="text-xs text-gray-600">Revenue</p>
                 </div>
               </div>
@@ -546,9 +527,9 @@ export function ViewTypeDetailsModal({ isOpen, onClose, type }: ViewTypeDetailsM
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+          <Button variant="outline" onClick={onClose}>
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -575,24 +556,21 @@ export function CreateCategoryModal({ isOpen, onClose, onCreate }: CreateCategor
   const isValid = formData.categoryName && formData.categoryCode && formData.description;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full">
-        <div className="bg-gradient-to-r from-teal-500 to-teal-600 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Tag className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Create Category</h2>
-              <p className="text-teal-100 text-sm">Define a new project category</p>
+              <h2 className="text-base font-semibold text-gray-900">Create Category</h2>
+              <p className="text-gray-600 text-sm">Define a new project category</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-6 space-y-2">
+        <div className="p-3 space-y-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Category Name *</label>
             <input
@@ -600,7 +578,7 @@ export function CreateCategoryModal({ isOpen, onClose, onCreate }: CreateCategor
               value={formData.categoryName}
               onChange={(e) => setFormData({ ...formData, categoryName: e.target.value })}
               placeholder="e.g., Commercial Kitchen Solutions"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
@@ -612,7 +590,7 @@ export function CreateCategoryModal({ isOpen, onClose, onCreate }: CreateCategor
                 value={formData.categoryCode}
                 onChange={(e) => setFormData({ ...formData, categoryCode: e.target.value })}
                 placeholder="e.g., CK"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
@@ -622,7 +600,7 @@ export function CreateCategoryModal({ isOpen, onClose, onCreate }: CreateCategor
                 type="color"
                 value={formData.color}
                 onChange={(e) => setFormData({ ...formData, color: e.target.value })}
-                className="w-full h-10 px-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500"
+                className="w-full h-10 px-2 border border-gray-300 rounded-lg"
               />
             </div>
           </div>
@@ -634,26 +612,25 @@ export function CreateCategoryModal({ isOpen, onClose, onCreate }: CreateCategor
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               placeholder="Describe the category..."
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => {
               if (isValid) {
                 onCreate(formData);
               }
             }}
             disabled={!isValid}
-            className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 disabled:bg-gray-300"
           >
             Create Category
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -672,37 +649,33 @@ export function EditCategoryModal({ isOpen, onClose, onSave, category }: EditCat
   if (!isOpen || !category) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full">
-        <div className="bg-gradient-to-r from-yellow-500 to-yellow-600 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Edit className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Edit Category</h2>
-              <p className="text-yellow-100 text-sm">{category.categoryName}</p>
+              <h2 className="text-base font-semibold text-gray-900">Edit Category</h2>
+              <p className="text-gray-600 text-sm">{category.categoryName}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           <p className="text-gray-600">Edit category details and linked project types.</p>
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => onSave({})}
-            className="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700"
           >
             Save Changes
-          </button>
+          </Button>
         </div>
       </div>
     </div>

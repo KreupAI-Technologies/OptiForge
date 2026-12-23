@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText, percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -167,65 +168,64 @@ export default function SLAManagementPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
+    <div className="p-3">
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading SLA policies…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {!isLoading && !loadError && policies.length === 0 && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No SLA policies found.
         </div>
       )}
-      <div className="mb-8">
-        <div className="flex justify-end mb-3">
-          <button
+      <div className="mb-3">
+        <div className="flex justify-end mb-2">
+          <Button
             onClick={handleCreatePolicy}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
-            <Plus className="w-4 h-4" />
+            <Plus />
             Create SLA Policy
-          </button>
+          </Button>
         </div>
 
         {/* Overall Statistics */}
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-8">
-          <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-3 text-white">
-            <Target className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{overallStats.totalPolicies}</div>
-            <div className="text-blue-100 text-sm">Active Policies</div>
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <Target className="w-5 h-5 mb-2" />
+            <div className="text-xl font-semibold mb-1">{overallStats.totalPolicies}</div>
+            <div className="text-gray-600 text-sm">Active Policies</div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
-            <CheckCircle className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{overallStats.avgFirstResponseCompliance}%</div>
-            <div className="text-green-100 text-sm">Response Compliance</div>
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <CheckCircle className="w-5 h-5 mb-2" />
+            <div className="text-xl font-semibold mb-1">{overallStats.avgFirstResponseCompliance}%</div>
+            <div className="text-gray-600 text-sm">Response Compliance</div>
           </div>
 
-          <div className="bg-gradient-to-br from-teal-500 to-teal-600 rounded-lg p-3 text-white">
-            <CheckCircle className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{overallStats.avgResolutionCompliance}%</div>
-            <div className="text-teal-100 text-sm">Resolution Compliance</div>
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <CheckCircle className="w-5 h-5 mb-2" />
+            <div className="text-xl font-semibold mb-1">{overallStats.avgResolutionCompliance}%</div>
+            <div className="text-gray-600 text-sm">Resolution Compliance</div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
-            <Activity className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{overallStats.totalTickets}</div>
-            <div className="text-purple-100 text-sm">Total Tickets</div>
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <Activity className="w-5 h-5 mb-2" />
+            <div className="text-xl font-semibold mb-1">{overallStats.totalTickets}</div>
+            <div className="text-gray-600 text-sm">Total Tickets</div>
           </div>
 
-          <div className="bg-gradient-to-br from-red-500 to-red-600 rounded-lg p-3 text-white">
-            <AlertCircle className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{overallStats.totalBreaches}</div>
-            <div className="text-red-100 text-sm">Total Breaches</div>
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <AlertCircle className="w-5 h-5 mb-2" />
+            <div className="text-xl font-semibold mb-1">{overallStats.totalBreaches}</div>
+            <div className="text-gray-600 text-sm">Total Breaches</div>
           </div>
         </div>
 
@@ -234,13 +234,13 @@ export default function SLAManagementPage() {
           <div className="flex gap-2 items-center">
             <div className="flex-1">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <input
                   type="text"
                   placeholder="Search SLA policies..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -248,7 +248,7 @@ export default function SLAManagementPage() {
             <select
               value={filterPriority}
               onChange={(e) => setFilterPriority(e.target.value as any)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Priorities</option>
               <option value="critical">Critical</option>
@@ -260,7 +260,7 @@ export default function SLAManagementPage() {
             <select
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value as any)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Categories</option>
               <option value="technical">Technical</option>
@@ -272,7 +272,7 @@ export default function SLAManagementPage() {
       </div>
 
       {/* SLA Policies with Performance */}
-      <div className="space-y-3">
+      <div className="space-y-2">
         {filteredPolicies.map((policy) => {
           const perf = performance.find(p => p.policyId === policy.id);
 
@@ -282,7 +282,7 @@ export default function SLAManagementPage() {
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <h3 className="text-xl font-semibold text-gray-900">{policy.name}</h3>
+                    <h3 className="text-sm font-semibold text-gray-900">{policy.name}</h3>
                     <span className={`px-2 py-1 rounded text-xs font-medium border ${getPriorityColor(policy.priority)}`}>
                       {policy.priority}
                     </span>
@@ -307,39 +307,39 @@ export default function SLAManagementPage() {
                     <span>Last updated: {dateText(policy.lastUpdated)}</span>
                   </div>
                 </div>
-                <button
+                <Button
+                  variant="outline"
                   onClick={() => handleEditPolicy(policy)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                 >
-                  <Edit className="w-4 h-4 text-gray-600" />
+                  <Edit />
                   <span className="text-gray-700">Edit</span>
-                </button>
+                </Button>
               </div>
 
               {/* SLA Targets */}
-              <div className="grid grid-cols-2 gap-2 mb-3 pb-6 border-b border-gray-200">
-                <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3">
-                  <div className="flex items-center gap-2 text-blue-700 mb-2">
-                    <Clock className="w-5 h-5" />
+              <div className="grid grid-cols-2 gap-2 mb-2 pb-3 border-b border-gray-200">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <div className="flex items-center gap-2 text-gray-600 mb-2">
+                    <Clock className="h-4 w-4 text-gray-400" />
                     <span className="text-sm font-medium">First Response Target</span>
                   </div>
-                  <div className="text-3xl font-bold text-blue-900">
+                  <div className="text-xl font-semibold text-gray-900">
                     {formatTime(policy.firstResponseTime)}
                   </div>
-                  <div className="text-xs text-blue-700 mt-1">
+                  <div className="text-xs text-gray-600 mt-1">
                     {policy.businessHoursOnly ? 'Business hours only' : '24/7 coverage'}
                   </div>
                 </div>
 
-                <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3">
-                  <div className="flex items-center gap-2 text-purple-700 mb-2">
-                    <Target className="w-5 h-5" />
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <div className="flex items-center gap-2 text-gray-600 mb-2">
+                    <Target className="h-4 w-4 text-gray-400" />
                     <span className="text-sm font-medium">Resolution Target</span>
                   </div>
-                  <div className="text-3xl font-bold text-purple-900">
+                  <div className="text-xl font-semibold text-gray-900">
                     {policy.resolutionTime}h
                   </div>
-                  <div className="text-xs text-purple-700 mt-1">
+                  <div className="text-xs text-gray-600 mt-1">
                     {policy.businessHoursOnly ? 'Business hours only' : '24/7 coverage'}
                   </div>
                 </div>
@@ -349,7 +349,7 @@ export default function SLAManagementPage() {
               {perf && (
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <h4 className="text-lg font-semibold text-gray-900">Performance - {perf.period}</h4>
+                    <h4 className="text-sm font-semibold text-gray-900">Performance - {perf.period}</h4>
                     <div className="flex items-center gap-2">
                       {getTrendIcon(perf.trend)}
                       <span className="text-sm text-gray-600 capitalize">{perf.trend}</span>
@@ -358,12 +358,12 @@ export default function SLAManagementPage() {
 
                   <div className="grid grid-cols-5 gap-2">
                     {/* Total Tickets */}
-                    <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg p-3">
+                    <div className="bg-white border border-gray-200 rounded-lg p-3">
                       <div className="flex items-center gap-1 text-gray-700 mb-1">
                         <Activity className="w-4 h-4" />
                         <span className="text-xs font-medium">Total Tickets</span>
                       </div>
-                      <div className="text-2xl font-bold text-gray-900">{perf.totalTickets}</div>
+                      <div className="text-xl font-semibold text-gray-900">{perf.totalTickets}</div>
                     </div>
 
                     {/* First Response Compliance */}
@@ -372,7 +372,7 @@ export default function SLAManagementPage() {
                         <CheckCircle className="w-4 h-4" />
                         <span className="text-xs font-medium">Response SLA</span>
                       </div>
-                      <div className="text-2xl font-bold">{Number(perf.firstResponseCompliance ?? 0).toFixed(1)}%</div>
+                      <div className="text-xl font-semibold">{Number(perf.firstResponseCompliance ?? 0).toFixed(1)}%</div>
                       <div className="text-xs mt-1">{perf.metFirstResponse}/{perf.totalTickets} met</div>
                       <div className="text-xs">Avg: {formatTime(perf.avgFirstResponseTime)}</div>
                     </div>
@@ -383,38 +383,38 @@ export default function SLAManagementPage() {
                         <Target className="w-4 h-4" />
                         <span className="text-xs font-medium">Resolution SLA</span>
                       </div>
-                      <div className="text-2xl font-bold">{Number(perf.resolutionCompliance ?? 0).toFixed(1)}%</div>
+                      <div className="text-xl font-semibold">{Number(perf.resolutionCompliance ?? 0).toFixed(1)}%</div>
                       <div className="text-xs mt-1">{perf.metResolution}/{perf.totalTickets} met</div>
                       <div className="text-xs">Avg: {Number(perf.avgResolutionTime ?? 0).toFixed(1)}h</div>
                     </div>
 
                     {/* Response Breaches */}
-                    <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3">
-                      <div className="flex items-center gap-1 text-orange-700 mb-1">
-                        <AlertCircle className="w-4 h-4" />
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                      <div className="flex items-center gap-1 text-gray-600 mb-1">
+                        <AlertCircle className="h-4 w-4 text-gray-400" />
                         <span className="text-xs font-medium">Response Breach</span>
                       </div>
-                      <div className="text-2xl font-bold text-orange-900">{perf.breachedFirstResponse}</div>
-                      <div className="text-xs text-orange-700 mt-1">
+                      <div className="text-xl font-semibold text-gray-900">{perf.breachedFirstResponse}</div>
+                      <div className="text-xs text-gray-600 mt-1">
                         {percentText(perf.breachedFirstResponse, perf.totalTickets, 1)}% of total
                       </div>
                     </div>
 
                     {/* Resolution Breaches */}
-                    <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3">
-                      <div className="flex items-center gap-1 text-red-700 mb-1">
-                        <AlertCircle className="w-4 h-4" />
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                      <div className="flex items-center gap-1 text-gray-600 mb-1">
+                        <AlertCircle className="h-4 w-4 text-gray-400" />
                         <span className="text-xs font-medium">Resolution Breach</span>
                       </div>
-                      <div className="text-2xl font-bold text-red-900">{perf.breachedResolution}</div>
-                      <div className="text-xs text-red-700 mt-1">
+                      <div className="text-xl font-semibold text-gray-900">{perf.breachedResolution}</div>
+                      <div className="text-xs text-gray-600 mt-1">
                         {percentText(perf.breachedResolution, perf.totalTickets, 1)}% of total
                       </div>
                     </div>
                   </div>
 
                   {/* Compliance Bars */}
-                  <div className="grid grid-cols-2 gap-2 mt-4">
+                  <div className="grid grid-cols-2 gap-2 mt-3">
                     <div>
                       <div className="flex justify-between text-xs text-gray-600 mb-1">
                         <span>First Response Compliance</span>
@@ -457,9 +457,9 @@ export default function SLAManagementPage() {
       </div>
 
       {filteredPolicies.length === 0 && (
-        <div className="text-center py-12 bg-white rounded-lg border border-gray-200">
-          <Target className="w-16 h-16 text-gray-400 mb-2" />
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No SLA policies found</h3>
+        <div className="text-center py-6 bg-white rounded-lg border border-gray-200">
+          <Target className="w-5 h-5 text-gray-400 mb-2" />
+          <h3 className="text-sm font-medium text-gray-900 mb-2">No SLA policies found</h3>
           <p className="text-gray-600">Try adjusting your search or filters</p>
         </div>
       )}

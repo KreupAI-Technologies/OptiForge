@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
@@ -10,22 +11,13 @@ import {
   Save,
   Plus,
   Trash2,
-  Clock,
   User,
   Package,
   AlertTriangle,
   Wrench,
   CheckCircle2,
   XCircle,
-  Factory,
-  ClipboardList,
-  Calendar,
-  Timer,
-  TrendingDown,
-  Settings,
   RefreshCw,
-  Info,
-  Award,
 } from 'lucide-react';
 
 // TypeScript Interfaces
@@ -210,7 +202,6 @@ export default function ProductionFloorEditPage() {
     'Shift 3 (Night) - 10:00 PM to 06:00 AM',
   ];
 
-
   const operations = [
     'OP-010 - Material Cutting',
     'OP-020 - Machining',
@@ -289,7 +280,6 @@ export default function ProductionFloorEditPage() {
     'Handling Damage',
     'Other',
   ];
-
 
   const skillLevels = ['Trainee', 'Level 1', 'Level 2', 'Level 3', 'Expert'];
 
@@ -529,37 +519,36 @@ export default function ProductionFloorEditPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-3">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-4">
-            <button
+          <div className="flex items-center space-x-3">
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => router.push(`/production/floor/view/${floorId}`)}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
             >
-              <ArrowLeft className="w-5 h-5" />
-            </button>
+              <ArrowLeft />
+            </Button>
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Record Production Entry</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Record Production Entry</h1>
               <p className="text-gray-600">Production Floor A - {new Date().toLocaleDateString()}</p>
             </div>
           </div>
-          <button
+          <Button
             onClick={handleSave}
-            className="flex items-center space-x-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
           >
-            <Save className="w-5 h-5" />
+            <Save />
             <span>Save Production Entry</span>
-          </button>
+          </Button>
         </div>
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-2">
         {/* Work Center & Shift Selection */}
         <div className="bg-white rounded-lg border p-3">
-          <h2 className="text-xl font-semibold text-gray-900 mb-2 flex items-center space-x-2">
-            <Factory className="w-6 h-6 text-blue-600" />
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center space-x-2">
             <span>Work Center & Shift</span>
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -570,7 +559,7 @@ export default function ProductionFloorEditPage() {
               <select
                 value={productionEntry.workCenter}
                 onChange={(e) => setProductionEntry({ ...productionEntry, workCenter: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select Work Center</option>
                 {workCenters.map((wc) => (
@@ -587,7 +576,7 @@ export default function ProductionFloorEditPage() {
               <select
                 value={productionEntry.shift}
                 onChange={(e) => setProductionEntry({ ...productionEntry, shift: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select Shift</option>
                 {productionEntry.shift && !shifts.some((x) => x.startsWith(`${productionEntry.shift} - `)) && (
@@ -605,8 +594,7 @@ export default function ProductionFloorEditPage() {
 
         {/* Production Entry Section */}
         <div className="bg-white rounded-lg border p-3">
-          <h2 className="text-xl font-semibold text-gray-900 mb-2 flex items-center space-x-2">
-            <ClipboardList className="w-6 h-6 text-green-600" />
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center space-x-2">
             <span>Production Entry</span>
           </h2>
           <div className="space-y-2">
@@ -618,7 +606,7 @@ export default function ProductionFloorEditPage() {
                 <select
                   value={productionEntry.workOrder}
                   onChange={(e) => setProductionEntry({ ...productionEntry, workOrder: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select Work Order</option>
                   {workOrders.map((wo) => (
@@ -635,7 +623,7 @@ export default function ProductionFloorEditPage() {
                 <select
                   value={productionEntry.operation}
                   onChange={(e) => setProductionEntry({ ...productionEntry, operation: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select Operation</option>
                   {operations.map((op) => (
@@ -655,7 +643,7 @@ export default function ProductionFloorEditPage() {
                   value={productionEntry.startTime}
                   onChange={(e) => setProductionEntry({ ...productionEntry, startTime: e.target.value })}
                   onBlur={calculateCycleTime}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -665,7 +653,7 @@ export default function ProductionFloorEditPage() {
                   value={productionEntry.endTime}
                   onChange={(e) => setProductionEntry({ ...productionEntry, endTime: e.target.value })}
                   onBlur={calculateCycleTime}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -681,7 +669,7 @@ export default function ProductionFloorEditPage() {
                       actualCycleTime: parseFloat(e.target.value) || 0,
                     })
                   }
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-gray-50"
+                  className="h-8 w-full bg-gray-50 rounded border border-gray-300 px-2 text-sm"
                   readOnly
                 />
               </div>
@@ -702,7 +690,7 @@ export default function ProductionFloorEditPage() {
                     })
                   }
                   onBlur={calculateCycleTime}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -719,7 +707,7 @@ export default function ProductionFloorEditPage() {
                       okQuantity: parseInt(e.target.value) || 0,
                     })
                   }
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -736,7 +724,7 @@ export default function ProductionFloorEditPage() {
                       rejectionQuantity: parseInt(e.target.value) || 0,
                     })
                   }
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -753,7 +741,7 @@ export default function ProductionFloorEditPage() {
                       reworkQuantity: parseInt(e.target.value) || 0,
                     })
                   }
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -765,7 +753,7 @@ export default function ProductionFloorEditPage() {
                 onChange={(e) =>
                   setProductionEntry({ ...productionEntry, rejectionReason: e.target.value })
                 }
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select Rejection Reason</option>
                 {rejectionReasons.map((reason) => (
@@ -784,7 +772,7 @@ export default function ProductionFloorEditPage() {
                 <select
                   value={productionEntry.operatorId}
                   onChange={(e) => handleOperatorChange(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select Operator</option>
                   {operators.map((op) => (
@@ -799,7 +787,7 @@ export default function ProductionFloorEditPage() {
                 <input
                   type="text"
                   value={productionEntry.operator}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50"
+                  className="h-8 w-full bg-gray-50 rounded border border-gray-300 px-2 text-sm"
                   readOnly
                 />
               </div>
@@ -810,22 +798,22 @@ export default function ProductionFloorEditPage() {
         {/* Downtime Logging */}
         <div className="bg-white rounded-lg border p-3">
           <div className="flex items-center justify-between mb-2">
-            <h2 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
-              <AlertTriangle className="w-6 h-6 text-red-600" />
+            <h2 className="text-base font-semibold text-gray-900 flex items-center space-x-2">
+              <AlertTriangle className="w-4 h-4 text-red-600" />
               <span>Downtime Logging</span>
             </h2>
-            <button
+            <Button
+              variant="destructive"
               onClick={addDowntimeEntry}
-              className="flex items-center space-x-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
             >
-              <Plus className="w-4 h-4" />
+              <Plus />
               <span>Add Downtime</span>
-            </button>
+            </Button>
           </div>
 
           {downtimeEntries.length === 0 ? (
-            <div className="text-center py-8 text-gray-500">
-              <AlertTriangle className="w-12 h-12 mb-2 text-gray-400" />
+            <div className="text-center py-6 text-gray-500">
+              <AlertTriangle className="w-5 h-5 mb-2 text-gray-400" />
               <p>No downtime entries. Click "Add Downtime" to log downtime.</p>
             </div>
           ) : (
@@ -838,7 +826,7 @@ export default function ProductionFloorEditPage() {
                       onClick={() => removeDowntimeEntry(entry.id)}
                       className="text-red-600 hover:text-red-700 transition-colors"
                     >
-                      <Trash2 className="w-5 h-5" />
+                      <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
 
@@ -852,7 +840,7 @@ export default function ProductionFloorEditPage() {
                         onChange={(e) =>
                           updateDowntimeEntry(entry.id, 'downtimeType', e.target.value as 'planned' | 'unplanned')
                         }
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="planned">Planned</option>
                         <option value="unplanned">Unplanned</option>
@@ -863,7 +851,7 @@ export default function ProductionFloorEditPage() {
                       <select
                         value={entry.reason}
                         onChange={(e) => updateDowntimeEntry(entry.id, 'reason', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="">Select Reason</option>
                         <optgroup label="Planned Downtime">
@@ -884,14 +872,14 @@ export default function ProductionFloorEditPage() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-3">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Start Time</label>
                       <input
                         type="time"
                         value={entry.startTime}
                         onChange={(e) => updateDowntimeEntry(entry.id, 'startTime', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -900,7 +888,7 @@ export default function ProductionFloorEditPage() {
                         type="time"
                         value={entry.endTime}
                         onChange={(e) => updateDowntimeEntry(entry.id, 'endTime', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -910,13 +898,13 @@ export default function ProductionFloorEditPage() {
                       <input
                         type="number"
                         value={entry.duration}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-100"
+                        className="h-8 w-full bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                         readOnly
                       />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">
                         Responsible Person
@@ -927,7 +915,7 @@ export default function ProductionFloorEditPage() {
                         onChange={(e) =>
                           updateDowntimeEntry(entry.id, 'responsiblePerson', e.target.value)
                         }
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Name or department"
                       />
                     </div>
@@ -939,19 +927,19 @@ export default function ProductionFloorEditPage() {
                         type="text"
                         value={entry.actionTaken}
                         onChange={(e) => updateDowntimeEntry(entry.id, 'actionTaken', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Action taken to resolve"
                       />
                     </div>
                   </div>
 
-                  <div className="mt-4">
+                  <div className="mt-3">
                     <label className="block text-sm font-medium text-gray-700 mb-2">Remarks</label>
                     <textarea
                       value={entry.remarks}
                       onChange={(e) => updateDowntimeEntry(entry.id, 'remarks', e.target.value)}
                       rows={2}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="Additional remarks..."
                     />
                   </div>
@@ -964,8 +952,7 @@ export default function ProductionFloorEditPage() {
         {/* Material Consumption Entry */}
         <div className="bg-white rounded-lg border p-3">
           <div className="flex items-center justify-between mb-2">
-            <h2 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
-              <Package className="w-6 h-6 text-purple-600" />
+            <h2 className="text-base font-semibold text-gray-900 flex items-center space-x-2">
               <span>Material Consumption Entry</span>
             </h2>
             <div className="flex items-center space-x-3">
@@ -977,23 +964,22 @@ export default function ProductionFloorEditPage() {
                     setBackflush(e.target.checked);
                     handleBackflush();
                   }}
-                  className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+                  className="w-4 h-4 text-blue-600 rounded"
                 />
                 <span className="text-sm font-medium text-gray-700">Backflush (Auto from BOM)</span>
               </label>
-              <button
+              <Button
                 onClick={addMaterialEntry}
-                className="flex items-center space-x-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
               >
-                <Plus className="w-4 h-4" />
+                <Plus />
                 <span>Add Material</span>
-              </button>
+              </Button>
             </div>
           </div>
 
           {materialEntries.length === 0 ? (
-            <div className="text-center py-8 text-gray-500">
-              <Package className="w-12 h-12 mb-2 text-gray-400" />
+            <div className="text-center py-6 text-gray-500">
+              <Package className="w-5 h-5 mb-2 text-gray-400" />
               <p>No material entries. Enable backflush or add manually.</p>
             </div>
           ) : (
@@ -1006,7 +992,7 @@ export default function ProductionFloorEditPage() {
                       onClick={() => removeMaterialEntry(entry.id)}
                       className="text-red-600 hover:text-red-700 transition-colors"
                     >
-                      <Trash2 className="w-5 h-5" />
+                      <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
 
@@ -1019,7 +1005,7 @@ export default function ProductionFloorEditPage() {
                         type="text"
                         value={entry.materialCode}
                         onChange={(e) => updateMaterialEntry(entry.id, 'materialCode', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="RM-XXX-XXX"
                       />
                     </div>
@@ -1031,13 +1017,13 @@ export default function ProductionFloorEditPage() {
                         type="text"
                         value={entry.materialName}
                         onChange={(e) => updateMaterialEntry(entry.id, 'materialName', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Material description"
                       />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-3">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">
                         Required Qty
@@ -1048,7 +1034,7 @@ export default function ProductionFloorEditPage() {
                         onChange={(e) =>
                           updateMaterialEntry(entry.id, 'requiredQuantity', parseFloat(e.target.value) || 0)
                         }
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -1061,7 +1047,7 @@ export default function ProductionFloorEditPage() {
                         onChange={(e) =>
                           updateMaterialEntry(entry.id, 'consumedQuantity', parseFloat(e.target.value) || 0)
                         }
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -1072,12 +1058,12 @@ export default function ProductionFloorEditPage() {
                         onChange={(e) =>
                           updateMaterialEntry(entry.id, 'scrapQuantity', parseFloat(e.target.value) || 0)
                         }
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-3">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">
                         Scrap Reason
@@ -1085,7 +1071,7 @@ export default function ProductionFloorEditPage() {
                       <select
                         value={entry.scrapReason}
                         onChange={(e) => updateMaterialEntry(entry.id, 'scrapReason', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="">Select Reason</option>
                         {scrapReasons.map((reason) => (
@@ -1103,7 +1089,7 @@ export default function ProductionFloorEditPage() {
                         type="text"
                         value={entry.batchNumber}
                         onChange={(e) => updateMaterialEntry(entry.id, 'batchNumber', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="BTH-XXXX-XXXX"
                       />
                     </div>
@@ -1113,7 +1099,7 @@ export default function ProductionFloorEditPage() {
                         type="text"
                         value={entry.lotNumber}
                         onChange={(e) => updateMaterialEntry(entry.id, 'lotNumber', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="LOT-XXXX-XXXX"
                       />
                     </div>
@@ -1127,22 +1113,20 @@ export default function ProductionFloorEditPage() {
         {/* Tool Change Logging */}
         <div className="bg-white rounded-lg border p-3">
           <div className="flex items-center justify-between mb-2">
-            <h2 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
-              <Wrench className="w-6 h-6 text-orange-600" />
+            <h2 className="text-base font-semibold text-gray-900 flex items-center space-x-2">
               <span>Tool Change Logging</span>
             </h2>
-            <button
+            <Button
               onClick={addToolChangeEntry}
-              className="flex items-center space-x-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
             >
-              <Plus className="w-4 h-4" />
+              <Plus />
               <span>Add Tool Change</span>
-            </button>
+            </Button>
           </div>
 
           {toolChangeEntries.length === 0 ? (
-            <div className="text-center py-8 text-gray-500">
-              <Wrench className="w-12 h-12 mb-2 text-gray-400" />
+            <div className="text-center py-6 text-gray-500">
+              <Wrench className="w-5 h-5 mb-2 text-gray-400" />
               <p>No tool changes logged. Click "Add Tool Change" if any tools were changed.</p>
             </div>
           ) : (
@@ -1155,7 +1139,7 @@ export default function ProductionFloorEditPage() {
                       onClick={() => removeToolChangeEntry(entry.id)}
                       className="text-red-600 hover:text-red-700 transition-colors"
                     >
-                      <Trash2 className="w-5 h-5" />
+                      <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
 
@@ -1168,7 +1152,7 @@ export default function ProductionFloorEditPage() {
                         type="text"
                         value={entry.toolId}
                         onChange={(e) => updateToolChangeEntry(entry.id, 'toolId', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="TL-XXX-XXX"
                       />
                     </div>
@@ -1182,13 +1166,13 @@ export default function ProductionFloorEditPage() {
                         onChange={(e) =>
                           updateToolChangeEntry(entry.id, 'toolDescription', e.target.value)
                         }
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Tool description"
                       />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-3">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">
                         Reason for Change
@@ -1198,7 +1182,7 @@ export default function ProductionFloorEditPage() {
                         onChange={(e) =>
                           updateToolChangeEntry(entry.id, 'reasonForChange', e.target.value)
                         }
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="scheduled">Scheduled Maintenance</option>
                         <option value="breakage">Tool Breakage</option>
@@ -1215,7 +1199,7 @@ export default function ProductionFloorEditPage() {
                         onChange={(e) =>
                           updateToolChangeEntry(entry.id, 'changeoverTime', parseFloat(e.target.value) || 0)
                         }
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -1226,19 +1210,19 @@ export default function ProductionFloorEditPage() {
                         type="text"
                         value={entry.newToolId}
                         onChange={(e) => updateToolChangeEntry(entry.id, 'newToolId', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="TL-XXX-XXX"
                       />
                     </div>
                   </div>
 
-                  <div className="mt-4">
+                  <div className="mt-3">
                     <label className="block text-sm font-medium text-gray-700 mb-2">Remarks</label>
                     <textarea
                       value={entry.remarks}
                       onChange={(e) => updateToolChangeEntry(entry.id, 'remarks', e.target.value)}
                       rows={2}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="Additional remarks about tool change..."
                     />
                   </div>
@@ -1251,22 +1235,20 @@ export default function ProductionFloorEditPage() {
         {/* Operator Performance / Labor Entry */}
         <div className="bg-white rounded-lg border p-3">
           <div className="flex items-center justify-between mb-2">
-            <h2 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
-              <User className="w-6 h-6 text-blue-600" />
+            <h2 className="text-base font-semibold text-gray-900 flex items-center space-x-2">
               <span>Multiple Operator / Labor Entry</span>
             </h2>
-            <button
+            <Button
               onClick={addLaborEntry}
-              className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
             >
-              <Plus className="w-4 h-4" />
+              <Plus />
               <span>Add Operator</span>
-            </button>
+            </Button>
           </div>
 
           {laborEntries.length === 0 ? (
-            <div className="text-center py-8 text-gray-500">
-              <User className="w-12 h-12 mb-2 text-gray-400" />
+            <div className="text-center py-6 text-gray-500">
+              <User className="w-5 h-5 mb-2 text-gray-400" />
               <p>No labor entries. Add operators if multiple operators worked on this WO.</p>
             </div>
           ) : (
@@ -1279,7 +1261,7 @@ export default function ProductionFloorEditPage() {
                       onClick={() => removeLaborEntry(entry.id)}
                       className="text-red-600 hover:text-red-700 transition-colors"
                     >
-                      <Trash2 className="w-5 h-5" />
+                      <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
 
@@ -1291,7 +1273,7 @@ export default function ProductionFloorEditPage() {
                       <select
                         value={entry.operatorId}
                         onChange={(e) => updateLaborEntry(entry.id, 'operatorId', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="">Select Operator</option>
                         {operators.map((op) => (
@@ -1308,13 +1290,13 @@ export default function ProductionFloorEditPage() {
                       <input
                         type="text"
                         value={entry.operatorName}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-100"
+                        className="h-8 w-full bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                         readOnly
                       />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-3">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">
                         Skill Level
@@ -1322,7 +1304,7 @@ export default function ProductionFloorEditPage() {
                       <select
                         value={entry.skillLevel}
                         onChange={(e) => updateLaborEntry(entry.id, 'skillLevel', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="">Select Skill Level</option>
                         {skillLevels.map((level) => (
@@ -1343,7 +1325,7 @@ export default function ProductionFloorEditPage() {
                         onChange={(e) =>
                           updateLaborEntry(entry.id, 'laborHours', parseFloat(e.target.value) || 0)
                         }
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -1357,7 +1339,7 @@ export default function ProductionFloorEditPage() {
                         onChange={(e) =>
                           updateLaborEntry(entry.id, 'trainingHours', parseFloat(e.target.value) || 0)
                         }
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -1369,34 +1351,32 @@ export default function ProductionFloorEditPage() {
 
         {/* Notes and Remarks */}
         <div className="bg-white rounded-lg border p-3">
-          <h2 className="text-xl font-semibold text-gray-900 mb-2 flex items-center space-x-2">
-            <Info className="w-6 h-6 text-gray-600" />
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center space-x-2">
             <span>Notes and Remarks</span>
           </h2>
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={4}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             placeholder="Enter any additional notes, observations, or remarks about this production entry..."
           />
         </div>
 
         {/* Save Button */}
-        <div className="flex justify-end space-x-4">
-          <button
+        <div className="flex justify-end space-x-3">
+          <Button
+            variant="outline"
             onClick={() => router.push(`/production/floor/view/${floorId}`)}
-            className="px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSave}
-            className="flex items-center space-x-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
           >
-            <Save className="w-5 h-5" />
+            <Save />
             <span>Save Production Entry</span>
-          </button>
+          </Button>
         </div>
       </div>
     </div>

@@ -1,11 +1,13 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { exportToCsv } from '@/lib/export';
 import { AttachmentsService } from '@/services/attachments.service';
 import { listProjectRefs } from '@/services/pm-execution.service';
-import { FileText, Folder, Upload, Download, Eye, Trash2, Search, Filter, Calendar, User, Edit, Share2, FolderInput, Lock, Clock, Archive, Tag, FileSearch } from 'lucide-react';
+import { FileText, Folder, Upload, Download, Eye, Trash2, Search, Filter, Edit, Share2, FolderInput, Lock, Clock, Archive, Tag, FileSearch } from 'lucide-react';
 import {
   UploadDocumentModal,
   EditDocumentModal,
@@ -68,9 +70,7 @@ export default function DocumentsPage() {
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [selectedDocument, setSelectedDocument] = useState<Document | null>(null);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('list');
-  const [currentPage, setCurrentPage] = useState(1);
   const [activeTab, setActiveTab] = useState<'all' | 'my_approvals'>('all');
-  const itemsPerPage = 12;
 
   // Modal states
   const [showEditModal, setShowEditModal] = useState(false);
@@ -150,9 +150,6 @@ export default function DocumentsPage() {
     return matchesSearch && matchesType && matchesStatus && matchesCategory && matchesProject && matchesTab;
   });
 
-  const totalPages = Math.ceil(filteredDocuments.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedDocuments = filteredDocuments.slice(startIndex, startIndex + itemsPerPage);
 
   const uniqueProjects = Array.from(new Set(mockDocuments.map(d => d.projectId)));
 
@@ -173,28 +170,6 @@ export default function DocumentsPage() {
     }
   };
 
-  const getTypeIcon = (type: string) => {
-    switch (type) {
-      case 'Drawing':
-        return '📐';
-      case 'Specification':
-        return '📋';
-      case 'Report':
-        return '📊';
-      case 'Certificate':
-        return '🏆';
-      case 'Manual':
-        return '📖';
-      case 'Contract':
-        return '📝';
-      case 'Invoice':
-        return '💰';
-      case 'Photo':
-        return '📷';
-      default:
-        return '📄';
-    }
-  };
 
   const getAccessLevelColor = (level: string) => {
     switch (level) {
@@ -256,21 +231,6 @@ export default function DocumentsPage() {
     link.click();
   };
 
-  const handleExport = () =>
-    exportToCsv('documents', filteredDocuments.map((d) => ({
-      number: d.documentNumber,
-      name: d.documentName,
-      project: d.projectName,
-      type: d.documentType,
-      category: d.category,
-      version: d.version,
-      status: d.status,
-      access: d.accessLevel,
-      uploaded: d.uploadDate,
-      uploadedBy: d.uploadedBy,
-      approvedBy: d.approvedBy,
-      tags: (d.tags || []).join('; '),
-    })));
 
   const handleEdit = (data: any) => runSave(
     () => updateSelectedDoc({ documentName: data.name, tags: splitTags(data.tags) } as any),
@@ -395,19 +355,19 @@ export default function DocumentsPage() {
 
   return (
     <div className="w-full h-screen overflow-y-auto overflow-x-hidden">
-      <div className="px-3 py-2 space-y-3">
+      <div className="px-3 py-2 space-y-2">
         {/* Professional Header */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <div className="flex justify-between items-start mb-3">
+          <div className="flex justify-between items-start mb-2">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Document Management</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Document Management</h1>
               <p className="text-sm text-gray-600 mt-1">Manage and organize all project documents in one place</p>
             </div>
           </div>
 
           {/* Tabs */}
-          <div className="border-b border-gray-200 mb-3">
-            <nav className="-mb-px flex space-x-8">
+          <div className="border-b border-gray-200 mb-2">
+            <nav className="-mb-px flex space-x-3">
               <button
                 onClick={() => setActiveTab('all')}
                 className={`${activeTab === 'all'
@@ -425,7 +385,7 @@ export default function DocumentsPage() {
                   } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm flex items-center`}
               >
                 My Approvals
-                <span className="ml-2 bg-red-100 text-red-600 py-0.5 px-2 rounded-full text-xs">
+                <span className="ml-2 bg-red-100 text-red-600 py-0.5 px-1.5 rounded text-xs">
                   {mockDocuments.filter(d => d.status === 'Under Review').length}
                 </span>
               </button>
@@ -436,12 +396,11 @@ export default function DocumentsPage() {
           <div className="flex flex-wrap gap-3">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button
-                  className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                <Button
                 >
-                  <Upload className="h-4 w-4" />
+                  <Upload />
                   <span>Upload Document</span>
-                </button>
+                </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="w-56">
                 <DropdownMenuLabel>Select Document Type</DropdownMenuLabel>
@@ -471,48 +430,36 @@ export default function DocumentsPage() {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-            <button
+            <Button
               onClick={() => setShowCreateFolderModal(true)}
-              className="flex items-center space-x-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-colors"
             >
-              <FolderInput className="h-4 w-4" />
+              <FolderInput />
               <span>Create Folder</span>
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => setShowSearchModal(true)}
-              className="flex items-center space-x-2 px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 transition-colors"
             >
-              <FileSearch className="h-4 w-4" />
+              <FileSearch />
               <span>Advanced Search</span>
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => setShowFilterModal(true)}
-              className="flex items-center space-x-2 px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 transition-colors"
             >
-              <Filter className="h-4 w-4" />
+              <Filter />
               <span>Filter</span>
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => setShowBulkDownloadModal(true)}
-              className="flex items-center space-x-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors"
             >
-              <Archive className="h-4 w-4" />
+              <Archive />
               <span>Bulk Download</span>
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => setShowTagModal(true)}
-              className="flex items-center space-x-2 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors"
             >
-              <Tag className="h-4 w-4" />
+              <Tag />
               <span>Tag Selected</span>
-            </button>
-            <button
-              onClick={handleExport}
-              className="flex items-center space-x-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
-            >
-              <Download className="h-4 w-4" />
-              <span>Export</span>
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -522,45 +469,45 @@ export default function DocumentsPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Total Documents</p>
-                <p className="text-2xl font-bold text-gray-900">{stats.totalDocuments}</p>
+                <p className="text-xl font-semibold text-gray-900">{stats.totalDocuments}</p>
               </div>
-              <FileText className="h-8 w-8 text-blue-600" />
+              <FileText className="h-5 w-5 text-blue-600" />
             </div>
           </div>
           <div className="bg-white p-3 rounded-lg border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Approved</p>
-                <p className="text-2xl font-bold text-green-600">{stats.approved}</p>
+                <p className="text-xl font-semibold text-green-600">{stats.approved}</p>
               </div>
-              <FileText className="h-8 w-8 text-green-600" />
+              <FileText className="h-5 w-5 text-green-600" />
             </div>
           </div>
           <div className="bg-white p-3 rounded-lg border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Pending Review</p>
-                <p className="text-2xl font-bold text-blue-600">{stats.pending}</p>
+                <p className="text-xl font-semibold text-gray-900">{stats.pending}</p>
               </div>
-              <FileText className="h-8 w-8 text-blue-600" />
+              <FileText className="h-5 w-5 text-blue-600" />
             </div>
           </div>
           <div className="bg-white p-3 rounded-lg border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Draft</p>
-                <p className="text-2xl font-bold text-yellow-600">{stats.draft}</p>
+                <p className="text-xl font-semibold text-yellow-600">{stats.draft}</p>
               </div>
-              <FileText className="h-8 w-8 text-yellow-600" />
+              <FileText className="h-5 w-5 text-yellow-600" />
             </div>
           </div>
           <div className="bg-white p-3 rounded-lg border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Total Size</p>
-                <p className="text-2xl font-bold text-purple-600">{stats.totalSize} MB</p>
+                <p className="text-xl font-semibold text-gray-900">{stats.totalSize} MB</p>
               </div>
-              <Folder className="h-8 w-8 text-purple-600" />
+              <Folder className="h-5 w-5 text-purple-600" />
             </div>
           </div>
         </div>
@@ -571,13 +518,13 @@ export default function DocumentsPage() {
             <div className="md:col-span-2">
               <label className="block text-sm font-medium text-gray-700 mb-1">Search</label>
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                 <input
                   type="text"
                   placeholder="Search documents, tags, projects..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -586,7 +533,7 @@ export default function DocumentsPage() {
               <select
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm font-medium"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Types</option>
                 <option value="Drawing">Drawings</option>
@@ -601,7 +548,7 @@ export default function DocumentsPage() {
               <select
                 value={filterCategory}
                 onChange={(e) => setFilterCategory(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm font-medium"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Categories</option>
                 {[...new Set(mockDocuments.map((d) => d.category).filter(Boolean))].sort().map((c) => (
@@ -614,7 +561,7 @@ export default function DocumentsPage() {
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Status</option>
                 <option value="Draft">Draft</option>
@@ -629,7 +576,7 @@ export default function DocumentsPage() {
               <select
                 value={filterProject}
                 onChange={(e) => setFilterProject(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Projects</option>
                 {uniqueProjects.map((project) => (
@@ -646,7 +593,7 @@ export default function DocumentsPage() {
         <div className="flex justify-between items-center">
           <div>
             {selectedDocuments.length > 0 && (
-              <div className="flex items-center gap-3 bg-blue-50 border border-blue-200 rounded-lg px-4 py-2">
+              <div className="flex items-center gap-3 bg-blue-50 border border-blue-200 rounded-lg px-3 py-2">
                 <span className="text-sm font-medium text-blue-700">
                   {selectedDocuments.length} document{selectedDocuments.length > 1 ? 's' : ''} selected
                 </span>
@@ -681,47 +628,47 @@ export default function DocumentsPage() {
         {viewMode === 'list' && (
           <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50 border-b border-gray-200">
+              <DataGrid search={false} emptyText={null}>
+                <thead>
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th>
                       <input
                         type="checkbox"
-                        checked={selectedDocuments.length === paginatedDocuments.length && paginatedDocuments.length > 0}
+                        checked={selectedDocuments.length === filteredDocuments.length && filteredDocuments.length > 0}
                         onChange={(e) => {
                           if (e.target.checked) {
-                            setSelectedDocuments(paginatedDocuments);
+                            setSelectedDocuments(filteredDocuments);
                           } else {
                             setSelectedDocuments([]);
                           }
                         }}
-                        className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                        className="h-4 w-4 rounded border-gray-300 text-blue-600"
                       />
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th>
                       Document
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th>
                       Project
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th>
                       Type / Category
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th>
                       Version / Date
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th>
                       Status
                     </th>
-                    <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="text-center">
                       Actions
                     </th>
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
-                  {paginatedDocuments.map((doc) => (
+                <tbody>
+                  {filteredDocuments.map((doc) => (
                     <tr key={doc.id} className={`hover:bg-gray-50 ${selectedDocuments.some(d => d.id === doc.id) ? 'bg-blue-50' : ''}`}>
-                      <td className="px-4 py-4" onClick={(e) => e.stopPropagation()}>
+                      <td onClick={(e) => e.stopPropagation()}>
                         <input
                           type="checkbox"
                           checked={selectedDocuments.some(d => d.id === doc.id)}
@@ -736,158 +683,138 @@ export default function DocumentsPage() {
                               }
                             });
                           }}
-                          className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                          className="h-4 w-4 rounded border-gray-300 text-blue-600 cursor-pointer"
                         />
                       </td>
-                      <td className="px-4 py-4">
+                      <td>
                         <div className="flex items-center space-x-3">
-                          <span className="text-2xl">{getTypeIcon(doc.documentType)}</span>
                           <div>
-                            <div className="text-sm font-medium text-gray-900">{doc.documentName}</div>
+                            <div className="font-medium text-gray-900">{doc.documentName}</div>
                             <div className="text-xs text-gray-500">{doc.documentNumber}</div>
                             <div className="text-xs text-gray-500">{doc.fileSize} • {doc.fileFormat}</div>
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-4">
-                        <div className="text-sm text-gray-900">{doc.projectId}</div>
+                      <td>
+                        <div className="text-gray-900">{doc.projectId}</div>
                         <div className="text-xs text-gray-500">{doc.projectName}</div>
                       </td>
-                      <td className="px-4 py-4">
-                        <div className="text-sm text-gray-900">{doc.documentType}</div>
+                      <td>
+                        <div className="text-gray-900">{doc.documentType}</div>
                         <div className="text-xs text-gray-500">{doc.category}</div>
                       </td>
-                      <td className="px-4 py-4">
-                        <div className="text-sm text-gray-900">v{doc.version}</div>
+                      <td>
+                        <div className="text-gray-900">v{doc.version}</div>
                         <div className="text-xs text-gray-500">{doc.uploadDate}</div>
                         <div className="text-xs text-gray-500">by {doc.uploadedBy}</div>
                       </td>
-                      <td className="px-4 py-4">
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(doc.status)}`}>
+                      <td>
+                        <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(doc.status)}`}>
                           {doc.status}
                         </span>
                         <div className={`text-xs mt-1 ${getAccessLevelColor(doc.accessLevel)}`}>
                           {doc.accessLevel}
                         </div>
                       </td>
-                      <td className="px-4 py-4">
+                      <td>
                         <div className="flex flex-col items-center space-y-2">
                           {/* First row - 5 buttons */}
                           <div className="flex items-center space-x-1">
-                            <button
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={() => openPreviewModal(doc)}
-                              className="p-1.5 rounded hover:bg-violet-50 text-violet-600 hover:text-violet-800 transition-colors"
+                              className="h-7 w-7"
                               title="Preview"
                             >
-                              <Eye className="h-4 w-4" />
-                            </button>
-                            <button
+                              <Eye />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={() => openDetailsModal(doc)}
-                              className="p-1.5 rounded hover:bg-slate-50 text-slate-600 hover:text-slate-800 transition-colors"
+                              className="h-7 w-7"
                               title="View Details"
                             >
-                              <FileText className="h-4 w-4" />
-                            </button>
-                            <button
+                              <FileText />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={() => openEditModal(doc)}
-                              className="p-1.5 rounded hover:bg-green-50 text-green-600 hover:text-green-800 transition-colors"
+                              className="h-7 w-7"
                               title="Edit"
                             >
-                              <Edit className="h-4 w-4" />
-                            </button>
-                            <button
+                              <Edit />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={() => openShareModal(doc)}
-                              className="p-1.5 rounded hover:bg-purple-50 text-purple-600 hover:text-purple-800 transition-colors"
+                              className="h-7 w-7"
                               title="Share"
                             >
-                              <Share2 className="h-4 w-4" />
-                            </button>
-                            <button
+                              <Share2 />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={() => downloadDocument(doc)}
                               disabled={!doc.attachmentId}
-                              className="p-1.5 rounded hover:bg-blue-50 text-blue-600 hover:text-blue-800 transition-colors disabled:opacity-40"
+                              className="h-7 w-7"
                               title={doc.attachmentId ? 'Download' : 'No file uploaded'}
                             >
-                              <Download className="h-4 w-4" />
-                            </button>
+                              <Download />
+                            </Button>
                           </div>
                           {/* Second row - 4 buttons */}
                           <div className="flex items-center space-x-1">
-                            <button
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={() => openMoveModal(doc)}
-                              className="p-1.5 rounded hover:bg-orange-50 text-orange-600 hover:text-orange-800 transition-colors"
+                              className="h-7 w-7"
                               title="Move"
                             >
-                              <FolderInput className="h-4 w-4" />
-                            </button>
-                            <button
+                              <FolderInput />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={() => openPermissionsModal(doc)}
-                              className="p-1.5 rounded hover:bg-indigo-50 text-indigo-600 hover:text-indigo-800 transition-colors"
+                              className="h-7 w-7"
                               title="Permissions"
                             >
-                              <Lock className="h-4 w-4" />
-                            </button>
-                            <button
+                              <Lock />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={() => openVersionHistoryModal(doc)}
-                              className="p-1.5 rounded hover:bg-yellow-50 text-yellow-600 hover:text-yellow-800 transition-colors"
+                              className="h-7 w-7"
                               title="Version History"
                             >
-                              <Clock className="h-4 w-4" />
-                            </button>
-                            <button
+                              <Clock />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={() => openDeleteModal(doc)}
-                              className="p-1.5 rounded hover:bg-red-50 text-red-600 hover:text-red-800 transition-colors"
+                              className="text-red-700 h-7 w-7"
                               title="Delete"
                             >
-                              <Trash2 className="h-4 w-4" />
-                            </button>
+                              <Trash2 />
+                            </Button>
                           </div>
                         </div>
                       </td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
 
             {/* Pagination */}
-            <div className="bg-gray-50 px-4 py-3 border-t border-gray-200">
-              <div className="flex items-center justify-between">
-                <div className="text-sm text-gray-700">
-                  Showing <span className="font-medium">{startIndex + 1}</span> to{' '}
-                  <span className="font-medium">{Math.min(startIndex + itemsPerPage, filteredDocuments.length)}</span> of{' '}
-                  <span className="font-medium">{filteredDocuments.length}</span> documents
-                </div>
-                <div className="flex space-x-2">
-                  <button
-                    onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-                    disabled={currentPage === 1}
-                    className="px-3 py-1 border border-gray-300 rounded-md bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    Previous
-                  </button>
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                    <button
-                      key={page}
-                      onClick={() => setCurrentPage(page)}
-                      className={`px-3 py-1 border rounded-md text-sm font-medium ${currentPage === page
-                        ? 'bg-blue-600 text-white border-blue-600'
-                        : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
-                        }`}
-                    >
-                      {page}
-                    </button>
-                  ))}
-                  <button
-                    onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-                    disabled={currentPage === totalPages}
-                    className="px-3 py-1 border border-gray-300 rounded-md bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    Next
-                  </button>
-                </div>
-              </div>
-            </div>
           </div>
         )}
 
@@ -895,8 +822,8 @@ export default function DocumentsPage() {
         {viewMode === 'grid' && (
           <div>
             <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-2">
-              {paginatedDocuments.map((doc) => (
-                <div key={doc.id} className={`bg-white rounded-lg border ${selectedDocuments.some(d => d.id === doc.id) ? 'border-blue-500 bg-blue-50' : 'border-gray-200'} p-3 hover:shadow-lg transition-shadow cursor-pointer relative`}>
+              {filteredDocuments.map((doc) => (
+                <div key={doc.id} className={`bg-white rounded-lg border ${selectedDocuments.some(d => d.id === doc.id) ? 'border-blue-500 bg-blue-50' : 'border-gray-200'} p-3 cursor-pointer relative`}>
                   <div className="absolute top-2 left-2" onClick={(e) => e.stopPropagation()}>
                     <input
                       type="checkbox"
@@ -913,69 +840,75 @@ export default function DocumentsPage() {
                           }
                         });
                       }}
-                      className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                      className="h-4 w-4 rounded border-gray-300 text-blue-600 cursor-pointer"
                     />
                   </div>
                   <div className="flex flex-col items-center text-center">
-                    <span className="text-5xl mb-3">{getTypeIcon(doc.documentType)}</span>
                     <h3 className="text-sm font-medium text-gray-900 line-clamp-2 mb-2">{doc.documentName}</h3>
                     <p className="text-xs text-gray-500 mb-2">{doc.documentNumber}</p>
-                    <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium mb-2 ${getStatusColor(doc.status)}`}>
+                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium mb-2 ${getStatusColor(doc.status)}`}>
                       {doc.status}
                     </span>
                     <p className="text-xs text-gray-500">{doc.fileSize} • {doc.fileFormat}</p>
                     <p className="text-xs text-gray-500">v{doc.version}</p>
 
                     {/* Action Buttons */}
-                    <div className="flex flex-col items-center space-y-2 mt-4 w-full">
+                    <div className="flex flex-col items-center space-y-2 mt-3 w-full">
                       {/* First row - 3 buttons */}
                       <div className="flex items-center space-x-1">
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => openPreviewModal(doc)}
-                          className="p-2 rounded hover:bg-violet-50 text-violet-600 hover:text-violet-800 transition-colors"
                           title="Preview"
                         >
-                          <Eye className="h-4 w-4" />
-                        </button>
-                        <button
+                          <Eye />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => downloadDocument(doc)}
                           disabled={!doc.attachmentId}
-                          className="p-2 rounded hover:bg-blue-50 text-blue-600 hover:text-blue-800 transition-colors disabled:opacity-40"
                           title={doc.attachmentId ? 'Download' : 'No file uploaded'}
                         >
-                          <Download className="h-4 w-4" />
-                        </button>
-                        <button
+                          <Download />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => openShareModal(doc)}
-                          className="p-2 rounded hover:bg-purple-50 text-purple-600 hover:text-purple-800 transition-colors"
                           title="Share"
                         >
-                          <Share2 className="h-4 w-4" />
-                        </button>
+                          <Share2 />
+                        </Button>
                       </div>
                       {/* Second row - 3 buttons */}
                       <div className="flex items-center space-x-1">
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => openEditModal(doc)}
-                          className="p-2 rounded hover:bg-green-50 text-green-600 hover:text-green-800 transition-colors"
                           title="Edit"
                         >
-                          <Edit className="h-4 w-4" />
-                        </button>
-                        <button
+                          <Edit />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => openMoveModal(doc)}
-                          className="p-2 rounded hover:bg-orange-50 text-orange-600 hover:text-orange-800 transition-colors"
                           title="Move"
                         >
-                          <FolderInput className="h-4 w-4" />
-                        </button>
-                        <button
+                          <FolderInput />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => openDeleteModal(doc)}
-                          className="p-2 rounded hover:bg-red-50 text-red-600 hover:text-red-800 transition-colors"
+                          className="text-red-700"
                           title="Delete"
                         >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
+                          <Trash2 />
+                        </Button>
                       </div>
                     </div>
                   </div>
@@ -984,36 +917,6 @@ export default function DocumentsPage() {
             </div>
 
             {/* Pagination for Grid View */}
-            <div className="mt-6 flex justify-center">
-              <div className="flex space-x-2">
-                <button
-                  onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-                  disabled={currentPage === 1}
-                  className="px-3 py-1 border border-gray-300 rounded-md bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
-                >
-                  Previous
-                </button>
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                  <button
-                    key={page}
-                    onClick={() => setCurrentPage(page)}
-                    className={`px-3 py-1 border rounded-md text-sm font-medium ${currentPage === page
-                      ? 'bg-blue-600 text-white border-blue-600'
-                      : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
-                      }`}
-                  >
-                    {page}
-                  </button>
-                ))}
-                <button
-                  onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-                  disabled={currentPage === totalPages}
-                  className="px-3 py-1 border border-gray-300 rounded-md bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
-                >
-                  Next
-                </button>
-              </div>
-            </div>
           </div>
         )}
 

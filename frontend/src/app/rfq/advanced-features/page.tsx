@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Users, Award, BarChart3, GitBranch, FileText, FileSignature, Rocket, Send, Trophy } from 'lucide-react'
+import { Users, Award, BarChart3, GitBranch, FileText, FileSignature, Send, Trophy } from 'lucide-react';
 
 import {
   VendorCollaboration,
@@ -80,13 +80,12 @@ export default function RFQAdvancedFeatures() {
   const ActiveComponent = tabs.find(t => t.id === activeTab)?.component || VendorCollaboration
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-cyan-50">
-      <div className="space-y-3">
-        <div className="bg-white shadow-lg p-3">
+    <div className="min-h-screen">
+      <div className="space-y-2">
+        <div className="bg-white p-3">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center gap-3">
-                <Rocket className="h-10 w-10 text-blue-600" />
+              <h1 className="text-xl font-semibold text-gray-900 mb-2 flex items-center gap-3">
                 RFQ Advanced Features
               </h1>
               <p className="text-gray-600">
@@ -96,9 +95,9 @@ export default function RFQAdvancedFeatures() {
           </div>
         </div>
 
-        <div className="bg-white shadow-lg p-3">
+        <div className="bg-white p-3">
           {rfqLoading ? (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
               {[0, 1, 2, 3].map((i) => (
                 <div key={i} className="h-20 bg-gray-100 rounded-lg animate-pulse" />
               ))}
@@ -108,36 +107,36 @@ export default function RFQAdvancedFeatures() {
               Unable to load live RFQ overview. {rfqError}
             </div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
               <div className="rounded-lg border border-gray-200 p-3">
                 <div className="flex items-center gap-2 text-gray-500 text-xs font-medium">
                   <FileText className="h-4 w-4" /> Total RFQs
                 </div>
-                <div className="mt-1 text-2xl font-bold text-gray-900">{(rfqStats.total ?? 0).toLocaleString()}</div>
+                <div className="mt-1 text-xl font-semibold text-gray-900">{(rfqStats.total ?? 0).toLocaleString()}</div>
               </div>
               <div className="rounded-lg border border-gray-200 p-3">
                 <div className="flex items-center gap-2 text-gray-500 text-xs font-medium">
                   <Send className="h-4 w-4" /> Active
                 </div>
-                <div className="mt-1 text-2xl font-bold text-gray-900">{(rfqStats.active ?? 0).toLocaleString()}</div>
+                <div className="mt-1 text-xl font-semibold text-gray-900">{(rfqStats.active ?? 0).toLocaleString()}</div>
               </div>
               <div className="rounded-lg border border-gray-200 p-3">
                 <div className="flex items-center gap-2 text-gray-500 text-xs font-medium">
                   <Users className="h-4 w-4" /> Vendor Responses
                 </div>
-                <div className="mt-1 text-2xl font-bold text-gray-900">{(rfqStats.responses ?? 0).toLocaleString()}</div>
+                <div className="mt-1 text-xl font-semibold text-gray-900">{(rfqStats.responses ?? 0).toLocaleString()}</div>
               </div>
               <div className="rounded-lg border border-gray-200 p-3">
                 <div className="flex items-center gap-2 text-gray-500 text-xs font-medium">
                   <Trophy className="h-4 w-4" /> Awarded
                 </div>
-                <div className="mt-1 text-2xl font-bold text-gray-900">{(rfqStats.awarded ?? 0).toLocaleString()}</div>
+                <div className="mt-1 text-xl font-semibold text-gray-900">{(rfqStats.awarded ?? 0).toLocaleString()}</div>
               </div>
             </div>
           )}
         </div>
 
-        <div className="bg-white shadow-md">
+        <div className="bg-white">
           <div className="flex overflow-x-auto">
             {tabs.map((tab) => {
               const Icon = tab.icon
@@ -145,13 +144,13 @@ export default function RFQAdvancedFeatures() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center gap-2 px-3 py-2 font-medium transition-all whitespace-nowrap border-b-2 ${
+                  className={`flex items-center gap-2 px-3 py-2 font-medium whitespace-nowrap border-b-2 ${
                     activeTab === tab.id
                       ? 'border-blue-600 text-blue-600 bg-blue-50'
                       : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50'
                   }`}
                 >
-                  <Icon className="h-5 w-5" />
+                  <Icon className="h-4 w-4" />
                   {tab.label}
                 </button>
               )
@@ -159,13 +158,13 @@ export default function RFQAdvancedFeatures() {
           </div>
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           {rfqLoading ? null : rfqError ? null : (
             <ActiveComponent rfqs={rfqs} reload={() => setReloadTick((t) => t + 1)} />
           )}
         </div>
 
-        <div className="bg-white shadow-lg p-3 text-center">
+        <div className="bg-white p-3 text-center">
           <p className="text-sm text-gray-600">
             RFQ Advanced Features • Vendor portals, weighted scoring, bid analytics, awards, RFQ history, and contract generation
           </p>

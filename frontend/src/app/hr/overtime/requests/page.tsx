@@ -1,8 +1,9 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
-import { Clock, Plus, Search, Filter, Calendar, AlertCircle, CheckCircle, XCircle, TrendingUp } from 'lucide-react';
+import { Clock, Plus, Search, Filter, AlertCircle, CheckCircle, XCircle, TrendingUp } from 'lucide-react';
 import DataTable from '@/components/DataTable';
 import StatusBadge, { BadgeStatus } from '@/components/StatusBadge';
 import { NewOvertimeRequestModal } from '@/components/hr/NewOvertimeRequestModal';
@@ -145,7 +146,7 @@ export default function OvertimeRequestsPage() {
         <div className="text-sm">
           <div className="flex items-center gap-1 text-blue-700">
             <Clock className="w-4 h-4" />
-            <span className="font-bold">{v} hrs</span>
+            <span className="font-semibold">{v} hrs</span>
           </div>
           <div className="text-xs text-gray-500">Regular: {row.regularHours} hrs</div>
         </div>
@@ -171,91 +172,90 @@ export default function OvertimeRequestsPage() {
   ];
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <Clock className="h-8 w-8 text-blue-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Overtime Requests
         </h1>
         <p className="text-gray-600 mt-2">Manage and track overtime work requests</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading overtime requests…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-3">
-        <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
+      <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Requests</p>
-              <p className="text-2xl font-bold text-blue-600">{stats.total}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.total}</p>
             </div>
-            <Clock className="h-10 w-10 text-blue-400" />
+            <Clock className="h-5 w-5 text-blue-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-yellow-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Pending</p>
-              <p className="text-2xl font-bold text-yellow-600">{stats.pending}</p>
+              <p className="text-xl font-semibold text-yellow-600">{stats.pending}</p>
             </div>
-            <AlertCircle className="h-10 w-10 text-yellow-400" />
+            <AlertCircle className="h-5 w-5 text-yellow-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-green-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Approved</p>
-              <p className="text-2xl font-bold text-green-600">{stats.approved}</p>
+              <p className="text-xl font-semibold text-green-600">{stats.approved}</p>
             </div>
-            <CheckCircle className="h-10 w-10 text-green-400" />
+            <CheckCircle className="h-5 w-5 text-green-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-red-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Rejected</p>
-              <p className="text-2xl font-bold text-red-600">{stats.rejected}</p>
+              <p className="text-xl font-semibold text-red-600">{stats.rejected}</p>
             </div>
-            <XCircle className="h-10 w-10 text-red-400" />
+            <XCircle className="h-5 w-5 text-red-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-indigo-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Hours</p>
-              <p className="text-2xl font-bold text-indigo-600">{stats.totalHours}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.totalHours}</p>
             </div>
-            <TrendingUp className="h-10 w-10 text-indigo-400" />
+            <TrendingUp className="h-5 w-5 text-indigo-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-green-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Amount</p>
-              <p className="text-xl font-bold text-green-600">₹{(stats.totalAmount ?? 0).toLocaleString('en-IN')}</p>
+              <p className="text-xl font-semibold text-green-600">₹{(stats.totalAmount ?? 0).toLocaleString('en-IN')}</p>
             </div>
-            <TrendingUp className="h-10 w-10 text-green-400" />
+            <TrendingUp className="h-5 w-5 text-green-400" />
           </div>
         </div>
       </div>
 
       {/* Pending Alert */}
       {stats.pending > 0 && (
-        <div className="bg-yellow-50 border-l-4 border-yellow-500 rounded-lg p-3 mb-3">
+        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-2">
           <div className="flex items-center gap-3">
-            <AlertCircle className="w-6 h-6 text-yellow-600" />
+            <AlertCircle className="w-4 h-4 text-yellow-600" />
             <div>
               <h3 className="font-semibold text-yellow-900">Pending Approval</h3>
               <p className="text-sm text-yellow-700">{stats.pending} overtime request{stats.pending > 1 ? 's' : ''} awaiting approval.</p>
@@ -265,16 +265,16 @@ export default function OvertimeRequestsPage() {
       )}
 
       {/* Action Bar */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
             <input
               type="text"
               placeholder="Search by employee, code, or request ID..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <button
@@ -286,23 +286,22 @@ export default function OvertimeRequestsPage() {
             <Filter className="h-4 w-4" />
             Filters
           </button>
-          <button
+          <Button
             onClick={() => setShowRequestModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
-            <Plus className="h-4 w-4" />
+            <Plus />
             New Request
-          </button>
+          </Button>
         </div>
 
         {showFilters && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-4 pt-4 border-t">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3 pt-3 border-t">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>
               <select
                 value={selectedStatus}
                 onChange={(e) => setSelectedStatus(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Statuses</option>
                 <option value="pending">Pending</option>
@@ -315,7 +314,7 @@ export default function OvertimeRequestsPage() {
               <select
                 value={selectedDepartment}
                 onChange={(e) => setSelectedDepartment(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Departments</option>
                 <option value="Production">Production</option>

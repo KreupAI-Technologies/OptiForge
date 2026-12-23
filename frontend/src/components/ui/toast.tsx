@@ -136,11 +136,7 @@ const ToastItem: React.FC<ToastItemProps> = ({ toast, onRemove }) => {
   return (
     <div
       role={toast.variant === 'error' ? 'alert' : 'status'}
-      className={`
-        flex items-start gap-3 p-3 rounded-lg border shadow-lg
-        ${config.bgColor} ${config.borderColor}
-        animate-in slide-in-from-right-full duration-300
-      `}
+      className={`flex items-start gap-3 p-3 rounded-lg border ${config.bgColor} ${config.borderColor} animate-in slide-in-from-right-full duration-300`}
     >
       <Icon className={`h-5 w-5 ${config.iconColor} flex-shrink-0 mt-0.5`} />
       <div className="flex-1 min-w-0">

@@ -1,10 +1,11 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Download, Plus, RefreshCw, Search, UserPlus } from 'lucide-react';
+import { Plus, RefreshCw, Search } from 'lucide-react';
 import apiClient from '@/lib/api-client';
-import { exportToCsv } from '@/lib/export';
 import {
   Onboarding,
   OnboardingStage,
@@ -136,32 +137,23 @@ export default function OnboardingBoard({
   };
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="p-3 space-y-3">
       <div className="flex flex-wrap justify-between items-center gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2"><UserPlus className="h-6 w-6 text-blue-600" /> {title}</h1>
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2"> {title}</h1>
           {subtitle && <p className="text-sm text-gray-500">{subtitle}</p>}
         </div>
         <div className="flex gap-2">
-          <Link href="/hr/recruitment/offers" className="px-3 py-2 rounded-lg border text-sm">Offers</Link>
-          <button onClick={() => load()} className="px-3 py-2 rounded-lg border text-sm flex items-center gap-1"><RefreshCw className="h-4 w-4" /> Refresh</button>
-          <button
-            onClick={() => exportToCsv('onboarding', shown.map((r) => ({
-              Number: r.onboardingNumber, Joiner: r.candidateName, Email: r.candidateEmail, 'Expected joining': day(r.expectedJoiningDate),
-              Joined: day(r.actualJoiningDate), Stage: STAGE_LABEL[r.currentStage], Status: STATUS_LABEL[r.status], 'Done %': r.completionPercentage,
-            })))}
-            className="px-3 py-2 rounded-lg border text-sm flex items-center gap-1"
-          >
-            <Download className="h-4 w-4" /> Export
-          </button>
+          <Link href="/hr/recruitment/offers" className={buttonVariants({ variant: 'outline' })}>Offers</Link>
+          <Button variant="outline" onClick={() => load()}><RefreshCw /> Refresh</Button>
           {allowNew && (
-            <button onClick={() => setAdding(true)} className="px-3 py-2 rounded-lg bg-blue-600 text-white text-sm flex items-center gap-1"><Plus className="h-4 w-4" /> Start onboarding</button>
+            <Button onClick={() => setAdding(true)}><Plus /> Start onboarding</Button>
           )}
         </div>
       </div>
 
       {summary && (
-        <div className="grid grid-cols-2 md:grid-cols-7 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-7 gap-2">
           {[
             ['In progress', summary.inProgress],
             ['Pre-joining', summary.preJoining],
@@ -173,7 +165,7 @@ export default function OnboardingBoard({
           ].map(([l, v]) => (
             <div key={l as string} className="bg-white border rounded-lg p-3">
               <p className="text-xs text-gray-500">{l}</p>
-              <p className="text-2xl font-semibold text-gray-900">{v}</p>
+              <p className="text-xl font-semibold text-gray-900">{v}</p>
             </div>
           ))}
         </div>
@@ -194,36 +186,36 @@ export default function OnboardingBoard({
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
 
-      <div className="flex gap-4 items-start">
+      <div className="flex gap-3 items-start">
         <div className="flex-1 bg-white border rounded-lg overflow-x-auto">
-          <table className="min-w-full text-sm">
-            <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500">
+          <DataGrid search={false}>
+            <thead className="text-gray-500">
               <tr>
-                <th className="px-3 py-2">Joiner</th>
-                <th className="px-3 py-2">Joining</th>
-                <th className="px-3 py-2">{focus?.length ? 'This step' : 'Stage'}</th>
-                <th className="px-3 py-2">Progress</th>
-                <th className="px-3 py-2">Status</th>
+                <th>Joiner</th>
+                <th>Joining</th>
+                <th>{focus?.length ? 'This step' : 'Stage'}</th>
+                <th>Progress</th>
+                <th>Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y">
+            <tbody>
               {loading && !rows.length ? (
-                <tr><td colSpan={5} className="px-3 py-6 text-center text-gray-500">Loading…</td></tr>
+                <tr><td colSpan={5} className="text-center text-gray-500">Loading…</td></tr>
               ) : !shown.length ? (
-                <tr><td colSpan={5} className="px-3 py-6 text-center text-gray-500">No joiners here. Hiring a candidate starts onboarding.</td></tr>
+                <tr><td colSpan={5} className="text-center text-gray-500">No joiners here. Hiring a candidate starts onboarding.</td></tr>
               ) : (
                 shown.map((r) => (
                   <tr key={r.id} onClick={() => setSelected(r)} className={`cursor-pointer hover:bg-blue-50 ${selected?.id === r.id ? 'bg-blue-50' : ''}`}>
-                    <td className="px-3 py-2"><p className="font-medium text-gray-900">{r.candidateName}</p><p className="text-xs text-gray-500">{r.onboardingNumber}</p></td>
-                    <td className="px-3 py-2">{day(r.actualJoiningDate ?? r.expectedJoiningDate)}<p className="text-xs text-gray-500">{r.actualJoiningDate ? 'joined' : 'expected'}</p></td>
-                    <td className="px-3 py-2 text-xs">{focusState(r)}</td>
-                    <td className="px-3 py-2 w-32"><div className="h-2 bg-gray-100 rounded"><div className="h-2 bg-blue-600 rounded" style={{ width: `${r.completionPercentage}%` }} /></div><p className="text-xs text-gray-500">{r.completionPercentage}%</p></td>
-                    <td className="px-3 py-2"><Badge value={STATUS_LABEL[r.status] ?? r.status} /></td>
+                    <td><p className="font-medium text-gray-900">{r.candidateName}</p><p className="text-xs text-gray-500">{r.onboardingNumber}</p></td>
+                    <td>{day(r.actualJoiningDate ?? r.expectedJoiningDate)}<p className="text-xs text-gray-500">{r.actualJoiningDate ? 'joined' : 'expected'}</p></td>
+                    <td>{focusState(r)}</td>
+                    <td className="w-32"><div className="h-2 bg-gray-100 rounded"><div className="h-2 bg-blue-600 rounded" style={{ width: `${r.completionPercentage}%` }} /></div><p className="text-xs text-gray-500">{r.completionPercentage}%</p></td>
+                    <td><Badge value={STATUS_LABEL[r.status] ?? r.status} /></td>
                   </tr>
                 ))
               )}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
         {selected && <OnboardingDetail key={selected.id} p={selected} focus={focus} onChange={changed} onClose={() => setSelected(null)} />}
       </div>

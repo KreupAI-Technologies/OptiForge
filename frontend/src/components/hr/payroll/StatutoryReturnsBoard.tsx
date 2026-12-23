@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Download, Plus, RefreshCw, X } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
@@ -105,22 +107,22 @@ export default function StatutoryReturnsBoard({ kind, title, subtitle }: { kind:
   const late = rows.filter((r) => r.details?.late).length;
 
   return (
-    <div className="w-full h-full px-3 py-2 space-y-3">
+    <div className="w-full h-full px-3 py-2 space-y-2">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
+          <h1 className="text-xl font-semibold text-gray-900">{title}</h1>
           <p className="text-sm text-gray-600">{subtitle}</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={load} className="px-3 py-2 text-sm border rounded-lg flex items-center gap-1">
-            <RefreshCw className="h-4 w-4" /> Refresh
-          </button>
-          <button onClick={handleExport} className="px-3 py-2 text-sm border rounded-lg flex items-center gap-1">
-            <Download className="h-4 w-4" /> Export
-          </button>
-          <button onClick={() => setDialog({ kind: 'generate' })} className="px-3 py-2 text-sm rounded-lg bg-blue-600 text-white flex items-center gap-1">
-            <Plus className="h-4 w-4" /> Prepare return
-          </button>
+          <Button variant="outline" onClick={load}>
+            <RefreshCw /> Refresh
+          </Button>
+          <Button variant="outline" onClick={handleExport}>
+            <Download /> Export
+          </Button>
+          <Button onClick={() => setDialog({ kind: 'generate' })}>
+            <Plus /> Prepare return
+          </Button>
         </div>
       </div>
 
@@ -135,75 +137,75 @@ export default function StatutoryReturnsBoard({ kind, title, subtitle }: { kind:
       {notice && <div className="p-2 text-sm rounded bg-green-50 text-green-700 border border-green-200">{notice}</div>}
 
       <div className="bg-white border rounded-lg overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-left text-gray-600">
+        <DataGrid>
+          <thead className="text-gray-600">
             <tr>
-              <th className="px-3 py-2">Period</th>
-              <th className="px-3 py-2 text-right">Employees</th>
-              <th className="px-3 py-2 text-right">Wages</th>
-              <th className="px-3 py-2 text-right">{L.employee}</th>
-              {L.employer && <th className="px-3 py-2 text-right">{L.employer}</th>}
-              <th className="px-3 py-2 text-right">Total</th>
-              <th className="px-3 py-2">Due</th>
-              <th className="px-3 py-2">Status</th>
-              <th className="px-3 py-2">Actions</th>
+              <th>Period</th>
+              <th className="text-right">Employees</th>
+              <th className="text-right">Wages</th>
+              <th className="text-right">{L.employee}</th>
+              {L.employer && <th className="text-right">{L.employer}</th>}
+              <th className="text-right">Total</th>
+              <th>Due</th>
+              <th>Status</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody>
             {loading && (
               <tr>
-                <td colSpan={9} className="px-3 py-6 text-center text-gray-500">Loading…</td>
+                <td colSpan={9} className="text-center text-gray-500">Loading…</td>
               </tr>
             )}
             {!loading && rows.length === 0 && (
               <tr>
-                <td colSpan={9} className="px-3 py-6 text-center text-gray-500">No returns yet. Prepare one for a month with approved payroll.</td>
+                <td colSpan={9} className="text-center text-gray-500">No returns yet. Prepare one for a month with approved payroll.</td>
               </tr>
             )}
             {rows.map((r) => {
               const d = r.details ?? {};
               return (
                 <tr key={r.id} className="border-t">
-                  <td className="px-3 py-2 font-medium">
+                  <td className="font-medium">
                     {d.month ? `${monthName(d.month)} ${d.year}` : r.period}
                     <div className="text-xs text-gray-500">{(d.payrolls ?? []).join(', ')}</div>
                   </td>
-                  <td className="px-3 py-2 text-right">{d.employees ?? 0}</td>
-                  <td className="px-3 py-2 text-right">{inr(d.wages)}</td>
-                  <td className="px-3 py-2 text-right">{inr(d.employeeShare)}</td>
-                  {L.employer && <td className="px-3 py-2 text-right">{inr(d.employerShare)}</td>}
-                  <td className="px-3 py-2 text-right font-medium">{inr(r.amount)}</td>
-                  <td className="px-3 py-2">{d.dueDate ?? '—'}</td>
-                  <td className="px-3 py-2">
+                  <td className="text-right">{d.employees ?? 0}</td>
+                  <td className="text-right">{inr(d.wages)}</td>
+                  <td className="text-right">{inr(d.employeeShare)}</td>
+                  {L.employer && <td className="text-right">{inr(d.employerShare)}</td>}
+                  <td className="text-right font-medium">{inr(r.amount)}</td>
+                  <td>{d.dueDate ?? '—'}</td>
+                  <td>
                     {r.status === 'filed' ? (
-                      <span className={`px-2 py-0.5 rounded-full text-xs ${d.late ? 'bg-amber-100 text-amber-800' : 'bg-green-100 text-green-800'}`}>
+                      <span className={`px-1.5 py-0.5 rounded text-xs ${d.late ? 'bg-amber-100 text-amber-800' : 'bg-green-100 text-green-800'}`}>
                         Filed {d.paidOn}
                         {d.late ? ' (late)' : ''}
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded-full text-xs bg-blue-100 text-blue-800">Ready to file</span>
+                      <span className="px-1.5 py-0.5 rounded text-xs bg-blue-100 text-blue-800">Ready to file</span>
                     )}
                     {d.challanNumber && <div className="text-xs text-gray-500 mt-1">Challan {d.challanNumber}</div>}
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex flex-wrap gap-1">
-                      <button className="px-2 py-1 text-xs border rounded" onClick={() => setOpen(r)}>
+                      <Button variant="outline" size="sm" onClick={() => setOpen(r)}>
                         Lines
-                      </button>
-                      <button className="px-2 py-1 text-xs border rounded" onClick={() => exportLines(r)}>
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={() => exportLines(r)}>
                         {L.file} file
-                      </button>
+                      </Button>
                       {r.status !== 'filed' && (
                         <>
-                          <button className="px-2 py-1 text-xs border rounded" onClick={() => regenerate(r)}>
+                          <Button variant="outline" size="sm" onClick={() => regenerate(r)}>
                             Recalculate
-                          </button>
-                          <button className="px-2 py-1 text-xs rounded bg-green-600 text-white" onClick={() => setDialog({ kind: 'file', row: r })}>
+                          </Button>
+                          <Button size="sm" onClick={() => setDialog({ kind: 'file', row: r })}>
                             Record filing
-                          </button>
-                          <button className="px-2 py-1 text-xs border rounded text-red-700" onClick={() => remove(r)}>
+                          </Button>
+                          <Button variant="outline" size="sm" className="text-red-700" onClick={() => remove(r)}>
                             Delete
-                          </button>
+                          </Button>
                         </>
                       )}
                     </div>
@@ -212,45 +214,45 @@ export default function StatutoryReturnsBoard({ kind, title, subtitle }: { kind:
               );
             })}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
 
       {open && (
-        <div className="fixed inset-0 bg-black/40 z-40 flex justify-end" role="dialog" aria-modal="true">
+        <div className="fixed inset-0 bg-gray-950/40 z-40 flex justify-end" role="dialog" aria-modal="true">
           <div className="bg-white w-full max-w-3xl h-full flex flex-col">
-            <div className="flex items-center justify-between px-4 py-3 border-b">
+            <div className="flex items-center justify-between px-3 py-2 border-b">
               <h2 className="font-semibold">
                 {L.name} · {open.period}
               </h2>
-              <button aria-label="Close" className="p-1 rounded hover:bg-gray-100" onClick={() => setOpen(null)}>
-                <X className="h-5 w-5" />
-              </button>
+              <Button variant="ghost" size="icon" aria-label="Close" onClick={() => setOpen(null)}>
+                <X />
+              </Button>
             </div>
             <div className="overflow-y-auto">
-              <table className="w-full text-sm">
-                <thead className="bg-gray-50 text-left text-gray-600">
+              <DataGrid emptyText={null}>
+                <thead className="text-gray-600">
                   <tr>
-                    <th className="px-3 py-2">Employee</th>
-                    {L.id && <th className="px-3 py-2">{L.id}</th>}
-                    <th className="px-3 py-2 text-right">Wage</th>
-                    <th className="px-3 py-2 text-right">{L.employee}</th>
-                    {L.employer && <th className="px-3 py-2 text-right">{L.employer}</th>}
+                    <th>Employee</th>
+                    {L.id && <th>{L.id}</th>}
+                    <th className="text-right">Wage</th>
+                    <th className="text-right">{L.employee}</th>
+                    {L.employer && <th className="text-right">{L.employer}</th>}
                   </tr>
                 </thead>
                 <tbody>
                   {(open.details?.lines ?? []).map((l) => (
                     <tr key={l.employeeCode} className="border-t">
-                      <td className="px-3 py-2">
+                      <td>
                         {l.employeeName} <span className="text-xs text-gray-500">{l.employeeCode}</span>
                       </td>
-                      {L.id && <td className="px-3 py-2">{l.uan ?? l.esiNumber ?? l.pan ?? '—'}</td>}
-                      <td className="px-3 py-2 text-right">{inr(l.wage)}</td>
-                      <td className="px-3 py-2 text-right">{inr(l.employeeShare)}</td>
-                      {L.employer && <td className="px-3 py-2 text-right">{inr(l.employerShare)}</td>}
+                      {L.id && <td>{l.uan ?? l.esiNumber ?? l.pan ?? '—'}</td>}
+                      <td className="text-right">{inr(l.wage)}</td>
+                      <td className="text-right">{inr(l.employeeShare)}</td>
+                      {L.employer && <td className="text-right">{inr(l.employerShare)}</td>}
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           </div>
         </div>
@@ -298,7 +300,7 @@ function GenerateDialog({ kind, name, onClose, onDone }: { kind: ReturnKind; nam
       <div className="grid grid-cols-2 gap-3">
         <label className="text-sm">
           Month
-          <select className="mt-1 w-full border rounded px-2 py-1.5" value={month} onChange={(e) => setMonth(Number(e.target.value))}>
+          <select className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={month} onChange={(e) => setMonth(Number(e.target.value))}>
             {Array.from({ length: 12 }, (_, i) => (
               <option key={i + 1} value={i + 1}>
                 {monthName(i + 1)}
@@ -308,7 +310,7 @@ function GenerateDialog({ kind, name, onClose, onDone }: { kind: ReturnKind; nam
         </label>
         <label className="text-sm">
           Year
-          <input type="number" className="mt-1 w-full border rounded px-2 py-1.5" value={year} onChange={(e) => setYear(Number(e.target.value))} />
+          <input type="number" className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={year} onChange={(e) => setYear(Number(e.target.value))} />
         </label>
       </div>
     </Shell>
@@ -344,15 +346,15 @@ function FileDialog({ row, onClose, onDone }: { row: StatutoryReturn; onClose: (
     >
       <label className="text-sm block">
         Challan / TRRN number
-        <input required className="mt-1 w-full border rounded px-2 py-1.5" value={challanNumber} onChange={(e) => setChallan(e.target.value)} />
+        <input required className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={challanNumber} onChange={(e) => setChallan(e.target.value)} />
       </label>
       <label className="text-sm block">
         Paid on
-        <input required type="date" className="mt-1 w-full border rounded px-2 py-1.5" value={paidOn} onChange={(e) => setPaidOn(e.target.value)} />
+        <input required type="date" className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={paidOn} onChange={(e) => setPaidOn(e.target.value)} />
       </label>
       <label className="text-sm block">
         Acknowledgement number (optional)
-        <input className="mt-1 w-full border rounded px-2 py-1.5" value={ack} onChange={(e) => setAck(e.target.value)} />
+        <input className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={ack} onChange={(e) => setAck(e.target.value)} />
       </label>
     </Shell>
   );

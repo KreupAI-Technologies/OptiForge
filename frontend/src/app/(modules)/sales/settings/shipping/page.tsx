@@ -1,7 +1,8 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
-import { ArrowLeft, Plus, Edit, Truck, Package, MapPin, Clock, DollarSign, CheckCircle, AlertTriangle, AlertCircle } from 'lucide-react'
+import { ArrowLeft, Plus, Edit, Truck, Package, MapPin, Clock, DollarSign, CheckCircle, AlertTriangle } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { salesConfigService, ShippingMethodDto } from '@/services/sales-config.service'
 import RecordDialog, { Field } from '@/components/sales/RecordDialog'
@@ -328,76 +329,77 @@ export default function ShippingSettingsPage() {
   }
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {/* Inline Header */}
-      <div className="flex items-center justify-between mb-3">
+      <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="h-5 w-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Shipping Settings</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Shipping Settings</h1>
             <p className="text-sm text-gray-600 mt-1">Configure shipping methods and rates for kitchen products</p>
           </div>
         </div>
-        <button onClick={() => setDialog({})} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
-          <Plus className="h-5 w-5" />
+        <Button onClick={() => setDialog({})}>
+          <Plus />
           Add Shipping Method
-        </button>
+        </Button>
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-5 text-white shadow-lg">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-100">Shipping Methods</p>
-              <p className="text-3xl font-bold mt-1">{stats.totalMethods}</p>
-              <p className="text-xs text-blue-100 mt-1">Active options</p>
+              <p className="text-sm font-medium text-gray-600">Shipping Methods</p>
+              <p className="text-xl font-semibold mt-1">{stats.totalMethods}</p>
+              <p className="text-xs text-gray-600 mt-1">Active options</p>
             </div>
-            <Truck className="h-10 w-10 text-blue-200" />
+            <Truck className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-5 text-white shadow-lg">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-100">Avg Delivery</p>
-              <p className="text-3xl font-bold mt-1">{stats.avgDeliveryDays}</p>
-              <p className="text-xs text-green-100 mt-1">Days average</p>
+              <p className="text-sm font-medium text-gray-600">Avg Delivery</p>
+              <p className="text-xl font-semibold mt-1">{stats.avgDeliveryDays}</p>
+              <p className="text-xs text-gray-600 mt-1">Days average</p>
             </div>
-            <Clock className="h-10 w-10 text-green-200" />
+            <Clock className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-5 text-white shadow-lg">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-100">Free Shipping</p>
-              <p className="text-3xl font-bold mt-1">{stats.withFreeShipping}</p>
-              <p className="text-xs text-purple-100 mt-1">Options available</p>
+              <p className="text-sm font-medium text-gray-600">Free Shipping</p>
+              <p className="text-xl font-semibold mt-1">{stats.withFreeShipping}</p>
+              <p className="text-xs text-gray-600 mt-1">Options available</p>
             </div>
-            <DollarSign className="h-10 w-10 text-purple-200" />
+            <DollarSign className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg p-5 text-white shadow-lg">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-100">Total Shipments</p>
-              <p className="text-3xl font-bold mt-1">{((Number(stats.totalShipments) || 0) / 1000).toFixed(1)}K</p>
-              <p className="text-xs text-orange-100 mt-1">Delivered orders</p>
+              <p className="text-sm font-medium text-gray-600">Total Shipments</p>
+              <p className="text-xl font-semibold mt-1">{((Number(stats.totalShipments) || 0) / 1000).toFixed(1)}K</p>
+              <p className="text-xs text-gray-600 mt-1">Delivered orders</p>
             </div>
-            <Package className="h-10 w-10 text-orange-200" />
+            <Package className="h-5 w-5 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Zone Filter */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex flex-wrap gap-2">
           {zones.map(zone => (
             <button
@@ -416,15 +418,15 @@ export default function ShippingSettingsPage() {
       </div>
 
       {/* Shipping Methods Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         {filteredMethods.map((method) => (
-          <div key={method.id} className="bg-white rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
-            <div className="p-6">
+          <div key={method.id} className="bg-white rounded-lg border border-gray-200">
+            <div className="p-3">
               {/* Header */}
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-2">
-                    <Truck className="h-5 w-5 text-blue-600" />
+                    <Truck className="h-4 w-4 text-blue-600" />
                     <h3 className="font-semibold text-gray-900">{method.name}</h3>
                   </div>
                   <div className="flex items-center gap-2">
@@ -436,13 +438,13 @@ export default function ShippingSettingsPage() {
                     )}
                   </div>
                 </div>
-                <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getTypeColor(method.type)}`}>
+                <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getTypeColor(method.type)}`}>
                   {(method.type ?? '').replace('-', ' ').toUpperCase()}
                 </span>
               </div>
 
               {/* Delivery Time & Rates */}
-              <div className="grid grid-cols-2 gap-3 mb-2">
+              <div className="grid grid-cols-2 gap-2 mb-2">
                 <div className="bg-green-50 rounded-lg p-3 border border-green-200">
                   <div className="flex items-center gap-2 mb-1">
                     <Clock className="h-4 w-4 text-green-600" />
@@ -461,7 +463,7 @@ export default function ShippingSettingsPage() {
               </div>
 
               {/* Weight & Per Kg Rate */}
-              <div className="grid grid-cols-2 gap-3 mb-2">
+              <div className="grid grid-cols-2 gap-2 mb-2">
                 <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
                   <p className="text-xs text-purple-700 mb-1">Weight Range</p>
                   <p className="font-semibold text-purple-900">{method.minWeight}-{method.maxWeight} kg</p>
@@ -475,13 +477,13 @@ export default function ShippingSettingsPage() {
 
               {/* Free Shipping Threshold */}
               {method.freeShippingThreshold && (
-                <div className="mb-2 p-3 bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg border border-green-200">
+                <div className="mb-2 p-3 bg-white rounded-lg border border-gray-200">
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-xs text-green-700 mb-1 font-medium">Free Shipping Above</p>
-                      <p className="font-bold text-green-900">₹{(method.freeShippingThreshold ?? 0).toLocaleString('en-IN')}</p>
+                      <p className="font-semibold text-green-900">₹{(method.freeShippingThreshold ?? 0).toLocaleString('en-IN')}</p>
                     </div>
-                    <DollarSign className="h-6 w-6 text-green-600" />
+                    <DollarSign className="h-4 w-4 text-green-600" />
                   </div>
                 </div>
               )}
@@ -532,10 +534,10 @@ export default function ShippingSettingsPage() {
 
               {/* Actions */}
               <div className="flex gap-2">
-                <button onClick={() => setDialog({ row: method })} className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center justify-center gap-2">
-                  <Edit className="h-4 w-4" />
+                <Button variant="outline" onClick={() => setDialog({ row: method })} className="flex-1">
+                  <Edit />
                   Edit
-                </button>
+                </Button>
                 <button onClick={() => toggle(method)} className={`flex-1 px-4 py-2 rounded-lg ${
                   method.status === 'active'
                     ? 'bg-red-100 text-red-700 hover:bg-red-200'
@@ -550,8 +552,8 @@ export default function ShippingSettingsPage() {
       </div>
 
       {filteredMethods.length === 0 && (
-        <div className="text-center py-12">
-          <Truck className="h-12 w-12 text-gray-400 mb-2" />
+        <div className="text-center py-6">
+          <Truck className="h-5 w-5 text-gray-400 mb-2" />
           <p className="text-gray-600">No shipping methods found for selected zone</p>
         </div>
       )}

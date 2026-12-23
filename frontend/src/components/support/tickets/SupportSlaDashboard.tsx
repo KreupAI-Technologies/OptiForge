@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { RefreshCw, Settings, Zap } from 'lucide-react';
@@ -57,27 +59,27 @@ export function SupportSlaDashboard({ view = 'overview' }: { view?: 'overview' |
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">{view === 'compliance' ? 'SLA Compliance' : 'SLA Management'}</h1>
+          <h1 className="text-xl font-semibold text-gray-900">{view === 'compliance' ? 'SLA Compliance' : 'SLA Management'}</h1>
           <p className="text-sm text-gray-600">
             Support tickets against the response and resolution targets in SLA settings
             {d?.usingDefaults ? ' (defaults: no settings saved yet)' : ''}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button onClick={load} className="px-3 py-2 text-sm border rounded-lg flex items-center gap-1">
+          <Button variant="outline" onClick={load}>
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
-          </button>
-          <button onClick={runChecks} className="px-3 py-2 text-sm border rounded-lg flex items-center gap-1">
-            <Zap className="h-4 w-4" /> Run SLA checks
-          </button>
-          <Link href="/support/sla/breaches" className="px-3 py-2 text-sm border rounded-lg">
+          </Button>
+          <Button variant="outline" onClick={runChecks}>
+            <Zap /> Run SLA checks
+          </Button>
+          <Link href="/support/sla/breaches" className={buttonVariants({ variant: 'outline' })}>
             Breaches
           </Link>
-          <Link href="/support/sla/settings" className="px-3 py-2 text-sm rounded-lg bg-blue-600 text-white flex items-center gap-1">
-            <Settings className="h-4 w-4" /> Configure SLA
+          <Link href="/support/sla/settings" className={buttonVariants()}>
+            <Settings /> Configure SLA
           </Link>
         </div>
       </div>
@@ -85,7 +87,7 @@ export function SupportSlaDashboard({ view = 'overview' }: { view?: 'overview' |
       {error && <p className="text-sm text-red-600">{error}</p>}
       {d && (
         <>
-          <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
+          <div className="grid grid-cols-2 md:grid-cols-6 gap-2">
             {[
               ['First response compliance', pct(d.firstResponseCompliance), ''],
               ['Resolution compliance', pct(d.resolutionCompliance), ''],
@@ -103,11 +105,11 @@ export function SupportSlaDashboard({ view = 'overview' }: { view?: 'overview' |
 
           <div className="bg-white border rounded-lg overflow-x-auto">
             <h2 className="font-semibold p-3 border-b">By priority</h2>
-            <table className="w-full text-sm">
+            <DataGrid>
               <thead>
-                <tr className="text-left text-xs text-gray-500 bg-gray-50 border-b">
+                <tr className="text-gray-500 bg-gray-50">
                   {['Priority', 'Response target', 'Resolution target', 'Tickets', 'Open', 'Breached', 'Resolution compliance'].map((h) => (
-                    <th key={h} className="px-3 py-2 font-medium">
+                    <th key={h}>
                       {h}
                     </th>
                   ))}
@@ -118,20 +120,20 @@ export function SupportSlaDashboard({ view = 'overview' }: { view?: 'overview' |
                   const row = d.byPriority[p];
                   const target = (d.targets ?? []).find((t) => t.priority === PRIORITY_CODE[p]);
                   return (
-                    <tr key={p} className="border-b">
-                      <td className="px-3 py-2">
-                        <span className={`text-xs px-2 py-0.5 rounded-full capitalize ${PRIORITY_TONE[p]}`}>{p}</span>
+                    <tr key={p}>
+                      <td>
+                        <span className={`text-xs px-1.5 py-0.5 rounded capitalize ${PRIORITY_TONE[p]}`}>{p}</span>
                         <span className="text-xs text-gray-500 ml-1">{PRIORITY_CODE[p]}</span>
                       </td>
-                      <td className="px-3 py-2">{target ? `${target.responseTime} ${target.responseUnit}` : '—'}</td>
-                      <td className="px-3 py-2">
+                      <td>{target ? `${target.responseTime} ${target.responseUnit}` : '—'}</td>
+                      <td>
                         {target ? `${target.resolutionTime} ${target.resolutionUnit}` : '—'}
                         {target?.businessHoursOnly && <span className="text-xs text-gray-500"> (business hours)</span>}
                       </td>
-                      <td className="px-3 py-2">{row?.total ?? 0}</td>
-                      <td className="px-3 py-2">{row?.open ?? 0}</td>
+                      <td>{row?.total ?? 0}</td>
+                      <td>{row?.open ?? 0}</td>
                       <td className={`px-3 py-2 ${row?.breached ? 'text-red-600' : ''}`}>{row?.breached ?? 0}</td>
-                      <td className="px-3 py-2">
+                      <td>
                         {row?.compliance == null ? (
                           '—'
                         ) : (
@@ -150,7 +152,7 @@ export function SupportSlaDashboard({ view = 'overview' }: { view?: 'overview' |
                   );
                 })}
               </tbody>
-            </table>
+            </DataGrid>
             <p className="text-xs text-gray-500 p-3">
               Average first response {fmtMinutes(d.averageFirstResponseMinutes)}, average resolution {fmtMinutes(d.averageResolutionMinutes)}, {d.totalTickets} tickets in all.
             </p>
@@ -158,11 +160,11 @@ export function SupportSlaDashboard({ view = 'overview' }: { view?: 'overview' |
 
           <div className="bg-white border rounded-lg overflow-x-auto">
             <h2 className="font-semibold p-3 border-b">{view === 'compliance' ? 'Missed targets' : 'Watch list: open tickets at risk, breached or escalated'}</h2>
-            <table className="w-full text-sm">
+            <DataGrid>
               <thead>
-                <tr className="text-left text-xs text-gray-500 bg-gray-50 border-b">
+                <tr className="text-gray-500 bg-gray-50">
                   {['Ticket', 'Customer', 'Priority', 'Status', 'SLA', 'Resolution due', 'Agent'].map((h) => (
-                    <th key={h} className="px-3 py-2 font-medium">
+                    <th key={h}>
                       {h}
                     </th>
                   ))}
@@ -170,34 +172,34 @@ export function SupportSlaDashboard({ view = 'overview' }: { view?: 'overview' |
               </thead>
               <tbody>
                 {(view === 'compliance' ? d.breaches : d.watchList).map((t) => (
-                  <tr key={t.id} className="border-b">
-                    <td className="px-3 py-2">
+                  <tr key={t.id}>
+                    <td>
                       <Link href={`/support/tickets/view/${t.id}`} className="text-blue-600 hover:underline">
                         {t.ticketNumber}
                       </Link>
                       <p className="text-xs text-gray-600 truncate max-w-xs">{t.subject}</p>
                     </td>
-                    <td className="px-3 py-2">{t.customerName}</td>
-                    <td className="px-3 py-2 capitalize">{t.priority}</td>
-                    <td className="px-3 py-2">{TICKET_STATUS_LABEL[t.status] ?? humanise(t.status)}</td>
-                    <td className="px-3 py-2">
+                    <td>{t.customerName}</td>
+                    <td className="capitalize">{t.priority}</td>
+                    <td>{TICKET_STATUS_LABEL[t.status] ?? humanise(t.status)}</td>
+                    <td>
                       <span className={`text-xs px-2 py-0.5 rounded ${TICKET_SLA_TONE[t.slaStatus]}`}>{TICKET_SLA_LABEL[t.slaStatus]}</span>
                       {t.firstResponseBreached && <p className="text-xs text-red-600">Response late</p>}
                       {t.escalationLevel > 0 && <p className="text-xs text-purple-700">Escalated L{t.escalationLevel}</p>}
                     </td>
-                    <td className="px-3 py-2 text-xs">{fmtDateTime(t.resolutionDue)}</td>
-                    <td className="px-3 py-2">{t.assignedAgentName ?? '—'}</td>
+                    <td>{fmtDateTime(t.resolutionDue)}</td>
+                    <td>{t.assignedAgentName ?? '—'}</td>
                   </tr>
                 ))}
                 {!(view === 'compliance' ? d.breaches : d.watchList).length && (
                   <tr>
-                    <td colSpan={7} className="px-3 py-6 text-center text-gray-500">
+                    <td colSpan={7} className="text-center text-gray-500">
                       Nothing here.
                     </td>
                   </tr>
                 )}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         </>
       )}

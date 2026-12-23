@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { TrendingUp, Target, Users, ArrowUpRight, ArrowDownRight, Calendar, Download, AlertCircle, Trophy } from 'lucide-react';
@@ -127,10 +129,10 @@ export default function ConversionReportsPage() {
   const barColors = ['bg-blue-500', 'bg-indigo-500', 'bg-purple-500', 'bg-violet-500', 'bg-fuchsia-500', 'bg-emerald-500', 'bg-red-400'];
 
   return (
-    <div className="w-full h-full px-4 py-6 space-y-6">
+    <div className="p-3 space-y-2">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Conversion Reports</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Conversion Reports</h1>
           <p className="text-gray-500">Leads created in the period and how far they got</p>
         </div>
         <div className="flex gap-2">
@@ -144,20 +146,19 @@ export default function ConversionReportsPage() {
               ))}
             </select>
           </label>
-          <button
+          <Button
             type="button"
             onClick={exportReport}
             disabled={!stats}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors disabled:opacity-50"
           >
-            <Download className="h-4 w-4" />
+            <Download />
             Export Report
-          </button>
+          </Button>
         </div>
       </div>
 
       {scheduled && (
-        <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+        <div className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">
           Weekly lead conversion report scheduled for {scheduled}. Manage it under{' '}
           <Link href="/crm/analytics/custom" className="underline">
             Custom reports
@@ -166,7 +167,7 @@ export default function ConversionReportsPage() {
         </div>
       )}
       {error && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {error}
         </div>
@@ -179,37 +180,37 @@ export default function ConversionReportsPage() {
 
       {!loading && stats && (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+            <div className="bg-white p-3 rounded-lg border border-gray-200">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm font-medium text-gray-500">Overall Conversion</span>
-                <div className="p-2 bg-green-50 rounded-lg text-green-600">
-                  <Target className="h-5 w-5" />
+                <div className="flex-shrink-0 text-gray-400">
+                  <Target className="h-4 w-4" />
                 </div>
               </div>
-              <div className="text-2xl font-bold">{Number(stats.conversionRate ?? 0).toFixed(1)}%</div>
+              <div className="text-xl font-semibold">{Number(stats.conversionRate ?? 0).toFixed(1)}%</div>
               <Change value={stats.change.conversionRate} unit=" pts" />
             </div>
 
-            <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+            <div className="bg-white p-3 rounded-lg border border-gray-200">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm font-medium text-gray-500">Total Leads</span>
-                <div className="p-2 bg-blue-50 rounded-lg text-blue-600">
-                  <Users className="h-5 w-5" />
+                <div className="flex-shrink-0 text-gray-400">
+                  <Users className="h-4 w-4" />
                 </div>
               </div>
-              <div className="text-2xl font-bold">{stats.totalLeads}</div>
+              <div className="text-xl font-semibold">{stats.totalLeads}</div>
               <Change value={stats.change.totalLeads} unit="" />
             </div>
 
-            <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+            <div className="bg-white p-3 rounded-lg border border-gray-200">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm font-medium text-gray-500">Avg. Time to Won</span>
-                <div className="p-2 bg-purple-50 rounded-lg text-purple-600">
-                  <TrendingUp className="h-5 w-5" />
+                <div className="flex-shrink-0 text-gray-400">
+                  <TrendingUp className="h-4 w-4" />
                 </div>
               </div>
-              <div className="text-2xl font-bold">{stats.avgDaysToWon === null ? '—' : `${stats.avgDaysToWon}d`}</div>
+              <div className="text-xl font-semibold">{stats.avgDaysToWon === null ? '—' : `${stats.avgDaysToWon}d`}</div>
               {stats.avgDaysToWon === null ? (
                 <span className="text-sm text-gray-500">No won leads in period</span>
               ) : (
@@ -217,33 +218,33 @@ export default function ConversionReportsPage() {
               )}
             </div>
 
-            <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+            <div className="bg-white p-3 rounded-lg border border-gray-200">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm font-medium text-gray-500">Win Rate (closed leads)</span>
-                <div className="p-2 bg-yellow-50 rounded-lg text-yellow-600">
-                  <Trophy className="h-5 w-5" />
+                <div className="flex-shrink-0 text-gray-400">
+                  <Trophy className="h-4 w-4" />
                 </div>
               </div>
-              <div className="text-2xl font-bold">{Number(stats.winRate ?? 0).toFixed(1)}%</div>
+              <div className="text-xl font-semibold">{Number(stats.winRate ?? 0).toFixed(1)}%</div>
               <span className="text-sm text-gray-500">
                 {stats.wonLeads} won · {stats.lostLeads} lost
               </span>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-              <div className="p-4 border-b border-gray-100 flex justify-between items-center">
-                <h3 className="font-bold text-gray-900">Funnel Breakdown · {periodLabel}</h3>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
+            <div className="lg:col-span-2 bg-white rounded-lg border border-gray-200 overflow-hidden">
+              <div className="p-3 border-b border-gray-100 flex justify-between items-center">
+                <h3 className="font-semibold text-gray-900">Funnel Breakdown · {periodLabel}</h3>
                 <button type="button" onClick={() => setShowAnalysis((v) => !v)} className="text-sm text-blue-600 hover:text-blue-700 font-medium">
                   {showAnalysis ? 'Hide Analysis' : 'View Analysis'}
                 </button>
               </div>
-              <div className="p-6">
+              <div className="p-3">
                 {(stats.byStatus ?? []).length === 0 ? (
                   <p className="text-sm text-gray-500">No leads were created in this period.</p>
                 ) : (
-                  <div className="space-y-6">
+                  <div className="space-y-2">
                     {(stats.byStatus ?? []).map((item, idx) => (
                       <div key={item.status} className="space-y-2">
                         <div className="flex justify-between text-sm font-medium">
@@ -261,76 +262,76 @@ export default function ConversionReportsPage() {
                 )}
 
                 {showAnalysis && (
-                  <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-2">
                     <div>
                       <h4 className="font-semibold text-gray-900 mb-2">By lead source</h4>
-                      <table className="w-full text-sm">
+                      <DataGrid emptyText={null}>
                         <thead>
-                          <tr className="text-left text-gray-500">
-                            <th className="py-1">Source</th>
-                            <th className="py-1 text-right">Leads</th>
-                            <th className="py-1 text-right">Won</th>
-                            <th className="py-1 text-right">Conv.</th>
+                          <tr className="text-gray-500">
+                            <th>Source</th>
+                            <th className="text-right">Leads</th>
+                            <th className="text-right">Won</th>
+                            <th className="text-right">Conv.</th>
                           </tr>
                         </thead>
                         <tbody>
                           {(stats.bySource ?? []).map((s) => (
-                            <tr key={s.source} className="border-t border-gray-100">
-                              <td className="py-1">{s.source}</td>
-                              <td className="py-1 text-right">{s.totalLeads}</td>
-                              <td className="py-1 text-right">{s.wonLeads}</td>
-                              <td className="py-1 text-right">{Number(s.conversionRate ?? 0).toFixed(1)}%</td>
+                            <tr key={s.source} className="border-t">
+                              <td>{s.source}</td>
+                              <td className="text-right">{s.totalLeads}</td>
+                              <td className="text-right">{s.wonLeads}</td>
+                              <td className="text-right">{Number(s.conversionRate ?? 0).toFixed(1)}%</td>
                             </tr>
                           ))}
                         </tbody>
-                      </table>
+                      </DataGrid>
                     </div>
                     <div>
                       <h4 className="font-semibold text-gray-900 mb-2">Last 8 weeks (by week created)</h4>
-                      <table className="w-full text-sm">
+                      <DataGrid emptyText={null}>
                         <thead>
-                          <tr className="text-left text-gray-500">
-                            <th className="py-1">Week of</th>
-                            <th className="py-1 text-right">Leads</th>
-                            <th className="py-1 text-right">Won</th>
-                            <th className="py-1 text-right">Conv.</th>
+                          <tr className="text-gray-500">
+                            <th>Week of</th>
+                            <th className="text-right">Leads</th>
+                            <th className="text-right">Won</th>
+                            <th className="text-right">Conv.</th>
                           </tr>
                         </thead>
                         <tbody>
                           {(stats.weekly ?? []).map((w) => (
-                            <tr key={w.weekStart} className="border-t border-gray-100">
-                              <td className="py-1">{w.weekStart}</td>
-                              <td className="py-1 text-right">{w.totalLeads}</td>
-                              <td className="py-1 text-right">{w.wonLeads}</td>
-                              <td className="py-1 text-right">{Number(w.conversionRate ?? 0).toFixed(1)}%</td>
+                            <tr key={w.weekStart} className="border-t">
+                              <td>{w.weekStart}</td>
+                              <td className="text-right">{w.totalLeads}</td>
+                              <td className="text-right">{w.wonLeads}</td>
+                              <td className="text-right">{Number(w.conversionRate ?? 0).toFixed(1)}%</td>
                             </tr>
                           ))}
                         </tbody>
-                      </table>
+                      </DataGrid>
                     </div>
                   </div>
                 )}
               </div>
             </div>
 
-            <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-              <h3 className="font-bold text-gray-900 mb-4">Conversion by Period</h3>
-              <div className="space-y-4">
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
+              <h3 className="font-semibold text-gray-900 mb-2">Conversion by Period</h3>
+              <div className="space-y-2">
                 <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                   <span className="text-sm text-gray-600">This Week</span>
-                  <span className="text-sm font-bold text-green-600">{stats.weekly[0]?.conversionRate.toFixed(1) ?? '0.0'}%</span>
+                  <span className="text-sm font-semibold text-green-600">{stats.weekly[0]?.conversionRate.toFixed(1) ?? '0.0'}%</span>
                 </div>
                 <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                   <span className="text-sm text-gray-600">Last Week</span>
-                  <span className="text-sm font-bold text-gray-900">{stats.weekly[1]?.conversionRate.toFixed(1) ?? '0.0'}%</span>
+                  <span className="text-sm font-semibold text-gray-900">{stats.weekly[1]?.conversionRate.toFixed(1) ?? '0.0'}%</span>
                 </div>
                 <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                   <span className="text-sm text-gray-600">8-week average</span>
-                  <span className="text-sm font-bold text-blue-600">{Number(stats.weeklyAverageConversion ?? 0).toFixed(1)}%</span>
+                  <span className="text-sm font-semibold text-blue-600">{Number(stats.weeklyAverageConversion ?? 0).toFixed(1)}%</span>
                 </div>
               </div>
 
-              <div className="mt-8">
+              <div className="mt-3">
                 <button
                   type="button"
                   onClick={openSchedule}
@@ -357,7 +358,7 @@ export default function ConversionReportsPage() {
           <label className="block text-sm">
             <span className="block font-medium text-gray-700 mb-1">Recipients (comma separated emails)</span>
             <textarea
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               rows={2}
               value={recipients}
               onChange={(e) => setRecipients(e.target.value)}

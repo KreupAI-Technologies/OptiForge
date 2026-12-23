@@ -1,5 +1,7 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { use, useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
@@ -11,15 +13,13 @@ import {
   BookCheck,
   CheckCircle2,
   Circle,
-  FileText,
   Loader2,
   PackageCheck,
   Send,
   Trash2,
   Truck,
-  Undo2,
   XCircle,
-} from 'lucide-react'
+} from 'lucide-react';
 import {
   allowedReturnActions,
   purchaseReturnService,
@@ -95,7 +95,7 @@ function DocCard({ title, doc, href }: { title: string; doc: SupplierDocumentSum
     <div className="border border-gray-100 rounded-lg p-3 text-sm space-y-1">
       <div className="flex items-center justify-between">
         <span className="text-gray-500">{title}</span>
-        <span className="px-2 py-0.5 rounded-full text-xs bg-gray-100 text-gray-700">{doc.status}</span>
+        <span className="px-1.5 py-0.5 rounded text-xs bg-gray-100 text-gray-700">{doc.status}</span>
       </div>
       <Link href={href} className="font-semibold text-indigo-700 hover:underline">
         {doc.internalInvoiceNumber}
@@ -184,22 +184,22 @@ export default function PurchaseReturnDetailPage({ params }: { params: Promise<{
   if (loading && !ret) {
     return (
       <div className="w-full min-h-screen flex items-center justify-center text-gray-500">
-        <Loader2 className="w-8 h-8 animate-spin mr-2" /> Loading purchase return...
+        <Loader2 className="w-5 h-5 animate-spin mr-2" /> Loading purchase return...
       </div>
     )
   }
   if (error || !ret) {
     return (
-      <div className="px-3 py-2 space-y-3">
+      <div className="px-3 py-2 space-y-2">
         <Link href="/procurement/returns" className="text-sm text-indigo-700 flex items-center gap-1 hover:underline">
           <ArrowLeft className="w-4 h-4" /> Purchase returns
         </Link>
         <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-center gap-3">
-          <AlertCircle className="h-5 w-5 text-red-600" />
+          <AlertCircle className="h-4 w-4 text-red-600" />
           <span className="text-red-700 text-sm">{error ?? 'Purchase return not found'}</span>
-          <button onClick={load} className="ml-auto px-3 py-1 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700">
+          <Button variant="destructive" size="sm" onClick={load} className="ml-auto">
             Retry
-          </button>
+          </Button>
         </div>
       </div>
     )
@@ -212,19 +212,18 @@ export default function PurchaseReturnDetailPage({ params }: { params: Promise<{
   const input = 'w-full px-3 py-2 border border-gray-200 rounded-lg text-sm'
 
   return (
-    <div className="w-full min-h-screen px-3 py-2 space-y-3">
+    <div className="p-3 space-y-2">
       <Link href="/procurement/returns" className="text-sm text-indigo-700 flex items-center gap-1 hover:underline">
         <ArrowLeft className="w-4 h-4" /> Purchase returns
       </Link>
 
-      <div className="bg-white rounded-xl shadow border border-gray-100 p-4 flex flex-wrap items-start justify-between gap-3">
+      <div className="bg-white rounded-lg border border-gray-100 p-3 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Undo2 className="w-6 h-6 text-indigo-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             {ret.returnNumber}
-            <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_STYLE[ret.status] ?? ''}`}>{ret.status}</span>
+            <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${STATUS_STYLE[ret.status] ?? ''}`}>{ret.status}</span>
           </h1>
-          <div className="text-sm text-gray-600 mt-1 flex flex-wrap gap-x-5 gap-y-1">
+          <div className="text-sm text-gray-600 mt-1 flex flex-wrap gap-x-4 gap-y-1">
             <span>{ret.vendorName}{ret.vendorCode ? ` (${ret.vendorCode})` : ''}</span>
             <span>Dated {formatDay(ret.returnDate)}</span>
             {ret.goodsReceiptNumber && <span>GRN {ret.goodsReceiptNumber}</span>}
@@ -279,13 +278,13 @@ export default function PurchaseReturnDetailPage({ params }: { params: Promise<{
 
       {actionError && (
         <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-center gap-3 text-sm text-red-700">
-          <AlertCircle className="h-5 w-5" /> {actionError}
+          <AlertCircle className="h-4 w-4" /> {actionError}
           <button onClick={() => setActionError(null)} className="ml-auto underline">Dismiss</button>
         </div>
       )}
 
       {panel && (
-        <div className="bg-white rounded-xl shadow border border-indigo-100 p-4 space-y-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 space-y-3">
           {panel === 'approve' && (
             <>
               <h2 className="font-semibold">Approve the return</h2>
@@ -406,57 +405,57 @@ export default function PurchaseReturnDetailPage({ params }: { params: Promise<{
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <div className="lg:col-span-2 bg-white rounded-xl shadow border border-gray-100 overflow-hidden">
-          <div className="px-4 py-3 border-b font-semibold">Lines</div>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
+        <div className="lg:col-span-2 bg-white rounded-lg border border-gray-100 overflow-hidden">
+          <div className="px-3 py-2 border-b font-semibold">Lines</div>
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-xs uppercase text-gray-600">
-                <tr className="text-left">
-                  <th className="px-3 py-2">#</th>
-                  <th className="px-3 py-2">Item</th>
-                  <th className="px-3 py-2 text-right">Received</th>
-                  <th className="px-3 py-2 text-right">Returned</th>
-                  <th className="px-3 py-2 text-right">Rate</th>
-                  <th className="px-3 py-2 text-right">Tax</th>
-                  <th className="px-3 py-2 text-right">Total</th>
-                  <th className="px-3 py-2">Reason</th>
+            <DataGrid>
+              <thead className="text-gray-600">
+                <tr>
+                  <th>#</th>
+                  <th>Item</th>
+                  <th className="text-right">Received</th>
+                  <th className="text-right">Returned</th>
+                  <th className="text-right">Rate</th>
+                  <th className="text-right">Tax</th>
+                  <th className="text-right">Total</th>
+                  <th>Reason</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody>
                 {(ret.items ?? []).length === 0 ? (
-                  <tr><td colSpan={8} className="px-3 py-6 text-center text-gray-500">No lines on this return.</td></tr>
+                  <tr><td colSpan={8} className="text-center text-gray-500">No lines on this return.</td></tr>
                 ) : (
                   (ret.items ?? []).map((l) => (
                     <tr key={l.lineNumber}>
-                      <td className="px-3 py-2">{l.lineNumber}</td>
-                      <td className="px-3 py-2">
+                      <td>{l.lineNumber}</td>
+                      <td>
                         <div className="font-medium">{l.itemCode}</div>
                         <div className="text-xs text-gray-500">{l.itemName}{l.batchNumber ? ` · batch ${l.batchNumber}` : ''}</div>
                       </td>
-                      <td className="px-3 py-2 text-right">{l.receivedQuantity} {l.uom}</td>
-                      <td className="px-3 py-2 text-right font-medium">{l.returnQuantity} {l.uom}</td>
-                      <td className="px-3 py-2 text-right">{formatMoney(l.unitPrice, ret.currency)}</td>
-                      <td className="px-3 py-2 text-right">{formatMoney(l.taxAmount, ret.currency)}</td>
-                      <td className="px-3 py-2 text-right">{formatMoney(l.totalAmount, ret.currency)}</td>
-                      <td className="px-3 py-2 text-xs">{l.returnReason}{l.remarks ? ` · ${l.remarks}` : ''}</td>
+                      <td className="text-right">{l.receivedQuantity} {l.uom}</td>
+                      <td className="text-right font-medium">{l.returnQuantity} {l.uom}</td>
+                      <td className="text-right">{formatMoney(l.unitPrice, ret.currency)}</td>
+                      <td className="text-right">{formatMoney(l.taxAmount, ret.currency)}</td>
+                      <td className="text-right">{formatMoney(l.totalAmount, ret.currency)}</td>
+                      <td>{l.returnReason}{l.remarks ? ` · ${l.remarks}` : ''}</td>
                     </tr>
                   ))
                 )}
               </tbody>
               <tfoot className="bg-gray-50 text-sm">
-                <tr><td colSpan={6} className="px-3 py-1 text-right text-gray-600">Subtotal</td><td className="px-3 py-1 text-right">{formatMoney(ret.subtotal, ret.currency)}</td><td /></tr>
-                <tr><td colSpan={6} className="px-3 py-1 text-right text-gray-600">Tax</td><td className="px-3 py-1 text-right">{formatMoney(ret.taxAmount, ret.currency)}</td><td /></tr>
-                <tr><td colSpan={6} className="px-3 py-1 text-right font-semibold">Total</td><td className="px-3 py-1 text-right font-semibold">{formatMoney(ret.totalAmount, ret.currency)}</td><td /></tr>
+                <tr><td colSpan={6} className="text-right text-gray-600">Subtotal</td><td className="text-right">{formatMoney(ret.subtotal, ret.currency)}</td><td /></tr>
+                <tr><td colSpan={6} className="text-right text-gray-600">Tax</td><td className="text-right">{formatMoney(ret.taxAmount, ret.currency)}</td><td /></tr>
+                <tr><td colSpan={6} className="text-right font-semibold">Total</td><td className="text-right font-semibold">{formatMoney(ret.totalAmount, ret.currency)}</td><td /></tr>
               </tfoot>
-            </table>
+            </DataGrid>
           </div>
         </div>
 
-        <div className="space-y-3">
-          <div className="bg-white rounded-xl shadow border border-gray-100 p-4">
-            <h2 className="font-semibold mb-3">Status timeline</h2>
-            <ol className="space-y-3">
+        <div className="space-y-2">
+          <div className="bg-white rounded-lg border border-gray-100 p-3">
+            <h2 className="font-semibold mb-2">Status timeline</h2>
+            <ol className="space-y-2">
               {timeline(ret).map((s) => (
                 <li key={s.label} className="flex gap-2 text-sm">
                   {s.done ? (
@@ -476,8 +475,8 @@ export default function PurchaseReturnDetailPage({ params }: { params: Promise<{
             </ol>
           </div>
 
-          <div className="bg-white rounded-xl shadow border border-gray-100 p-4 space-y-3">
-            <h2 className="font-semibold flex items-center gap-2"><FileText className="w-4 h-4" /> Supplier debit note</h2>
+          <div className="bg-white rounded-lg border border-gray-100 p-3 space-y-2">
+            <h2 className="font-semibold flex items-center gap-2"> Supplier debit note</h2>
             {noteError ? (
               <div className="text-sm text-red-700 flex items-center gap-2">
                 <AlertCircle className="w-4 h-4" /> {noteError}

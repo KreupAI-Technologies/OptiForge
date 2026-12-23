@@ -1,8 +1,9 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Download, RefreshCw, TrendingUp, AlertTriangle, CheckCircle, Package, Calendar, Filter, Eye } from 'lucide-react';
+import { ArrowLeft, Download, RefreshCw, AlertTriangle, CheckCircle, Package, Calendar, Filter, Eye } from 'lucide-react';
 import { ApproveActionModal, RejectActionModal, ViewActionDetailsModal } from '@/components/production/ActionMessageModals';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { exportToCsv } from '@/lib/export';
@@ -268,57 +269,58 @@ export default function MRPResultsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2">
-      {isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
+    <div className="p-3">
+      {isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
       {notice && (
-        <div className="mb-3 flex items-center justify-between gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <span>{notice}</span>
           <button onClick={() => setNotice(null)} className="text-blue-500 hover:text-blue-800">Dismiss</button>
         </div>
       )}
-      {loadError && !isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</div>)}
+      {loadError && !isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
       {/* Inline Header */}
-      <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div className="mb-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">MRP Results</h1>
+            <h1 className="text-xl font-semibold text-gray-900">MRP Results</h1>
             <p className="text-sm text-gray-500 mt-1">MRP run results and action messages</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={handleRunMrp} disabled={busy} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2 disabled:opacity-50">
+          <Button onClick={handleRunMrp} disabled={busy}>
             <RefreshCw className={`w-4 h-4 ${busy ? 'animate-spin' : ''}`} />
             <span>{busy ? 'Running...' : 'Run MRP'}</span>
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={() =>
               exportToCsv(
                 `mrp-results-${currentRun.runNumber || 'all'}`,
                 filteredMessages.map((m) => ({ ...m, affectedWOs: (m.affectedWOs ?? []).join(' ') })),
               )
             }
-            className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2"
           >
-            <Download className="w-4 h-4" />
+            <Download />
             <span>Export</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Run Selector */}
-      <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex items-center gap-2">
-          <Calendar className="w-5 h-5 text-gray-400" />
+          <Calendar className="w-4 h-4 text-gray-400" />
           <select
             value={selectedRun}
             onChange={(e) => setSelectedRun(e.target.value)}
-            className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
           >
             {mrpRuns.map(run => (
               <option key={run.id} value={run.runNumber}>
@@ -330,59 +332,59 @@ export default function MRPResultsPage() {
       </div>
 
       {/* Run Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Materials Analyzed</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{currentRun.totalMaterialsAnalyzed}</p>
+              <p className="text-sm font-medium text-gray-600">Materials Analyzed</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{currentRun.totalMaterialsAnalyzed}</p>
             </div>
-            <div className="p-3 bg-blue-200 rounded-lg">
-              <Package className="w-6 h-6 text-blue-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Package className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-xl p-3 border border-yellow-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-yellow-600">With Shortages</p>
-              <p className="text-2xl font-bold text-yellow-900 mt-1">{currentRun.materialsWithShortages}</p>
+              <p className="text-sm font-medium text-gray-600">With Shortages</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{currentRun.materialsWithShortages}</p>
             </div>
-            <div className="p-3 bg-yellow-200 rounded-lg">
-              <AlertTriangle className="w-6 h-6 text-yellow-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <AlertTriangle className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Planned Orders</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{currentRun.plannedOrdersGenerated}</p>
+              <p className="text-sm font-medium text-gray-600">Planned Orders</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{currentRun.plannedOrdersGenerated}</p>
             </div>
-            <div className="p-3 bg-green-200 rounded-lg">
-              <CheckCircle className="w-6 h-6 text-green-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <CheckCircle className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-xl p-3 border border-red-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-red-600">Critical Issues</p>
-              <p className="text-2xl font-bold text-red-900 mt-1">{currentRun.criticalIssues}</p>
+              <p className="text-sm font-medium text-gray-600">Critical Issues</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{currentRun.criticalIssues}</p>
             </div>
-            <div className="p-3 bg-red-200 rounded-lg">
-              <AlertTriangle className="w-6 h-6 text-red-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <AlertTriangle className="h-4 w-4" />
             </div>
           </div>
         </div>
       </div>
 
       {/* Run Details Card */}
-      <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3">
-        <h3 className="text-lg font-bold text-gray-900 mb-2">Run Details</h3>
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Run Details</h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
           <div>
             <p className="text-sm text-gray-500">Run Number</p>
@@ -402,7 +404,7 @@ export default function MRPResultsPage() {
           </div>
           <div>
             <p className="text-sm text-gray-500">Status</p>
-            <span className={`inline-flex px-3 py-1 rounded-full text-xs font-medium mt-1 ${getStatusColor(currentRun.status)}`}>
+            <span className={`inline-flex px-1.5 py-0.5 rounded text-xs font-medium mt-1 ${getStatusColor(currentRun.status)}`}>
               {currentRun.status}
             </span>
           </div>
@@ -418,15 +420,15 @@ export default function MRPResultsPage() {
       </div>
 
       {/* Action Messages Section */}
-      <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex items-center justify-between mb-2">
-          <h3 className="text-lg font-bold text-gray-900">Action Messages</h3>
+          <h3 className="text-sm font-semibold text-gray-900">Action Messages</h3>
           <div className="flex items-center gap-2">
-            <Filter className="w-5 h-5 text-gray-400" />
+            <Filter className="w-4 h-4 text-gray-400" />
             <select
               value={filterMessageType}
               onChange={(e) => setFilterMessageType(e.target.value)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Types</option>
               <option value="expedite">Expedite</option>
@@ -438,7 +440,7 @@ export default function MRPResultsPage() {
             <select
               value={filterPriority}
               onChange={(e) => setFilterPriority(e.target.value)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Priorities</option>
               <option value="critical">Critical</option>
@@ -450,28 +452,28 @@ export default function MRPResultsPage() {
         </div>
 
         {/* Action Messages List */}
-        <div className="space-y-3">
+        <div className="space-y-2">
           {filteredMessages.map((message) => (
             <div
               key={message.id}
-              className={`border-2 rounded-lg p-3 cursor-pointer hover:shadow-md transition-shadow ${getPriorityColor(message.priority)}`}
+              className={`border-2 rounded-lg p-3 cursor-pointer ${getPriorityColor(message.priority)}`}
               onClick={() => handleViewAction(message)}
             >
               <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-2">
-                    <span className={`inline-flex px-3 py-1 rounded-full text-xs font-medium ${getMessageTypeColor(message.messageType)}`}>
+                    <span className={`inline-flex px-1.5 py-0.5 rounded text-xs font-medium ${getMessageTypeColor(message.messageType)}`}>
                       {message.messageType}
                     </span>
-                    <span className={`inline-flex px-3 py-1 rounded-full text-xs font-medium ${getPriorityColor(message.priority)}`}>
+                    <span className={`inline-flex px-1.5 py-0.5 rounded text-xs font-medium ${getPriorityColor(message.priority)}`}>
                       {message.priority}
                     </span>
-                    <span className={`inline-flex px-3 py-1 rounded-full text-xs font-medium ${getMessageStatusColor(message.status)}`}>
+                    <span className={`inline-flex px-1.5 py-0.5 rounded text-xs font-medium ${getMessageStatusColor(message.status)}`}>
                       {message.status}
                     </span>
                   </div>
                   <div className="mb-2">
-                    <p className="text-sm font-bold text-gray-900">{message.materialCode}</p>
+                    <p className="text-sm font-semibold text-gray-900">{message.materialCode}</p>
                     <p className="text-sm text-gray-700">{message.materialName}</p>
                   </div>
                   <p className="text-sm text-gray-600 mb-2">{message.reason}</p>
@@ -487,27 +489,28 @@ export default function MRPResultsPage() {
                   </div>
                 </div>
                 <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
-                  <button
-                    className="px-3 py-1 bg-blue-600 text-white rounded text-xs hover:bg-blue-700 flex items-center gap-1"
+                  <Button
+                    size="sm"
                     onClick={() => handleViewAction(message)}
                   >
-                    <Eye className="w-3 h-3" />
+                    <Eye />
                     View Details
-                  </button>
+                  </Button>
                   {message.status === 'pending' && (
                     <>
-                      <button
-                        className="px-3 py-1 bg-green-600 text-white rounded text-xs hover:bg-green-700"
+                      <Button
+                        size="sm"
                         onClick={() => handleApproveAction(message)}
                       >
                         Approve
-                      </button>
-                      <button
-                        className="px-3 py-1 bg-red-600 text-white rounded text-xs hover:bg-red-700"
+                      </Button>
+                      <Button
+                        variant="destructive"
+                        size="sm"
                         onClick={() => handleRejectAction(message)}
                       >
                         Reject
-                      </button>
+                      </Button>
                     </>
                   )}
                 </div>

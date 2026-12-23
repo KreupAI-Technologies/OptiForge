@@ -1,19 +1,16 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
-    UserCheck,
-    Plus,
-    Search,
-    Filter,
-    Calendar,
-    Clock,
-    Users,
-    CheckCircle,
-    XCircle,
-    Edit,
-    Trash2
+  Plus,
+  Search,
+  Filter,
+  Calendar,
+  Edit,
+  Trash2,
 } from 'lucide-react';
 import { HrShiftsService } from '@/services/hr-shifts.service';
 
@@ -134,109 +131,107 @@ export default function ShiftAssignmentPage() {
 
     const getStatusColor = (status: string) => {
         switch (status) {
-            case 'Active': return 'bg-green-500/20 text-green-400';
-            case 'Pending': return 'bg-yellow-500/20 text-yellow-400';
-            case 'Expired': return 'bg-red-500/20 text-red-400';
-            default: return 'bg-gray-500/20 text-gray-400';
+            case 'Active': return 'bg-green-50 text-green-700';
+            case 'Pending': return 'bg-yellow-50 text-yellow-700';
+            case 'Expired': return 'bg-red-50 text-red-700';
+            default: return 'bg-gray-500/20 text-gray-600';
         }
     };
 
     const getShiftColor = (code: string) => {
         switch (code) {
-            case 'DAY': return 'bg-blue-500/20 text-blue-400';
-            case 'MOR': return 'bg-yellow-500/20 text-yellow-400';
-            case 'EVE': return 'bg-purple-500/20 text-purple-400';
-            case 'NGT': return 'bg-indigo-500/20 text-indigo-400';
-            default: return 'bg-gray-500/20 text-gray-400';
+            case 'DAY': return 'bg-blue-50 text-blue-700';
+            case 'MOR': return 'bg-yellow-50 text-yellow-700';
+            case 'EVE': return 'bg-purple-50 text-purple-700';
+            case 'NGT': return 'bg-indigo-50 text-indigo-700';
+            default: return 'bg-gray-500/20 text-gray-600';
         }
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 p-3">
-            <div className="w-full space-y-3">
-                {isLoading && (<div className="mb-3 rounded-lg border border-blue-500/30 bg-blue-500/10 px-4 py-3 text-sm text-blue-300">Loading…</div>)}
-                {loadError && !isLoading && (<div className="mb-3 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{loadError}</div>)}
+        <div className="p-3 bg-white">
+            <div className="w-full space-y-2">
+                {isLoading && (<div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading…</div>)}
+                {loadError && !isLoading && (<div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
                     <div>
-                        <h1 className="text-3xl font-bold text-white flex items-center gap-3">
-                            <UserCheck className="w-8 h-8 text-blue-500" />
+                        <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
                             Shift Assignment
                         </h1>
-                        <p className="text-gray-400 mt-1">Assign shifts to employees</p>
+                        <p className="text-gray-600 mt-1">Assign shifts to employees</p>
                     </div>
-                    <button
+                    <Button
                         onClick={() => { setShowForm((v) => !v); setEditingId(null); setForm({ ...emptyForm }); setFormError(null); }}
-                        className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
                     >
-                        <Plus className="w-4 h-4" />
+                        <Plus />
                         New Assignment
-                    </button>
+                    </Button>
                 </div>
 
                 {showForm && (
-                    <div className="bg-gray-800 rounded-xl border border-gray-700 p-4 space-y-3">
-                        <h3 className="text-lg font-semibold text-white">{editingId ? 'Edit Shift Assignment' : 'New Shift Assignment'}</h3>
-                        {formError && (<div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{formError}</div>)}
+                    <div className="bg-white rounded-lg border border-gray-200 p-3 space-y-3">
+                        <h3 className="text-sm font-semibold text-gray-900">{editingId ? 'Edit Shift Assignment' : 'New Shift Assignment'}</h3>
+                        {formError && (<div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</div>)}
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                            <input type="text" placeholder="Employee ID" value={form.employeeId} onChange={(e) => setForm({ ...form, employeeId: e.target.value })} className="px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                            <input type="text" placeholder="Employee Name" value={form.employeeName} onChange={(e) => setForm({ ...form, employeeName: e.target.value })} className="px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                            <input type="text" placeholder="Department" value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })} className="px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                            <select value={form.shiftCode} onChange={(e) => setForm({ ...form, shiftCode: e.target.value })} className="px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <input type="text" placeholder="Employee ID" value={form.employeeId} onChange={(e) => setForm({ ...form, employeeId: e.target.value })} className="h-8 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm" />
+                            <input type="text" placeholder="Employee Name" value={form.employeeName} onChange={(e) => setForm({ ...form, employeeName: e.target.value })} className="h-8 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm" />
+                            <input type="text" placeholder="Department" value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })} className="h-8 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm" />
+                            <select value={form.shiftCode} onChange={(e) => setForm({ ...form, shiftCode: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm">
                                 <option value="DAY">DAY</option>
                                 <option value="MOR">MOR</option>
                                 <option value="EVE">EVE</option>
                                 <option value="NGT">NGT</option>
                             </select>
-                            <input type="text" placeholder="Shift Name" value={form.shiftName} onChange={(e) => setForm({ ...form, shiftName: e.target.value })} className="px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                            <input type="date" value={form.effectiveFrom} onChange={(e) => setForm({ ...form, effectiveFrom: e.target.value })} className="px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                            <input type="text" placeholder="Shift Name" value={form.shiftName} onChange={(e) => setForm({ ...form, shiftName: e.target.value })} className="h-8 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm" />
+                            <input type="date" value={form.effectiveFrom} onChange={(e) => setForm({ ...form, effectiveFrom: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm" />
                         </div>
                         <div className="flex gap-2">
-                            <button onClick={handleCreate} disabled={saving || !form.employeeId} className="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-lg">
+                            <Button onClick={handleCreate} disabled={saving || !form.employeeId}>
                                 {saving ? 'Saving…' : editingId ? 'Save' : 'Create'}
-                            </button>
-                            <button onClick={() => { setShowForm(false); setEditingId(null); setForm({ ...emptyForm }); }} className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg">
+                            </Button>
+                            <Button variant="outline" onClick={() => { setShowForm(false); setEditingId(null); setForm({ ...emptyForm }); }}>
                                 Cancel
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 )}
 
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-                    <div className="bg-blue-500/10 border border-blue-500/30 rounded-xl p-4">
-                        <p className="text-blue-400 text-sm">Total Assignments</p>
-                        <p className="text-3xl font-bold text-white">{assignments.length}</p>
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                        <p className="text-gray-600 text-sm">Total Assignments</p>
+                        <p className="text-xl font-semibold text-gray-900">{assignments.length}</p>
                     </div>
-                    <div className="bg-green-500/10 border border-green-500/30 rounded-xl p-4">
-                        <p className="text-green-400 text-sm">Active</p>
-                        <p className="text-3xl font-bold text-white">{assignments.filter(a => a.status === 'Active').length}</p>
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                        <p className="text-gray-600 text-sm">Active</p>
+                        <p className="text-xl font-semibold text-gray-900">{assignments.filter(a => a.status === 'Active').length}</p>
                     </div>
-                    <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-4">
-                        <p className="text-yellow-400 text-sm">Pending</p>
-                        <p className="text-3xl font-bold text-white">{assignments.filter(a => a.status === 'Pending').length}</p>
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                        <p className="text-gray-600 text-sm">Pending</p>
+                        <p className="text-xl font-semibold text-gray-900">{assignments.filter(a => a.status === 'Pending').length}</p>
                     </div>
-                    <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-4">
-                        <p className="text-red-400 text-sm">Expired</p>
-                        <p className="text-3xl font-bold text-white">{assignments.filter(a => a.status === 'Expired').length}</p>
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                        <p className="text-gray-600 text-sm">Expired</p>
+                        <p className="text-xl font-semibold text-gray-900">{assignments.filter(a => a.status === 'Expired').length}</p>
                     </div>
                 </div>
 
-                <div className="bg-gray-800/50 backdrop-blur-sm rounded-xl p-3 border border-gray-700 flex flex-wrap gap-2 items-center">
+                <div className="bg-white rounded-lg p-3 border border-gray-200 flex flex-wrap gap-2 items-center">
                     <div className="flex-1 min-w-[300px] relative">
-                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 w-4 h-4" />
                         <input
                             type="text"
                             placeholder="Search employees..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className="h-8 w-full pl-8 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
                         />
                     </div>
                     <div className="flex items-center gap-2">
-                        <Filter className="w-5 h-5 text-gray-400" />
+                        <Filter className="w-4 h-4 text-gray-600" />
                         <select
                             value={departmentFilter}
                             onChange={(e) => setDepartmentFilter(e.target.value)}
-                            className="px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
                             <option value="all">All Departments</option>
                             {departments.map(dept => (
@@ -246,7 +241,7 @@ export default function ShiftAssignmentPage() {
                         <select
                             value={statusFilter}
                             onChange={(e) => setStatusFilter(e.target.value)}
-                            className="px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
                             <option value="all">All Status</option>
                             <option value="Active">Active</option>
@@ -256,76 +251,76 @@ export default function ShiftAssignmentPage() {
                     </div>
                 </div>
 
-                <div className="bg-gray-800/50 backdrop-blur-sm rounded-xl border border-gray-700 overflow-hidden">
-                    <table className="w-full">
+                <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+                    <DataGrid search={false}>
                         <thead>
-                            <tr className="border-b border-gray-700">
-                                <th className="text-left p-4 text-gray-400 font-medium">Employee</th>
-                                <th className="text-left p-4 text-gray-400 font-medium">Department</th>
-                                <th className="text-left p-4 text-gray-400 font-medium">Shift</th>
-                                <th className="text-left p-4 text-gray-400 font-medium">Effective Period</th>
-                                <th className="text-left p-4 text-gray-400 font-medium">Status</th>
-                                <th className="text-left p-4 text-gray-400 font-medium">Assigned By</th>
-                                <th className="text-left p-4 text-gray-400 font-medium">Actions</th>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Department</th>
+                                <th>Shift</th>
+                                <th>Effective Period</th>
+                                <th>Status</th>
+                                <th>Assigned By</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                             {filteredAssignments.map((assignment) => (
-                                <tr key={assignment.id} className="border-b border-gray-700/50 hover:bg-gray-700/30">
-                                    <td className="p-4">
+                                <tr key={assignment.id}>
+                                    <td>
                                         <div className="flex items-center gap-3">
-                                            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold">
+                                            <div className="w-10 h-10 rounded-full flex items-center justify-center font-semibold bg-primary-100 text-primary-800">
                                                 {(assignment.employeeName ?? '').charAt(0)}
                                             </div>
                                             <div>
-                                                <p className="text-white font-medium">{assignment.employeeName}</p>
-                                                <p className="text-xs text-gray-400">{assignment.employeeId}</p>
+                                                <p className="text-gray-900 font-medium">{assignment.employeeName}</p>
+                                                <p className="text-xs text-gray-600">{assignment.employeeId}</p>
                                             </div>
                                         </div>
                                     </td>
-                                    <td className="p-4 text-gray-300">{assignment.department}</td>
-                                    <td className="p-4">
+                                    <td className="text-gray-700">{assignment.department}</td>
+                                    <td>
                                         <div className="flex items-center gap-2">
                                             <span className={`px-2 py-1 rounded text-xs font-medium ${getShiftColor(assignment.shiftCode)}`}>
                                                 {assignment.shiftCode}
                                             </span>
-                                            <span className="text-gray-300">{assignment.shiftName}</span>
+                                            <span className="text-gray-700">{assignment.shiftName}</span>
                                         </div>
                                     </td>
-                                    <td className="p-4">
-                                        <div className="flex items-center gap-1 text-sm">
+                                    <td>
+                                        <div className="flex items-center gap-1">
                                             <Calendar className="w-4 h-4 text-gray-500" />
-                                            <span className="text-gray-300">
+                                            <span className="text-gray-700">
                                                 {dateText(assignment.effectiveFrom)}
                                                 {assignment.effectiveTo ? ` - ${dateText(assignment.effectiveTo)}` : ' - Ongoing'}
                                             </span>
                                         </div>
                                     </td>
-                                    <td className="p-4">
-                                        <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(assignment.status)}`}>
+                                    <td>
+                                        <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(assignment.status)}`}>
                                             {assignment.status}
                                         </span>
                                     </td>
-                                    <td className="p-4">
+                                    <td>
                                         <div>
-                                            <p className="text-gray-300 text-sm">{assignment.assignedBy}</p>
+                                            <p className="text-gray-700">{assignment.assignedBy}</p>
                                             <p className="text-xs text-gray-500">{dateText(assignment.assignedDate)}</p>
                                         </div>
                                     </td>
-                                    <td className="p-4">
+                                    <td>
                                         <div className="flex gap-1">
-                                            <button onClick={() => startEdit(assignment)} title="Edit assignment" className="p-2 bg-gray-700 hover:bg-gray-600 text-white rounded">
-                                                <Edit className="w-4 h-4" />
-                                            </button>
-                                            <button onClick={() => handleDelete(assignment)} className="p-2 bg-red-500/20 hover:bg-red-500/30 text-red-400 rounded">
-                                                <Trash2 className="w-4 h-4" />
-                                            </button>
+                                            <Button variant="ghost" size="icon" onClick={() => startEdit(assignment)} title="Edit assignment" className="h-7 w-7">
+                                                <Edit />
+                                            </Button>
+                                            <Button variant="ghost" size="icon" onClick={() => handleDelete(assignment)} className="text-red-700 h-7 w-7">
+                                                <Trash2 />
+                                            </Button>
                                         </div>
                                     </td>
                                 </tr>
                             ))}
                         </tbody>
-                    </table>
+                    </DataGrid>
                 </div>
             </div>
         </div>

@@ -1,10 +1,10 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React from 'react';
 import {
   TrendingUp,
   TrendingDown,
-  Star,
   Award,
   AlertCircle,
   Brain,
@@ -95,7 +95,7 @@ export const AILeadScoreCard: React.FC<AILeadScoreCardProps> = ({
                 score.currentScore
               )}`}
             >
-              <span className="text-lg font-bold">{score.currentScore}</span>
+              <span className="text-base font-semibold">{score.currentScore}</span>
             </div>
             <div>
               <p className="font-semibold text-gray-900">{leadName}</p>
@@ -103,7 +103,7 @@ export const AILeadScoreCard: React.FC<AILeadScoreCardProps> = ({
             </div>
           </div>
           <div className="flex items-center space-x-2">
-            <span className={`px-2 py-1 rounded-full text-xs font-bold ${getRatingColor(score.rating)}`}>
+            <span className={`px-1.5 py-0.5 rounded text-xs font-semibold ${getRatingColor(score.rating)}`}>
               {(score.rating ?? '').toUpperCase()}
             </span>
             {getTrendIcon()}
@@ -114,18 +114,18 @@ export const AILeadScoreCard: React.FC<AILeadScoreCardProps> = ({
   }
 
   return (
-    <div className={`bg-white rounded-xl border border-gray-200 shadow-sm ${className}`}>
+    <div className={`bg-white rounded-lg border border-gray-200 ${className}`}>
       {/* Header */}
-      <div className="p-6 border-b border-gray-200">
+      <div className="p-3 border-b border-gray-200">
         <div className="flex items-start justify-between">
-          <div className="flex items-start space-x-4">
+          <div className="flex items-start space-x-3">
             {/* Score Circle */}
             <div
               className={`w-20 h-20 rounded-full flex flex-col items-center justify-center border-4 ${getScoreColor(
                 score.currentScore
               )}`}
             >
-              <span className="text-2xl font-bold">{score.currentScore}</span>
+              <span className="text-xl font-semibold">{score.currentScore}</span>
               <div className="flex items-center mt-1">
                 {getTrendIcon()}
                 <span className="text-xs ml-1">{Math.abs(scoreChange)}</span>
@@ -134,10 +134,10 @@ export const AILeadScoreCard: React.FC<AILeadScoreCardProps> = ({
 
             {/* Lead Info */}
             <div>
-              <h3 className="text-xl font-bold text-gray-900">{leadName}</h3>
+              <h3 className="text-sm font-semibold text-gray-900">{leadName}</h3>
               <p className="text-gray-600 mt-1">{leadCompany}</p>
               <div className="flex items-center space-x-2 mt-2">
-                <span className={`px-3 py-1 rounded-full text-xs font-bold ${getRatingColor(score.rating)}`}>
+                <span className={`px-1.5 py-0.5 rounded text-xs font-semibold ${getRatingColor(score.rating)}`}>
                   {(score.rating ?? '').toUpperCase()} LEAD
                 </span>
                 <span className="text-sm text-gray-500">
@@ -149,15 +149,15 @@ export const AILeadScoreCard: React.FC<AILeadScoreCardProps> = ({
           </div>
 
           {/* Scoring badge */}
-          <div className="flex items-center space-x-2 px-3 py-2 bg-gradient-to-r from-purple-50 to-blue-50 border border-purple-200 rounded-lg">
-            <Brain className="h-5 w-5 text-purple-600" />
+          <div className="flex items-center space-x-2 px-3 py-2 bg-white border border-purple-200 rounded-lg">
+            <Brain className="h-4 w-4 text-purple-600" />
             <span className="text-sm font-semibold text-purple-700">Rule-based score</span>
           </div>
         </div>
       </div>
 
       {/* Score Breakdown */}
-      <div className="p-6 border-b border-gray-200">
+      <div className="p-3 border-b border-gray-200">
         <h4 className="text-sm font-semibold text-gray-700 mb-2">Score Breakdown</h4>
         <div className="grid grid-cols-2 gap-2">
           {Object.entries(score.factors).map(([key, value]) => {
@@ -173,7 +173,7 @@ export const AILeadScoreCard: React.FC<AILeadScoreCardProps> = ({
                 </div>
                 <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
                   <div
-                    className={`h-2 rounded-full transition-all ${
+                    className={`h-2 rounded-full ${
                       percentage >= 75 ? 'bg-green-500' : percentage >= 50 ? 'bg-yellow-500' : 'bg-red-500'
                     }`}
                     style={{ width: `${percentage}%` }}
@@ -187,9 +187,9 @@ export const AILeadScoreCard: React.FC<AILeadScoreCardProps> = ({
 
       {/* Outlook */}
       {showPredictions && (
-        <div className="p-6 bg-gradient-to-br from-purple-50 to-blue-50 border-b border-gray-200">
+        <div className="p-3 bg-white border-b border-gray-200">
           <div className="flex items-center space-x-2 mb-2">
-            <Zap className="h-5 w-5 text-purple-600" />
+            <Zap className="h-4 w-4 text-purple-600" />
             <h4 className="text-sm font-semibold text-gray-700">Outlook (from closed leads in this band)</h4>
             <span className="ml-auto text-xs text-purple-700 font-medium">
               {score.prediction.confidence}% Confidence
@@ -197,22 +197,22 @@ export const AILeadScoreCard: React.FC<AILeadScoreCardProps> = ({
           </div>
 
           <div className="grid grid-cols-2 gap-2 mb-2">
-            <div className="bg-white rounded-lg p-3 border border-purple-100">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <div className="flex items-center space-x-2 mb-1">
                 <Target className="h-4 w-4 text-purple-600" />
                 <span className="text-xs text-gray-600">Conversion Probability</span>
               </div>
-              <p className="text-2xl font-bold text-purple-900">
+              <p className="text-xl font-semibold text-gray-900">
                 {score.prediction.conversionProbability}%
               </p>
             </div>
 
-            <div className="bg-white rounded-lg p-3 border border-blue-100">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <div className="flex items-center space-x-2 mb-1">
                 <AlertCircle className="h-4 w-4 text-blue-600" />
                 <span className="text-xs text-gray-600">Est. Time to Convert</span>
               </div>
-              <p className="text-2xl font-bold text-blue-900">{score.prediction.timeToConvert} days</p>
+              <p className="text-xl font-semibold text-gray-900">{score.prediction.timeToConvert} days</p>
             </div>
           </div>
 
@@ -232,22 +232,25 @@ export const AILeadScoreCard: React.FC<AILeadScoreCardProps> = ({
                   {(onAcceptRecommendation || onRejectRecommendation) && (
                     <div className="flex items-center space-x-1 ml-2">
                       {onAcceptRecommendation && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => onAcceptRecommendation(action)}
-                          className="p-1 text-green-600 hover:bg-green-50 rounded transition-colors"
                           title="Accept"
                         >
-                          <ThumbsUp className="h-4 w-4" />
-                        </button>
+                          <ThumbsUp />
+                        </Button>
                       )}
                       {onRejectRecommendation && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => onRejectRecommendation(action)}
-                          className="p-1 text-red-600 hover:bg-red-50 rounded transition-colors"
+                          className="text-red-700"
                           title="Reject"
                         >
-                          <ThumbsDown className="h-4 w-4" />
-                        </button>
+                          <ThumbsDown />
+                        </Button>
                       )}
                     </div>
                   )}
@@ -259,14 +262,14 @@ export const AILeadScoreCard: React.FC<AILeadScoreCardProps> = ({
       )}
 
       {/* Confidence Meter */}
-      <div className="p-4 bg-gray-50">
+      <div className="p-3 bg-gray-50">
         <div className="flex items-center justify-between text-xs">
           <span className="text-gray-600">Data confidence (closed leads behind the rate)</span>
           <span className="font-semibold text-gray-900">{score.prediction.confidence}%</span>
         </div>
         <div className="mt-2 h-2 bg-gray-200 rounded-full overflow-hidden">
           <div
-            className="h-2 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full transition-all"
+            className="h-2 bg-primary-600 rounded-full"
             style={{ width: `${score.prediction.confidence}%` }}
           />
         </div>

@@ -1,20 +1,21 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
-    Calendar,
-    CheckCircle,
-    Clock,
-    AlertTriangle,
-    Lock,
-    BarChart,
-    History,
-    ArrowRight,
-    ChevronRight,
-    RefreshCw,
-    Download
+  CheckCircle,
+  Clock,
+  AlertTriangle,
+  Lock,
+  BarChart,
+  History,
+  ArrowRight,
+  ChevronRight,
+  RefreshCw,
+  Download,
 } from 'lucide-react';
 import { FinanceService } from '@/services/finance.service';
 import { FinanceBankingService } from '@/services/finance-banking.service';
@@ -140,10 +141,10 @@ export default function PeriodClosePage() {
 
     const getStatusIcon = (status: string) => {
         switch (status) {
-            case 'completed': return <CheckCircle className="h-5 w-5 text-green-600" />;
-            case 'in_progress': return <Clock className="h-5 w-5 text-blue-600" />;
-            case 'blocked': return <AlertTriangle className="h-5 w-5 text-red-600" />;
-            default: return <Clock className="h-5 w-5 text-gray-400" />;
+            case 'completed': return <CheckCircle className="h-4 w-4 text-green-600" />;
+            case 'in_progress': return <Clock className="h-4 w-4 text-blue-600" />;
+            case 'blocked': return <AlertTriangle className="h-4 w-4 text-red-600" />;
+            default: return <Clock className="h-4 w-4 text-gray-400" />;
         }
     };
 
@@ -160,12 +161,11 @@ export default function PeriodClosePage() {
     const progress = tasks.length ? (completedTasks / tasks.length) * 100 : 0;
 
     return (
-        <div className="h-screen flex flex-col overflow-hidden bg-gray-50">
+        <div className="h-screen flex flex-col overflow-hidden">
             {/* Header */}
-            <div className="bg-white border-b border-gray-200 px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm z-10">
+            <div className="bg-white border-b border-gray-200 px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 z-10">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-                        <Calendar className="w-6 h-6 text-blue-600" />
+                    <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
                         Period Close Operations
                     </h1>
                     <p className="text-sm text-gray-600 mt-1">Manage month-end closing procedures for <span className="font-semibold text-gray-900">October 2025</span></p>
@@ -176,14 +176,13 @@ export default function PeriodClosePage() {
                             {actionMessage.text}
                         </span>
                     )}
-                    <button
+                    <Button
                         onClick={handleClosePeriod}
                         disabled={closing || !currentPeriod}
-                        className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                        <Lock className="w-4 h-4" />
+                        <Lock />
                         {closing ? 'Closing…' : 'Close Period'}
-                    </button>
+                    </Button>
                 </div>
             </div>
 
@@ -191,44 +190,44 @@ export default function PeriodClosePage() {
             <div className="flex-1 overflow-hidden flex flex-col sm:flex-row">
                 {/* Sidebar Tabs */}
                 <div className="w-full sm:w-64 bg-white border-r border-gray-200 flex-shrink-0">
-                    <nav className="p-4 space-y-1">
+                    <nav className="p-3 space-y-1">
                         <button
                             onClick={() => setActiveTab('checklist')}
                             className={`w-full flex items-center justify-between px-4 py-3 rounded-lg text-sm font-medium transition-colors ${activeTab === 'checklist' ? 'bg-blue-50 text-blue-700' : 'text-gray-600 hover:bg-gray-50'}`}
                         >
                             <div className="flex items-center gap-3">
-                                <CheckCircle className="w-5 h-5" />
+                                <CheckCircle className="w-4 h-4" />
                                 Checklist
                             </div>
-                            <ChevronRight className={`w-4 h-4 transition-transform ${activeTab === 'checklist' ? 'rotate-90 text-blue-500' : 'text-gray-400'}`} />
+                            <ChevronRight className={`w-4 h-4 ${activeTab === 'checklist' ? 'rotate-90 text-blue-500' : 'text-gray-400'}`} />
                         </button>
                         <button
                             onClick={() => setActiveTab('overview')}
                             className={`w-full flex items-center justify-between px-4 py-3 rounded-lg text-sm font-medium transition-colors ${activeTab === 'overview' ? 'bg-blue-50 text-blue-700' : 'text-gray-600 hover:bg-gray-50'}`}
                         >
                             <div className="flex items-center gap-3">
-                                <BarChart className="w-5 h-5" />
+                                <BarChart className="w-4 h-4" />
                                 Financial Overview
                             </div>
-                            <ChevronRight className={`w-4 h-4 transition-transform ${activeTab === 'overview' ? 'rotate-90 text-blue-500' : 'text-gray-400'}`} />
+                            <ChevronRight className={`w-4 h-4 ${activeTab === 'overview' ? 'rotate-90 text-blue-500' : 'text-gray-400'}`} />
                         </button>
                         <button
                             onClick={() => setActiveTab('history')}
                             className={`w-full flex items-center justify-between px-4 py-3 rounded-lg text-sm font-medium transition-colors ${activeTab === 'history' ? 'bg-blue-50 text-blue-700' : 'text-gray-600 hover:bg-gray-50'}`}
                         >
                             <div className="flex items-center gap-3">
-                                <History className="w-5 h-5" />
+                                <History className="w-4 h-4" />
                                 Close History
                             </div>
-                            <ChevronRight className={`w-4 h-4 transition-transform ${activeTab === 'history' ? 'rotate-90 text-blue-500' : 'text-gray-400'}`} />
+                            <ChevronRight className={`w-4 h-4 ${activeTab === 'history' ? 'rotate-90 text-blue-500' : 'text-gray-400'}`} />
                         </button>
                     </nav>
 
-                    <div className="p-4 mt-auto border-t border-gray-100">
+                    <div className="p-3 mt-auto border-t border-gray-100">
                         <div className="bg-blue-50 rounded-lg p-3">
                             <h4 className="text-sm font-semibold text-blue-900 mb-2">Overall Progress</h4>
                             <div className="w-full bg-blue-200 rounded-full h-2 mb-2">
-                                <div className="bg-blue-600 h-2 rounded-full transition-all duration-500" style={{ width: `${progress}%` }} />
+                                <div className="bg-blue-600 h-2 rounded-full" style={{ width: `${progress}%` }} />
                             </div>
                             <p className="text-xs text-blue-700 flex justify-between">
                                 <span>{completedTasks} of {tasks.length} tasks</span>
@@ -243,27 +242,28 @@ export default function PeriodClosePage() {
                     {activeTab === 'checklist' && (
                         <div className="space-y-3 animate-in fade-in slide-in-from-right-4 duration-300">
                             <div className="flex items-center justify-between">
-                                <h2 className="text-lg font-bold text-gray-900">Closing Checklist</h2>
+                                <h2 className="text-base font-semibold text-gray-900">Closing Checklist</h2>
                                 <div className="flex gap-2">
-                                    <select value={taskFilter} onChange={(e) => setTaskFilter(e.target.value)} className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500">
+                                    <select value={taskFilter} onChange={(e) => setTaskFilter(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
                                         <option value="all">All Tasks</option>
                                         <option value="pending">Pending</option>
                                         <option value="completed">Completed</option>
                                     </select>
-                                    <button
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
                                         onClick={() => void load()}
                                         disabled={loading}
                                         title="Refresh"
-                                        className="text-blue-600 hover:bg-blue-50 p-2 rounded-lg disabled:opacity-50"
                                     >
                                         <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-                                    </button>
+                                    </Button>
                                 </div>
                             </div>
 
-                            <div className="space-y-3">
+                            <div className="space-y-2">
                                 {tasks.filter((t) => taskFilter === 'all' || (t.status === 'completed') === (taskFilter === 'completed')).map((task) => (
-                                    <div key={task.id} className="bg-white border border-gray-200 rounded-xl p-3 shadow-sm hover:shadow-md transition-shadow group">
+                                    <div key={task.id} className="bg-white border border-gray-200 rounded-lg p-3 group">
                                         <div className="flex items-start sm:items-center justify-between gap-2">
                                             <div className="flex items-start gap-3">
                                                 <div className="mt-0.5 sm:mt-0">{getStatusIcon(task.status)}</div>
@@ -278,7 +278,7 @@ export default function PeriodClosePage() {
                                             </div>
                                             <div className="flex flex-col sm:flex-row items-end sm:items-center gap-3">
                                                 <span className="text-sm text-gray-500">Due: {dateText(task.dueDate, 'en-US', { month: 'short', day: 'numeric' })}</span>
-                                                <span className={`px-3 py-1 rounded-full text-xs font-medium uppercase tracking-wide ${getStatusColor(task.status)}`}>
+                                                <span className={`px-1.5 py-0.5 rounded text-xs font-medium uppercase ${getStatusColor(task.status)}`}>
                                                     {(task.status ?? '').replace('_', ' ')}
                                                 </span>
                                                 <button
@@ -298,43 +298,43 @@ export default function PeriodClosePage() {
                     )}
 
                     {activeTab === 'overview' && (
-                        <div className="space-y-3 animate-in fade-in slide-in-from-right-4 duration-300">
-                            <h2 className="text-lg font-bold text-gray-900">Period Financial Overview</h2>
+                        <div className="space-y-2 animate-in fade-in slide-in-from-right-4 duration-300">
+                            <h2 className="text-base font-semibold text-gray-900">Period Financial Overview</h2>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
-                                <div className="bg-white p-3 rounded-xl border border-gray-200 shadow-sm">
+                                <div className="bg-white p-3 rounded-lg border border-gray-200">
                                     <p className="text-sm font-medium text-gray-500">Total Revenue</p>
-                                    <p className="text-2xl font-bold text-gray-900 mt-2">$1,245,300</p>
+                                    <p className="text-xl font-semibold text-gray-900 mt-2">$1,245,300</p>
                                     <p className="text-xs text-green-600 mt-1 flex items-center gap-1">
                                         <ArrowRight className="w-3 h-3 rotate-[-45deg]" /> +12.5% vs Last Period
                                     </p>
                                 </div>
-                                <div className="bg-white p-3 rounded-xl border border-gray-200 shadow-sm">
+                                <div className="bg-white p-3 rounded-lg border border-gray-200">
                                     <p className="text-sm font-medium text-gray-500">Total Expenses</p>
-                                    <p className="text-2xl font-bold text-gray-900 mt-2">$845,120</p>
+                                    <p className="text-xl font-semibold text-gray-900 mt-2">$845,120</p>
                                     <p className="text-xs text-red-600 mt-1 flex items-center gap-1">
                                         <ArrowRight className="w-3 h-3 rotate-[-45deg]" /> +5.2% vs Last Period
                                     </p>
                                 </div>
-                                <div className="bg-white p-3 rounded-xl border border-gray-200 shadow-sm">
+                                <div className="bg-white p-3 rounded-lg border border-gray-200">
                                     <p className="text-sm font-medium text-gray-500">Net Income</p>
-                                    <p className="text-2xl font-bold text-blue-600 mt-2">$400,180</p>
+                                    <p className="text-xl font-semibold text-gray-900 mt-2">$400,180</p>
                                     <p className="text-xs text-green-600 mt-1 flex items-center gap-1">
                                         <ArrowRight className="w-3 h-3 rotate-[-45deg]" /> +22.1% vs Last Period
                                     </p>
                                 </div>
-                                <div className="bg-white p-3 rounded-xl border border-gray-200 shadow-sm">
+                                <div className="bg-white p-3 rounded-lg border border-gray-200">
                                     <p className="text-sm font-medium text-gray-500">Open Variances</p>
-                                    <p className="text-2xl font-bold text-orange-600 mt-2">14</p>
+                                    <p className="text-xl font-semibold text-orange-600 mt-2">14</p>
                                     <p className="text-xs text-gray-500 mt-1">Requires reconciliation</p>
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                                <div className="bg-white p-3 rounded-xl border border-gray-200 shadow-sm h-64 flex items-center justify-center">
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+                                <div className="bg-white p-3 rounded-lg border border-gray-200 h-64 flex items-center justify-center">
                                     <p className="text-gray-400">Revenue Trend Chart Placeholder</p>
                                 </div>
-                                <div className="bg-white p-3 rounded-xl border border-gray-200 shadow-sm h-64 flex items-center justify-center">
+                                <div className="bg-white p-3 rounded-lg border border-gray-200 h-64 flex items-center justify-center">
                                     <p className="text-gray-400">Expense Breakdown Chart Placeholder</p>
                                 </div>
                             </div>
@@ -342,49 +342,49 @@ export default function PeriodClosePage() {
                     )}
 
                     {activeTab === 'history' && (
-                        <div className="space-y-3 animate-in fade-in slide-in-from-right-4 duration-300">
+                        <div className="space-y-2 animate-in fade-in slide-in-from-right-4 duration-300">
                             <div className="flex items-center justify-between">
-                                <h2 className="text-lg font-bold text-gray-900">Close History</h2>
-                                <button
+                                <h2 className="text-base font-semibold text-gray-900">Close History</h2>
+                                <Button
+                                    variant="ghost"
                                     onClick={() => exportToCsv('period-close-history', history as unknown as Record<string, unknown>[])}
                                     disabled={history.length === 0}
-                                    className="flex items-center gap-2 text-sm text-blue-600 hover:bg-blue-50 px-3 py-2 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
-                                    <Download className="w-4 h-4" /> Export Log
-                                </button>
+                                    <Download /> Export Log
+                                </Button>
                             </div>
 
-                            <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
-                                <table className="min-w-full divide-y divide-gray-200">
-                                    <thead className="bg-gray-50">
+                            <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+                                <DataGrid>
+                                    <thead>
                                         <tr>
-                                            <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Period</th>
-                                            <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Closed By</th>
-                                            <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                                            <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                                            <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Notes</th>
-                                            <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                                            <th>Period</th>
+                                            <th>Closed By</th>
+                                            <th>Date</th>
+                                            <th>Status</th>
+                                            <th>Notes</th>
+                                            <th className="text-right">Action</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="bg-white divide-y divide-gray-200">
+                                    <tbody>
                                         {history.map((record) => (
-                                            <tr key={record.id} className="hover:bg-gray-50">
-                                                <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">{record.period}</td>
-                                                <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">{record.closedBy}</td>
-                                                <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">{record.closedDate}</td>
-                                                <td className="px-3 py-2 whitespace-nowrap">
-                                                    <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                            <tr key={record.id}>
+                                                <td className="font-medium text-gray-900">{record.period}</td>
+                                                <td className="text-gray-600">{record.closedBy}</td>
+                                                <td className="text-gray-600">{record.closedDate}</td>
+                                                <td>
+                                                    <span className="px-1.5 inline-flex text-xs leading-5 font-semibold rounded bg-green-100 text-green-800">
                                                         {record.status}
                                                     </span>
                                                 </td>
-                                                <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-500">{record.notes || '-'}</td>
-                                                <td className="px-3 py-2 whitespace-nowrap text-right text-sm font-medium">
+                                                <td className="text-gray-500">{record.notes || '-'}</td>
+                                                <td className="text-right font-medium">
                                                     <Link href={`/finance/accounting/trial-balance?periodId=${record.id}`} className="text-blue-600 hover:text-blue-900">View Report</Link>
                                                 </td>
                                             </tr>
                                         ))}
                                     </tbody>
-                                </table>
+                                </DataGrid>
                             </div>
                         </div>
                     )}

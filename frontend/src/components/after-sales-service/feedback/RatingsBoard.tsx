@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -54,7 +55,7 @@ function NewRating({ onClose, onSaved }: { onClose: () => void; onSaved: () => v
   };
   return (
     <Shell title="Record a rating" onClose={onClose} onSubmit={submit} submitLabel="Save rating" busy={busy} error={error}>
-      <div className="flex gap-4 text-sm">
+      <div className="flex gap-3 text-sm">
         <label className="flex items-center gap-1">
           <input type="radio" checked={mode === 'request'} onChange={() => setMode('request')} /> For a service request
         </label>
@@ -144,11 +145,12 @@ export function RatingsBoard() {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Service Ratings</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Service Ratings</h1>
           <p className="text-sm text-gray-600">How customers rated our service visits</p>
         </div>
         <div className="flex gap-2">
-          <button
+          <Button
+            variant="outline"
             onClick={() =>
               csvDownload(
                 'service-ratings',
@@ -157,22 +159,21 @@ export function RatingsBoard() {
               )
             }
             disabled={!shown.length}
-            className="px-3 py-2 text-sm border rounded-lg flex items-center gap-1 disabled:opacity-50"
           >
-            <Download className="h-4 w-4" /> Export
-          </button>
-          <button onClick={() => setCreating(true)} className="px-3 py-2 text-sm rounded-lg bg-emerald-600 text-white flex items-center gap-1">
-            <Plus className="h-4 w-4" /> Record rating
-          </button>
+            <Download /> Export
+          </Button>
+          <Button onClick={() => setCreating(true)}>
+            <Plus /> Record rating
+          </Button>
         </div>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <div className="bg-white border rounded-lg p-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+        <div className="bg-white border rounded-lg p-3">
           <p className="text-xs text-gray-500">Average rating</p>
-          <p className="text-3xl font-semibold">{avg ?? '—'}</p>
+          <p className="text-xl font-semibold">{avg ?? '—'}</p>
           <p className="text-xs text-gray-500">{rows.length} rating(s)</p>
         </div>
-        <div className="bg-white border rounded-lg p-4 space-y-1">
+        <div className="bg-white border rounded-lg p-3 space-y-1">
           {dist.map((d) => (
             <button key={d.n} onClick={() => setMin(min === String(d.n) ? '' : String(d.n))} className={`w-full flex items-center gap-2 text-sm ${min === String(d.n) ? 'font-semibold' : ''}`}>
               <span className="w-6">{d.n}★</span>
@@ -183,7 +184,7 @@ export function RatingsBoard() {
             </button>
           ))}
         </div>
-        <div className="bg-white border rounded-lg p-4">
+        <div className="bg-white border rounded-lg p-3">
           <p className="text-xs text-gray-500 mb-1">By technician</p>
           {!byTech.length && <p className="text-sm text-gray-500">No technician ratings yet.</p>}
           {byTech.slice(0, 5).map((t) => (
@@ -199,10 +200,10 @@ export function RatingsBoard() {
       <div className="bg-white border rounded-lg">
         <div className="p-3 border-b relative">
           <Search className="h-4 w-4 absolute left-5 top-5 text-gray-400" />
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Customer, technician, comment…" className="pl-8 pr-3 py-2 text-sm border rounded-lg w-72" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Customer, technician, comment…" className="h-8 pl-8 w-72 rounded border border-gray-300 px-2 text-sm" />
         </div>
         {error && <p className="px-3 pt-2 text-sm text-red-600">{error}</p>}
-        {!loading && !shown.length && <p className="p-6 text-center text-sm text-gray-500">No ratings yet.</p>}
+        {!loading && !shown.length && <p className="p-3 text-center text-sm text-gray-500">No ratings yet.</p>}
         <ul className="divide-y">
           {shown.map((r) => (
             <li key={r.id} className="p-3 flex flex-wrap justify-between gap-2">

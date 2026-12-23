@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useCallback, useEffect, useState } from 'react';
 import { AlertCircle, AlertTriangle, CheckCircle, ChevronRight, Circle, Clock, X } from 'lucide-react';
 import { FinanceService } from '@/services/finance.service';
@@ -89,8 +90,8 @@ export default function PeriodCloseChecklist({ periodId, periodName, isOpen }: {
   return (
     <div className="border-t border-gray-200 p-3 bg-gray-50">
       <div className="flex items-center justify-between mb-2">
-        <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-          <CheckCircle className="w-5 h-5 text-green-600" />
+        <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+          <CheckCircle className="w-4 h-4 text-green-600" />
           Period End Closing Checklist · {periodName}
         </h3>
         <span className="text-sm text-gray-600">{done} of {steps.length} done</span>
@@ -114,18 +115,18 @@ export default function PeriodCloseChecklist({ periodId, periodName, isOpen }: {
                 setNote(s.notes ?? '');
                 setDialogError(null);
               }}
-              className="text-left bg-white border border-gray-200 rounded-lg p-3 hover:border-blue-400 hover:bg-blue-50 transition-all"
+              className="text-left bg-white border border-gray-200 rounded-lg p-3 hover:border-blue-400 hover:bg-blue-50"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   {s.status === 'completed' ? (
-                    <CheckCircle className="w-5 h-5 text-green-600" />
+                    <CheckCircle className="w-4 h-4 text-green-600" />
                   ) : blocked ? (
-                    <AlertTriangle className="w-5 h-5 text-orange-600" />
+                    <AlertTriangle className="w-4 h-4 text-orange-600" />
                   ) : s.status === 'in-progress' ? (
-                    <Clock className="w-5 h-5 text-blue-600" />
+                    <Clock className="w-4 h-4 text-blue-600" />
                   ) : (
-                    <Circle className="w-5 h-5 text-gray-400" />
+                    <Circle className="w-4 h-4 text-gray-400" />
                   )}
                   <span className="text-sm font-medium text-gray-900">{s.stepName}</span>
                 </div>
@@ -144,22 +145,22 @@ export default function PeriodCloseChecklist({ periodId, periodName, isOpen }: {
       </div>
 
       {open && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between px-4 py-3 border-b">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between px-3 py-2 border-b">
               <div>
-                <h2 className="text-lg font-semibold">{open.stepName}</h2>
+                <h2 className="text-base font-semibold">{open.stepName}</h2>
                 <p className="text-sm text-gray-500">{periodName} · {open.description}</p>
               </div>
-              <button type="button" onClick={() => setOpen(null)} className="p-1 hover:bg-gray-100 rounded"><X className="h-5 w-5" /></button>
+              <Button variant="ghost" size="icon" type="button" onClick={() => setOpen(null)}><X /></Button>
             </div>
-            <div className="p-4 space-y-3">
+            <div className="p-3 space-y-3">
               {ev && (
                 <div className="grid grid-cols-2 gap-2">
                   {(ev.figures ?? []).map((f) => (
                     <div key={f.label} className="rounded-lg bg-gray-50 border border-gray-200 p-2">
                       <div className="text-xs text-gray-500">{f.label}</div>
-                      <div className="text-lg font-semibold text-gray-900">{fmt(f.value)}</div>
+                      <div className="text-base font-semibold text-gray-900">{fmt(f.value)}</div>
                     </div>
                   ))}
                 </div>
@@ -186,7 +187,7 @@ export default function PeriodCloseChecklist({ periodId, periodName, isOpen }: {
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   disabled={!isOpen}
-                  className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                  className="py-1.5 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </label>
               {open.status === 'completed' && (
@@ -195,17 +196,17 @@ export default function PeriodCloseChecklist({ periodId, periodName, isOpen }: {
               {!isOpen && <p className="text-sm text-gray-600">The period is not open, so its checklist can&apos;t change.</p>}
               {dialogError && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{dialogError}</div>}
             </div>
-            <div className="flex justify-end gap-2 px-4 py-3 border-t">
-              <button type="button" onClick={() => setOpen(null)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Close</button>
+            <div className="flex justify-end gap-2 px-3 py-2 border-t">
+              <Button variant="outline" type="button" onClick={() => setOpen(null)}>Close</Button>
               {isOpen && open.status === 'completed' && (
-                <button type="button" disabled={saving} onClick={() => save('in-progress')} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50">
+                <Button variant="outline" type="button" disabled={saving} onClick={() => save('in-progress')}>
                   Reopen step
-                </button>
+                </Button>
               )}
               {isOpen && open.status !== 'completed' && (
-                <button type="button" disabled={saving} onClick={() => save('completed')} className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50">
+                <Button type="button" disabled={saving} onClick={() => save('completed')}>
                   {saving ? 'Saving…' : 'Mark complete'}
-                </button>
+                </Button>
               )}
             </div>
           </div>

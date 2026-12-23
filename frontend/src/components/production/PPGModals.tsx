@@ -1,9 +1,18 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText, percentOf } from '@/lib/date-text';
 import { useEffect, useState } from 'react';
 import { workOrderService } from '@/services/work-order.service';
-import { X, Calendar, Factory, Package, Users, Clock, TrendingUp, Activity, FileText, Download, CheckCircle, AlertTriangle, Info, Plus, Trash2 } from 'lucide-react';
+import {
+  X,
+  Package,
+  TrendingUp,
+  Activity,
+  Download,
+  CheckCircle,
+  AlertTriangle,
+} from 'lucide-react';
 
 interface ProductionPlan {
   id: string;
@@ -91,20 +100,19 @@ export function PlanModal({ isOpen, onClose, plan, onSave }: PlanModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl  w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-3 py-2 flex items-center justify-between">
-          <h2 className="text-xl font-bold">{plan ? 'Edit Production Plan' : 'Create New Production Plan'}</h2>
-          <button onClick={onClose} className="text-white hover:bg-white/20 rounded-lg p-1">
-            <X className="h-5 w-5" />
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
+          <h2 className="text-base font-semibold">{plan ? 'Edit Production Plan' : 'Create New Production Plan'}</h2>
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 rounded-lg p-1">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6">
+        <form onSubmit={handleSubmit} className="p-3">
           {/* Basic Information */}
           <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center">
-              <Info className="h-5 w-5 mr-2 text-blue-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
               Basic Information
             </h3>
             <div className="grid grid-cols-2 gap-2">
@@ -115,7 +123,7 @@ export function PlanModal({ isOpen, onClose, plan, onSave }: PlanModalProps) {
                   required
                   value={formData.planNumber}
                   onChange={(e) => setFormData({ ...formData, planNumber: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="PPG-2025-W42"
                 />
               </div>
@@ -126,7 +134,7 @@ export function PlanModal({ isOpen, onClose, plan, onSave }: PlanModalProps) {
                   required
                   value={formData.planName}
                   onChange={(e) => setFormData({ ...formData, planName: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Week 42 - Commercial Kitchen Production"
                 />
               </div>
@@ -136,7 +144,7 @@ export function PlanModal({ isOpen, onClose, plan, onSave }: PlanModalProps) {
                   type="text"
                   value={formData.productLine}
                   onChange={(e) => setFormData({ ...formData, productLine: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Line or product family"
                 />
               </div>
@@ -145,8 +153,7 @@ export function PlanModal({ isOpen, onClose, plan, onSave }: PlanModalProps) {
 
           {/* Schedule Information */}
           <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center">
-              <Calendar className="h-5 w-5 mr-2 text-blue-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
               Schedule & Capacity
             </h3>
             <div className="grid grid-cols-2 gap-2">
@@ -157,7 +164,7 @@ export function PlanModal({ isOpen, onClose, plan, onSave }: PlanModalProps) {
                   required
                   value={formData.startDate}
                   onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -167,7 +174,7 @@ export function PlanModal({ isOpen, onClose, plan, onSave }: PlanModalProps) {
                   required
                   value={formData.endDate}
                   onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -177,7 +184,7 @@ export function PlanModal({ isOpen, onClose, plan, onSave }: PlanModalProps) {
                   min={0}
                   value={formData.totalCapacity}
                   onChange={(e) => setFormData({ ...formData, totalCapacity: Number(e.target.value) || 0 })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="500"
                 />
               </div>
@@ -186,7 +193,7 @@ export function PlanModal({ isOpen, onClose, plan, onSave }: PlanModalProps) {
                 <select
                   value={formData.shiftPlan}
                   onChange={(e) => setFormData({ ...formData, shiftPlan: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="1 Shift - Day">1 Shift - Day</option>
                   <option value="2 Shifts - Day & Evening">2 Shifts - Day & Evening</option>
@@ -199,8 +206,7 @@ export function PlanModal({ isOpen, onClose, plan, onSave }: PlanModalProps) {
 
           {/* Additional Information */}
           <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center">
-              <FileText className="h-5 w-5 mr-2 text-blue-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
               Additional Information
             </h3>
             <div className="grid grid-cols-1 gap-2">
@@ -210,7 +216,7 @@ export function PlanModal({ isOpen, onClose, plan, onSave }: PlanModalProps) {
                   type="text"
                   value={formData.planner}
                   onChange={(e) => setFormData({ ...formData, planner: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="John Planning"
                 />
               </div>
@@ -220,7 +226,7 @@ export function PlanModal({ isOpen, onClose, plan, onSave }: PlanModalProps) {
                   value={formData.notes}
                   onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                   rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Enter any notes or special instructions..."
                 />
               </div>
@@ -228,25 +234,24 @@ export function PlanModal({ isOpen, onClose, plan, onSave }: PlanModalProps) {
           </div>
 
           {error && (
-            <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
+            <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
           )}
 
           {/* Actions */}
-          <div className="flex items-center justify-end space-x-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex items-center justify-end space-x-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
             >
               {saving ? 'Saving...' : plan ? 'Update Plan' : 'Create Plan'}
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -301,21 +306,21 @@ export function ViewPlanModal({ isOpen, onClose, plan }: ViewPlanModalProps) {
   const completionPercentage = (plan.workOrdersTotal > 0 ? percentOf(plan.workOrdersCompleted, plan.workOrdersTotal) : 0);
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl  w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div>
-            <h2 className="text-xl font-bold">{plan.planNumber}</h2>
+            <h2 className="text-base font-semibold">{plan.planNumber}</h2>
             <p className="text-sm opacity-90">{plan.planName}</p>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 rounded-lg p-1">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 rounded-lg p-1">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Tabs */}
-        <div className="border-b border-gray-200 px-6">
-          <div className="flex space-x-6">
+        <div className="border-b border-gray-200 px-3">
+          <div className="flex space-x-3">
             <button
               onClick={() => setActiveTab('overview')}
               className={`py-3 px-1 border-b-2 font-medium text-sm ${
@@ -359,50 +364,50 @@ export function ViewPlanModal({ isOpen, onClose, plan }: ViewPlanModalProps) {
           </div>
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           {/* Overview Tab */}
           {activeTab === 'overview' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               {/* Key Metrics */}
               <div className="grid grid-cols-3 gap-2">
-                <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-medium text-blue-700">Capacity Utilization</span>
-                    <TrendingUp className="h-5 w-5 text-blue-600" />
+                    <span className="text-sm font-medium text-gray-600">Capacity Utilization</span>
+                    <TrendingUp className="h-4 w-4 text-gray-400" />
                   </div>
-                  <div className="text-2xl font-bold text-blue-900">{capacityPercentage}%</div>
-                  <div className="text-xs text-blue-600 mt-1">
+                  <div className="text-xl font-semibold text-gray-900">{capacityPercentage}%</div>
+                  <div className="text-xs text-gray-600 mt-1">
                     {plan.usedCapacity}/{plan.totalCapacity} {plan.capacityUnit}
                   </div>
-                  <div className="w-full bg-blue-200 rounded-full h-2 mt-2">
+                  <div className="w-full bg-gray-100 rounded-full h-2 mt-2">
                     <div className="h-2 rounded-full bg-blue-600" style={{ width: `${capacityPercentage}%` }}></div>
                   </div>
                 </div>
 
-                <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-medium text-green-700">Materials Readiness</span>
-                    <Package className="h-5 w-5 text-green-600" />
+                    <span className="text-sm font-medium text-gray-600">Materials Readiness</span>
+                    <Package className="h-4 w-4 text-gray-400" />
                   </div>
-                  <div className="text-2xl font-bold text-green-900">{materialsPercentage}%</div>
-                  <div className="text-xs text-green-600 mt-1">
+                  <div className="text-xl font-semibold text-gray-900">{materialsPercentage}%</div>
+                  <div className="text-xs text-gray-600 mt-1">
                     {plan.materialsReady}/{plan.materialsRequired} items ready
                   </div>
-                  <div className="w-full bg-green-200 rounded-full h-2 mt-2">
+                  <div className="w-full bg-gray-100 rounded-full h-2 mt-2">
                     <div className="h-2 rounded-full bg-green-600" style={{ width: `${materialsPercentage}%` }}></div>
                   </div>
                 </div>
 
-                <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-medium text-purple-700">Work Orders Progress</span>
-                    <Activity className="h-5 w-5 text-purple-600" />
+                    <span className="text-sm font-medium text-gray-600">Work Orders Progress</span>
+                    <Activity className="h-4 w-4 text-gray-400" />
                   </div>
-                  <div className="text-2xl font-bold text-purple-900">{completionPercentage}%</div>
-                  <div className="text-xs text-purple-600 mt-1">
+                  <div className="text-xl font-semibold text-gray-900">{completionPercentage}%</div>
+                  <div className="text-xs text-gray-600 mt-1">
                     {plan.workOrdersCompleted}/{plan.workOrdersTotal} completed
                   </div>
-                  <div className="w-full bg-purple-200 rounded-full h-2 mt-2">
+                  <div className="w-full bg-gray-100 rounded-full h-2 mt-2">
                     <div className="h-2 rounded-full bg-purple-600" style={{ width: `${completionPercentage}%` }}></div>
                   </div>
                 </div>
@@ -410,7 +415,7 @@ export function ViewPlanModal({ isOpen, onClose, plan }: ViewPlanModalProps) {
 
               {/* Plan Details */}
               <div className="bg-gray-50 rounded-lg p-3">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Plan Details</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Plan Details</h3>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label className="text-sm font-medium text-gray-500">Product Line</label>
@@ -452,8 +457,8 @@ export function ViewPlanModal({ isOpen, onClose, plan }: ViewPlanModalProps) {
           {/* Work Orders Tab */}
           {activeTab === 'workorders' && (
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Work Orders</h3>
-              <div className="space-y-3">
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Work Orders</h3>
+              <div className="space-y-2">
                 {woError && <p className="text-sm text-red-600">{woError}</p>}
                 {!woError && workOrders.length === 0 && (
                   <p className="text-sm text-gray-500">No work orders have been released from this plan yet.</p>
@@ -465,7 +470,7 @@ export function ViewPlanModal({ isOpen, onClose, plan }: ViewPlanModalProps) {
                         <div className="flex items-center space-x-3">
                           <span className="font-semibold text-gray-900">{wo.woNumber}</span>
                           <span
-                            className={`px-2 py-1 text-xs font-semibold rounded-full ${
+                            className={`px-1.5 py-0.5 text-xs font-semibold rounded ${
                               wo.status === 'Completed'
                                 ? 'bg-green-100 text-green-700'
                                 : wo.status === 'In Progress'
@@ -477,7 +482,7 @@ export function ViewPlanModal({ isOpen, onClose, plan }: ViewPlanModalProps) {
                           </span>
                         </div>
                         <p className="text-sm text-gray-600 mt-1">{wo.product}</p>
-                        <div className="flex items-center space-x-4 mt-2 text-xs text-gray-500">
+                        <div className="flex items-center space-x-3 mt-2 text-xs text-gray-500">
                           <span>Qty: {wo.quantity}</span>
                           <span>Start: {wo.startDate}</span>
                           <span>End: {wo.endDate}</span>
@@ -493,8 +498,8 @@ export function ViewPlanModal({ isOpen, onClose, plan }: ViewPlanModalProps) {
           {/* Materials Tab */}
           {activeTab === 'materials' && (
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Materials Requirement</h3>
-              <div className="space-y-3">
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Materials Requirement</h3>
+              <div className="space-y-2">
                 <p className="text-sm text-gray-600">
                   {plan.materialsRequired} component{plan.materialsRequired === 1 ? '' : 's'} required by the last MRP run, {plan.shortages?.length ?? 0} short.
                 </p>
@@ -504,13 +509,13 @@ export function ViewPlanModal({ isOpen, onClose, plan }: ViewPlanModalProps) {
                       <div>
                         <span className="font-mono text-sm text-gray-600">{m.itemCode ?? '—'}</span>
                         <p className="text-base font-semibold text-gray-900">{m.itemName ?? 'Component'}</p>
-                        <div className="flex items-center space-x-4 mt-1 text-sm text-gray-600">
+                        <div className="flex items-center space-x-3 mt-1 text-sm text-gray-600">
                           {m.requiredQuantity != null && <span>Required: <span className="font-semibold">{m.requiredQuantity} {m.uom ?? ''}</span></span>}
                           {m.availableQuantity != null && <span>Available: <span className="font-semibold">{m.availableQuantity} {m.uom ?? ''}</span></span>}
                           {m.shortageQuantity != null && <span>Short: <span className="font-semibold text-red-700">{m.shortageQuantity} {m.uom ?? ''}</span></span>}
                         </div>
                       </div>
-                      <AlertTriangle className="h-6 w-6 text-red-600" />
+                      <AlertTriangle className="h-4 w-4 text-red-600" />
                     </div>
                   </div>
                 ))}
@@ -521,14 +526,14 @@ export function ViewPlanModal({ isOpen, onClose, plan }: ViewPlanModalProps) {
           {/* Timeline Tab */}
           {activeTab === 'timeline' && (
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Production Timeline</h3>
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Production Timeline</h3>
               <div className="space-y-2">
                 {(plan.events ?? []).length === 0 && <p className="text-sm text-gray-500">No steps recorded yet.</p>}
                 {(plan.events ?? []).map((e) => (
                   <div key={e.label} className="flex items-start space-x-3">
                     <div className="flex-shrink-0 mt-1">
-                      <div className="h-8 w-8 bg-blue-500 rounded-full flex items-center justify-center">
-                        <CheckCircle className="h-5 w-5 text-white" />
+                      <div className="flex-shrink-0 text-gray-400">
+                        <CheckCircle className="h-4 w-4" />
                       </div>
                     </div>
                     <div className="flex-1">
@@ -577,16 +582,16 @@ export function ExportModal({ isOpen, onClose, onExport }: ExportModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-md w-full">
-        <div className="bg-gradient-to-r from-green-600 to-emerald-600 text-white px-3 py-2 flex items-center justify-between rounded-t-lg">
-          <h2 className="text-xl font-bold">Export Production Plans</h2>
-          <button onClick={onClose} className="text-white hover:bg-white/20 rounded-lg p-1">
-            <X className="h-5 w-5" />
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-md w-full">
+        <div className="px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
+          <h2 className="text-base font-semibold">Export Production Plans</h2>
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 rounded-lg p-1">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           {/* Export Format */}
           <div className="mb-3">
             <label className="block text-sm font-medium text-gray-700 mb-3">Export Format</label>
@@ -678,19 +683,18 @@ export function ExportModal({ isOpen, onClose, onExport }: ExportModalProps) {
 
           {/* Actions */}
           <div className="flex items-center justify-end space-x-3">
-            <button
+            <Button
+              variant="outline"
               onClick={onClose}
-              className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleExport}
-              className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
             >
-              <Download className="h-4 w-4" />
+              <Download />
               <span>Export</span>
-            </button>
+            </Button>
           </div>
         </div>
       </div>

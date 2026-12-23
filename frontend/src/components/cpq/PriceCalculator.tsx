@@ -1,6 +1,7 @@
 'use client';
 
 /** Inline tools that exercise the backend pricing engine. */
+import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
 import { Calculator, TicketPercent } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
@@ -41,13 +42,14 @@ export function PriceCalculator() {
 
   if (!open)
     return (
-      <button
+      <Button
+        variant="outline"
         type="button"
         onClick={() => setOpen(true)}
-        className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700 hover:bg-blue-100"
+        className="mb-3"
       >
-        <Calculator className="h-4 w-4" /> Test the pricing engine
-      </button>
+        <Calculator /> Test the pricing engine
+      </Button>
     );
 
   return (
@@ -92,9 +94,9 @@ export function PriceCalculator() {
             </option>
           ))}
         </select>
-        <button type="submit" disabled={busy} className="rounded-lg bg-blue-600 px-3 py-1.5 text-sm text-white disabled:opacity-50">
+        <Button size="sm" type="submit" disabled={busy}>
           {busy ? 'Calculating…' : 'Calculate'}
-        </button>
+        </Button>
         <button type="button" onClick={() => setOpen(false)} className="text-sm text-gray-600 underline">
           Close
         </button>
@@ -154,9 +156,9 @@ export function PromoCodeCheck() {
           value={orderValue}
           onChange={(e) => setOrderValue(e.target.value)}
         />
-        <button type="submit" disabled={busy} className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50 disabled:opacity-50">
+        <Button variant="outline" size="sm" type="submit" disabled={busy}>
           {busy ? 'Checking…' : 'Check code'}
-        </button>
+        </Button>
       </form>
       {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
       {result && (

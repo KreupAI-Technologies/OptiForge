@@ -1,19 +1,15 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { FinanceService } from '@/services/finance.service'
 import { exportToCsv } from '@/lib/export'
 import {
   Factory,
   Package,
-  TrendingUp,
-  Clock,
   DollarSign,
   Activity,
-  ArrowUpRight,
-  Settings,
   BarChart3,
-  CheckCircle
 } from 'lucide-react'
 
 interface WIPItem {
@@ -154,15 +150,15 @@ export default function WIPAccountingPage() {
     : 0
 
   return (
-    <div className="w-full min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50 to-blue-50 px-3 py-2">
-      <div className="w-full space-y-3">
+    <div className="p-3">
+      <div className="w-full space-y-2">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Work-in-Progress (WIP) Accounting</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Work-in-Progress (WIP) Accounting</h1>
             <p className="text-gray-600 mt-1">Track costs and progress of ongoing production</p>
           </div>
-          <button
+          <Button
             onClick={() => exportToCsv('wip-report', wipItems.map((w) => ({
               workOrder: w.workOrderId,
               product: w.productName,
@@ -191,128 +187,127 @@ export default function WIPAccountingPage() {
               { key: 'estimated', label: 'Estimated Total' },
             ])}
             disabled={wipItems.length === 0}
-            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-indigo-600 to-blue-600 text-white rounded-lg hover:from-indigo-700 hover:to-blue-700 transition-all shadow-md disabled:opacity-50"
           >
-            <Activity className="h-5 w-5" />
+            <Activity />
             WIP Report
-          </button>
+          </Button>
         </div>
 
         {loading && (
           <div className="text-sm text-gray-500">Loading WIP records...</div>
         )}
         {error && (
-          <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-2">{error}</div>
+          <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</div>
         )}
 
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200 shadow-sm">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-blue-600">Total WIP Value</p>
-                <p className="text-2xl font-bold text-blue-900 mt-1">{formatCurrency(totalWIPValue)}</p>
-                <p className="text-xs text-blue-700 mt-1">Cost incurred</p>
+                <p className="text-sm font-medium text-gray-600">Total WIP Value</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{formatCurrency(totalWIPValue)}</p>
+                <p className="text-xs text-gray-600 mt-1">Cost incurred</p>
               </div>
-              <DollarSign className="h-10 w-10 text-blue-600" />
+              <DollarSign className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-5 border border-green-200 shadow-sm">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-green-600">Active Work Orders</p>
-                <p className="text-2xl font-bold text-green-900 mt-1">{wipItems.length}</p>
-                <p className="text-xs text-green-700 mt-1">In progress</p>
+                <p className="text-sm font-medium text-gray-600">Active Work Orders</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{wipItems.length}</p>
+                <p className="text-xs text-gray-600 mt-1">In progress</p>
               </div>
-              <Factory className="h-10 w-10 text-green-600" />
+              <Factory className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-5 border border-purple-200 shadow-sm">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-purple-600">Units in Progress</p>
-                <p className="text-2xl font-bold text-purple-900 mt-1">{totalQuantityInProgress}</p>
-                <p className="text-xs text-purple-700 mt-1">Total units</p>
+                <p className="text-sm font-medium text-gray-600">Units in Progress</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{totalQuantityInProgress}</p>
+                <p className="text-xs text-gray-600 mt-1">Total units</p>
               </div>
-              <Package className="h-10 w-10 text-purple-600" />
+              <Package className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-5 border border-orange-200 shadow-sm">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-orange-600">Avg Completion</p>
-                <p className="text-2xl font-bold text-orange-900 mt-1">{avgCompletion.toFixed(1)}%</p>
-                <p className="text-xs text-orange-700 mt-1">Overall progress</p>
+                <p className="text-sm font-medium text-gray-600">Avg Completion</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{avgCompletion.toFixed(1)}%</p>
+                <p className="text-xs text-gray-600 mt-1">Overall progress</p>
               </div>
-              <BarChart3 className="h-10 w-10 text-orange-600" />
+              <BarChart3 className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>
 
         {/* WIP Items List */}
-        <div className="space-y-3">
+        <div className="space-y-2">
           {wipItems.map((item) => (
-            <div key={item.id} className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <div key={item.id} className="bg-white rounded-lg border border-gray-200 overflow-hidden">
               {/* Header */}
-              <div className="bg-gradient-to-r from-indigo-600 to-blue-600 p-3 text-white">
+              <div className="p-3 bg-white border-b border-gray-200 text-gray-900">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-xl font-bold">{item.productName}</h3>
-                    <p className="text-indigo-100 mt-1">{item.workOrderId}</p>
+                    <h3 className="text-sm font-semibold">{item.productName}</h3>
+                    <p className="text-gray-600 mt-1">{item.workOrderId}</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <div className="text-right">
-                      <p className="text-indigo-100 text-sm">Completion</p>
-                      <p className="text-2xl font-bold">{item.completionPercentage}%</p>
+                      <p className="text-gray-600 text-sm">Completion</p>
+                      <p className="text-xl font-semibold">{item.completionPercentage}%</p>
                     </div>
-                    <span className={`px-3 py-1 rounded-full text-sm font-medium border border-white/30 bg-white/20`}>
+                    <span className="px-1.5 py-0.5 rounded text-xs font-medium border border-gray-200 bg-gray-100">
                       {(item.status ?? '').replace('_', ' ').toUpperCase()}
                     </span>
-                    <button onClick={() => handleDelete(item.id)} className="px-3 py-1 rounded-full text-sm font-medium border border-white/30 bg-white/20 hover:bg-white/30 transition-colors">
+                    <button onClick={() => handleDelete(item.id)} className="px-1.5 py-0.5 rounded text-xs font-medium border border-gray-200 bg-gray-100 hover:bg-gray-100 transition-colors">
                       Delete
                     </button>
                   </div>
                 </div>
 
                 {/* Progress Bar */}
-                <div className="mt-4">
+                <div className="mt-3">
                   <div className="w-full bg-indigo-400/30 rounded-full h-3">
                     <div
-                      className="bg-white rounded-full h-3 transition-all duration-500"
+                      className="bg-white rounded-full h-3"
                       style={{ width: `${item.completionPercentage}%` }}
                     />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 mt-4">
+                <div className="grid grid-cols-3 gap-2 mt-3">
                   <div>
-                    <p className="text-indigo-200 text-sm">Ordered</p>
-                    <p className="text-lg font-semibold">{item.quantityOrdered} units</p>
+                    <p className="text-gray-600 text-sm">Ordered</p>
+                    <p className="text-base font-semibold">{item.quantityOrdered} units</p>
                   </div>
                   <div>
-                    <p className="text-indigo-200 text-sm">Completed</p>
-                    <p className="text-lg font-semibold">{item.quantityCompleted} units</p>
+                    <p className="text-gray-600 text-sm">Completed</p>
+                    <p className="text-base font-semibold">{item.quantityCompleted} units</p>
                   </div>
                   <div>
-                    <p className="text-indigo-200 text-sm">In Progress</p>
-                    <p className="text-lg font-semibold">{item.quantityInProgress} units</p>
+                    <p className="text-gray-600 text-sm">In Progress</p>
+                    <p className="text-base font-semibold">{item.quantityInProgress} units</p>
                   </div>
                 </div>
               </div>
 
               {/* Cost Details */}
-              <div className="p-6">
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              <div className="p-3">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
                   {/* Cost Incurred */}
                   <div>
-                    <h4 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                      <DollarSign className="h-5 w-5 text-blue-600" />
+                    <h4 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                      <DollarSign className="h-4 w-4 text-blue-600" />
                       Cost Incurred
                     </h4>
-                    <div className="space-y-3">
+                    <div className="space-y-2">
                       <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg">
                         <span className="text-gray-700">Material Cost</span>
                         <span className="font-semibold text-gray-900">{formatCurrency(item.costIncurred.material)}</span>
@@ -325,20 +320,20 @@ export default function WIPAccountingPage() {
                         <span className="text-gray-700">Overhead Cost</span>
                         <span className="font-semibold text-gray-900">{formatCurrency(item.costIncurred.overhead)}</span>
                       </div>
-                      <div className="flex items-center justify-between p-3 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg text-white">
+                      <div className="flex items-center justify-between p-3 rounded-lg border border-gray-200 bg-white">
                         <span className="font-semibold">Total Cost Incurred</span>
-                        <span className="text-xl font-bold">{formatCurrency(item.costIncurred.total)}</span>
+                        <span className="text-xl font-semibold">{formatCurrency(item.costIncurred.total)}</span>
                       </div>
                     </div>
                   </div>
 
                   {/* Estimated Total Cost */}
                   <div>
-                    <h4 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                      <BarChart3 className="h-5 w-5 text-purple-600" />
+                    <h4 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                      <BarChart3 className="h-4 w-4 text-purple-600" />
                       Estimated Total Cost
                     </h4>
-                    <div className="space-y-3">
+                    <div className="space-y-2">
                       <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                         <span className="text-gray-700">Material Cost</span>
                         <span className="font-semibold text-gray-900">{formatCurrency(item.estimatedCost.material)}</span>
@@ -351,32 +346,32 @@ export default function WIPAccountingPage() {
                         <span className="text-gray-700">Overhead Cost</span>
                         <span className="font-semibold text-gray-900">{formatCurrency(item.estimatedCost.overhead)}</span>
                       </div>
-                      <div className="flex items-center justify-between p-3 bg-gradient-to-r from-purple-600 to-pink-600 rounded-lg text-white">
+                      <div className="flex items-center justify-between p-3 rounded-lg border border-gray-200 bg-white">
                         <span className="font-semibold">Estimated Total</span>
-                        <span className="text-xl font-bold">{formatCurrency(item.estimatedCost.total)}</span>
+                        <span className="text-xl font-semibold">{formatCurrency(item.estimatedCost.total)}</span>
                       </div>
                     </div>
                   </div>
                 </div>
 
                 {/* Cost vs Estimate */}
-                <div className="mt-6 pt-6 border-t border-gray-200">
+                <div className="mt-3 pt-3 border-t border-gray-200">
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                     <div className="text-center p-3 bg-gray-50 rounded-lg">
                       <p className="text-sm text-gray-600 mb-1">Cost to Complete</p>
-                      <p className="text-2xl font-bold text-gray-900">
+                      <p className="text-xl font-semibold text-gray-900">
                         {formatCurrency(item.estimatedCost.total - item.costIncurred.total)}
                       </p>
                     </div>
                     <div className="text-center p-3 bg-gray-50 rounded-lg">
                       <p className="text-sm text-gray-600 mb-1">Timeline</p>
-                      <p className="text-lg font-semibold text-gray-900">
+                      <p className="text-base font-semibold text-gray-900">
                         {item.startDate} to {item.targetDate}
                       </p>
                     </div>
                     <div className="text-center p-3 bg-gray-50 rounded-lg">
                       <p className="text-sm text-gray-600 mb-1">Cost per Unit (Incurred)</p>
-                      <p className="text-2xl font-bold text-gray-900">
+                      <p className="text-xl font-semibold text-gray-900">
                         {formatCurrency(item.quantityOrdered > 0 ? item.costIncurred.total / item.quantityOrdered : 0)}
                       </p>
                     </div>
@@ -388,29 +383,29 @@ export default function WIPAccountingPage() {
         </div>
 
         {/* Summary */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">WIP Summary</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div className="space-y-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h3 className="text-sm font-semibold text-gray-900 mb-2">WIP Summary</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-gray-600">Total WIP Value (Cost Incurred):</span>
-                <span className="text-xl font-bold text-blue-600">{formatCurrency(totalWIPValue)}</span>
+                <span className="text-xl font-semibold text-gray-900">{formatCurrency(totalWIPValue)}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-gray-600">Total Estimated Cost:</span>
-                <span className="text-xl font-bold text-purple-600">{formatCurrency(totalEstimatedCost)}</span>
+                <span className="text-xl font-semibold text-gray-900">{formatCurrency(totalEstimatedCost)}</span>
               </div>
             </div>
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-gray-600">Cost to Complete:</span>
-                <span className="text-xl font-bold text-orange-600">
+                <span className="text-xl font-semibold text-orange-600">
                   {formatCurrency(totalEstimatedCost - totalWIPValue)}
                 </span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-gray-600">Average Completion:</span>
-                <span className="text-xl font-bold text-green-600">{avgCompletion.toFixed(1)}%</span>
+                <span className="text-xl font-semibold text-green-600">{avgCompletion.toFixed(1)}%</span>
               </div>
             </div>
           </div>

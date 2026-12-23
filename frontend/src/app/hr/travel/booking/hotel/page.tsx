@@ -1,8 +1,9 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { HrExpensesService } from '@/services/hr-expenses.service';
-import { Building, Plus, Calendar, IndianRupee, User, MapPin, Edit2, Trash2, X, Save, AlertCircle, Download, Star, Bed } from 'lucide-react';
+import { Building, Plus, Calendar, User, MapPin, Trash2, X, Save, AlertCircle, Download } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 
 interface HotelBooking {
@@ -185,19 +186,18 @@ export default function HotelBookingPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-          <Building className="h-7 w-7 text-blue-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
           Hotel Bookings
         </h1>
         <p className="text-sm text-gray-600 mt-1">Manage and track hotel bookings for employee travel</p>
       </div>
 
       {/* Info Alert */}
-      <div className="mb-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
+      <div className="mb-2 bg-blue-50 border border-blue-200 rounded-lg p-3">
         <div className="flex items-start gap-2">
-          <AlertCircle className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
+          <AlertCircle className="h-4 w-4 text-blue-600 flex-shrink-0 mt-0.5" />
           <div>
             <h3 className="text-sm font-semibold text-blue-900 mb-1">Booking Management</h3>
             <p className="text-sm text-blue-800">
@@ -209,30 +209,30 @@ export default function HotelBookingPage() {
       </div>
 
       {/* Statistics */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2 mb-3">
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2 mb-2">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Total Bookings</div>
-          <div className="text-2xl font-bold text-gray-900">{stats.total}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.total}</div>
         </div>
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Confirmed</div>
-          <div className="text-2xl font-bold text-green-600">{stats.confirmed}</div>
+          <div className="text-xl font-semibold text-green-600">{stats.confirmed}</div>
         </div>
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Pending</div>
-          <div className="text-2xl font-bold text-yellow-600">{stats.pending}</div>
+          <div className="text-xl font-semibold text-yellow-600">{stats.pending}</div>
         </div>
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Cancelled</div>
-          <div className="text-2xl font-bold text-red-600">{stats.cancelled}</div>
+          <div className="text-xl font-semibold text-red-600">{stats.cancelled}</div>
         </div>
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Total Nights</div>
-          <div className="text-2xl font-bold text-purple-600">{stats.totalNights}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.totalNights}</div>
         </div>
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Total Spent</div>
-          <div className="text-2xl font-bold text-blue-600">₹{((Number(stats.totalSpent) || 0) / 100000).toFixed(1)}L</div>
+          <div className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalSpent) || 0) / 100000).toFixed(1)}L</div>
         </div>
       </div>
 
@@ -244,7 +244,7 @@ export default function HotelBookingPage() {
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Status</option>
               <option value="confirmed">Confirmed</option>
@@ -259,32 +259,31 @@ export default function HotelBookingPage() {
             placeholder="Search by employee, hotel, confirmation..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 w-full sm:w-80"
+            className="h-8 w-full sm:w-80 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
-        <button
+        <Button
           onClick={() => setShowAddModal(true)}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 font-medium"
         >
-          <Plus className="h-4 w-4" />
+          <Plus />
           Add Booking
-        </button>
+        </Button>
       </div>
 
       {/* Bookings List */}
       <div className="space-y-2">
         {filteredBookings.map((booking) => (
-          <div key={booking.id} className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-            <div className="px-3 py-2 bg-gradient-to-r from-blue-50 to-blue-100 border-b border-gray-200 flex items-center justify-between">
+          <div key={booking.id} className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+            <div className="px-3 py-2 bg-white border-b border-gray-200 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-blue-600 rounded-lg">
-                  <Building className="h-5 w-5 text-white" />
+                <div className="flex-shrink-0 text-gray-400">
+                  <Building className="h-4 w-4" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900">{booking.bookingReference}</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">{booking.bookingReference}</h3>
                   <p className="text-sm text-gray-600">{booking.hotelName} • Confirmation: {booking.confirmationNumber}</p>
                 </div>
-                <span className={`px-3 py-1 text-xs font-medium rounded-full ${getStatusColor(booking.bookingStatus)}`}>
+                <span className={`px-1.5 py-0.5 text-xs font-medium rounded ${getStatusColor(booking.bookingStatus)}`}>
                   {(booking.bookingStatus ?? '').split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
                 </span>
                 <span className={`px-3 py-1 text-xs font-medium rounded ${getRoomTypeColor(booking.roomType)}`}>
@@ -292,18 +291,18 @@ export default function HotelBookingPage() {
                 </span>
               </div>
               <div className="text-right">
-                <div className="text-2xl font-bold text-blue-900">₹{(booking.totalAmount ?? 0).toLocaleString('en-IN')}</div>
+                <div className="text-xl font-semibold text-gray-900">₹{(booking.totalAmount ?? 0).toLocaleString('en-IN')}</div>
                 <div className="text-xs text-gray-600">₹{(booking.ratePerNight ?? 0).toLocaleString('en-IN')}/night × {booking.nights} nights</div>
               </div>
             </div>
 
-            <div className="p-6">
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-2">
+            <div className="p-3">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
                 {/* Employee Info */}
                 <div>
                   <div className="flex items-center gap-2 mb-2">
                     <User className="h-4 w-4 text-gray-400" />
-                    <span className="text-xs text-gray-500 uppercase font-medium">Guest</span>
+                    <span className="text-xs text-gray-500 font-medium">Guest</span>
                   </div>
                   <p className="font-semibold text-gray-900">{booking.employeeName}</p>
                   <p className="text-sm text-gray-600">{booking.employeeCode}</p>
@@ -315,7 +314,7 @@ export default function HotelBookingPage() {
                 <div className="md:col-span-2">
                   <div className="flex items-center gap-2 mb-2">
                     <MapPin className="h-4 w-4 text-gray-400" />
-                    <span className="text-xs text-gray-500 uppercase font-medium">Hotel & Location</span>
+                    <span className="text-xs text-gray-500 font-medium">Hotel & Location</span>
                   </div>
                   <p className="font-semibold text-gray-900">{booking.hotelName}</p>
                   {booking.hotelChain && <p className="text-sm text-gray-600">{booking.hotelChain}</p>}
@@ -327,7 +326,7 @@ export default function HotelBookingPage() {
                 <div>
                   <div className="flex items-center gap-2 mb-2">
                     <Calendar className="h-4 w-4 text-gray-400" />
-                    <span className="text-xs text-gray-500 uppercase font-medium">Stay Period</span>
+                    <span className="text-xs text-gray-500 font-medium">Stay Period</span>
                   </div>
                   <p className="text-sm text-gray-900">Check-in: {booking.checkInDate}</p>
                   <p className="text-sm text-gray-900">Check-out: {booking.checkOutDate}</p>
@@ -358,27 +357,30 @@ export default function HotelBookingPage() {
               </div>
 
               {/* Actions */}
-              <div className="flex items-center justify-between pt-4 border-t border-gray-200">
+              <div className="flex items-center justify-between pt-3 border-t border-gray-200">
                 <div className="text-xs text-gray-500">
                   Travel Request: <span className="text-blue-600 font-medium">{booking.travelRequestId}</span>
                 </div>
                 <div className="flex gap-2">
                   {booking.bookingStatus === 'confirmed' && (
-                    <button
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={() => handleDownloadVoucher(booking)}
-                      className="px-3 py-1.5 bg-green-100 text-green-700 rounded-lg hover:bg-green-200 text-sm font-medium flex items-center gap-1"
                     >
-                      <Download className="h-3.5 w-3.5" />
+                      <Download />
                       Voucher
-                    </button>
+                    </Button>
                   )}
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     onClick={() => handleDelete(booking)}
-                    className="p-1.5 bg-red-100 text-red-700 rounded-lg hover:bg-red-200"
+                    className="text-red-700"
                     title="Delete"
                   >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                    <Trash2 />
+                  </Button>
                 </div>
               </div>
             </div>
@@ -387,42 +389,42 @@ export default function HotelBookingPage() {
       </div>
 
       {filteredBookings.length === 0 && (
-        <div className="text-center py-12 bg-white rounded-lg shadow-sm border border-gray-200">
-          <Building className="h-12 w-12 text-gray-400 mb-2" />
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">No bookings found</h3>
+        <div className="text-center py-6 bg-white rounded-lg border border-gray-200">
+          <Building className="h-5 w-5 text-gray-400 mb-2" />
+          <h3 className="text-sm font-semibold text-gray-900 mb-2">No bookings found</h3>
           <p className="text-gray-600">No hotel bookings match your search criteria</p>
         </div>
       )}
 
       {/* Add Booking Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg shadow-xl  w-full max-h-[90vh] overflow-y-auto">
-            <div className="p-6 border-b border-gray-200 flex items-center justify-between sticky top-0 bg-white z-10">
-              <h2 className="text-xl font-bold text-gray-900">Add Hotel Booking</h2>
-              <button onClick={() => setShowAddModal(false)} className="p-2 hover:bg-gray-100 rounded-lg">
-                <X className="h-5 w-5 text-gray-500" />
-              </button>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-3 border-b border-gray-200 flex items-center justify-between sticky top-0 bg-white z-10">
+              <h2 className="text-base font-semibold text-gray-900">Add Hotel Booking</h2>
+              <Button variant="ghost" size="icon" onClick={() => setShowAddModal(false)}>
+                <X />
+              </Button>
             </div>
 
-            <div className="p-6">
+            <div className="p-3">
               {saveError && (
-                <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{saveError}</div>
+                <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{saveError}</div>
               )}
-              <form ref={formRef} className="space-y-3" onSubmit={(e) => { e.preventDefault(); handleSaveBooking(); }}>
+              <form ref={formRef} className="space-y-2" onSubmit={(e) => { e.preventDefault(); handleSaveBooking(); }}>
                 {/* Employee & Travel Request */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Travel Request ID</label>
-                    <input name="travelRequestId" type="text" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="TR-2025-XXX" />
+                    <input name="travelRequestId" type="text" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder="TR-2025-XXX" />
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Employee Code</label>
-                    <input name="employeeCode" type="text" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="EMPXXX" />
+                    <input name="employeeCode" type="text" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder="EMPXXX" />
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Employee Name</label>
-                    <input name="employeeName" type="text" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" />
+                    <input name="employeeName" type="text" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                 </div>
 
@@ -430,15 +432,15 @@ export default function HotelBookingPage() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Hotel Name</label>
-                    <input name="hotelName" type="text" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="ITC Grand Central" />
+                    <input name="hotelName" type="text" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder="ITC Grand Central" />
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Hotel Chain (Optional)</label>
-                    <input name="hotelChain" type="text" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="ITC Hotels" />
+                    <input name="hotelChain" type="text" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder="ITC Hotels" />
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Confirmation Number</label>
-                    <input name="confirmationNumber" type="text" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="ITC123456" />
+                    <input name="confirmationNumber" type="text" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder="ITC123456" />
                   </div>
                 </div>
 
@@ -446,11 +448,11 @@ export default function HotelBookingPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Location (City)</label>
-                    <input name="location" type="text" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="Bangalore" />
+                    <input name="location" type="text" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder="Bangalore" />
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Full Address</label>
-                    <input name="address" type="text" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="MG Road, Bangalore 560001" />
+                    <input name="address" type="text" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder="MG Road, Bangalore 560001" />
                   </div>
                 </div>
 
@@ -458,19 +460,19 @@ export default function HotelBookingPage() {
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Check-in Date</label>
-                    <input name="checkInDate" type="date" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" />
+                    <input name="checkInDate" type="date" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Check-out Date</label>
-                    <input name="checkOutDate" type="date" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" />
+                    <input name="checkOutDate" type="date" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Number of Nights</label>
-                    <input name="nights" type="number" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="1" />
+                    <input name="nights" type="number" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder="1" />
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Number of Guests</label>
-                    <input name="guests" type="number" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="1" />
+                    <input name="guests" type="number" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder="1" />
                   </div>
                 </div>
 
@@ -478,15 +480,15 @@ export default function HotelBookingPage() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Rate Per Night (₹)</label>
-                    <input name="ratePerNight" type="number" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="0" />
+                    <input name="ratePerNight" type="number" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder="0" />
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Taxes & Fees (₹)</label>
-                    <input name="taxes" type="number" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="0" />
+                    <input name="taxes" type="number" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder="0" />
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Total Amount (₹)</label>
-                    <input name="totalAmount" type="number" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="0" />
+                    <input name="totalAmount" type="number" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder="0" />
                   </div>
                 </div>
 
@@ -494,7 +496,7 @@ export default function HotelBookingPage() {
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Room Type</label>
-                    <select name="roomType" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    <select name="roomType" className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                       <option value="standard">Standard</option>
                       <option value="deluxe">Deluxe</option>
                       <option value="executive">Executive</option>
@@ -503,7 +505,7 @@ export default function HotelBookingPage() {
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Meal Plan</label>
-                    <select name="mealPlan" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    <select name="mealPlan" className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                       <option value="room-only">Room Only</option>
                       <option value="breakfast">Breakfast Included</option>
                       <option value="half-board">Half Board</option>
@@ -512,7 +514,7 @@ export default function HotelBookingPage() {
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Booking Source</label>
-                    <select name="bookingSource" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    <select name="bookingSource" className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                       <option value="corporate-agent">Corporate Agent</option>
                       <option value="hotel-direct">Hotel Direct</option>
                       <option value="online-portal">Online Portal</option>
@@ -521,7 +523,7 @@ export default function HotelBookingPage() {
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Booking Status</label>
-                    <select name="bookingStatus" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    <select name="bookingStatus" className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                       <option value="confirmed">Confirmed</option>
                       <option value="pending">Pending</option>
                       <option value="cancelled">Cancelled</option>
@@ -533,38 +535,37 @@ export default function HotelBookingPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Agency Name (Optional)</label>
-                    <input name="agencyName" type="text" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="MakeMyTrip Corporate" />
+                    <input name="agencyName" type="text" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder="MakeMyTrip Corporate" />
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Cancellation Policy</label>
-                    <input name="cancellationPolicy" type="text" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="Free cancellation up to 24 hours" />
+                    <input name="cancellationPolicy" type="text" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder="Free cancellation up to 24 hours" />
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">Special Requests</label>
-                  <textarea name="specialRequests" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" rows={2} placeholder="High floor, non-smoking room, etc."></textarea>
+                  <textarea name="specialRequests" className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" rows={2} placeholder="High floor, non-smoking room, etc."></textarea>
                 </div>
 
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">Remarks</label>
-                  <textarea name="remarks" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" rows={2} placeholder="Any additional notes..."></textarea>
+                  <textarea name="remarks" className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" rows={2} placeholder="Any additional notes..."></textarea>
                 </div>
               </form>
             </div>
 
-            <div className="p-6 border-t border-gray-200 flex justify-end gap-3 sticky bottom-0 bg-white">
-              <button onClick={() => setShowAddModal(false)} disabled={saving} className="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-medium disabled:opacity-50">
+            <div className="p-3 border-t border-gray-200 flex justify-end gap-3 sticky bottom-0 bg-white">
+              <Button variant="outline" onClick={() => setShowAddModal(false)} disabled={saving}>
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSaveBooking}
                 disabled={saving}
-                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2 disabled:opacity-60"
               >
-                <Save className="h-4 w-4" />
+                <Save />
                 {saving ? 'Saving…' : 'Save Booking'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -572,14 +573,11 @@ export default function HotelBookingPage() {
 
       {/* Delete Confirmation Modal */}
       {showDeleteModal && selectedBooking && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg shadow-xl max-w-md w-full">
-            <div className="p-6">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg max-w-md w-full">
+            <div className="p-3">
               <div className="flex items-center gap-3 mb-2">
-                <div className="p-3 bg-red-100 rounded-full">
-                  <AlertCircle className="h-6 w-6 text-red-600" />
-                </div>
-                <h2 className="text-xl font-bold text-gray-900">Delete Booking?</h2>
+                <h2 className="text-base font-semibold text-gray-900">Delete Booking?</h2>
               </div>
               <p className="text-gray-600 mb-2">
                 Are you sure you want to delete booking <strong>{selectedBooking.bookingReference}</strong>?
@@ -588,23 +586,23 @@ export default function HotelBookingPage() {
                 This action cannot be undone. All booking details will be permanently removed.
               </p>
             </div>
-            <div className="p-6 border-t border-gray-200 flex justify-end gap-2">
-              <button
+            <div className="p-3 border-t border-gray-200 flex justify-end gap-2">
+              <Button
+                variant="outline"
                 onClick={() => {
                   setShowDeleteModal(false);
                   setSelectedBooking(null);
                 }}
-                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-medium"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="destructive"
                 onClick={handleConfirmDelete}
-                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium flex items-center gap-2"
               >
-                <Trash2 className="h-4 w-4" />
+                <Trash2 />
                 Delete Booking
-              </button>
+              </Button>
             </div>
           </div>
         </div>

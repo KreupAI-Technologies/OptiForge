@@ -1,54 +1,19 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect, useMemo } from 'react';
-import Link from 'next/link';
 import {
   Search,
   Plus,
-  CheckSquare,
-  Clock,
   Calendar,
-  User,
   AlertCircle,
-  CheckCircle,
-  Filter,
-  Eye,
-  Edit,
-  Users,
-  RefreshCw,
-  FolderTree,
-  Link2,
-  MessageSquare,
-  Paperclip,
-  Bell,
-  Copy,
-  FolderInput,
-  Trash2,
   MoreHorizontal,
   LayoutGrid,
   List as ListIcon,
-  ArrowUpRight,
-  ChevronDown,
-  GripVertical
 } from 'lucide-react';
-import {
-  CreateTaskModal,
-  EditTaskModal,
-  AssignTaskModal,
-  UpdateStatusModal,
-  AddSubtasksModal,
-  AddDependenciesModal,
-  AddCommentsModal,
-  UploadAttachmentsModal,
-  SetReminderModal,
-  CloneTaskModal,
-  MoveTaskModal,
-  DeleteTaskModal,
-  FilterTasksModal,
-  BulkUpdateModal,
-  ViewDetailsModal,
-} from '@/components/project-management/TasksModals';
+import { CreateTaskModal } from '@/components/project-management/TasksModals';
 import { projectManagementService, Project, ProjectTask } from '@/services/ProjectManagementService';
 import { apiError, taskService } from '@/services/pm-planning.service';
 import { Shell } from '@/components/sales/DialogShell';
@@ -278,77 +243,77 @@ export default function TasksListPage() {
   };
 
   const renderListView = () => (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+    <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
       <div className="overflow-x-auto">
-        <table className="w-full">
+        <DataGrid search={false}>
           <thead>
-            <tr className="bg-gray-50 border-b border-gray-200 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-              <th className="px-3 py-2">Task</th>
-              <th className="px-3 py-2">Status & Priority</th>
-              <th className="px-3 py-2">Assignee</th>
-              <th className="px-3 py-2">Project</th>
-              <th className="px-3 py-2">Due Date</th>
-              <th className="px-3 py-2 text-right">Actions</th>
+            <tr className="bg-gray-50 font-semibold text-gray-500">
+              <th>Task</th>
+              <th>Status & Priority</th>
+              <th>Assignee</th>
+              <th>Project</th>
+              <th>Due Date</th>
+              <th className="text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200">
+          <tbody>
             {filteredTasks.length > 0 ? (
               filteredTasks.map((task) => (
-                <tr key={task.id} className="hover:bg-gray-50 transition-colors group">
-                  <td className="px-3 py-2">
+                <tr key={task.id} className="group">
+                  <td>
                     <div className="flex flex-col">
-                      <span className="text-sm font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">{task.taskName}</span>
+                      <span className="font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">{task.taskName}</span>
                       <span className="text-xs text-gray-500">{task.taskNumber}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex items-center gap-2">
-                      <span className={`px-2.5 py-1 rounded-full text-xs font-medium border ${getStatusColor(task.status)}`}>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(task.status)}`}>
                         {task.status}
                       </span>
-                      <span className={`px-2.5 py-1 rounded-full text-xs font-medium border ${getPriorityColor(task.priority)}`}>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getPriorityColor(task.priority)}`}>
                         {task.priority}
                       </span>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xs font-bold border border-blue-200">
+                      <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xs font-semibold border border-blue-200">
                         {task.avatar}
                       </div>
-                      <span className="text-sm text-gray-700">{task.assignedTo}</span>
+                      <span className="text-gray-700">{task.assignedTo}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex flex-col">
-                      <span className="text-sm text-gray-900 truncate max-w-[150px]" title={task.projectName}>{task.projectName}</span>
+                      <span className="text-gray-900 truncate max-w-[150px]" title={task.projectName}>{task.projectName}</span>
                       <span className="text-xs text-gray-500">{task.projectNumber}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <span className="text-sm text-gray-600">
+                  <td>
+                    <span className="text-gray-600">
                       {dateText(task.dueDate, 'en-IN', { day: '2-digit', month: 'short' })}
                     </span>
                   </td>
-                  <td className="px-3 py-2 text-right">
-                    <button onClick={() => openEdit(task)} title="Edit task" className="text-gray-400 hover:text-gray-600 p-2 hover:bg-gray-100 rounded-lg">
-                      <MoreHorizontal className="w-5 h-5" />
-                    </button>
+                  <td className="text-right">
+                    <Button variant="ghost" size="icon" onClick={() => openEdit(task)} title="Edit task" className="h-7 w-7">
+                      <MoreHorizontal />
+                    </Button>
                   </td>
                 </tr>
               ))
             ) : (
               <tr>
-                <td colSpan={6} className="px-6 py-12 text-center text-gray-500">
+                <td colSpan={6} className="text-center text-gray-500">
                   <div className="flex flex-col items-center gap-2">
-                    <Search className="w-8 h-8 text-gray-300" />
+                    <Search className="w-5 h-5 text-gray-300" />
                     <p>No tasks found matching your filters.</p>
                   </div>
                 </td>
               </tr>
             )}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
     </div>
   );
@@ -357,11 +322,11 @@ export default function TasksListPage() {
     const columnTasks = filteredTasks.filter(t => t.status === status);
 
     return (
-      <div className="flex flex-col min-w-[320px] bg-gray-50 rounded-xl p-3 border border-gray-200 h-[calc(100vh-280px)]">
+      <div className="flex flex-col min-w-[320px] bg-gray-50 rounded-lg p-3 border border-gray-200 h-[calc(100vh-280px)]">
         <div className={`flex items-center justify-between mb-2 pb-3 border-b border-gray-200 ${colorClass}`}>
           <h3 className="font-semibold text-gray-900 flex items-center gap-2">
             {title}
-            <span className="bg-white px-2 py-0.5 rounded-md text-xs border border-gray-200 shadow-sm">
+            <span className="bg-white px-2 py-0.5 rounded-md text-xs border border-gray-200">
               {columnTasks.length}
             </span>
           </h3>
@@ -370,11 +335,11 @@ export default function TasksListPage() {
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto space-y-3 pr-2 scrollbar-hide">
+        <div className="flex-1 overflow-y-auto space-y-2 pr-2 scrollbar-hide">
           {columnTasks.map(task => (
-            <div key={task.id} className="bg-white p-3 rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
+            <div key={task.id} className="bg-white p-3 rounded-lg border border-gray-200 cursor-pointer group">
               <div className="flex justify-between items-start mb-2">
-                <span className={`px-2 py-0.5 rounded text-[10px] font-medium uppercase border ${getPriorityColor(task.priority)}`}>
+                <span className={`px-2 py-0.5 rounded text-xs font-medium uppercase border ${getPriorityColor(task.priority)}`}>
                   {task.priority}
                 </span>
                 <button onClick={() => openEdit(task)} title="Edit task" className="text-gray-400 hover:text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -383,11 +348,11 @@ export default function TasksListPage() {
               </div>
 
               <h4 className="font-medium text-gray-900 mb-1 leading-snug">{task.taskName}</h4>
-              <p className="text-xs text-gray-500 mb-3 line-clamp-2">{task.projectName}</p>
+              <p className="text-xs text-gray-500 mb-2 line-clamp-2">{task.projectName}</p>
 
               <div className="flex items-center justify-between pt-3 border-t border-gray-100">
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-[10px] font-bold border border-blue-100">
+                  <div className="w-6 h-6 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-xs font-semibold border border-blue-100">
                     {task.avatar}
                   </div>
                   <span className="text-xs text-gray-600 truncate max-w-[80px]">{(task.assignedTo ?? '').split(' ')[0]}</span>
@@ -411,7 +376,7 @@ export default function TasksListPage() {
   };
 
   const renderBoardView = () => (
-    <div className="flex gap-3 overflow-x-auto pb-6">
+    <div className="flex gap-3 overflow-x-auto pb-3">
       {renderKanbanColumn('To Do', 'To Do', 'text-gray-700')}
       {renderKanbanColumn('In Progress', 'In Progress', 'text-blue-700')}
       {renderKanbanColumn('Review', 'Review', 'text-purple-700')}
@@ -432,42 +397,41 @@ export default function TasksListPage() {
   }
 
   return (
-    <div className="w-full min-h-screen bg-gray-50 flex flex-col">
+    <div className="w-full min-h-screen flex flex-col">
       {/* Header */}
       <div className="w-full bg-white border-b border-gray-200 sticky top-0 z-10">
-        <div className="w-full px-3 py-4">
+        <div className="w-full px-3 py-3">
           <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Task Management</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Task Management</h1>
               <p className="text-sm text-gray-500 mt-1">Track, manage, and deliver deliverables across all projects.</p>
             </div>
 
             <div className="flex items-center gap-3">
-              <button
+              <Button
                 onClick={() => setShowCreateModal(true)}
-                className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-all font-medium shadow-sm hover:shadow"
               >
-                <Plus className="w-4 h-4" />
+                <Plus />
                 Create Task
-              </button>
+              </Button>
             </div>
           </div>
 
           {/* Controls Bar */}
-          <div className="mt-6 flex flex-col md:flex-row gap-2 items-center justify-between">
+          <div className="mt-3 flex flex-col md:flex-row gap-2 items-center justify-between">
             <div className="flex items-center gap-3 w-full md:w-auto overflow-x-auto pb-1 md:pb-0">
               {/* View Toggle */}
               <div className="flex items-center p-1 bg-gray-100 rounded-lg border border-gray-200">
                 <button
                   onClick={() => setViewMode('list')}
-                  className={`p-1.5 rounded-md transition-all ${viewMode === 'list' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+                  className={`p-1.5 rounded-md ${viewMode === 'list' ? 'bg-white text-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
                   title="List View"
                 >
                   <ListIcon className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => setViewMode('board')}
-                  className={`p-1.5 rounded-md transition-all ${viewMode === 'board' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+                  className={`p-1.5 rounded-md ${viewMode === 'board' ? 'bg-white text-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
                   title="Board View"
                 >
                   <LayoutGrid className="w-4 h-4" />
@@ -480,7 +444,7 @@ export default function TasksListPage() {
               <select
                 value={selectedProjectId}
                 onChange={(e) => setSelectedProjectId(e.target.value)}
-                className="px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[180px]"
+                className="h-8 min-w-[180px] rounded border border-gray-300 px-2 text-sm"
               >
                 {projects.map(p => (
                   <option key={p.id} value={p.id || 'all'}>{p.name}</option>
@@ -491,7 +455,7 @@ export default function TasksListPage() {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Status</option>
                 <option value="To Do">To Do</option>
@@ -505,7 +469,7 @@ export default function TasksListPage() {
               <select
                 value={priorityFilter}
                 onChange={(e) => setPriorityFilter(e.target.value)}
-                className="px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Priority</option>
                 <option value="Critical">Critical</option>
@@ -522,7 +486,7 @@ export default function TasksListPage() {
                 placeholder="Search tasks..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
@@ -532,16 +496,16 @@ export default function TasksListPage() {
       {/* Main Content */}
       <div className="flex-1 w-full px-3 py-2 overflow-hidden">
         {loadError && (
-          <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             <AlertCircle className="w-4 h-4" />
             {loadError}
           </div>
         )}
         {actionError && (
-          <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{actionError}</div>
+          <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>
         )}
         {actionSuccess && (
-          <div className="mb-3 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">{actionSuccess}</div>
+          <div className="mb-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{actionSuccess}</div>
         )}
         {viewMode === 'list' ? renderListView() : renderBoardView()}
       </div>
@@ -585,26 +549,26 @@ export default function TasksListPage() {
         <Shell title="Edit Task" subtitle={editing.taskName} onClose={() => setEditing(null)} onSubmit={saveEdit} submitLabel="Save" busy={submitting} error={editError}>
           <div className="grid grid-cols-2 gap-3">
             <label className="text-sm">Status
-              <select className="w-full px-3 py-2 border rounded-lg" value={editForm.status} onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}>
+              <select className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={editForm.status} onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}>
                 {Array.from(new Set(['To Do', 'In Progress', 'Review', 'Blocked', 'Completed', editForm.status])).map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
             </label>
             <label className="text-sm">Priority
-              <select className="w-full px-3 py-2 border rounded-lg" value={editForm.priority} onChange={(e) => setEditForm({ ...editForm, priority: e.target.value })}>
+              <select className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={editForm.priority} onChange={(e) => setEditForm({ ...editForm, priority: e.target.value })}>
                 {Array.from(new Set(['Critical', 'High', 'Medium', 'Low', editForm.priority])).map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
             </label>
             <label className="text-sm">Progress %
-              <input type="number" min={0} max={100} className="w-full px-3 py-2 border rounded-lg" value={editForm.progress} onChange={(e) => setEditForm({ ...editForm, progress: e.target.value })} />
+              <input type="number" min={0} max={100} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={editForm.progress} onChange={(e) => setEditForm({ ...editForm, progress: e.target.value })} />
             </label>
             <label className="text-sm">Actual hours
-              <input type="number" min={0} className="w-full px-3 py-2 border rounded-lg" value={editForm.actualHours} onChange={(e) => setEditForm({ ...editForm, actualHours: e.target.value })} />
+              <input type="number" min={0} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={editForm.actualHours} onChange={(e) => setEditForm({ ...editForm, actualHours: e.target.value })} />
             </label>
             <label className="text-sm">Start
-              <input type="date" className="w-full px-3 py-2 border rounded-lg" value={editForm.startDate} onChange={(e) => setEditForm({ ...editForm, startDate: e.target.value })} />
+              <input type="date" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={editForm.startDate} onChange={(e) => setEditForm({ ...editForm, startDate: e.target.value })} />
             </label>
             <label className="text-sm">Due
-              <input type="date" className="w-full px-3 py-2 border rounded-lg" value={editForm.dueDate} onChange={(e) => setEditForm({ ...editForm, dueDate: e.target.value })} />
+              <input type="date" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={editForm.dueDate} onChange={(e) => setEditForm({ ...editForm, dueDate: e.target.value })} />
             </label>
           </div>
           <button type="button" onClick={deleteTask} className="text-sm text-red-600 hover:underline">Delete this task</button>

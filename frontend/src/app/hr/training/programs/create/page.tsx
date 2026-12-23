@@ -1,8 +1,9 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Save, BookOpen, Users, Clock, Trash2, Layout } from 'lucide-react';
+import { Save, Clock, Trash2 } from 'lucide-react';
 import { HrPagesService } from '@/services/hr-pages.service';
 
 interface Module {
@@ -75,11 +76,10 @@ export default function CreateProgramPage() {
   };
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-3">
       <div className="flex justify-between items-start">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Plus className="h-8 w-8 text-purple-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             Create Program
           </h1>
           <p className="text-gray-500 mt-1">Design a new training program and curriculum.</p>
@@ -89,9 +89,8 @@ export default function CreateProgramPage() {
       <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-3 gap-3">
         {/* Main Info */}
         <div className="lg:col-span-2 space-y-3">
-          <div className="bg-white p-3 rounded-xl shadow-sm border border-gray-200">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Layout className="h-5 w-5 text-gray-400" />
+          <div className="bg-white p-3 rounded-lg border border-gray-200">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Program Details
             </h3>
             <div className="space-y-2">
@@ -100,7 +99,7 @@ export default function CreateProgramPage() {
                 <input
                   type="text"
                   required
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="e.g., Advanced React Patterns"
                   value={formData.title}
                   onChange={e => setFormData({ ...formData, title: e.target.value })}
@@ -111,7 +110,7 @@ export default function CreateProgramPage() {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Type</label>
                   <select
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none bg-white"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     value={formData.type}
                     onChange={e => setFormData({ ...formData, type: e.target.value })}
                   >
@@ -123,7 +122,7 @@ export default function CreateProgramPage() {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
                   <select
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none bg-white"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     value={formData.category}
                     onChange={e => setFormData({ ...formData, category: e.target.value })}
                   >
@@ -139,7 +138,7 @@ export default function CreateProgramPage() {
                 <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
                 <textarea
                   rows={4}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="What will employees learn?"
                   value={formData.description}
                   onChange={e => setFormData({ ...formData, description: e.target.value })}
@@ -148,9 +147,8 @@ export default function CreateProgramPage() {
             </div>
           </div>
 
-          <div className="bg-white p-3 rounded-xl shadow-sm border border-gray-200">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <BookOpen className="h-5 w-5 text-gray-400" />
+          <div className="bg-white p-3 rounded-lg border border-gray-200">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Curriculum Builder
             </h3>
 
@@ -159,34 +157,34 @@ export default function CreateProgramPage() {
                 <input
                   type="text"
                   placeholder="Module Title"
-                  className="md:col-span-2 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
+                  className="h-8 md:col-span-2 rounded border border-gray-300 px-2 text-sm"
                   value={newModule.title}
                   onChange={e => setNewModule({ ...newModule, title: e.target.value })}
                 />
                 <input
                   type="text"
                   placeholder="Duration (e.g. 1h)"
-                  className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
+                  className="h-8 rounded border border-gray-300 px-2 text-sm"
                   value={newModule.duration}
                   onChange={e => setNewModule({ ...newModule, duration: e.target.value })}
                 />
-                <button
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={handleAddModule}
-                  className="px-4 py-2 bg-purple-100 text-purple-700 font-medium rounded-lg hover:bg-purple-200 transition-colors"
                 >
                   Add Module
-                </button>
+                </Button>
               </div>
               {moduleError && <p role="alert" className="text-sm text-red-600">{moduleError}</p>}
             </div>
 
             <div className="space-y-2">
               {(formData.modules ?? []).length === 0 && (
-                <p className="text-center text-gray-500 py-4 italic">No modules added yet.</p>
+                <p className="text-center text-gray-500 py-3 italic">No modules added yet.</p>
               )}
               {(formData.modules ?? []).map((module, index) => (
-                <div key={module.id} className="flex items-center justify-between p-3 bg-white border border-gray-200 rounded-lg hover:shadow-sm transition-shadow">
+                <div key={module.id} className="flex items-center justify-between p-3 bg-white border border-gray-200 rounded-lg">
                   <div className="flex items-center gap-3">
                     <span className="flex items-center justify-center w-6 h-6 rounded-full bg-gray-100 text-xs font-medium text-gray-600">
                       {index + 1}
@@ -214,9 +212,8 @@ export default function CreateProgramPage() {
 
         {/* Sidebar Info */}
         <div className="space-y-3">
-          <div className="bg-white p-3 rounded-xl shadow-sm border border-gray-200">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Users className="h-5 w-5 text-gray-400" />
+          <div className="bg-white p-3 rounded-lg border border-gray-200">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Target Audience
             </h3>
             <div className="space-y-2">
@@ -224,7 +221,7 @@ export default function CreateProgramPage() {
                 <label key={dept} className="flex items-center gap-2 p-2 hover:bg-gray-50 rounded-lg cursor-pointer">
                   <input
                     type="checkbox"
-                    className="rounded text-purple-600 focus:ring-purple-500"
+                    className="rounded text-purple-600"
                     onChange={(e) => {
                       if (e.target.checked) {
                         setFormData(prev => ({ ...prev, audienceMap: [...prev.audienceMap, dept] }));
@@ -240,16 +237,16 @@ export default function CreateProgramPage() {
           </div>
 
           {error && (
-            <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
               {error}
             </div>
           )}
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-3 bg-purple-600 text-white font-medium rounded-xl hover:bg-purple-700 transition-colors flex items-center justify-center gap-2 shadow-lg shadow-purple-200 disabled:opacity-60"
+            className="w-full py-3 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700 transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
           >
-            <Save className="h-5 w-5" />
+            <Save className="h-4 w-4" />
             {submitting ? 'Creating…' : 'Create Program'}
           </button>
         </div>

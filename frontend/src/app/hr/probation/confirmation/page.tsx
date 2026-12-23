@@ -1,7 +1,8 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
-import { CheckCircle, Users, Clock, XCircle, FileText, Calendar, X, ThumbsUp, ThumbsDown } from 'lucide-react';
+import { CheckCircle, Users, Clock, XCircle, X, ThumbsUp, ThumbsDown } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { HrProbationService, type ConfirmationRow, type Probationer, type ProbationRecommendation } from '@/services/hr-probation.service';
 
@@ -133,9 +134,9 @@ export default function Page() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900">Confirmation Process</h1>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Confirmation Process</h1>
         <p className="text-sm text-gray-600 mt-1">
           A manager recommends confirm, extend or terminate; another user decides. Approving a confirmation makes the employee Active;
           approving an extension moves the probation end date; a termination is recorded here and the exit is raised in HR &gt; Exits.
@@ -164,11 +165,11 @@ export default function Page() {
         }}
         className="mb-3 rounded-lg border border-gray-200 bg-white p-3"
       >
-        <h2 className="mb-2 text-sm font-semibold text-gray-900">New recommendation</h2>
+        <h2 className="mb-2 text-base font-semibold text-gray-900">New recommendation</h2>
         <div className="flex flex-wrap items-end gap-2">
           <label className="text-sm text-gray-700">
             Employee
-            <select required value={recForm.employeeId} onChange={(e) => setRecForm({ ...recForm, employeeId: e.target.value })} className="mt-1 block w-64 rounded-lg border border-gray-300 px-3 py-2 text-sm">
+            <select required value={recForm.employeeId} onChange={(e) => setRecForm({ ...recForm, employeeId: e.target.value })} className="h-8 mt-1 block w-64 rounded border border-gray-300 px-2 text-sm">
               <option value="">{probationers.length ? 'Select…' : 'Nobody is on probation'}</option>
               {probationers.map((p) => (
                 <option key={p.id} value={p.id} disabled={Boolean(p.pendingConfirmationId)}>
@@ -179,7 +180,7 @@ export default function Page() {
           </label>
           <label className="text-sm text-gray-700">
             Recommendation
-            <select required value={recForm.recommendation} onChange={(e) => setRecForm({ ...recForm, recommendation: e.target.value as ProbationRecommendation })} className="mt-1 block rounded-lg border border-gray-300 px-3 py-2 text-sm">
+            <select required value={recForm.recommendation} onChange={(e) => setRecForm({ ...recForm, recommendation: e.target.value as ProbationRecommendation })} className="h-8 mt-1 block rounded border border-gray-300 px-2 text-sm">
               <option value="">Select…</option>
               <option value="confirm">Confirm</option>
               <option value="extend">Extend</option>
@@ -189,74 +190,74 @@ export default function Page() {
           {recForm.recommendation === 'extend' && (
             <label className="text-sm text-gray-700">
               Months
-              <input type="number" min={1} max={6} value={recForm.extendMonths} onChange={(e) => setRecForm({ ...recForm, extendMonths: e.target.value })} className="mt-1 block w-20 rounded-lg border border-gray-300 px-3 py-2 text-sm" />
+              <input type="number" min={1} max={6} value={recForm.extendMonths} onChange={(e) => setRecForm({ ...recForm, extendMonths: e.target.value })} className="h-8 mt-1 block w-20 rounded border border-gray-300 px-2 text-sm" />
             </label>
           )}
           <label className="flex-1 text-sm text-gray-700">
             Remarks
-            <input required minLength={3} value={recForm.remarks} onChange={(e) => setRecForm({ ...recForm, remarks: e.target.value })} className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" />
+            <input required minLength={3} value={recForm.remarks} onChange={(e) => setRecForm({ ...recForm, remarks: e.target.value })} className="h-8 mt-1 block w-full rounded border border-gray-300 px-2 text-sm" />
           </label>
-          <button type="submit" disabled={isSubmitting} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
+          <Button type="submit" disabled={isSubmitting}>
             Send for decision
-          </button>
+          </Button>
         </div>
       </form>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total Requests</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{stats.total}</p>
+              <p className="text-sm font-medium text-gray-600">Total Requests</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
             </div>
-            <Users className="h-8 w-8 text-blue-600" />
+            <Users className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-yellow-600">Pending</p>
-              <p className="text-2xl font-bold text-yellow-900 mt-1">{stats.pending}</p>
+              <p className="text-sm font-medium text-gray-600">Pending</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.pending}</p>
             </div>
-            <Clock className="h-8 w-8 text-yellow-600" />
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Approved</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{stats.approved}</p>
+              <p className="text-sm font-medium text-gray-600">Approved</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.approved}</p>
             </div>
-            <CheckCircle className="h-8 w-8 text-green-600" />
+            <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-red-600">Rejected</p>
-              <p className="text-2xl font-bold text-red-900 mt-1">{stats.rejected}</p>
+              <p className="text-sm font-medium text-gray-600">Rejected</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.rejected}</p>
             </div>
-            <XCircle className="h-8 w-8 text-red-600" />
+            <XCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex gap-2">
           {['all', 'pending', 'approved', 'rejected'].map(status => (
             <button
@@ -274,20 +275,20 @@ export default function Page() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         {filteredRequests.map(request => (
-          <div key={request.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div key={request.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-start justify-between mb-2">
               <div>
-                <h3 className="text-lg font-bold text-gray-900">{request.name}</h3>
+                <h3 className="text-sm font-semibold text-gray-900">{request.name}</h3>
                 <p className="text-sm text-gray-600">{request.designation} • {request.employeeCode}</p>
               </div>
-              <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[request.status]}`}>
+              <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[request.status]}`}>
                 {(request.status ?? '').charAt(0).toUpperCase() + (request.status ?? '').slice(1)}
               </span>
             </div>
 
-            <div className="space-y-3 mb-2">
+            <div className="space-y-2 mb-2">
               <div className="flex justify-between text-sm">
                 <span className="text-gray-600">Department:</span>
                 <span className="font-semibold text-gray-900">{request.department}</span>
@@ -324,34 +325,35 @@ export default function Page() {
 
             {request.decisionNote && (
               <div className="bg-blue-50 rounded p-3 mb-2">
-                <p className="text-xs text-blue-600 uppercase font-medium mb-1">Decision by {request.decidedBy}</p>
+                <p className="text-xs text-blue-600 font-medium mb-1 capitalize">Decision by {request.decidedBy}</p>
                 <p className="text-sm text-blue-900">{request.decisionNote}</p>
               </div>
             )}
 
             {request.remarks && (
               <div className="bg-gray-50 rounded p-3 mb-2">
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Remarks</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Remarks</p>
                 <p className="text-sm text-gray-700">{request.remarks}</p>
               </div>
             )}
 
             {request.status === 'pending' && (
               <div className="flex gap-2">
-                <button
+                <Button
                   onClick={() => handleApprove(request)}
-                  className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium text-sm inline-flex items-center justify-center gap-2"
+                  className="flex-1"
                 >
-                  <ThumbsUp className="h-4 w-4" />
+                  <ThumbsUp />
                   Approve
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="destructive"
                   onClick={() => handleReject(request)}
-                  className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium text-sm inline-flex items-center justify-center gap-2"
+                  className="flex-1"
                 >
-                  <ThumbsDown className="h-4 w-4" />
+                  <ThumbsDown />
                   Reject
-                </button>
+                </Button>
               </div>
             )}
           </div>
@@ -360,28 +362,28 @@ export default function Page() {
 
       {/* Approve Confirmation Modal */}
       {showApproveModal && selectedRequest && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full">
-            <div className="bg-green-50 border-b border-green-200 px-3 py-2 flex items-center justify-between rounded-t-lg">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg max-w-2xl w-full">
+            <div className="flex items-center justify-between rounded-t-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center gap-3">
-                <CheckCircle className="h-6 w-6 text-green-600" />
+                <CheckCircle className="h-4 w-4 text-gray-400" />
                 <div>
-                  <h2 className="text-xl font-bold text-green-900">Approve Confirmation</h2>
-                  <p className="text-sm text-green-700 mt-1">{selectedRequest.name} • {selectedRequest.employeeCode}</p>
+                  <h2 className="text-base font-semibold text-gray-900">Approve Confirmation</h2>
+                  <p className="text-sm text-gray-600 mt-1">{selectedRequest.name} • {selectedRequest.employeeCode}</p>
                 </div>
               </div>
               <button
                 onClick={() => setShowApproveModal(false)}
-                className="text-green-600 hover:text-green-800"
+                className="text-gray-600 hover:text-gray-600"
               >
-                <X className="h-6 w-6" />
+                <X className="h-4 w-4 text-gray-400" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmitApprove} className="p-6 space-y-3">
+            <form onSubmit={handleSubmitApprove} className="p-3 space-y-3">
               {/* Employee Summary */}
-              <div className="bg-gray-50 rounded-lg p-3 space-y-3">
-                <h3 className="text-sm font-semibold text-gray-900 mb-3">Confirmation Summary</h3>
+              <div className="bg-gray-50 rounded-lg p-3 space-y-2">
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Confirmation Summary</h3>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <p className="text-xs text-gray-600">Designation</p>
@@ -419,7 +421,7 @@ export default function Page() {
                   type="date"
                   value={approveFormData.confirmationDate}
                   onChange={(e) => setApproveFormData({...approveFormData, confirmationDate: e.target.value})}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 />
               </div>
@@ -432,7 +434,7 @@ export default function Page() {
                 <textarea
                   value={approveFormData.remarks}
                   onChange={(e) => setApproveFormData({...approveFormData, remarks: e.target.value})}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   rows={4}
                   placeholder="Enter any remarks or notes about the confirmation..."
                 />
@@ -441,7 +443,7 @@ export default function Page() {
               {/* Info Box */}
               <div className="bg-green-50 rounded-lg p-3 border border-green-200">
                 <div className="flex gap-3">
-                  <CheckCircle className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
+                  <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0 mt-0.5" />
                   <div>
                     <p className="text-sm font-semibold text-green-900">Confirmation Actions</p>
                     <ul className="text-xs text-green-800 mt-2 space-y-1 list-disc list-inside">
@@ -455,22 +457,23 @@ export default function Page() {
               </div>
 
               {/* Action Buttons */}
-              <div className="flex gap-3 pt-4 border-t border-gray-200">
-                <button
+              <div className="flex gap-3 pt-3 border-t border-gray-200">
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={() => setShowApproveModal(false)}
-                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 font-medium"
+                  className="flex-1"
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium inline-flex items-center justify-center gap-2 disabled:opacity-60"
+                  className="flex-1"
                 >
-                  <CheckCircle className="h-4 w-4" />
+                  <CheckCircle />
                   {isSubmitting ? 'Approving…' : 'Confirm Approval'}
-                </button>
+                </Button>
               </div>
             </form>
           </div>
@@ -479,28 +482,28 @@ export default function Page() {
 
       {/* Reject Confirmation Modal */}
       {showRejectModal && selectedRequest && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full">
-            <div className="bg-red-50 border-b border-red-200 px-3 py-2 flex items-center justify-between rounded-t-lg">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg max-w-2xl w-full">
+            <div className="flex items-center justify-between rounded-t-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center gap-3">
-                <XCircle className="h-6 w-6 text-red-600" />
+                <XCircle className="h-4 w-4 text-gray-400" />
                 <div>
-                  <h2 className="text-xl font-bold text-red-900">Reject Confirmation</h2>
-                  <p className="text-sm text-red-700 mt-1">{selectedRequest.name} • {selectedRequest.employeeCode}</p>
+                  <h2 className="text-base font-semibold text-gray-900">Reject Confirmation</h2>
+                  <p className="text-sm text-gray-600 mt-1">{selectedRequest.name} • {selectedRequest.employeeCode}</p>
                 </div>
               </div>
               <button
                 onClick={() => setShowRejectModal(false)}
-                className="text-red-600 hover:text-red-800"
+                className="text-gray-600 hover:text-gray-600"
               >
-                <X className="h-6 w-6" />
+                <X className="h-4 w-4 text-gray-400" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmitReject} className="p-6 space-y-3">
+            <form onSubmit={handleSubmitReject} className="p-3 space-y-3">
               {/* Employee Summary */}
-              <div className="bg-gray-50 rounded-lg p-3 space-y-3">
-                <h3 className="text-sm font-semibold text-gray-900 mb-3">Employee Details</h3>
+              <div className="bg-gray-50 rounded-lg p-3 space-y-2">
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Employee Details</h3>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <p className="text-xs text-gray-600">Designation</p>
@@ -531,7 +534,7 @@ export default function Page() {
                 <select
                   value={rejectFormData.reason}
                   onChange={(e) => setRejectFormData({...rejectFormData, reason: e.target.value})}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 >
                   <option value="">Select rejection reason</option>
@@ -551,7 +554,7 @@ export default function Page() {
                 <textarea
                   value={rejectFormData.remarks}
                   onChange={(e) => setRejectFormData({...rejectFormData, remarks: e.target.value})}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   rows={4}
                   placeholder="Provide detailed explanation for the rejection decision..."
                   required
@@ -561,7 +564,7 @@ export default function Page() {
               {/* Warning Box */}
               <div className="bg-red-50 rounded-lg p-3 border border-red-200">
                 <div className="flex gap-3">
-                  <XCircle className="h-5 w-5 text-red-600 flex-shrink-0 mt-0.5" />
+                  <XCircle className="h-4 w-4 text-red-600 flex-shrink-0 mt-0.5" />
                   <div>
                     <p className="text-sm font-semibold text-red-900">Rejection Consequences</p>
                     <ul className="text-xs text-red-800 mt-2 space-y-1 list-disc list-inside">
@@ -575,22 +578,24 @@ export default function Page() {
               </div>
 
               {/* Action Buttons */}
-              <div className="flex gap-3 pt-4 border-t border-gray-200">
-                <button
+              <div className="flex gap-3 pt-3 border-t border-gray-200">
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={() => setShowRejectModal(false)}
-                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 font-medium"
+                  className="flex-1"
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="destructive"
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium inline-flex items-center justify-center gap-2 disabled:opacity-60"
+                  className="flex-1"
                 >
-                  <XCircle className="h-4 w-4" />
+                  <XCircle />
                   {isSubmitting ? 'Rejecting…' : 'Confirm Rejection'}
-                </button>
+                </Button>
               </div>
             </form>
           </div>

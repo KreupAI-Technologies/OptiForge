@@ -9,16 +9,13 @@ import {
   Volume2,
   VolumeX,
   Smartphone,
-  Mail,
   Clock,
   AlertCircle,
   MessageSquare,
   UserCheck,
   RefreshCw,
-  Settings,
   Save,
   Moon,
-  Sun,
   CheckCircle,
 } from 'lucide-react';
 import { useNotifications, NotificationCategory, NotificationPreferences } from '@/context/NotificationContext';
@@ -223,18 +220,17 @@ export default function NotificationPreferencesPage() {
   };
 
   return (
-    <div className="w-full py-2 space-y-3 ">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Link href="/notifications">
             <Button variant="ghost" size="icon">
-              <ArrowLeft className="w-5 h-5" />
+              <ArrowLeft className="w-4 h-4" />
             </Button>
           </Link>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-              <Settings className="w-6 h-6 text-blue-600" />
+            <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
               Notification Preferences
             </h1>
             <p className="text-sm text-gray-500 mt-1">
@@ -260,7 +256,7 @@ export default function NotificationPreferencesPage() {
 
       {/* Master Toggle */}
       <Card>
-        <CardContent className="pt-6">
+        <CardContent className="pt-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className={`w-12 h-12 rounded-full ${localPrefs.enabled ? 'bg-blue-100' : 'bg-gray-100'} flex items-center justify-center`}>
@@ -285,12 +281,12 @@ export default function NotificationPreferencesPage() {
           <CardTitle>Delivery Channels</CardTitle>
           <CardDescription>Choose how you want to receive notifications</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-3">
+        <CardContent className="space-y-2">
           {/* Push Notifications */}
           <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
             <div className="flex items-center gap-2">
-              <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
-                <Smartphone className="w-5 h-5 text-purple-600" />
+              <div className="flex-shrink-0 text-gray-400">
+                <Smartphone className="h-4 w-4" />
               </div>
               <div>
                 <h4 className="font-medium text-gray-900">Push Notifications</h4>
@@ -305,7 +301,7 @@ export default function NotificationPreferencesPage() {
             {isPushSupported ? (
               isPushEnabled ? (
                 <div className="flex items-center gap-2">
-                  <CheckCircle className="w-5 h-5 text-green-600" />
+                  <CheckCircle className="w-4 h-4 text-green-600" />
                   <Checkbox
                     checked={localPrefs.pushEnabled}
                     onChange={(checked) => handleChange('pushEnabled', checked)}
@@ -326,9 +322,9 @@ export default function NotificationPreferencesPage() {
             <div className="flex items-center gap-2">
               <div className="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center">
                 {localPrefs.soundEnabled ? (
-                  <Volume2 className="w-5 h-5 text-orange-600" />
+                  <Volume2 className="w-4 h-4 text-orange-600" />
                 ) : (
-                  <VolumeX className="w-5 h-5 text-orange-600" />
+                  <VolumeX className="w-4 h-4 text-orange-600" />
                 )}
               </div>
               <div>
@@ -348,7 +344,7 @@ export default function NotificationPreferencesPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Moon className="w-5 h-5" />
+            <Moon className="w-4 h-4" />
             Quiet Hours
           </CardTitle>
           <CardDescription>Pause notifications during specific hours</CardDescription>
@@ -366,7 +362,7 @@ export default function NotificationPreferencesPage() {
           </div>
 
           {localPrefs.quietHours.enabled && (
-            <div className="grid grid-cols-2 gap-2 pt-4 border-t">
+            <div className="grid grid-cols-2 gap-2 pt-3 border-t">
               <div className="space-y-2">
                 <Label>Start Time</Label>
                 <Input
@@ -402,11 +398,11 @@ export default function NotificationPreferencesPage() {
               const catPrefs = localPrefs.categories[category];
 
               return (
-                <div key={category} className="p-4 border rounded-lg">
+                <div key={category} className="p-3 border rounded-lg">
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-3">
-                      <div className={`w-10 h-10 rounded-full ${config.bgColor} flex items-center justify-center`}>
-                        <Icon className={`w-5 h-5 ${config.color}`} />
+                      <div className="flex-shrink-0 text-gray-400">
+                        <Icon className="h-4 w-4" />
                       </div>
                       <div>
                         <h4 className="font-medium text-gray-900">{config.label}</h4>
@@ -420,7 +416,7 @@ export default function NotificationPreferencesPage() {
                   </div>
 
                   {catPrefs.enabled && (
-                    <div className="grid grid-cols-2 gap-2 pt-4 border-t ml-13">
+                    <div className="grid grid-cols-2 gap-2 pt-3 border-t ml-13">
                       <div className="flex items-center justify-between">
                         <span className="text-sm text-gray-600">Push notifications</span>
                         <Checkbox

@@ -1,27 +1,16 @@
 'use client'
 
+import { dateText } from '@/lib/date-text';
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import {
-  XCircle,
-  Eye,
-  RotateCcw,
-  MessageSquare,
-  ArrowLeft,
-  Search,
-  Filter,
-  Download,
-  User,
-  DollarSign,
-  Calendar,
-  AlertTriangle
-} from 'lucide-react'
+import { XCircle, Eye, RotateCcw, MessageSquare, Search, Filter, DollarSign } from 'lucide-react';
 import {
   estimationCostEstimateLiveService,
   CostEstimateRecord,
 } from '@/services/estimation-cost-estimate-live.service'
 import { costEstimateService } from '@/services/estimation-cost-estimate.service'
-import { exportToCsv } from '@/lib/export'
 import { currentActorName } from '@/lib/current-actor';
 
 const COMPANY_ID = 'default-company-id'
@@ -137,9 +126,6 @@ export default function EstimateWorkflowRejectedPage() {
     )
   })
 
-  const handleExport = () => {
-    exportToCsv('rejected-estimates', filteredEstimates)
-  }
 
   const getCategoryColor = (category: string) => {
     switch (category) {
@@ -172,9 +158,9 @@ export default function EstimateWorkflowRejectedPage() {
   ]
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {/* Action Buttons */}
-      <div className="mb-3 flex justify-end">
+      <div className="mb-2 flex justify-end">
         <div className="flex items-center gap-3">
           <button
             onClick={() => setShowFilters((v) => !v)}
@@ -187,23 +173,16 @@ export default function EstimateWorkflowRejectedPage() {
             <Filter className="h-4 w-4" />
             Filter
           </button>
-          <button
-            onClick={handleExport}
-            className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2"
-          >
-            <Download className="h-4 w-4" />
-            Export
-          </button>
         </div>
       </div>
 
       {showFilters && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-white px-4 py-3 flex items-center gap-3">
+        <div className="mb-3 rounded-lg border border-gray-200 bg-white px-3 py-2 flex items-center gap-3">
           <label className="text-sm font-medium text-gray-700">Reason Category</label>
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All</option>
             <option value="margin">Margin</option>
@@ -216,76 +195,76 @@ export default function EstimateWorkflowRejectedPage() {
       )}
 
       {loadError && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
       {isLoading && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm text-gray-600">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-600">
           Loading rejected estimates...
         </div>
       )}
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-5 border border-red-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-red-600">Total Rejected</p>
-              <p className="text-2xl font-bold text-red-900 mt-1">{totalRejected}</p>
-              <p className="text-xs text-red-700 mt-1">This month</p>
+              <p className="text-sm font-medium text-gray-600">Total Rejected</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{totalRejected}</p>
+              <p className="text-xs text-gray-600 mt-1">This month</p>
             </div>
-            <XCircle className="h-10 w-10 text-red-600" />
+            <XCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-5 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Lost Value</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">₹{(totalValue / 10000000).toFixed(2)}Cr</p>
-              <p className="text-xs text-orange-700 mt-1">Rejected pipeline</p>
+              <p className="text-sm font-medium text-gray-600">Lost Value</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">₹{(totalValue / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xs text-gray-600 mt-1">Rejected pipeline</p>
             </div>
-            <DollarSign className="h-10 w-10 text-orange-600" />
+            <DollarSign className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-5 border border-yellow-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-yellow-600">Can Revise</p>
-              <p className="text-2xl font-bold text-yellow-900 mt-1">{canRevise}</p>
-              <p className="text-xs text-yellow-700 mt-1">Opportunity to fix</p>
+              <p className="text-sm font-medium text-gray-600">Can Revise</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{canRevise}</p>
+              <p className="text-xs text-gray-600 mt-1">Opportunity to fix</p>
             </div>
-            <RotateCcw className="h-10 w-10 text-yellow-600" />
+            <RotateCcw className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-5 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Already Revised</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{alreadyRevised}</p>
-              <p className="text-xs text-green-700 mt-1">Re-submitted</p>
+              <p className="text-sm font-medium text-gray-600">Already Revised</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{alreadyRevised}</p>
+              <p className="text-xs text-gray-600 mt-1">Re-submitted</p>
             </div>
-            <RotateCcw className="h-10 w-10 text-green-600" />
+            <RotateCcw className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Rejection Reasons Summary */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 mb-3">
-        <div className="p-6 border-b border-gray-200">
-          <h2 className="text-lg font-semibold text-gray-900">Rejection Reasons Breakdown</h2>
+      <div className="bg-white rounded-lg border border-gray-200 mb-2">
+        <div className="p-3 border-b border-gray-200">
+          <h2 className="text-base font-semibold text-gray-900">Rejection Reasons Breakdown</h2>
         </div>
-        <div className="p-6">
+        <div className="p-3">
           <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
             {rejectionStats.map((stat) => (
-              <div key={stat.category} className="p-4 rounded-lg border border-gray-200 text-center">
-                <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getCategoryColor(stat.category)}`}>
+              <div key={stat.category} className="p-3 rounded-lg border border-gray-200 text-center">
+                <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getCategoryColor(stat.category)}`}>
                   {(stat.category ?? '').toUpperCase()}
                 </span>
-                <p className="text-3xl font-bold text-gray-900 mt-3">{stat.count}</p>
+                <p className="text-xl font-semibold text-gray-900 mt-3">{stat.count}</p>
                 <p className="text-xs text-gray-600 mt-1">estimates</p>
               </div>
             ))}
@@ -294,49 +273,49 @@ export default function EstimateWorkflowRejectedPage() {
       </div>
 
       {/* Rejected Estimates Table */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-        <div className="p-6 border-b border-gray-200">
+      <div className="bg-white rounded-lg border border-gray-200">
+        <div className="p-3 border-b border-gray-200">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-gray-900">Rejected Estimates</h2>
+            <h2 className="text-base font-semibold text-gray-900">Rejected Estimates</h2>
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search estimates..."
-                className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Estimate</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Customer</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Value</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Rejected</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Reason Category</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Rejection Reason</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                <th>Estimate</th>
+                <th>Customer</th>
+                <th>Value</th>
+                <th>Rejected</th>
+                <th>Reason Category</th>
+                <th>Rejection Reason</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody>
               {filteredEstimates.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-3 py-8 text-center text-sm text-gray-500">
+                  <td colSpan={7} className="text-center text-gray-500">
                     {isLoading ? 'Loading...' : 'No rejected estimates found.'}
                   </td>
                 </tr>
               )}
               {filteredEstimates.map((estimate) => (
-                <tr key={estimate.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+                <tr key={estimate.id}>
+                  <td>
                     <div>
-                      <p className="font-medium text-gray-900 text-sm">{estimate.estimateNumber}</p>
-                      <p className="text-sm text-gray-900 mt-1">{estimate.projectName}</p>
+                      <p className="font-medium text-gray-900">{estimate.estimateNumber}</p>
+                      <p className="text-gray-900 mt-1">{estimate.projectName}</p>
                       <p className="text-xs text-gray-600 mt-1">{estimate.category} • {estimate.items} items</p>
                       {estimate.revisedEstimate && (
                         <p className="text-xs text-green-600 mt-1 flex items-center gap-1">
@@ -346,58 +325,64 @@ export default function EstimateWorkflowRejectedPage() {
                       )}
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm text-gray-900">{estimate.customerName}</p>
+                  <td>
+                    <p className="text-gray-900">{estimate.customerName}</p>
                   </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm font-bold text-gray-600">₹{((Number(estimate.estimatedValue) || 0) / 100000).toFixed(2)}L</p>
+                  <td>
+                    <p className="font-semibold text-gray-600">₹{((Number(estimate.estimatedValue) || 0) / 100000).toFixed(2)}L</p>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="flex items-center gap-1 text-sm text-gray-900">
+                  <td>
+                    <div className="flex items-center gap-1 text-gray-900">
                       <XCircle className="h-4 w-4 text-red-500" />
-                      <span>{estimate.rejectedDate}</span>
+                      <span>{dateText(estimate.rejectedDate)}</span>
                     </div>
                     <p className="text-xs text-gray-600 mt-1">by {estimate.rejectedBy}</p>
                   </td>
-                  <td className="px-3 py-2">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getCategoryColor(estimate.rejectionCategory)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getCategoryColor(estimate.rejectionCategory)}`}>
                       {(estimate.rejectionCategory ?? '').toUpperCase()}
                     </span>
                   </td>
-                  <td className="px-3 py-2 max-w-xs">
-                    <p className="text-sm text-gray-700 line-clamp-2">{estimate.rejectionReason}</p>
+                  <td className="max-w-xs">
+                    <p className="text-gray-700 line-clamp-2">{estimate.rejectionReason}</p>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex items-center gap-2">
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handleView(estimate.id)}
-                        className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg"
+                        className="h-7 w-7"
                         title="View Details"
                       >
-                        <Eye className="h-4 w-4" />
-                      </button>
-                      <button
+                        <Eye />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handleViewComments(estimate.id)}
-                        className="p-2 text-gray-600 hover:bg-gray-50 rounded-lg"
+                        className="h-7 w-7"
                         title="View Comments"
                       >
-                        <MessageSquare className="h-4 w-4" />
-                      </button>
+                        <MessageSquare />
+                      </Button>
                       {estimate.canRevise && !estimate.revisedEstimate && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => handleRevise(estimate.id, estimate.projectName)}
-                          className="p-2 text-green-600 hover:bg-green-50 rounded-lg"
+                          className="h-7 w-7"
                           title="Create Revision"
                         >
-                          <RotateCcw className="h-4 w-4" />
-                        </button>
+                          <RotateCcw />
+                        </Button>
                       )}
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
     </div>

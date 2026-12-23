@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useCallback, useRef } from 'react';
 import {
   Download,
@@ -426,10 +427,10 @@ export function ChartExport({
   // Dropdown variant
   return (
     <div className={`relative ${className}`}>
-      <button
+      <Button
+        variant="outline"
         onClick={() => setShowDropdown(!showDropdown)}
         disabled={isExporting}
-        className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors disabled:opacity-50"
       >
         {isExporting ? (
           <Loader2 className="w-4 h-4 animate-spin" />
@@ -437,8 +438,8 @@ export function ChartExport({
           <Download className="w-4 h-4" />
         )}
         Export
-        <ChevronDown className="w-3 h-3" />
-      </button>
+        <ChevronDown />
+      </Button>
 
       {showDropdown && (
         <>
@@ -447,29 +448,31 @@ export function ChartExport({
             {formats.map(format => {
               const config = lookup(formatConfig, format);
               return (
-                <button
+                <Button
+                  variant="ghost"
                   key={format}
                   onClick={() => handleExport(format)}
-                  className="w-full flex items-center gap-3 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                  className="w-full"
                 >
                   {config.icon}
                   {config.label}
-                </button>
+                </Button>
               );
             })}
 
             <hr className="my-1 border-gray-200 dark:border-gray-700" />
 
-            <button
+            <Button
+              variant="ghost"
               onClick={() => {
                 setShowOptions(!showOptions);
                 setShowDropdown(false);
               }}
-              className="w-full flex items-center gap-3 px-4 py-2 text-sm text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700"
+              className="w-full"
             >
-              <Settings className="w-4 h-4" />
+              <Settings />
               Export Options
-            </button>
+            </Button>
           </div>
         </>
       )}
@@ -477,9 +480,9 @@ export function ChartExport({
       {/* Options Modal */}
       {showOptions && (
         <>
-          <div className="fixed inset-0 z-50 bg-black/50" onClick={() => setShowOptions(false)} />
+          <div className="fixed inset-0 z-50 bg-gray-950/40" onClick={() => setShowOptions(false)} />
           <div className="fixed inset-0 z-50 flex items-center justify-center p-3">
-            <div className="w-full max-w-sm bg-white dark:bg-gray-900 rounded-xl shadow-2xl p-3">
+            <div className="w-full max-w-sm bg-white dark:bg-gray-900 rounded-lg p-3">
               <h3 className="font-semibold text-gray-900 dark:text-white mb-2">Export Options</h3>
 
               <div className="space-y-2">
@@ -490,7 +493,7 @@ export function ChartExport({
                   <select
                     value={options.scale}
                     onChange={(e) => setOptions({ ...options, scale: Number(e.target.value) })}
-                    className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg"
+                    className="h-8 w-full bg-gray-50 dark:bg-gray-800 rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value={1}>1x (Standard)</option>
                     <option value={2}>2x (High Quality)</option>
@@ -513,7 +516,7 @@ export function ChartExport({
                       type="text"
                       value={options.backgroundColor}
                       onChange={(e) => setOptions({ ...options, backgroundColor: e.target.value })}
-                      className="flex-1 px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-sm"
+                      className="h-8 flex-1 bg-gray-50 dark:bg-gray-800 rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
@@ -539,22 +542,21 @@ export function ChartExport({
                 </label>
               </div>
 
-              <div className="flex justify-end gap-2 mt-6">
-                <button
+              <div className="flex justify-end gap-2 mt-3">
+                <Button
+                  variant="ghost"
                   onClick={() => setShowOptions(false)}
-                  className="px-4 py-2 text-sm text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg"
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={() => {
                     setShowOptions(false);
                     handleExport();
                   }}
-                  className="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg"
                 >
                   Export
-                </button>
+                </Button>
               </div>
             </div>
           </div>

@@ -1,10 +1,10 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
-import { Plus, Search, Download, Filter, X, Wrench, AlertCircle, Package, Calendar, CheckCircle, XCircle } from 'lucide-react';
+import { Plus, Search, Download, Filter, X, AlertCircle, Calendar, CheckCircle, XCircle } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
-import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Tool, getToolStats, getLowStockTools } from '@/data/common-masters/tools';
 import { manufacturingMastersService, Tool as BackendTool } from '@/services/manufacturing-masters.service';
 import { exportToCsv } from '@/lib/export';
@@ -166,7 +166,6 @@ export default function ToolMasterPage() {
     });
   }, [tools, searchTerm, filterType, filterCategory, filterStatus]);
 
-
   const getTypeColor = (type: string) => {
     const colors = {
       'cutting': 'bg-blue-100 text-blue-800',
@@ -230,7 +229,7 @@ export default function ToolMasterPage() {
       accessor: 'toolType',
       sortable: true,
       render: (value) => (
-        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${getTypeColor(value)}`}>
+        <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium capitalize ${getTypeColor(value)}`}>
           {value.replace('_', ' ')}
         </span>
       )
@@ -244,7 +243,7 @@ export default function ToolMasterPage() {
         const status = getStockStatus(row);
         return (
           <div className="text-sm">
-            <div className={`font-bold ${status === 'critical' ? 'text-red-600' : status === 'low' ? 'text-yellow-600' : 'text-green-600'}`}>
+            <div className={`font-semibold ${status === 'critical' ? 'text-red-600' : status === 'low' ? 'text-yellow-600' : 'text-green-600'}`}>
               {value} {row.unitOfMeasure}
               {status !== 'normal' && <AlertCircle className="inline w-3 h-3 ml-1" />}
             </div>
@@ -320,7 +319,7 @@ export default function ToolMasterPage() {
       accessor: 'status',
       sortable: true,
       render: (value) => (
-        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${getStatusColor(value)}`}>
+        <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium capitalize ${getStatusColor(value)}`}>
           {value.replace('_', ' ')}
         </span>
       )
@@ -384,92 +383,90 @@ export default function ToolMasterPage() {
   const lowStockCount = useMemo(() => getLowStockTools(tools).length, [tools]);
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-gradient-to-br from-gray-50 via-orange-50 to-amber-50">
+    <div className="h-screen flex flex-col overflow-hidden bg-white border border-gray-200">
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed top-4 right-4 z-50 flex items-center gap-2 bg-white px-4 py-3 rounded-lg shadow-lg border-l-4 animate-slide-in"
+        <div className="fixed top-4 right-4 z-50 flex items-center gap-2 bg-white px-3 py-2 rounded-lg shadow-xl border animate-slide-in"
           style={{
-            borderLeftColor: toast.type === 'success' ? '#10b981' : toast.type === 'error' ? '#ef4444' : '#3b82f6',
+            borderLeftColor: toast.type === 'success' ? 'var(--chart-4)' : toast.type === 'error' ? 'var(--chart-6)' : 'var(--chart-1)',
             minWidth: '300px'
           }}>
-          {toast.type === 'success' && <CheckCircle className="w-5 h-5 text-green-500" />}
-          {toast.type === 'error' && <XCircle className="w-5 h-5 text-red-500" />}
-          {toast.type === 'info' && <AlertCircle className="w-5 h-5 text-blue-500" />}
+          {toast.type === 'success' && <CheckCircle className="w-4 h-4 text-green-500" />}
+          {toast.type === 'error' && <XCircle className="w-4 h-4 text-red-500" />}
+          {toast.type === 'info' && <AlertCircle className="w-4 h-4 text-blue-500" />}
           <span className="text-sm text-gray-700">{toast.message}</span>
         </div>
       )}
 
-      <div className="flex-none p-3 pb-4 space-y-2">
+      <div className="flex-none p-3 pb-3 space-y-2">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-              <Wrench className="w-7 h-7 text-orange-600" />
+            <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
               Tool Master
             </h1>
             <p className="text-gray-600 mt-1">Manage manufacturing tools, equipment, and inventory</p>
           </div>
           <div className="flex items-center gap-3">
-            <button
+            <Button
+              variant="outline"
               onClick={handleExport}
-              className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
-              <Download className="w-4 h-4" />
+              <Download />
               <span>Export</span>
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleAddTool}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
             >
-              <Plus className="w-4 h-4" />
+              <Plus />
               <span>Add Tool</span>
-            </button>
+            </Button>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-6 gap-2">
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1">Total Tools</div>
-            <div className="text-2xl font-bold text-gray-900">{stats.total}</div>
+            <div className="text-xl font-semibold text-gray-900">{stats.total}</div>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1">Available</div>
-            <div className="text-2xl font-bold text-green-600">{stats.available}</div>
+            <div className="text-xl font-semibold text-green-600">{stats.available}</div>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
               <AlertCircle className="w-3 h-3 text-red-600" /> Low Stock
             </div>
-            <div className="text-2xl font-bold text-red-600">{stats.lowStock}</div>
+            <div className="text-xl font-semibold text-red-600">{stats.lowStock}</div>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
               <Calendar className="w-3 h-3 text-orange-600" /> Calibration
             </div>
-            <div className="text-2xl font-bold text-orange-600">{stats.needsCalibration}</div>
+            <div className="text-xl font-semibold text-orange-600">{stats.needsCalibration}</div>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1">Precision Tools</div>
-            <div className="text-2xl font-bold text-purple-600">{stats.precisionInstruments}</div>
+            <div className="text-xl font-semibold text-gray-900">{stats.precisionInstruments}</div>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1">Total Value</div>
-            <div className="text-2xl font-bold text-orange-600">₹{((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K</div>
+            <div className="text-xl font-semibold text-orange-600">₹{((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K</div>
           </div>
         </div>
       </div>
 
-      <div className="flex-1 overflow-hidden px-6">
+      <div className="flex-1 overflow-hidden px-3">
         <div className="h-full flex flex-col bg-white rounded-lg border border-gray-200 overflow-hidden">
           <div className="flex-none p-3 border-b border-gray-200">
             <div className="flex items-center gap-2">
               <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
                   type="text"
                   placeholder="Search by tool name, code, manufacturer..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <button
@@ -480,7 +477,7 @@ export default function ToolMasterPage() {
                 <Filter className="w-4 h-4" />
                 <span>Filters</span>
                 {activeFilterCount > 0 && (
-                  <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-orange-600 rounded-full">
+                  <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-semibold text-white bg-orange-600 rounded-full">
                     {activeFilterCount}
                   </span>
                 )}
@@ -498,7 +495,7 @@ export default function ToolMasterPage() {
 
             {/* Filter Panel */}
             {showFilters && (
-              <div className="mt-4 pt-4 border-t border-gray-200 grid grid-cols-1 md:grid-cols-3 gap-2">
+              <div className="mt-3 pt-3 border-t border-gray-200 grid grid-cols-1 md:grid-cols-3 gap-2">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Tool Type
@@ -506,7 +503,7 @@ export default function ToolMasterPage() {
                   <select
                     value={filterType}
                     onChange={(e) => setFilterType(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Types</option>
                     <option value="cutting">Cutting</option>
@@ -525,7 +522,7 @@ export default function ToolMasterPage() {
                   <select
                     value={filterCategory}
                     onChange={(e) => setFilterCategory(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Categories</option>
                     <option value="consumable">Consumable</option>
@@ -540,7 +537,7 @@ export default function ToolMasterPage() {
                   <select
                     value={filterStatus}
                     onChange={(e) => setFilterStatus(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Status</option>
                     <option value="available">Available</option>
@@ -557,6 +554,7 @@ export default function ToolMasterPage() {
           {/* Data Table */}
           <div className="flex-1 overflow-auto">
             <DataTable
+          importer="tools"
               data={filteredData}
               columns={columns}
               pagination={{
@@ -576,12 +574,12 @@ export default function ToolMasterPage() {
 
       {/* Add/Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl p-6 max-w-md w-full mx-4">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-bold">{editingId ? 'Edit Tool' : 'Add Tool'}</h2>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-3 max-w-md w-full mx-3">
+            <div className="flex items-center justify-between mb-2">
+              <h2 className="text-base font-semibold">{editingId ? 'Edit Tool' : 'Add Tool'}</h2>
               <button onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-gray-600">
-                <X className="w-6 h-6" />
+                <X className="w-4 h-4" />
               </button>
             </div>
             <div className="space-y-3">
@@ -591,7 +589,7 @@ export default function ToolMasterPage() {
                   type="text"
                   value={form.code}
                   onChange={(e) => setForm({ ...form, code: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="e.g. TL-001"
                 />
               </div>
@@ -601,7 +599,7 @@ export default function ToolMasterPage() {
                   type="text"
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="e.g. End Mill 10mm"
                 />
               </div>
@@ -610,7 +608,7 @@ export default function ToolMasterPage() {
                 <textarea
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   rows={3}
                   placeholder="Optional description"
                 />
@@ -620,7 +618,7 @@ export default function ToolMasterPage() {
                 <select
                   value={form.category}
                   onChange={(e) => setForm({ ...form, category: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="consumable">Consumable</option>
                   <option value="durable">Durable</option>
@@ -632,7 +630,7 @@ export default function ToolMasterPage() {
                 <select
                   value={form.status}
                   onChange={(e) => setForm({ ...form, status: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="available">Available</option>
                   <option value="in_use">In Use</option>
@@ -642,20 +640,19 @@ export default function ToolMasterPage() {
                 </select>
               </div>
             </div>
-            <div className="flex justify-end gap-3 mt-6">
-              <button
+            <div className="flex justify-end gap-3 mt-3">
+              <Button
+                variant="outline"
                 onClick={() => setIsModalOpen(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSaveTool}
                 disabled={isSaving}
-                className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 disabled:opacity-60"
               >
                 {isSaving ? 'Saving…' : editingId ? 'Update Tool' : 'Create Tool'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

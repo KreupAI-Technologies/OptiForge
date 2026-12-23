@@ -1,5 +1,7 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React from 'react'
 import { X, Eye, Clock, AlertCircle, CheckCircle, Activity, TrendingUp, Package, Wrench, Users, FileText, Calendar, BarChart3, Timer, Target, AlertTriangle, Info, PlayCircle, PauseCircle, StopCircle } from 'lucide-react'
 
@@ -245,32 +247,32 @@ export function OperatorDetailModal({ isOpen, onClose, operator }: OperatorDetai
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl  w-full max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-3 py-2 flex items-center justify-between">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Users className="h-6 w-6" />
+            <Users className="h-4 w-4" />
             <div>
-              <h2 className="text-xl font-semibold">Operator Details</h2>
-              <p className="text-indigo-100 text-sm">Complete operator information and performance metrics</p>
+              <h2 className="text-base font-semibold">Operator Details</h2>
+              <p className="text-gray-600 text-sm">Complete operator information and performance metrics</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="text-white hover:bg-indigo-800 rounded-lg p-2 transition-colors"
+            className="text-gray-900 hover:bg-indigo-800 rounded-lg p-2 transition-colors"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-3">
           {/* Basic Info Section */}
-          <div className="bg-gray-50 rounded-lg p-3 mb-3">
+          <div className="bg-gray-50 rounded-lg p-3 mb-2">
             <div className="flex items-center space-x-2 mb-2">
-              <Eye className="h-5 w-5 text-indigo-600" />
-              <h3 className="text-lg font-semibold text-gray-900">Basic Information</h3>
+              <Eye className="h-4 w-4 text-indigo-600" />
+              <h3 className="text-sm font-semibold text-gray-900">Basic Information</h3>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
               <div>
@@ -283,7 +285,7 @@ export function OperatorDetailModal({ isOpen, onClose, operator }: OperatorDetai
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-500">Status</label>
-                <span className={`inline-flex items-center space-x-1 px-3 py-1 rounded-full text-sm font-medium ${getStatusBadge(operator.status)}`}>
+                <span className={`inline-flex items-center space-x-1 px-1.5 py-0.5 rounded text-xs font-medium ${getStatusBadge(operator.status)}`}>
                   {getStatusIcon(operator.status)}
                   <span className="capitalize">{operator.status}</span>
                 </span>
@@ -317,11 +319,11 @@ export function OperatorDetailModal({ isOpen, onClose, operator }: OperatorDetai
             </div>
 
             {operator.certifications && (operator.certifications ?? []).length > 0 && (
-              <div className="mt-4">
+              <div className="mt-3">
                 <label className="text-sm font-medium text-gray-500 mb-2 block">Certifications</label>
                 <div className="flex flex-wrap gap-2">
                   {(operator.certifications ?? []).map((cert, index) => (
-                    <span key={index} className="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-sm">
+                    <span key={index} className="px-1.5 py-0.5 bg-indigo-100 text-indigo-700 rounded text-xs">
                       {cert}
                     </span>
                   ))}
@@ -332,10 +334,10 @@ export function OperatorDetailModal({ isOpen, onClose, operator }: OperatorDetai
 
           {/* Current Activity Section */}
           {operator.currentWorkOrder && (
-            <div className="bg-blue-50 rounded-lg p-3 mb-3">
+            <div className="bg-blue-50 rounded-lg p-3 mb-2">
               <div className="flex items-center space-x-2 mb-2">
-                <Activity className="h-5 w-5 text-blue-600" />
-                <h3 className="text-lg font-semibold text-gray-900">Current Activity</h3>
+                <Activity className="h-4 w-4 text-blue-600" />
+                <h3 className="text-sm font-semibold text-gray-900">Current Activity</h3>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 <div>
@@ -362,57 +364,57 @@ export function OperatorDetailModal({ isOpen, onClose, operator }: OperatorDetai
           )}
 
           {/* Performance Metrics Section */}
-          <div className="bg-green-50 rounded-lg p-3 mb-3">
+          <div className="bg-green-50 rounded-lg p-3 mb-2">
             <div className="flex items-center space-x-2 mb-2">
-              <TrendingUp className="h-5 w-5 text-green-600" />
-              <h3 className="text-lg font-semibold text-gray-900">Performance Metrics</h3>
+              <TrendingUp className="h-4 w-4 text-green-600" />
+              <h3 className="text-sm font-semibold text-gray-900">Performance Metrics</h3>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
               <div>
                 <label className="text-sm font-medium text-gray-500">Efficiency</label>
                 <div className="flex items-baseline space-x-2">
-                  <p className={`text-3xl font-bold ${getEfficiencyColor(operator.efficiency)}`}>
+                  <p className={`text-xl font-semibold ${getEfficiencyColor(operator.efficiency)}`}>
                     {operator.efficiency}%
                   </p>
                   {operator.efficiency >= 90 && (
-                    <CheckCircle className="h-5 w-5 text-green-600" />
+                    <CheckCircle className="h-4 w-4 text-green-600" />
                   )}
                   {operator.efficiency < 75 && (
-                    <AlertTriangle className="h-5 w-5 text-red-600" />
+                    <AlertTriangle className="h-4 w-4 text-red-600" />
                   )}
                 </div>
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-500">Target Parts</label>
                 <div className="flex items-center space-x-2">
-                  <Target className="h-5 w-5 text-gray-400" />
-                  <p className="text-2xl font-bold text-gray-900">{operator.targetParts}</p>
+                  <Target className="h-4 w-4 text-gray-400" />
+                  <p className="text-xl font-semibold text-gray-900">{operator.targetParts}</p>
                 </div>
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-500">Actual Parts</label>
                 <div className="flex items-center space-x-2">
-                  <BarChart3 className="h-5 w-5 text-green-600" />
-                  <p className="text-2xl font-bold text-gray-900">{operator.actualParts}</p>
+                  <BarChart3 className="h-4 w-4 text-green-600" />
+                  <p className="text-xl font-semibold text-gray-900">{operator.actualParts}</p>
                 </div>
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-500">Good Parts</label>
                 <div className="flex items-center space-x-2">
-                  <CheckCircle className="h-5 w-5 text-green-600" />
-                  <p className="text-2xl font-bold text-green-600">{operator.goodParts}</p>
+                  <CheckCircle className="h-4 w-4 text-green-600" />
+                  <p className="text-xl font-semibold text-green-600">{operator.goodParts}</p>
                 </div>
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-500">Rejected Parts</label>
                 <div className="flex items-center space-x-2">
-                  <AlertCircle className="h-5 w-5 text-red-600" />
-                  <p className="text-2xl font-bold text-red-600">{operator.rejectedParts}</p>
+                  <AlertCircle className="h-4 w-4 text-red-600" />
+                  <p className="text-xl font-semibold text-red-600">{operator.rejectedParts}</p>
                 </div>
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-500">Parts Variance</label>
-                <p className={`text-2xl font-bold ${operator.actualParts >= operator.targetParts ? 'text-green-600' : 'text-red-600'}`}>
+                <p className={`text-xl font-semibold ${operator.actualParts >= operator.targetParts ? 'text-green-600' : 'text-red-600'}`}>
                   {operator.actualParts >= operator.targetParts ? '+' : ''}{operator.actualParts - operator.targetParts}
                 </p>
               </div>
@@ -420,69 +422,69 @@ export function OperatorDetailModal({ isOpen, onClose, operator }: OperatorDetai
           </div>
 
           {/* Quality Metrics Section */}
-          <div className="bg-yellow-50 rounded-lg p-3 mb-3">
+          <div className="rounded-lg mb-2 px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center space-x-2 mb-2">
-              <CheckCircle className="h-5 w-5 text-yellow-600" />
-              <h3 className="text-lg font-semibold text-gray-900">Quality Metrics</h3>
+              <CheckCircle className="h-4 w-4 text-gray-400" />
+              <h3 className="text-sm font-semibold text-gray-900">Quality Metrics</h3>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
               <div>
                 <label className="text-sm font-medium text-gray-500">Quality Rate</label>
                 <div className="flex items-baseline space-x-2">
-                  <p className={`text-3xl font-bold ${getQualityColor(operator.qualityRate)}`}>
+                  <p className={`text-xl font-semibold ${getQualityColor(operator.qualityRate)}`}>
                     {operator.qualityRate}%
                   </p>
                   {operator.qualityRate >= 95 && (
-                    <CheckCircle className="h-5 w-5 text-green-600" />
+                    <CheckCircle className="h-4 w-4 text-gray-400" />
                   )}
                   {operator.qualityRate < 85 && (
-                    <AlertTriangle className="h-5 w-5 text-red-600" />
+                    <AlertTriangle className="h-4 w-4 text-gray-400" />
                   )}
                 </div>
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-500">Defects</label>
                 <div className="flex items-center space-x-2">
-                  <AlertCircle className="h-5 w-5 text-red-600" />
-                  <p className="text-2xl font-bold text-gray-900">{operator.defectCount}</p>
+                  <AlertCircle className="h-4 w-4 text-gray-400" />
+                  <p className="text-xl font-semibold text-gray-900">{operator.defectCount}</p>
                 </div>
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-500">Rework Count</label>
                 <div className="flex items-center space-x-2">
-                  <AlertTriangle className="h-5 w-5 text-yellow-600" />
-                  <p className="text-2xl font-bold text-gray-900">{operator.reworkCount ?? '—'}</p>
+                  <AlertTriangle className="h-4 w-4 text-gray-400" />
+                  <p className="text-xl font-semibold text-gray-900">{operator.reworkCount ?? '—'}</p>
                 </div>
               </div>
             </div>
           </div>
 
           {/* Today's Summary Section */}
-          <div className="bg-purple-50 rounded-lg p-3">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center space-x-2 mb-2">
-              <Calendar className="h-5 w-5 text-purple-600" />
-              <h3 className="text-lg font-semibold text-gray-900">Today's Summary</h3>
+              <Calendar className="h-4 w-4 text-gray-400" />
+              <h3 className="text-sm font-semibold text-gray-900">Today's Summary</h3>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
               <div>
                 <label className="text-sm font-medium text-gray-500">Total Operations</label>
                 <div className="flex items-center space-x-2">
-                  <Activity className="h-5 w-5 text-purple-600" />
-                  <p className="text-2xl font-bold text-gray-900">{operator.totalOperations ?? '—'}</p>
+                  <Activity className="h-4 w-4 text-gray-400" />
+                  <p className="text-xl font-semibold text-gray-900">{operator.totalOperations ?? '—'}</p>
                 </div>
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-500">Total Parts Produced</label>
                 <div className="flex items-center space-x-2">
-                  <Package className="h-5 w-5 text-purple-600" />
-                  <p className="text-2xl font-bold text-gray-900">{operator.totalPartsToday}</p>
+                  <Package className="h-4 w-4 text-gray-400" />
+                  <p className="text-xl font-semibold text-gray-900">{operator.totalPartsToday}</p>
                 </div>
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-500">Total Downtime</label>
                 <div className="flex items-center space-x-2">
-                  <Timer className="h-5 w-5 text-red-600" />
-                  <p className="text-2xl font-bold text-gray-900">{operator.totalDowntime}</p>
+                  <Timer className="h-4 w-4 text-gray-400" />
+                  <p className="text-xl font-semibold text-gray-900">{operator.totalDowntime}</p>
                 </div>
               </div>
             </div>
@@ -492,12 +494,12 @@ export function OperatorDetailModal({ isOpen, onClose, operator }: OperatorDetai
         {/* Footer */}
         <div className="border-t border-gray-200 px-3 py-2 bg-gray-50">
           <div className="flex justify-end">
-            <button
+            <Button
+              variant="outline"
               onClick={onClose}
-              className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
             >
               Close
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -552,32 +554,32 @@ export function StationDetailModal({ isOpen, onClose, station }: StationDetailMo
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl  w-full max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-3 py-2 flex items-center justify-between">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Wrench className="h-6 w-6" />
+            <Wrench className="h-4 w-4" />
             <div>
-              <h2 className="text-xl font-semibold">Station Details</h2>
-              <p className="text-indigo-100 text-sm">Complete station information and performance metrics</p>
+              <h2 className="text-base font-semibold">Station Details</h2>
+              <p className="text-gray-600 text-sm">Complete station information and performance metrics</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="text-white hover:bg-indigo-800 rounded-lg p-2 transition-colors"
+            className="text-gray-900 hover:bg-indigo-800 rounded-lg p-2 transition-colors"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-3">
           {/* Station Info Section */}
-          <div className="bg-gray-50 rounded-lg p-3 mb-3">
+          <div className="bg-gray-50 rounded-lg p-3 mb-2">
             <div className="flex items-center space-x-2 mb-2">
-              <Eye className="h-5 w-5 text-indigo-600" />
-              <h3 className="text-lg font-semibold text-gray-900">Station Information</h3>
+              <Eye className="h-4 w-4 text-indigo-600" />
+              <h3 className="text-sm font-semibold text-gray-900">Station Information</h3>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
               <div>
@@ -590,7 +592,7 @@ export function StationDetailModal({ isOpen, onClose, station }: StationDetailMo
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-500">Status</label>
-                <span className={`inline-flex items-center space-x-1 px-3 py-1 rounded-full text-sm font-medium ${getStatusBadge(station.status)}`}>
+                <span className={`inline-flex items-center space-x-1 px-1.5 py-0.5 rounded text-xs font-medium ${getStatusBadge(station.status)}`}>
                   {getStatusIcon(station.status)}
                   <span className="capitalize">{station.status}</span>
                 </span>
@@ -610,7 +612,7 @@ export function StationDetailModal({ isOpen, onClose, station }: StationDetailMo
             </div>
 
             {station.equipmentDetails && (
-              <div className="mt-4 pt-4 border-t border-gray-200">
+              <div className="mt-3 pt-3 border-t border-gray-200">
                 <label className="text-sm font-medium text-gray-500 mb-2 block">Equipment Details</label>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
                   {station.equipmentDetails.manufacturer && (
@@ -642,11 +644,11 @@ export function StationDetailModal({ isOpen, onClose, station }: StationDetailMo
             )}
 
             {station.capabilities && (station.capabilities ?? []).length > 0 && (
-              <div className="mt-4">
+              <div className="mt-3">
                 <label className="text-sm font-medium text-gray-500 mb-2 block">Capabilities</label>
                 <div className="flex flex-wrap gap-2">
                   {(station.capabilities ?? []).map((capability, index) => (
-                    <span key={index} className="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-sm">
+                    <span key={index} className="px-1.5 py-0.5 bg-indigo-100 text-indigo-700 rounded text-xs">
                       {capability}
                     </span>
                   ))}
@@ -655,11 +657,11 @@ export function StationDetailModal({ isOpen, onClose, station }: StationDetailMo
             )}
 
             {station.assignedShifts && (station.assignedShifts ?? []).length > 0 && (
-              <div className="mt-4">
+              <div className="mt-3">
                 <label className="text-sm font-medium text-gray-500 mb-2 block">Assigned Shifts</label>
                 <div className="flex flex-wrap gap-2">
                   {(station.assignedShifts ?? []).map((shift, index) => (
-                    <span key={index} className="px-3 py-1 bg-gray-200 text-gray-700 rounded-full text-sm">
+                    <span key={index} className="px-1.5 py-0.5 bg-gray-200 text-gray-700 rounded text-xs">
                       {shift}
                     </span>
                   ))}
@@ -670,10 +672,10 @@ export function StationDetailModal({ isOpen, onClose, station }: StationDetailMo
 
           {/* Current Operation Section */}
           {station.currentWorkOrder && (
-            <div className="bg-blue-50 rounded-lg p-3 mb-3">
+            <div className="bg-blue-50 rounded-lg p-3 mb-2">
               <div className="flex items-center space-x-2 mb-2">
-                <Activity className="h-5 w-5 text-blue-600" />
-                <h3 className="text-lg font-semibold text-gray-900">Current Operation</h3>
+                <Activity className="h-4 w-4 text-blue-600" />
+                <h3 className="text-sm font-semibold text-gray-900">Current Operation</h3>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
                 <div>
@@ -696,7 +698,7 @@ export function StationDetailModal({ isOpen, onClose, station }: StationDetailMo
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-3">
                   <div
-                    className="bg-blue-600 h-3 rounded-full transition-all duration-300"
+                    className="bg-blue-600 h-3 rounded-full"
                     style={{ width: `${station.operationProgress}%` }}
                   />
                 </div>
@@ -705,20 +707,20 @@ export function StationDetailModal({ isOpen, onClose, station }: StationDetailMo
           )}
 
           {/* Capacity Section */}
-          <div className="bg-green-50 rounded-lg p-3 mb-3">
+          <div className="rounded-lg mb-2 px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center space-x-2 mb-2">
-              <BarChart3 className="h-5 w-5 text-green-600" />
-              <h3 className="text-lg font-semibold text-gray-900">Capacity & Utilization</h3>
+              <BarChart3 className="h-4 w-4 text-gray-400" />
+              <h3 className="text-sm font-semibold text-gray-900">Capacity & Utilization</h3>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div>
                 <label className="text-sm font-medium text-gray-500 mb-2 block">Utilization Rate</label>
                 <div className="flex items-baseline space-x-2 mb-2">
-                  <p className="text-3xl font-bold text-gray-900">{station.utilizationRate}%</p>
+                  <p className="text-xl font-semibold text-gray-900">{station.utilizationRate}%</p>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-4">
                   <div
-                    className={`h-4 rounded-full transition-all duration-300 ${getUtilizationColor(station.utilizationRate)}`}
+                    className={`h-4 rounded-full ${getUtilizationColor(station.utilizationRate)}`}
                     style={{ width: `${station.utilizationRate}%` }}
                   />
                 </div>
@@ -726,8 +728,8 @@ export function StationDetailModal({ isOpen, onClose, station }: StationDetailMo
               <div>
                 <label className="text-sm font-medium text-gray-500">Available Capacity</label>
                 <div className="flex items-center space-x-2">
-                  <Target className="h-6 w-6 text-green-600" />
-                  <p className="text-3xl font-bold text-gray-900">
+                  <Target className="h-4 w-4 text-gray-400" />
+                  <p className="text-xl font-semibold text-gray-900">
                     {station.availableCapacity} / {station.totalCapacity}
                   </p>
                 </div>
@@ -737,10 +739,10 @@ export function StationDetailModal({ isOpen, onClose, station }: StationDetailMo
           </div>
 
           {/* Equipment Status Section */}
-          <div className="bg-yellow-50 rounded-lg p-3 mb-3">
+          <div className="bg-yellow-50 rounded-lg p-3 mb-2">
             <div className="flex items-center space-x-2 mb-2">
-              <Wrench className="h-5 w-5 text-yellow-600" />
-              <h3 className="text-lg font-semibold text-gray-900">Equipment Status</h3>
+              <Wrench className="h-4 w-4 text-yellow-600" />
+              <h3 className="text-sm font-semibold text-gray-900">Equipment Status</h3>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
               <div>
@@ -757,13 +759,13 @@ export function StationDetailModal({ isOpen, onClose, station }: StationDetailMo
               </div>
             </div>
             {station.maintenanceHoursRemaining !== undefined && (
-              <div className="mt-4 p-3 bg-white rounded-lg border border-yellow-200">
+              <div className="mt-3 p-3 bg-white rounded-lg border border-gray-200">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-2">
-                    <Clock className="h-5 w-5 text-yellow-600" />
+                    <Clock className="h-4 w-4 text-yellow-600" />
                     <span className="text-sm font-medium text-gray-700">Hours until next maintenance</span>
                   </div>
-                  <span className={`text-lg font-bold ${station.maintenanceHoursRemaining <= 24 ? 'text-red-600' : 'text-gray-900'}`}>
+                  <span className={`text-base font-semibold ${station.maintenanceHoursRemaining <= 24 ? 'text-red-600' : 'text-gray-900'}`}>
                     {station.maintenanceHoursRemaining}h
                   </span>
                 </div>
@@ -778,32 +780,32 @@ export function StationDetailModal({ isOpen, onClose, station }: StationDetailMo
           </div>
 
           {/* Production Summary Section */}
-          <div className="bg-purple-50 rounded-lg p-3 mb-3">
+          <div className="rounded-lg mb-2 px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center space-x-2 mb-2">
-              <Package className="h-5 w-5 text-purple-600" />
-              <h3 className="text-lg font-semibold text-gray-900">Production Summary</h3>
+              <Package className="h-4 w-4 text-gray-400" />
+              <h3 className="text-sm font-semibold text-gray-900">Production Summary</h3>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
               <div>
                 <label className="text-sm font-medium text-gray-500">Parts Produced Today</label>
                 <div className="flex items-center space-x-2">
-                  <Package className="h-5 w-5 text-purple-600" />
-                  <p className="text-2xl font-bold text-gray-900">{station.partsProducedToday}</p>
+                  <Package className="h-4 w-4 text-gray-400" />
+                  <p className="text-xl font-semibold text-gray-900">{station.partsProducedToday}</p>
                 </div>
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-500">Current Cycle Time</label>
                 <div className="flex items-center space-x-2">
-                  <Timer className="h-5 w-5 text-purple-600" />
-                  <p className="text-2xl font-bold text-gray-900">{station.currentCycleTime || 'N/A'}</p>
+                  <Timer className="h-4 w-4 text-gray-400" />
+                  <p className="text-xl font-semibold text-gray-900">{station.currentCycleTime || 'N/A'}</p>
                 </div>
                 {station.currentCycleTime && <p className="text-xs text-gray-500 mt-1">seconds</p>}
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-500">Average Cycle Time</label>
                 <div className="flex items-center space-x-2">
-                  <BarChart3 className="h-5 w-5 text-purple-600" />
-                  <p className="text-2xl font-bold text-gray-900">{station.averageCycleTime}</p>
+                  <BarChart3 className="h-4 w-4 text-gray-400" />
+                  <p className="text-xl font-semibold text-gray-900">{station.averageCycleTime}</p>
                 </div>
                 <p className="text-xs text-gray-500 mt-1">seconds (Target: {station.targetCycleTime}s)</p>
               </div>
@@ -811,37 +813,37 @@ export function StationDetailModal({ isOpen, onClose, station }: StationDetailMo
           </div>
 
           {/* OEE Metrics Section */}
-          <div className="bg-indigo-50 rounded-lg p-3">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center space-x-2 mb-2">
-              <TrendingUp className="h-5 w-5 text-indigo-600" />
-              <h3 className="text-lg font-semibold text-gray-900">OEE Metrics</h3>
+              <TrendingUp className="h-4 w-4 text-gray-400" />
+              <h3 className="text-sm font-semibold text-gray-900">OEE Metrics</h3>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
               <div>
                 <label className="text-sm font-medium text-gray-500">Overall OEE</label>
                 <div className="flex items-baseline space-x-2">
-                  <p className={`text-3xl font-bold ${getOEEColor(station.oeeScore)}`}>
+                  <p className={`text-xl font-semibold ${getOEEColor(station.oeeScore)}`}>
                     {station.oeeScore}%
                   </p>
                   {station.oeeScore >= 85 && (
-                    <CheckCircle className="h-5 w-5 text-green-600" />
+                    <CheckCircle className="h-4 w-4 text-gray-400" />
                   )}
                   {station.oeeScore < 65 && (
-                    <AlertTriangle className="h-5 w-5 text-red-600" />
+                    <AlertTriangle className="h-4 w-4 text-gray-400" />
                   )}
                 </div>
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-500">Availability</label>
-                <p className="text-2xl font-bold text-gray-900">{station.availability === null ? '—' : `${station.availability}%`}</p>
+                <p className="text-xl font-semibold text-gray-900">{station.availability === null ? '—' : `${station.availability}%`}</p>
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-500">Performance</label>
-                <p className="text-2xl font-bold text-gray-900">{station.performance}%</p>
+                <p className="text-xl font-semibold text-gray-900">{station.performance}%</p>
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-500">Quality</label>
-                <p className="text-2xl font-bold text-gray-900">{station.quality}%</p>
+                <p className="text-xl font-semibold text-gray-900">{station.quality}%</p>
               </div>
             </div>
           </div>
@@ -850,12 +852,12 @@ export function StationDetailModal({ isOpen, onClose, station }: StationDetailMo
         {/* Footer */}
         <div className="border-t border-gray-200 px-3 py-2 bg-gray-50">
           <div className="flex justify-end">
-            <button
+            <Button
+              variant="outline"
               onClick={onClose}
-              className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
             >
               Close
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -915,37 +917,37 @@ export function WorkOrderDetailModal({ isOpen, onClose, workOrder }: WorkOrderDe
   const progressPercentage = (workOrder.completedQuantity / workOrder.quantity) * 100
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl  w-full max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-3 py-2 flex items-center justify-between">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <FileText className="h-6 w-6" />
+            <FileText className="h-4 w-4" />
             <div>
-              <h2 className="text-xl font-semibold">Work Order Details</h2>
-              <p className="text-indigo-100 text-sm">Complete work order information and progress tracking</p>
+              <h2 className="text-base font-semibold">Work Order Details</h2>
+              <p className="text-gray-600 text-sm">Complete work order information and progress tracking</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="text-white hover:bg-indigo-800 rounded-lg p-2 transition-colors"
+            className="text-gray-900 hover:bg-indigo-800 rounded-lg p-2 transition-colors"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-3">
           {/* Work Order Info Section */}
-          <div className="bg-gray-50 rounded-lg p-3 mb-3">
+          <div className="bg-gray-50 rounded-lg p-3 mb-2">
             <div className="flex items-center space-x-2 mb-2">
-              <FileText className="h-5 w-5 text-indigo-600" />
-              <h3 className="text-lg font-semibold text-gray-900">Work Order Information</h3>
+              <FileText className="h-4 w-4 text-indigo-600" />
+              <h3 className="text-sm font-semibold text-gray-900">Work Order Information</h3>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
               <div>
                 <label className="text-sm font-medium text-gray-500">Work Order Number</label>
-                <p className="text-gray-900 font-semibold text-lg">{workOrder.workOrderNumber}</p>
+                <p className="text-gray-900 font-semibold text-base">{workOrder.workOrderNumber}</p>
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-500">Product Code</label>
@@ -961,13 +963,13 @@ export function WorkOrderDetailModal({ isOpen, onClose, workOrder }: WorkOrderDe
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-500">Status</label>
-                <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${getStatusBadge(workOrder.status)}`}>
+                <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getStatusBadge(workOrder.status)}`}>
                   {(workOrder.status ?? '').split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
                 </span>
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-500">Priority</label>
-                <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${getPriorityBadge(workOrder.priority)}`}>
+                <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getPriorityBadge(workOrder.priority)}`}>
                   {(workOrder.priority ?? '').toUpperCase()}
                 </span>
               </div>
@@ -985,7 +987,7 @@ export function WorkOrderDetailModal({ isOpen, onClose, workOrder }: WorkOrderDe
               )}
             </div>
             {workOrder.notes && (
-              <div className="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
+              <div className="mt-3 p-3 bg-blue-50 rounded-lg border border-blue-200">
                 <label className="text-sm font-medium text-gray-500 block mb-1">Notes</label>
                 <p className="text-sm text-gray-700">{workOrder.notes}</p>
               </div>
@@ -993,10 +995,10 @@ export function WorkOrderDetailModal({ isOpen, onClose, workOrder }: WorkOrderDe
           </div>
 
           {/* Progress Section */}
-          <div className="bg-blue-50 rounded-lg p-3 mb-3">
+          <div className="bg-blue-50 rounded-lg p-3 mb-2">
             <div className="flex items-center space-x-2 mb-2">
-              <TrendingUp className="h-5 w-5 text-blue-600" />
-              <h3 className="text-lg font-semibold text-gray-900">Progress</h3>
+              <TrendingUp className="h-4 w-4 text-blue-600" />
+              <h3 className="text-sm font-semibold text-gray-900">Progress</h3>
             </div>
             <div className="mb-2">
               <div className="flex justify-between items-center mb-2">
@@ -1007,7 +1009,7 @@ export function WorkOrderDetailModal({ isOpen, onClose, workOrder }: WorkOrderDe
               </div>
               <div className="w-full bg-gray-200 rounded-full h-4">
                 <div
-                  className="bg-blue-600 h-4 rounded-full transition-all duration-300 flex items-center justify-end pr-2"
+                  className="bg-blue-600 h-4 rounded-full flex items-center justify-end pr-2"
                   style={{ width: `${progressPercentage}%` }}
                 >
                   {progressPercentage > 10 && (
@@ -1041,7 +1043,7 @@ export function WorkOrderDetailModal({ isOpen, onClose, workOrder }: WorkOrderDe
                 </div>
               )}
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3">
               <div>
                 <label className="text-sm font-medium text-gray-500">Estimated Time</label>
                 <div className="flex items-center space-x-2">
@@ -1061,10 +1063,10 @@ export function WorkOrderDetailModal({ isOpen, onClose, workOrder }: WorkOrderDe
 
           {/* Current Operation Section */}
           {workOrder.currentOperation && (
-            <div className="bg-green-50 rounded-lg p-3 mb-3">
+            <div className="bg-green-50 rounded-lg p-3 mb-2">
               <div className="flex items-center space-x-2 mb-2">
-                <Activity className="h-5 w-5 text-green-600" />
-                <h3 className="text-lg font-semibold text-gray-900">Current Operation</h3>
+                <Activity className="h-4 w-4 text-green-600" />
+                <h3 className="text-sm font-semibold text-gray-900">Current Operation</h3>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
                 <div>
@@ -1081,7 +1083,7 @@ export function WorkOrderDetailModal({ isOpen, onClose, workOrder }: WorkOrderDe
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-500">Status</label>
-                  <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${getStatusBadge(workOrder.currentOperationStatus || 'in-progress')}`}>
+                  <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getStatusBadge(workOrder.currentOperationStatus || 'in-progress')}`}>
                     {workOrder.currentOperationStatus?.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
                   </span>
                 </div>
@@ -1090,62 +1092,62 @@ export function WorkOrderDetailModal({ isOpen, onClose, workOrder }: WorkOrderDe
           )}
 
           {/* Operations List Section */}
-          <div className="bg-purple-50 rounded-lg p-3 mb-3">
+          <div className="bg-purple-50 rounded-lg p-3 mb-2">
             <div className="flex items-center space-x-2 mb-2">
-              <Activity className="h-5 w-5 text-purple-600" />
-              <h3 className="text-lg font-semibold text-gray-900">Operations List</h3>
+              <Activity className="h-4 w-4 text-purple-600" />
+              <h3 className="text-sm font-semibold text-gray-900">Operations List</h3>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <DataGrid emptyText={null}>
                 <thead>
-                  <tr className="border-b border-purple-200">
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">Seq</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">Operation</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">Status</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">Station</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">Operator</th>
-                    <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Quantity</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">Duration</th>
+                  <tr className="border-purple-200">
+                    <th>Seq</th>
+                    <th>Operation</th>
+                    <th>Status</th>
+                    <th>Station</th>
+                    <th>Operator</th>
+                    <th className="text-right">Quantity</th>
+                    <th>Duration</th>
                   </tr>
                 </thead>
                 <tbody>
                   {(workOrder.operations ?? []).map((operation) => (
-                    <tr key={operation.operationId} className="border-b border-purple-100 hover:bg-purple-100 transition-colors">
-                      <td className="py-3 px-4 text-sm text-gray-900">{operation.sequence}</td>
-                      <td className="py-3 px-4 text-sm text-gray-900 font-medium">{operation.operationName}</td>
-                      <td className="py-3 px-4">
-                        <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${getStatusBadge(operation.status)}`}>
+                    <tr key={operation.operationId} className="border-purple-100 hover:bg-purple-100">
+                      <td className="text-gray-900">{operation.sequence}</td>
+                      <td className="text-gray-900 font-medium">{operation.operationName}</td>
+                      <td>
+                        <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getStatusBadge(operation.status)}`}>
                           {(operation.status ?? '').split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-sm text-gray-900">{operation.station || '-'}</td>
-                      <td className="py-3 px-4 text-sm text-gray-900">{operation.operator || '-'}</td>
-                      <td className="py-3 px-4 text-sm text-gray-900 text-right">
+                      <td className="text-gray-900">{operation.station || '-'}</td>
+                      <td className="text-gray-900">{operation.operator || '-'}</td>
+                      <td className="text-gray-900 text-right">
                         {operation.completedQty} / {operation.totalQty}
                       </td>
-                      <td className="py-3 px-4 text-sm text-gray-900">{operation.duration || '-'}</td>
+                      <td className="text-gray-900">{operation.duration || '-'}</td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           </div>
 
           {/* Material Status Section */}
-          <div className="bg-yellow-50 rounded-lg p-3 mb-3">
+          <div className="bg-yellow-50 rounded-lg p-3 mb-2">
             <div className="flex items-center space-x-2 mb-2">
-              <Package className="h-5 w-5 text-yellow-600" />
-              <h3 className="text-lg font-semibold text-gray-900">Material Status</h3>
+              <Package className="h-4 w-4 text-yellow-600" />
+              <h3 className="text-sm font-semibold text-gray-900">Material Status</h3>
             </div>
-            <div className="space-y-3">
+            <div className="space-y-2">
               {(workOrder.materials ?? []).map((material, index) => (
-                <div key={index} className="bg-white rounded-lg p-3 border border-yellow-200">
+                <div key={index} className="bg-white rounded-lg p-3 border border-gray-200">
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex-1">
                       <p className="font-semibold text-gray-900">{material.materialName}</p>
                       <p className="text-sm text-gray-500">{material.materialCode}</p>
                     </div>
-                    <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${getMaterialStatusBadge(material.status)}`}>
+                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getMaterialStatusBadge(material.status)}`}>
                       {(material.status ?? '').charAt(0).toUpperCase() + (material.status ?? '').slice(1)}
                     </span>
                   </div>
@@ -1177,36 +1179,36 @@ export function WorkOrderDetailModal({ isOpen, onClose, workOrder }: WorkOrderDe
           </div>
 
           {/* Quality Section */}
-          <div className="bg-red-50 rounded-lg p-3">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center space-x-2 mb-2">
-              <CheckCircle className="h-5 w-5 text-red-600" />
-              <h3 className="text-lg font-semibold text-gray-900">Quality Status</h3>
+              <CheckCircle className="h-4 w-4 text-gray-400" />
+              <h3 className="text-sm font-semibold text-gray-900">Quality Status</h3>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
               <div>
                 <label className="text-sm font-medium text-gray-500">Inspection Status</label>
-                <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${getInspectionStatusBadge(workOrder.inspectionStatus)}`}>
+                <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getInspectionStatusBadge(workOrder.inspectionStatus)}`}>
                   {(workOrder.inspectionStatus ?? '').split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
                 </span>
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-500">Defects Found</label>
                 <div className="flex items-center space-x-2">
-                  <AlertCircle className="h-5 w-5 text-red-600" />
-                  <p className="text-2xl font-bold text-gray-900">{workOrder.defectsFound}</p>
+                  <AlertCircle className="h-4 w-4 text-gray-400" />
+                  <p className="text-xl font-semibold text-gray-900">{workOrder.defectsFound}</p>
                 </div>
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-500">Quality Rate</label>
                 <div className="flex items-baseline space-x-2">
-                  <p className={`text-2xl font-bold ${workOrder.qualityRate >= 95 ? 'text-green-600' : workOrder.qualityRate >= 85 ? 'text-yellow-600' : 'text-red-600'}`}>
+                  <p className={`text-xl font-semibold ${workOrder.qualityRate >= 95 ? 'text-gray-600' : workOrder.qualityRate >= 85 ? 'text-gray-600' : 'text-gray-600'}`}>
                     {workOrder.qualityRate}%
                   </p>
                   {workOrder.qualityRate >= 95 && (
-                    <CheckCircle className="h-5 w-5 text-green-600" />
+                    <CheckCircle className="h-4 w-4 text-gray-400" />
                   )}
                   {workOrder.qualityRate < 85 && (
-                    <AlertTriangle className="h-5 w-5 text-red-600" />
+                    <AlertTriangle className="h-4 w-4 text-gray-400" />
                   )}
                 </div>
               </div>
@@ -1217,12 +1219,12 @@ export function WorkOrderDetailModal({ isOpen, onClose, workOrder }: WorkOrderDe
         {/* Footer */}
         <div className="border-t border-gray-200 px-3 py-2 bg-gray-50">
           <div className="flex justify-end">
-            <button
+            <Button
+              variant="outline"
               onClick={onClose}
-              className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
             >
               Close
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -1262,17 +1264,17 @@ export function ActivityLogDetailModal({ isOpen, onClose, log }: ActivityLogDeta
   const getLogTypeIcon = (type: string) => {
     switch (type) {
       case 'production':
-        return <Package className="h-5 w-5" />
+        return <Package className="h-4 w-4" />
       case 'quality':
-        return <CheckCircle className="h-5 w-5" />
+        return <CheckCircle className="h-4 w-4" />
       case 'downtime':
-        return <AlertCircle className="h-5 w-5" />
+        return <AlertCircle className="h-4 w-4" />
       case 'material':
-        return <Package className="h-5 w-5" />
+        return <Package className="h-4 w-4" />
       case 'maintenance':
-        return <Wrench className="h-5 w-5" />
+        return <Wrench className="h-4 w-4" />
       default:
-        return <Info className="h-5 w-5" />
+        return <Info className="h-4 w-4" />
     }
   }
 
@@ -1291,32 +1293,32 @@ export function ActivityLogDetailModal({ isOpen, onClose, log }: ActivityLogDeta
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl  w-full max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-3 py-2 flex items-center justify-between">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <FileText className="h-6 w-6" />
+            <FileText className="h-4 w-4" />
             <div>
-              <h2 className="text-xl font-semibold">Activity Log Details</h2>
-              <p className="text-indigo-100 text-sm">Detailed information about this activity</p>
+              <h2 className="text-base font-semibold">Activity Log Details</h2>
+              <p className="text-gray-600 text-sm">Detailed information about this activity</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="text-white hover:bg-indigo-800 rounded-lg p-2 transition-colors"
+            className="text-gray-900 hover:bg-indigo-800 rounded-lg p-2 transition-colors"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-3">
           {/* Log Info Section */}
-          <div className="bg-gray-50 rounded-lg p-3 mb-3">
+          <div className="bg-gray-50 rounded-lg p-3 mb-2">
             <div className="flex items-center space-x-2 mb-2">
-              <Eye className="h-5 w-5 text-indigo-600" />
-              <h3 className="text-lg font-semibold text-gray-900">Log Information</h3>
+              <Eye className="h-4 w-4 text-indigo-600" />
+              <h3 className="text-sm font-semibold text-gray-900">Log Information</h3>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div>
@@ -1328,7 +1330,7 @@ export function ActivityLogDetailModal({ isOpen, onClose, log }: ActivityLogDeta
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-500">Log Type</label>
-                <span className={`inline-flex items-center space-x-1 px-3 py-1 rounded-full text-sm font-medium ${getLogTypeBadge(log.logType)}`}>
+                <span className={`inline-flex items-center space-x-1 px-1.5 py-0.5 rounded text-xs font-medium ${getLogTypeBadge(log.logType)}`}>
                   {getLogTypeIcon(log.logType)}
                   <span className="capitalize">{log.logType}</span>
                 </span>
@@ -1336,7 +1338,7 @@ export function ActivityLogDetailModal({ isOpen, onClose, log }: ActivityLogDeta
               {log.severity && (
                 <div>
                   <label className="text-sm font-medium text-gray-500">Severity</label>
-                  <span className={`inline-flex items-center space-x-1 px-3 py-1 rounded-full text-sm font-medium ${getSeverityBadge(log.severity)}`}>
+                  <span className={`inline-flex items-center space-x-1 px-1.5 py-0.5 rounded text-xs font-medium ${getSeverityBadge(log.severity)}`}>
                     {getSeverityIcon(log.severity)}
                     <span className="capitalize">{log.severity}</span>
                   </span>
@@ -1356,10 +1358,10 @@ export function ActivityLogDetailModal({ isOpen, onClose, log }: ActivityLogDeta
           </div>
 
           {/* Activity Details Section */}
-          <div className="bg-blue-50 rounded-lg p-3 mb-3">
+          <div className="bg-blue-50 rounded-lg p-3 mb-2">
             <div className="flex items-center space-x-2 mb-2">
-              <Activity className="h-5 w-5 text-blue-600" />
-              <h3 className="text-lg font-semibold text-gray-900">Activity Details</h3>
+              <Activity className="h-4 w-4 text-blue-600" />
+              <h3 className="text-sm font-semibold text-gray-900">Activity Details</h3>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               {log.workOrder && (
@@ -1390,12 +1392,12 @@ export function ActivityLogDetailModal({ isOpen, onClose, log }: ActivityLogDeta
           </div>
 
           {/* Description Section */}
-          <div className="bg-purple-50 rounded-lg p-3 mb-3">
+          <div className="bg-purple-50 rounded-lg p-3 mb-2">
             <div className="flex items-center space-x-2 mb-2">
-              <FileText className="h-5 w-5 text-purple-600" />
-              <h3 className="text-lg font-semibold text-gray-900">Description</h3>
+              <FileText className="h-4 w-4 text-purple-600" />
+              <h3 className="text-sm font-semibold text-gray-900">Description</h3>
             </div>
-            <div className="bg-white rounded-lg p-3 border border-purple-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <p className="text-gray-900">{log.description}</p>
               {log.details && (
                 <div className="mt-3 pt-3 border-t border-purple-200">
@@ -1408,14 +1410,14 @@ export function ActivityLogDetailModal({ isOpen, onClose, log }: ActivityLogDeta
 
           {/* Actions Taken Section */}
           {log.actionsTaken && (log.actionsTaken ?? []).length > 0 && (
-            <div className="bg-green-50 rounded-lg p-3 mb-3">
+            <div className="bg-green-50 rounded-lg p-3 mb-2">
               <div className="flex items-center space-x-2 mb-2">
-                <CheckCircle className="h-5 w-5 text-green-600" />
-                <h3 className="text-lg font-semibold text-gray-900">Actions Taken</h3>
+                <CheckCircle className="h-4 w-4 text-green-600" />
+                <h3 className="text-sm font-semibold text-gray-900">Actions Taken</h3>
               </div>
               <ul className="space-y-2">
                 {(log.actionsTaken ?? []).map((action, index) => (
-                  <li key={index} className="flex items-start space-x-2 bg-white p-3 rounded-lg border border-green-200">
+                  <li key={index} className="flex items-start space-x-2 bg-white p-3 rounded-lg border border-gray-200">
                     <CheckCircle className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
                     <span className="text-gray-900">{action}</span>
                   </li>
@@ -1426,59 +1428,59 @@ export function ActivityLogDetailModal({ isOpen, onClose, log }: ActivityLogDeta
 
           {/* Related Data Section */}
           {log.relatedData && (
-            <div className="bg-yellow-50 rounded-lg p-3 mb-3">
+            <div className="bg-yellow-50 rounded-lg p-3 mb-2">
               <div className="flex items-center space-x-2 mb-2">
-                <BarChart3 className="h-5 w-5 text-yellow-600" />
-                <h3 className="text-lg font-semibold text-gray-900">Related Data</h3>
+                <BarChart3 className="h-4 w-4 text-yellow-600" />
+                <h3 className="text-sm font-semibold text-gray-900">Related Data</h3>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 {log.relatedData.quantity !== undefined && (
-                  <div className="bg-white p-3 rounded-lg border border-yellow-200">
+                  <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <label className="text-sm font-medium text-gray-500">Quantity</label>
-                    <p className="text-lg font-semibold text-gray-900">{log.relatedData.quantity}</p>
+                    <p className="text-base font-semibold text-gray-900">{log.relatedData.quantity}</p>
                   </div>
                 )}
                 {log.relatedData.duration && (
-                  <div className="bg-white p-3 rounded-lg border border-yellow-200">
+                  <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <label className="text-sm font-medium text-gray-500">Duration</label>
                     <div className="flex items-center space-x-2">
                       <Timer className="h-4 w-4 text-yellow-600" />
-                      <p className="text-lg font-semibold text-gray-900">{log.relatedData.duration}</p>
+                      <p className="text-base font-semibold text-gray-900">{log.relatedData.duration}</p>
                     </div>
                   </div>
                 )}
                 {log.relatedData.defectType && (
-                  <div className="bg-white p-3 rounded-lg border border-yellow-200">
+                  <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <label className="text-sm font-medium text-gray-500">Defect Type</label>
-                    <p className="text-lg font-semibold text-gray-900">{log.relatedData.defectType}</p>
+                    <p className="text-base font-semibold text-gray-900">{log.relatedData.defectType}</p>
                   </div>
                 )}
                 {log.relatedData.materialCode && (
-                  <div className="bg-white p-3 rounded-lg border border-yellow-200">
+                  <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <label className="text-sm font-medium text-gray-500">Material Code</label>
-                    <p className="text-lg font-semibold text-gray-900">{log.relatedData.materialCode}</p>
+                    <p className="text-base font-semibold text-gray-900">{log.relatedData.materialCode}</p>
                   </div>
                 )}
                 {log.relatedData.downtimeReason && (
-                  <div className="bg-white p-3 rounded-lg border border-yellow-200">
+                  <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <label className="text-sm font-medium text-gray-500">Downtime Reason</label>
-                    <p className="text-lg font-semibold text-gray-900">{log.relatedData.downtimeReason}</p>
+                    <p className="text-base font-semibold text-gray-900">{log.relatedData.downtimeReason}</p>
                   </div>
                 )}
                 {log.relatedData.resolution && (
-                  <div className="bg-white p-3 rounded-lg border border-yellow-200 md:col-span-2">
+                  <div className="bg-white p-3 rounded-lg border border-gray-200 md:col-span-2">
                     <label className="text-sm font-medium text-gray-500">Resolution</label>
                     <p className="text-gray-900 mt-1">{log.relatedData.resolution}</p>
                   </div>
                 )}
                 {log.relatedData.resolvedBy && (
-                  <div className="bg-white p-3 rounded-lg border border-yellow-200">
+                  <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <label className="text-sm font-medium text-gray-500">Resolved By</label>
                     <p className="text-gray-900">{log.relatedData.resolvedBy}</p>
                   </div>
                 )}
                 {log.relatedData.resolvedAt && (
-                  <div className="bg-white p-3 rounded-lg border border-yellow-200">
+                  <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <label className="text-sm font-medium text-gray-500">Resolved At</label>
                     <div className="flex items-center space-x-2">
                       <Clock className="h-4 w-4 text-yellow-600" />
@@ -1492,14 +1494,14 @@ export function ActivityLogDetailModal({ isOpen, onClose, log }: ActivityLogDeta
 
           {/* Affected Metrics Section */}
           {log.affectedMetrics && (log.affectedMetrics ?? []).length > 0 && (
-            <div className="bg-red-50 rounded-lg p-3 mb-3">
+            <div className="bg-red-50 rounded-lg p-3 mb-2">
               <div className="flex items-center space-x-2 mb-2">
-                <TrendingUp className="h-5 w-5 text-red-600" />
-                <h3 className="text-lg font-semibold text-gray-900">Affected Metrics</h3>
+                <TrendingUp className="h-4 w-4 text-red-600" />
+                <h3 className="text-sm font-semibold text-gray-900">Affected Metrics</h3>
               </div>
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {(log.affectedMetrics ?? []).map((metric, index) => (
-                  <div key={index} className="bg-white p-3 rounded-lg border border-red-200">
+                  <div key={index} className="bg-white p-3 rounded-lg border border-gray-200">
                     <p className="font-semibold text-gray-900 mb-2">{metric.metric}</p>
                     <div className="grid grid-cols-2 gap-2">
                       <div>
@@ -1521,12 +1523,12 @@ export function ActivityLogDetailModal({ isOpen, onClose, log }: ActivityLogDeta
           {log.attachments && (log.attachments ?? []).length > 0 && (
             <div className="bg-indigo-50 rounded-lg p-3">
               <div className="flex items-center space-x-2 mb-2">
-                <FileText className="h-5 w-5 text-indigo-600" />
-                <h3 className="text-lg font-semibold text-gray-900">Attachments</h3>
+                <FileText className="h-4 w-4 text-indigo-600" />
+                <h3 className="text-sm font-semibold text-gray-900">Attachments</h3>
               </div>
               <div className="space-y-2">
                 {(log.attachments ?? []).map((attachment, index) => (
-                  <div key={index} className="flex items-center space-x-2 bg-white p-3 rounded-lg border border-indigo-200">
+                  <div key={index} className="flex items-center space-x-2 bg-white p-3 rounded-lg border border-gray-200">
                     <FileText className="h-4 w-4 text-indigo-600" />
                     <span className="text-gray-900 text-sm">{attachment}</span>
                   </div>
@@ -1539,12 +1541,12 @@ export function ActivityLogDetailModal({ isOpen, onClose, log }: ActivityLogDeta
         {/* Footer */}
         <div className="border-t border-gray-200 px-3 py-2 bg-gray-50">
           <div className="flex justify-end">
-            <button
+            <Button
+              variant="outline"
               onClick={onClose}
-              className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
             >
               Close
-            </button>
+            </Button>
           </div>
         </div>
       </div>

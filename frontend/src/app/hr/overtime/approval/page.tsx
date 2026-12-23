@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { CheckCircle, XCircle, Clock, Check, X, AlertCircle, Search, Filter, Calendar } from 'lucide-react';
@@ -169,7 +170,7 @@ export default function OTApprovalPage() {
       render: (v: number) => (
         <div className="flex items-center gap-1 text-blue-700">
           <Clock className="w-4 h-4" />
-          <span className="font-bold">{v} hrs</span>
+          <span className="font-semibold">{v} hrs</span>
         </div>
       )
     },
@@ -186,102 +187,102 @@ export default function OTApprovalPage() {
     { key: 'id', label: 'Actions', sortable: false,
       render: (_: unknown, row: OvertimeApproval) => (
         <div className="flex gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => handleApprovalAction(row, 'approve')}
-            className="p-2 text-green-600 hover:bg-green-50 rounded transition-colors"
-           
           >
-            <Check className="h-4 w-4" />
-          </button>
-          <button
+            <Check />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => handleApprovalAction(row, 'reject')}
-            className="p-2 text-red-600 hover:bg-red-50 rounded transition-colors"
-           
+            className="text-red-700"
           >
-            <X className="h-4 w-4" />
-          </button>
+            <X />
+          </Button>
         </div>
       )
     }
   ];
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <CheckCircle className="h-8 w-8 text-blue-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Overtime Approval
         </h1>
         <p className="text-gray-600 mt-2">Review and approve overtime requests</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading overtime approvals…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-3">
-        <div className="bg-white border-2 border-yellow-200 rounded-lg p-3">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Pending Approval</p>
-              <p className="text-2xl font-bold text-yellow-600">{stats.pending}</p>
+              <p className="text-xl font-semibold text-yellow-600">{stats.pending}</p>
             </div>
-            <Clock className="h-10 w-10 text-yellow-400" />
+            <Clock className="h-5 w-5 text-yellow-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-green-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Approved Today</p>
-              <p className="text-2xl font-bold text-green-600">{stats.approvedToday}</p>
+              <p className="text-xl font-semibold text-green-600">{stats.approvedToday}</p>
             </div>
-            <CheckCircle className="h-10 w-10 text-green-400" />
+            <CheckCircle className="h-5 w-5 text-green-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-red-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Rejected Today</p>
-              <p className="text-2xl font-bold text-red-600">{stats.rejectedToday}</p>
+              <p className="text-xl font-semibold text-red-600">{stats.rejectedToday}</p>
             </div>
-            <XCircle className="h-10 w-10 text-red-400" />
+            <XCircle className="h-5 w-5 text-red-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-indigo-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Hours</p>
-              <p className="text-2xl font-bold text-indigo-600">{stats.totalHours}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.totalHours}</p>
             </div>
-            <Clock className="h-10 w-10 text-indigo-400" />
+            <Clock className="h-5 w-5 text-indigo-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-green-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Amount</p>
-              <p className="text-xl font-bold text-green-600">₹{(stats.totalAmount ?? 0).toLocaleString('en-IN')}</p>
+              <p className="text-xl font-semibold text-green-600">₹{(stats.totalAmount ?? 0).toLocaleString('en-IN')}</p>
             </div>
-            <Calendar className="h-10 w-10 text-green-400" />
+            <Calendar className="h-5 w-5 text-green-400" />
           </div>
         </div>
       </div>
 
       {/* Alert */}
       {stats.pending > 0 && (
-        <div className="bg-yellow-50 border-l-4 border-yellow-500 rounded-lg p-3 mb-3">
+        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-2">
           <div className="flex items-center gap-3">
-            <AlertCircle className="w-6 h-6 text-yellow-600" />
+            <AlertCircle className="w-4 h-4 text-yellow-600" />
             <div>
               <h3 className="font-semibold text-yellow-900">Pending Approvals</h3>
               <p className="text-sm text-yellow-700">
@@ -294,16 +295,16 @@ export default function OTApprovalPage() {
       )}
 
       {/* Action Bar */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
             <input
               type="text"
               placeholder="Search by employee, code, or request ID..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <button
@@ -318,13 +319,13 @@ export default function OTApprovalPage() {
         </div>
 
         {showFilters && (
-          <div className="mt-4 pt-4 border-t">
+          <div className="mt-3 pt-3 border-t">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Department</label>
               <select
                 value={selectedDepartment}
                 onChange={(e) => setSelectedDepartment(e.target.value)}
-                className="w-full md:w-64 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full md:w-64 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Departments</option>
                 <option value="Production">Production</option>
@@ -340,9 +341,9 @@ export default function OTApprovalPage() {
       </div>
 
       {/* Pending Requests Table */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="px-3 py-2 border-b border-gray-200 bg-gray-50">
-          <h3 className="text-lg font-semibold text-gray-900">Pending Requests ({filteredData.length})</h3>
+          <h3 className="text-sm font-semibold text-gray-900">Pending Requests ({filteredData.length})</h3>
         </div>
         {rows.length === 0 && !isLoading ? (
           <EmptyState
@@ -357,28 +358,28 @@ export default function OTApprovalPage() {
 
       {/* Approval Modal */}
       {showApprovalModal && selectedRequest && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
-            <div className="p-6">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg max-w-md w-full mx-3">
+            <div className="p-3">
               <div className="flex items-center gap-3 mb-2">
                 {approvalAction === 'approve' ? (
-                  <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center">
-                    <Check className="w-6 h-6 text-green-600" />
+                  <div className="flex-shrink-0 text-gray-400">
+                    <Check className="h-4 w-4" />
                   </div>
                 ) : (
-                  <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
-                    <X className="w-6 h-6 text-red-600" />
+                  <div className="flex-shrink-0 text-gray-400">
+                    <X className="h-4 w-4" />
                   </div>
                 )}
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900">
+                  <h3 className="text-sm font-semibold text-gray-900">
                     {approvalAction === 'approve' ? 'Approve Request' : 'Reject Request'}
                   </h3>
                   <p className="text-sm text-gray-500">{selectedRequest.requestId}</p>
                 </div>
               </div>
 
-              <div className="space-y-3 mb-3">
+              <div className="space-y-2 mb-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-600">Employee:</span>
                   <span className="font-medium text-gray-900">{selectedRequest.employeeName}</span>
@@ -409,19 +410,20 @@ export default function OTApprovalPage() {
                   rows={3}
                   value={decisionNote}
                   onChange={(e) => { setDecisionNote(e.target.value); setNoteError(null); }}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder={approvalAction === 'approve' ? 'Add any comments...' : 'Provide rejection reason...'}
                 />
                 {noteError && <p className="mt-1 text-sm text-red-600">{noteError}</p>}
               </div>
 
               <div className="flex gap-3">
-                <button
+                <Button
+                  variant="outline"
                   onClick={() => setShowApprovalModal(false)}
-                  className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
+                  className="flex-1"
                 >
                   Cancel
-                </button>
+                </Button>
                 <button
                   onClick={handleConfirmAction}
                   disabled={saving}

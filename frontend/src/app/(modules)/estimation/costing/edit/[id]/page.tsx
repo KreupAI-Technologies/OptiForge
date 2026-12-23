@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { costEstimateService } from '@/services/estimation-cost-estimate.service';
@@ -11,10 +12,8 @@ import {
   Plus,
   Trash2,
   Copy,
-  AlertCircle,
   Calculator,
   Percent,
-  TrendingUp,
 } from 'lucide-react';
 
 interface CostItem {
@@ -308,45 +307,45 @@ export default function EditCostingPage() {
   };
 
   return (
-    <div className="w-full h-screen flex flex-col bg-gray-50">
+    <div className="w-full h-screen flex flex-col">
       <div className="flex-1 overflow-y-auto">
         <div className="px-3 py-2">
           {isLoading && (
-            <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
+            <div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
               Loading costing...
             </div>
           )}
           {loadError && !isLoading && (
-            <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+            <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
               {loadError}
             </div>
           )}
           {saveError && (
-            <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+            <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
               {saveError}
             </div>
           )}
           {/* Header */}
-          <div className="mb-3 flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <button
+          <div className="mb-2 flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => router.back()}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
               >
-                <ArrowLeft className="h-5 w-5 text-gray-600" />
-              </button>
+                <ArrowLeft />
+              </Button>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">Edit Cost Estimation</h1>
-                <p className="text-sm text-gray-600">Costing ID: {costingId}</p>
+                <h1 className="text-xl font-semibold text-gray-900">Edit Cost Estimation</h1>
               </div>
             </div>
           </div>
 
           {/* Basic Information */}
           <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
-            <div className="flex items-center space-x-3 mb-3">
-              <DollarSign className="h-6 w-6 text-blue-600" />
-              <h2 className="text-xl font-bold text-gray-900">Basic Information</h2>
+            <div className="flex items-center space-x-3 mb-2">
+              <DollarSign className="h-4 w-4 text-blue-600" />
+              <h2 className="text-base font-semibold text-gray-900">Basic Information</h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -355,7 +354,7 @@ export default function EditCostingPage() {
                 <input
                   type="text"
                   value={formData.costingNumber}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50"
+                  className="h-8 w-full bg-gray-50 rounded border border-gray-300 px-2 text-sm"
                   disabled
                 />
               </div>
@@ -365,7 +364,7 @@ export default function EditCostingPage() {
                 <input
                   type="text"
                   value={formData.boqNumber}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50"
+                  className="h-8 w-full bg-gray-50 rounded border border-gray-300 px-2 text-sm"
                   disabled
                 />
               </div>
@@ -378,7 +377,7 @@ export default function EditCostingPage() {
                   type="text"
                   value={formData.projectName}
                   onChange={(e) => updateFormData('projectName', e.target.value)}
-                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.projectName ? 'border-red-500' : 'border-gray-300'
                   }`}
                 />
@@ -390,7 +389,7 @@ export default function EditCostingPage() {
                   type="text"
                   value={formData.clientName}
                   onChange={(e) => updateFormData('clientName', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -399,7 +398,7 @@ export default function EditCostingPage() {
                 <select
                   value={formData.status}
                   onChange={(e) => updateFormData('status', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="draft">Draft</option>
                   <option value="pending_approval">Pending Approval</option>
@@ -413,7 +412,7 @@ export default function EditCostingPage() {
                 <select
                   value={formData.currency}
                   onChange={(e) => updateFormData('currency', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   {currencies.map(curr => (
                     <option key={curr} value={curr}>{curr}</option>
@@ -425,114 +424,115 @@ export default function EditCostingPage() {
 
           {/* Cost Items */}
           <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between mb-2">
               <div className="flex items-center space-x-3">
-                <Package className="h-6 w-6 text-blue-600" />
-                <h2 className="text-xl font-bold text-gray-900">Cost Items</h2>
+                <Package className="h-4 w-4 text-blue-600" />
+                <h2 className="text-base font-semibold text-gray-900">Cost Items</h2>
               </div>
-              <button
+              <Button
                 onClick={addNewItem}
-                className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
               >
-                <Plus className="h-5 w-5" />
+                <Plus />
                 <span>Add Item</span>
-              </button>
+              </Button>
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200">
+              <table className="of-table">
+                <thead>
                   <tr>
-                    <th className="px-3 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Description *</th>
-                    <th className="px-3 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Category</th>
-                    <th className="px-3 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Unit</th>
-                    <th className="px-3 py-3 text-right text-xs font-semibold text-gray-700 uppercase">Qty *</th>
-                    <th className="px-3 py-3 text-right text-xs font-semibold text-gray-700 uppercase">Unit Cost *</th>
-                    <th className="px-3 py-3 text-right text-xs font-semibold text-gray-700 uppercase">Total Cost</th>
-                    <th className="px-3 py-3 text-center text-xs font-semibold text-gray-700 uppercase">Actions</th>
+                    <th>Description *</th>
+                    <th>Category</th>
+                    <th>Unit</th>
+                    <th className="text-right">Qty *</th>
+                    <th className="text-right">Unit Cost *</th>
+                    <th className="text-right">Total Cost</th>
+                    <th className="text-center">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody>
                   {(formData.items ?? []).map((item, index) => (
-                    <tr key={item.id} className="hover:bg-gray-50">
-                      <td className="px-3 py-3">
+                    <tr key={item.id}>
+                      <td>
                         <input
                           type="text"
                           value={item.description}
                           onChange={(e) => updateItem(index, 'description', e.target.value)}
-                          className={`w-full min-w-[200px] px-2 py-1 text-sm border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 ${
+                          className={`w-full min-w-[200px] px-2 py-1 border rounded ${
                             errors[`item_${index}_description`] ? 'border-red-500' : 'border-gray-300'
                           }`}
                           placeholder="Enter description"
                         />
                       </td>
-                      <td className="px-3 py-3">
+                      <td>
                         <select
                           value={item.category}
                           onChange={(e) => updateItem(index, 'category', e.target.value)}
-                          className="w-32 px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          className="h-8 w-32 rounded border border-gray-300 px-2 text-sm"
                         >
                           {categories.map(cat => (
                             <option key={cat} value={cat}>{cat.charAt(0).toUpperCase() + cat.slice(1)}</option>
                           ))}
                         </select>
                       </td>
-                      <td className="px-3 py-3">
+                      <td>
                         <select
                           value={item.unit}
                           onChange={(e) => updateItem(index, 'unit', e.target.value)}
-                          className="w-20 px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          className="h-8 w-20 rounded border border-gray-300 px-2 text-sm"
                         >
                           {units.map(unit => (
                             <option key={unit} value={unit}>{unit}</option>
                           ))}
                         </select>
                       </td>
-                      <td className="px-3 py-3">
+                      <td>
                         <input
                           type="number"
                           value={item.quantity}
                           onChange={(e) => updateItem(index, 'quantity', parseFloat(e.target.value) || 0)}
-                          className={`w-24 px-2 py-1 text-sm text-right border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 ${
+                          className={`w-24 px-2 py-1 text-right border rounded ${
                             errors[`item_${index}_quantity`] ? 'border-red-500' : 'border-gray-300'
                           }`}
                           min="0"
                           step="0.01"
                         />
                       </td>
-                      <td className="px-3 py-3">
+                      <td>
                         <input
                           type="number"
                           value={item.unitCost}
                           onChange={(e) => updateItem(index, 'unitCost', parseFloat(e.target.value) || 0)}
-                          className={`w-32 px-2 py-1 text-sm text-right border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 ${
+                          className={`w-32 px-2 py-1 text-right border rounded ${
                             errors[`item_${index}_unitCost`] ? 'border-red-500' : 'border-gray-300'
                           }`}
                           min="0"
                           step="0.01"
                         />
                       </td>
-                      <td className="px-3 py-3 text-right">
-                        <span className="text-sm font-semibold text-gray-900">
+                      <td className="text-right">
+                        <span className="font-semibold text-gray-900">
                           ₹{(item.totalCost ?? 0).toLocaleString()}
                         </span>
                       </td>
-                      <td className="px-3 py-3">
+                      <td>
                         <div className="flex items-center justify-center space-x-1">
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => duplicateItem(index)}
-                            className="p-1 text-blue-600 hover:bg-blue-50 rounded transition-colors"
-                           
+                            className="h-7 w-7"
                           >
-                            <Copy className="h-4 w-4" />
-                          </button>
-                          <button
+                            <Copy />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => removeItem(index)}
-                            className="p-1 text-red-600 hover:bg-red-50 rounded transition-colors"
-                           
+                            className="text-red-700 h-7 w-7"
                           >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
+                            <Trash2 />
+                          </Button>
                         </div>
                       </td>
                     </tr>
@@ -542,31 +542,31 @@ export default function EditCostingPage() {
             </div>
 
             {/* Category Totals */}
-            <div className="mt-6 grid grid-cols-1 md:grid-cols-4 gap-2">
+            <div className="mt-3 grid grid-cols-1 md:grid-cols-4 gap-2">
               <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
-                <p className="text-xs font-medium text-blue-600 uppercase mb-1">Materials</p>
-                <p className="text-lg font-bold text-blue-900">₹{(formData.totalMaterialCost ?? 0).toLocaleString()}</p>
+                <p className="text-xs font-medium text-blue-600 mb-1">Materials</p>
+                <p className="text-base font-semibold text-blue-900">₹{(formData.totalMaterialCost ?? 0).toLocaleString()}</p>
               </div>
               <div className="bg-green-50 rounded-lg p-3 border border-green-200">
-                <p className="text-xs font-medium text-green-600 uppercase mb-1">Labor</p>
-                <p className="text-lg font-bold text-green-900">₹{(formData.totalLaborCost ?? 0).toLocaleString()}</p>
+                <p className="text-xs font-medium text-green-600 mb-1">Labor</p>
+                <p className="text-base font-semibold text-green-900">₹{(formData.totalLaborCost ?? 0).toLocaleString()}</p>
               </div>
               <div className="bg-orange-50 rounded-lg p-3 border border-orange-200">
-                <p className="text-xs font-medium text-orange-600 uppercase mb-1">Equipment</p>
-                <p className="text-lg font-bold text-orange-900">₹{(formData.totalEquipmentCost ?? 0).toLocaleString()}</p>
+                <p className="text-xs font-medium text-orange-600 mb-1">Equipment</p>
+                <p className="text-base font-semibold text-orange-900">₹{(formData.totalEquipmentCost ?? 0).toLocaleString()}</p>
               </div>
               <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
-                <p className="text-xs font-medium text-purple-600 uppercase mb-1">Overhead</p>
-                <p className="text-lg font-bold text-purple-900">₹{(formData.totalOverheadCost ?? 0).toLocaleString()}</p>
+                <p className="text-xs font-medium text-purple-600 mb-1">Overhead</p>
+                <p className="text-base font-semibold text-purple-900">₹{(formData.totalOverheadCost ?? 0).toLocaleString()}</p>
               </div>
             </div>
           </div>
 
           {/* Overheads & Margins */}
           <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
-            <div className="flex items-center space-x-3 mb-3">
-              <Percent className="h-6 w-6 text-blue-600" />
-              <h2 className="text-xl font-bold text-gray-900">Overheads & Profit Margin</h2>
+            <div className="flex items-center space-x-3 mb-2">
+              <Percent className="h-4 w-4 text-blue-600" />
+              <h2 className="text-base font-semibold text-gray-900">Overheads & Profit Margin</h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
@@ -578,7 +578,7 @@ export default function EditCostingPage() {
                   type="number"
                   value={formData.manufacturingOverheadPercent}
                   onChange={(e) => updateFormData('manufacturingOverheadPercent', parseFloat(e.target.value) || 0)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   min="0"
                   max="100"
                   step="0.1"
@@ -593,7 +593,7 @@ export default function EditCostingPage() {
                   type="number"
                   value={formData.administrativeOverheadPercent}
                   onChange={(e) => updateFormData('administrativeOverheadPercent', parseFloat(e.target.value) || 0)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   min="0"
                   max="100"
                   step="0.1"
@@ -608,7 +608,7 @@ export default function EditCostingPage() {
                   type="number"
                   value={formData.profitMarginPercent}
                   onChange={(e) => updateFormData('profitMarginPercent', parseFloat(e.target.value) || 0)}
-                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.profitMarginPercent ? 'border-red-500' : 'border-gray-300'
                   }`}
                   min="0"
@@ -622,13 +622,13 @@ export default function EditCostingPage() {
             </div>
 
             {/* Cost Summary */}
-            <div className="bg-gradient-to-br from-gray-50 to-blue-50 rounded-lg p-3 border border-gray-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <div className="flex items-center space-x-3 mb-2">
-                <Calculator className="h-6 w-6 text-blue-600" />
-                <h3 className="text-lg font-bold text-gray-900">Cost Calculation Summary</h3>
+                <Calculator className="h-4 w-4 text-blue-600" />
+                <h3 className="text-sm font-semibold text-gray-900">Cost Calculation Summary</h3>
               </div>
 
-              <div className="space-y-3">
+              <div className="space-y-2">
                 <div className="flex items-center justify-between py-2 border-b border-gray-300">
                   <span className="text-sm text-gray-700">Subtotal (All Items)</span>
                   <span className="text-sm font-semibold text-gray-900">₹{(formData.subtotalCost ?? 0).toLocaleString()}</span>
@@ -646,16 +646,16 @@ export default function EditCostingPage() {
                   </span>
                 </div>
                 <div className="flex items-center justify-between py-2 border-b-2 border-gray-400">
-                  <span className="text-base font-bold text-gray-900">Total Cost</span>
-                  <span className="text-lg font-bold text-blue-900">₹{(formData.totalCost ?? 0).toLocaleString()}</span>
+                  <span className="text-base font-semibold text-gray-900">Total Cost</span>
+                  <span className="text-base font-semibold text-blue-900">₹{(formData.totalCost ?? 0).toLocaleString()}</span>
                 </div>
                 <div className="flex items-center justify-between py-2 border-b border-gray-300">
                   <span className="text-sm text-green-700">Profit Margin ({formData.profitMarginPercent}%)</span>
                   <span className="text-sm font-semibold text-green-900">₹{(formData.marginAmount ?? 0).toLocaleString()}</span>
                 </div>
-                <div className="flex items-center justify-between py-3 bg-blue-100 rounded-lg px-4">
-                  <span className="text-lg font-bold text-blue-900">Final Quoted Price</span>
-                  <span className="text-2xl font-bold text-blue-900">₹{(formData.finalPrice ?? 0).toLocaleString()}</span>
+                <div className="flex items-center justify-between rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <span className="text-base font-semibold text-gray-600">Final Quoted Price</span>
+                  <span className="text-xl font-semibold text-gray-900">₹{(formData.finalPrice ?? 0).toLocaleString()}</span>
                 </div>
               </div>
             </div>
@@ -668,7 +668,7 @@ export default function EditCostingPage() {
               value={formData.notes}
               onChange={(e) => updateFormData('notes', e.target.value)}
               rows={3}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="Enter any notes or comments"
             />
           </div>
@@ -676,22 +676,21 @@ export default function EditCostingPage() {
       </div>
 
       {/* Fixed Footer */}
-      <div className="border-t border-gray-200 bg-white px-3 py-4 flex-shrink-0">
+      <div className="border-t border-gray-200 bg-white px-3 py-3 flex-shrink-0">
         <div className="flex items-center justify-between">
-          <button
+          <Button
+            variant="outline"
             onClick={handleCancel}
-            className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
             disabled={isSaving}
-            className="flex items-center space-x-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-60"
           >
-            <Save className="h-5 w-5" />
+            <Save />
             <span>{isSaving ? 'Saving...' : 'Save Changes'}</span>
-          </button>
+          </Button>
         </div>
       </div>
     </div>

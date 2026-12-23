@@ -4,17 +4,14 @@ import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import {
   TrendingUp,
-  TrendingDown,
   DollarSign,
-  Users,
   Package,
-  ShoppingCart,
   CreditCard,
   BarChart3,
   PieChart,
   Activity,
   ArrowUpRight,
-  ArrowDownRight
+  ArrowDownRight,
 } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
 
@@ -98,18 +95,18 @@ export default function KPIDashboardPage() {
   }
 
   return (
-    <div className="w-full min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 px-3 py-2">
+    <div className="p-3">
       <div className="w-full space-y-3">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Financial KPI Dashboard</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Financial KPI Dashboard</h1>
             <p className="text-gray-600 mt-1">Monitor key performance indicators and metrics</p>
           </div>
           <div className="flex items-center gap-3">
             <select
               value={period}
               onChange={(e) => setPeriod(e.target.value)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option>This Month</option>
               <option>Last Month</option>
@@ -125,12 +122,12 @@ export default function KPIDashboardPage() {
             const progress = (kpi.actual / kpi.target) * 100
 
             return (
-              <div key={idx} className="bg-white rounded-xl shadow-sm border border-gray-200 p-5 hover:shadow-lg transition-shadow">
-                <div className="flex items-start justify-between mb-3">
-                  <div className={`p-2 rounded-lg bg-${kpi.color}-100`}>
-                    <Icon className={`h-5 w-5 text-${kpi.color}-600`} />
+              <div key={idx} className="bg-white rounded-lg border border-gray-200 p-3">
+                <div className="flex items-start justify-between mb-2">
+                  <div className="flex-shrink-0 text-gray-400">
+                    <Icon className="h-4 w-4" />
                   </div>
-                  <div className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${kpi.trend === 'up' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+                  <div className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${kpi.trend === 'up' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
                     }`}>
                     {kpi.trend === 'up' ? (
                       <ArrowUpRight className="h-3 w-3" />
@@ -141,9 +138,9 @@ export default function KPIDashboardPage() {
                   </div>
                 </div>
 
-                <div className="mb-3">
+                <div className="mb-2">
                   <p className="text-sm text-gray-600 mb-1">{kpi.label}</p>
-                  <p className="text-2xl font-bold text-gray-900">{kpi.value}</p>
+                  <p className="text-xl font-semibold text-gray-900">{kpi.value}</p>
                 </div>
 
                 <div className="space-y-2">
@@ -153,7 +150,7 @@ export default function KPIDashboardPage() {
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-2">
                     <div
-                      className={`h-2 rounded-full ${getProgressColor(kpi.actual, kpi.target)} transition-all`}
+                      className={`h-2 rounded-full ${getProgressColor(kpi.actual, kpi.target)} `}
                       style={{ width: `${Math.min(progress, 100)}%` }}
                     />
                   </div>
@@ -163,18 +160,18 @@ export default function KPIDashboardPage() {
           })}
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Top Performing KPIs</h3>
-            <div className="space-y-3">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Top Performing KPIs</h3>
+            <div className="space-y-2">
               {kpis
                 .filter(k => (k.actual / k.target) >= 1)
                 .slice(0, 5)
                 .map((kpi, idx) => (
                   <div key={idx} className="flex items-center justify-between p-3 bg-green-50 rounded-lg">
                     <div className="flex items-center gap-3">
-                      <div className="p-2 bg-green-100 rounded-lg">
-                        <kpi.icon className="h-4 w-4 text-green-600" />
+                      <div className="flex-shrink-0 text-gray-400">
+                        <kpi.icon className="h-4 w-4" />
                       </div>
                       <span className="font-medium text-gray-900">{kpi.label}</span>
                     </div>
@@ -184,17 +181,17 @@ export default function KPIDashboardPage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Needs Attention</h3>
-            <div className="space-y-3">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Needs Attention</h3>
+            <div className="space-y-2">
               {kpis
                 .filter(k => (k.actual / k.target) < 0.9)
                 .slice(0, 5)
                 .map((kpi, idx) => (
                   <div key={idx} className="flex items-center justify-between p-3 bg-orange-50 rounded-lg">
                     <div className="flex items-center gap-3">
-                      <div className="p-2 bg-orange-100 rounded-lg">
-                        <kpi.icon className="h-4 w-4 text-orange-600" />
+                      <div className="flex-shrink-0 text-gray-400">
+                        <kpi.icon className="h-4 w-4" />
                       </div>
                       <span className="font-medium text-gray-900">{kpi.label}</span>
                     </div>

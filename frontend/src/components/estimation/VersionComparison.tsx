@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText, dateTimeText } from '@/lib/date-text';
 import React, { useState } from 'react';
 import {
@@ -10,7 +11,6 @@ import {
   TrendingUp,
   TrendingDown,
   Minus,
-  DollarSign,
   Calendar,
   User,
   FileText,
@@ -20,8 +20,6 @@ import {
   RotateCcw,
   AlertCircle,
   Info,
-  Percent,
-  Package,
 } from 'lucide-react';
 
 export type VersionStatus = 'draft' | 'submitted' | 'approved' | 'rejected' | 'superseded';
@@ -104,7 +102,7 @@ export const VersionComparison: React.FC<VersionComparisonProps> = ({
 
     // Cost difference
     const costDiff = v2.totalCost - v1.totalCost;
-    const costDiffPercent = ((costDiff / v1.totalCost) * 100);
+    const costDiffPercent = ((costDiff / (v1.totalCost || 1)) * 100);
     differences.push({
       field: 'totalCost',
       label: 'Total Cost',
@@ -145,56 +143,55 @@ export const VersionComparison: React.FC<VersionComparisonProps> = ({
   const differences = version1 && version2 ? calculateDifferences(version1, version2) : [];
 
   return (
-    <div className={`space-y-3 ${className}`}>
+    <div className={`space-y-2 ${className}`}>
       {/* Header */}
       <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="flex items-start justify-between mb-2">
           <div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-1">Version Comparison</h2>
+            <h1 className="text-xl font-semibold text-gray-900">Version Comparison</h1>
             <p className="text-sm text-gray-600">
               Estimate: {estimateName} ({estimateId}) • {versions.length} versions
             </p>
           </div>
           <div className="flex items-center space-x-2">
-            <button
+            <Button
+              variant="outline"
               onClick={() => setComparisonView(comparisonView === 'timeline' ? 'side-by-side' : 'timeline')}
-              className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors text-sm"
             >
               {comparisonView === 'timeline' ? 'Side-by-Side View' : 'Timeline View'}
-            </button>
+            </Button>
             {onExportComparison && version1 && version2 && (
-              <button
+              <Button
                 onClick={onExportComparison}
-                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center space-x-2"
               >
-                <Download className="h-4 w-4" />
+                <Download />
                 <span>Export</span>
-              </button>
+              </Button>
             )}
           </div>
         </div>
 
         {/* Stats */}
         <div className="grid grid-cols-4 gap-2">
-          <div className="bg-blue-50 rounded-lg p-3">
-            <p className="text-sm text-blue-600 mb-1">Total Versions</p>
-            <p className="text-2xl font-bold text-blue-900">{versions.length}</p>
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <p className="text-sm text-gray-600 mb-1">Total Versions</p>
+            <p className="text-xl font-semibold text-gray-900">{versions.length}</p>
           </div>
-          <div className="bg-green-50 rounded-lg p-3">
-            <p className="text-sm text-green-600 mb-1">Approved</p>
-            <p className="text-2xl font-bold text-green-900">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <p className="text-sm text-gray-600 mb-1">Approved</p>
+            <p className="text-xl font-semibold text-gray-900">
               {versions.filter((v) => v.status === 'approved').length}
             </p>
           </div>
-          <div className="bg-yellow-50 rounded-lg p-3">
-            <p className="text-sm text-yellow-600 mb-1">In Progress</p>
-            <p className="text-2xl font-bold text-yellow-900">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <p className="text-sm text-gray-600 mb-1">In Progress</p>
+            <p className="text-xl font-semibold text-gray-900">
               {versions.filter((v) => v.status === 'draft' || v.status === 'submitted').length}
             </p>
           </div>
-          <div className="bg-red-50 rounded-lg p-3">
-            <p className="text-sm text-red-600 mb-1">Rejected</p>
-            <p className="text-2xl font-bold text-red-900">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <p className="text-sm text-gray-600 mb-1">Rejected</p>
+            <p className="text-xl font-semibold text-gray-900">
               {versions.filter((v) => v.status === 'rejected').length}
             </p>
           </div>
@@ -203,7 +200,7 @@ export const VersionComparison: React.FC<VersionComparisonProps> = ({
 
       {/* Version Selection */}
       <div className="bg-white rounded-lg border border-gray-200 p-3">
-        <h3 className="text-lg font-bold text-gray-900 mb-2">Select Versions to Compare</h3>
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Select Versions to Compare</h3>
         <div className="grid grid-cols-2 gap-3">
           {/* Version 1 Selector */}
           <div>
@@ -211,7 +208,7 @@ export const VersionComparison: React.FC<VersionComparisonProps> = ({
             <select
               value={selectedVersion1 || ''}
               onChange={(e) => onSelectVersion1?.(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="">Select a version...</option>
               {versions.map((version) => (
@@ -228,7 +225,7 @@ export const VersionComparison: React.FC<VersionComparisonProps> = ({
             <select
               value={selectedVersion2 || ''}
               onChange={(e) => onSelectVersion2?.(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="">Select a version...</option>
               {versions.map((version) => (
@@ -244,13 +241,13 @@ export const VersionComparison: React.FC<VersionComparisonProps> = ({
       {/* Timeline View */}
       {comparisonView === 'timeline' && (
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h3 className="text-lg font-bold text-gray-900 mb-2">Version Timeline</h3>
+          <h3 className="text-sm font-semibold text-gray-900 mb-2">Version Timeline</h3>
           <div className="relative">
             {/* Timeline Line */}
             <div className="absolute left-8 top-0 bottom-0 w-0.5 bg-gray-200" />
 
             {/* Version Cards */}
-            <div className="space-y-3">
+            <div className="space-y-2">
               {versions
                 .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
                 .map((version, index) => {
@@ -270,50 +267,50 @@ export const VersionComparison: React.FC<VersionComparisonProps> = ({
                       {/* Version Card */}
                       <div
                         className={`bg-white rounded-lg border-2 ${
-                          isSelected ? 'border-blue-400 shadow-lg' : 'border-gray-200 hover:border-blue-300'
-                        } hover:shadow-lg transition-all p-3`}
+                          isSelected ? 'border-blue-400' : 'border-gray-200 hover:border-blue-300'
+                        } p-3`}
                       >
                         <div className="flex items-start justify-between">
                           <div className="flex-1">
                             <div className="flex items-center space-x-3 mb-2">
-                              <h4 className="text-lg font-bold text-gray-900">
+                              <h4 className="text-sm font-semibold text-gray-900">
                                 {version.version} - {version.name}
                               </h4>
                               <span
-                                className={`px-2 py-1 rounded-full text-xs font-semibold border ${statusConfig.bg} ${statusConfig.color} ${statusConfig.border}`}
+                                className={`px-1.5 py-0.5 rounded text-xs font-semibold border ${statusConfig.bg} ${statusConfig.color} ${statusConfig.border}`}
                               >
                                 {statusConfig.label}
                               </span>
                               {isSelected && (
-                                <span className="px-2 py-1 bg-blue-100 text-blue-700 text-xs font-bold rounded">
+                                <span className="px-2 py-1 bg-blue-100 text-blue-700 text-xs font-semibold rounded">
                                   SELECTED
                                 </span>
                               )}
                             </div>
 
-                            {version.notes && <p className="text-sm text-gray-600 mb-3">{version.notes}</p>}
+                            {version.notes && <p className="text-sm text-gray-600 mb-2">{version.notes}</p>}
 
                             {/* Metrics */}
-                            <div className="grid grid-cols-3 gap-2 mb-3">
+                            <div className="grid grid-cols-3 gap-2 mb-2">
                               <div className="bg-gray-50 rounded-lg p-3">
                                 <p className="text-xs text-gray-600 mb-1">Total Cost</p>
-                                <p className="text-lg font-bold text-gray-900">${(version.totalCost ?? 0).toLocaleString()}</p>
+                                <p className="text-base font-semibold text-gray-900">${(version.totalCost ?? 0).toLocaleString()}</p>
                               </div>
                               <div className="bg-gray-50 rounded-lg p-3">
                                 <p className="text-xs text-gray-600 mb-1">Suggested Price</p>
-                                <p className="text-lg font-bold text-blue-600">
+                                <p className="text-base font-semibold text-blue-600">
                                   ${(version.suggestedPrice ?? 0).toLocaleString()}
                                 </p>
                               </div>
                               <div className="bg-gray-50 rounded-lg p-3">
                                 <p className="text-xs text-gray-600 mb-1">Margin</p>
-                                <p className="text-lg font-bold text-green-600">{Number(version.marginPercent ?? 0).toFixed(1)}%</p>
+                                <p className="text-base font-semibold text-green-600">{Number(version.marginPercent ?? 0).toFixed(1)}%</p>
                               </div>
                             </div>
 
                             {/* Changes */}
                             {version.changes && (version.changes ?? []).length > 0 && (
-                              <div className="mb-3">
+                              <div className="mb-2">
                                 <p className="text-xs font-semibold text-gray-700 mb-2">Changes in this version:</p>
                                 <ul className="list-disc list-inside space-y-1">
                                   {(version.changes ?? []).map((change, idx) => (
@@ -326,7 +323,7 @@ export const VersionComparison: React.FC<VersionComparisonProps> = ({
                             )}
 
                             {/* Metadata */}
-                            <div className="flex items-center text-xs text-gray-600 space-x-4">
+                            <div className="flex items-center text-xs text-gray-600 space-x-3">
                               <span className="flex items-center">
                                 <User className="h-3 w-3 mr-1" />
                                 {version.createdBy}
@@ -356,31 +353,34 @@ export const VersionComparison: React.FC<VersionComparisonProps> = ({
                           {/* Actions */}
                           <div className="flex items-center space-x-2 ml-4">
                             {onViewVersion && (
-                              <button
+                              <Button
+                                variant="ghost"
+                                size="icon"
                                 onClick={() => onViewVersion(version.id)}
-                                className="p-2 text-blue-600 hover:bg-blue-50 rounded transition-colors"
                                 title="View Details"
                               >
-                                <Eye className="h-4 w-4" />
-                              </button>
+                                <Eye />
+                              </Button>
                             )}
                             {onDuplicateVersion && (
-                              <button
+                              <Button
+                                variant="ghost"
+                                size="icon"
                                 onClick={() => onDuplicateVersion(version.id)}
-                                className="p-2 text-purple-600 hover:bg-purple-50 rounded transition-colors"
                                 title="Duplicate"
                               >
-                                <Copy className="h-4 w-4" />
-                              </button>
+                                <Copy />
+                              </Button>
                             )}
                             {onRollbackVersion && version.status === 'approved' && (
-                              <button
+                              <Button
+                                variant="ghost"
+                                size="icon"
                                 onClick={() => onRollbackVersion(version.id)}
-                                className="p-2 text-orange-600 hover:bg-orange-50 rounded transition-colors"
                                 title="Rollback"
                               >
-                                <RotateCcw className="h-4 w-4" />
-                              </button>
+                                <RotateCcw />
+                              </Button>
                             )}
                           </div>
                         </div>
@@ -396,29 +396,29 @@ export const VersionComparison: React.FC<VersionComparisonProps> = ({
       {/* Side-by-Side Comparison */}
       {comparisonView === 'side-by-side' && version1 && version2 && (
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h3 className="text-lg font-bold text-gray-900 mb-2">Side-by-Side Comparison</h3>
+          <h3 className="text-sm font-semibold text-gray-900 mb-2">Side-by-Side Comparison</h3>
 
           {/* Version Headers */}
-          <div className="grid grid-cols-3 gap-2 mb-3">
+          <div className="grid grid-cols-3 gap-2 mb-2">
             <div className="text-sm font-semibold text-gray-700">Field</div>
             <div className="text-center">
               <div className="bg-blue-50 rounded-lg p-3 border-2 border-blue-200">
                 <p className="text-sm text-blue-600 mb-1">Version 1</p>
-                <p className="text-lg font-bold text-blue-900">{version1.version}</p>
+                <p className="text-base font-semibold text-blue-900">{version1.version}</p>
                 <p className="text-xs text-gray-600">{version1.name}</p>
               </div>
             </div>
             <div className="text-center">
               <div className="bg-purple-50 rounded-lg p-3 border-2 border-purple-200">
                 <p className="text-sm text-purple-600 mb-1">Version 2</p>
-                <p className="text-lg font-bold text-purple-900">{version2.version}</p>
+                <p className="text-base font-semibold text-purple-900">{version2.version}</p>
                 <p className="text-xs text-gray-600">{version2.name}</p>
               </div>
             </div>
           </div>
 
           {/* Comparison Rows */}
-          <div className="space-y-3">
+          <div className="space-y-2">
             {differences.map((diff, index) => {
               const ChangeIcon =
                 diff.changeType === 'increase'
@@ -436,11 +436,11 @@ export const VersionComparison: React.FC<VersionComparisonProps> = ({
               return (
                 <div
                   key={index}
-                  className="grid grid-cols-3 gap-2 items-center py-4 border-b border-gray-200 last:border-0"
+                  className="grid grid-cols-3 gap-2 items-center py-3 border-b border-gray-200 last:border-0"
                 >
                   <div className="font-semibold text-gray-900">{diff.label}</div>
                   <div className="text-center">
-                    <p className="text-lg font-semibold text-gray-900">
+                    <p className="text-base font-semibold text-gray-900">
                       {diff.field.includes('Percent') || diff.field.includes('margin')
                         ? `${Number(diff.oldValue ?? 0).toFixed(1)}%`
                         : `$${(diff.oldValue ?? 0).toLocaleString()}`}
@@ -448,7 +448,7 @@ export const VersionComparison: React.FC<VersionComparisonProps> = ({
                   </div>
                   <div className="text-center">
                     <div className="flex items-center justify-center space-x-2">
-                      <p className="text-lg font-semibold text-gray-900">
+                      <p className="text-base font-semibold text-gray-900">
                         {diff.field.includes('Percent') || diff.field.includes('margin')
                           ? `${Number(diff.newValue ?? 0).toFixed(1)}%`
                           : `$${(diff.newValue ?? 0).toLocaleString()}`}
@@ -469,9 +469,9 @@ export const VersionComparison: React.FC<VersionComparisonProps> = ({
           </div>
 
           {/* Summary */}
-          <div className="mt-6 p-3 bg-blue-50 rounded-lg border border-blue-200">
+          <div className="mt-3 p-3 bg-blue-50 rounded-lg border border-blue-200">
             <div className="flex items-start space-x-3">
-              <Info className="h-5 w-5 text-blue-600 mt-0.5" />
+              <Info className="h-4 w-4 text-blue-600 mt-0.5" />
               <div className="flex-1">
                 <p className="text-sm font-semibold text-blue-900 mb-1">Comparison Summary</p>
                 <p className="text-sm text-blue-800">
@@ -488,8 +488,8 @@ export const VersionComparison: React.FC<VersionComparisonProps> = ({
 
       {/* No comparison selected */}
       {comparisonView === 'side-by-side' && (!version1 || !version2) && (
-        <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
-          <GitBranch className="h-12 w-12 text-gray-400 mb-3" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3 text-center">
+          <GitBranch className="h-5 w-5 text-gray-400 mb-3" />
           <p className="text-gray-600">Select two versions above to compare them side-by-side</p>
         </div>
       )}

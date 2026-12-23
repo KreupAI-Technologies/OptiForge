@@ -65,22 +65,22 @@ const GROUPS: Array<{ name: string; items: Item[] }> = [
 
 export default function SystemSettingsPage() {
   return (
-    <div className="w-full h-full px-3 py-2 space-y-4">
+    <div className="p-3 space-y-2">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">System settings</h1>
+        <h1 className="text-xl font-semibold text-gray-900">System settings</h1>
         <p className="text-sm text-gray-600 mt-1">Where each setting is changed. Pick a screen to see and edit its current values.</p>
       </div>
       {GROUPS.map((g) => (
         <section key={g.name} className="space-y-2">
-          <h2 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">{g.name}</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <h2 className="text-base font-semibold text-gray-700 capitalize">{g.name}</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
             {(g.items ?? []).map((i) => (
               <Link
                 key={i.href}
                 href={i.href}
-                className="flex items-start gap-3 bg-white border border-gray-200 rounded-lg p-4 hover:border-blue-400 hover:bg-blue-50"
+                className="flex items-start gap-3 bg-white border border-gray-200 rounded-lg p-3 hover:border-blue-400 hover:bg-blue-50"
               >
-                <i.Icon className="w-5 h-5 text-gray-600 mt-0.5" />
+                <i.Icon className="w-4 h-4 text-gray-600 mt-0.5" />
                 <div>
                   <div className="font-medium text-gray-900">{i.title}</div>
                   <div className="text-sm text-gray-600">{i.what}</div>

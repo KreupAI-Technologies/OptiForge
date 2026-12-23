@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { useRouter } from 'next/navigation';
@@ -165,98 +167,98 @@ export default function QualityPlansPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2">
+    <div className="p-3">
       {/* Inline Header */}
-      <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div className="mb-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Quality Control Plans</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Quality Control Plans</h1>
             <p className="text-sm text-gray-500 mt-1">Manage inspection and quality assurance plans</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button
+          <Button
             onClick={handleCreate}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
           >
-            <Plus className="w-4 h-4" />
+            <Plus />
             <span>New Plan</span>
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={handleExport}
-            className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2"
           >
-            <Download className="w-4 h-4" />
+            <Download />
             <span>Export</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total Plans</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{totalPlans}</p>
+              <p className="text-sm font-medium text-gray-600">Total Plans</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{totalPlans}</p>
             </div>
-            <div className="p-3 bg-blue-200 rounded-lg">
-              <FileText className="w-6 h-6 text-blue-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <FileText className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Active Plans</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{activePlans}</p>
+              <p className="text-sm font-medium text-gray-600">Active Plans</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{activePlans}</p>
             </div>
-            <div className="p-3 bg-green-200 rounded-lg">
-              <CheckCircle className="w-6 h-6 text-green-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <CheckCircle className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-xl p-3 border border-yellow-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-yellow-600">Under Review</p>
-              <p className="text-2xl font-bold text-yellow-900 mt-1">{underReviewPlans}</p>
+              <p className="text-sm font-medium text-gray-600">Under Review</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{underReviewPlans}</p>
             </div>
-            <div className="p-3 bg-yellow-200 rounded-lg">
-              <AlertCircle className="w-6 h-6 text-yellow-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <AlertCircle className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-3 border border-gray-200">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Draft Plans</p>
-              <p className="text-2xl font-bold text-gray-900 mt-1">{draftPlans}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{draftPlans}</p>
             </div>
-            <div className="p-3 bg-gray-200 rounded-lg">
-              <TrendingUp className="w-6 h-6 text-gray-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <TrendingUp className="h-4 w-4" />
             </div>
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex items-center gap-2">
-          <Filter className="w-5 h-5 text-gray-400" />
+          <Filter className="w-4 h-4 text-gray-400" />
           <select
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Categories</option>
             <option value="Kitchen Sinks">Kitchen Sinks</option>
@@ -268,7 +270,7 @@ export default function QualityPlansPage() {
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="active">Active</option>
@@ -280,73 +282,73 @@ export default function QualityPlansPage() {
       </div>
 
       {/* Quality Plans Table */}
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden mb-2">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Plan</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
-                <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Version</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quality Standard</th>
-                <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Inspection Points</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Updated</th>
-                <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                <th>Plan</th>
+                <th>Product</th>
+                <th>Category</th>
+                <th className="text-center">Version</th>
+                <th>Quality Standard</th>
+                <th className="text-center">Inspection Points</th>
+                <th>Last Updated</th>
+                <th className="text-center">Status</th>
+                <th className="text-center">Actions</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredPlans.map((plan) => (
-                <tr key={plan.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+                <tr key={plan.id}>
+                  <td>
                     <div>
-                      <div className="text-sm font-medium text-blue-600">{plan.planNumber}</div>
-                      <div className="text-sm text-gray-500">{plan.planName}</div>
+                      <div className="font-medium text-blue-600">{plan.planNumber}</div>
+                      <div className="text-gray-500">{plan.planName}</div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div>
-                      <div className="text-sm font-medium text-gray-900">{plan.productCode}</div>
-                      <div className="text-sm text-gray-500">{plan.productName}</div>
+                      <div className="font-medium text-gray-900">{plan.productCode}</div>
+                      <div className="text-gray-500">{plan.productName}</div>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className="text-sm text-gray-700">{plan.category}</span>
+                  <td>
+                    <span className="text-gray-700">{plan.category}</span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-center">
-                    <span className="text-sm font-medium text-gray-900">v{plan.version}</span>
+                  <td className="text-center">
+                    <span className="font-medium text-gray-900">v{plan.version}</span>
                   </td>
-                  <td className="px-3 py-2">
-                    <span className="text-sm text-gray-700">{plan.qualityStandard}</span>
+                  <td>
+                    <span className="text-gray-700">{plan.qualityStandard}</span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-center">
-                    <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-purple-100 text-purple-700">
+                  <td className="text-center">
+                    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-purple-100 text-purple-700">
                       {(plan.inspectionPoints ?? []).length} points
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="flex items-center gap-1 text-sm text-gray-700">
+                  <td>
+                    <div className="flex items-center gap-1 text-gray-700">
                       <Calendar className="w-4 h-4 text-gray-400" />
                       {plan.lastUpdated}
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-center">
-                    <span className={`inline-flex px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(plan.status)}`}>
+                  <td className="text-center">
+                    <span className={`inline-flex px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(plan.status)}`}>
                       {plan.status}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-center">
+                  <td className="text-center">
                     <div className="flex items-center justify-center gap-3">
                       <button
                         onClick={() => setSelectedPlan(plan.id)}
-                        className="text-blue-600 hover:text-blue-800 text-sm font-medium"
+                        className="text-blue-600 hover:text-blue-800 font-medium"
                       >
                         View Details
                       </button>
                       <button
                         onClick={() => handleEdit(plan)}
-                        className="text-gray-600 hover:text-gray-800 text-sm font-medium flex items-center gap-1"
+                        className="text-gray-600 hover:text-gray-800 font-medium flex items-center gap-1"
                       >
                         <Edit className="w-4 h-4" />
                         Edit
@@ -354,7 +356,7 @@ export default function QualityPlansPage() {
                       {plan.status === 'under-review' && (
                         <button
                           onClick={() => handleApprove(plan)}
-                          className="text-green-600 hover:text-green-800 text-sm font-medium flex items-center gap-1"
+                          className="text-green-600 hover:text-green-800 font-medium flex items-center gap-1"
                         >
                           <CheckCircle className="w-4 h-4" />
                           Approve
@@ -365,75 +367,75 @@ export default function QualityPlansPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* Plan Details Modal */}
       {selectedPlan && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-3 z-50" onClick={() => setSelectedPlan(null)}>
-          <div className="bg-white rounded-xl p-3 w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center p-3 z-50" onClick={() => setSelectedPlan(null)}>
+          <div className="bg-white rounded-lg p-3 w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             {(() => {
               const plan = qualityPlans.find(p => p.id === selectedPlan);
               if (!plan) return null;
 
               return (
                 <>
-                  <div className="flex items-start justify-between mb-3">
+                  <div className="flex items-start justify-between mb-2">
                     <div>
-                      <h3 className="text-2xl font-bold text-gray-900">{plan.planNumber}</h3>
+                      <h3 className="text-sm font-semibold text-gray-900">{plan.planNumber}</h3>
                       <p className="text-gray-600">{plan.planName}</p>
                     </div>
                     <button onClick={() => setSelectedPlan(null)} className="text-gray-400 hover:text-gray-600">
-                      <span className="text-3xl">&times;</span>
+                      <span className="text-xl">&times;</span>
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3">
-                    <div className="p-4 bg-blue-50 rounded-lg">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2">
+                    <div className="p-3 bg-blue-50 rounded-lg">
                       <p className="text-sm text-blue-600">Product</p>
-                      <p className="text-lg font-bold text-blue-900">{plan.productCode}</p>
+                      <p className="text-base font-semibold text-blue-900">{plan.productCode}</p>
                       <p className="text-xs text-gray-600">{plan.productName}</p>
                     </div>
-                    <div className="p-4 bg-green-50 rounded-lg">
+                    <div className="p-3 bg-green-50 rounded-lg">
                       <p className="text-sm text-green-600">Version</p>
-                      <p className="text-lg font-bold text-green-900">v{plan.version}</p>
+                      <p className="text-base font-semibold text-green-900">v{plan.version}</p>
                     </div>
-                    <div className="p-4 bg-purple-50 rounded-lg">
+                    <div className="p-3 bg-purple-50 rounded-lg">
                       <p className="text-sm text-purple-600">Inspection Points</p>
-                      <p className="text-lg font-bold text-purple-900">{(plan.inspectionPoints ?? []).length}</p>
+                      <p className="text-base font-semibold text-purple-900">{(plan.inspectionPoints ?? []).length}</p>
                     </div>
-                    <div className="p-4 bg-orange-50 rounded-lg">
+                    <div className="p-3 bg-orange-50 rounded-lg">
                       <p className="text-sm text-orange-600">Sampling Size</p>
-                      <p className="text-lg font-bold text-orange-900">{plan.samplingSize}</p>
+                      <p className="text-base font-semibold text-orange-900">{plan.samplingSize}</p>
                     </div>
                   </div>
 
-                  <div className="mb-3">
-                    <h4 className="text-lg font-bold text-gray-900 mb-3">Inspection Points</h4>
+                  <div className="mb-2">
+                    <h4 className="text-sm font-semibold text-gray-900 mb-2">Inspection Points</h4>
                     <div className="overflow-x-auto">
-                      <table className="w-full border border-gray-200">
-                        <thead className="bg-gray-50">
+                      <DataGrid>
+                        <thead>
                           <tr>
-                            <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Stage</th>
-                            <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Parameter</th>
-                            <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Specification</th>
-                            <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Tool</th>
-                            <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Tolerance</th>
-                            <th className="px-4 py-2 text-center text-xs font-medium text-gray-500 uppercase">Critical</th>
+                            <th>Stage</th>
+                            <th>Parameter</th>
+                            <th>Specification</th>
+                            <th>Tool</th>
+                            <th>Tolerance</th>
+                            <th className="text-center">Critical</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-200">
+                        <tbody>
                           {(plan.inspectionPoints ?? []).map((point) => (
                             <tr key={point.id} className={point.critical ? 'bg-red-50' : ''}>
-                              <td className="px-4 py-2 text-sm font-medium text-gray-900">{point.stage}</td>
-                              <td className="px-4 py-2 text-sm text-gray-700">{point.parameter}</td>
-                              <td className="px-4 py-2 text-sm text-gray-700">{point.specification}</td>
-                              <td className="px-4 py-2 text-sm text-gray-700">{point.measuringTool}</td>
-                              <td className="px-4 py-2 text-sm text-gray-700">{point.tolerance}</td>
-                              <td className="px-4 py-2 text-center">
+                              <td className="font-medium text-gray-900">{point.stage}</td>
+                              <td className="text-gray-700">{point.parameter}</td>
+                              <td className="text-gray-700">{point.specification}</td>
+                              <td className="text-gray-700">{point.measuringTool}</td>
+                              <td className="text-gray-700">{point.tolerance}</td>
+                              <td className="text-center">
                                 {point.critical ? (
-                                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-700">
+                                  <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-red-100 text-red-700">
                                     Critical
                                   </span>
                                 ) : (
@@ -443,12 +445,12 @@ export default function QualityPlansPage() {
                             </tr>
                           ))}
                         </tbody>
-                      </table>
+                      </DataGrid>
                     </div>
                   </div>
 
-                  <div className="mb-3">
-                    <h4 className="text-lg font-bold text-gray-900 mb-3">Acceptance Criteria</h4>
+                  <div className="mb-2">
+                    <h4 className="text-sm font-semibold text-gray-900 mb-2">Acceptance Criteria</h4>
                     <ul className="list-disc list-inside space-y-1">
                       {(plan.acceptanceCriteria ?? []).map((criteria, idx) => (
                         <li key={idx} className="text-sm text-gray-700">{criteria}</li>

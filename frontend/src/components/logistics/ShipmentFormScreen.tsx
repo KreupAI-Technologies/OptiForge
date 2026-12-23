@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { MasterDataService, MDWarehouse, MDProduct } from '@/services/master-data.service';
 import { LogisticsService } from '@/services/logistics.service';
@@ -12,13 +13,7 @@ import {
   ArrowLeft,
   Save,
   X,
-  Truck,
   Package,
-  MapPin,
-  Calendar,
-  Phone,
-  User,
-  FileText,
   DollarSign,
   AlertTriangle,
   Search,
@@ -27,9 +22,7 @@ import {
   CheckCircle2,
   Weight,
   Box,
-  Navigation,
   ShoppingCart,
-  Building2,
   Calculator,
 } from 'lucide-react';
 
@@ -512,19 +505,20 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-3">
+    <div className="min-h-screen bg-gray-50 p-3">
       <div className="w-full">
         {/* Header */}
-        <div className="mb-3 flex items-center justify-between">
+        <div className="mb-2 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={handleCancel}
-              className="p-2 hover:bg-white rounded-lg transition-colors"
             >
-              <ArrowLeft className="w-5 h-5" />
-            </button>
+              <ArrowLeft />
+            </Button>
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">
+              <h1 className="text-xl font-semibold text-gray-900">
                 {editing ? `Edit Shipment${record?.shipmentNumber ? ` ${record.shipmentNumber}` : ''}` : 'Create New Shipment'}
               </h1>
               <p className="text-gray-600 mt-1">
@@ -537,18 +531,17 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
             </div>
           </div>
           <div className="flex gap-3">
-            <button
+            <Button
+              variant="ghost"
               type="button"
               onClick={handleCancel}
-              className="px-6 py-2.5 border-2 border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium transition-colors flex items-center gap-2"
             >
-              <X className="w-4 h-4" />
+              <X />
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleSubmit}
               disabled={isLoading || !!loadError}
-              className="px-6 py-2.5 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg hover:from-blue-700 hover:to-blue-800 font-medium transition-all flex items-center gap-2 disabled:opacity-50"
             >
               {isLoading ? (
                 <>
@@ -561,43 +554,40 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                   {editing ? 'Save Changes' : 'Create Shipment'}
                 </>
               )}
-            </button>
+            </Button>
           </div>
         </div>
 
         {/* Summary Cards */}
-        <div className="grid grid-cols-4 gap-2 mb-3">
-          <div className="bg-gradient-to-br from-blue-500 to-blue-600 p-3 rounded-xl text-white">
-            <Package className="w-8 h-8 mb-3 opacity-80" />
-            <div className="text-3xl font-bold mb-1">{totals.totalPackages}</div>
-            <div className="text-blue-100 text-sm">Total Items</div>
+        <div className="grid grid-cols-4 gap-2 mb-2">
+          <div className="p-3 rounded-lg border border-gray-200 bg-white">
+            <Package className="w-5 h-5 mb-3" />
+            <div className="text-xl font-semibold mb-1">{totals.totalPackages}</div>
+            <div className="text-gray-600 text-sm">Total Items</div>
           </div>
-          <div className="bg-gradient-to-br from-purple-500 to-purple-600 p-3 rounded-xl text-white">
-            <Weight className="w-8 h-8 mb-3 opacity-80" />
-            <div className="text-3xl font-bold mb-1">{(totals.totalWeight ?? 0).toLocaleString()}</div>
-            <div className="text-purple-100 text-sm">Total Weight (kg)</div>
+          <div className="p-3 rounded-lg border border-gray-200 bg-white">
+            <Weight className="w-5 h-5 mb-3" />
+            <div className="text-xl font-semibold mb-1">{(totals.totalWeight ?? 0).toLocaleString()}</div>
+            <div className="text-gray-600 text-sm">Total Weight (kg)</div>
           </div>
-          <div className="bg-gradient-to-br from-green-500 to-green-600 p-3 rounded-xl text-white">
-            <Box className="w-8 h-8 mb-3 opacity-80" />
-            <div className="text-3xl font-bold mb-1">{Number(totals.totalVolume ?? 0).toFixed(2)}</div>
-            <div className="text-green-100 text-sm">Total Volume (m³)</div>
+          <div className="p-3 rounded-lg border border-gray-200 bg-white">
+            <Box className="w-5 h-5 mb-3" />
+            <div className="text-xl font-semibold mb-1">{Number(totals.totalVolume ?? 0).toFixed(2)}</div>
+            <div className="text-gray-600 text-sm">Total Volume (m³)</div>
           </div>
-          <div className="bg-gradient-to-br from-orange-500 to-orange-600 p-3 rounded-xl text-white">
-            <DollarSign className="w-8 h-8 mb-3 opacity-80" />
-            <div className="text-3xl font-bold mb-1">₹{(totals.totalCharges ?? 0).toLocaleString()}</div>
-            <div className="text-orange-100 text-sm">Estimated Charges</div>
+          <div className="p-3 rounded-lg border border-gray-200 bg-white">
+            <DollarSign className="w-5 h-5 mb-3" />
+            <div className="text-xl font-semibold mb-1">₹{(totals.totalCharges ?? 0).toLocaleString()}</div>
+            <div className="text-gray-600 text-sm">Estimated Charges</div>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3">
+        <form onSubmit={handleSubmit} className="space-y-2">
           {/* Reference Information */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center">
-                <ShoppingCart className="w-5 h-5 text-indigo-600" />
-              </div>
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <div className="flex items-center gap-3 mb-2">
               <div>
-                <h2 className="text-xl font-bold text-gray-900">Reference Information</h2>
+                <h2 className="text-base font-semibold text-gray-900">Reference Information</h2>
                 <p className="text-sm text-gray-600">Link shipment to order or create direct shipment</p>
               </div>
             </div>
@@ -610,7 +600,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                 <select
                   value={formData.referenceType}
                   onChange={(e) => handleInputChange('referenceType', e.target.value)}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   {referenceTypes.map(type => (
                     <option key={type} value={type}>{type}</option>
@@ -628,19 +618,18 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                       type="text"
                       value={formData.referenceNumber}
                       onChange={(e) => { handleInputChange('referenceNumber', e.target.value); setSelectedOrderId(undefined); }}
-                      className={`flex-1 px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.referenceNumber ? 'border-red-500' : 'border-gray-300'
+                      className={`flex-1 px-4 py-2.5 border rounded-lg ${errors.referenceNumber ? 'border-red-500' : 'border-gray-300'
                         }`}
                       placeholder="Enter or search for order"
                       readOnly
                     />
-                    <button
+                    <Button
                       type="button"
                       onClick={() => setShowOrderSearch(true)}
-                      className="px-4 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
                     >
-                      <Search className="w-4 h-4" />
+                      <Search />
                       Search
-                    </button>
+                    </Button>
                   </div>
                   {errors.referenceNumber && (
                     <p className="mt-1 text-sm text-red-500">{errors.referenceNumber}</p>
@@ -655,7 +644,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                 <select
                   value={formData.status}
                   onChange={(e) => handleInputChange('status', e.target.value)}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="draft">Draft</option>
                   <option value="scheduled">Scheduled</option>
@@ -669,7 +658,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                 <select
                   value={formData.priority}
                   onChange={(e) => handleInputChange('priority', e.target.value)}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="standard">Standard</option>
                   <option value="express">Express</option>
@@ -680,13 +669,10 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
           </div>
 
           {/* Carrier Information */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                <Truck className="w-5 h-5 text-blue-600" />
-              </div>
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <div className="flex items-center gap-3 mb-2">
               <div>
-                <h2 className="text-xl font-bold text-gray-900">Carrier & Vehicle Information</h2>
+                <h2 className="text-base font-semibold text-gray-900">Carrier & Vehicle Information</h2>
                 <p className="text-sm text-gray-600">Select carrier and assign vehicle</p>
               </div>
             </div>
@@ -699,7 +685,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                 <select
                   value={formData.carrier}
                   onChange={(e) => handleInputChange('carrier', e.target.value)}
-                  className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.carrier ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full px-4 py-2.5 border rounded-lg ${errors.carrier ? 'border-red-500' : 'border-gray-300'
                     }`}
                 >
                   <option value="">
@@ -725,7 +711,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                 <select
                   value={formData.carrierService}
                   onChange={(e) => handleInputChange('carrierService', e.target.value)}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   disabled={!formData.carrier}
                 >
                   <option value="">Select service</option>
@@ -744,7 +730,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                     type="text"
                     value={formData.trackingNumber}
                     onChange={(e) => handleInputChange('trackingNumber', e.target.value)}
-                    className={`flex-1 px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.trackingNumber ? 'border-red-500' : 'border-gray-300'
+                    className={`flex-1 px-4 py-2.5 border rounded-lg ${errors.trackingNumber ? 'border-red-500' : 'border-gray-300'
                       }`}
                     placeholder="From the carrier, if already issued"
                   />
@@ -762,7 +748,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                   type="text"
                   value={formData.vehicleNumber}
                   onChange={(e) => handleInputChange('vehicleNumber', e.target.value.toUpperCase())}
-                  className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent uppercase ${errors.vehicleNumber ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full px-4 py-2.5 border rounded-lg uppercase ${errors.vehicleNumber ? 'border-red-500' : 'border-gray-300'
                     }`}
                   placeholder="MH-12-AB-1234"
                 />
@@ -778,7 +764,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                 <select
                   value={formData.vehicleType}
                   onChange={(e) => handleInputChange('vehicleType', e.target.value)}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select vehicle type</option>
                   {vehicleTypes.map(type => (
@@ -795,7 +781,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                   type="text"
                   value={formData.driverName}
                   onChange={(e) => handleInputChange('driverName', e.target.value)}
-                  className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.driverName ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full px-4 py-2.5 border rounded-lg ${errors.driverName ? 'border-red-500' : 'border-gray-300'
                     }`}
                   placeholder="Enter driver name"
                 />
@@ -812,7 +798,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                   type="tel"
                   value={formData.driverPhone}
                   onChange={(e) => handleInputChange('driverPhone', e.target.value)}
-                  className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.driverPhone ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full px-4 py-2.5 border rounded-lg ${errors.driverPhone ? 'border-red-500' : 'border-gray-300'
                     }`}
                   placeholder="+91 98765 43210"
                 />
@@ -829,7 +815,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                   type="text"
                   value={formData.driverLicense}
                   onChange={(e) => handleInputChange('driverLicense', e.target.value.toUpperCase())}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent uppercase"
+                  className="h-8 w-full uppercase rounded border border-gray-300 px-2 text-sm"
                   placeholder="MH1234567890"
                 />
               </div>
@@ -837,13 +823,10 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
           </div>
 
           {/* From Location */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-                <MapPin className="w-5 h-5 text-green-600" />
-              </div>
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <div className="flex items-center gap-3 mb-2">
               <div>
-                <h2 className="text-xl font-bold text-gray-900">From Location (Pickup)</h2>
+                <h2 className="text-base font-semibold text-gray-900">From Location (Pickup)</h2>
                 <p className="text-sm text-gray-600">Select warehouse for pickup</p>
               </div>
             </div>
@@ -856,7 +839,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                 <select
                   value={formData.fromWarehouse}
                   onChange={(e) => handleWarehouseSelect(e.target.value)}
-                  className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.fromWarehouse ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full px-4 py-2.5 border rounded-lg ${errors.fromWarehouse ? 'border-red-500' : 'border-gray-300'
                     }`}
                 >
                   <option value="">{warehousesLoading ? 'Loading…' : 'Select warehouse'}</option>
@@ -879,7 +862,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                   type="text"
                   value={formData.fromContactPerson}
                   onChange={(e) => handleInputChange('fromContactPerson', e.target.value)}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Enter contact person"
                 />
               </div>
@@ -892,7 +875,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                   type="tel"
                   value={formData.fromContactPhone}
                   onChange={(e) => handleInputChange('fromContactPhone', e.target.value)}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="+91 98765 11111"
                 />
               </div>
@@ -905,7 +888,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                   value={formData.fromAddress}
                   onChange={(e) => handleInputChange('fromAddress', e.target.value)}
                   rows={2}
-                  className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.fromAddress ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full px-4 py-2.5 border rounded-lg ${errors.fromAddress ? 'border-red-500' : 'border-gray-300'
                     }`}
                   placeholder="Enter pickup address"
                 />
@@ -922,7 +905,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                   type="text"
                   value={formData.fromCity}
                   onChange={(e) => handleInputChange('fromCity', e.target.value)}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Enter city"
                 />
               </div>
@@ -935,7 +918,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                   type="text"
                   value={formData.fromState}
                   onChange={(e) => handleInputChange('fromState', e.target.value)}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Enter state"
                 />
               </div>
@@ -948,7 +931,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                   type="text"
                   value={formData.fromPincode}
                   onChange={(e) => handleInputChange('fromPincode', e.target.value)}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="411019"
                   maxLength={6}
                 />
@@ -957,13 +940,10 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
           </div>
 
           {/* To Location */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                <Navigation className="w-5 h-5 text-orange-600" />
-              </div>
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <div className="flex items-center gap-3 mb-2">
               <div>
-                <h2 className="text-xl font-bold text-gray-900">To Location (Delivery)</h2>
+                <h2 className="text-base font-semibold text-gray-900">To Location (Delivery)</h2>
                 <p className="text-sm text-gray-600">Enter delivery destination</p>
               </div>
             </div>
@@ -977,7 +957,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                   type="text"
                   value={formData.toCustomer}
                   onChange={(e) => handleInputChange('toCustomer', e.target.value)}
-                  className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.toCustomer ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full px-4 py-2.5 border rounded-lg ${errors.toCustomer ? 'border-red-500' : 'border-gray-300'
                     }`}
                   placeholder="Enter customer name"
                 />
@@ -994,7 +974,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                   type="text"
                   value={formData.toContactPerson}
                   onChange={(e) => handleInputChange('toContactPerson', e.target.value)}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Enter contact person"
                 />
               </div>
@@ -1007,7 +987,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                   value={formData.toAddress}
                   onChange={(e) => handleInputChange('toAddress', e.target.value)}
                   rows={2}
-                  className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.toAddress ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full px-4 py-2.5 border rounded-lg ${errors.toAddress ? 'border-red-500' : 'border-gray-300'
                     }`}
                   placeholder="Enter delivery address"
                 />
@@ -1024,7 +1004,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                   type="text"
                   value={formData.toCity}
                   onChange={(e) => handleInputChange('toCity', e.target.value)}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Enter city"
                 />
               </div>
@@ -1037,7 +1017,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                   type="text"
                   value={formData.toState}
                   onChange={(e) => handleInputChange('toState', e.target.value)}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Enter state"
                 />
               </div>
@@ -1050,7 +1030,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                   type="text"
                   value={formData.toPincode}
                   onChange={(e) => handleInputChange('toPincode', e.target.value)}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="831007"
                   maxLength={6}
                 />
@@ -1064,7 +1044,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                   type="tel"
                   value={formData.toContactPhone}
                   onChange={(e) => handleInputChange('toContactPhone', e.target.value)}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="+91 98765 22222"
                 />
               </div>
@@ -1072,13 +1052,10 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
           </div>
 
           {/* Schedule Details */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center">
-                <Calendar className="w-5 h-5 text-indigo-600" />
-              </div>
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <div className="flex items-center gap-3 mb-2">
               <div>
-                <h2 className="text-xl font-bold text-gray-900">Schedule Details</h2>
+                <h2 className="text-base font-semibold text-gray-900">Schedule Details</h2>
                 <p className="text-sm text-gray-600">Set pickup and delivery schedule</p>
               </div>
             </div>
@@ -1092,7 +1069,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                   type="date"
                   value={formData.scheduledPickupDate}
                   onChange={(e) => handleInputChange('scheduledPickupDate', e.target.value)}
-                  className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.scheduledPickupDate ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full px-4 py-2.5 border rounded-lg ${errors.scheduledPickupDate ? 'border-red-500' : 'border-gray-300'
                     }`}
                   min={new Date().toISOString().split('T')[0]}
                 />
@@ -1109,7 +1086,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                   type="time"
                   value={formData.scheduledPickupTime}
                   onChange={(e) => handleInputChange('scheduledPickupTime', e.target.value)}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -1121,7 +1098,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                   type="date"
                   value={formData.expectedDeliveryDate}
                   onChange={(e) => handleInputChange('expectedDeliveryDate', e.target.value)}
-                  className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.expectedDeliveryDate ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full px-4 py-2.5 border rounded-lg ${errors.expectedDeliveryDate ? 'border-red-500' : 'border-gray-300'
                     }`}
                   min={formData.scheduledPickupDate || new Date().toISOString().split('T')[0]}
                 />
@@ -1138,7 +1115,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                   type="time"
                   value={formData.expectedDeliveryTime}
                   onChange={(e) => handleInputChange('expectedDeliveryTime', e.target.value)}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -1149,7 +1126,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                 <select
                   value={formData.shipmentType}
                   onChange={(e) => handleInputChange('shipmentType', e.target.value)}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   {shipmentTypes.map(type => (
                     <option key={type} value={type}>{type}</option>
@@ -1164,7 +1141,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                 <select
                   value={formData.serviceType}
                   onChange={(e) => handleInputChange('serviceType', e.target.value)}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   {serviceTypes.map(type => (
                     <option key={type} value={type}>{type}</option>
@@ -1179,7 +1156,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                 <select
                   value={formData.paymentTerms}
                   onChange={(e) => handleInputChange('paymentTerms', e.target.value)}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   {paymentTermsOptions.map(term => (
                     <option key={term} value={term}>{term}</option>
@@ -1191,56 +1168,53 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
 
           {/* Items Section */}
           <fieldset disabled={linesLocked} className="contents">
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-            <div className="flex items-center justify-between mb-3">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-                  <Package className="w-5 h-5 text-green-600" />
-                </div>
                 <div>
-                  <h2 className="text-xl font-bold text-gray-900">Shipment Items</h2>
+                  <h2 className="text-base font-semibold text-gray-900">Shipment Items</h2>
                   <p className="text-sm text-gray-600">Add items to this shipment</p>
                 </div>
               </div>
               <div className="flex gap-3">
-                <button
+                <Button
                   type="button"
                   onClick={() => setShowItemSearch(true)}
-                  className="px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg hover:from-blue-700 hover:to-blue-800 font-medium transition-all flex items-center gap-2"
                 >
-                  <Search className="w-4 h-4" />
+                  <Search />
                   Search Items
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
                   onClick={addManualItem}
-                  className="px-4 py-2 bg-gradient-to-r from-green-600 to-green-700 text-white rounded-lg hover:from-green-700 hover:to-green-800 font-medium transition-all flex items-center gap-2"
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus />
                   Add Manual
-                </button>
+                </Button>
               </div>
             </div>
 
             {errors.items && (
               <div className="mb-2 p-3 bg-red-50 border border-red-200 rounded-lg flex items-center gap-2">
-                <AlertTriangle className="w-5 h-5 text-red-600" />
+                <AlertTriangle className="w-4 h-4 text-red-600" />
                 <span className="text-sm text-red-700">{errors.items}</span>
               </div>
             )}
 
             <div className="space-y-2">
               {items.map((item, index) => (
-                <div key={item.id} className="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                <div key={item.id} className="p-3 bg-gray-50 rounded-lg border border-gray-200">
                   <div className="flex items-start justify-between mb-2">
                     <h4 className="font-semibold text-gray-900">Item {index + 1}</h4>
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       type="button"
                       onClick={() => removeItem(index)}
-                      className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                      className="text-red-700"
                     >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                      <Trash2 />
+                    </Button>
                   </div>
 
                   <div className="grid grid-cols-6 gap-2">
@@ -1252,7 +1226,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                         type="text"
                         value={item.itemCode}
                         onChange={(e) => handleItemChange(index, 'itemCode', e.target.value)}
-                        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors[`item_${index}_code`] ? 'border-red-500' : 'border-gray-300'
+                        className={`w-full px-3 py-2 border rounded-lg ${errors[`item_${index}_code`] ? 'border-red-500' : 'border-gray-300'
                           }`}
                         placeholder="RM-001"
                       />
@@ -1269,7 +1243,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                         type="text"
                         value={item.itemName}
                         onChange={(e) => handleItemChange(index, 'itemName', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Enter item name"
                       />
                     </div>
@@ -1282,7 +1256,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                         type="number"
                         value={item.quantity || ''}
                         onChange={(e) => handleItemChange(index, 'quantity', parseFloat(e.target.value) || 0)}
-                        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors[`item_${index}_quantity`] ? 'border-red-500' : 'border-gray-300'
+                        className={`w-full px-3 py-2 border rounded-lg ${errors[`item_${index}_quantity`] ? 'border-red-500' : 'border-gray-300'
                           }`}
                         placeholder="0"
                         min="0"
@@ -1300,7 +1274,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                         type="number"
                         value={item.weight || ''}
                         onChange={(e) => handleItemChange(index, 'weight', parseFloat(e.target.value) || 0)}
-                        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors[`item_${index}_weight`] ? 'border-red-500' : 'border-gray-300'
+                        className={`w-full px-3 py-2 border rounded-lg ${errors[`item_${index}_weight`] ? 'border-red-500' : 'border-gray-300'
                           }`}
                         placeholder="0"
                         min="0"
@@ -1319,7 +1293,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                         type="number"
                         value={item.volume || ''}
                         onChange={(e) => handleItemChange(index, 'volume', parseFloat(e.target.value) || 0)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="0"
                         min="0"
                         step="0.01"
@@ -1333,7 +1307,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                       <select
                         value={item.packageType}
                         onChange={(e) => handleItemChange(index, 'packageType', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         {packageTypes.map(type => (
                           <option key={type} value={type}>{type}</option>
@@ -1349,7 +1323,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                         type="text"
                         value={item.remarks}
                         onChange={(e) => handleItemChange(index, 'remarks', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Any special handling instructions"
                       />
                     </div>
@@ -1358,16 +1332,15 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
               ))}
 
               {items.length === 0 && (
-                <div className="text-center py-12 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
-                  <Package className="w-12 h-12 text-gray-400 mb-3" />
+                <div className="text-center py-6 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
+                  <Package className="w-5 h-5 text-gray-400 mb-3" />
                   <p className="text-gray-600 mb-2">No items added yet</p>
-                  <button
+                  <Button
                     type="button"
                     onClick={() => setShowItemSearch(true)}
-                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
                   >
                     Search & Add Items
-                  </button>
+                  </Button>
                 </div>
               )}
             </div>
@@ -1375,26 +1348,22 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
           </fieldset>
 
           {/* Charges Section */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-            <div className="flex items-center justify-between mb-3">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                  <DollarSign className="w-5 h-5 text-orange-600" />
-                </div>
                 <div>
-                  <h2 className="text-xl font-bold text-gray-900">Charges & Insurance</h2>
+                  <h2 className="text-base font-semibold text-gray-900">Charges & Insurance</h2>
                   <p className="text-sm text-gray-600">Calculate freight and additional charges</p>
                 </div>
               </div>
-              <button
+              <Button
                 type="button"
                 onClick={handleCalculateFreight}
                 disabled={items.length === 0 || estimating}
-                className="px-4 py-2 bg-gradient-to-r from-purple-600 to-purple-700 text-white rounded-lg hover:from-purple-700 hover:to-purple-800 font-medium transition-all flex items-center gap-2 disabled:opacity-50"
               >
-                <Calculator className="w-4 h-4" />
+                <Calculator />
                 Calculate Freight
-              </button>
+              </Button>
             </div>
 
             <div className="grid grid-cols-3 gap-3 mb-3">
@@ -1406,7 +1375,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                   type="number"
                   value={formData.freightCharges || ''}
                   onChange={(e) => handleInputChange('freightCharges', parseFloat(e.target.value) || 0)}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="0.00"
                   min="0"
                   step="0.01"
@@ -1421,7 +1390,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                   type="number"
                   value={formData.loadingCharges || ''}
                   onChange={(e) => handleInputChange('loadingCharges', parseFloat(e.target.value) || 0)}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="0.00"
                   min="0"
                   step="0.01"
@@ -1436,7 +1405,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                   type="number"
                   value={formData.unloadingCharges || ''}
                   onChange={(e) => handleInputChange('unloadingCharges', parseFloat(e.target.value) || 0)}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="0.00"
                   min="0"
                   step="0.01"
@@ -1451,7 +1420,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                   type="number"
                   value={formData.packagingCharges || ''}
                   onChange={(e) => handleInputChange('packagingCharges', parseFloat(e.target.value) || 0)}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="0.00"
                   min="0"
                   step="0.01"
@@ -1466,7 +1435,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                   type="number"
                   value={formData.otherCharges || ''}
                   onChange={(e) => handleInputChange('otherCharges', parseFloat(e.target.value) || 0)}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="0.00"
                   min="0"
                   step="0.01"
@@ -1474,14 +1443,14 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
               </div>
             </div>
 
-            <div className="p-4 bg-blue-50 rounded-lg border border-blue-200 mb-3">
+            <div className="p-3 bg-blue-50 rounded-lg border border-blue-200 mb-3">
               <div className="flex items-center gap-2 mb-3">
                 <input
                   type="checkbox"
                   id="insuranceRequired"
                   checked={formData.insuranceRequired}
                   onChange={(e) => handleInputChange('insuranceRequired', e.target.checked)}
-                  className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+                  className="w-4 h-4 text-blue-600 rounded"
                 />
                 <label htmlFor="insuranceRequired" className="font-semibold text-blue-900">
                   Insurance Required
@@ -1498,7 +1467,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                       type="number"
                       value={formData.insuranceValue || ''}
                       onChange={(e) => handleInputChange('insuranceValue', parseFloat(e.target.value) || 0)}
-                      className="w-full px-4 py-2.5 border border-blue-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="0.00"
                       min="0"
                       step="0.01"
@@ -1513,7 +1482,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                       type="number"
                       value={formData.insuranceCharges || ''}
                       onChange={(e) => handleInputChange('insuranceCharges', parseFloat(e.target.value) || 0)}
-                      className="w-full px-4 py-2.5 border border-blue-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="0.00"
                       min="0"
                       step="0.01"
@@ -1523,27 +1492,24 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
               )}
             </div>
 
-            <div className="p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg border-2 border-green-300">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center justify-between">
                 <div>
-                  <div className="text-sm text-green-700 font-medium mb-1">Total Estimated Charges</div>
-                  <div className="text-3xl font-bold text-green-900">
+                  <div className="text-sm text-gray-600 font-medium mb-1">Total Estimated Charges</div>
+                  <div className="text-xl font-semibold text-gray-900">
                     ₹{(totals.totalCharges ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </div>
                 </div>
-                <CheckCircle2 className="w-12 h-12 text-green-600" />
+                <CheckCircle2 className="h-4 w-4 text-gray-400" />
               </div>
             </div>
           </div>
 
           {/* Additional Information */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center">
-                <FileText className="w-5 h-5 text-gray-600" />
-              </div>
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <div className="flex items-center gap-3 mb-2">
               <div>
-                <h2 className="text-xl font-bold text-gray-900">Additional Information</h2>
+                <h2 className="text-base font-semibold text-gray-900">Additional Information</h2>
                 <p className="text-sm text-gray-600">Special instructions and remarks</p>
               </div>
             </div>
@@ -1557,7 +1523,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                   value={formData.specialInstructions}
                   onChange={(e) => handleInputChange('specialInstructions', e.target.value)}
                   rows={3}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Any special handling or delivery instructions"
                 />
               </div>
@@ -1570,7 +1536,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                   value={formData.remarks}
                   onChange={(e) => handleInputChange('remarks', e.target.value)}
                   rows={2}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Additional remarks or notes"
                 />
               </div>
@@ -1579,17 +1545,16 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
 
           {/* Form Actions */}
           <div className="flex justify-end gap-3">
-            <button
+            <Button
+              variant="ghost"
               type="button"
               onClick={handleCancel}
-              className="px-8 py-3 border-2 border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               disabled={isLoading || !!loadError}
-              className="px-8 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg hover:from-blue-700 hover:to-blue-800 font-medium transition-all disabled:opacity-50 flex items-center gap-2"
             >
               {isLoading ? (
                 <>
@@ -1598,39 +1563,40 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                 </>
               ) : (
                 <>
-                  <Save className="w-5 h-5" />
+                  <Save className="w-4 h-4" />
                   {editing ? 'Save Changes' : 'Create Shipment'}
                 </>
               )}
-            </button>
+            </Button>
           </div>
         </form>
       </div>
 
       {/* Order Search Modal */}
       {showOrderSearch && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-3xl max-h-[80vh] overflow-hidden">
-            <div className="p-6 border-b border-gray-200">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg w-full max-w-3xl max-h-[80vh] overflow-hidden">
+            <div className="p-3 border-b border-gray-200">
               <div className="flex items-center justify-between mb-2">
-                <h3 className="text-xl font-bold text-gray-900">Select Order</h3>
-                <button
+                <h3 className="text-sm font-semibold text-gray-900">Select Order</h3>
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => setShowOrderSearch(false)}
-                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
                 >
-                  <X className="w-5 h-5" />
-                </button>
+                  <X />
+                </Button>
               </div>
               <input
                 type="text"
                 value={orderSearchQuery}
                 onChange={(e) => setOrderSearchQuery(e.target.value)}
                 placeholder="Search by order number or customer name..."
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div className="overflow-y-auto max-h-96 p-3">
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {ordersLoading && (
                   <div className="p-3 text-center text-gray-500 text-sm">Loading orders…</div>
                 )}
@@ -1642,17 +1608,17 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                     key={order.id}
                     type="button"
                     onClick={() => handleOrderSelect(order)}
-                    className="w-full p-3 border border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-all text-left"
+                    className="w-full p-3 border border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 text-left"
                   >
                     <div className="flex items-start justify-between">
                       <div>
-                        <div className="font-bold text-gray-900 mb-1">{order.id}</div>
+                        <div className="font-semibold text-gray-900 mb-1">{order.id}</div>
                         <div className="text-sm text-gray-600">{order.customer}</div>
                         <div className="text-xs text-gray-500 mt-1">
                           {order.date} • {order.items} items • ₹{(order.amount ?? 0).toLocaleString()}
                         </div>
                       </div>
-                      <ShoppingCart className="w-5 h-5 text-gray-400" />
+                      <ShoppingCart className="w-4 h-4 text-gray-400" />
                     </div>
                   </button>
                 ))}
@@ -1664,28 +1630,29 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
 
       {/* Item Search Modal */}
       {showItemSearch && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-3xl max-h-[80vh] overflow-hidden">
-            <div className="p-6 border-b border-gray-200">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg w-full max-w-3xl max-h-[80vh] overflow-hidden">
+            <div className="p-3 border-b border-gray-200">
               <div className="flex items-center justify-between mb-2">
-                <h3 className="text-xl font-bold text-gray-900">Search Stock Items</h3>
-                <button
+                <h3 className="text-sm font-semibold text-gray-900">Search Stock Items</h3>
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => setShowItemSearch(false)}
-                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
                 >
-                  <X className="w-5 h-5" />
-                </button>
+                  <X />
+                </Button>
               </div>
               <input
                 type="text"
                 value={itemSearchQuery}
                 onChange={(e) => setItemSearchQuery(e.target.value)}
                 placeholder="Search by item code or name..."
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div className="overflow-y-auto max-h-96 p-3">
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {stockItemsLoading && (
                   <div className="p-3 text-center text-gray-500 text-sm">Loading items…</div>
                 )}
@@ -1694,17 +1661,17 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                     key={item.code}
                     type="button"
                     onClick={() => handleStockItemSelect(item)}
-                    className="w-full p-3 border border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-all text-left"
+                    className="w-full p-3 border border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 text-left"
                   >
                     <div className="flex items-start justify-between">
                       <div>
-                        <div className="font-bold text-gray-900 mb-1">{item.code}</div>
+                        <div className="font-semibold text-gray-900 mb-1">{item.code}</div>
                         <div className="text-sm text-gray-600">{item.name}</div>
                         <div className="text-xs text-gray-500 mt-1">
                           Stock: {item.stock} • Weight: {item.weight}kg • Volume: {item.volume}m³
                         </div>
                       </div>
-                      <Package className="w-5 h-5 text-gray-400" />
+                      <Package className="w-4 h-4 text-gray-400" />
                     </div>
                   </button>
                 ))}

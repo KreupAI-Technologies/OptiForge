@@ -1,11 +1,12 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Download, Truck, CheckCircle, Clock, Package } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow';
 import { fetchReportDataset } from '@/services/reports-management.service';
@@ -64,14 +65,14 @@ export default function ShippingPerformanceReport() {
     }, []);
 
     return (
-        <div className="w-full p-3">
+        <div className="p-3">
             <div className="flex justify-between items-center mb-3">
                 <div>
-                    <h1 className="text-3xl font-bold mb-2">Shipping Performance Report</h1>
+                    <h1 className="text-xl font-semibold mb-2">Shipping Performance Report</h1>
                     <p className="text-gray-600">Delivery tracking and carrier analysis</p>
                 </div>
                 <div className="flex gap-2">
-                    <select value={period} onChange={(e) => setPeriod(e.target.value)} className="px-4 py-2 border rounded-lg">
+                    <select value={period} onChange={(e) => setPeriod(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
                         <option value="this-month">This Month</option>
                         <option value="this-quarter">This Quarter</option>
                     </select>
@@ -82,7 +83,7 @@ export default function ShippingPerformanceReport() {
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
             {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
                 <ClickableKPICard
                     title="Total Shipments"
                     value={data.totalShipments.toString()}
@@ -107,17 +108,17 @@ export default function ShippingPerformanceReport() {
                 />
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mb-2">
                 <Card>
                     <CardHeader><CardTitle>Shipments by Status</CardTitle></CardHeader>
                     <CardContent>
-                        <div className="space-y-3">
+                        <div className="space-y-2">
                             {(data.byStatus ?? []).map((item, idx) => (
                                 <div key={idx} className="flex items-center justify-between">
                                     <span className="font-medium">{item.status}</span>
                                     <div className="flex items-center gap-3">
                                         <div className="w-32 bg-gray-200 rounded-full h-2">
-                                            <div className="bg-blue-600 h-2 rounded-full" style={{ width: `${(item.count / data.totalShipments) * 100}%` }} />
+                                            <div className="bg-blue-600 h-2 rounded-full" style={{ width: `${(item.count / (data.totalShipments || 1)) * 100}%` }} />
                                         </div>
                                         <span className="font-semibold w-12 text-right">{item.count}</span>
                                     </div>
@@ -130,27 +131,27 @@ export default function ShippingPerformanceReport() {
                 <Card>
                     <CardHeader><CardTitle>Carrier Performance</CardTitle></CardHeader>
                     <CardContent className="p-0">
-                        <table className="w-full">
-                            <thead className="bg-gray-50">
+                        <DataGrid>
+                            <thead>
                                 <tr>
-                                    <th className="px-4 py-2 text-left text-xs font-medium text-gray-500">Carrier</th>
-                                    <th className="px-4 py-2 text-center text-xs font-medium text-gray-500">Shipments</th>
-                                    <th className="px-4 py-2 text-center text-xs font-medium text-gray-500">On-Time %</th>
+                                    <th>Carrier</th>
+                                    <th className="text-center">Shipments</th>
+                                    <th className="text-center">On-Time %</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y">
+                            <tbody>
                                 {(data.byCarrier ?? []).map((carrier) => (
                                     <ClickableTableRow
                                         key={carrier.id}
                                         onClick={() => router.push(`/reports/logistics/shipping/carrier?id=${carrier.id}`)}
                                     >
-                                        <td className="px-4 py-2 text-sm font-medium text-blue-600">{carrier.carrier}</td>
-                                        <td className="px-4 py-2 text-center"><Badge variant="outline">{carrier.shipments}</Badge></td>
-                                        <td className="px-4 py-2 text-center"><span className={`font-semibold ${carrier.onTime >= 90 ? 'text-green-600' : 'text-orange-600'}`}>{carrier.onTime}%</span></td>
+                                        <td className="font-medium text-blue-600">{carrier.carrier}</td>
+                                        <td className="text-center"><Badge variant="outline">{carrier.shipments}</Badge></td>
+                                        <td className="text-center"><span className={`font-semibold ${carrier.onTime >= 90 ? 'text-green-600' : 'text-orange-600'}`}>{carrier.onTime}%</span></td>
                                     </ClickableTableRow>
                                 ))}
                             </tbody>
-                        </table>
+                        </DataGrid>
                     </CardContent>
                 </Card>
             </div>

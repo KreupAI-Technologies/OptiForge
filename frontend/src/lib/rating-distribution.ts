@@ -44,7 +44,7 @@ export function ratingDistribution(rows: RatedReview[]) {
     roles: groupBy(rows, 'role').map(({ name, scores }) => ({
       role: name,
       employees: scores.length,
-      avgScore: Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 10) / 10,
+      avgScore: Math.round((scores.reduce((a, b) => a + b, 0) / (scores.length || 1)) * 10) / 10,
     })),
   };
 }

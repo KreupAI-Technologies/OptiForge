@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
@@ -360,17 +362,17 @@ export default function EmployeeSelfService() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-20 text-gray-500">
-        <Loader2 className="w-6 h-6 animate-spin mr-2" /> Loading your self-service portal…
+      <div className="flex items-center justify-center py-6 text-gray-500">
+        <Loader2 className="w-4 h-4 animate-spin mr-2" /> Loading your self-service portal…
       </div>
     );
   }
   if (notLinked) {
-    return <div className="bg-white rounded-xl border border-gray-200 p-8 text-center text-gray-600">{notLinked}</div>;
+    return <div className="bg-white rounded-lg border border-gray-200 p-3 text-center text-gray-600">{notLinked}</div>;
   }
   if (error || !profile) {
     return (
-      <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-4 flex items-center justify-between">
+      <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg p-3 flex items-center justify-between">
         <span>{error ?? 'Could not load your profile'}</span>
         <button onClick={loadProfile} className="text-sm font-medium underline">
           Try again
@@ -381,19 +383,19 @@ export default function EmployeeSelfService() {
 
   const input = 'mt-1 w-full px-4 py-2 border border-gray-300 rounded-lg';
   const ro = `${input} bg-gray-50`;
-  const spinner = <Loader2 className="w-5 h-5 animate-spin text-gray-400" />;
+  const spinner = <Loader2 className="w-4 h-4 animate-spin text-gray-400" />;
 
   return (
-    <div className="w-full h-full bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50 p-3">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Employee Self-Service Portal</h1>
+    <div className="w-full h-full bg-white border border-gray-200 p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900 mb-2">Employee Self-Service Portal</h1>
         <p className="text-gray-600">
           {profile.fullName} · {profile.employeeCode}
           {profile.designation ? ` · ${profile.designation}` : ''}
         </p>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 mb-2">
         <div className="flex overflow-x-auto">
           {tabs.map((tab) => {
             const Icon = tab.icon;
@@ -405,7 +407,7 @@ export default function EmployeeSelfService() {
                   activeTab === tab.id ? 'text-blue-600 border-b-2 border-blue-600 bg-blue-50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
                 }`}
               >
-                <Icon className="w-5 h-5" />
+                <Icon className="w-4 h-4" />
                 {tab.label}
               </button>
             );
@@ -413,9 +415,9 @@ export default function EmployeeSelfService() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
         {tabError && (
-          <div className="mb-3 bg-red-50 border border-red-200 text-red-700 rounded-lg p-3 flex items-center justify-between text-sm">
+          <div className="mb-2 bg-red-50 border border-red-200 text-red-700 rounded-lg p-3 flex items-center justify-between text-sm">
             <span>{tabError}</span>
             <button onClick={() => loadTab(activeTab, true)} className="font-medium underline">
               Try again
@@ -426,24 +428,23 @@ export default function EmployeeSelfService() {
         {activeTab === 'profile' && (
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-bold text-gray-900">Personal Information</h2>
+              <h2 className="text-base font-semibold text-gray-900">Personal Information</h2>
               {editing ? (
                 <div className="flex gap-2">
-                  <button onClick={() => setEditing(false)} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
-                    <X className="w-4 h-4" /> Cancel
-                  </button>
-                  <button
+                  <Button variant="outline" onClick={() => setEditing(false)}>
+                    <X /> Cancel
+                  </Button>
+                  <Button
                     onClick={saveContact}
                     disabled={busy !== null}
-                    className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
                   >
-                    <Check className="w-4 h-4" /> Save Changes
-                  </button>
+                    <Check /> Save Changes
+                  </Button>
                 </div>
               ) : (
-                <button onClick={startEdit} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-                  <Edit className="w-4 h-4" /> Edit Contact Details
-                </button>
+                <Button onClick={startEdit}>
+                  <Edit /> Edit Contact Details
+                </Button>
               )}
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -516,40 +517,39 @@ export default function EmployeeSelfService() {
         )}
 
         {activeTab === 'leave' && (
-          <div className="space-y-3">
+          <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-bold text-gray-900">Leave</h2>
-              <button
+              <h2 className="text-base font-semibold text-gray-900">Leave</h2>
+              <Button
                 onClick={openLeave}
                 disabled={!leave || (leave.types ?? []).length === 0}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
               >
                 Apply Leave
-              </button>
+              </Button>
             </div>
             {!leave ? (
               spinner
             ) : (
               <>
-                <h3 className="text-lg font-semibold text-gray-900">Balances {leave.year}</h3>
+                <h3 className="text-sm font-semibold text-gray-900">Balances {leave.year}</h3>
                 {(leave.balances ?? []).length === 0 ? (
                   <p className="text-sm text-gray-500">No leave balances have been allocated to you for {leave.year}.</p>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                     {(leave.balances ?? []).map((b) => (
-                      <div key={b.leaveTypeId} className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-3 border border-blue-200 text-sm">
+                      <div key={b.leaveTypeId} className="bg-white rounded-lg p-3 border border-gray-200 text-sm">
                         <div className="flex items-center justify-between mb-2">
                           <h4 className="font-semibold text-gray-900">{b.leaveType}</h4>
-                          <Calendar className="w-5 h-5 text-blue-600" />
+                          <Calendar className="w-4 h-4 text-blue-600" />
                         </div>
-                        <div className="flex justify-between"><span className="text-gray-600">Available to apply:</span><span className="font-bold text-green-600">{b.free} days</span></div>
+                        <div className="flex justify-between"><span className="text-gray-600">Available to apply:</span><span className="font-semibold text-green-600">{b.free} days</span></div>
                         <div className="flex justify-between"><span className="text-gray-600">Used:</span><span>{b.used} days</span></div>
                         {b.pending > 0 && <div className="flex justify-between"><span className="text-gray-600">Awaiting approval:</span><span className="text-yellow-600">{b.pending} days</span></div>}
                       </div>
                     ))}
                   </div>
                 )}
-                <h3 className="text-lg font-semibold text-gray-900">Applications</h3>
+                <h3 className="text-sm font-semibold text-gray-900">Applications</h3>
                 {(leave.applications ?? []).length === 0 ? (
                   <p className="text-sm text-gray-500">You have not applied for leave yet.</p>
                 ) : (
@@ -568,15 +568,17 @@ export default function EmployeeSelfService() {
                               {a.rejectionReason && <p className="text-xs text-red-600">Rejected: {a.rejectionReason}</p>}
                             </div>
                             <div className="flex items-center gap-2">
-                              <span className={`px-3 py-1 rounded-full text-sm font-medium ${statusTone(a.status)}`}>{a.status}</span>
+                              <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${statusTone(a.status)}`}>{a.status}</span>
                               {cancellable && (
-                                <button
+                                <Button
+                                  variant="outline"
+                                  size="sm"
                                   onClick={() => cancelLeave(a.id)}
                                   disabled={busy !== null}
-                                  className="px-3 py-1 text-sm border border-red-200 text-red-600 rounded-lg hover:bg-red-50 disabled:opacity-50"
+                                  className="text-red-700"
                                 >
                                   Cancel
-                                </button>
+                                </Button>
                               )}
                             </div>
                           </div>
@@ -591,28 +593,28 @@ export default function EmployeeSelfService() {
         )}
 
         {activeTab === 'payroll' && (
-          <div className="space-y-3">
-            <h2 className="text-2xl font-bold text-gray-900">Payslips</h2>
+          <div className="space-y-2">
+            <h2 className="text-base font-semibold text-gray-900">Payslips</h2>
             {!payslips ? (
               spinner
             ) : payslips.length === 0 ? (
               <p className="text-sm text-gray-500">No payslips have been issued to you yet.</p>
             ) : (
               <>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                  <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-3 border border-green-200">
-                    <div className="flex items-center gap-3 mb-2"><DollarSign className="w-6 h-6 text-green-600" /><h3 className="font-semibold text-gray-900">Latest Gross Pay</h3></div>
-                    <p className="text-3xl font-bold text-green-600">{inr(payslips[0].grossSalary)}</p>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                  <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                    <div className="flex items-center gap-3 mb-2"><DollarSign className="h-4 w-4 text-gray-400" /><h3 className="font-semibold text-gray-900">Latest Gross Pay</h3></div>
+                    <p className="text-xl font-semibold text-gray-900">{inr(payslips[0].grossSalary)}</p>
                     <p className="text-sm text-gray-600 mt-1">{MONTHS[payslips[0].month - 1]} {payslips[0].year}</p>
                   </div>
-                  <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-lg p-3 border border-blue-200">
-                    <div className="flex items-center gap-3 mb-2"><CreditCard className="w-6 h-6 text-blue-600" /><h3 className="font-semibold text-gray-900">Latest Net Pay</h3></div>
-                    <p className="text-3xl font-bold text-blue-600">{inr(payslips[0].netSalary)}</p>
+                  <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                    <div className="flex items-center gap-3 mb-2"><CreditCard className="h-4 w-4 text-gray-400" /><h3 className="font-semibold text-gray-900">Latest Net Pay</h3></div>
+                    <p className="text-xl font-semibold text-gray-900">{inr(payslips[0].netSalary)}</p>
                     <p className="text-sm text-gray-600 mt-1">{MONTHS[payslips[0].month - 1]} {payslips[0].year}</p>
                   </div>
-                  <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg p-3 border border-purple-200">
-                    <div className="flex items-center gap-3 mb-2"><TrendingUp className="w-6 h-6 text-purple-600" /><h3 className="font-semibold text-gray-900">Gross this financial year</h3></div>
-                    <p className="text-3xl font-bold text-purple-600">{inr(ytd)}</p>
+                  <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                    <div className="flex items-center gap-3 mb-2"><TrendingUp className="h-4 w-4 text-gray-400" /><h3 className="font-semibold text-gray-900">Gross this financial year</h3></div>
+                    <p className="text-xl font-semibold text-gray-900">{inr(ytd)}</p>
                     <p className="text-sm text-gray-600 mt-1">April to date</p>
                   </div>
                 </div>
@@ -620,7 +622,7 @@ export default function EmployeeSelfService() {
                   {payslips.map((s) => (
                     <div key={s.id} className="bg-gray-50 rounded-lg p-3 border border-gray-200 flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <FileText className="w-5 h-5 text-gray-600" />
+                        <FileText className="w-4 h-4 text-gray-600" />
                         <div>
                           <p className="font-semibold text-gray-900">{MONTHS[s.month - 1]} {s.year}</p>
                           <p className="text-sm text-gray-600">
@@ -628,9 +630,9 @@ export default function EmployeeSelfService() {
                           </p>
                         </div>
                       </div>
-                      <button onClick={() => printSlip(s)} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-                        <Printer className="w-4 h-4" /> Print / Save PDF
-                      </button>
+                      <Button onClick={() => printSlip(s)}>
+                        <Printer /> Print / Save PDF
+                      </Button>
                     </div>
                   ))}
                 </div>
@@ -642,8 +644,8 @@ export default function EmployeeSelfService() {
         {activeTab === 'attendance' && (
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-bold text-gray-900">Attendance</h2>
-              <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+              <h2 className="text-base font-semibold text-gray-900">Attendance</h2>
+              <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm" />
             </div>
             {!attendance ? (
               spinner
@@ -662,37 +664,37 @@ export default function EmployeeSelfService() {
                   ).map(([k, v]) => (
                     <div key={k} className="bg-gray-50 rounded-lg p-3 border border-gray-200">
                       <p className="text-xs text-gray-500">{k}</p>
-                      <p className="text-xl font-bold text-gray-900">{v}</p>
+                      <p className="text-xl font-semibold text-gray-900">{v}</p>
                     </div>
                   ))}
                 </div>
                 {(attendance.records ?? []).length === 0 ? (
                   <p className="text-sm text-gray-500">No attendance recorded for this month.</p>
                 ) : (
-                  <table className="w-full text-sm">
-                    <thead className="bg-gray-50 text-left text-gray-600">
+                  <DataGrid emptyText={null}>
+                    <thead className="text-gray-600">
                       <tr>
-                        <th className="px-3 py-2">Date</th>
-                        <th className="px-3 py-2">Status</th>
-                        <th className="px-3 py-2">In</th>
-                        <th className="px-3 py-2">Out</th>
-                        <th className="px-3 py-2 text-right">Hours</th>
-                        <th className="px-3 py-2 text-right">Late (min)</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>In</th>
+                        <th>Out</th>
+                        <th className="text-right">Hours</th>
+                        <th className="text-right">Late (min)</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100">
+                    <tbody>
                       {(attendance.records ?? []).map((r) => (
                         <tr key={r.id}>
-                          <td className="px-3 py-2">{r.date}</td>
-                          <td className="px-3 py-2"><span className={`px-2 py-0.5 rounded-full text-xs ${statusTone(r.status)}`}>{r.status}</span></td>
-                          <td className="px-3 py-2">{r.checkInTime ?? '—'}</td>
-                          <td className="px-3 py-2">{r.checkOutTime ?? '—'}</td>
-                          <td className="px-3 py-2 text-right">{r.workingHours}</td>
-                          <td className="px-3 py-2 text-right">{r.lateBy || ''}</td>
+                          <td>{r.date}</td>
+                          <td><span className={`px-1.5 py-0.5 rounded text-xs ${statusTone(r.status)}`}>{r.status}</span></td>
+                          <td>{r.checkInTime ?? '—'}</td>
+                          <td>{r.checkOutTime ?? '—'}</td>
+                          <td className="text-right">{r.workingHours}</td>
+                          <td className="text-right">{r.lateBy || ''}</td>
                         </tr>
                       ))}
                     </tbody>
-                  </table>
+                  </DataGrid>
                 )}
               </>
             )}
@@ -700,15 +702,14 @@ export default function EmployeeSelfService() {
         )}
 
         {activeTab === 'documents' && (
-          <div className="space-y-3">
+          <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-bold text-gray-900">My Documents</h2>
-              <button
+              <h2 className="text-base font-semibold text-gray-900">My Documents</h2>
+              <Button
                 onClick={() => setDocForm({ title: '', docCategory: 'personal', documentNumber: '', expiryDate: '', file: null })}
-                className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
               >
-                <Upload className="w-4 h-4" /> Upload Document
-              </button>
+                <Upload /> Upload Document
+              </Button>
             </div>
             {!documents ? (
               spinner
@@ -720,13 +721,13 @@ export default function EmployeeSelfService() {
                   <div key={d.id} className="bg-gray-50 rounded-lg p-3 border border-gray-200">
                     <div className="flex items-start justify-between mb-2">
                       <div className="flex items-center gap-3">
-                        <FileText className="w-8 h-8 text-blue-600" />
+                        <FileText className="w-5 h-5 text-blue-600" />
                         <div>
                           <p className="font-semibold text-gray-900">{d.title}</p>
                           <p className="text-sm text-gray-600 capitalize">{d.docCategory}{d.documentNumber ? ` · ${d.documentNumber}` : ''}</p>
                         </div>
                       </div>
-                      <span className={`px-2 py-0.5 rounded-full text-xs ${statusTone(d.status ?? '')}`}>{d.status}</span>
+                      <span className={`px-1.5 py-0.5 rounded text-xs ${statusTone(d.status ?? '')}`}>{d.status}</span>
                     </div>
                     <div className="flex items-center justify-between text-xs text-gray-500">
                       <span>Uploaded {d.uploadedOn ?? '—'}{d.expiryDate ? ` · expires ${d.expiryDate}` : ''}</span>
@@ -746,15 +747,14 @@ export default function EmployeeSelfService() {
         )}
 
         {activeTab === 'requests' && (
-          <div className="space-y-3">
+          <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-bold text-gray-900">HR Requests</h2>
-              <button
+              <h2 className="text-base font-semibold text-gray-900">HR Requests</h2>
+              <Button
                 onClick={() => setRequestForm({ recordType: 'employment', purpose: '', addressedTo: '', deliveryMode: 'email' })}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
               >
                 New Request
-              </button>
+              </Button>
             </div>
             {!requests ? (
               spinner
@@ -770,7 +770,7 @@ export default function EmployeeSelfService() {
                       <p className="text-xs text-gray-500">Requested {r.requestDate ?? String(r.createdAt).slice(0, 10)} · by {r.deliveryMode}</p>
                       {r.rejectedReason && <p className="text-xs text-red-600">Rejected: {r.rejectedReason}</p>}
                     </div>
-                    <span className={`px-3 py-1 rounded-full text-sm font-medium ${statusTone(r.status)}`}>{r.status}</span>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${statusTone(r.status)}`}>{r.status}</span>
                   </div>
                 ))}
               </div>
@@ -781,12 +781,12 @@ export default function EmployeeSelfService() {
         {activeTab === 'concerns' && <MyConcerns />}
 
         {activeTab === 'training' && (
-          <div className="space-y-3">
+          <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-bold text-gray-900">Training & Development</h2>
-              <button onClick={() => setBrowseOpen(true)} disabled={!training} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+              <h2 className="text-base font-semibold text-gray-900">Training & Development</h2>
+              <Button onClick={() => setBrowseOpen(true)} disabled={!training}>
                 Browse Programs
-              </button>
+              </Button>
             </div>
             {!training ? (
               spinner
@@ -797,7 +797,7 @@ export default function EmployeeSelfService() {
                 {(training.enrollments ?? []).map((t) => (
                   <div key={t.id} className="bg-gray-50 rounded-lg p-3 border border-gray-200 flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <GraduationCap className="w-6 h-6 text-blue-600" />
+                      <GraduationCap className="w-4 h-4 text-blue-600" />
                       <div>
                         <p className="font-semibold text-gray-900">{t.programTitle}</p>
                         <p className="text-sm text-gray-600">
@@ -806,7 +806,7 @@ export default function EmployeeSelfService() {
                         </p>
                       </div>
                     </div>
-                    <span className={`px-3 py-1 rounded-full text-sm font-medium ${statusTone(t.status)}`}>{(t.status ?? '').replace(/_/g, ' ')}</span>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${statusTone(t.status)}`}>{(t.status ?? '').replace(/_/g, ' ')}</span>
                   </div>
                 ))}
               </div>
@@ -870,14 +870,13 @@ export default function EmployeeSelfService() {
               <input value={leaveForm.handoverTo ?? ''} onChange={(e) => setLeaveForm({ ...leaveForm, handoverTo: e.target.value || undefined })} className={input} />
             </label>
             <div className="flex justify-end gap-2">
-              <button onClick={() => setLeaveForm(null)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
-              <button
+              <Button variant="outline" onClick={() => setLeaveForm(null)}>Cancel</Button>
+              <Button
                 onClick={submitLeave}
                 disabled={busy !== null || !leaveForm.leaveTypeId || (leaveForm.reason ?? '').trim().length < 3}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
               >
                 {busy === 'leave' ? 'Submitting…' : 'Submit for approval'}
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -913,14 +912,13 @@ export default function EmployeeSelfService() {
               </label>
             </div>
             <div className="flex justify-end gap-2">
-              <button onClick={() => setDocForm(null)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
-              <button
+              <Button variant="outline" onClick={() => setDocForm(null)}>Cancel</Button>
+              <Button
                 onClick={uploadDoc}
                 disabled={busy !== null || (docForm.title ?? '').trim().length < 2 || !docForm.file}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
               >
                 {busy === 'doc' ? 'Uploading…' : 'Upload'}
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -956,14 +954,13 @@ export default function EmployeeSelfService() {
               </label>
             </div>
             <div className="flex justify-end gap-2">
-              <button onClick={() => setRequestForm(null)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
-              <button
+              <Button variant="outline" onClick={() => setRequestForm(null)}>Cancel</Button>
+              <Button
                 onClick={submitRequest}
                 disabled={busy !== null || (requestForm.purpose ?? '').trim().length < 3}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
               >
                 {busy === 'request' ? 'Sending…' : 'Send to HR'}
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -988,13 +985,14 @@ export default function EmployeeSelfService() {
                   {held ? (
                     <span className="text-sm text-green-600 font-medium whitespace-nowrap">Enrolled</span>
                   ) : (
-                    <button
+                    <Button
+                      size="sm"
                       onClick={() => enrol(p.id, p.title)}
                       disabled={busy !== null}
-                      className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 disabled:opacity-50 whitespace-nowrap"
+                      className="whitespace-nowrap"
                     >
                       {busy === `enrol-${p.id}` ? 'Enrolling…' : full ? 'Join waitlist' : 'Enrol'}
-                    </button>
+                    </Button>
                   )}
                 </div>
               );

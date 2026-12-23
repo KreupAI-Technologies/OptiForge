@@ -44,15 +44,15 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
   const [showPassword, setShowPassword] = React.useState(false)
 
   const sizeClasses = {
-    sm: 'px-3 py-1.5 text-sm',
-    md: 'px-4 py-2 text-sm',
-    lg: 'px-4 py-3 text-base'
+    sm: 'h-7 px-2 text-sm',
+    md: 'h-8 px-3 text-sm',
+    lg: 'h-10 px-3 text-sm'
   }
 
   const variantClasses = {
-    default: 'bg-white border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20',
-    filled: 'bg-gray-100 border border-transparent focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20',
-    outlined: 'bg-transparent border-2 border-gray-300 focus:border-blue-500'
+    default: 'bg-white border border-gray-300 focus:border-primary-500',
+    filled: 'bg-gray-100 border border-transparent focus:bg-white focus:border-primary-500',
+    outlined: 'bg-transparent border border-gray-300 focus:border-primary-500'
   }
 
   const inputType = type === 'password' && showPassword ? 'text' : type
@@ -60,7 +60,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
   return (
     <div className="w-full">
       {label && (
-        <label className="block text-sm font-medium text-gray-700 mb-1.5">
+        <label className="block text-sm font-medium text-gray-700 mb-1">
           {label}
           {required && <span className="text-red-500 ml-1">*</span>}
         </label>
@@ -77,13 +77,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
           ref={ref}
           type={inputType}
           disabled={disabled}
-          className={`
-            w-full rounded-lg transition-all outline-none
-            ${sizeClasses[size]}
+          className={`w-full rounded ${sizeClasses[size]}
             ${variantClasses[variant]}
             ${leftIcon ? 'pl-10' : ''}
             ${rightIcon || type === 'password' ? 'pr-10' : ''}
-            ${error ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20' : ''}
+            ${error ? 'border-red-500' : ''}
             ${disabled ? 'bg-gray-100 cursor-not-allowed opacity-60' : ''}
             ${className}
           `}
@@ -98,9 +96,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
             tabIndex={-1}
           >
             {showPassword ? (
-              <EyeOff className="h-5 w-5" />
+              <EyeOff className="h-4 w-4" />
             ) : (
-              <Eye className="h-5 w-5" />
+              <Eye className="h-4 w-4" />
             )}
           </button>
         )}

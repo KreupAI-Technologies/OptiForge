@@ -20,16 +20,16 @@ export default function GanttChartPage() {
   }, [])
 
   return (
-    <div className="p-6 space-y-2">
+    <div className="p-3 space-y-2">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Project Gantt Chart</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Project Gantt Chart</h1>
           <p className="text-gray-500 mt-1">Drag bars to reschedule, drag progress to update; changes are saved</p>
         </div>
         <select
           value={selectedProjectId}
           onChange={(e) => setSelectedProjectId(e.target.value)}
-          className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="h-8 text-gray-700 hover:bg-gray-50 rounded border border-gray-300 px-2 text-sm"
         >
           {projects.map((project) => (
             <option key={project.id} value={project.id}>

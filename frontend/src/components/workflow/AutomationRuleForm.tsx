@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useEffect, useMemo, useState } from 'react';
 import { AlertCircle, Bell, Mail, MessageSquare, Plus, Save, Trash2 } from 'lucide-react';
 import {
@@ -126,7 +127,7 @@ export function AutomationRuleForm({
   const input = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm';
 
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form onSubmit={submit} className="space-y-2">
       {error && (
         <div className="p-3 rounded-lg border border-red-200 bg-red-50 text-sm text-red-700 flex items-start gap-2">
           <AlertCircle className="w-4 h-4 mt-0.5" />
@@ -134,7 +135,7 @@ export function AutomationRuleForm({
         </div>
       )}
 
-      <section className="bg-white border border-gray-200 rounded-lg p-4 space-y-3">
+      <section className="bg-white border border-gray-200 rounded-lg p-3 space-y-3">
         <h2 className="font-semibold text-gray-900">Rule</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <label className="text-sm text-gray-700">
@@ -175,9 +176,9 @@ export function AutomationRuleForm({
         </label>
       </section>
 
-      <section className="bg-white border border-gray-200 rounded-lg p-4 space-y-3">
+      <section className="bg-white border border-gray-200 rounded-lg p-3 space-y-3">
         <h2 className="font-semibold text-gray-900">When</h2>
-        <div className="flex gap-4 text-sm">
+        <div className="flex gap-3 text-sm">
           <label className="flex items-center gap-2">
             <input type="radio" checked={form.trigger === 'event'} onChange={() => set('trigger', 'event')} />
             When something happens
@@ -218,14 +219,16 @@ export function AutomationRuleForm({
                     ))}
                   </select>
                   <input className={input} placeholder="Value" value={c.value} onChange={(e) => setCondition(i, { value: e.target.value })} />
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     type="button"
                     aria-label="Remove condition"
                     onClick={() => set('conditions', (form.conditions ?? []).filter((_, j) => j !== i))}
-                    className="p-2 text-red-600 hover:bg-red-50 rounded"
+                    className="text-red-700"
                   >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                    <Trash2 />
+                  </Button>
                 </div>
               ))}
               <button
@@ -240,7 +243,7 @@ export function AutomationRuleForm({
         )}
       </section>
 
-      <section className="bg-white border border-gray-200 rounded-lg p-4 space-y-3">
+      <section className="bg-white border border-gray-200 rounded-lg p-3 space-y-3">
         <h2 className="font-semibold text-gray-900">Then</h2>
         <p className="text-xs text-gray-500">
           Use {'{{field}}'} in the title and message to put in a value from the event, such as {'{{orderNumber}}'}.
@@ -261,14 +264,16 @@ export function AutomationRuleForm({
                 <MessageSquare className="w-4 h-4" /> SMS
               </label>
               {(form.actions ?? []).length > 1 && (
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon"
                   type="button"
                   aria-label="Remove action"
                   onClick={() => set('actions', (form.actions ?? []).filter((_, j) => j !== i))}
-                  className="ml-auto p-1 text-red-600 hover:bg-red-50 rounded"
+                  className="text-red-700 ml-auto"
                 >
-                  <Trash2 className="w-4 h-4" />
-                </button>
+                  <Trash2 />
+                </Button>
               )}
             </div>
             <div className="text-sm text-gray-700">To everyone holding:</div>
@@ -339,18 +344,17 @@ export function AutomationRuleForm({
 
       <div className="flex justify-end gap-2">
         {onCancel && (
-          <button type="button" onClick={onCancel} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+          <Button variant="outline" type="button" onClick={onCancel}>
             Cancel
-          </button>
+          </Button>
         )}
-        <button
+        <Button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
         >
-          <Save className="w-4 h-4" />
+          <Save />
           {submitLabel}
-        </button>
+        </Button>
       </div>
     </form>
   );

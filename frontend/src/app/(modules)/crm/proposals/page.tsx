@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -205,42 +206,41 @@ export default function ProposalsPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
-      <div className="mb-8">
-        <div className="flex justify-end mb-3">
-          <button
+    <div className="p-3">
+      <div className="mb-3">
+        <div className="flex justify-end mb-2">
+          <Button
             onClick={handleCreateProposal}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
-            <Plus className="w-4 h-4" />
+            <Plus />
             Create Proposal
-          </button>
+          </Button>
         </div>
 
         {/* Statistics */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-8">
-          <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-3 text-white">
-            <FileText className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{stats.totalProposals}</div>
-            <div className="text-blue-100">Total Proposals</div>
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <FileText className="w-5 h-5 mb-2" />
+            <div className="text-xl font-semibold mb-1">{stats.totalProposals}</div>
+            <div className="text-gray-600">Total Proposals</div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
-            <DollarSign className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">${((Number(stats.totalValue) || 0) / 1000000).toFixed(1)}M</div>
-            <div className="text-green-100">Total Value</div>
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <DollarSign className="w-5 h-5 mb-2" />
+            <div className="text-xl font-semibold mb-1">${((Number(stats.totalValue) || 0) / 1000000).toFixed(1)}M</div>
+            <div className="text-gray-600">Total Value</div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
-            <CheckCircle className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{stats.accepted}</div>
-            <div className="text-purple-100">Accepted</div>
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <CheckCircle className="w-5 h-5 mb-2" />
+            <div className="text-xl font-semibold mb-1">{stats.accepted}</div>
+            <div className="text-gray-600">Accepted</div>
           </div>
 
-          <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg p-3 text-white">
-            <AlertCircle className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{stats.avgProbability}%</div>
-            <div className="text-orange-100">Avg Probability</div>
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <AlertCircle className="w-5 h-5 mb-2" />
+            <div className="text-xl font-semibold mb-1">{stats.avgProbability}%</div>
+            <div className="text-gray-600">Avg Probability</div>
           </div>
         </div>
 
@@ -249,13 +249,13 @@ export default function ProposalsPage() {
           <div className="flex gap-2 items-center">
             <div className="flex-1">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <input
                   type="text"
                   placeholder="Search proposals..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -263,7 +263,7 @@ export default function ProposalsPage() {
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value as any)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Status</option>
               <option value="draft">Draft</option>
@@ -278,7 +278,7 @@ export default function ProposalsPage() {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="date">Sort by Date</option>
               <option value="value">Sort by Value</option>
@@ -296,7 +296,7 @@ export default function ProposalsPage() {
           return (
             <div
               key={proposal.id}
-              className={`bg-white rounded-lg border p-3 hover:shadow-md transition-shadow ${
+              className={`bg-white rounded-lg border p-3 ${
                 expiringSoon && proposal.status !== 'accepted' && proposal.status !== 'rejected' && proposal.status !== 'expired'
                   ? 'border-orange-300 bg-orange-50'
                   : 'border-gray-200'
@@ -305,8 +305,8 @@ export default function ProposalsPage() {
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <h3 className="text-xl font-semibold text-gray-900">{proposal.title}</h3>
-                    <span className={`flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(proposal.status)}`}>
+                    <h3 className="text-sm font-semibold text-gray-900">{proposal.title}</h3>
+                    <span className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(proposal.status)}`}>
                       {getStatusIcon(proposal.status)}
                       {proposal.status}
                     </span>
@@ -330,79 +330,79 @@ export default function ProposalsPage() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <button
+                  <Button
+                    variant="ghost"
                     onClick={() => handleViewProposal(proposal)}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-gray-600 hover:bg-gray-100 rounded-lg text-sm"
                   >
-                    <Eye className="w-4 h-4" />
+                    <Eye />
                     <span>View</span>
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="ghost"
                     onClick={() => handleEditProposal(proposal)}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-gray-600 hover:bg-gray-100 rounded-lg text-sm"
                   >
-                    <Edit className="w-4 h-4" />
+                    <Edit />
                     <span>Edit</span>
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="ghost"
                     onClick={() => handleDownloadProposal(proposal)}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-gray-600 hover:bg-gray-100 rounded-lg text-sm"
                   >
-                    <Download className="w-4 h-4" />
+                    <Download />
                     <span>Download</span>
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="ghost"
                     onClick={() => handleCopyProposal(proposal)}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-gray-600 hover:bg-gray-100 rounded-lg text-sm"
                   >
-                    <Copy className="w-4 h-4" />
+                    <Copy />
                     <span>Copy</span>
-                  </button>
+                  </Button>
                   {proposal.status === 'draft' && (
-                    <button
+                    <Button
                       onClick={() => handleSendProposal(proposal)}
-                      className="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm flex items-center gap-1"
                     >
-                      <Send className="w-4 h-4" />
+                      <Send />
                       Send
-                    </button>
+                    </Button>
                   )}
-                  <button
+                  <Button
+                    variant="ghost"
                     onClick={() => handleDeleteProposal(proposal)}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-red-600 hover:bg-red-50 rounded-lg text-sm"
+                    className="text-red-700"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <Trash2 />
                     <span>Delete</span>
-                  </button>
+                  </Button>
                 </div>
               </div>
 
               <div className="grid grid-cols-5 gap-2 mb-2">
                 {/* Total Value */}
-                <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3">
-                  <div className="flex items-center gap-1 text-green-700 mb-1">
-                    <DollarSign className="w-4 h-4" />
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <div className="flex items-center gap-1 text-gray-600 mb-1">
+                    <DollarSign className="h-4 w-4 text-gray-400" />
                     <span className="text-xs font-medium">Total Value</span>
                   </div>
-                  <div className="text-2xl font-bold text-green-900">
+                  <div className="text-xl font-semibold text-gray-900">
                     ${((Number(proposal.totalValue) || 0) / 1000).toFixed(0)}K
                   </div>
                 </div>
 
                 {/* Probability */}
-                <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3">
-                  <div className="flex items-center gap-1 text-purple-700 mb-1">
-                    <AlertCircle className="w-4 h-4" />
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <div className="flex items-center gap-1 text-gray-600 mb-1">
+                    <AlertCircle className="h-4 w-4 text-gray-400" />
                     <span className="text-xs font-medium">Win Probability</span>
                   </div>
-                  <div className="text-2xl font-bold text-purple-900">{proposal.probability}%</div>
-                  <div className="w-full bg-purple-200 rounded-full h-1.5 mt-2">
+                  <div className="text-xl font-semibold text-gray-900">{proposal.probability}%</div>
+                  <div className="w-full bg-gray-100 rounded-full h-1.5 mt-2">
                     <div className="bg-purple-600 h-1.5 rounded-full" style={{ width: `${proposal.probability}%` }}></div>
                   </div>
                 </div>
 
                 {/* Document Details */}
-                <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3">
+                <div className="bg-white border border-gray-200 rounded-lg p-3">
                   <div className="flex items-center gap-1 text-blue-700 mb-1">
                     <FileText className="w-4 h-4" />
                     <span className="text-xs font-medium">Document</span>
@@ -414,12 +414,12 @@ export default function ProposalsPage() {
                 </div>
 
                 {/* Valid Until */}
-                <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3">
+                <div className="bg-white border border-gray-200 rounded-lg p-3">
                   <div className="flex items-center gap-1 text-orange-700 mb-1">
                     <Calendar className="w-4 h-4" />
                     <span className="text-xs font-medium">Valid Until</span>
                   </div>
-                  <div className="text-sm font-bold text-orange-900">
+                  <div className="text-sm font-semibold text-orange-900">
                     {dateText(proposal.validUntil)}
                   </div>
                   <div className="text-xs text-orange-700">
@@ -428,7 +428,7 @@ export default function ProposalsPage() {
                 </div>
 
                 {/* Assigned To */}
-                <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg p-3">
+                <div className="bg-white border border-gray-200 rounded-lg p-3">
                   <div className="flex items-center gap-1 text-gray-700 mb-1">
                     <User className="w-4 h-4" />
                     <span className="text-xs font-medium">Assigned To</span>
@@ -440,7 +440,7 @@ export default function ProposalsPage() {
 
               {/* Timeline */}
               {(proposal.submittedDate || proposal.viewedDate || proposal.respondedDate) && (
-                <div className="mb-2 pb-4 border-b border-gray-200">
+                <div className="mb-2 pb-3 border-b border-gray-200">
                   <div className="text-xs font-medium text-gray-700 mb-2">Timeline:</div>
                   <div className="flex items-center gap-3 text-xs">
                     {proposal.submittedDate && (
@@ -469,7 +469,7 @@ export default function ProposalsPage() {
               )}
 
               {/* Tags */}
-              <div className="flex flex-wrap gap-2 mb-3">
+              <div className="flex flex-wrap gap-2 mb-2">
                 {(proposal.tags ?? []).map((tag, index) => (
                   <span key={index} className="px-2 py-1 bg-blue-50 text-blue-700 rounded text-xs">
                     {tag}
@@ -485,7 +485,7 @@ export default function ProposalsPage() {
                 </div>
               )}
 
-              <div className="mt-4 pt-4 border-t border-gray-100 flex justify-between items-center text-xs text-gray-500">
+              <div className="mt-3 pt-3 border-t border-gray-100 flex justify-between items-center text-xs text-gray-500">
                 <span>Created: {dateText(proposal.createdDate)}</span>
                 <span>Last Activity: {dateText(proposal.lastActivity)}</span>
               </div>
@@ -495,9 +495,9 @@ export default function ProposalsPage() {
       </div>
 
       {filteredProposals.length === 0 && (
-        <div className="text-center py-12 bg-white rounded-lg border border-gray-200">
-          <FileText className="w-16 h-16 text-gray-400 mb-2" />
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No proposals found</h3>
+        <div className="text-center py-6 bg-white rounded-lg border border-gray-200">
+          <FileText className="w-5 h-5 text-gray-400 mb-2" />
+          <h3 className="text-sm font-medium text-gray-900 mb-2">No proposals found</h3>
           <p className="text-gray-600">Try adjusting your search or filters</p>
         </div>
       )}

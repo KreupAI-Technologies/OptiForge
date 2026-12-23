@@ -1,11 +1,12 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useState } from 'react';
-import { Award, Download, Pencil, Plus, Target, Trash2, Users, Wallet, X } from 'lucide-react';
+import { Award, Pencil, Plus, Target, Trash2, Users, Wallet, X } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Legend, Line, ComposedChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { procurementPagesService } from '@/services/procurement-pages.service';
 import { supplierDiversityProgramService, type SupplierDiversityProgram } from '@/services/supplier-diversity-program.service';
-import { exportToCsv } from '@/lib/export';
 
 /** Categories offered when classifying a vendor; any other text is accepted too. */
 const CATEGORIES = ['MSME', 'Women-owned', 'SC/ST-owned', 'Start-up (DPIIT)', 'Minority-owned', 'Veteran-owned', 'Disability-owned'];
@@ -125,33 +126,15 @@ const SupplierDiversity: React.FC = () => {
   );
 
   return (
-    <div className="w-full px-3 py-2 space-y-3">
+    <div className="w-full px-3 py-2 space-y-2">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Supplier Diversity</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Supplier Diversity</h1>
           <p className="text-sm text-gray-600">
             Vendors are diverse when you classify them here or their vendor record has an MSME (Udyam) registration. Spend is
             from purchase orders that are not draft, rejected or cancelled.
           </p>
         </div>
-        <button
-          onClick={() =>
-            exportToCsv(
-              'supplier-diversity.csv',
-              (data?.vendors ?? []).map((v) => ({
-                vendor: v.vendorName,
-                classification: v.classification,
-                certification: v.certificationType ?? '',
-                certified: v.certified ? 'yes' : 'no',
-                spend: v.spend,
-              })),
-            )
-          }
-          disabled={!data?.vendors?.length}
-          className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50 disabled:opacity-50"
-        >
-          <Download className="w-4 h-4" /> Export
-        </button>
       </div>
 
       {error && (
@@ -164,24 +147,24 @@ const SupplierDiversity: React.FC = () => {
       )}
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-        <Stat icon={<Users className="w-5 h-5 text-purple-600" />} label="Diverse vendors" value={s ? `${s.diverseVendors} of ${s.totalVendors}` : '—'} />
-        <Stat icon={<Award className="w-5 h-5 text-green-600" />} label="Certified" value={s ? String(s.certifiedVendors) : '—'} />
-        <Stat icon={<Wallet className="w-5 h-5 text-blue-600" />} label="Diverse spend" value={s ? money(s.diverseSpend) : '—'} />
+        <Stat icon={<Users className="w-4 h-4 text-purple-600" />} label="Diverse vendors" value={s ? `${s.diverseVendors} of ${s.totalVendors}` : '—'} />
+        <Stat icon={<Award className="w-4 h-4 text-green-600" />} label="Certified" value={s ? String(s.certifiedVendors) : '—'} />
+        <Stat icon={<Wallet className="w-4 h-4 text-blue-600" />} label="Diverse spend" value={s ? money(s.diverseSpend) : '—'} />
         <Stat
-          icon={<Target className="w-5 h-5 text-amber-600" />}
+          icon={<Target className="w-4 h-4 text-amber-600" />}
           label="Share of spend"
           value={s ? `${s.diverseSpendPercent}%` : '—'}
           note={s?.target != null ? `goal ${s.target}%` : 'no goal set'}
         />
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200">
-        <div className="flex gap-1 p-1 bg-gray-100 rounded-t-xl">
+      <div className="bg-white rounded-lg border border-gray-200">
+        <div className="flex gap-1 p-1 bg-gray-100 rounded-t-lg">
           {(['overview', 'suppliers', 'goals'] as const).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
-              className={`flex-1 px-4 py-2 rounded-lg font-medium capitalize ${tab === t ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600'}`}
+              className={`flex-1 px-4 py-2 rounded-lg font-medium capitalize ${tab === t ? 'bg-white text-blue-600' : 'text-gray-600'}`}
             >
               {t}
             </button>
@@ -190,7 +173,7 @@ const SupplierDiversity: React.FC = () => {
 
         <div className="p-3">
           {tab === 'overview' && (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
               <div className="bg-gray-50 rounded-lg p-3">
                 <h3 className="font-semibold text-gray-900 mb-2">Monthly spend</h3>
                 {data?.monthlySpend?.some((m) => m.totalSpend > 0) ? (
@@ -202,8 +185,8 @@ const SupplierDiversity: React.FC = () => {
                       <Tooltip formatter={(v: number) => money(v)} />
                       <Legend />
                       <Bar dataKey="totalSpend" fill="#CBD5E1" name="All spend" />
-                      <Bar dataKey="diverseSpend" fill="#8B5CF6" name="Diverse spend" />
-                      {s?.target != null && <Line type="monotone" dataKey="target" stroke="#F59E0B" strokeDasharray="5 5" name="Goal" />}
+                      <Bar dataKey="diverseSpend" fill="var(--chart-3)" name="Diverse spend" />
+                      {s?.target != null && <Line type="monotone" dataKey="target" stroke="var(--chart-2)" strokeDasharray="5 5" name="Goal" />}
                     </ComposedChart>
                   </ResponsiveContainer>
                 ) : (
@@ -219,17 +202,17 @@ const SupplierDiversity: React.FC = () => {
                         <XAxis type="number" hide />
                         <YAxis type="category" dataKey="type" width={120} />
                         <Tooltip formatter={(v: number) => money(v)} />
-                        <Bar dataKey="spend" fill="#8B5CF6" name="Spend" />
+                        <Bar dataKey="spend" fill="var(--chart-3)" name="Spend" />
                       </BarChart>
                     </ResponsiveContainer>
-                    <table className="w-full text-sm mt-2">
+                    <table className="of-table mt-2">
                       <tbody>
                         {(data.breakdown ?? []).map((b) => (
-                          <tr key={b.type} className="border-t border-gray-200">
-                            <td className="py-1">{b.type}</td>
-                            <td className="py-1 text-right">{b.count} vendors</td>
-                            <td className="py-1 text-right">{money(b.spend)}</td>
-                            <td className="py-1 text-right">{b.percentage}%</td>
+                          <tr key={b.type} className="border-t">
+                            <td>{b.type}</td>
+                            <td className="text-right">{b.count} vendors</td>
+                            <td className="text-right">{money(b.spend)}</td>
+                            <td className="text-right">{b.percentage}%</td>
                           </tr>
                         ))}
                       </tbody>
@@ -244,40 +227,42 @@ const SupplierDiversity: React.FC = () => {
 
           {tab === 'suppliers' && (
             <div className="space-y-2">
-              <select value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)} className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm">
+              <select value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)} className="h-8 rounded border border-gray-300 px-2 text-sm">
                 <option value="all">All vendors</option>
                 <option value="diverse">Diverse only</option>
                 <option value="standard">Not classified</option>
               </select>
-              <table className="w-full text-sm">
-                <thead className="bg-gray-50 text-left text-xs text-gray-500">
+              <DataGrid>
+                <thead className="text-gray-500">
                   <tr>
-                    <th className="px-3 py-2">Vendor</th>
-                    <th className="px-3 py-2">Classification</th>
-                    <th className="px-3 py-2">Certification</th>
-                    <th className="px-3 py-2 text-right">Spend</th>
-                    <th className="px-3 py-2" />
+                    <th>Vendor</th>
+                    <th>Classification</th>
+                    <th>Certification</th>
+                    <th className="text-right">Spend</th>
+                    <th />
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody>
                   {vendors.map((v) => (
                     <tr key={v.vendorId}>
-                      <td className="px-3 py-2">{v.vendorName}</td>
-                      <td className="px-3 py-2">
+                      <td>{v.vendorName}</td>
+                      <td>
                         {v.classification}
                         {v.source === 'msme' && <span className="text-xs text-gray-500"> (from vendor record)</span>}
                       </td>
-                      <td className="px-3 py-2">
+                      <td>
                         {v.certificationType ?? '—'}
                         {v.classification !== 'Standard' && (
-                          <span className={`ml-2 text-xs px-2 py-0.5 rounded-full ${v.certified ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>
+                          <span className={`ml-2 text-xs px-1.5 py-0.5 rounded ${v.certified ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>
                             {v.certified ? 'certified' : 'pending'}
                           </span>
                         )}
                       </td>
-                      <td className="px-3 py-2 text-right">{money(v.spend)}</td>
-                      <td className="px-3 py-2 text-right whitespace-nowrap">
-                        <button
+                      <td className="text-right">{money(v.spend)}</td>
+                      <td className="text-right">
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => {
                             const p = vendorProgram(v.vendorId);
                             setClassifying({
@@ -288,28 +273,30 @@ const SupplierDiversity: React.FC = () => {
                             });
                           }}
                           disabled={busy}
-                          className="p-1.5 border border-gray-300 rounded-lg hover:bg-gray-50"
+                          className="h-7 w-7"
                           title="Classify"
                           aria-label={`Classify ${v.vendorName}`}
                         >
-                          <Pencil className="w-4 h-4 text-gray-600" />
-                        </button>
+                          <Pencil />
+                        </Button>
                         {v.source === 'program' && (
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => clearClassification(v)}
                             disabled={busy}
-                            className="ml-1 p-1.5 border border-gray-300 rounded-lg hover:bg-red-50"
+                            className="ml-1 h-7 w-7"
                             title="Remove classification"
                             aria-label={`Remove classification of ${v.vendorName}`}
                           >
-                            <Trash2 className="w-4 h-4 text-red-600" />
-                          </button>
+                            <Trash2 />
+                          </Button>
                         )}
                       </td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
               {!vendors.length && <p className="text-sm text-gray-500">No vendors to show.</p>}
             </div>
           )}
@@ -318,28 +305,30 @@ const SupplierDiversity: React.FC = () => {
             <div className="space-y-2">
               <div className="flex justify-between items-center">
                 <p className="text-sm text-gray-600">A goal named All is the overall share of spend the dashboard compares against.</p>
-                <button
+                <Button
+                  size="sm"
                   onClick={() => setGoalForm({ category: goals.length ? CATEGORIES[0] : 'All', goalPercent: '' })}
-                  className="flex items-center gap-1 px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm"
                 >
-                  <Plus className="w-4 h-4" /> Add goal
-                </button>
+                  <Plus /> Add goal
+                </Button>
               </div>
               {goals.length ? (
-                <table className="w-full text-sm">
-                  <tbody className="divide-y divide-gray-100">
+                <table className="of-table">
+                  <tbody>
                     {goals.map((g) => (
                       <tr key={g.id}>
-                        <td className="py-2">{g.category}</td>
-                        <td className="py-2">{Number(g.goalPercent)}% of spend</td>
-                        <td className="py-2 text-right">
-                          <button
+                        <td>{g.category}</td>
+                        <td>{Number(g.goalPercent)}% of spend</td>
+                        <td className="text-right">
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => window.confirm(`Delete the ${g.category} goal?`) && act(() => supplierDiversityProgramService.deleteProgram(g.id))}
-                            className="p-1.5 border border-gray-300 rounded-lg hover:bg-red-50"
+                            className="h-7 w-7"
                             aria-label={`Delete ${g.category} goal`}
                           >
-                            <Trash2 className="w-4 h-4 text-red-600" />
-                          </button>
+                            <Trash2 />
+                          </Button>
                         </td>
                       </tr>
                     ))}
@@ -361,7 +350,7 @@ const SupplierDiversity: React.FC = () => {
               list="diversity-categories"
               value={classifying.category}
               onChange={(e) => setClassifying({ ...classifying, category: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
             <datalist id="diversity-categories">
               {CATEGORIES.map((c) => (
@@ -374,7 +363,7 @@ const SupplierDiversity: React.FC = () => {
             <input
               value={classifying.certificationType}
               onChange={(e) => setClassifying({ ...classifying, certificationType: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="e.g. Udyam number, WEConnect"
             />
           </label>
@@ -383,7 +372,7 @@ const SupplierDiversity: React.FC = () => {
             <select
               value={classifying.status}
               onChange={(e) => setClassifying({ ...classifying, status: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="certified">Certified (proof on file)</option>
               <option value="prospect">Pending proof</option>
@@ -402,7 +391,7 @@ const SupplierDiversity: React.FC = () => {
               list="diversity-goal-categories"
               value={goalForm.category}
               onChange={(e) => setGoalForm({ ...goalForm, category: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
             <datalist id="diversity-goal-categories">
               {['All', ...CATEGORIES].map((c) => (
@@ -418,7 +407,7 @@ const SupplierDiversity: React.FC = () => {
               max={100}
               value={goalForm.goalPercent}
               onChange={(e) => setGoalForm({ ...goalForm, goalPercent: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </label>
         </Dialog>
@@ -434,7 +423,7 @@ function Stat({ icon, label, value, note }: { icon: React.ReactNode; label: stri
         <span className="text-sm text-gray-600">{label}</span>
         {icon}
       </div>
-      <div className="text-2xl font-bold text-gray-900">{value}</div>
+      <div className="text-xl font-semibold text-gray-900">{value}</div>
       {note && <div className="text-xs text-gray-500">{note}</div>}
     </div>
   );
@@ -442,22 +431,22 @@ function Stat({ icon, label, value, note }: { icon: React.ReactNode; label: stri
 
 function Dialog({ title, onClose, onSave, busy, children }: { title: string; onClose: () => void; onSave: () => void; busy: boolean; children: React.ReactNode }) {
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl w-full max-w-md p-4 space-y-3">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-md p-3 space-y-2">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">{title}</h2>
+          <h2 className="text-base font-semibold">{title}</h2>
           <button onClick={onClose} aria-label="Close">
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
         {children}
         <div className="flex justify-end gap-2">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button onClick={onSave} disabled={busy} className="px-4 py-2 bg-blue-600 text-white rounded-lg disabled:opacity-50">
+          </Button>
+          <Button onClick={onSave} disabled={busy}>
             Save
-          </button>
+          </Button>
         </div>
       </div>
     </div>

@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react'
 import { Wrench, Calendar, CheckCircle, AlertCircle, Clock, DollarSign, User, Eye, Plus, Search, Loader2, XCircle } from 'lucide-react'
@@ -138,20 +139,20 @@ export default function AssetMaintenance() {
   })
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Asset Maintenance</h1>
+          <h1 className="text-xl font-semibold">Asset Maintenance</h1>
           <p className="text-gray-600 mt-1">Schedule and track asset maintenance activities</p>
         </div>
-        <button onClick={() => setEditing(null)} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-          <Plus className="h-5 w-5" />
+        <Button onClick={() => setEditing(null)}>
+          <Plus />
           Schedule Maintenance
-        </button>
+        </Button>
       </div>
 
       {(loadError || actionError) && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" /> {loadError || actionError}
           {loadError && <button onClick={load} className="ml-auto underline">Retry</button>}
         </div>
@@ -166,11 +167,11 @@ export default function AssetMaintenance() {
           { label: 'Open estimate', value: money(stats.openEstimate), icon: Clock, tone: 'text-purple-600' },
           { label: 'Spent (month)', value: money(stats.spentThisMonth), icon: DollarSign, tone: 'text-green-600' },
         ].map(card => (
-          <div key={card.label} className="bg-white rounded-lg shadow-sm border p-3">
+          <div key={card.label} className="bg-white rounded-lg border p-3">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">{card.label}</p>
-                <p className="text-2xl font-bold mt-1">{card.value}</p>
+                <p className="text-xl font-semibold mt-1">{card.value}</p>
               </div>
               <card.icon className={`h-8 w-8 ${card.tone}`} />
             </div>
@@ -178,23 +179,23 @@ export default function AssetMaintenance() {
         ))}
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border p-3">
+      <div className="bg-white rounded-lg border p-3">
         <div className="grid grid-cols-3 gap-2">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search by asset, tag or job number..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
-          <select value={selectedPriority} onChange={(e) => setSelectedPriority(e.target.value)} className="px-4 py-2 border border-gray-300 rounded-lg">
+          <select value={selectedPriority} onChange={(e) => setSelectedPriority(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="All">All Priorities</option>
             {MAINTENANCE_PRIORITIES.map(p => <option key={p}>{p}</option>)}
           </select>
-          <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="px-4 py-2 border border-gray-300 rounded-lg">
+          <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="All">All Statuses</option>
             {['Scheduled', 'Overdue', 'In Progress', 'Completed', 'Cancelled'].map(s => <option key={s}>{s}</option>)}
           </select>
@@ -202,9 +203,9 @@ export default function AssetMaintenance() {
       </div>
 
       {isLoading ? (
-        <div className="flex items-center justify-center gap-2 p-12 text-gray-500"><Loader2 className="h-5 w-5 animate-spin" /> Loading maintenance schedules…</div>
+        <div className="flex items-center justify-center gap-2 p-3 text-gray-500"><Loader2 className="h-4 w-4 animate-spin" /> Loading maintenance schedules…</div>
       ) : filtered.length === 0 ? (
-        <div className="bg-white rounded-lg border p-12 text-center text-gray-500">
+        <div className="bg-white rounded-lg border p-3 text-center text-gray-500">
           {schedules.length === 0 ? 'No maintenance scheduled yet.' : 'No maintenance matches your filters.'}
         </div>
       ) : (
@@ -213,15 +214,15 @@ export default function AssetMaintenance() {
             const status = displayStatus(s)
             const days = daysUntil(s.dueDate)
             return (
-              <div key={s.id} className="bg-white rounded-lg shadow-sm border p-5">
-                <div className="flex items-start justify-between mb-3">
+              <div key={s.id} className="bg-white rounded-lg border p-3">
+                <div className="flex items-start justify-between mb-2">
                   <div>
-                    <h3 className="font-semibold text-lg">{s.assetName}</h3>
+                    <h3 className="font-semibold text-sm">{s.assetName}</h3>
                     <p className="text-sm text-gray-600">{s.assetTag} · {s.maintenanceNumber}</p>
                   </div>
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(status)}`}>{status}</span>
+                  <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(status)}`}>{status}</span>
                 </div>
-                <div className="grid grid-cols-3 gap-2 mb-3 text-sm">
+                <div className="grid grid-cols-3 gap-2 mb-2 text-sm">
                   <div><p className="text-xs text-gray-600">Type</p><p className="font-medium">{s.maintenanceType}</p></div>
                   <div><p className="text-xs text-gray-600">Priority</p><p className={`font-medium ${getPriorityColor(s.priority)}`}>{s.priority}</p></div>
                   <div><p className="text-xs text-gray-600">Repeats</p><p className="font-medium">{s.frequency}</p></div>
@@ -235,30 +236,30 @@ export default function AssetMaintenance() {
                   <div><p className="text-xs text-gray-600">Estimate</p><p className="font-medium">{money(s.estimatedCost)}</p></div>
                   <div><p className="text-xs text-gray-600">Actual</p><p className="font-medium">{s.actualCost != null ? money(s.actualCost) : '—'}</p></div>
                 </div>
-                <div className="flex items-center gap-2 mb-3 text-sm">
+                <div className="flex items-center gap-2 mb-2 text-sm">
                   <User className="h-4 w-4 text-gray-400" />
                   <span>{s.technician || 'Unassigned'}</span>
                   {s.team && <span className="text-xs text-gray-500">({s.team})</span>}
                 </div>
-                {s.description && <p className="text-sm text-gray-700 line-clamp-2 mb-3">{s.description}</p>}
+                {s.description && <p className="text-sm text-gray-700 line-clamp-2 mb-2">{s.description}</p>}
                 <div className="flex gap-2">
-                  <button onClick={() => openDetail(s)} className="flex-1 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm flex items-center justify-center gap-2">
-                    <Eye className="h-4 w-4" /> View Details
-                  </button>
+                  <Button variant="outline" onClick={() => openDetail(s)} className="flex-1">
+                    <Eye /> View Details
+                  </Button>
                   {s.status === 'Scheduled' && (
-                    <button onClick={() => start(s)} disabled={busyId === s.id} className="flex-1 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm disabled:opacity-50">
+                    <Button onClick={() => start(s)} disabled={busyId === s.id} className="flex-1">
                       Start
-                    </button>
+                    </Button>
                   )}
                   {s.status === 'In Progress' && (
-                    <button onClick={() => setCompleting(s)} className="flex-1 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm">
+                    <Button onClick={() => setCompleting(s)} className="flex-1">
                       Complete
-                    </button>
+                    </Button>
                   )}
                   {(s.status === 'Scheduled' || s.status === 'In Progress') && (
-                    <button onClick={() => cancel(s)} disabled={busyId === s.id} title="Cancel" className="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm disabled:opacity-50">
-                      <XCircle className="h-4 w-4 text-gray-600" />
-                    </button>
+                    <Button variant="ghost" onClick={() => cancel(s)} disabled={busyId === s.id} title="Cancel">
+                      <XCircle />
+                    </Button>
                   )}
                 </div>
               </div>
@@ -268,17 +269,17 @@ export default function AssetMaintenance() {
       )}
 
       {selected && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-40">
-          <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-40">
+          <div className="bg-white rounded-lg max-w-3xl w-full mx-3 max-h-[90vh] overflow-y-auto">
             <div className="sticky top-0 bg-white border-b px-3 py-2 flex items-center justify-between">
               <div>
-                <h2 className="text-xl font-semibold">{selected.assetName}</h2>
+                <h2 className="text-base font-semibold">{selected.assetName}</h2>
                 <p className="text-sm text-gray-600">{selected.assetTag} · {selected.maintenanceNumber}</p>
               </div>
               <button onClick={() => setSelected(null)} className="text-gray-400 hover:text-gray-600">✕</button>
             </div>
-            <div className="p-6 space-y-4">
-              <div className="grid grid-cols-3 gap-3 text-sm">
+            <div className="p-3 space-y-2">
+              <div className="grid grid-cols-3 gap-2 text-sm">
                 {[
                   ['Status', displayStatus(selected)],
                   ['Type', selected.maintenanceType],
@@ -315,26 +316,27 @@ export default function AssetMaintenance() {
                 </div>
               )}
 
-              <div className="flex gap-3 pt-4 border-t">
-                <button
+              <div className="flex gap-3 pt-3 border-t">
+                <Button
+                  variant="outline"
                   onClick={() => setEditing(selected)}
                   disabled={!(selected.status === 'Scheduled' || selected.status === 'In Progress')}
-                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+                  className="flex-1"
                 >
                   Edit Schedule
-                </button>
-                <button onClick={() => loadFullHistory(selected)} className="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                </Button>
+                <Button variant="outline" onClick={() => loadFullHistory(selected)} className="flex-1">
                   View Full History
-                </button>
+                </Button>
                 {selected.status === 'Scheduled' && (
-                  <button onClick={() => start(selected)} disabled={busyId === selected.id} className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+                  <Button onClick={() => start(selected)} disabled={busyId === selected.id} className="flex-1">
                     Start Now
-                  </button>
+                  </Button>
                 )}
                 {selected.status === 'In Progress' && (
-                  <button onClick={() => setCompleting(selected)} className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                  <Button onClick={() => setCompleting(selected)} className="flex-1">
                     Complete
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>

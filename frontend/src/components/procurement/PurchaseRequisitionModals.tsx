@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useState } from 'react'
 import RecordAttachments from './RecordAttachments'
@@ -14,12 +15,8 @@ import {
   CheckCircle,
   XCircle,
   MessageSquare,
-  Calendar,
-  DollarSign,
   Package,
-  Building2,
   User,
-  Tag,
   AlertCircle,
   Send,
   ShoppingCart,
@@ -28,10 +25,8 @@ import {
   TrendingUp,
   FileCheck,
   Upload,
-  Paperclip,
-  Eye,
-  Download
-} from 'lucide-react'
+  Download,
+} from 'lucide-react';
 
 // ============================================================================
 // SUBMIT REQUISITION MODAL
@@ -101,27 +96,26 @@ export function SubmitRequisitionModal({ isOpen, onClose, onSubmit, editData }: 
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl  w-full max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-600 to-blue-700 p-3 flex items-center justify-between sticky top-0 z-10">
+        <div className="p-3 flex items-center justify-between sticky top-0 z-10 bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <FileText className="w-6 h-6 text-white" />
-            <h2 className="text-2xl font-bold text-white">
+            <FileText className="w-4 h-4 text-gray-900" />
+            <h2 className="text-base font-semibold text-gray-900">
               {editData ? 'Edit Requisition' : 'Submit New Requisition'}
             </h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-blue-700 p-2 rounded-lg transition">
-            <X className="w-6 h-6" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-3 space-y-3">
+        <div className="flex-1 overflow-y-auto p-3 space-y-2">
           {/* Basic Information */}
           <div className="bg-gray-50 p-3 rounded-lg space-y-2">
             <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-              <FileText className="w-5 h-5 text-blue-600" />
               Basic Information
             </h3>
 
@@ -135,7 +129,7 @@ export function SubmitRequisitionModal({ isOpen, onClose, onSubmit, editData }: 
                   value={requisitionTitle}
                   onChange={(e) => setRequisitionTitle(e.target.value)}
                   placeholder="e.g., IT Equipment for New Office"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 />
               </div>
@@ -147,7 +141,7 @@ export function SubmitRequisitionModal({ isOpen, onClose, onSubmit, editData }: 
                 <select
                   value={department}
                   onChange={(e) => setDepartment(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 >
                   <option value="">Select Department</option>
@@ -169,7 +163,7 @@ export function SubmitRequisitionModal({ isOpen, onClose, onSubmit, editData }: 
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 >
                   <option value="">Select Category</option>
@@ -191,7 +185,7 @@ export function SubmitRequisitionModal({ isOpen, onClose, onSubmit, editData }: 
                 <select
                   value={priority}
                   onChange={(e) => setPriority(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 >
                   <option value="low">Low</option>
@@ -209,7 +203,7 @@ export function SubmitRequisitionModal({ isOpen, onClose, onSubmit, editData }: 
                   type="date"
                   value={dueDate}
                   onChange={(e) => setDueDate(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 />
               </div>
@@ -223,7 +217,7 @@ export function SubmitRequisitionModal({ isOpen, onClose, onSubmit, editData }: 
                   value={budgetCode}
                   onChange={(e) => setBudgetCode(e.target.value)}
                   placeholder="e.g., BUDGET-2024-IT-001"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -236,7 +230,7 @@ export function SubmitRequisitionModal({ isOpen, onClose, onSubmit, editData }: 
                   value={deliveryLocation}
                   onChange={(e) => setDeliveryLocation(e.target.value)}
                   placeholder="e.g., Main Office - Building A, Floor 3"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 />
               </div>
@@ -250,7 +244,7 @@ export function SubmitRequisitionModal({ isOpen, onClose, onSubmit, editData }: 
                   onChange={(e) => setJustification(e.target.value)}
                   placeholder="Explain why this purchase is necessary and how it supports business objectives..."
                   rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 />
               </div>
@@ -261,16 +255,15 @@ export function SubmitRequisitionModal({ isOpen, onClose, onSubmit, editData }: 
           <div className="bg-gray-50 p-3 rounded-lg space-y-2">
             <div className="flex items-center justify-between">
               <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-                <Package className="w-5 h-5 text-blue-600" />
                 Requisition Items
               </h3>
-              <button
+              <Button
+                size="sm"
                 onClick={addItem}
-                className="px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition flex items-center gap-2 text-sm"
               >
-                <Plus className="w-4 h-4" />
+                <Plus />
                 Add Item
-              </button>
+              </Button>
             </div>
 
             <div className="space-y-3">
@@ -279,12 +272,14 @@ export function SubmitRequisitionModal({ isOpen, onClose, onSubmit, editData }: 
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-sm font-medium text-gray-700">Item {index + 1}</span>
                     {items.length > 1 && (
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => removeItem(index)}
-                        className="text-red-600 hover:bg-red-50 p-1 rounded"
+                        className="text-red-700"
                       >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                        <Trash2 />
+                      </Button>
                     )}
                   </div>
 
@@ -296,7 +291,7 @@ export function SubmitRequisitionModal({ isOpen, onClose, onSubmit, editData }: 
                         value={item.description}
                         onChange={(e) => updateItem(index, 'description', e.target.value)}
                         placeholder="e.g., Laptop - Dell Latitude 5520, 16GB RAM, 512GB SSD"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         required
                       />
                     </div>
@@ -308,7 +303,7 @@ export function SubmitRequisitionModal({ isOpen, onClose, onSubmit, editData }: 
                         value={item.category}
                         onChange={(e) => updateItem(index, 'category', e.target.value)}
                         placeholder="e.g., Computers & Laptops"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
 
@@ -319,7 +314,7 @@ export function SubmitRequisitionModal({ isOpen, onClose, onSubmit, editData }: 
                         value={item.supplier}
                         onChange={(e) => updateItem(index, 'supplier', e.target.value)}
                         placeholder="e.g., Dell Direct"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
 
@@ -332,7 +327,7 @@ export function SubmitRequisitionModal({ isOpen, onClose, onSubmit, editData }: 
                         placeholder="0"
                         min="0"
                         step="1"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         required
                       />
                     </div>
@@ -342,7 +337,7 @@ export function SubmitRequisitionModal({ isOpen, onClose, onSubmit, editData }: 
                       <select
                         value={item.unit}
                         onChange={(e) => updateItem(index, 'unit', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="units">Units</option>
                         <option value="boxes">Boxes</option>
@@ -364,7 +359,7 @@ export function SubmitRequisitionModal({ isOpen, onClose, onSubmit, editData }: 
                         placeholder="0.00"
                         min="0"
                         step="0.01"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         required
                       />
                     </div>
@@ -375,7 +370,7 @@ export function SubmitRequisitionModal({ isOpen, onClose, onSubmit, editData }: 
                         type="text"
                         value={`$${((parseFloat(item.quantity) || 0) * (parseFloat(item.unitPrice) || 0)).toFixed(2)}`}
                         readOnly
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 font-medium"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
 
@@ -386,7 +381,7 @@ export function SubmitRequisitionModal({ isOpen, onClose, onSubmit, editData }: 
                         value={item.notes}
                         onChange={(e) => updateItem(index, 'notes', e.target.value)}
                         placeholder="Any special requirements or notes..."
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -395,20 +390,19 @@ export function SubmitRequisitionModal({ isOpen, onClose, onSubmit, editData }: 
             </div>
 
             {/* Total */}
-            <div className="bg-blue-50 p-3 rounded-lg flex items-center justify-between">
-              <span className="text-lg font-semibold text-gray-900">Total Requisition Amount</span>
-              <span className="text-2xl font-bold text-blue-600">${calculateTotal().toFixed(2)}</span>
+            <div className="rounded-lg flex items-center justify-between px-3 py-2 bg-white border border-gray-200">
+              <span className="text-base font-semibold text-gray-900">Total Requisition Amount</span>
+              <span className="text-xl font-semibold text-gray-900">${calculateTotal().toFixed(2)}</span>
             </div>
           </div>
 
           {/* Attachments */}
-          <div className="bg-gray-50 p-3 rounded-lg space-y-3">
+          <div className="bg-gray-50 p-3 rounded-lg space-y-2">
             <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-              <Paperclip className="w-5 h-5 text-blue-600" />
               Attachments
             </h3>
             <div className="border-2 border-dashed border-gray-300 rounded-lg p-3 text-center hover:border-blue-400 transition cursor-pointer">
-              <Upload className="w-8 h-8 text-gray-400 mb-2" />
+              <Upload className="w-4 h-4 text-gray-600 mb-2" />
               <p className="text-sm text-gray-600 mb-1">Click to upload or drag and drop</p>
               <p className="text-xs text-gray-500">Quotes, specifications, or supporting documents</p>
             </div>
@@ -417,29 +411,28 @@ export function SubmitRequisitionModal({ isOpen, onClose, onSubmit, editData }: 
 
         {/* Footer */}
         <div className="bg-gray-50 px-3 py-2 flex items-center justify-between border-t border-gray-200">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition"
           >
             Cancel
-          </button>
+          </Button>
           <div className="flex items-center gap-3">
-            <button
+            <Button
+              variant="outline"
               onClick={() => {
                 const data = { ...handleSubmit, status: 'draft' }
                 onSubmit(data)
               }}
-              className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition"
             >
               Save as Draft
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleSubmit}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition flex items-center gap-2"
             >
-              <Send className="w-4 h-4" />
+              <Send />
               Submit for Approval
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -494,21 +487,21 @@ export function ApproveRejectModal({ isOpen, onClose, requisition, action, onSub
         return {
           title: 'Approve Requisition',
           icon: CheckCircle,
-          gradient: 'from-green-600 to-green-700',
+          gradient: 'bg-green-600',
           color: 'text-green-600'
         }
       case 'reject':
         return {
           title: 'Reject Requisition',
           icon: XCircle,
-          gradient: 'from-red-600 to-red-700',
+          gradient: 'bg-red-600',
           color: 'text-red-600'
         }
       case 'request_info':
         return {
           title: 'Request Additional Information',
           icon: MessageSquare,
-          gradient: 'from-yellow-600 to-yellow-700',
+          gradient: 'bg-amber-600',
           color: 'text-yellow-600'
         }
     }
@@ -518,25 +511,25 @@ export function ApproveRejectModal({ isOpen, onClose, requisition, action, onSub
   const HeaderIcon = config.icon
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className={`bg-gradient-to-r ${config.gradient} p-3 flex items-center justify-between sticky top-0 z-10`}>
+        <div className={` ${config.gradient} p-3 flex items-center justify-between sticky top-0 z-10`}>
           <div className="flex items-center gap-3">
-            <HeaderIcon className="w-6 h-6 text-white" />
-            <h2 className="text-2xl font-bold text-white">{config.title}</h2>
+            <HeaderIcon className="w-4 h-4 text-gray-900" />
+            <h2 className="text-base font-semibold text-gray-900">{config.title}</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white hover:bg-opacity-20 p-2 rounded-lg transition">
-            <X className="w-6 h-6" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-3 space-y-3">
           {/* Requisition Summary */}
           <div className="bg-gray-50 p-3 rounded-lg">
-            <h3 className="font-semibold text-gray-900 mb-3">Requisition Summary</h3>
-            <div className="grid grid-cols-2 gap-3 text-sm">
+            <h3 className="font-semibold text-gray-900 mb-2">Requisition Summary</h3>
+            <div className="grid grid-cols-2 gap-2 text-sm">
               <div>
                 <span className="text-gray-600">ID:</span>
                 <span className="ml-2 font-medium">{requisition?.id}</span>
@@ -576,7 +569,7 @@ export function ApproveRejectModal({ isOpen, onClose, requisition, action, onSub
                   onChange={(e) => setComments(e.target.value)}
                   placeholder="Add any comments or notes about this approval..."
                   rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -589,7 +582,7 @@ export function ApproveRejectModal({ isOpen, onClose, requisition, action, onSub
                   onChange={(e) => setConditions(e.target.value)}
                   placeholder="Any conditions or requirements for this approval..."
                   rows={2}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
                 <p className="text-xs text-gray-500 mt-1">e.g., "Must use approved supplier list", "Requires quarterly budget review"</p>
               </div>
@@ -603,7 +596,7 @@ export function ApproveRejectModal({ isOpen, onClose, requisition, action, onSub
                   value={budgetImpact}
                   onChange={(e) => setBudgetImpact(e.target.value)}
                   placeholder="e.g., Within Q2 budget allocation"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -615,7 +608,7 @@ export function ApproveRejectModal({ isOpen, onClose, requisition, action, onSub
                   type="date"
                   value={approvalExpiry}
                   onChange={(e) => setApprovalExpiry(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
                 <p className="text-xs text-gray-500 mt-1">Set an expiry date for this approval if applicable</p>
               </div>
@@ -633,7 +626,7 @@ export function ApproveRejectModal({ isOpen, onClose, requisition, action, onSub
                   onChange={(e) => setComments(e.target.value)}
                   placeholder="Clearly explain why this requisition is being rejected..."
                   rows={4}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 />
               </div>
@@ -647,13 +640,13 @@ export function ApproveRejectModal({ isOpen, onClose, requisition, action, onSub
                   onChange={(e) => setAlternativeSuggestion(e.target.value)}
                   placeholder="Suggest alternatives or modifications that would make this requisition approvable..."
                   rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
               <div className="bg-red-50 border border-red-200 rounded-lg p-3">
                 <div className="flex items-start gap-3">
-                  <AlertCircle className="w-5 h-5 text-red-600 mt-0.5" />
+                  <AlertCircle className="w-4 h-4 text-red-600 mt-0.5" />
                   <div>
                     <p className="text-sm font-medium text-red-900">Important</p>
                     <p className="text-sm text-red-700 mt-1">
@@ -708,7 +701,7 @@ export function ApproveRejectModal({ isOpen, onClose, requisition, action, onSub
                   onChange={(e) => setComments(e.target.value)}
                   placeholder="Explain what information is needed and why..."
                   rows={4}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 />
               </div>
@@ -733,15 +726,15 @@ export function ApproveRejectModal({ isOpen, onClose, requisition, action, onSub
 
         {/* Footer */}
         <div className="bg-gray-50 px-3 py-2 flex items-center justify-between border-t border-gray-200">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition"
           >
             Cancel
-          </button>
+          </Button>
           <button
             onClick={handleSubmit}
-            className={`px-6 py-2 text-white rounded-lg transition flex items-center gap-2 ${
+            className={`px-6 py-2 text-gray-900 rounded-lg transition flex items-center gap-2 ${
               action === 'approve' ? 'bg-green-600 hover:bg-green-700' :
               action === 'reject' ? 'bg-red-600 hover:bg-red-700' :
               'bg-yellow-600 hover:bg-yellow-700'
@@ -825,31 +818,31 @@ export function ConvertToPOModal({ isOpen, onClose, requisition, onSubmit }: Con
   const totals = calculateTotals()
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl  w-full max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-purple-600 to-purple-700 p-3 flex items-center justify-between sticky top-0 z-10">
+        <div className="p-3 flex items-center justify-between sticky top-0 z-10 bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <ShoppingCart className="w-6 h-6 text-white" />
-            <h2 className="text-2xl font-bold text-white">Convert to Purchase Order</h2>
+            <ShoppingCart className="w-4 h-4 text-gray-900" />
+            <h2 className="text-base font-semibold text-gray-900">Convert to Purchase Order</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-purple-700 p-2 rounded-lg transition">
-            <X className="w-6 h-6" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-3 space-y-3">
+        <div className="flex-1 overflow-y-auto p-3 space-y-2">
           {/* Requisition Reference */}
-          <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-purple-600 font-medium">Converting Requisition</p>
-                <p className="text-lg font-bold text-gray-900">{requisition?.id} - {requisition?.title}</p>
+                <p className="text-sm text-gray-600 font-medium">Converting Requisition</p>
+                <p className="text-base font-semibold text-gray-900">{requisition?.id} - {requisition?.title}</p>
               </div>
               <div className="text-right">
                 <p className="text-sm text-gray-600">Requisition Total</p>
-                <p className="text-2xl font-bold text-purple-600">₹{requisition?.totalAmount?.toLocaleString('en-IN')}</p>
+                <p className="text-xl font-semibold text-gray-900">₹{requisition?.totalAmount?.toLocaleString('en-IN')}</p>
               </div>
             </div>
           </div>
@@ -857,7 +850,7 @@ export function ConvertToPOModal({ isOpen, onClose, requisition, onSubmit }: Con
           {/* PO Details */}
           <div className="bg-gray-50 p-3 rounded-lg space-y-2">
             <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-              <FileCheck className="w-5 h-5 text-purple-600" />
+              <FileCheck className="w-4 h-4 text-purple-600" />
               Purchase Order Details
             </h3>
 
@@ -878,7 +871,7 @@ export function ConvertToPOModal({ isOpen, onClose, requisition, onSubmit }: Con
                     value={poNumber}
                     onChange={(e) => setPoNumber(e.target.value)}
                     placeholder="e.g., PO-2024-001"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   />
                 )}
@@ -891,7 +884,7 @@ export function ConvertToPOModal({ isOpen, onClose, requisition, onSubmit }: Con
                 <select
                   value={supplier}
                   onChange={(e) => setSupplier(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 >
                   <option value="">Select Supplier</option>
@@ -911,7 +904,7 @@ export function ConvertToPOModal({ isOpen, onClose, requisition, onSubmit }: Con
                   type="date"
                   value={deliveryDate}
                   onChange={(e) => setDeliveryDate(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 />
               </div>
@@ -923,7 +916,7 @@ export function ConvertToPOModal({ isOpen, onClose, requisition, onSubmit }: Con
                 <select
                   value={paymentTerms}
                   onChange={(e) => setPaymentTerms(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 >
                   <option value="Net 30">Net 30</option>
@@ -942,7 +935,7 @@ export function ConvertToPOModal({ isOpen, onClose, requisition, onSubmit }: Con
                 <select
                   value={shippingMethod}
                   onChange={(e) => setShippingMethod(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select Method</option>
                   <option value="Standard Ground">Standard Ground</option>
@@ -960,7 +953,7 @@ export function ConvertToPOModal({ isOpen, onClose, requisition, onSubmit }: Con
                 <select
                   value={incoterms}
                   onChange={(e) => setIncoterms(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="FOB">FOB (Free On Board)</option>
                   <option value="CIF">CIF (Cost, Insurance & Freight)</option>
@@ -977,7 +970,7 @@ export function ConvertToPOModal({ isOpen, onClose, requisition, onSubmit }: Con
                 <select
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="USD">USD - US Dollar</option>
                   <option value="EUR">EUR - Euro</option>
@@ -999,7 +992,7 @@ export function ConvertToPOModal({ isOpen, onClose, requisition, onSubmit }: Con
                   min="0"
                   max="100"
                   step="0.1"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -1012,7 +1005,7 @@ export function ConvertToPOModal({ isOpen, onClose, requisition, onSubmit }: Con
                   onChange={(e) => setShippingAddress(e.target.value)}
                   placeholder="Complete delivery address..."
                   rows={2}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 />
               </div>
@@ -1026,7 +1019,7 @@ export function ConvertToPOModal({ isOpen, onClose, requisition, onSubmit }: Con
                   onChange={(e) => setBillingAddress(e.target.value)}
                   placeholder="Complete billing address..."
                   rows={2}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 />
               </div>
@@ -1040,7 +1033,7 @@ export function ConvertToPOModal({ isOpen, onClose, requisition, onSubmit }: Con
                   onChange={(e) => setSpecialInstructions(e.target.value)}
                   placeholder="Any special handling or delivery instructions..."
                   rows={2}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -1072,7 +1065,7 @@ export function ConvertToPOModal({ isOpen, onClose, requisition, onSubmit }: Con
                     min="0"
                     max="100"
                     step="0.1"
-                    className="w-20 px-2 py-1 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    className="h-8 w-20 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               )}
@@ -1097,7 +1090,7 @@ export function ConvertToPOModal({ isOpen, onClose, requisition, onSubmit }: Con
               )}
               <div className="border-t pt-2 flex items-center justify-between">
                 <span className="font-semibold text-gray-900">Total Amount</span>
-                <span className="text-xl font-bold text-purple-600">${Number(totals.total ?? 0).toFixed(2)}</span>
+                <span className="text-xl font-semibold text-gray-900">${Number(totals.total ?? 0).toFixed(2)}</span>
               </div>
             </div>
           </div>
@@ -1105,19 +1098,18 @@ export function ConvertToPOModal({ isOpen, onClose, requisition, onSubmit }: Con
 
         {/* Footer */}
         <div className="bg-gray-50 px-3 py-2 flex items-center justify-between border-t border-gray-200">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition flex items-center gap-2"
           >
-            <ShoppingCart className="w-4 h-4" />
+            <ShoppingCart />
             Create Purchase Order
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1158,24 +1150,24 @@ export function TrackStatusModal({ isOpen, onClose, requisition, source }: Track
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl  w-full max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-indigo-600 to-indigo-700 p-3 flex items-center justify-between sticky top-0 z-10">
+        <div className="p-3 flex items-center justify-between sticky top-0 z-10 bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Activity className="w-6 h-6 text-white" />
+            <Activity className="w-4 h-4 text-gray-900" />
             <div>
-              <h2 className="text-2xl font-bold text-white">Track Requisition Status</h2>
-              <p className="text-indigo-100 text-sm mt-1">{requisition?.id} - {requisition?.title}</p>
+              <h2 className="text-base font-semibold text-gray-900">Track Requisition Status</h2>
+              <p className="text-gray-600 text-sm mt-1">{requisition?.id} - {requisition?.title}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-indigo-700 p-2 rounded-lg transition">
-            <X className="w-6 h-6" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-3 space-y-3">
+        <div className="flex-1 overflow-y-auto p-3 space-y-2">
           {/* Key Metrics */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
             {metrics.map((metric, index) => {
@@ -1186,7 +1178,7 @@ export function TrackStatusModal({ isOpen, onClose, requisition, source }: Track
                     <IconComponent className={`w-5 h-5 text-${metric.color}-600`} />
                     <span className="text-sm text-gray-600">{metric.label}</span>
                   </div>
-                  <div className="text-lg font-bold text-gray-900">{metric.value}</div>
+                  <div className="text-base font-semibold text-gray-900">{metric.value}</div>
                 </div>
               )
             })}
@@ -1194,7 +1186,7 @@ export function TrackStatusModal({ isOpen, onClose, requisition, source }: Track
 
           {/* Requisition Details */}
           <div className="bg-gray-50 p-3 rounded-lg">
-            <h3 className="font-semibold text-gray-900 mb-3">Requisition Details</h3>
+            <h3 className="font-semibold text-gray-900 mb-2">Requisition Details</h3>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-2 text-sm">
               <div>
                 <span className="text-gray-600">Requestor:</span>
@@ -1271,7 +1263,7 @@ export function TrackStatusModal({ isOpen, onClose, requisition, source }: Track
                     </div>
 
                     {/* Event details */}
-                    <div className="flex-1 pb-6">
+                    <div className="flex-1 pb-3">
                       <div className="bg-gray-50 p-3 rounded-lg">
                         <div className="flex items-start justify-between mb-2">
                           <div>
@@ -1286,7 +1278,7 @@ export function TrackStatusModal({ isOpen, onClose, requisition, source }: Track
                         {event.note && (
                           <div className="mt-3 p-3 bg-white rounded border border-gray-200">
                             <p className="text-sm text-gray-700 flex items-start gap-2">
-                              <MessageSquare className="w-4 h-4 mt-0.5 text-gray-400" />
+                              <MessageSquare className="w-4 h-4 mt-0.5 text-gray-600" />
                               {event.note}
                             </p>
                           </div>
@@ -1302,7 +1294,7 @@ export function TrackStatusModal({ isOpen, onClose, requisition, source }: Track
           {source?.infoRequested && (
             <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
               <div className="flex items-start gap-3">
-                <AlertCircle className="w-5 h-5 text-yellow-600 mt-0.5" />
+                <AlertCircle className="w-4 h-4 text-yellow-600 mt-0.5" />
                 <div>
                   <p className="text-sm font-medium text-yellow-900">Action Required</p>
                   <p className="text-sm text-yellow-700 mt-1">
@@ -1315,7 +1307,7 @@ export function TrackStatusModal({ isOpen, onClose, requisition, source }: Track
 
           {/* Related Documents */}
           <div className="bg-gray-50 p-3 rounded-lg">
-            <h3 className="font-semibold text-gray-900 mb-3">Related Documents</h3>
+            <h3 className="font-semibold text-gray-900 mb-2">Related Documents</h3>
             {requisition?.id ? (
               <RecordAttachments entityType="purchase-requisition" entityId={requisition.id} readOnly />
             ) : (
@@ -1329,12 +1321,12 @@ export function TrackStatusModal({ isOpen, onClose, requisition, source }: Track
           <div className="text-sm text-gray-600">
             Last updated: {source?.updatedAt ? dateTimeText(source.updatedAt, 'en-IN') : '—'}
           </div>
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition"
           >
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { LogisticsService } from '@/services/logistics.service';
@@ -128,97 +129,97 @@ export default function YardManagementPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2">
+    <div className="p-3">
       {loadError && (
-        <div className="mb-3 bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded-lg text-sm">
+        <div className="mb-2 bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-lg text-sm">
           {loadError}
         </div>
       )}
-      <div className="mb-3 flex items-center gap-2">
-        <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-          <ArrowLeft className="w-5 h-5 text-gray-600" />
-        </button>
+      <div className="mb-2 flex items-center gap-2">
+        <Button variant="ghost" size="icon" onClick={() => router.back()}>
+          <ArrowLeft />
+        </Button>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Yard Management</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Yard Management</h1>
           <p className="text-sm text-gray-500 mt-1">Track vehicles and parking in warehouse yard</p>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3 mb-3">
-        <div className="bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-xl p-3 shadow-sm">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2 mb-2">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Truck className="w-7 h-7 opacity-80" />
-            <span className="text-2xl font-bold">{yardStats.total}</span>
+            <Truck className="w-4 h-4" />
+            <span className="text-xl font-semibold">{yardStats.total}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Total Vehicles</p>
+          <p className="text-xs font-medium">Total Vehicles</p>
         </div>
 
-        <div className="bg-gradient-to-br from-cyan-500 to-cyan-600 text-white rounded-xl p-3 shadow-sm">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <CheckCircle className="w-7 h-7 opacity-80" />
-            <span className="text-2xl font-bold">{yardStats.checkedIn}</span>
+            <CheckCircle className="w-4 h-4" />
+            <span className="text-xl font-semibold">{yardStats.checkedIn}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Checked In</p>
+          <p className="text-xs font-medium">Checked In</p>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-500 to-yellow-600 text-white rounded-xl p-3 shadow-sm">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Clock className="w-7 h-7 opacity-80" />
-            <span className="text-2xl font-bold">{yardStats.waiting}</span>
+            <Clock className="w-4 h-4" />
+            <span className="text-xl font-semibold">{yardStats.waiting}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Waiting</p>
+          <p className="text-xs font-medium">Waiting</p>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-500 to-purple-600 text-white rounded-xl p-3 shadow-sm">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <MapPin className="w-7 h-7 opacity-80" />
-            <span className="text-2xl font-bold">{yardStats.atDock}</span>
+            <MapPin className="w-4 h-4" />
+            <span className="text-xl font-semibold">{yardStats.atDock}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">At Dock</p>
+          <p className="text-xs font-medium">At Dock</p>
         </div>
 
-        <div className="bg-gradient-to-br from-green-500 to-green-600 text-white rounded-xl p-3 shadow-sm">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Package className="w-7 h-7 opacity-80" />
-            <span className="text-2xl font-bold">{yardStats.loading}</span>
+            <Package className="w-4 h-4" />
+            <span className="text-xl font-semibold">{yardStats.loading}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Loading</p>
+          <p className="text-xs font-medium">Loading</p>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-500 to-orange-600 text-white rounded-xl p-3 shadow-sm">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Clock className="w-7 h-7 opacity-80" />
-            <span className="text-2xl font-bold">{yardStats.avgWaitTime}</span>
+            <Clock className="w-4 h-4" />
+            <span className="text-xl font-semibold">{yardStats.avgWaitTime}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Avg Wait (mins)</p>
+          <p className="text-xs font-medium">Avg Wait (mins)</p>
         </div>
 
-        <div className="bg-gradient-to-br from-red-500 to-red-600 text-white rounded-xl p-3 shadow-sm">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <AlertTriangle className="w-7 h-7 opacity-80" />
-            <span className="text-2xl font-bold">{yardStats.longWait}</span>
+            <AlertTriangle className="w-4 h-4" />
+            <span className="text-xl font-semibold">{yardStats.longWait}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Long Wait</p>
+          <p className="text-xs font-medium">Long Wait</p>
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search by vehicle no, carrier, driver, or parking spot..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="checked-in">Checked In</option>
@@ -229,7 +230,7 @@ export default function YardManagementPage() {
           </select>
         </div>
 
-        <div className="mt-4 flex items-center gap-2 text-sm text-gray-600">
+        <div className="mt-3 flex items-center gap-2 text-sm text-gray-600">
           <Filter className="w-4 h-4" />
           <span>Showing {filteredVehicles.length} of {yardStats.total} vehicles</span>
         </div>
@@ -237,12 +238,12 @@ export default function YardManagementPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         {filteredVehicles.map((vehicle) => (
-          <div key={vehicle.id} className="bg-white rounded-xl border border-gray-200 p-3 hover:shadow-md transition-shadow">
+          <div key={vehicle.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-start justify-between mb-2">
               <div>
                 <div className="flex items-center gap-3 mb-2">
-                  <h3 className="text-lg font-bold text-gray-900">{vehicle.vehicleNo}</h3>
-                  <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(vehicle.status)}`}>
+                  <h3 className="text-sm font-semibold text-gray-900">{vehicle.vehicleNo}</h3>
+                  <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(vehicle.status)}`}>
                     {vehicle.status}
                   </span>
                   <span className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-gray-100 text-gray-700">
@@ -253,28 +254,28 @@ export default function YardManagementPage() {
               </div>
 
               {vehicle.waitTime > 30 && (
-                <div className="bg-red-50 rounded-lg p-2">
-                  <AlertTriangle className="w-5 h-5 text-red-600" />
+                <div className="flex-shrink-0 text-gray-400">
+                  <AlertTriangle className="h-4 w-4" />
                 </div>
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-3 mb-2">
+            <div className="grid grid-cols-2 gap-2 mb-2">
               <div className="bg-blue-50 rounded-lg p-3">
                 <p className="text-xs text-blue-600 font-medium mb-1">Driver</p>
-                <p className="text-sm font-bold text-blue-900">{vehicle.driverName}</p>
+                <p className="text-sm font-semibold text-blue-900">{vehicle.driverName}</p>
                 <p className="text-xs text-blue-700 mt-0.5">{vehicle.driverPhone}</p>
               </div>
 
               <div className="bg-green-50 rounded-lg p-3">
                 <p className="text-xs text-green-600 font-medium mb-1">Parking Spot</p>
-                <p className="text-lg font-bold text-green-900">{vehicle.parkingSpot}</p>
+                <p className="text-base font-semibold text-green-900">{vehicle.parkingSpot}</p>
                 <p className="text-xs text-green-700 mt-0.5">Checked in: {(vehicle.checkInTime ?? '').split(' ')[1]}</p>
               </div>
             </div>
 
             <div className="bg-gray-50 rounded-lg p-3 mb-2">
-              <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="grid grid-cols-2 gap-2 text-xs">
                 <div>
                   <p className="text-gray-500">Appointment</p>
                   <p className="font-medium text-gray-900">{vehicle.appointmentNo}</p>
@@ -296,16 +297,16 @@ export default function YardManagementPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 mb-2">
+            <div className="grid grid-cols-2 gap-2 mb-2">
               {vehicle.trailerNo && (
                 <div className="bg-purple-50 rounded-lg p-2">
                   <p className="text-xs text-purple-600 font-medium">Trailer</p>
-                  <p className="text-sm font-bold text-purple-900">{vehicle.trailerNo}</p>
+                  <p className="text-sm font-semibold text-purple-900">{vehicle.trailerNo}</p>
                 </div>
               )}
               <div className="bg-orange-50 rounded-lg p-2">
                 <p className="text-xs text-orange-600 font-medium">Seal No</p>
-                <p className="text-sm font-bold text-orange-900">{vehicle.sealNo}</p>
+                <p className="text-sm font-semibold text-orange-900">{vehicle.sealNo}</p>
               </div>
             </div>
 
@@ -317,14 +318,14 @@ export default function YardManagementPage() {
             )}
 
             <div className="flex gap-2">
-              <button onClick={() => setDetails(vehicle as unknown as Record<string, unknown>)} className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm flex items-center justify-center gap-2">
-                <Eye className="w-4 h-4" />
+              <Button onClick={() => setDetails(vehicle as unknown as Record<string, unknown>)} className="flex-1">
+                <Eye />
                 View Details
-              </button>
+              </Button>
               {(vehicle.status === 'waiting' || vehicle.status === 'checked-in') && (
-                <button onClick={() => openAssign(vehicle)} className="px-4 py-2 border border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 font-medium text-sm">
+                <Button variant="outline" onClick={() => openAssign(vehicle)}>
                   Assign Dock
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -332,14 +333,14 @@ export default function YardManagementPage() {
       </div>
 
       {filteredVehicles.length === 0 && (
-        <div className="bg-white rounded-xl border border-gray-200 p-12 text-center">
-          <Truck className="w-16 h-16 text-gray-400 mb-2" />
-          <p className="text-gray-500 text-lg mb-2">No vehicles found</p>
+        <div className="bg-white rounded-lg border border-gray-200 p-3 text-center">
+          <Truck className="w-5 h-5 text-gray-400 mb-2" />
+          <p className="text-gray-500 text-base mb-2">No vehicles found</p>
           <p className="text-sm text-gray-400">Try adjusting your search or filter criteria</p>
         </div>
       )}
 
-      <div className="mt-6 bg-blue-50 border border-blue-200 rounded-xl p-3">
+      <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
         <h3 className="text-sm font-semibold text-blue-900 mb-2">Yard Status Guide:</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-blue-700">
           <div><span className="font-medium">Checked In:</span> Vehicle entered yard, parking assigned</div>
@@ -350,16 +351,16 @@ export default function YardManagementPage() {
       </div>
       {details && <RecordDetailsDialog title="Yard vehicle" record={details} onClose={() => setDetails(null)} />}
         {assigning && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3">
-          <div className="w-full max-w-md rounded-xl bg-white p-4">
-            <h2 className="text-lg font-bold mb-3">Assign a dock to {assigning.vehicle.vehicleNo}</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="w-full max-w-md rounded-lg bg-white p-3">
+            <h2 className="text-base font-semibold mb-2">Assign a dock to {assigning.vehicle.vehicleNo}</h2>
             {(assigning.doors ?? []).length === 0 ? (
               <p className="text-sm text-gray-600">No dock door is available right now.</p>
             ) : (
               <select
                 value={assigning.doorNo}
                 onChange={(e) => setAssigning({ ...assigning, doorNo: e.target.value })}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 aria-label="Dock door"
               >
                 {(assigning.doors ?? []).map((d) => (
@@ -369,11 +370,11 @@ export default function YardManagementPage() {
                 ))}
               </select>
             )}
-            <div className="mt-4 flex justify-end gap-2">
-              <button onClick={() => setAssigning(null)} className="px-4 py-2 border border-gray-300 rounded-lg">Cancel</button>
-              <button onClick={handleAssignDock} disabled={!assigning.doorNo} className="px-4 py-2 bg-blue-600 text-white rounded-lg disabled:opacity-50">
+            <div className="mt-3 flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setAssigning(null)}>Cancel</Button>
+              <Button onClick={handleAssignDock} disabled={!assigning.doorNo}>
                 Assign
-              </button>
+              </Button>
             </div>
           </div>
         </div>

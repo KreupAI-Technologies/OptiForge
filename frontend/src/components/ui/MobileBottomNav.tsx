@@ -5,11 +5,9 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   Home,
-  LayoutDashboard,
   Package,
   Factory,
   ShoppingCart,
-  ClipboardList,
   Users,
   Settings,
   MoreHorizontal,
@@ -21,7 +19,7 @@ import {
   FileText,
   BarChart3,
   HelpCircle,
-  type LucideIcon
+  type LucideIcon,
 } from 'lucide-react';
 
 export interface NavItem {
@@ -108,24 +106,24 @@ export function MobileBottomNav({
         <div className="fixed inset-0 z-40 sm:hidden">
           {/* Backdrop */}
           <div
-            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+            className="absolute inset-0 bg-gray-950/40"
             onClick={(e) => { e.stopPropagation(); setIsMoreOpen(false); }}
           />
 
           {/* Menu Panel */}
           <div
-            className="absolute bottom-[72px] left-0 right-0 bg-white rounded-t-2xl shadow-2xl max-h-[70vh] overflow-y-auto safe-area-inset-bottom"
+            className="absolute bottom-[72px] left-0 right-0 bg-white rounded-t-lg shadow-xl max-h-[70vh] overflow-y-auto safe-area-inset-bottom"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="sticky top-0 bg-white border-b border-gray-100 px-4 py-3 flex items-center justify-between">
+            <div className="sticky top-0 bg-white border-b border-gray-100 px-3 py-2 flex items-center justify-between">
               <h2 className="font-semibold text-gray-900">More</h2>
               <button
                 onClick={() => setIsMoreOpen(false)}
                 className="p-2 -mr-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-full transition-colors touch-target"
                 aria-label="Close menu"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
@@ -145,18 +143,18 @@ export function MobileBottomNav({
                         : 'text-gray-700 hover:bg-gray-50 active:bg-gray-100'
                     }`}
                   >
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                    <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
                       isActive ? 'bg-blue-100' : 'bg-gray-100'
                     }`}>
-                      <Icon className="w-5 h-5" />
+                      <Icon className="w-4 h-4" />
                     </div>
                     <span className="flex-1 font-medium">{item.label}</span>
                     {item.badge && (
-                      <span className="px-2 py-0.5 text-xs font-medium bg-red-100 text-red-600 rounded-full">
+                      <span className="px-1.5 py-0.5 text-xs font-medium bg-red-100 text-red-600 rounded">
                         {item.badge}
                       </span>
                     )}
-                    <ChevronRight className="w-5 h-5 text-gray-400" />
+                    <ChevronRight className="w-4 h-4 text-gray-400" />
                   </Link>
                 );
               })}
@@ -184,18 +182,18 @@ export function MobileBottomNav({
                     : 'text-gray-500 hover:text-gray-700 active:text-gray-900'
                 }`}
               >
-                <div className={`relative p-1.5 rounded-xl transition-colors ${
+                <div className={`relative p-1.5 rounded-lg transition-colors ${
                   isActive ? 'bg-blue-100' : ''
                 }`}>
                   <Icon className={`w-6 h-6 ${isActive ? 'stroke-[2.5]' : 'stroke-2'}`} />
                   {item.badge && (
-                    <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] flex items-center justify-center text-[10px] font-bold bg-red-500 text-white rounded-full px-1">
+                    <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] flex items-center justify-center text-xs font-semibold bg-red-500 text-white rounded px-1.5">
                       {typeof item.badge === 'number' && item.badge > 99 ? '99+' : item.badge}
                     </span>
                   )}
                 </div>
                 {showLabels && (
-                  <span className={`mt-1 text-[11px] font-medium ${isActive ? 'text-blue-600' : ''}`}>
+                  <span className={`mt-1 text-xs font-medium ${isActive ? 'text-blue-600' : ''}`}>
                     {item.label}
                   </span>
                 )}
@@ -213,13 +211,13 @@ export function MobileBottomNav({
                   : 'text-gray-500 hover:text-gray-700 active:text-gray-900'
               }`}
             >
-              <div className={`p-1.5 rounded-xl transition-colors ${
+              <div className={`p-1.5 rounded-lg transition-colors ${
                 isMoreOpen ? 'bg-blue-100' : ''
               }`}>
-                <MoreHorizontal className="w-6 h-6" />
+                <MoreHorizontal className="w-4 h-4" />
               </div>
               {showLabels && (
-                <span className={`mt-1 text-[11px] font-medium ${isMoreOpen ? 'text-blue-600' : ''}`}>
+                <span className={`mt-1 text-xs font-medium ${isMoreOpen ? 'text-blue-600' : ''}`}>
                   More
                 </span>
               )}

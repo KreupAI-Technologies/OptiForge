@@ -1,23 +1,11 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { FinanceBankingService } from '@/services/finance-banking.service';
 import { FinanceService } from '@/services/finance.service';
 import PeriodCloseChecklist from '@/components/finance/PeriodCloseChecklist';
-import {
-  Plus,
-  Calendar,
-  Lock,
-  Unlock,
-  Eye,
-  Clock,
-  FileText,
-  Settings,
-  ChevronRight,
-  Save,
-  X,
-  Shield,
-} from 'lucide-react';
+import { Plus, Calendar, Lock, Unlock, Eye, Clock, FileText, Settings, Save, X, Shield } from 'lucide-react';
 
 interface FinancialYear {
   id: string;
@@ -269,11 +257,11 @@ export default function FinancialPeriodsPage() {
   };
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-gradient-to-br from-gray-50 to-purple-50">
+    <div className="h-screen flex flex-col overflow-hidden bg-white border border-gray-200">
       <div className="flex-1 overflow-y-auto overflow-x-hidden">
         <div className="w-full px-3 py-2">
           {/* Action Bar */}
-          <div className="mb-3">
+          <div className="mb-2">
             <div className="flex items-center justify-end mb-2">
               <div className="flex items-center gap-3">
                 {loading && <span className="text-sm text-gray-500">Loading…</span>}
@@ -287,72 +275,70 @@ export default function FinancialPeriodsPage() {
                     {actionMessage.text}
                   </span>
                 )}
-                <button
+                <Button
                   onClick={() => setShowNewYearModal(true)}
-                  className="flex items-center gap-2 bg-purple-600 hover:bg-purple-700 text-white px-3 py-2 rounded-lg shadow-lg transition-all hover:shadow-xl"
                 >
-                  <Plus className="w-5 h-5" />
+                  <Plus />
                   <span className="font-semibold">New Financial Year</span>
-                </button>
+                </Button>
               </div>
             </div>
 
             {/* Stats */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
-              <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl shadow-lg p-3 text-white">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-purple-100 text-sm">Active Financial Years</p>
-                  <Calendar className="w-8 h-8 text-purple-200" />
+                  <p className="text-gray-600 text-sm">Active Financial Years</p>
+                  <Calendar className="w-5 h-5 text-gray-400" />
                 </div>
-                <p className="text-3xl font-bold">{financialYears.filter((y) => y.status === 'Open').length}</p>
-                <p className="text-sm text-purple-100 mt-2">Out of {financialYears.length} total</p>
+                <p className="text-xl font-semibold">{financialYears.filter((y) => y.status === 'Open').length}</p>
+                <p className="text-sm text-gray-600 mt-2">Out of {financialYears.length} total</p>
               </div>
 
-              <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-xl shadow-lg p-3 text-white">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-green-100 text-sm">Open Periods</p>
-                  <Unlock className="w-8 h-8 text-green-200" />
+                  <p className="text-gray-600 text-sm">Open Periods</p>
+                  <Unlock className="w-5 h-5 text-gray-400" />
                 </div>
-                <p className="text-3xl font-bold">{periods.filter((p) => p.status === 'Open').length}</p>
-                <p className="text-sm text-green-100 mt-2">Current period: {periods.find((p) => p.isCurrent)?.periodName}</p>
+                <p className="text-xl font-semibold">{periods.filter((p) => p.status === 'Open').length}</p>
+                <p className="text-sm text-gray-600 mt-2">Current period: {periods.find((p) => p.isCurrent)?.periodName}</p>
               </div>
 
-              <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl shadow-lg p-3 text-white">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-blue-100 text-sm">Closed Periods</p>
-                  <Lock className="w-8 h-8 text-blue-200" />
+                  <p className="text-gray-600 text-sm">Closed Periods</p>
+                  <Lock className="w-5 h-5 text-gray-400" />
                 </div>
-                <p className="text-3xl font-bold">{periods.filter((p) => p.status === 'Closed').length}</p>
-                <p className="text-sm text-blue-100 mt-2">Locked for editing</p>
+                <p className="text-xl font-semibold">{periods.filter((p) => p.status === 'Closed').length}</p>
+                <p className="text-sm text-gray-600 mt-2">Locked for editing</p>
               </div>
 
-              <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl shadow-lg p-3 text-white">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-orange-100 text-sm">Total Transactions</p>
-                  <FileText className="w-8 h-8 text-orange-200" />
+                  <p className="text-gray-600 text-sm">Total Transactions</p>
+                  <FileText className="w-5 h-5 text-gray-400" />
                 </div>
-                <p className="text-3xl font-bold">{periods.reduce((sum, p) => sum + (Number(p.transactionsCount) || 0), 0)}</p>
-                <p className="text-sm text-orange-100 mt-2">Across all periods</p>
+                <p className="text-xl font-semibold">{periods.reduce((sum, p) => sum + (Number(p.transactionsCount) || 0), 0)}</p>
+                <p className="text-sm text-gray-600 mt-2">Across all periods</p>
               </div>
             </div>
           </div>
 
           {/* Financial Years Section */}
-          <div className="bg-white rounded-xl shadow-lg p-3 mb-3">
+          <div className="bg-white rounded-lg p-3 mb-2">
             <div className="flex items-center justify-between mb-2">
-              <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-                <Calendar className="w-6 h-6 text-purple-600" />
+              <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
                 Financial Years
               </h2>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-2">
               {financialYears.map((year) => (
                 <div
                   key={year.id}
-                  className={`border-2 rounded-xl p-3 transition-all cursor-pointer ${selectedYear === year.yearCode
-                      ? 'border-purple-500 bg-purple-50 shadow-md'
-                      : 'border-gray-200 hover:border-purple-300 hover:shadow-sm'
+                  className={`border-2 rounded-lg p-3 cursor-pointer ${selectedYear === year.yearCode
+                      ? 'border-purple-500 bg-purple-50'
+                      : 'border-gray-200 hover:border-purple-300'
                     }`}
                   onClick={() => setSelectedYear(year.yearCode)}
                 >
@@ -360,13 +346,13 @@ export default function FinancialPeriodsPage() {
                     <div className="flex items-center gap-2">
                       <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${year.isCurrent ? 'bg-purple-600' : 'bg-gray-400'
                         }`}>
-                        <Calendar className="w-6 h-6 text-white" />
+                        <Calendar className="w-4 h-4 text-white" />
                       </div>
                       <div>
                         <div className="flex items-center gap-3">
-                          <h3 className="text-lg font-bold text-gray-900">{year.yearName}</h3>
+                          <h3 className="text-sm font-semibold text-gray-900">{year.yearName}</h3>
                           {year.isCurrent && (
-                            <span className="bg-purple-600 text-white text-xs px-2 py-1 rounded-full font-semibold">
+                            <span className="bg-purple-600 text-white text-xs px-1.5 py-0.5 rounded font-semibold">
                               CURRENT
                             </span>
                           )}
@@ -379,19 +365,19 @@ export default function FinancialPeriodsPage() {
 
                     <div className="flex items-center gap-3">
                       <div className="text-center">
-                        <p className="text-2xl font-bold text-gray-900">{year.periodsCount}</p>
+                        <p className="text-xl font-semibold text-gray-900">{year.periodsCount}</p>
                         <p className="text-xs text-gray-500">Total Periods</p>
                       </div>
                       <div className="text-center">
-                        <p className="text-2xl font-bold text-green-600">{year.openPeriodsCount}</p>
+                        <p className="text-xl font-semibold text-green-600">{year.openPeriodsCount}</p>
                         <p className="text-xs text-gray-500">Open</p>
                       </div>
                       <div className="text-center">
-                        <p className="text-2xl font-bold text-blue-600">{year.periodsCount - year.openPeriodsCount}</p>
+                        <p className="text-xl font-semibold text-gray-900">{year.periodsCount - year.openPeriodsCount}</p>
                         <p className="text-xs text-gray-500">Closed</p>
                       </div>
                       <span
-                        className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold border ${getStatusColor(
+                        className={`inline-flex items-center gap-2 px-1.5 py-0.5 rounded text-xs font-semibold border ${getStatusColor(
                           year.status
                         )}`}
                       >
@@ -399,20 +385,22 @@ export default function FinancialPeriodsPage() {
                         {year.status}
                       </span>
                       <div className="flex items-center gap-2">
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={(e) => { e.stopPropagation(); setDetailYear(year); }}
                           title="View Year Details"
-                          className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                         >
-                          <Eye className="w-5 h-5" />
-                        </button>
-                        <button
+                          <Eye />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={(e) => { e.stopPropagation(); setSelectedYear(year.yearCode); setDetailYear(year); }}
                           title="Manage Year"
-                          className="p-2 text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
                         >
-                          <Settings className="w-5 h-5" />
-                        </button>
+                          <Settings />
+                        </Button>
                       </div>
                     </div>
                   </div>
@@ -423,49 +411,48 @@ export default function FinancialPeriodsPage() {
 
           {/* Periods for Selected Year */}
           {currentYear && (
-            <div className="bg-white rounded-xl shadow-lg overflow-hidden">
-              <div className="bg-gradient-to-r from-purple-600 to-purple-700 p-3 text-white">
-                <h2 className="text-2xl font-bold flex items-center gap-2">
-                  <ChevronRight className="w-6 h-6" />
+            <div className="bg-white rounded-lg overflow-hidden">
+              <div className="p-3 bg-white border-b border-gray-200 text-gray-900">
+                <h2 className="text-base font-semibold flex items-center gap-2">
                   Periods for {currentYear.yearName}
                 </h2>
-                <p className="text-purple-100 mt-1">
+                <p className="text-gray-600 mt-1">
                   Manage monthly accounting periods and their status
                 </p>
               </div>
 
-              <div className="p-6">
+              <div className="p-3">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2">
                   {yearPeriods.map((period) => (
                     <div
                       key={period.id}
-                      className={`border-2 rounded-xl p-3 transition-all ${period.isCurrent
-                          ? 'border-purple-500 bg-purple-50 shadow-md'
+                      className={`border-2 rounded-lg p-3 ${period.isCurrent
+                          ? 'border-purple-500 bg-purple-50'
                           : period.status === 'Open'
-                            ? 'border-green-300 hover:shadow-md'
-                            : 'border-gray-200 hover:shadow-sm'
+                            ? 'border-green-300'
+                            : 'border-gray-200'
                         }`}
                     >
-                      <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center justify-between mb-2">
                         <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${period.isCurrent
                             ? 'bg-purple-600'
                             : period.status === 'Open'
                               ? 'bg-green-500'
                               : 'bg-blue-500'
                           }`}>
-                          <Calendar className="w-5 h-5 text-white" />
+                          <Calendar className="w-4 h-4 text-white" />
                         </div>
                         {period.isCurrent && (
-                          <span className="bg-purple-600 text-white text-xs px-2 py-1 rounded-full font-semibold">
+                          <span className="bg-purple-600 text-white text-xs px-1.5 py-0.5 rounded font-semibold">
                             CURRENT
                           </span>
                         )}
                       </div>
 
-                      <h3 className="text-lg font-bold text-gray-900 mb-1">{period.periodName}</h3>
-                      <p className="text-sm text-gray-600 mb-3">{period.periodCode}</p>
+                      <h3 className="text-sm font-semibold text-gray-900 mb-1">{period.periodName}</h3>
+                      <p className="text-sm text-gray-600 mb-2">{period.periodCode}</p>
 
-                      <div className="space-y-2 mb-3">
+                      <div className="space-y-2 mb-2">
                         <div className="flex items-center gap-2 text-xs text-gray-600">
                           <Calendar className="w-3 h-3" />
                           <span>{period.startDate} to {period.endDate}</span>
@@ -478,7 +465,7 @@ export default function FinancialPeriodsPage() {
 
                       <div className="flex items-center justify-between">
                         <span
-                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${getStatusColor(
+                          className={`inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded text-xs font-semibold border ${getStatusColor(
                             period.status
                           )}`}
                         >
@@ -487,41 +474,46 @@ export default function FinancialPeriodsPage() {
                         </span>
 
                         <div className="flex items-center gap-1">
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => setDetailPeriod(period)}
                             title="View Period Details"
-                            className="p-1.5 text-blue-600 hover:bg-blue-50 rounded transition-colors"
                           >
-                            <Eye className="w-4 h-4" />
-                          </button>
+                            <Eye />
+                          </Button>
                           {period.status === 'Open' && (
-                            <button
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={() => handleSetPeriodStatus(period, 'close')}
                               disabled={processingPeriod === period.id}
                               title="Close Period"
-                              className="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                              className="text-red-700"
                             >
-                              <Lock className="w-4 h-4" />
-                            </button>
+                              <Lock />
+                            </Button>
                           )}
                           {period.status === 'Closed' && (
                             <>
-                              <button
+                              <Button
+                                variant="ghost"
+                                size="icon"
                                 onClick={() => handleSetPeriodStatus(period, 'reopen')}
                                 disabled={processingPeriod === period.id}
                                 title="Reopen Period"
-                                className="p-1.5 text-green-600 hover:bg-green-50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                               >
-                                <Unlock className="w-4 h-4" />
-                              </button>
-                              <button
+                                <Unlock />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="icon"
                                 onClick={() => handleSetPeriodStatus(period, 'lock')}
                                 disabled={processingPeriod === period.id}
                                 title="Lock Period (final)"
-                                className="p-1.5 text-gray-700 hover:bg-gray-100 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                               >
-                                <Shield className="w-4 h-4" />
-                              </button>
+                                <Shield />
+                              </Button>
                             </>
                           )}
                         </div>
@@ -546,21 +538,21 @@ export default function FinancialPeriodsPage() {
 
       {/* New Financial Year Modal */}
       {showNewYearModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-md">
-            <div className="bg-gradient-to-r from-purple-600 to-purple-700 p-3 text-white flex items-center justify-between">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-w-md">
+            <div className="p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
               <div className="flex items-center gap-3">
-                <Calendar className="w-7 h-7" />
-                <h2 className="text-xl font-bold">New Financial Year</h2>
+                <Calendar className="w-4 h-4" />
+                <h2 className="text-base font-semibold">New Financial Year</h2>
               </div>
               <button
                 onClick={() => setShowNewYearModal(false)}
-                className="text-white hover:bg-purple-700 p-2 rounded-lg transition-colors"
+                className="text-gray-900 hover:bg-purple-700 p-2 rounded-lg transition-colors"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-6 space-y-3">
+            <div className="p-3 space-y-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Year Code *</label>
                 <input
@@ -568,7 +560,7 @@ export default function FinancialPeriodsPage() {
                   value={newYear.yearCode}
                   onChange={(e) => setNewYear({ ...newYear, yearCode: e.target.value })}
                   placeholder="FY2026"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -578,7 +570,7 @@ export default function FinancialPeriodsPage() {
                   value={newYear.yearName}
                   onChange={(e) => setNewYear({ ...newYear, yearName: e.target.value })}
                   placeholder="Financial Year 2026"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -588,7 +580,7 @@ export default function FinancialPeriodsPage() {
                     type="date"
                     value={newYear.startDate}
                     onChange={(e) => setNewYear({ ...newYear, startDate: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -597,26 +589,25 @@ export default function FinancialPeriodsPage() {
                     type="date"
                     value={newYear.endDate}
                     onChange={(e) => setNewYear({ ...newYear, endDate: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
             </div>
             <div className="bg-gray-50 px-3 py-2 flex justify-end gap-3 border-t">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setShowNewYearModal(false)}
-                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleCreateYear}
                 disabled={creatingYear}
-                className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <Save className="w-4 h-4" />
+                <Save />
                 {creatingYear ? 'Creating...' : 'Create Year'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -624,22 +615,22 @@ export default function FinancialPeriodsPage() {
 
       {/* Financial Year Details Modal */}
       {detailYear && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg">
-            <div className="bg-gradient-to-r from-purple-600 to-purple-700 p-3 text-white flex items-center justify-between">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-w-lg">
+            <div className="p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
               <div className="flex items-center gap-3">
-                <Calendar className="w-7 h-7" />
-                <h2 className="text-xl font-bold">{detailYear.yearName}</h2>
+                <Calendar className="w-4 h-4" />
+                <h2 className="text-base font-semibold">{detailYear.yearName}</h2>
               </div>
               <button
                 onClick={() => setDetailYear(null)}
-                className="text-white hover:bg-purple-700 p-2 rounded-lg transition-colors"
+                className="text-gray-900 hover:bg-purple-700 p-2 rounded-lg transition-colors"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-6 space-y-3">
-              <div className="grid grid-cols-2 gap-3 text-sm">
+            <div className="p-3 space-y-2">
+              <div className="grid grid-cols-2 gap-2 text-sm">
                 <div><p className="text-gray-500">Year Code</p><p className="font-semibold text-gray-900">{detailYear.yearCode}</p></div>
                 <div><p className="text-gray-500">Status</p><p className="font-semibold text-gray-900">{detailYear.status}</p></div>
                 <div><p className="text-gray-500">Start Date</p><p className="font-semibold text-gray-900">{detailYear.startDate}</p></div>
@@ -653,7 +644,7 @@ export default function FinancialPeriodsPage() {
                   {periods.filter((p) => p.yearCode === detailYear.yearCode).map((p) => (
                     <div key={p.id} className="flex items-center justify-between px-3 py-2 text-sm">
                       <span className="text-gray-900">{p.periodName}</span>
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-semibold border ${getStatusColor(p.status)}`}>{p.status}</span>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-semibold border ${getStatusColor(p.status)}`}>{p.status}</span>
                     </div>
                   ))}
                   {periods.filter((p) => p.yearCode === detailYear.yearCode).length === 0 && (
@@ -661,30 +652,32 @@ export default function FinancialPeriodsPage() {
                   )}
                 </div>
                 <div className="flex justify-end gap-2 mt-3">
-                  <button
+                  <Button
+                    variant="outline"
+                    size="sm"
                     onClick={() => yearAction(detailYear, 'generate')}
-                    className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-50"
                   >
                     Create monthly periods
-                  </button>
+                  </Button>
                   {detailYear.status === 'Open' && (
-                    <button
+                    <Button
+                      variant="destructive"
+                      size="sm"
                       onClick={() => yearAction(detailYear, 'close')}
-                      className="px-3 py-1.5 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700"
                     >
                       Close year
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>
             </div>
             <div className="bg-gray-50 px-3 py-2 flex justify-end border-t">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setDetailYear(null)}
-                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100"
               >
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -692,21 +685,21 @@ export default function FinancialPeriodsPage() {
 
       {/* Financial Period Details Modal */}
       {detailPeriod && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-md">
-            <div className="bg-gradient-to-r from-blue-600 to-blue-700 p-3 text-white flex items-center justify-between">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-w-md">
+            <div className="p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
               <div className="flex items-center gap-3">
-                <Calendar className="w-7 h-7" />
-                <h2 className="text-xl font-bold">{detailPeriod.periodName}</h2>
+                <Calendar className="w-4 h-4" />
+                <h2 className="text-base font-semibold">{detailPeriod.periodName}</h2>
               </div>
               <button
                 onClick={() => setDetailPeriod(null)}
-                className="text-white hover:bg-blue-700 p-2 rounded-lg transition-colors"
+                className="text-gray-900 hover:bg-blue-700 p-2 rounded-lg transition-colors"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-6 grid grid-cols-2 gap-3 text-sm">
+            <div className="p-3 grid grid-cols-2 gap-2 text-sm">
               <div><p className="text-gray-500">Period Code</p><p className="font-semibold text-gray-900">{detailPeriod.periodCode}</p></div>
               <div><p className="text-gray-500">Type</p><p className="font-semibold text-gray-900">{detailPeriod.periodType}</p></div>
               <div><p className="text-gray-500">Financial Year</p><p className="font-semibold text-gray-900">{detailPeriod.yearCode}</p></div>
@@ -717,12 +710,12 @@ export default function FinancialPeriodsPage() {
               <div><p className="text-gray-500">Current</p><p className="font-semibold text-gray-900">{detailPeriod.isCurrent ? 'Yes' : 'No'}</p></div>
             </div>
             <div className="bg-gray-50 px-3 py-2 flex justify-end border-t">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setDetailPeriod(null)}
-                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100"
               >
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         </div>

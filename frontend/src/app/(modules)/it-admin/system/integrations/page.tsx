@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -44,10 +45,10 @@ function when(iso: string | null): string {
 function ConnectorCard({ c }: { c: ConnectorStatusDto }) {
   const Icon = ICONS[c.key] ?? Server;
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-4 flex flex-col gap-3">
+    <div className="bg-white rounded-lg border border-gray-200 p-3 flex flex-col gap-3">
       <div className="flex items-start gap-3">
-        <div className="p-2.5 bg-gray-50 rounded-lg">
-          <Icon className="w-6 h-6 text-gray-700" />
+        <div className="flex-shrink-0 text-gray-400">
+          <Icon className="h-4 w-4" />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2">
@@ -124,38 +125,38 @@ export default function IntegrationsPage() {
   const count = (s: ConnectorState) => connectors.filter((c) => c.state === s).length;
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2 w-full max-w-full">
-      <div className="mb-3 flex items-center gap-2">
-        <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg" aria-label="Back">
-          <ArrowLeft className="w-5 h-5 text-gray-600" />
-        </button>
+    <div className="p-3">
+      <div className="mb-2 flex items-center gap-2">
+        <Button variant="ghost" size="icon" onClick={() => router.back()} aria-label="Back">
+          <ArrowLeft />
+        </Button>
         <div className="flex-1">
-          <h1 className="text-2xl font-bold text-gray-900">Integrations</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Integrations</h1>
           <p className="text-sm text-gray-500 mt-1">
             The connections this system really makes, checked live.
             {data && <> Checked {when(data.generatedAt)}.</>}
           </p>
         </div>
-        <button
+        <Button
+          variant="outline"
           onClick={() => void load()}
           disabled={loading}
-          className="px-4 py-2 border border-gray-300 bg-white rounded-lg hover:bg-gray-50 text-sm font-medium flex items-center gap-2 disabled:opacity-50"
         >
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           Refresh
-        </button>
+        </Button>
       </div>
 
       {error && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
       )}
 
       {data && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2">
           {(['connected', 'attention', 'off', 'not_set_up'] as ConnectorState[]).map((s) => (
-            <div key={s} className="bg-white rounded-xl border border-gray-200 p-3">
+            <div key={s} className="bg-white rounded-lg border border-gray-200 p-3">
               <StateBadge state={s} />
-              <p className="text-2xl font-bold text-gray-900 mt-1">{count(s)}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{count(s)}</p>
             </div>
           ))}
         </div>
@@ -164,9 +165,9 @@ export default function IntegrationsPage() {
       {loading && !data && <p className="text-sm text-gray-500">Checking connections…</p>}
 
       {company.length > 0 && (
-        <section className="mb-4">
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">This company</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
+        <section className="mb-2">
+          <h2 className="text-base font-semibold text-gray-900 mb-2">This company</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-2">
             {company.map((c) => (
               <ConnectorCard key={c.key} c={c} />
             ))}
@@ -176,8 +177,8 @@ export default function IntegrationsPage() {
 
       {server.length > 0 && (
         <section>
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">Server</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Server</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
             {server.map((c) => (
               <ConnectorCard key={c.key} c={c} />
             ))}

@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { use, useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -48,8 +49,8 @@ export default function ProposalDetailPage({ params }: { params: Promise<{ id: s
     if (proposal && new URLSearchParams(window.location.search).get('print') === '1') printCurrentView();
   }, [proposal]);
 
-  if (error) return <div className="m-4 rounded-lg border border-red-200 bg-red-50 p-4 text-red-700">{error}</div>;
-  if (!proposal) return <div className="p-4 text-sm text-gray-500">Loading proposal…</div>;
+  if (error) return <div className="m-4 rounded-lg border border-red-200 bg-red-50 p-3 text-red-700">{error}</div>;
+  if (!proposal) return <div className="p-3 text-sm text-gray-500">Loading proposal…</div>;
 
   const can = proposalActions(proposal.status);
   const editable = can.edit;
@@ -81,18 +82,18 @@ export default function ProposalDetailPage({ params }: { params: Promise<{ id: s
   const btn = 'px-3 py-2 text-sm rounded-lg border flex items-center gap-2 disabled:opacity-50';
 
   return (
-    <div className="min-h-screen bg-gray-50 px-4 py-3">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
+    <div className="p-3">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-3 print:hidden">
         <div className="flex items-center gap-3">
-          <button onClick={() => router.push('/cpq/proposals/builder')} className="p-2 hover:bg-gray-100 rounded-lg" aria-label="Back to proposals">
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
-          </button>
-          <FileText className="w-6 h-6 text-blue-600" />
+          <Button variant="ghost" size="icon" onClick={() => router.push('/cpq/proposals/builder')} aria-label="Back to proposals">
+            <ArrowLeft />
+          </Button>
+          <FileText className="w-4 h-4 text-blue-600" />
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">{proposal.proposalNumber}</h1>
+            <h1 className="text-xl font-semibold text-gray-900">{proposal.proposalNumber}</h1>
             <p className="text-sm text-gray-500">{proposal.name} · {proposal.customerName}</p>
           </div>
-          <span className={`px-3 py-1 rounded-full text-xs font-medium ${PROPOSAL_STATUS_STYLE[proposal.status] ?? ''}`}>{proposal.status}</span>
+          <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${PROPOSAL_STATUS_STYLE[proposal.status] ?? ''}`}>{proposal.status}</span>
         </div>
         <div className="flex flex-wrap gap-2">
           {editable && (
@@ -164,7 +165,7 @@ export default function ProposalDetailPage({ params }: { params: Promise<{ id: s
       <Notice notice={notice} onClose={() => setNotice(null)} />
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-3">
-        <aside className="bg-white rounded-xl border border-gray-200 p-4 text-sm space-y-2 h-fit print:hidden">
+        <aside className="bg-white rounded-lg border border-gray-200 p-3 text-sm space-y-2 h-fit print:hidden">
           <p><span className="text-gray-500">Value:</span> {proposal.totalValue != null ? money(proposal.totalValue, proposal.currency) : '—'}</p>
           <p><span className="text-gray-500">Valid:</span> {proposal.expirationDate ? `until ${day(proposal.expirationDate)}` : `${proposal.validityDays ?? 30} days after sending`}</p>
           {proposal.quoteId && <p><a className="text-blue-600 underline" href={`/cpq/quotes/view/${proposal.quoteId}`}>Open the quote</a></p>}
@@ -177,7 +178,7 @@ export default function ProposalDetailPage({ params }: { params: Promise<{ id: s
         </aside>
 
         <div className="lg:col-span-3 space-y-3">
-          <div className="bg-white rounded-xl border border-gray-200 p-4">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <h3 className="font-semibold text-gray-900 mb-2">Cover letter</h3>
             {editable ? (
               <textarea rows={4} className={inputCls} value={coverLetter} onChange={(e) => { setCoverLetter(e.target.value); setDirty(true); }} />
@@ -193,17 +194,17 @@ export default function ProposalDetailPage({ params }: { params: Promise<{ id: s
           </div>
 
           {sections.map((s, i) => (
-            <div key={s.sectionId} className={`bg-white rounded-xl border border-gray-200 p-4 ${s.isVisible ? '' : 'opacity-60 print:hidden'}`}>
+            <div key={s.sectionId} className={`bg-white rounded-lg border border-gray-200 p-3 ${s.isVisible ? '' : 'opacity-60 print:hidden'}`}>
               {editable ? (
                 <>
                   <div className="flex items-center gap-2 mb-2">
-                    <input className="flex-1 border rounded px-2 py-1 font-semibold" value={s.title} onChange={(e) => change(sections.map((x) => (x.sectionId === s.sectionId ? { ...x, title: e.target.value } : x)))} />
-                    <button aria-label="Move up" onClick={() => move(i, -1)} className="p-1 hover:bg-gray-100 rounded"><MoveUp className="h-4 w-4" /></button>
-                    <button aria-label="Move down" onClick={() => move(i, 1)} className="p-1 hover:bg-gray-100 rounded"><MoveDown className="h-4 w-4" /></button>
-                    <button aria-label={s.isVisible ? 'Hide' : 'Show'} onClick={() => change(sections.map((x) => (x.sectionId === s.sectionId ? { ...x, isVisible: !x.isVisible } : x)))} className="p-1 hover:bg-gray-100 rounded">
+                    <input className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm" value={s.title} onChange={(e) => change(sections.map((x) => (x.sectionId === s.sectionId ? { ...x, title: e.target.value } : x)))} />
+                    <Button variant="ghost" size="icon" aria-label="Move up" onClick={() => move(i, -1)}><MoveUp /></Button>
+                    <Button variant="ghost" size="icon" aria-label="Move down" onClick={() => move(i, 1)}><MoveDown /></Button>
+                    <Button variant="ghost" aria-label={s.isVisible ? 'Hide' : 'Show'} onClick={() => change(sections.map((x) => (x.sectionId === s.sectionId ? { ...x, isVisible: !x.isVisible } : x)))}>
                       {s.isVisible ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
-                    </button>
-                    <button aria-label="Remove section" onClick={() => change(sections.filter((x) => x.sectionId !== s.sectionId))} className="p-1 text-red-600 hover:bg-red-50 rounded"><Trash2 className="h-4 w-4" /></button>
+                    </Button>
+                    <Button variant="ghost" size="icon" aria-label="Remove section" onClick={() => change(sections.filter((x) => x.sectionId !== s.sectionId))} className="text-red-700"><Trash2 /></Button>
                   </div>
                   <textarea rows={6} className={inputCls} value={s.content} onChange={(e) => change(sections.map((x) => (x.sectionId === s.sectionId ? { ...x, content: e.target.value } : x)))} />
                 </>

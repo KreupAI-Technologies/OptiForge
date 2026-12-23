@@ -1,8 +1,9 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText, percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
-import { Plus, Search, Eye, Edit, Download, FileText, DollarSign, Calendar, AlertCircle, CheckCircle, Clock, TrendingUp, User, Building2, RefreshCw } from 'lucide-react';
+import { Plus, Search, Eye, Edit, Download, FileText, DollarSign, Calendar, AlertCircle, CheckCircle, TrendingUp, User, Building2, RefreshCw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { crmService } from '@/services/crm.service';
 
@@ -162,71 +163,70 @@ export default function ContractsPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
+    <div className="p-3">
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading contracts…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {!isLoading && !loadError && contracts.length === 0 && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No contracts found.
         </div>
       )}
-      <div className="mb-8">
-        <div className="flex justify-end mb-3">
-          <button
+      <div className="mb-3">
+        <div className="flex justify-end mb-2">
+          <Button
             onClick={handleCreateContract}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
-            <Plus className="w-4 h-4" />
+            <Plus />
             Create Contract
-          </button>
+          </Button>
         </div>
 
         {/* Statistics */}
-        <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-8">
-          <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-3 text-white">
-            <FileText className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{stats.totalContracts}</div>
-            <div className="text-blue-100 text-sm">Total Contracts</div>
+        <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <FileText className="w-5 h-5 mb-2" />
+            <div className="text-xl font-semibold mb-1">{stats.totalContracts}</div>
+            <div className="text-gray-600 text-sm">Total Contracts</div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
-            <CheckCircle className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{stats.activeContracts}</div>
-            <div className="text-green-100 text-sm">Active</div>
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <CheckCircle className="w-5 h-5 mb-2" />
+            <div className="text-xl font-semibold mb-1">{stats.activeContracts}</div>
+            <div className="text-gray-600 text-sm">Active</div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
-            <DollarSign className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">${((Number(stats.totalValue) || 0) / 1000000).toFixed(1)}M</div>
-            <div className="text-purple-100 text-sm">Total Value</div>
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <DollarSign className="w-5 h-5 mb-2" />
+            <div className="text-xl font-semibold mb-1">${((Number(stats.totalValue) || 0) / 1000000).toFixed(1)}M</div>
+            <div className="text-gray-600 text-sm">Total Value</div>
           </div>
 
-          <div className="bg-gradient-to-br from-teal-500 to-teal-600 rounded-lg p-3 text-white">
-            <TrendingUp className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">${((Number(stats.recurringRevenue) || 0) / 1000).toFixed(0)}K</div>
-            <div className="text-teal-100 text-sm">MRR/ARR</div>
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <TrendingUp className="w-5 h-5 mb-2" />
+            <div className="text-xl font-semibold mb-1">${((Number(stats.recurringRevenue) || 0) / 1000).toFixed(0)}K</div>
+            <div className="text-gray-600 text-sm">MRR/ARR</div>
           </div>
 
-          <div className="bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-lg p-3 text-white">
-            <RefreshCw className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">{stats.pendingRenewal}</div>
-            <div className="text-yellow-100 text-sm">Pending Renewal</div>
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <RefreshCw className="w-5 h-5 mb-2" />
+            <div className="text-xl font-semibold mb-1">{stats.pendingRenewal}</div>
+            <div className="text-gray-600 text-sm">Pending Renewal</div>
           </div>
 
-          <div className="bg-gradient-to-br from-red-500 to-red-600 rounded-lg p-3 text-white">
-            <AlertCircle className="w-8 h-8 opacity-80 mb-2" />
-            <div className="text-3xl font-bold mb-1">${((Number(stats.outstanding) || 0) / 1000).toFixed(0)}K</div>
-            <div className="text-red-100 text-sm">Outstanding</div>
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <AlertCircle className="w-5 h-5 mb-2" />
+            <div className="text-xl font-semibold mb-1">${((Number(stats.outstanding) || 0) / 1000).toFixed(0)}K</div>
+            <div className="text-gray-600 text-sm">Outstanding</div>
           </div>
         </div>
 
@@ -235,13 +235,13 @@ export default function ContractsPage() {
           <div className="flex gap-2 items-center">
             <div className="flex-1">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <input
                   type="text"
                   placeholder="Search contracts..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -249,7 +249,7 @@ export default function ContractsPage() {
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value as any)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Status</option>
               <option value="draft">Draft</option>
@@ -263,7 +263,7 @@ export default function ContractsPage() {
             <select
               value={filterType}
               onChange={(e) => setFilterType(e.target.value as any)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Types</option>
               <option value="service">Service</option>
@@ -286,15 +286,15 @@ export default function ContractsPage() {
           return (
             <div
               key={contract.id}
-              className={`bg-white rounded-lg border p-3 hover:shadow-md transition-shadow ${
+              className={`bg-white rounded-lg border p-3 ${
                 expiringWithin90Days ? 'border-yellow-300 bg-yellow-50' : 'border-gray-200'
               }`}
             >
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <h3 className="text-xl font-semibold text-gray-900">{contract.title}</h3>
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(contract.status)}`}>
+                    <h3 className="text-sm font-semibold text-gray-900">{contract.title}</h3>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(contract.status)}`}>
                       {(contract.status ?? '').replace('_', ' ')}
                     </span>
                     <span className={`px-2 py-1 rounded text-xs font-medium ${getTypeColor(contract.type)}`}>
@@ -329,54 +329,54 @@ export default function ContractsPage() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <button
+                  <Button
+                    variant="ghost"
                     onClick={() => handleViewContract(contract)}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-gray-600 hover:bg-gray-100 rounded-lg text-sm"
                   >
-                    <Eye className="w-4 h-4" />
+                    <Eye />
                     <span>View</span>
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="ghost"
                     onClick={() => handleEditContract(contract)}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-gray-600 hover:bg-gray-100 rounded-lg text-sm"
                   >
-                    <Edit className="w-4 h-4" />
+                    <Edit />
                     <span>Edit</span>
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="ghost"
                     onClick={() => handleDownloadContract(contract)}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-gray-600 hover:bg-gray-100 rounded-lg text-sm"
                   >
-                    <Download className="w-4 h-4" />
+                    <Download />
                     <span>Download</span>
-                  </button>
+                  </Button>
                 </div>
               </div>
 
               <div className="grid grid-cols-6 gap-2 mb-2">
                 {/* Contract Value */}
-                <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3">
-                  <div className="flex items-center gap-1 text-green-700 mb-1">
-                    <DollarSign className="w-4 h-4" />
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <div className="flex items-center gap-1 text-gray-600 mb-1">
+                    <DollarSign className="h-4 w-4 text-gray-400" />
                     <span className="text-xs font-medium">Total Value</span>
                   </div>
-                  <div className="text-2xl font-bold text-green-900">
+                  <div className="text-xl font-semibold text-gray-900">
                     ${((Number(contract.value) || 0) / 1000).toFixed(0)}K
                   </div>
                   {contract.recurringValue && (
-                    <div className="text-xs text-green-700 mt-1">
+                    <div className="text-xs text-gray-600 mt-1">
                       ${((Number(contract.recurringValue) || 0) / 1000).toFixed(1)}K {contract.billingCycle}
                     </div>
                   )}
                 </div>
 
                 {/* Contract Period */}
-                <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3">
+                <div className="bg-white border border-gray-200 rounded-lg p-3">
                   <div className="flex items-center gap-1 text-blue-700 mb-1">
                     <Calendar className="w-4 h-4" />
                     <span className="text-xs font-medium">Period</span>
                   </div>
-                  <div className="text-sm font-bold text-blue-900">
+                  <div className="text-sm font-semibold text-blue-900">
                     {dateText(contract.startDate, 'en-US', { month: 'short', year: 'numeric' })}
                   </div>
                   <div className="text-xs text-blue-700">
@@ -385,24 +385,24 @@ export default function ContractsPage() {
                 </div>
 
                 {/* Invoiced */}
-                <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3">
-                  <div className="flex items-center gap-1 text-purple-700 mb-1">
-                    <DollarSign className="w-4 h-4" />
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <div className="flex items-center gap-1 text-gray-600 mb-1">
+                    <DollarSign className="h-4 w-4 text-gray-400" />
                     <span className="text-xs font-medium">Invoiced</span>
                   </div>
-                  <div className="text-2xl font-bold text-purple-900">
+                  <div className="text-xl font-semibold text-gray-900">
                     ${((Number(contract.totalInvoiced) || 0) / 1000).toFixed(0)}K
                   </div>
-                  <div className="text-xs text-purple-700">
+                  <div className="text-xs text-gray-600">
                     {percentText(contract.totalInvoiced, contract.value, 0)}% of total
                   </div>
                 </div>
 
                 {/* Outstanding */}
-                <div className={`bg-gradient-to-br rounded-lg p-3 ${
+                <div className={`rounded-lg p-3 ${
                   contract.outstandingAmount > 0
-                    ? 'from-red-50 to-red-100'
-                    : 'from-gray-50 to-gray-100'
+                    ? 'bg-red-50'
+                    : 'bg-gray-50'
                 }`}>
                   <div className={`flex items-center gap-1 mb-1 ${
                     contract.outstandingAmount > 0 ? 'text-red-700' : 'text-gray-700'
@@ -410,7 +410,7 @@ export default function ContractsPage() {
                     <AlertCircle className="w-4 h-4" />
                     <span className="text-xs font-medium">Outstanding</span>
                   </div>
-                  <div className={`text-2xl font-bold ${
+                  <div className={`text-xl font-semibold ${
                     contract.outstandingAmount > 0 ? 'text-red-900' : 'text-gray-900'
                   }`}>
                     ${((Number(contract.outstandingAmount) || 0) / 1000).toFixed(1)}K
@@ -423,12 +423,12 @@ export default function ContractsPage() {
                 </div>
 
                 {/* Next Invoice */}
-                <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3">
+                <div className="bg-white border border-gray-200 rounded-lg p-3">
                   <div className="flex items-center gap-1 text-orange-700 mb-1">
                     <Calendar className="w-4 h-4" />
                     <span className="text-xs font-medium">Next Invoice</span>
                   </div>
-                  <div className="text-sm font-bold text-orange-900">
+                  <div className="text-sm font-semibold text-orange-900">
                     {contract.nextInvoiceDate
                       ? dateText(contract.nextInvoiceDate, 'en-US', { month: 'short', day: 'numeric' })
                       : 'N/A'}
@@ -439,7 +439,7 @@ export default function ContractsPage() {
                 </div>
 
                 {/* Assigned To */}
-                <div className="bg-gradient-to-br from-teal-50 to-teal-100 rounded-lg p-3">
+                <div className="bg-white border border-gray-200 rounded-lg p-3">
                   <div className="flex items-center gap-1 text-teal-700 mb-1">
                     <User className="w-4 h-4" />
                     <span className="text-xs font-medium">Assigned To</span>
@@ -450,7 +450,7 @@ export default function ContractsPage() {
               </div>
 
               {/* Additional Details */}
-              <div className="grid grid-cols-3 gap-2 mb-2 pt-4 border-t border-gray-100">
+              <div className="grid grid-cols-3 gap-2 mb-2 pt-3 border-t border-gray-100">
                 <div>
                   <div className="text-xs text-gray-600 mb-1">Payment Terms</div>
                   <div className="text-sm font-medium text-gray-900">{contract.paymentTerms}</div>
@@ -468,7 +468,7 @@ export default function ContractsPage() {
               </div>
 
               {/* Tags */}
-              <div className="flex flex-wrap gap-2 mb-3">
+              <div className="flex flex-wrap gap-2 mb-2">
                 {(contract.tags ?? []).map((tag, index) => (
                   <span key={index} className="px-2 py-1 bg-blue-50 text-blue-700 rounded text-xs">
                     {tag}
@@ -478,7 +478,7 @@ export default function ContractsPage() {
 
               {/* Timeline */}
               {contract.status === 'active' && (
-                <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-3 border border-blue-200">
+                <div className="bg-white rounded-lg p-3 border border-gray-200">
                   <div className="flex items-center justify-between text-xs mb-2">
                     <span className="text-gray-600">Contract Progress</span>
                     <span className="font-medium text-gray-900">
@@ -488,7 +488,7 @@ export default function ContractsPage() {
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-2">
                     <div
-                      className="bg-gradient-to-r from-blue-500 to-purple-500 h-2 rounded-full"
+                      className="bg-primary-600 h-2 rounded-full"
                       style={{
                         width: `${((new Date().getTime() - new Date(contract.startDate).getTime()) /
                                 (new Date(contract.endDate).getTime() - new Date(contract.startDate).getTime()) * 100).toFixed(0)}%`
@@ -503,7 +503,7 @@ export default function ContractsPage() {
                 </div>
               )}
 
-              <div className="mt-4 pt-4 border-t border-gray-100 text-xs text-gray-500">
+              <div className="mt-3 pt-3 border-t border-gray-100 text-xs text-gray-500">
                 Created: {dateText(contract.createdDate)}
               </div>
             </div>
@@ -512,9 +512,9 @@ export default function ContractsPage() {
       </div>
 
       {filteredContracts.length === 0 && (
-        <div className="text-center py-12 bg-white rounded-lg border border-gray-200">
-          <FileText className="w-16 h-16 text-gray-400 mb-2" />
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No contracts found</h3>
+        <div className="text-center py-6 bg-white rounded-lg border border-gray-200">
+          <FileText className="w-5 h-5 text-gray-400 mb-2" />
+          <h3 className="text-sm font-medium text-gray-900 mb-2">No contracts found</h3>
           <p className="text-gray-600">Try adjusting your search or filters</p>
         </div>
       )}

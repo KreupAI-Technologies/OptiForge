@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { use, useState } from 'react';
 import Link from 'next/link';
@@ -28,9 +30,9 @@ function Field({ label, value }: { label: string; value: unknown }) {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-lg bg-white p-4 shadow-sm">
-      <h3 className="mb-3 font-semibold text-gray-900">{title}</h3>
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">{children}</div>
+    <div className="rounded-lg bg-white p-3">
+      <h3 className="mb-2 font-semibold text-gray-900">{title}</h3>
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-3">{children}</div>
     </div>
   );
 }
@@ -79,42 +81,42 @@ export default function ViewCarrierPage({ params: paramsPromise }: { params: Pro
   });
 
   return (
-    <div className="space-y-4 p-4">
+    <div className="p-3 space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <button onClick={() => router.push('/logistics/carriers')} className="rounded-lg p-2 hover:bg-gray-100" aria-label="Back">
-            <ArrowLeft className="h-5 w-5" />
-          </button>
-          <Truck className="h-7 w-7 text-orange-600" />
+          <Button variant="ghost" size="icon" onClick={() => router.push('/logistics/carriers')} aria-label="Back">
+            <ArrowLeft />
+          </Button>
+          <Truck className="h-4 w-4 text-orange-600" />
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">{c ? str(c.companyName) : 'Carrier'}</h1>
+            <h1 className="text-xl font-semibold text-gray-900">{c ? str(c.companyName) : 'Carrier'}</h1>
             {c && <p className="text-sm text-gray-500">{str(c.companyCode)} · {str(c.companyType)} · {str(c.status)}</p>}
           </div>
         </div>
         {c && (
           <div className="flex items-center gap-2">
-            <button onClick={toggle} disabled={busy || c.status === 'Blacklisted'} className="flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm hover:bg-gray-50 disabled:opacity-50">
-              <Power className="h-4 w-4" /> {active ? 'Deactivate' : 'Activate'}
-            </button>
-            <Link href={`/logistics/carriers/edit/${id}`} className="flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm hover:bg-gray-50">
-              <Edit2 className="h-4 w-4" /> Edit
+            <Button variant="outline" onClick={toggle} disabled={busy || c.status === 'Blacklisted'}>
+              <Power /> {active ? 'Deactivate' : 'Activate'}
+            </Button>
+            <Link href={`/logistics/carriers/edit/${id}`} className={buttonVariants({ variant: 'outline' })}>
+              <Edit2 /> Edit
             </Link>
             {confirmDelete ? (
               <>
-                <button onClick={remove} disabled={busy} className="rounded-lg bg-red-600 px-3 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50">Confirm delete</button>
-                <button onClick={() => setConfirmDelete(false)} className="rounded-lg px-3 py-2 text-sm text-gray-600 hover:bg-gray-100">Cancel</button>
+                <Button variant="destructive" onClick={remove} disabled={busy}>Confirm delete</Button>
+                <Button variant="ghost" onClick={() => setConfirmDelete(false)}>Cancel</Button>
               </>
             ) : (
-              <button onClick={() => setConfirmDelete(true)} className="flex items-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-sm text-red-700 hover:bg-red-50">
-                <Trash2 className="h-4 w-4" /> Delete
-              </button>
+              <Button variant="outline" onClick={() => setConfirmDelete(true)} className="text-red-700">
+                <Trash2 /> Delete
+              </Button>
             )}
           </div>
         )}
       </div>
       {actionError && <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{actionError}</div>}
 
-      <div className="flex gap-4 border-b border-gray-200">
+      <div className="flex gap-3 border-b border-gray-200">
         {(['overview', 'shipments', 'performance', 'activity'] as Tab[]).map((t) => (
           <button key={t} onClick={() => setTab(t)} className={`border-b-2 px-1 py-2 text-sm font-medium capitalize ${tab === t ? 'border-orange-600 text-orange-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
             {t}{t === 'shipments' && data ? ` (${shipments.length})` : ''}
@@ -134,7 +136,7 @@ export default function ViewCarrierPage({ params: paramsPromise }: { params: Pro
         onRetry={retry}
       >
         {c && tab === 'overview' && (
-          <div className="space-y-4">
+          <div className="space-y-2">
             <Section title="Contact">
               <Field label="Contact person" value={c.contactPersonName} />
               <Field label="Designation" value={c.contactPersonDesignation} />
@@ -179,40 +181,40 @@ export default function ViewCarrierPage({ params: paramsPromise }: { params: Pro
         )}
 
         {tab === 'shipments' && (
-          <div className="overflow-x-auto rounded-lg bg-white shadow-sm">
-            <table className="min-w-full text-sm">
-              <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500">
+          <div className="overflow-x-auto rounded-lg bg-white">
+            <DataGrid>
+              <thead className="text-gray-500">
                 <tr>
-                  <th className="px-3 py-2">Shipment</th>
-                  <th className="px-3 py-2">Route</th>
-                  <th className="px-3 py-2">Status</th>
-                  <th className="px-3 py-2">Dispatched</th>
-                  <th className="px-3 py-2">Planned / delivered</th>
-                  <th className="px-3 py-2 text-right">Freight</th>
+                  <th>Shipment</th>
+                  <th>Route</th>
+                  <th>Status</th>
+                  <th>Dispatched</th>
+                  <th>Planned / delivered</th>
+                  <th className="text-right">Freight</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody>
                 {shipments.map((s) => (
-                  <tr key={s.id} className="hover:bg-gray-50">
-                    <td className="px-3 py-2">
+                  <tr key={s.id}>
+                    <td>
                       <Link href={`/logistics/shipping/view/${s.id}`} className="font-medium text-blue-600 hover:underline">{s.shipmentNumber}</Link>
                       {s.trackingNumber ? <div className="text-xs text-gray-500">{s.trackingNumber}</div> : null}
                     </td>
-                    <td className="px-3 py-2">{str(s.originCity ?? s.originName)} → {str(s.destinationCity ?? s.destinationName)}</td>
-                    <td className="px-3 py-2">{s.status}</td>
-                    <td className="px-3 py-2">{date(s.dispatchedDate)}</td>
-                    <td className="px-3 py-2">{date(s.plannedDeliveryDate)} / {date(s.actualDeliveryDate)}</td>
-                    <td className="px-3 py-2 text-right">{s.freightCharges != null ? money(Number(s.freightCharges)) : '—'}</td>
+                    <td>{str(s.originCity ?? s.originName)} → {str(s.destinationCity ?? s.destinationName)}</td>
+                    <td>{s.status}</td>
+                    <td>{date(s.dispatchedDate)}</td>
+                    <td>{date(s.plannedDeliveryDate)} / {date(s.actualDeliveryDate)}</td>
+                    <td className="text-right">{s.freightCharges != null ? money(Number(s.freightCharges)) : '—'}</td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         )}
 
         {tab === 'performance' && perf && (
-          <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <div className="space-y-2">
+            <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
               <StatCard label="On-time" value={perf.onTimeRate == null ? '—' : `${perf.onTimeRate}%`} tone="text-green-600" />
               <StatCard label="Delivered (measured)" value={`${perf.delivered} (${perf.measured})`} />
               <StatCard label="Late" value={perf.late} tone={perf.late ? 'text-red-600' : 'text-gray-900'} />
@@ -223,7 +225,7 @@ export default function ViewCarrierPage({ params: paramsPromise }: { params: Pro
               <StatCard label="Rating" value={perf.performanceRating != null ? <span className="inline-flex items-center gap-1">{Number(perf.performanceRating).toFixed(1)} <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" /></span> : '—'} />
             </div>
             {c && (c.expectedOnTimeRate != null || c.guaranteedDeliveryDays != null) && (
-              <div className="rounded-lg bg-white p-4 text-sm shadow-sm">
+              <div className="rounded-lg bg-white p-3 text-sm">
                 <h3 className="mb-2 font-semibold text-gray-900">Against the SLA</h3>
                 <p>Expected on-time: {str(c.expectedOnTimeRate)}% · actual: {perf.onTimeRate == null ? 'not measured yet' : `${perf.onTimeRate}%`}</p>
                 <p>Guaranteed delivery: {str(c.guaranteedDeliveryDays)} days · average transit: {perf.avgTransitDays == null ? 'not measured yet' : `${perf.avgTransitDays} days`}</p>
@@ -233,7 +235,7 @@ export default function ViewCarrierPage({ params: paramsPromise }: { params: Pro
         )}
 
         {tab === 'activity' && (
-          <ul className="divide-y divide-gray-100 rounded-lg bg-white shadow-sm">
+          <ul className="divide-y divide-gray-100 rounded-lg bg-white">
             {carrierActivity(c, shipments).map((e, i) => (
               <li key={i} className="flex justify-between gap-3 px-4 py-2 text-sm">
                 <span className="text-gray-900">{e.text}</span>

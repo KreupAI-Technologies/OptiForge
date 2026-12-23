@@ -17,6 +17,6 @@ const TONE_BY_STAGE: Record<ExitStage, string> = {
 };
 
 export function StageBadge({ stage }: { stage: ExitStage }) {
-  return <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${TONE[TONE_BY_STAGE[stage]]}`}>{STAGE_LABEL[stage]}</span>;
+  return <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${TONE[TONE_BY_STAGE[stage]]}`}>{STAGE_LABEL[stage]}</span>;
 }
 

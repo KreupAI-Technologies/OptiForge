@@ -6,11 +6,10 @@ import { projectManagementService } from '@/services/ProjectManagementService';
 import { uploadPmDocument } from '@/components/project-management/upload-pm-document';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { Upload, Image as ImageIcon, X, ArrowLeft, Eye, Check } from 'lucide-react';
+import { Upload, Image as ImageIcon, X, ArrowLeft, Eye } from 'lucide-react';
 
 export default function UploadRendersPage() {
   const router = useRouter();
@@ -70,13 +69,13 @@ export default function UploadRendersPage() {
   };
 
   return (
-    <div className="w-full py-2 space-y-3">
-      <div className="flex items-center gap-2 mb-3">
+    <div className="p-3 space-y-3">
+      <div className="flex items-center gap-2 mb-2">
         <Button variant="ghost" onClick={() => router.back()} className="p-0 hover:bg-transparent">
-          <ArrowLeft className="w-6 h-6 text-gray-600" />
+          <ArrowLeft className="w-4 h-4 text-gray-600" />
         </Button>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Upload 3D Renders</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Upload 3D Renders</h1>
           <p className="text-sm text-gray-500">Submit 3D visualizations and walkthroughs for client approval</p>
         </div>
       </div>
@@ -162,19 +161,19 @@ export default function UploadRendersPage() {
                       />
                     ) : (
                       <div className="absolute inset-0 flex items-center justify-center bg-gray-50">
-                        <ImageIcon className="w-8 h-8 text-gray-400" />
+                        <ImageIcon className="w-5 h-5 text-gray-400" />
                       </div>
                     )}
 
-                    <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-40 transition-all flex items-center justify-center opacity-0 group-hover:opacity-100 gap-2">
-                      <Button variant="outline" size="sm" className="h-8 w-8 p-0 rounded-full" onClick={() => setPreviewFile(file)}>
+                    <div className="absolute inset-0 bg-gray-950/40 flex items-center justify-center opacity-0 group-hover:opacity-100 gap-2">
+                      <Button variant="outline" size="sm" className="w-8 p-0" onClick={() => setPreviewFile(file)}>
                         <Eye className="w-4 h-4" />
                       </Button>
-                      <Button variant="destructive" size="sm" className="h-8 w-8 p-0 rounded-full" onClick={() => removeFile(index)}>
+                      <Button variant="destructive" size="sm" className="w-8 p-0" onClick={() => removeFile(index)}>
                         <X className="w-4 h-4" />
                       </Button>
                     </div>
-                    <div className="absolute bottom-0 left-0 right-0 bg-black bg-opacity-60 p-2">
+                    <div className="absolute bottom-0 left-0 right-0 bg-gray-950/40 p-2">
                       <p className="text-xs text-white truncate">{file.name}</p>
                     </div>
                   </div>
@@ -188,8 +187,8 @@ export default function UploadRendersPage() {
                     accept="image/*,video/*"
                     onChange={handleFileChange}
                   />
-                  <div className="p-2 bg-blue-50 rounded-full">
-                    <Upload className="w-5 h-5 text-blue-600" />
+                  <div className="flex-shrink-0 text-gray-400">
+                    <Upload className="h-4 w-4" />
                   </div>
                   <span className="text-xs font-medium text-gray-600">Add Images</span>
                 </label>
@@ -202,14 +201,14 @@ export default function UploadRendersPage() {
               )}
             </CardContent>
             {uploadError && (
-              <div className="mx-6 mb-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{uploadError}</div>
+              <div className="mx-3 mb-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{uploadError}</div>
             )}
-            <div className="p-6 border-t bg-gray-50 rounded-b-lg flex justify-end gap-3">
+            <div className="p-3 border-t bg-gray-50 rounded-b-lg flex justify-end gap-3">
               <Button variant="outline" onClick={() => setFiles([])}>Clear Gallery</Button>
               <Button
                 onClick={handleSubmit}
                 disabled={files.length === 0 || !project || !viewType || isUploading}
-                className="bg-blue-600 hover:bg-blue-700"
+                
               >
                 {isUploading ? 'Uploading...' : 'Submit Renders'}
               </Button>
@@ -220,16 +219,16 @@ export default function UploadRendersPage() {
 
       {/* Image Preview Modal */}
       {previewFile && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3">
-          <div className={`bg-white rounded-lg shadow-xl flex flex-col transition-all duration-200 ${isMaximized ? 'w-full h-full' : 'w-full  h-[85vh]'}`}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className={`bg-white rounded-lg flex flex-col ${isMaximized ? 'w-full h-full' : 'w-full  h-[85vh]'}`}>
             <div className="flex items-center justify-between p-3 border-b">
-              <h3 className="text-lg font-semibold">{previewFile.name}</h3>
+              <h3 className="text-sm font-semibold">{previewFile.name}</h3>
               <div className="flex items-center gap-2">
                 <Button variant="ghost" size="sm" onClick={() => setIsMaximized(!isMaximized)}>
                   {isMaximized ? 'Minimize' : 'Maximize'}
                 </Button>
                 <Button variant="ghost" size="sm" onClick={() => setPreviewFile(null)}>
-                  <X className="w-5 h-5" />
+                  <X className="w-4 h-4" />
                 </Button>
               </div>
             </div>

@@ -1,7 +1,8 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useState } from 'react'
-import { X, ShoppingCart, AlertTriangle, CheckCircle, Calendar, User, FileText, Send } from 'lucide-react'
+import { X, ShoppingCart, AlertTriangle, CheckCircle, Calendar, User, Send } from 'lucide-react';
 
 interface Material {
   itemCode: string
@@ -59,27 +60,27 @@ export function PurchaseRequisitionModal({ isOpen, onClose, materials, woNumber,
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3" onClick={onClose}>
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3" onClick={onClose}>
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
-        <div className="bg-gradient-to-r from-orange-600 to-red-700 text-white px-3 py-2 flex items-center justify-between sticky top-0 z-10">
+        <div className="px-3 py-2 flex items-center justify-between sticky top-0 z-10 bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <ShoppingCart className="h-6 w-6" />
+            <ShoppingCart className="h-4 w-4" />
             <div>
-              <h2 className="text-xl font-semibold">Create Purchase Requisition</h2>
-              <p className="text-sm text-orange-100">For Work Order: {woNumber}</p>
+              <h2 className="text-base font-semibold">Create Purchase Requisition</h2>
+              <p className="text-sm text-gray-600">For Work Order: {woNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-orange-700 p-1 rounded">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-orange-700 p-1 rounded">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           {/* Alert */}
-          <div className="mb-3 bg-orange-50 border-l-4 border-orange-500 p-3">
+          <div className="mb-2 bg-orange-50 border border-orange-200 p-3">
             <div className="flex">
-              <AlertTriangle className="h-5 w-5 text-orange-600" />
+              <AlertTriangle className="h-4 w-4 text-orange-600" />
               <div className="ml-3">
                 <p className="text-sm font-medium text-orange-800">Material Shortage Detected</p>
                 <p className="text-xs text-orange-700 mt-1">
@@ -91,7 +92,7 @@ export function PurchaseRequisitionModal({ isOpen, onClose, materials, woNumber,
 
           {/* PR Details */}
           <div className="mb-3">
-            <h3 className="text-sm font-semibold text-gray-900 mb-3">Purchase Requisition Details</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Purchase Requisition Details</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div>
                 <label className="block text-xs font-medium text-gray-700 mb-1">PR Number</label>
@@ -100,7 +101,7 @@ export function PurchaseRequisitionModal({ isOpen, onClose, materials, woNumber,
                   value={prFormData.prNumber}
                   placeholder="Assigned on save"
                   disabled
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-600 text-sm"
+                  className="h-8 w-full bg-gray-100 text-gray-600 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -109,12 +110,12 @@ export function PurchaseRequisitionModal({ isOpen, onClose, materials, woNumber,
                   Requested By <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
-                  <User className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                   <input
                     type="text"
                     value={prFormData.requestedBy}
                     onChange={(e) => setPrFormData({ ...prFormData, requestedBy: e.target.value })}
-                    className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                    className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                     placeholder="Your name"
                   />
                 </div>
@@ -126,7 +127,7 @@ export function PurchaseRequisitionModal({ isOpen, onClose, materials, woNumber,
                   type="text"
                   value={prFormData.department}
                   onChange={(e) => setPrFormData({ ...prFormData, department: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -135,12 +136,12 @@ export function PurchaseRequisitionModal({ isOpen, onClose, materials, woNumber,
                   Required Date <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
-                  <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                   <input
                     type="date"
                     value={prFormData.requiredDate}
                     onChange={(e) => setPrFormData({ ...prFormData, requiredDate: e.target.value })}
-                    className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                    className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -150,7 +151,7 @@ export function PurchaseRequisitionModal({ isOpen, onClose, materials, woNumber,
                 <select
                   value={prFormData.priority}
                   onChange={(e) => setPrFormData({ ...prFormData, priority: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="low">Low</option>
                   <option value="medium">Medium</option>
@@ -165,7 +166,7 @@ export function PurchaseRequisitionModal({ isOpen, onClose, materials, woNumber,
                   type="text"
                   value={prFormData.justification}
                   onChange={(e) => setPrFormData({ ...prFormData, justification: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -173,8 +174,7 @@ export function PurchaseRequisitionModal({ isOpen, onClose, materials, woNumber,
 
           {/* Items */}
           <div className="mb-3">
-            <h3 className="text-sm font-semibold text-gray-900 mb-3 flex items-center">
-              <FileText className="h-4 w-4 mr-2 text-orange-600" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
               Items to Procure ({(prFormData.items ?? []).length})
             </h3>
 
@@ -188,7 +188,7 @@ export function PurchaseRequisitionModal({ isOpen, onClose, materials, woNumber,
                         type="text"
                         value={item.itemCode}
                         disabled
-                        className="w-full px-2 py-1.5 border border-gray-300 rounded text-sm bg-gray-100 text-gray-600"
+                        className="h-8 w-full bg-gray-100 text-gray-600 rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
 
@@ -198,7 +198,7 @@ export function PurchaseRequisitionModal({ isOpen, onClose, materials, woNumber,
                         type="text"
                         value={item.description}
                         disabled
-                        className="w-full px-2 py-1.5 border border-gray-300 rounded text-sm bg-gray-100 text-gray-600"
+                        className="h-8 w-full bg-gray-100 text-gray-600 rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
 
@@ -208,7 +208,7 @@ export function PurchaseRequisitionModal({ isOpen, onClose, materials, woNumber,
                         type="number"
                         value={item.requiredQty}
                         onChange={(e) => updateItem(index, 'requiredQty', e.target.value)}
-                        className="w-full px-2 py-1.5 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
 
@@ -218,7 +218,7 @@ export function PurchaseRequisitionModal({ isOpen, onClose, materials, woNumber,
                         type="text"
                         value={item.uom}
                         disabled
-                        className="w-full px-2 py-1.5 border border-gray-300 rounded text-xs bg-gray-100 text-gray-600"
+                        className="h-8 w-full bg-gray-100 text-gray-600 rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
 
@@ -228,7 +228,7 @@ export function PurchaseRequisitionModal({ isOpen, onClose, materials, woNumber,
                         type="number"
                         value={item.estimatedCost}
                         onChange={(e) => updateItem(index, 'estimatedCost', e.target.value)}
-                        className="w-full px-2 py-1.5 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="0"
                       />
                     </div>
@@ -239,7 +239,7 @@ export function PurchaseRequisitionModal({ isOpen, onClose, materials, woNumber,
                         type="text"
                         value={item.preferredSupplier}
                         onChange={(e) => updateItem(index, 'preferredSupplier', e.target.value)}
-                        className="w-full px-2 py-1.5 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Supplier name or code"
                       />
                     </div>
@@ -250,7 +250,7 @@ export function PurchaseRequisitionModal({ isOpen, onClose, materials, woNumber,
                         type="text"
                         value={item.notes}
                         onChange={(e) => updateItem(index, 'notes', e.target.value)}
-                        className="w-full px-2 py-1.5 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Any special requirements"
                       />
                     </div>
@@ -261,19 +261,19 @@ export function PurchaseRequisitionModal({ isOpen, onClose, materials, woNumber,
           </div>
 
           {/* Total Cost */}
-          <div className="mb-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
+          <div className="mb-2 rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex justify-between items-center">
               <span className="text-sm font-semibold text-gray-900">Total Estimated Procurement Cost:</span>
-              <span className="text-xl font-bold text-blue-900">
+              <span className="text-xl font-semibold text-gray-900">
                 ₹{calculateTotalEstimatedCost().toLocaleString('en-IN')}
               </span>
             </div>
           </div>
 
           {/* Info */}
-          <div className="mb-3 bg-green-50 border border-green-200 rounded-lg p-3">
+          <div className="mb-2 bg-green-50 border border-green-200 rounded-lg p-3">
             <div className="flex items-start">
-              <CheckCircle className="h-5 w-5 text-green-600 mt-0.5" />
+              <CheckCircle className="h-4 w-4 text-green-600 mt-0.5" />
               <div className="ml-3">
                 <p className="text-xs font-medium text-green-800">Automatic Material Reservation</p>
                 <p className="text-xs text-green-700 mt-1">
@@ -284,22 +284,21 @@ export function PurchaseRequisitionModal({ isOpen, onClose, materials, woNumber,
           </div>
 
           {/* Actions */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t">
-            <button
+          <div className="flex items-center justify-end gap-3 pt-3 border-t">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-6 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleSubmit}
               disabled={!prFormData.requestedBy || !prFormData.requiredDate}
-              className="px-6 py-2 text-white bg-orange-600 rounded-lg hover:bg-orange-700 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <Send className="h-4 w-4" />
+              <Send />
               Submit PR for Approval
-            </button>
+            </Button>
           </div>
         </div>
       </div>

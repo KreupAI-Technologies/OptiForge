@@ -50,13 +50,13 @@ export function TrainingDataPage({
   }, [refresh]);
 
   return (
-    <div className="min-h-screen bg-gray-900 p-6 space-y-4">
+    <div className="min-h-screen  p-3 space-y-2">
       <div>
-        <h1 className="text-2xl font-bold text-white">{title}</h1>
-        <p className="text-gray-400">{subtitle}</p>
+        <h1 className="text-xl font-semibold text-gray-900">{title}</h1>
+        <p className="text-gray-600">{subtitle}</p>
       </div>
-      {error && <div className="rounded-lg border border-red-900 bg-red-900/30 px-4 py-2 text-sm text-red-300">{error}</div>}
-      {loading ? <p className="text-sm text-gray-400">Loading…</p> : children({ programs, batches, enrollments, refresh })}
+      {error && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
+      {loading ? <p className="text-sm text-gray-600">Loading…</p> : children({ programs, batches, enrollments, refresh })}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { ArrowLeft, TrendingUp, Calendar, Package, DollarSign, BarChart3, AlertTriangle, CheckCircle, Activity } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -96,25 +97,26 @@ export default function ForecastPage() {
   const avgConfidence = categoryForecasts.length > 0 ? categoryForecasts.reduce((sum, cat) => sum + (Number(cat.confidence) || 0), 0) / (categoryForecasts.length || 1) : 0
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {/* Inline Header */}
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="h-5 w-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Sales Forecast</h1>
-            <p className="text-sm text-gray-600 mt-1">AI-powered sales predictions for kitchen products</p>
+            <h1 className="text-xl font-semibold text-gray-900">Sales Forecast</h1>
+            <p className="text-sm text-gray-600 mt-1">Sales predictions for kitchen products</p>
           </div>
         </div>
         <select
           value={forecastPeriod}
           onChange={(e) => setForecastPeriod(e.target.value)}
-          className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
+          className="h-8 rounded border border-gray-300 px-2 text-sm"
         >
           <option value="1month">Next Month</option>
           <option value="3months">Next 3 Months</option>
@@ -124,13 +126,13 @@ export default function ForecastPage() {
       </div>
 
       {/* Key Forecast Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-5 text-white shadow-lg">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm font-medium text-blue-100">Next Month Forecast</p>
-            <Calendar className="h-5 w-5 text-blue-200" />
+            <p className="text-sm font-medium text-gray-600">Next Month Forecast</p>
+            <Calendar className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-3xl font-bold">₹{nextMonthForecast ? ((Number(nextMonthForecast.forecastRevenue) || 0) / 100000).toFixed(1) : '0'}L</p>
+          <p className="text-xl font-semibold">₹{nextMonthForecast ? ((Number(nextMonthForecast.forecastRevenue) || 0) / 100000).toFixed(1) : '0'}L</p>
           <div className="flex items-center gap-2 mt-2">
             <div className="flex items-center gap-1">
               {getTrendIcon(nextMonthForecast?.trend || 'stable')}
@@ -139,44 +141,44 @@ export default function ForecastPage() {
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-5 text-white shadow-lg">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm font-medium text-green-100">Q4 2025 Forecast</p>
-            <DollarSign className="h-5 w-5 text-green-200" />
+            <p className="text-sm font-medium text-gray-600">Q4 2025 Forecast</p>
+            <DollarSign className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-3xl font-bold">₹{(totalForecastRevenue / 10000000).toFixed(2)}Cr</p>
+          <p className="text-xl font-semibold">₹{(totalForecastRevenue / 10000000).toFixed(2)}Cr</p>
           <div className="flex items-center gap-1 mt-2">
             <TrendingUp className="h-4 w-4" />
             <span className="text-sm">{overallGrowth.toFixed(1)}% growth</span>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-5 text-white shadow-lg">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm font-medium text-purple-100">Avg Confidence</p>
-            <BarChart3 className="h-5 w-5 text-purple-200" />
+            <p className="text-sm font-medium text-gray-600">Avg Confidence</p>
+            <BarChart3 className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-3xl font-bold">{avgConfidence.toFixed(0)}%</p>
+          <p className="text-xl font-semibold">{avgConfidence.toFixed(0)}%</p>
           <div className="flex items-center gap-1 mt-2">
             <CheckCircle className="h-4 w-4" />
             <span className="text-sm">High accuracy</span>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg p-5 text-white shadow-lg">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm font-medium text-orange-100">Risk Alert</p>
-            <AlertTriangle className="h-5 w-5 text-orange-200" />
+            <p className="text-sm font-medium text-gray-600">Risk Alert</p>
+            <AlertTriangle className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-3xl font-bold">{categoryForecasts.filter(c => c.risk === 'high').length}</p>
-          <p className="text-xs text-orange-100 mt-2">Categories need attention</p>
+          <p className="text-xl font-semibold">{categoryForecasts.filter(c => c.risk === 'high').length}</p>
+          <p className="text-xs text-gray-600 mt-2">Categories need attention</p>
         </div>
       </div>
 
       {/* Monthly Forecast Trend */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-lg font-semibold text-gray-900">Monthly Revenue Forecast (₹ Lakhs)</h2>
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
+        <div className="flex items-center justify-between mb-2">
+          <h2 className="text-base font-semibold text-gray-900">Monthly Revenue Forecast (₹ Lakhs)</h2>
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-2">
               <div className="w-3 h-3 rounded-full bg-blue-500"></div>
@@ -209,7 +211,7 @@ export default function ForecastPage() {
                     {data.forecastOrders} orders
                   </div>
                   <div className="w-24">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${
                       data.confidence >= 85 ? 'bg-green-100 text-green-700' :
                       data.confidence >= 75 ? 'bg-yellow-100 text-yellow-700' :
                       'bg-orange-100 text-orange-700'
@@ -241,33 +243,33 @@ export default function ForecastPage() {
       </div>
 
       {/* Category Forecasts */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-lg font-semibold text-gray-900">Category-wise Forecast Analysis</h2>
-          <Package className="h-5 w-5 text-gray-600" />
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
+        <div className="flex items-center justify-between mb-2">
+          <h2 className="text-base font-semibold text-gray-900">Category-wise Forecast Analysis</h2>
+          <Package className="h-4 w-4 text-gray-600" />
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
           {categoryForecasts.map((forecast) => (
-            <div key={forecast.category} className="border border-gray-200 rounded-lg p-5 hover:shadow-md transition-shadow">
+            <div key={forecast.category} className="border border-gray-200 rounded-lg p-3">
               {/* Header */}
               <div className="flex items-start justify-between mb-2">
                 <div>
                   <h3 className="font-semibold text-gray-900">{forecast.category}</h3>
-                  <span className={`inline-block mt-2 px-3 py-1 rounded-full text-xs font-medium border ${getRiskColor(forecast.risk)}`}>
+                  <span className={`inline-block mt-2 px-1.5 py-0.5 rounded text-xs font-medium border ${getRiskColor(forecast.risk)}`}>
                     {(forecast.risk ?? '').toUpperCase()} RISK
                   </span>
                 </div>
                 <div className="text-right">
                   <div className={`flex items-center gap-1 justify-end ${forecast.growth >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                    {forecast.growth >= 0 ? <TrendingUp className="h-5 w-5" /> : <TrendingUp className="h-5 w-5 rotate-180" />}
-                    <span className="font-bold text-lg">{Math.abs(forecast.growth)}%</span>
+                    {forecast.growth >= 0 ? <TrendingUp className="h-4 w-4" /> : <TrendingUp className="h-4 w-4 rotate-180" />}
+                    <span className="font-semibold text-base">{Math.abs(forecast.growth)}%</span>
                   </div>
                   <span className="text-xs text-gray-600">Growth</span>
                 </div>
               </div>
 
               {/* Current vs Forecast */}
-              <div className="grid grid-cols-2 gap-3 mb-2">
+              <div className="grid grid-cols-2 gap-2 mb-2">
                 <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
                   <p className="text-xs text-blue-700 mb-1">Current Sales</p>
                   <p className="font-semibold text-blue-900">₹{((Number(forecast.currentSales) || 0) / 100000).toFixed(2)}L</p>
@@ -314,10 +316,10 @@ export default function ForecastPage() {
       </div>
 
       {/* Forecast Accuracy */}
-      <div className="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-lg border border-indigo-200 p-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="flex items-start gap-2">
-          <div className="p-3 bg-indigo-100 rounded-lg">
-            <BarChart3 className="h-8 w-8 text-indigo-600" />
+          <div className="flex-shrink-0 text-gray-400">
+            <BarChart3 className="h-4 w-4" />
           </div>
           <div className="flex-1">
             <h3 className="font-semibold text-indigo-900 mb-2">Forecast Model Information</h3>
@@ -335,7 +337,7 @@ export default function ForecastPage() {
                 <p className="font-semibold text-indigo-900">Oct 20, 2025</p>
               </div>
             </div>
-            <div className="mt-4 p-3 bg-white rounded-lg border border-indigo-200">
+            <div className="mt-3 p-3 bg-white rounded-lg border border-gray-200">
               <p className="text-sm text-indigo-700">
                 <strong>Note:</strong> Forecasts are based on historical sales patterns, seasonal trends, market conditions, and economic indicators.
                 Actual results may vary based on external factors such as competition, market dynamics, and unforeseen events.

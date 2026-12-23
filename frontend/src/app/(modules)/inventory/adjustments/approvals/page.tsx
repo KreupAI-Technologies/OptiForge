@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { inventoryService } from '@/services/InventoryService';
@@ -14,7 +16,6 @@ import {
   TrendingUp,
   TrendingDown,
   AlertCircle,
-  MessageSquare
 } from 'lucide-react';
 
 interface ApprovalItem {
@@ -229,12 +230,11 @@ export default function AdjustmentApprovalsPage() {
   });
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
-            <CheckCircle className="w-8 h-8 text-blue-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
             <span>Adjustment Approvals</span>
           </h1>
           <p className="text-gray-600 mt-1">Review and approve inventory adjustments</p>
@@ -242,69 +242,69 @@ export default function AdjustmentApprovalsPage() {
       </div>
 
       {isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading adjustment approvals…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {!isLoading && !loadError && approvals.length === 0 && (
-        <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No adjustments awaiting review.
         </div>
       )}
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Clock className="w-8 h-8 text-yellow-600" />
-            <span className="text-2xl font-bold text-yellow-900">{totalPending}</span>
+            <Clock className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{totalPending}</span>
           </div>
-          <div className="text-sm font-medium text-yellow-700">Pending Approval</div>
-          <div className="text-xs text-yellow-600 mt-1">Awaiting Action</div>
+          <div className="text-sm font-medium text-gray-600">Pending Approval</div>
+          <div className="text-xs text-gray-600 mt-1">Awaiting Action</div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Eye className="w-8 h-8 text-blue-600" />
-            <span className="text-2xl font-bold text-blue-900">{underReview}</span>
+            <Eye className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{underReview}</span>
           </div>
-          <div className="text-sm font-medium text-blue-700">Under Review</div>
-          <div className="text-xs text-blue-600 mt-1">In Progress</div>
+          <div className="text-sm font-medium text-gray-600">Under Review</div>
+          <div className="text-xs text-gray-600 mt-1">In Progress</div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <CheckCircle className="w-8 h-8 text-green-600" />
-            <span className="text-2xl font-bold text-green-900">{approvedToday}</span>
+            <CheckCircle className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{approvedToday}</span>
           </div>
-          <div className="text-sm font-medium text-green-700">Approved Today</div>
-          <div className="text-xs text-green-600 mt-1">Today's Actions</div>
+          <div className="text-sm font-medium text-gray-600">Approved Today</div>
+          <div className="text-xs text-gray-600 mt-1">Today's Actions</div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <AlertCircle className="w-8 h-8 text-red-600" />
-            <span className="text-2xl font-bold text-red-900">{highPriority}</span>
+            <AlertCircle className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{highPriority}</span>
           </div>
-          <div className="text-sm font-medium text-red-700">High Priority</div>
-          <div className="text-xs text-red-600 mt-1">Urgent Actions</div>
+          <div className="text-sm font-medium text-gray-600">High Priority</div>
+          <div className="text-xs text-gray-600 mt-1">Urgent Actions</div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow p-3">
+      <div className="bg-white rounded-lg p-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="pending">Pending</option>
@@ -316,7 +316,7 @@ export default function AdjustmentApprovalsPage() {
           <select
             value={selectedPriority}
             onChange={(e) => setSelectedPriority(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Priorities</option>
             <option value="high">High Priority</option>
@@ -327,7 +327,7 @@ export default function AdjustmentApprovalsPage() {
           <select
             value={selectedType}
             onChange={(e) => setSelectedType(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Types</option>
             <option value="quantity">Quantity</option>
@@ -338,30 +338,30 @@ export default function AdjustmentApprovalsPage() {
       </div>
 
       {/* Approvals Table */}
-      <div className="bg-white rounded-lg shadow overflow-hidden">
+      <div className="bg-white rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Adjustment #</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Submitted</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Warehouse</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reason</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Items</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Value Impact</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Priority</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                <th>Adjustment #</th>
+                <th>Submitted</th>
+                <th>Warehouse</th>
+                <th>Type</th>
+                <th>Reason</th>
+                <th>Items</th>
+                <th>Value Impact</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredApprovals.map((approval) => (
-                <tr key={approval.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                <tr key={approval.id}>
+                  <td className="font-medium text-gray-900">
                     {approval.adjustmentNumber}
                   </td>
-                  <td className="px-3 py-2 text-sm text-gray-900">
+                  <td className="text-gray-900">
                     <div className="flex items-center space-x-1">
                       <Calendar className="w-4 h-4 text-gray-400" />
                       <span>{approval.submittedDate}</span>
@@ -371,37 +371,37 @@ export default function AdjustmentApprovalsPage() {
                       <span className="text-xs text-gray-600">{approval.submittedBy}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                  <td className="text-gray-900">
                     {approval.warehouse}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getTypeColor(approval.adjustmentType)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getTypeColor(approval.adjustmentType)}`}>
                       {(approval.adjustmentType ?? '').toUpperCase()}
                     </span>
                   </td>
-                  <td className="px-3 py-2 text-sm text-gray-900">
+                  <td className="text-gray-900">
                     <div className="flex items-center space-x-1">
                       <FileText className="w-4 h-4 text-gray-400" />
                       <span>{approval.reason}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                  <td className="text-gray-900">
                     {approval.itemsCount} items
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm">
+                  <td>
                     <div className={`flex items-center space-x-1 ${approval.impactType === 'increase' ? 'text-green-600' : 'text-red-600'}`}>
                       {approval.impactType === 'increase' ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
                       <span className="font-medium">₹{((Number(approval.valueImpact) || 0) / 1000).toFixed(1)}K</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium border flex items-center space-x-1 w-fit ${getPriorityColor(approval.priority)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border flex items-center space-x-1 w-fit ${getPriorityColor(approval.priority)}`}>
                       {approval.priority === 'high' && <AlertCircle className="w-3 h-3" />}
-                      <span className="uppercase">{approval.priority}</span>
+                      <span className="capitalize">{approval.priority}</span>
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(approval.status)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(approval.status)}`}>
                       {(approval.status ?? '').replace('-', ' ').toUpperCase()}
                     </span>
                     {approval.approver && (
@@ -410,7 +410,7 @@ export default function AdjustmentApprovalsPage() {
                       </div>
                     )}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm">
+                  <td>
                     {approval.status === 'pending' || approval.status === 'under-review' ? (
                       <div className="flex items-center space-x-2">
                         <button
@@ -455,12 +455,12 @@ export default function AdjustmentApprovalsPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         {filteredApprovals.length === 0 && (
-          <div className="text-center py-12">
-            <CheckCircle className="w-12 h-12 text-gray-400 mb-2" />
+          <div className="text-center py-6">
+            <CheckCircle className="w-5 h-5 text-gray-400 mb-2" />
             <p className="text-gray-500">No approvals found matching your filters</p>
           </div>
         )}
@@ -468,11 +468,11 @@ export default function AdjustmentApprovalsPage() {
 
       {/* Reject Reason Modal */}
       {rejectTargetId !== null && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md bg-white rounded-lg shadow-xl">
-            <div className="flex items-center justify-between border-b p-4">
-              <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                <XCircle className="w-5 h-5 text-red-600" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="w-full max-w-md bg-white rounded-lg">
+            <div className="flex items-center justify-between border-b p-3">
+              <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+                <XCircle className="w-4 h-4 text-red-600" />
                 Reject Adjustment
               </h3>
               <button
@@ -488,7 +488,7 @@ export default function AdjustmentApprovalsPage() {
                 e.preventDefault();
                 confirmReject();
               }}
-              className="space-y-4 p-4"
+              className="space-y-3 p-3"
             >
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -500,25 +500,25 @@ export default function AdjustmentApprovalsPage() {
                   autoFocus
                   rows={3}
                   placeholder="Explain why this adjustment is being rejected…"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div className="flex justify-end gap-2">
-                <button
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={() => setRejectTargetId(null)}
                   disabled={actioningId !== null}
-                  className="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50 disabled:opacity-50"
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="destructive"
                   type="submit"
                   disabled={actioningId !== null}
-                  className="px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700 disabled:opacity-50"
                 >
                   {actioningId !== null ? 'Rejecting…' : 'Confirm Reject'}
-                </button>
+                </Button>
               </div>
             </form>
           </div>

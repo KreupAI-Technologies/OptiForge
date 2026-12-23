@@ -1,30 +1,15 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import {
-  FileText,
-  Search,
-  Filter,
-  Plus,
-  Eye,
-  Edit,
-  Trash2,
-  Download,
-  Mail,
-  Clock,
-  CheckCircle,
-  XCircle,
-  AlertCircle,
-  Users
-} from 'lucide-react';
+import { FileText, Search, Filter, Plus, Eye, Edit, Trash2, Mail, Clock, CheckCircle, XCircle, AlertCircle, Users } from 'lucide-react';
 import { procurementRFQService } from '@/services/procurement-rfq.service';
 import apiClient from '@/lib/api-client';
 import { Shell } from '@/components/sales/DialogShell';
-import { lookup } from '@/lib/lookup';
 
-const PAGE_SIZE = 10;
 
 interface RFQ {
   id: string;
@@ -74,7 +59,6 @@ export default function RFQListPage() {
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [closingFrom, setClosingFrom] = useState('');
   const [closingTo, setClosingTo] = useState('');
-  const [page, setPage] = useState(1);
   const [reload, setReload] = useState(0);
   const [deleting, setDeleting] = useState<RFQ | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
@@ -129,23 +113,8 @@ export default function RFQListPage() {
     return matchesSearch && matchesStatus && matchesCategory && matchesFrom && matchesTo;
   });
   const categories = Array.from(new Set(rfqs.map((r) => r.category))).sort();
-  const pageCount = Math.max(1, Math.ceil(filteredRFQs.length / PAGE_SIZE));
-  const currentPage = Math.min(page, pageCount);
-  const pageRows = filteredRFQs.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
   const extraFilters = (categoryFilter !== 'all' ? 1 : 0) + (closingFrom ? 1 : 0) + (closingTo ? 1 : 0);
 
-  const exportCsv = () => {
-    const header = ['RFQ Number', 'Title', 'Category', 'Issue Date', 'Closing Date', 'Status', 'Vendors', 'Responses', 'Items'];
-    const cell = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
-    const lines = [header, ...filteredRFQs.map((r) => [r.rfqNumber, r.title, r.category, r.issueDate, r.closingDate, lookup(statusConfig, r.status).label, r.vendorCount, r.responseCount, r.itemCount])]
-      .map((row) => row.map(cell).join(','));
-    const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `rfqs-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
 
   const confirmDelete = async () => {
     if (!deleting) return;
@@ -171,92 +140,91 @@ export default function RFQListPage() {
   };
 
   return (
-    <div className="p-6">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <FileText className="h-8 w-8 text-amber-600" />
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Request for Quotation (RFQ)
         </h1>
         <p className="text-gray-600 mt-2">Manage vendor quotation requests and responses</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading RFQs…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {!isLoading && !loadError && rfqs.length === 0 && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No RFQs found.
         </div>
       )}
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-blue-600 text-sm font-medium">Total RFQs</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{stats.total}</p>
+              <p className="text-gray-600 text-sm font-medium">Total RFQs</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
             </div>
-            <FileText className="h-10 w-10 text-blue-600 opacity-50" />
+            <FileText className="h-4 w-4 text-gray-400" />
           </div>
         </div>
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-green-600 text-sm font-medium">Active</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{stats.active}</p>
+              <p className="text-gray-600 text-sm font-medium">Active</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.active}</p>
             </div>
-            <Clock className="h-10 w-10 text-green-600 opacity-50" />
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
         </div>
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-purple-600 text-sm font-medium">Awarded</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{stats.awarded}</p>
+              <p className="text-gray-600 text-sm font-medium">Awarded</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.awarded}</p>
             </div>
-            <CheckCircle className="h-10 w-10 text-purple-600 opacity-50" />
+            <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-yellow-600 text-sm font-medium">Draft</p>
-              <p className="text-2xl font-bold text-yellow-900 mt-1">{stats.draft}</p>
+              <p className="text-gray-600 text-sm font-medium">Draft</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.draft}</p>
             </div>
-            <Edit className="h-10 w-10 text-yellow-600 opacity-50" />
+            <Edit className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Action Bar */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2 justify-between">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
             <input
               type="text"
               placeholder="Search RFQs by number or title..."
               value={searchTerm}
-              onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+              onChange={(e) => { setSearchTerm(e.target.value); }}
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <div className="flex gap-2">
             <select
               value={statusFilter}
-              onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+              onChange={(e) => { setStatusFilter(e.target.value); }}
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Status</option>
               <option value="draft">Draft</option>
@@ -273,19 +241,11 @@ export default function RFQListPage() {
               <Filter className="h-4 w-4" />
               More Filters{extraFilters ? ` (${extraFilters})` : ''}
             </button>
-            <button
-              onClick={exportCsv}
-              disabled={filteredRFQs.length === 0}
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
-            >
-              <Download className="h-4 w-4" />
-              Export
-            </button>
             <Link
               href="/rfq/add"
-              className="flex items-center gap-2 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors"
+              className={buttonVariants()}
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               Create RFQ
             </Link>
           </div>
@@ -293,67 +253,67 @@ export default function RFQListPage() {
       </div>
 
       {showFilters && (
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3 grid grid-cols-1 md:grid-cols-4 gap-2 items-end text-sm">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3 grid grid-cols-1 md:grid-cols-4 gap-2 items-end text-sm">
           <label className="flex flex-col gap-1">
             Category
-            <select value={categoryFilter} onChange={(e) => { setCategoryFilter(e.target.value); setPage(1); }} className="px-3 py-2 border border-gray-300 rounded-lg">
+            <select value={categoryFilter} onChange={(e) => { setCategoryFilter(e.target.value); }} className="h-8 rounded border border-gray-300 px-2 text-sm">
               <option value="all">All categories</option>
               {categories.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
           </label>
           <label className="flex flex-col gap-1">
             Closing from
-            <input type="date" value={closingFrom} onChange={(e) => { setClosingFrom(e.target.value); setPage(1); }} className="px-3 py-2 border border-gray-300 rounded-lg" />
+            <input type="date" value={closingFrom} onChange={(e) => { setClosingFrom(e.target.value); }} className="h-8 rounded border border-gray-300 px-2 text-sm" />
           </label>
           <label className="flex flex-col gap-1">
             Closing to
-            <input type="date" value={closingTo} onChange={(e) => { setClosingTo(e.target.value); setPage(1); }} className="px-3 py-2 border border-gray-300 rounded-lg" />
+            <input type="date" value={closingTo} onChange={(e) => { setClosingTo(e.target.value); }} className="h-8 rounded border border-gray-300 px-2 text-sm" />
           </label>
-          <button
-            onClick={() => { setCategoryFilter('all'); setClosingFrom(''); setClosingTo(''); setPage(1); }}
-            className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+          <Button
+            variant="outline"
+            onClick={() => { setCategoryFilter('all'); setClosingFrom(''); setClosingTo(''); }}
           >
             Clear filters
-          </button>
+          </Button>
         </div>
       )}
 
       {/* RFQ Table */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid search={false} emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">RFQ Details</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Timeline</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Vendors/Responses</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                <th>RFQ Details</th>
+                <th>Category</th>
+                <th>Timeline</th>
+                <th>Vendors/Responses</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {pageRows.map((rfq) => {
+            <tbody>
+              {filteredRFQs.map((rfq) => {
                 const statusInfo = statusConfig[rfq.status];
                 const StatusIcon = statusInfo.icon;
                 const daysUntilClosing = Math.ceil((new Date(rfq.closingDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
 
                 return (
-                  <tr key={rfq.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-3 py-2">
+                  <tr key={rfq.id}>
+                    <td>
                       <div>
-                        <div className="text-sm font-semibold text-gray-900">{rfq.rfqNumber}</div>
-                        <div className="text-sm text-gray-600 mt-1">{rfq.title}</div>
+                        <div className="font-semibold text-gray-900">{rfq.rfqNumber}</div>
+                        <div className="text-gray-600 mt-1">{rfq.title}</div>
                         <div className="text-xs text-gray-500 mt-1">{rfq.itemCount} items</div>
                       </div>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs font-medium">
                         {rfq.category}
                       </span>
                     </td>
-                    <td className="px-3 py-2">
-                      <div className="text-sm">
+                    <td>
+                      <div>
                         <div className="text-gray-600">Issue: {rfq.issueDate}</div>
                         <div className="text-gray-600">Close: {rfq.closingDate}</div>
                         {daysUntilClosing > 0 && daysUntilClosing <= 5 && (
@@ -364,21 +324,21 @@ export default function RFQListPage() {
                         )}
                       </div>
                     </td>
-                    <td className="px-3 py-2">
-                      <div className="text-sm">
+                    <td>
+                      <div>
                         <div className="text-gray-900 font-medium">{rfq.responseCount}/{rfq.vendorCount} vendors</div>
                         <div className="text-xs text-gray-500 mt-1">
                           {rfq.vendorCount ? percentText(rfq.responseCount, rfq.vendorCount, 0) : 0}% response rate
                         </div>
                       </div>
                     </td>
-                    <td className="px-3 py-2">
-                      <span className={`px-2 py-1 inline-flex items-center gap-1 text-xs font-semibold rounded-full ${statusInfo.color}`}>
+                    <td>
+                      <span className={`px-1.5 py-0.5 inline-flex items-center gap-1 text-xs font-semibold rounded ${statusInfo.color}`}>
                         <StatusIcon className="h-3 w-3" />
                         {statusInfo.label}
                       </span>
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-sm font-medium">
+                    <td className="font-medium">
                       <div className="flex gap-2">
                         <Link
                           href={`/rfq/view/${rfq.id}`}
@@ -406,33 +366,7 @@ export default function RFQListPage() {
                 );
               })}
             </tbody>
-          </table>
-        </div>
-
-        {/* Pagination */}
-        <div className="bg-gray-50 px-3 py-2 border-t border-gray-200 flex items-center justify-between">
-          <div className="text-sm text-gray-700">
-            Showing <span className="font-medium">{filteredRFQs.length ? (currentPage - 1) * PAGE_SIZE + 1 : 0}</span> to{' '}
-            <span className="font-medium">{(currentPage - 1) * PAGE_SIZE + pageRows.length}</span> of{' '}
-            <span className="font-medium">{filteredRFQs.length}</span> results
-          </div>
-          <div className="flex gap-2">
-            <button
-              onClick={() => setPage(currentPage - 1)}
-              disabled={currentPage <= 1}
-              className="px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
-            >
-              Previous
-            </button>
-            <span className="px-2 py-1 text-sm text-gray-600">Page {currentPage} of {pageCount}</span>
-            <button
-              onClick={() => setPage(currentPage + 1)}
-              disabled={currentPage >= pageCount}
-              className="px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
-            >
-              Next
-            </button>
-          </div>
+          </DataGrid>
         </div>
       </div>
       {deleting && (

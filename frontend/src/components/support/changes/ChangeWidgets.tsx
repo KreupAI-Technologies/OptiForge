@@ -1,5 +1,7 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import {
@@ -24,7 +26,7 @@ const RISK_TONE: Record<string, string> = {
 }
 
 export function ChangeStatusBadge({ status }: { status: ChangeStatus }) {
-  return <span className={`px-2 py-1 rounded-full text-xs font-medium ${CHANGE_STATUS_TONE[status] ?? 'bg-gray-100 text-gray-700'}`}>{CHANGE_STATUS_LABEL[status] ?? status}</span>
+  return <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${CHANGE_STATUS_TONE[status] ?? 'bg-gray-100 text-gray-700'}`}>{CHANGE_STATUS_LABEL[status] ?? status}</span>
 }
 
 type Step = 'submit' | 'approve' | 'reject' | 'start' | 'hold' | 'complete' | 'fail' | 'review' | 'cancel'
@@ -135,22 +137,22 @@ export function ChangeDetailModal({ id, onClose, onChanged, initialStep }: {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">
-      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col rounded-lg bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b px-5 py-3">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" role="dialog" aria-modal="true">
+      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col rounded-lg bg-white">
+        <div className="flex items-center justify-between border-b px-3 py-2">
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">{change ? `${change.changeNumber} · ${change.title}` : 'Change'}</h2>
+            <h2 className="text-base font-semibold text-gray-900">{change ? `${change.changeNumber} · ${change.title}` : 'Change'}</h2>
             {change && <div className="mt-1 flex gap-2"><ChangeStatusBadge status={change.status} /><span className="text-xs text-gray-500 capitalize">{change.changeType} change</span></div>}
           </div>
-          <button onClick={onClose} className="rounded p-1 hover:bg-gray-100" aria-label="Close"><X className="h-5 w-5 text-gray-500" /></button>
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close"><X /></Button>
         </div>
-        <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4 text-sm">
+        <div className="flex-1 space-y-3 overflow-y-auto px-3 py-3 text-sm">
           {error && <div className="rounded border border-red-200 bg-red-50 p-2 text-red-700">{error}</div>}
           {!change && !error && <p className="flex items-center gap-2 text-gray-500"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</p>}
           {change && (
             <>
               <p className="whitespace-pre-wrap text-gray-800">{change.description}</p>
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+              <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
                 {[
                   ['Category', change.category],
                   ['Risk', change.riskLevel],
@@ -209,17 +211,17 @@ export function ChangeDetailModal({ id, onClose, onChanged, initialStep }: {
                           onChange={e => setText(e.target.value)}
                           rows={3}
                           placeholder={STEP_TEXT[step] === 'required' ? 'Reason / notes (required)' : 'Notes (optional)'}
-                          className="w-full rounded-lg border border-gray-300 px-3 py-2"
+                          className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                         />
                       )}
                       {step === 'approve' && !change.plannedStartDate && (
                         <p className="text-xs text-orange-700">Set the planned start on the change before approving it.</p>
                       )}
                       <div className="flex gap-2">
-                        <button onClick={doStep} disabled={busy} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-1.5 text-white disabled:opacity-50">
+                        <Button size="sm" onClick={doStep} disabled={busy}>
                           {busy && <Loader2 className="h-4 w-4 animate-spin" />} Confirm: {STEP_LABEL[step]}
-                        </button>
-                        <button onClick={() => setStep(null)} className="rounded-lg border px-3 py-1.5">Back</button>
+                        </Button>
+                        <Button variant="outline" size="sm" onClick={() => setStep(null)}>Back</Button>
                       </div>
                     </div>
                   )}
@@ -229,8 +231,8 @@ export function ChangeDetailModal({ id, onClose, onChanged, initialStep }: {
               <div>
                 <div className="mb-1 text-xs font-medium text-gray-500">Activity &amp; notes</div>
                 <div className="mb-2 flex gap-2">
-                  <input value={note} onChange={e => setNote(e.target.value)} placeholder="Add a note" className="flex-1 rounded-lg border border-gray-300 px-3 py-1.5" />
-                  <button onClick={addNote} disabled={busy || !note.trim()} className="inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 disabled:opacity-50"><Send className="h-4 w-4" /> Add</button>
+                  <input value={note} onChange={e => setNote(e.target.value)} placeholder="Add a note" className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm" />
+                  <Button variant="outline" size="sm" onClick={addNote} disabled={busy || !note.trim()}><Send /> Add</Button>
                 </div>
                 <ul className="space-y-2">
                   {(change.notes ?? []).map(n => (
@@ -305,17 +307,17 @@ export function ChangeBoard({ title, subtitle, statuses, changeType, statusFilte
   const open = (c: ChangeRecord, step?: Step) => { setOpenStep(step); setOpenId(c.id) }
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-3">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">{title}</h1>
+          <h1 className="text-xl font-semibold text-gray-900">{title}</h1>
           <p className="mt-1 text-gray-600">{subtitle}</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={load} className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh</button>
+          <Button variant="outline" onClick={load}><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh</Button>
           {showRequest && (
-            <Link href="/support/changes/create" className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">
-              <Plus className="h-4 w-4" /> Request Change
+            <Link href="/support/changes/create" className={buttonVariants()}>
+              <Plus /> Request Change
             </Link>
           )}
         </div>
@@ -331,83 +333,83 @@ export function ChangeBoard({ title, subtitle, statuses, changeType, statusFilte
         {stats.map(s => {
           const Icon = s.icon
           return (
-            <div key={s.label} className="rounded-lg border bg-white p-3 shadow-sm">
+            <div key={s.label} className="rounded-lg border bg-white p-3">
               <div className="flex items-center justify-between text-sm text-gray-600">{s.label}<Icon className={`h-4 w-4 ${s.tone}`} /></div>
-              <div className="mt-1 text-2xl font-bold text-gray-900">{loading ? '…' : s.value}</div>
+              <div className="mt-1 text-xl font-semibold text-gray-900">{loading ? '…' : s.value}</div>
             </div>
           )
         })}
       </div>
 
-      <div className="flex flex-col gap-2 rounded-lg border bg-white p-3 shadow-sm md:flex-row">
+      <div className="flex flex-col gap-2 rounded-lg border bg-white p-3 md:flex-row">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
-          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search number, title, category, requester…" className="w-full rounded-lg border border-gray-300 py-2 pl-9 pr-3" />
+          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search number, title, category, requester…" className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm" />
         </div>
         {statusFilters && (
-          <select value={filter} onChange={e => setFilter(e.target.value)} className="rounded-lg border border-gray-300 px-3 py-2">
+          <select value={filter} onChange={e => setFilter(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="all">All statuses</option>
             {statusFilters.map(f => <option key={f.label} value={f.label}>{f.label}</option>)}
           </select>
         )}
       </div>
 
-      <div className="overflow-x-auto rounded-lg border bg-white shadow-sm">
+      <div className="overflow-x-auto rounded-lg border bg-white">
         {loading && changes.length === 0 ? (
-          <p className="flex items-center justify-center gap-2 p-10 text-gray-500"><Loader2 className="h-5 w-5 animate-spin" /> Loading…</p>
+          <p className="flex items-center justify-center gap-2 p-3 text-gray-500"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</p>
         ) : shown.length === 0 ? (
-          <p className="p-10 text-center text-gray-500">{changes.length ? 'No change matches your filters.' : emptyText}</p>
+          <p className="p-3 text-center text-gray-500">{changes.length ? 'No change matches your filters.' : emptyText}</p>
         ) : (
-          <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-left text-xs uppercase text-gray-600">
+          <DataGrid search={false} emptyText={null}>
+            <thead className="text-gray-600">
               <tr>
-                <th className="p-3">Change</th><th className="p-3">Type</th><th className="p-3">Risk</th><th className="p-3">Status</th>
-                <th className="p-3">Planned</th><th className="p-3">Requested by</th><th className="p-3">Actions</th>
+                <th>Change</th><th>Type</th><th>Risk</th><th>Status</th>
+                <th>Planned</th><th>Requested by</th><th>Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y">
+            <tbody>
               {shown.map(c => (
-                <tr key={c.id} className="hover:bg-gray-50">
-                  <td className="p-3">
+                <tr key={c.id}>
+                  <td>
                     <div className="font-mono text-xs text-gray-500">{c.changeNumber}</div>
                     <div className="font-medium text-gray-900">{c.title}</div>
                     {c.category && <div className="text-xs text-gray-500">{c.category}</div>}
                   </td>
-                  <td className="p-3 capitalize">{c.changeType}</td>
-                  <td className="p-3"><span className={`rounded px-2 py-1 text-xs font-medium capitalize ${RISK_TONE[c.riskLevel] ?? ''}`}>{c.riskLevel}</span></td>
-                  <td className="p-3"><ChangeStatusBadge status={c.status} /></td>
-                  <td className="p-3 text-xs text-gray-700">{fmtDate(c.plannedStartDate)}</td>
-                  <td className="p-3 text-gray-700">{c.requestedBy ?? '—'}</td>
-                  <td className="p-3">
+                  <td className="capitalize">{c.changeType}</td>
+                  <td><span className={`rounded px-2 py-1 text-xs font-medium capitalize ${RISK_TONE[c.riskLevel] ?? ''}`}>{c.riskLevel}</span></td>
+                  <td><ChangeStatusBadge status={c.status} /></td>
+                  <td className="text-gray-700">{fmtDate(c.plannedStartDate)}</td>
+                  <td className="text-gray-700">{c.requestedBy ?? '—'}</td>
+                  <td>
                     <div className="flex gap-1">
-                      <button onClick={() => open(c)} className="rounded p-1.5 hover:bg-gray-100" title="View details"><Eye className="h-4 w-4 text-gray-600" /></button>
+                      <Button variant="ghost" size="icon" onClick={() => open(c)} className="h-7 w-7" title="View details"><Eye /></Button>
                       {CHANGE_PENDING.includes(c.status) && (
                         <>
-                          <button onClick={() => open(c, 'approve')} className="rounded p-1.5 hover:bg-green-50" title="Approve"><ThumbsUp className="h-4 w-4 text-green-600" /></button>
-                          <button onClick={() => open(c, 'reject')} className="rounded p-1.5 hover:bg-red-50" title="Reject"><ThumbsDown className="h-4 w-4 text-red-600" /></button>
+                          <Button variant="ghost" size="icon" onClick={() => open(c, 'approve')} className="h-7 w-7" title="Approve"><ThumbsUp /></Button>
+                          <Button variant="ghost" size="icon" onClick={() => open(c, 'reject')} className="h-7 w-7" title="Reject"><ThumbsDown /></Button>
                         </>
                       )}
                       {(c.status === 'scheduled' || c.status === 'on_hold') && (
-                        <button onClick={() => open(c, 'start')} className="rounded p-1.5 hover:bg-purple-50" title="Start implementation"><Play className="h-4 w-4 text-purple-600" /></button>
+                        <Button variant="ghost" size="icon" onClick={() => open(c, 'start')} className="h-7 w-7" title="Start implementation"><Play /></Button>
                       )}
                       {(c.status === 'scheduled' || c.status === 'implementing') && (
-                        <button onClick={() => open(c, 'hold')} className="rounded p-1.5 hover:bg-orange-50" title="Put on hold"><Pause className="h-4 w-4 text-orange-600" /></button>
+                        <Button variant="ghost" size="icon" onClick={() => open(c, 'hold')} className="h-7 w-7" title="Put on hold"><Pause /></Button>
                       )}
                       {c.status === 'draft' && (
-                        <button onClick={() => open(c, 'submit')} className="rounded p-1.5 hover:bg-blue-50" title="Submit for approval"><Send className="h-4 w-4 text-blue-600" /></button>
+                        <Button variant="ghost" size="icon" onClick={() => open(c, 'submit')} className="h-7 w-7" title="Submit for approval"><Send /></Button>
                       )}
                       {c.status === 'review' && (
-                        <button onClick={() => open(c, 'review')} className="rounded p-1.5 hover:bg-indigo-50" title="Record review"><CheckCircle className="h-4 w-4 text-indigo-600" /></button>
+                        <Button variant="ghost" size="icon" onClick={() => open(c, 'review')} className="h-7 w-7" title="Record review"><CheckCircle /></Button>
                       )}
                       {!['closed', 'cancelled', 'review'].includes(c.status) && (
-                        <button onClick={() => open(c, 'cancel')} className="rounded p-1.5 hover:bg-gray-100" title="Cancel"><Ban className="h-4 w-4 text-gray-500" /></button>
+                        <Button variant="ghost" size="icon" onClick={() => open(c, 'cancel')} className="h-7 w-7" title="Cancel"><Ban /></Button>
                       )}
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         )}
       </div>
 

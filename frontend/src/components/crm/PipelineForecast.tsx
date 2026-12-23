@@ -9,11 +9,9 @@ import {
   Target,
   Calendar,
   Brain,
-  AlertTriangle,
   CheckCircle,
   Activity,
   BarChart3,
-  ArrowRight,
   Info,
 } from 'lucide-react';
 
@@ -102,58 +100,58 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
   };
 
   return (
-    <div className={`space-y-3 ${className}`}>
+    <div className={`space-y-2 ${className}`}>
       {/* Summary Cards */}
       <div className="grid grid-cols-4 gap-2">
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm font-medium text-green-600">Total Committed</p>
-            <CheckCircle className="h-5 w-5 text-green-600" />
+            <p className="text-sm font-medium text-gray-600">Total Committed</p>
+            <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-green-900">${(totalCommitted / 1000).toFixed(0)}K</p>
+          <p className="text-xl font-semibold text-gray-900">${(totalCommitted / 1000).toFixed(0)}K</p>
           <div className="mt-2 flex items-center">
             <div
-              className={`text-sm font-semibold ${getAttainmentColor(totalCommitted / totalTarget)}`}
+              className={`text-sm font-semibold ${getAttainmentColor(totalCommitted / (totalTarget || 1))}`}
             >
               {percentText(totalCommitted, totalTarget, 0)}% of target
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm font-medium text-blue-600">Avg Attainment</p>
-            <Activity className="h-5 w-5 text-blue-600" />
+            <p className="text-sm font-medium text-gray-600">Avg Attainment</p>
+            <Activity className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-blue-900">{(avgAttainment * 100).toFixed(0)}%</p>
+          <p className="text-xl font-semibold text-gray-900">{(avgAttainment * 100).toFixed(0)}%</p>
           <div className="mt-2 flex items-center">
             {avgAttainment >= 1 ? (
-              <TrendingUp className="h-4 w-4 text-green-600 mr-1" />
+              <TrendingUp className="h-4 w-4 text-gray-400" />
             ) : (
-              <TrendingDown className="h-4 w-4 text-red-600 mr-1" />
+              <TrendingDown className="h-4 w-4 text-gray-400" />
             )}
             <span className="text-sm text-gray-600">Across all periods</span>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm font-medium text-purple-600">Total Target</p>
-            <Target className="h-5 w-5 text-purple-600" />
+            <p className="text-sm font-medium text-gray-600">Total Target</p>
+            <Target className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-purple-900">${(totalTarget / 1000).toFixed(0)}K</p>
-          <div className="mt-2 text-sm text-purple-700">
+          <p className="text-xl font-semibold text-gray-900">${(totalTarget / 1000).toFixed(0)}K</p>
+          <div className="mt-2 text-sm text-gray-600">
             {periods.length} period{periods.length > 1 ? 's' : ''}
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-lg p-3 border border-emerald-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm font-medium text-emerald-600">Total Closed</p>
-            <DollarSign className="h-5 w-5 text-emerald-600" />
+            <p className="text-sm font-medium text-gray-600">Total Closed</p>
+            <DollarSign className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-2xl font-bold text-emerald-900">${(totalClosed / 1000).toFixed(0)}K</p>
-          <div className="mt-2 text-sm text-emerald-700">
+          <p className="text-xl font-semibold text-gray-900">${(totalClosed / 1000).toFixed(0)}K</p>
+          <div className="mt-2 text-sm text-gray-600">
             {percentText(totalClosed, totalTarget, 0)}% achieved
           </div>
         </div>
@@ -161,13 +159,13 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
 
       {/* Timeline View */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-        <div className="p-4 border-b border-gray-200">
-          <h3 className="text-lg font-bold text-gray-900">Forecast Timeline</h3>
+        <div className="p-3 border-b border-gray-200">
+          <h3 className="text-sm font-semibold text-gray-900">Forecast Timeline</h3>
           <p className="text-sm text-gray-600 mt-1">Click on a period to view detailed breakdown</p>
         </div>
 
-        <div className="p-4 overflow-x-auto">
-          <div className="flex space-x-4 min-w-max">
+        <div className="p-3 overflow-x-auto">
+          <div className="flex space-x-3 min-w-max">
             {periods.map((period, index) => {
               const attainment = (period.committed + period.closed) / period.target;
               const isSelected = index === selectedPeriodIndex;
@@ -176,29 +174,29 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
                 <div
                   key={index}
                   onClick={() => handlePeriodClick(period, index)}
-                  className={`flex-shrink-0 w-48 cursor-pointer rounded-lg border-2 transition-all ${
+                  className={`flex-shrink-0 w-48 cursor-pointer rounded-lg border-2 ${
                     isSelected
-                      ? 'border-blue-500 shadow-lg bg-blue-50'
+                      ? 'border-blue-500 bg-blue-50'
                       : 'border-gray-200 hover:border-gray-300 bg-white'
                   }`}
                 >
-                  <div className="p-4">
-                    <div className="flex items-center justify-between mb-3">
-                      <p className="font-bold text-gray-900">{period.month}</p>
+                  <div className="p-3">
+                    <div className="flex items-center justify-between mb-2">
+                      <p className="font-semibold text-gray-900">{period.month}</p>
                       <Calendar className="h-4 w-4 text-gray-400" />
                     </div>
 
-                    <div className="space-y-2 mb-3">
+                    <div className="space-y-2 mb-2">
                       <div>
                         <p className="text-xs text-gray-600">Target</p>
-                        <p className="text-lg font-bold text-gray-900">
+                        <p className="text-base font-semibold text-gray-900">
                           ${((Number(period.target) || 0) / 1000).toFixed(0)}K
                         </p>
                       </div>
 
                       <div>
                         <p className="text-xs text-green-600">Committed</p>
-                        <p className="text-sm font-bold text-green-700">
+                        <p className="text-sm font-semibold text-green-700">
                           ${((Number(period.committed) || 0) / 1000).toFixed(0)}K
                         </p>
                       </div>
@@ -206,7 +204,7 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
                       {period.closed > 0 && (
                         <div>
                           <p className="text-xs text-emerald-600">Closed</p>
-                          <p className="text-sm font-bold text-emerald-700">
+                          <p className="text-sm font-semibold text-emerald-700">
                             ${((Number(period.closed) || 0) / 1000).toFixed(0)}K
                           </p>
                         </div>
@@ -217,7 +215,7 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
                     <div className="mb-2">
                       <div className="flex items-center justify-between mb-1">
                         <span className="text-xs text-gray-600">Attainment</span>
-                        <span className={`text-xs font-bold ${getAttainmentColor(attainment)}`}>
+                        <span className={`text-xs font-semibold ${getAttainmentColor(attainment)}`}>
                           {(attainment * 100).toFixed(0)}%
                         </span>
                       </div>
@@ -244,50 +242,50 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
 
       {/* Selected Period Detail */}
       {selectedPeriod && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
           {/* Forecast Breakdown */}
           <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-            <div className="p-4 border-b border-gray-200">
-              <h3 className="text-lg font-bold text-gray-900">{selectedPeriod.month} - Breakdown</h3>
+            <div className="p-3 border-b border-gray-200">
+              <h3 className="text-sm font-semibold text-gray-900">{selectedPeriod.month} - Breakdown</h3>
             </div>
-            <div className="p-4 space-y-3">
-              <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg border border-green-200">
+            <div className="p-3 space-y-2">
+              <div className="flex items-center justify-between rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div>
-                  <p className="text-sm font-medium text-green-600">Committed (75%+ prob)</p>
+                  <p className="text-sm font-medium text-gray-600">Committed (75%+ prob)</p>
                   <p className="text-xs text-gray-600 mt-1">High confidence opportunities</p>
                 </div>
-                <p className="text-xl font-bold text-green-900">
+                <p className="text-xl font-semibold text-gray-900">
                   ${((Number(selectedPeriod.committed) || 0) / 1000).toFixed(0)}K
                 </p>
               </div>
 
-              <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg border border-blue-200">
+              <div className="flex items-center justify-between rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div>
-                  <p className="text-sm font-medium text-blue-600">Best Case (40%+ prob)</p>
+                  <p className="text-sm font-medium text-gray-600">Best Case (40%+ prob)</p>
                   <p className="text-xs text-gray-600 mt-1">Moderate confidence opportunities</p>
                 </div>
-                <p className="text-xl font-bold text-blue-900">
+                <p className="text-xl font-semibold text-gray-900">
                   ${((Number(selectedPeriod.bestCase) || 0) / 1000).toFixed(0)}K
                 </p>
               </div>
 
-              <div className="flex items-center justify-between p-3 bg-purple-50 rounded-lg border border-purple-200">
+              <div className="flex items-center justify-between rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div>
-                  <p className="text-sm font-medium text-purple-600">Total Pipeline</p>
+                  <p className="text-sm font-medium text-gray-600">Total Pipeline</p>
                   <p className="text-xs text-gray-600 mt-1">All opportunities in pipeline</p>
                 </div>
-                <p className="text-xl font-bold text-purple-900">
+                <p className="text-xl font-semibold text-gray-900">
                   ${((Number(selectedPeriod.pipeline) || 0) / 1000).toFixed(0)}K
                 </p>
               </div>
 
               {selectedPeriod.closed > 0 && (
-                <div className="flex items-center justify-between p-3 bg-emerald-50 rounded-lg border border-emerald-200">
+                <div className="flex items-center justify-between rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div>
-                    <p className="text-sm font-medium text-emerald-600">Already Closed</p>
+                    <p className="text-sm font-medium text-gray-600">Already Closed</p>
                     <p className="text-xs text-gray-600 mt-1">Won deals this period</p>
                   </div>
-                  <p className="text-xl font-bold text-emerald-900">
+                  <p className="text-xl font-semibold text-gray-900">
                     ${((Number(selectedPeriod.closed) || 0) / 1000).toFixed(0)}K
                   </p>
                 </div>
@@ -298,7 +296,7 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
                   <p className="text-sm font-medium text-gray-600">Target</p>
                   <p className="text-xs text-gray-600 mt-1">Goal for this period</p>
                 </div>
-                <p className="text-xl font-bold text-gray-900">
+                <p className="text-xl font-semibold text-gray-900">
                   ${((Number(selectedPeriod.target) || 0) / 1000).toFixed(0)}K
                 </p>
               </div>
@@ -307,27 +305,27 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
 
           {/* AI Predictions */}
           {showAIPredictions && selectedPeriod.aiPrediction && (
-            <div className="bg-gradient-to-br from-purple-50 to-blue-50 rounded-lg border border-purple-200 overflow-hidden">
-              <div className="p-4 border-b border-purple-200 bg-white bg-opacity-50">
+            <div className="bg-white rounded-lg border border-purple-200 overflow-hidden">
+              <div className="p-3 border-b border-purple-200 bg-white bg-opacity-50">
                 <div className="flex items-center space-x-2">
-                  <Brain className="h-5 w-5 text-purple-600" />
-                  <h3 className="text-lg font-bold text-gray-900">AI Forecast</h3>
+                  <Brain className="h-4 w-4 text-purple-600" />
+                  <h3 className="text-sm font-semibold text-gray-900">AI Forecast</h3>
                   <span className="ml-auto text-xs text-purple-700 font-medium">
                     {selectedPeriod.aiPrediction.confidence}% Confidence
                   </span>
                 </div>
               </div>
-              <div className="p-4 space-y-2">
+              <div className="p-3 space-y-2">
                 {/* Predicted Revenue */}
-                <div className="bg-white rounded-lg p-3 border border-purple-100">
+                <div className="bg-white rounded-lg p-3 border border-gray-200">
                   <p className="text-sm text-gray-600 mb-2">Predicted Revenue</p>
-                  <p className="text-3xl font-bold text-purple-900">
+                  <p className="text-xl font-semibold text-gray-900">
                     ${((Number(selectedPeriod.aiPrediction.expectedRevenue) || 0) / 1000).toFixed(0)}K
                   </p>
                   <div className="mt-3 flex items-center justify-between">
                     <span className="text-xs text-gray-600">vs Target</span>
                     <span
-                      className={`text-sm font-bold ${getAttainmentColor(
+                      className={`text-sm font-semibold ${getAttainmentColor(
                         selectedPeriod.aiPrediction.expectedRevenue / selectedPeriod.target
                       )}`}
                     >
@@ -345,7 +343,7 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
                   <div className="flex items-center justify-between mb-2">
                     <p className="text-sm font-medium text-gray-700">Risk Assessment</p>
                     <span
-                      className={`px-2 py-1 rounded-full text-xs font-bold border ${getRiskColor(
+                      className={`px-1.5 py-0.5 rounded text-xs font-semibold border ${getRiskColor(
                         selectedPeriod.aiPrediction.risk
                       )}`}
                     >
@@ -374,13 +372,13 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-xs text-gray-600">Model Confidence</span>
-                    <span className="text-xs font-bold text-purple-700">
+                    <span className="text-xs font-semibold text-purple-700">
                       {selectedPeriod.aiPrediction.confidence}%
                     </span>
                   </div>
                   <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
                     <div
-                      className="h-2 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full"
+                      className="h-2 bg-primary-600 rounded-full"
                       style={{ width: `${selectedPeriod.aiPrediction.confidence}%` }}
                     />
                   </div>
@@ -394,28 +392,28 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
       {/* Scenario Analysis */}
       {showScenarios && scenarios && scenarios.length > 0 && (
         <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-          <div className="p-4 border-b border-gray-200">
-            <h3 className="text-lg font-bold text-gray-900">Scenario Analysis</h3>
+          <div className="p-3 border-b border-gray-200">
+            <h3 className="text-sm font-semibold text-gray-900">Scenario Analysis</h3>
             <p className="text-sm text-gray-600 mt-1">Different forecast outcomes based on variables</p>
           </div>
-          <div className="p-4">
+          <div className="p-3">
             <div className="grid grid-cols-3 gap-2">
               {scenarios.map((scenario, index) => (
                 <div
                   key={index}
-                  className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg p-3 border border-gray-200"
+                  className="bg-white rounded-lg p-3 border border-gray-200"
                 >
-                  <div className="flex items-center justify-between mb-3">
-                    <h4 className="font-bold text-gray-900">{scenario.name}</h4>
-                    <BarChart3 className="h-5 w-5 text-gray-600" />
+                  <div className="flex items-center justify-between mb-2">
+                    <h4 className="font-semibold text-gray-900">{scenario.name}</h4>
+                    <BarChart3 className="h-4 w-4 text-gray-600" />
                   </div>
-                  <p className="text-2xl font-bold text-gray-900 mb-2">
+                  <p className="text-xl font-semibold text-gray-900 mb-2">
                     ${((Number(scenario.revenue) || 0) / 1000).toFixed(0)}K
                   </p>
-                  <div className="mb-3">
+                  <div className="mb-2">
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-xs text-gray-600">Probability</span>
-                      <span className="text-xs font-bold text-gray-900">
+                      <span className="text-xs font-semibold text-gray-900">
                         {scenario.probability}%
                       </span>
                     </div>

@@ -7,7 +7,7 @@ export default function InstallationViewPage() {
   const params = useParams();
   const id = String(params?.id ?? '');
   return (
-    <div className="p-4 bg-gray-50 min-h-screen">
+    <div className="p-3">
       <InstallationDetail id={id} />
     </div>
   );

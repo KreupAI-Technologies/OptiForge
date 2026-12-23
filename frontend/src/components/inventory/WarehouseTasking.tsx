@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { CheckCircle, Loader2, MapPin, Package, Play, RefreshCw, User, X } from 'lucide-react';
@@ -221,17 +222,17 @@ export default function WarehouseTasking() {
     : [];
 
   return (
-    <div className="w-full h-full bg-gradient-to-br from-gray-50 via-orange-50 to-amber-50 p-3">
+    <div className="w-full h-full bg-white border border-gray-200 p-3">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-1">Warehouse Task Management</h1>
+          <h1 className="text-xl font-semibold text-gray-900 mb-1">Warehouse Task Management</h1>
           <p className="text-gray-600">Putaway of received goods and picking from bins</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <select
             value={warehouseId}
             onChange={(e) => setWarehouseId(e.target.value)}
-            className="rounded-lg border border-gray-300 px-3 py-2 text-sm"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
             aria-label="Warehouse"
           >
             <option value="">All warehouses</option>
@@ -244,7 +245,7 @@ export default function WarehouseTasking() {
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value as WarehouseTaskType | '')}
-            className="rounded-lg border border-gray-300 px-3 py-2 text-sm"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
             aria-label="Task type"
           >
             <option value="">All tasks</option>
@@ -255,35 +256,34 @@ export default function WarehouseTasking() {
             <input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} />
             Show finished
           </label>
-          <button
+          <Button
+            variant="outline"
             onClick={handleSync}
             disabled={busy === 'sync'}
-            className="flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm hover:bg-gray-50"
           >
             <RefreshCw className={`h-4 w-4 ${busy === 'sync' ? 'animate-spin' : ''}`} /> Pull receipts
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => setNewPick({ key: '', quantity: '', priority: 'MEDIUM' })}
             disabled={!warehouseId}
             title={warehouseId ? 'Create a pick task' : 'Choose a warehouse first'}
-            className="flex items-center gap-1 rounded-lg bg-orange-600 px-3 py-2 text-sm text-white hover:bg-orange-700 disabled:opacity-50"
           >
-            <Package className="h-4 w-4" /> New pick task
-          </button>
+            <Package /> New pick task
+          </Button>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2">
         {stats.map((s) => (
-          <div key={s.label} className="bg-white rounded-xl shadow p-3 border border-gray-200">
+          <div key={s.label} className="bg-white rounded-lg p-3 border border-gray-200">
             <p className="text-sm text-gray-600 mb-1">{s.label}</p>
-            <p className={`text-3xl font-bold ${s.color}`}>{s.count}</p>
+            <p className={`text-xl font-semibold ${s.color}`}>{s.count}</p>
           </div>
         ))}
       </div>
 
       {newPick && (
-        <div className="mb-3 rounded-xl border border-orange-200 bg-white p-3 shadow">
+        <div className="mb-3 rounded-lg border border-gray-200 bg-white p-3">
           <h3 className="mb-2 font-semibold text-gray-900">New pick task</h3>
           {pickableItems.length === 0 ? (
             <p className="text-sm text-gray-600">No item is stored in a bin of this warehouse yet.</p>
@@ -292,7 +292,7 @@ export default function WarehouseTasking() {
               <select
                 value={newPick.key}
                 onChange={(e) => setNewPick({ ...newPick, key: e.target.value })}
-                className="rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
                 aria-label="Item"
               >
                 <option value="">Choose item</option>
@@ -308,12 +308,12 @@ export default function WarehouseTasking() {
                 value={newPick.quantity}
                 onChange={(e) => setNewPick({ ...newPick, quantity: e.target.value })}
                 placeholder="Quantity"
-                className="w-28 rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                className="h-8 w-28 rounded border border-gray-300 px-2 text-sm"
               />
               <select
                 value={newPick.priority}
                 onChange={(e) => setNewPick({ ...newPick, priority: e.target.value as WarehouseTaskPriority })}
-                className="rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
                 aria-label="Priority"
               >
                 {(['LOW', 'MEDIUM', 'HIGH', 'URGENT'] as WarehouseTaskPriority[]).map((p) => (
@@ -322,13 +322,12 @@ export default function WarehouseTasking() {
                   </option>
                 ))}
               </select>
-              <button
+              <Button
                 onClick={handleCreatePick}
                 disabled={busy === 'new-pick'}
-                className="rounded-lg bg-orange-600 px-3 py-2 text-sm text-white hover:bg-orange-700"
               >
                 Create
-              </button>
+              </Button>
             </div>
           )}
           <button onClick={() => setNewPick(null)} className="mt-2 text-sm text-gray-600 hover:underline">
@@ -337,8 +336,8 @@ export default function WarehouseTasking() {
         </div>
       )}
 
-      <div className="bg-white rounded-xl shadow border border-gray-200 p-3">
-        <h2 className="text-xl font-bold text-gray-900 mb-3">{showDone ? 'All Tasks' : 'Active Tasks'}</h2>
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
+        <h2 className="text-base font-semibold text-gray-900 mb-2">{showDone ? 'All Tasks' : 'Active Tasks'}</h2>
         {loading ? (
           <div className="flex items-center gap-2 p-3 text-gray-600">
             <Loader2 className="h-4 w-4 animate-spin" /> Loading tasks...
@@ -357,7 +356,7 @@ export default function WarehouseTasking() {
                 <div key={task.id} className={`rounded-lg p-3 border-2 ${priorityColor[task.priority]}`}>
                   <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
                     <div className="flex items-center gap-3">
-                      <Icon className="w-6 h-6 text-gray-700" />
+                      <Icon className="w-4 h-4 text-gray-700" />
                       <div>
                         <h3 className="font-semibold text-gray-900">
                           {task.taskNumber} - {task.itemName ?? task.itemCode ?? task.itemId}
@@ -369,10 +368,10 @@ export default function WarehouseTasking() {
                       </div>
                     </div>
                     <div className="flex gap-2">
-                      <span className={`px-3 py-1 rounded-full text-xs font-medium ${statusColor[task.status]}`}>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${statusColor[task.status]}`}>
                         {(task.status ?? '').replace('_', ' ')}
                       </span>
-                      <span className="px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                      <span className="px-1.5 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
                         {task.taskType}
                       </span>
                     </div>
@@ -412,39 +411,43 @@ export default function WarehouseTasking() {
 
                   {open && (
                     <div className="mt-3 flex flex-wrap gap-2">
-                      <button
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => setAssigning({ task, name: task.assignedTo ?? '' })}
-                        className="flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm hover:bg-gray-50"
                       >
-                        <User className="h-4 w-4" /> Assign
-                      </button>
+                        <User /> Assign
+                      </Button>
                       {task.status !== 'IN_PROGRESS' && (
-                        <button
+                        <Button
+                          variant="outline"
+                          size="sm"
                           onClick={() => run(task.id, `Task ${task.taskNumber} started`, () => warehouseTaskService.start(task.id))}
                           disabled={busy === task.id}
-                          className="flex items-center gap-1 rounded-lg border border-blue-300 bg-white px-3 py-1.5 text-sm text-blue-700 hover:bg-blue-50"
                         >
-                          <Play className="h-4 w-4" /> Start
-                        </button>
+                          <Play /> Start
+                        </Button>
                       )}
-                      <button
+                      <Button
+                        size="sm"
                         onClick={() => openConfirm(task)}
                         disabled={busy === task.id}
-                        className="flex items-center gap-1 rounded-lg bg-green-600 px-3 py-1.5 text-sm text-white hover:bg-green-700"
                       >
-                        <CheckCircle className="h-4 w-4" /> Confirm
-                      </button>
-                      <button
+                        <CheckCircle /> Confirm
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => {
                           if (window.confirm(`Cancel task ${task.taskNumber}?`)) {
                             run(task.id, `Task ${task.taskNumber} cancelled`, () => warehouseTaskService.cancel(task.id));
                           }
                         }}
                         disabled={busy === task.id}
-                        className="flex items-center gap-1 rounded-lg border border-red-300 bg-white px-3 py-1.5 text-sm text-red-700 hover:bg-red-50"
+                        className="text-red-700"
                       >
-                        <X className="h-4 w-4" /> Cancel
-                      </button>
+                        <X /> Cancel
+                      </Button>
                     </div>
                   )}
 
@@ -454,11 +457,11 @@ export default function WarehouseTasking() {
                         value={assigning.name}
                         onChange={(e) => setAssigning({ task, name: e.target.value })}
                         placeholder="Assign to (user name)"
-                        className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm"
+                        className="h-8 rounded border border-gray-300 px-2 text-sm"
                       />
-                      <button onClick={handleAssign} className="rounded-lg bg-purple-600 px-3 py-1.5 text-sm text-white hover:bg-purple-700">
+                      <Button size="sm" onClick={handleAssign}>
                         Save
-                      </button>
+                      </Button>
                       <button onClick={() => setAssigning(null)} className="text-sm text-gray-600 hover:underline">
                         Close
                       </button>
@@ -476,7 +479,7 @@ export default function WarehouseTasking() {
                         <select
                           value={confirming.locationId}
                           onChange={(e) => setConfirming({ task, locationId: e.target.value })}
-                          className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm"
+                          className="h-8 rounded border border-gray-300 px-2 text-sm"
                           aria-label="Location"
                         >
                           <option value="">Choose location</option>
@@ -486,13 +489,13 @@ export default function WarehouseTasking() {
                             </option>
                           ))}
                         </select>
-                        <button
+                        <Button
+                          size="sm"
                           onClick={handleConfirm}
                           disabled={!confirming.locationId || busy === task.id}
-                          className="rounded-lg bg-green-600 px-3 py-1.5 text-sm text-white hover:bg-green-700 disabled:opacity-50"
                         >
                           Move stock
-                        </button>
+                        </Button>
                         <button onClick={() => setConfirming(null)} className="text-sm text-gray-600 hover:underline">
                           Close
                         </button>

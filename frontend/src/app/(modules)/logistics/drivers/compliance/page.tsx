@@ -1,24 +1,20 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect, useRef } from 'react';
 import { LogisticsService } from '@/services/logistics.service';
 import {
   ShieldCheck,
-  Plus,
   Edit2,
   Eye,
   Search,
   FileText,
   AlertTriangle,
-  CheckCircle,
-  XCircle,
   Clock,
-  Calendar,
-  Award,
-  AlertCircle,
   Download,
-  Upload
+  Upload,
 } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 
@@ -227,85 +223,84 @@ export default function DriverCompliancePage() {
   });
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
-            <ShieldCheck className="w-8 h-8 text-blue-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
             <span>Driver Compliance</span>
           </h1>
           <p className="text-gray-600 mt-1">Monitor regulatory compliance and certification status</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button onClick={() => exportToCsv('driver-compliance', filteredData)} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2">
-            <Download className="w-4 h-4" />
+          <Button onClick={() => exportToCsv('driver-compliance', filteredData)}>
+            <Download />
             <span>Export Report</span>
-          </button>
-          <button onClick={() => setDialog({ mode: 'create' })} className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center space-x-2">
-            <Upload className="w-4 h-4" />
+          </Button>
+          <Button onClick={() => setDialog({ mode: 'create' })}>
+            <Upload />
             <span>Upload Document</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <ShieldCheck className="w-8 h-8 text-blue-600" />
-            <span className="text-2xl font-bold text-blue-900">{compliantDrivers}/{totalDrivers}</span>
+            <ShieldCheck className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{compliantDrivers}/{totalDrivers}</span>
           </div>
-          <div className="text-sm font-medium text-blue-700">Compliant Drivers</div>
-          <div className="text-xs text-blue-600 mt-1">{((compliantDrivers/totalDrivers)*100).toFixed(1)}% Compliance Rate</div>
+          <div className="text-sm font-medium text-gray-600">Compliant Drivers</div>
+          <div className="text-xs text-gray-600 mt-1">{((compliantDrivers/(totalDrivers || 1))*100).toFixed(1)}% Compliance Rate</div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Clock className="w-8 h-8 text-orange-600" />
-            <span className="text-2xl font-bold text-orange-900">{expiringItems}</span>
+            <Clock className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{expiringItems}</span>
           </div>
-          <div className="text-sm font-medium text-orange-700">Expiring Soon</div>
-          <div className="text-xs text-orange-600 mt-1">Licenses/Certificates/Insurance</div>
+          <div className="text-sm font-medium text-gray-600">Expiring Soon</div>
+          <div className="text-xs text-gray-600 mt-1">Licenses/Certificates/Insurance</div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <AlertTriangle className="w-8 h-8 text-red-600" />
-            <span className="text-2xl font-bold text-red-900">{criticalAlerts}</span>
+            <AlertTriangle className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{criticalAlerts}</span>
           </div>
-          <div className="text-sm font-medium text-red-700">Critical Alerts</div>
-          <div className="text-xs text-red-600 mt-1">Requires Immediate Action</div>
+          <div className="text-sm font-medium text-gray-600">Critical Alerts</div>
+          <div className="text-xs text-gray-600 mt-1">Requires Immediate Action</div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <FileText className="w-8 h-8 text-purple-600" />
-            <span className="text-2xl font-bold text-purple-900">{totalDrivers * 3}</span>
+            <FileText className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{totalDrivers * 3}</span>
           </div>
-          <div className="text-sm font-medium text-purple-700">Active Documents</div>
-          <div className="text-xs text-purple-600 mt-1">Licenses, Medical, Insurance</div>
+          <div className="text-sm font-medium text-gray-600">Active Documents</div>
+          <div className="text-xs text-gray-600 mt-1">Licenses, Medical, Insurance</div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow p-3">
+      <div className="bg-white rounded-lg p-3">
         <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
           <div className="relative">
-            <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search drivers..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Compliance Status</option>
             <option value="compliant">Compliant</option>
@@ -316,7 +311,7 @@ export default function DriverCompliancePage() {
           <select
             value={selectedRating}
             onChange={(e) => setSelectedRating(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Ratings</option>
             <option value="excellent">Excellent</option>
@@ -325,13 +320,13 @@ export default function DriverCompliancePage() {
             <option value="poor">Poor</option>
           </select>
 
-          <div className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg">
+          <div className="flex items-center space-x-2 px-3 py-2 border border-gray-300 rounded-lg">
             <input
               type="checkbox"
               id="expiringSoon"
               checked={showExpiringSoon}
               onChange={(e) => setShowExpiringSoon(e.target.checked)}
-              className="w-4 h-4 text-orange-600 rounded focus:ring-2 focus:ring-orange-500"
+              className="w-4 h-4 text-orange-600 rounded"
             />
             <label htmlFor="expiringSoon" className="text-sm text-gray-700 cursor-pointer">
               Expiring Soon
@@ -342,53 +337,52 @@ export default function DriverCompliancePage() {
       </div>
 
       {/* Compliance Table */}
-      <div className="bg-white rounded-lg shadow overflow-hidden">
+      <div className="bg-white rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Driver</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">License Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Medical Certificate</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Insurance</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Trainings</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Violations</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Compliance Score</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                <th>Driver</th>
+                <th>License Status</th>
+                <th>Medical Certificate</th>
+                <th>Insurance</th>
+                <th>Trainings</th>
+                <th>Violations</th>
+                <th>Compliance Score</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredData.map((driver) => (
-                <tr key={driver.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+                <tr key={driver.id}>
+                  <td>
                     <div className="font-medium text-gray-900">{driver.driverName}</div>
-                    <div className="text-sm text-gray-600">{driver.driverId}</div>
                     <div className="text-xs text-gray-500 mt-1">{driver.licenseNumber}</div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(driver.licenseStatus)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(driver.licenseStatus)}`}>
                       {(driver.licenseStatus ?? '').replace('-', ' ').toUpperCase()}
                     </span>
                     <div className="text-xs text-gray-600 mt-1">Expires: {dateText(driver.licenseExpiryDate)}</div>
                     <div className="text-xs text-gray-500">{driver.licenseDaysToExpiry} days left</div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(driver.medicalStatus)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(driver.medicalStatus)}`}>
                       {(driver.medicalStatus ?? '').replace('-', ' ').toUpperCase()}
                     </span>
                     <div className="text-xs text-gray-600 mt-1">{driver.medicalCertificate}</div>
                     <div className="text-xs text-gray-500">{driver.medicalDaysToExpiry} days left</div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(driver.insuranceStatus)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(driver.insuranceStatus)}`}>
                       {(driver.insuranceStatus ?? '').replace('-', ' ').toUpperCase()}
                     </span>
                     <div className="text-xs text-gray-600 mt-1">{driver.insurancePolicyNumber}</div>
                     <div className="text-xs text-gray-500">{driver.insuranceDaysToExpiry} days left</div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="text-sm text-gray-900">{(driver.trainingCertificates ?? []).length} certificates</div>
+                  <td>
+                    <div className="text-gray-900">{(driver.trainingCertificates ?? []).length} certificates</div>
                     <div className="text-xs text-green-600">
                       {(driver.trainingCertificates ?? []).filter(t => t.status === 'valid').length} valid
                     </div>
@@ -399,8 +393,8 @@ export default function DriverCompliancePage() {
                       {(driver.mandatoryTrainings ?? []).filter(t => t.status === 'overdue').length} overdue
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="text-sm font-medium text-gray-900">Total: {driver.totalViolations}</div>
+                  <td>
+                    <div className="font-medium text-gray-900">Total: {driver.totalViolations}</div>
                     {driver.criticalViolations > 0 && (
                       <div className="text-xs text-red-600">Critical: {driver.criticalViolations}</div>
                     )}
@@ -409,8 +403,8 @@ export default function DriverCompliancePage() {
                       <div className="text-xs text-gray-500">Last: {dateText(driver.lastViolationDate)}</div>
                     )}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-center">
-                    <div className={`text-2xl font-bold ${
+                  <td className="text-center">
+                    <div className={`text-xl font-semibold ${
                       driver.complianceScore >= 90 ? 'text-green-600' :
                       driver.complianceScore >= 75 ? 'text-blue-600' :
                       driver.complianceScore >= 60 ? 'text-yellow-600' :
@@ -418,7 +412,7 @@ export default function DriverCompliancePage() {
                     }`}>
                       {driver.complianceScore}
                     </div>
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getComplianceRatingColor(driver.complianceRating)}`}>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getComplianceRatingColor(driver.complianceRating)}`}>
                       {(driver.complianceRating ?? '').toUpperCase()}
                     </span>
                     {driver.criticalAlerts > 0 && (
@@ -428,85 +422,28 @@ export default function DriverCompliancePage() {
                       </div>
                     )}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(driver.status)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(driver.status)}`}>
                       {(driver.status ?? '').replace('-', ' ').toUpperCase()}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm">
+                  <td>
                     <div className="flex items-center space-x-2">
-                      <button onClick={() => setDialog({ mode: 'view', record: rawOf.current.get(driver) })} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                        <Eye className="w-4 h-4 text-gray-600" />
+                      <Button variant="outline" size="sm" onClick={() => setDialog({ mode: 'view', record: rawOf.current.get(driver) })}>
+                        <Eye />
                         <span className="text-gray-700">View</span>
-                      </button>
+                      </Button>
                       
-                      <button onClick={() => setDialog({ mode: 'edit', record: rawOf.current.get(driver) })} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                        <Edit2 className="w-4 h-4 text-gray-600" />
+                      <Button variant="outline" size="sm" onClick={() => setDialog({ mode: 'edit', record: rawOf.current.get(driver) })}>
+                        <Edit2 />
                         <span className="text-gray-700">Edit</span>
-                      </button>
+                      </Button>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Compliance Info Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <div className="bg-white rounded-lg shadow p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-blue-100 rounded-lg">
-              <FileText className="w-6 h-6 text-blue-600" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Documentation</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-3">
-            Track licenses, medical certificates, insurance, and training certifications for regulatory compliance.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Driving license with validity tracking</div>
-            <div>• Medical fitness certificates</div>
-            <div>• Insurance policy coverage</div>
-            <div>• Training and certification records</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg shadow p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-orange-100 rounded-lg">
-              <AlertTriangle className="w-6 h-6 text-orange-600" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Violations & Penalties</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-3">
-            Monitor traffic violations, safety incidents, and penalties with severity-based tracking and resolution status.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Critical, major, and minor violations</div>
-            <div>• Penalty and fine tracking</div>
-            <div>• Resolution and appeal status</div>
-            <div>• Historical violation records</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg shadow p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-green-100 rounded-lg">
-              <ShieldCheck className="w-6 h-6 text-green-600" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Compliance Audits</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-3">
-            Regular compliance audits to ensure adherence to regulations with scoring and corrective action tracking.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Scheduled compliance audits</div>
-            <div>• Audit score and ratings</div>
-            <div>• Compliance vs non-compliance status</div>
-            <div>• Corrective action recommendations</div>
-          </div>
+          </DataGrid>
         </div>
       </div>
       <RecordDialogHost

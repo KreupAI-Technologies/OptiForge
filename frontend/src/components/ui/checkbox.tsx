@@ -57,10 +57,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(({
             {...props}
           />
           <div className={`
-            ${sizeClasses[size]}
-            border-2 rounded transition-all cursor-pointer
-            peer-focus:ring-2 peer-focus:ring-blue-500/20
-            ${checked || indeterminate
+            ${sizeClasses[size]} border-2 rounded cursor-pointer peer-focus:ring-2 peer-focus:ring-blue-500/20 ${checked || indeterminate
               ? 'bg-blue-600 border-blue-600'
               : 'bg-white border-gray-300 peer-hover:border-blue-400'
             }
@@ -83,9 +80,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(({
       {(label || description) && (
         <div className="flex-1">
           {label && (
-            <label className={`
-              block font-medium text-gray-900 cursor-pointer
-              ${size === 'sm' ? 'text-sm' : size === 'lg' ? 'text-base' : 'text-sm'}
+            <label className={`block font-medium text-gray-900 cursor-pointer ${size === 'sm' ? 'text-sm' : size === 'lg' ? 'text-base' : 'text-sm'}
               ${disabled ? 'cursor-not-allowed opacity-60' : ''}
             `}>
               {label}

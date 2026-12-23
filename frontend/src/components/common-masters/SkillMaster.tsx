@@ -1,10 +1,24 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
-  Award, Plus, Search, Edit2, Trash2, CheckCircle2,
-  XCircle, Star, TrendingUp, BookOpen, Briefcase,
-  GraduationCap, Wrench, Target, BarChart3, Loader2
+  Award,
+  Plus,
+  Search,
+  Edit2,
+  Trash2,
+  CheckCircle2,
+  XCircle,
+  Star,
+  TrendingUp,
+  BookOpen,
+  Briefcase,
+  GraduationCap,
+  Wrench,
+  Target,
+  Loader2,
 } from 'lucide-react';
 import { manufacturingMastersService, Skill as BackendSkill } from '../../services/manufacturing-masters.service';
 import { lookup } from '@/lib/lookup';
@@ -179,7 +193,7 @@ export default function SkillMaster() {
     const config = lookup(statusConfig, status);
     const Icon = config.icon;
     return (
-      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
+      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${config.bg} ${config.text}`}>
         <Icon className="h-3 w-3" />
         {status}
       </span>
@@ -195,7 +209,7 @@ export default function SkillMaster() {
     };
     const config = lookup(levelConfig, level);
     return (
-      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
+      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${config.bg} ${config.text}`}>
         {Array.from({ length: config.stars }).map((_, i) => (
           <Star key={i} className="h-3 w-3 fill-current" />
         ))}
@@ -229,9 +243,9 @@ export default function SkillMaster() {
   // Show loading state
   if (loading) {
     return (
-      <div className="p-6  flex items-center justify-center min-h-[400px]">
+      <div className="p-3 flex items-center justify-center min-h-[400px]">
         <div className="flex flex-col items-center gap-2">
-          <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+          <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
           <p className="text-gray-600">Loading skills...</p>
         </div>
       </div>
@@ -241,29 +255,28 @@ export default function SkillMaster() {
   // Show error state
   if (error) {
     return (
-      <div className="p-6  flex items-center justify-center min-h-[400px]">
+      <div className="p-3 flex items-center justify-center min-h-[400px]">
         <div className="flex flex-col items-center gap-2 text-center">
-          <div className="text-red-500 text-lg font-medium">{error}</div>
-          <button
+          <div className="text-red-500 text-base font-medium">{error}</div>
+          <Button
             onClick={() => window.location.reload()}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
             Retry
-          </button>
+          </Button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="p-6 ">
-      <div className="mb-3">
-        <h2 className="text-2xl font-bold mb-2">Skill Master</h2>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Skill Master</h1>
         <p className="text-gray-600">Manage worker capabilities and competency requirements</p>
       </div>
 
-      <div className="bg-white rounded-lg shadow">
-        <div className="p-4 border-b border-gray-200">
+      <div className="bg-white rounded-lg">
+        <div className="p-3 border-b border-gray-200">
           <div className="flex flex-col sm:flex-row gap-2 items-start sm:items-center justify-between">
             <div className="flex flex-1 gap-2">
               <div className="relative flex-1 max-w-md">
@@ -273,13 +286,13 @@ export default function SkillMaster() {
                   placeholder="Search skills..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 pl-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <select
                 value={filterCategory}
                 onChange={(e) => setFilterCategory(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Categories</option>
                 <option value="Technical">Technical</option>
@@ -292,7 +305,7 @@ export default function SkillMaster() {
               <select
                 value={filterLevel}
                 onChange={(e) => setFilterLevel(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Levels</option>
                 <option value="Beginner">Beginner</option>
@@ -301,65 +314,64 @@ export default function SkillMaster() {
                 <option value="Expert">Expert</option>
               </select>
             </div>
-            <button
+            <Button
               onClick={openCreateModal}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               Add Skill
-            </button>
+            </Button>
           </div>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid importer="skills" search={false}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Skill
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Category & Level
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Certification
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Training
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Applicable Roles
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Status
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredSkills.map((skill) => {
                 const CategoryIcon = getCategoryIcon(skill.category);
                 return (
-                  <tr key={skill.id} className="hover:bg-gray-50">
-                    <td className="px-3 py-2">
+                  <tr key={skill.id}>
+                    <td>
                       <div>
-                        <div className="text-sm font-medium text-gray-900">{skill.name}</div>
-                        <div className="text-sm text-gray-500">{skill.code}</div>
+                        <div className="font-medium text-gray-900">{skill.name}</div>
+                        <div className="text-gray-500">{skill.code}</div>
                       </div>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <div className="space-y-1">
-                        <div className="flex items-center gap-1 text-sm">
+                        <div className="flex items-center gap-1">
                           <CategoryIcon className="h-4 w-4 text-gray-400" />
                           <span>{skill.category}</span>
                         </div>
                         {getLevelBadge(skill.level)}
                       </div>
                     </td>
-                    <td className="px-3 py-2">
-                      <div className="text-sm">
+                    <td>
+                      <div>
                         {skill.certificationRequired ? (
                           <>
                             <div className="font-medium text-green-600 flex items-center gap-1">
@@ -376,8 +388,8 @@ export default function SkillMaster() {
                         )}
                       </div>
                     </td>
-                    <td className="px-3 py-2">
-                      <div className="text-sm">
+                    <td>
+                      <div>
                         <div className="flex items-center gap-1">
                           <GraduationCap className="h-3 w-3 text-gray-400" />
                           <span>{skill.trainingHours} hours</span>
@@ -385,7 +397,7 @@ export default function SkillMaster() {
                         <div className="text-xs text-gray-500">{skill.assessmentMethod}</div>
                       </div>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <div className="text-xs text-gray-600">
                         {skill.applicableRoles.slice(0, 2).map((role, i) => (
                           <div key={i} className="mb-0.5">{role}</div>
@@ -395,10 +407,10 @@ export default function SkillMaster() {
                         )}
                       </div>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       {getStatusBadge(skill.status)}
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => handleEdit(skill)}
@@ -418,15 +430,15 @@ export default function SkillMaster() {
                 );
               })}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-hidden">
-            <div className="p-4 border-b border-gray-200 flex justify-between items-center">
-              <h3 className="text-lg font-semibold">
+            <div className="p-3 border-b border-gray-200 flex justify-between items-center">
+              <h3 className="text-sm font-semibold">
                 {selectedSkill ? 'Edit Skill' : 'Add New Skill'}
               </h3>
               <button onClick={() => setIsModalOpen(false)} className="text-gray-500 hover:text-gray-700">
@@ -434,7 +446,7 @@ export default function SkillMaster() {
               </button>
             </div>
 
-            <div className="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
+            <div className="p-3 overflow-y-auto max-h-[calc(90vh-140px)]">
               <div className="space-y-2">
                 {modalError && (
                   <div className="px-3 py-2 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
@@ -450,7 +462,7 @@ export default function SkillMaster() {
                       type="text"
                       value={form.code}
                       onChange={(e) => setForm({ ...form, code: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="SKL-XXX-000"
                     />
                   </div>
@@ -462,7 +474,7 @@ export default function SkillMaster() {
                       type="text"
                       value={form.name}
                       onChange={(e) => setForm({ ...form, name: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="Enter skill name"
                     />
                   </div>
@@ -476,7 +488,7 @@ export default function SkillMaster() {
                     <select
                       value={form.category}
                       onChange={(e) => setForm({ ...form, category: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="Technical">Technical</option>
                       <option value="Operational">Operational</option>
@@ -493,7 +505,7 @@ export default function SkillMaster() {
                     <select
                       value={form.level}
                       onChange={(e) => setForm({ ...form, level: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="Beginner">Beginner</option>
                       <option value="Intermediate">Intermediate</option>
@@ -510,7 +522,7 @@ export default function SkillMaster() {
                   <textarea
                     value={form.description}
                     onChange={(e) => setForm({ ...form, description: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                     rows={2}
                     placeholder="Describe the skill"
                   />
@@ -522,7 +534,7 @@ export default function SkillMaster() {
                     id="certificationRequired"
                     checked={form.certificationRequired}
                     onChange={(e) => setForm({ ...form, certificationRequired: e.target.checked })}
-                    className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                    className="rounded border-gray-300 text-blue-600"
                   />
                   <label htmlFor="certificationRequired" className="text-sm text-gray-700">
                     Certification Required
@@ -538,7 +550,7 @@ export default function SkillMaster() {
                       type="number"
                       value={form.trainingHours}
                       onChange={(e) => setForm({ ...form, trainingHours: Number(e.target.value) })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="0"
                     />
                   </div>
@@ -549,7 +561,7 @@ export default function SkillMaster() {
                     <select
                       value={form.status}
                       onChange={(e) => setForm({ ...form, status: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="Active">Active</option>
                       <option value="Inactive">Inactive</option>
@@ -560,20 +572,19 @@ export default function SkillMaster() {
               </div>
             </div>
 
-            <div className="p-4 border-t border-gray-200 flex justify-end gap-2">
-              <button
+            <div className="p-3 border-t border-gray-200 flex justify-end gap-2">
+              <Button
+                variant="outline"
                 onClick={() => setIsModalOpen(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSave}
                 disabled={isSaving}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
               >
                 {isSaving ? 'Saving...' : 'Save Skill'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

@@ -6,7 +6,7 @@ import { ServiceRequestDetail } from '@/components/after-sales-service/requests/
 export default function ServiceRequestViewPage() {
   const params = useParams();
   return (
-    <div className="p-4 bg-gray-50 min-h-screen">
+    <div className="p-3">
       <ServiceRequestDetail id={String(params?.id ?? '')} />
     </div>
   );

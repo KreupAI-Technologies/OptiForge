@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ui/button';
 import { use } from 'react';
 
 import { useState, useEffect } from 'react';
@@ -113,8 +114,8 @@ export default function IncidentEditPage({ params: paramsPromise }: { params: Pr
   );
 
   return (
-    <div className="w-full min-h-screen px-3 py-2 max-w-3xl">
-      <div className="mb-4">
+    <div className="p-3 max-w-3xl">
+      <div className="mb-2">
         <button
           onClick={() => router.push('/support/incidents')}
           className="flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900"
@@ -124,12 +125,12 @@ export default function IncidentEditPage({ params: paramsPromise }: { params: Pr
         </button>
       </div>
 
-      <h1 className="mb-4 text-xl font-semibold text-gray-900">
+      <h1 className="mb-2 text-xl font-semibold text-gray-900">
         Edit Incident {incidentNumber && <span className="text-red-600">{incidentNumber}</span>}
       </h1>
 
       {isLoading && (
-        <div className="space-y-3">
+        <div className="space-y-2">
           <div className="h-10 w-full animate-pulse rounded bg-gray-100" />
           <div className="h-24 w-full animate-pulse rounded bg-gray-100" />
           <div className="h-10 w-full animate-pulse rounded bg-gray-100" />
@@ -137,8 +138,8 @@ export default function IncidentEditPage({ params: paramsPromise }: { params: Pr
       )}
 
       {loadError && !isLoading && (
-        <div className="flex flex-col items-center justify-center rounded-lg border border-gray-200 bg-white py-16 text-center">
-          <AlertTriangle className="h-10 w-10 text-gray-300" />
+        <div className="flex flex-col items-center justify-center rounded-lg border border-gray-200 bg-white py-6 text-center">
+          <AlertTriangle className="h-5 w-5 text-gray-300" />
           <p className="mt-3 flex items-center gap-2 text-sm font-medium text-red-700">
             <AlertTriangle className="h-4 w-4" /> {loadError}
           </p>
@@ -146,9 +147,9 @@ export default function IncidentEditPage({ params: paramsPromise }: { params: Pr
       )}
 
       {!isLoading && !loadError && form && (
-        <form onSubmit={handleSubmit} className="space-y-4 rounded-lg border border-gray-200 bg-white p-5">
+        <form onSubmit={handleSubmit} className="space-y-3 rounded-lg border border-gray-200 bg-white p-3">
           {saveError && (
-            <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
               <AlertTriangle className="h-4 w-4" />
               {saveError}
             </div>
@@ -164,7 +165,7 @@ export default function IncidentEditPage({ params: paramsPromise }: { params: Pr
             <textarea value={form.description} onChange={(e) => update('description', e.target.value)} rows={4} className={inputCls} />
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
             <div>
               <label className={labelCls}>Impact</label>
               <select value={form.impact} onChange={(e) => update('impact', e.target.value as FormState['impact'])} className={inputCls}>{levelOptions}</select>
@@ -189,7 +190,7 @@ export default function IncidentEditPage({ params: paramsPromise }: { params: Pr
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <div>
               <label className={labelCls}>Category</label>
               <input type="text" value={form.category} onChange={(e) => update('category', e.target.value)} className={inputCls} />
@@ -200,7 +201,7 @@ export default function IncidentEditPage({ params: paramsPromise }: { params: Pr
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
             <div>
               <label className={labelCls}>Reported By</label>
               <input type="text" value={form.reportedBy} onChange={(e) => update('reportedBy', e.target.value)} className={inputCls} />
@@ -221,13 +222,13 @@ export default function IncidentEditPage({ params: paramsPromise }: { params: Pr
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-2">
-            <button type="button" onClick={() => router.push('/support/incidents')} className="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">
+            <Button variant="outline" type="button" onClick={() => router.push('/support/incidents')}>
               Cancel
-            </button>
-            <button type="submit" disabled={isSaving} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 text-sm">
-              <Save className="h-4 w-4" />
+            </Button>
+            <Button type="submit" disabled={isSaving}>
+              <Save />
               {isSaving ? 'Saving…' : 'Save Changes'}
-            </button>
+            </Button>
           </div>
         </form>
       )}

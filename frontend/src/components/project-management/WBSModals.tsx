@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react'
 import {
   X,
@@ -12,16 +13,7 @@ import {
   TrendingUp,
   Download,
   Upload,
-  Save,
   CheckCircle,
-  AlertCircle,
-  Calendar,
-  DollarSign,
-  Clock,
-  ChevronDown,
-  ChevronRight,
-  Trash2,
-  Copy,
 } from 'lucide-react'
 import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
 
@@ -68,22 +60,22 @@ export function AddWorkPackageModal({ isOpen, onClose, parentNode, onAdd }: AddW
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-600 to-blue-700 p-3 flex items-center justify-between">
+        <div className="p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Plus className="w-6 h-6 text-white" />
+            <Plus className="w-4 h-4 text-gray-900" />
             <div>
-              <h2 className="text-2xl font-bold text-white">Add Work Package</h2>
+              <h2 className="text-base font-semibold text-gray-900">Add Work Package</h2>
               {parentNode && (
-                <p className="text-blue-100 text-sm mt-1">Under: {parentNode.name}</p>
+                <p className="text-gray-600 text-sm mt-1">Under: {parentNode.name}</p>
               )}
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-blue-700 p-2 rounded-lg transition">
-            <X className="w-6 h-6" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
@@ -99,7 +91,7 @@ export function AddWorkPackageModal({ isOpen, onClose, parentNode, onAdd }: AddW
                 value={packageCode}
                 onChange={(e) => setPackageCode(e.target.value)}
                 placeholder="e.g., 1.2.3"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 required
               />
             </div>
@@ -111,7 +103,7 @@ export function AddWorkPackageModal({ isOpen, onClose, parentNode, onAdd }: AddW
               <select
                 value={packageType}
                 onChange={(e) => setPackageType(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="Phase">Phase</option>
                 <option value="Activity">Activity</option>
@@ -129,7 +121,7 @@ export function AddWorkPackageModal({ isOpen, onClose, parentNode, onAdd }: AddW
               value={packageName}
               onChange={(e) => setPackageName(e.target.value)}
               placeholder="Enter work package name"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               required
             />
           </div>
@@ -143,7 +135,7 @@ export function AddWorkPackageModal({ isOpen, onClose, parentNode, onAdd }: AddW
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Describe the work package scope and objectives..."
               rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
@@ -156,7 +148,7 @@ export function AddWorkPackageModal({ isOpen, onClose, parentNode, onAdd }: AddW
               <select
                 value={assignedTo}
                 onChange={(e) => setAssignedTo(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select team member...</option>
                 <EmployeeOptions value={assignedTo} />
@@ -172,7 +164,7 @@ export function AddWorkPackageModal({ isOpen, onClose, parentNode, onAdd }: AddW
                 value={estimatedHours}
                 onChange={(e) => setEstimatedHours(e.target.value)}
                 placeholder="0"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
@@ -186,7 +178,7 @@ export function AddWorkPackageModal({ isOpen, onClose, parentNode, onAdd }: AddW
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
@@ -198,7 +190,7 @@ export function AddWorkPackageModal({ isOpen, onClose, parentNode, onAdd }: AddW
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
@@ -213,7 +205,7 @@ export function AddWorkPackageModal({ isOpen, onClose, parentNode, onAdd }: AddW
               value={budget}
               onChange={(e) => setBudget(e.target.value)}
               placeholder="0"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
@@ -227,27 +219,26 @@ export function AddWorkPackageModal({ isOpen, onClose, parentNode, onAdd }: AddW
               onChange={(e) => setDeliverables(e.target.value)}
               placeholder="List the expected deliverables for this work package..."
               rows={2}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
         </div>
 
         {/* Footer */}
         <div className="bg-gray-50 px-3 py-2 flex items-center justify-between border-t border-gray-200">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleAdd}
             disabled={!packageName || !packageCode || !assignedTo}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <Plus className="w-4 h-4" />
+            <Plus />
             Add Work Package
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -266,26 +257,26 @@ export function EditWBSItemModal({ isOpen, onClose, item, onUpdate }: any) {
 
   if (!isOpen) return null
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full">
-        <div className="bg-gradient-to-r from-green-600 to-green-700 p-3 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
+        <div className="p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Edit className="w-6 h-6 text-white" />
-            <h2 className="text-2xl font-bold text-white">Edit Work Package</h2>
+            <Edit className="w-4 h-4 text-gray-900" />
+            <h2 className="text-base font-semibold text-gray-900">Edit Work Package</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-green-700 p-2 rounded-lg">
-            <X className="w-6 h-6" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
-        <div className="p-6 space-y-2">
+        <div className="p-3 space-y-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Name</label>
-            <input type="text" value={name} onChange={(e) => setName(e.target.value)} className="w-full px-3 py-2 border rounded-lg" />
+            <input type="text" value={name} onChange={(e) => setName(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>
-              <select value={status} onChange={(e) => setStatus(e.target.value)} className="w-full px-3 py-2 border rounded-lg">
+              <select value={status} onChange={(e) => setStatus(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                 <option value="Not Started">Not Started</option>
                 <option value="In Progress">In Progress</option>
                 <option value="Completed">Completed</option>
@@ -294,13 +285,13 @@ export function EditWBSItemModal({ isOpen, onClose, item, onUpdate }: any) {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Progress (%)</label>
-              <input type="number" value={progress} onChange={(e) => setProgress(parseInt(e.target.value))} min="0" max="100" className="w-full px-3 py-2 border rounded-lg" />
+              <input type="number" value={progress} onChange={(e) => setProgress(parseInt(e.target.value))} min="0" max="100" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
           </div>
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-between border-t">
-          <button onClick={onClose} className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg">Cancel</button>
-          <button onClick={() => onUpdate({ name, status, progress })} className="px-4 py-2 bg-green-600 text-white rounded-lg">Update</button>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button onClick={() => onUpdate({ name, status, progress })}>Update</Button>
         </div>
       </div>
     </div>
@@ -313,21 +304,21 @@ export function MoveWBSItemModal({ isOpen, onClose, item, onMove, nodes = [] }: 
 
   if (!isOpen) return null
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full">
-        <div className="bg-gradient-to-r from-purple-600 to-purple-700 p-3 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
+        <div className="p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Move className="w-6 h-6 text-white" />
-            <h2 className="text-2xl font-bold text-white">Move Work Package</h2>
+            <Move className="w-4 h-4 text-gray-900" />
+            <h2 className="text-base font-semibold text-gray-900">Move Work Package</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-purple-700 p-2 rounded-lg">
-            <X className="w-6 h-6" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
-        <div className="p-6">
+        <div className="p-3">
           <p className="text-sm text-gray-600 mb-2">Moving: <span className="font-medium">{item?.name}</span></p>
           <label className="block text-sm font-medium text-gray-700 mb-2">New Parent</label>
-          <select value={targetParent} onChange={(e) => setTargetParent(e.target.value)} className="w-full px-3 py-2 border rounded-lg">
+          <select value={targetParent} onChange={(e) => setTargetParent(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
             <option value="">Select parent...</option>
             <option value="root">— Top level —</option>
             {(nodes as Array<{ id: string; code: string; name: string }>)
@@ -338,8 +329,8 @@ export function MoveWBSItemModal({ isOpen, onClose, item, onMove, nodes = [] }: 
           </select>
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-between border-t">
-          <button onClick={onClose} className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg">Cancel</button>
-          <button onClick={() => onMove(targetParent)} disabled={!targetParent} className="px-4 py-2 bg-purple-600 text-white rounded-lg disabled:opacity-50">Move</button>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button onClick={() => onMove(targetParent)} disabled={!targetParent}>Move</Button>
         </div>
       </div>
     </div>
@@ -356,18 +347,18 @@ export function DecomposeTaskModal({ isOpen, onClose, task, onDecompose }: any) 
 
   if (!isOpen) return null
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-3xl w-full">
-        <div className="bg-gradient-to-r from-orange-600 to-orange-700 p-3 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full">
+        <div className="p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <GitBranch className="w-6 h-6 text-white" />
-            <h2 className="text-2xl font-bold text-white">Decompose into Subtasks</h2>
+            <GitBranch className="w-4 h-4 text-gray-900" />
+            <h2 className="text-base font-semibold text-gray-900">Decompose into Subtasks</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-orange-700 p-2 rounded-lg">
-            <X className="w-6 h-6" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
-        <div className="p-6 space-y-2">
+        <div className="p-3 space-y-2">
           <p className="text-sm text-gray-600">Breaking down: <span className="font-medium">{task?.name}</span></p>
           {subtasks.map((subtask, index) => (
             <div key={index} className="grid grid-cols-3 gap-2">
@@ -376,22 +367,22 @@ export function DecomposeTaskModal({ isOpen, onClose, task, onDecompose }: any) 
                   const newSubtasks = [...subtasks]
                   newSubtasks[index].name = e.target.value
                   setSubtasks(newSubtasks)
-                }} className="w-full px-3 py-2 border rounded-lg" />
+                }} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <input type="number" placeholder="Hours" value={subtask.hours} onChange={(e) => {
                   const newSubtasks = [...subtasks]
                   newSubtasks[index].hours = e.target.value
                   setSubtasks(newSubtasks)
-                }} className="w-full px-3 py-2 border rounded-lg" />
+                }} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
             </div>
           ))}
           <button onClick={addSubtask} className="text-sm text-orange-600 hover:text-orange-700">+ Add Subtask</button>
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-between border-t">
-          <button onClick={onClose} className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg">Cancel</button>
-          <button onClick={() => onDecompose(subtasks)} className="px-4 py-2 bg-orange-600 text-white rounded-lg">Create Subtasks</button>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button onClick={() => onDecompose(subtasks)}>Create Subtasks</Button>
         </div>
       </div>
     </div>
@@ -402,19 +393,19 @@ export function DecomposeTaskModal({ isOpen, onClose, task, onDecompose }: any) 
 export function WBSDetailsModal({ isOpen, onClose, item }: any) {
   if (!isOpen) return null
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl  w-full max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="bg-gradient-to-r from-indigo-600 to-indigo-700 p-3 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Eye className="w-6 h-6 text-white" />
-            <h2 className="text-2xl font-bold text-white">Work Package Details</h2>
+            <Eye className="w-4 h-4 text-gray-900" />
+            <h2 className="text-base font-semibold text-gray-900">Work Package Details</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-indigo-700 p-2 rounded-lg">
-            <X className="w-6 h-6" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
-        <div className="flex-1 overflow-y-auto p-3 space-y-3">
-          <div className="grid grid-cols-2 gap-3">
+        <div className="flex-1 overflow-y-auto p-3 space-y-2">
+          <div className="grid grid-cols-2 gap-2">
             <div>
               <p className="text-sm text-gray-600">WBS Code</p>
               <p className="font-semibold text-gray-900">{item?.code}</p>
@@ -450,7 +441,7 @@ export function WBSDetailsModal({ isOpen, onClose, item }: any) {
           </div>
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end border-t">
-          <button onClick={onClose} className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg">Close</button>
+          <Button variant="outline" onClick={onClose}>Close</Button>
         </div>
       </div>
     </div>
@@ -475,18 +466,18 @@ export function AssignResourcesModal({ isOpen, onClose, item, onAssign, people =
 
   if (!isOpen) return null
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full">
-        <div className="bg-gradient-to-r from-teal-600 to-teal-700 p-3 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
+        <div className="p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Users className="w-6 h-6 text-white" />
-            <h2 className="text-2xl font-bold text-white">Assign Resources</h2>
+            <Users className="w-4 h-4 text-gray-900" />
+            <h2 className="text-base font-semibold text-gray-900">Assign Resources</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-teal-700 p-2 rounded-lg">
-            <X className="w-6 h-6" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
-        <div className="p-6">
+        <div className="p-3">
           <p className="text-sm text-gray-600 mb-2">Assigning to: <span className="font-medium">{item?.name}</span></p>
           <div className="space-y-2">
             {resources.map((resource) => (
@@ -497,19 +488,19 @@ export function AssignResourcesModal({ isOpen, onClose, item, onAssign, people =
             ))}
           </div>
           <div className="flex gap-2 mt-3">
-            <input value={extra} onChange={(e) => setExtra(e.target.value)} placeholder="Another person or team" className="flex-1 px-3 py-2 border rounded-lg text-sm" />
-            <button
+            <input value={extra} onChange={(e) => setExtra(e.target.value)} placeholder="Another person or team" className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm" />
+            <Button
+              variant="outline"
               type="button"
               onClick={() => { if (extra.trim()) { setSelectedResources([...selectedResources, extra.trim()]); setExtra('') } }}
-              className="px-3 py-2 border rounded-lg text-sm"
             >
               Add
-            </button>
+            </Button>
           </div>
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-between border-t">
-          <button onClick={onClose} className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg">Cancel</button>
-          <button onClick={() => onAssign(selectedResources)} className="px-4 py-2 bg-teal-600 text-white rounded-lg">Assign</button>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button onClick={() => onAssign(selectedResources)}>Assign</Button>
         </div>
       </div>
     </div>
@@ -524,35 +515,35 @@ export function TrackProgressModal({ isOpen, onClose, item, onUpdate }: any) {
 
   if (!isOpen) return null
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full">
-        <div className="bg-gradient-to-r from-yellow-600 to-yellow-700 p-3 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
+        <div className="p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <TrendingUp className="w-6 h-6 text-white" />
-            <h2 className="text-2xl font-bold text-white">Track Progress</h2>
+            <TrendingUp className="w-4 h-4 text-gray-900" />
+            <h2 className="text-base font-semibold text-gray-900">Track Progress</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-yellow-700 p-2 rounded-lg">
-            <X className="w-6 h-6" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
-        <div className="p-6 space-y-2">
+        <div className="p-3 space-y-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Progress (%)</label>
             <input type="range" min="0" max="100" value={progress} onChange={(e) => setProgress(parseInt(e.target.value))} className="w-full" />
-            <div className="text-center font-bold text-2xl text-yellow-600">{progress}%</div>
+            <div className="text-center font-semibold text-xl text-yellow-600">{progress}%</div>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Actual Hours Spent</label>
-            <input type="number" value={actualHours} onChange={(e) => setActualHours(parseFloat(e.target.value))} className="w-full px-3 py-2 border rounded-lg" />
+            <input type="number" value={actualHours} onChange={(e) => setActualHours(parseFloat(e.target.value))} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Progress Notes</label>
-            <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} className="w-full px-3 py-2 border rounded-lg" />
+            <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" />
           </div>
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-between border-t">
-          <button onClick={onClose} className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg">Cancel</button>
-          <button onClick={() => onUpdate({ progress, actualHours, notes })} className="px-4 py-2 bg-yellow-600 text-white rounded-lg">Update Progress</button>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button onClick={() => onUpdate({ progress, actualHours, notes })}>Update Progress</Button>
         </div>
       </div>
     </div>
@@ -567,18 +558,18 @@ export function WBSDependenciesModal({ isOpen, onClose, item, onUpdate, nodes = 
 
   if (!isOpen) return null
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full">
-        <div className="bg-gradient-to-r from-pink-600 to-pink-700 p-3 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
+        <div className="p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <GitBranch className="w-6 h-6 text-white" />
-            <h2 className="text-2xl font-bold text-white">Manage Dependencies</h2>
+            <GitBranch className="w-4 h-4 text-gray-900" />
+            <h2 className="text-base font-semibold text-gray-900">Manage Dependencies</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-pink-700 p-2 rounded-lg">
-            <X className="w-6 h-6" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
-        <div className="p-6">
+        <div className="p-3">
           <p className="text-sm text-gray-600 mb-2">Setting dependencies for: <span className="font-medium">{item?.name}</span></p>
           <p className="text-xs text-gray-500 mb-2">This work package starts after the checked ones finish.</p>
           <div className="max-h-72 overflow-y-auto space-y-1">
@@ -594,8 +585,8 @@ export function WBSDependenciesModal({ isOpen, onClose, item, onUpdate, nodes = 
           </div>
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-between border-t">
-          <button onClick={onClose} className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg">Cancel</button>
-          <button onClick={() => onUpdate(dependencies)} className="px-4 py-2 bg-pink-600 text-white rounded-lg">Save Dependencies</button>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button onClick={() => onUpdate(dependencies)}>Save Dependencies</Button>
         </div>
       </div>
     </div>
@@ -610,21 +601,21 @@ export function ExportWBSModal({ isOpen, onClose, onExport }: any) {
 
   if (!isOpen) return null
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full">
-        <div className="bg-gradient-to-r from-gray-600 to-gray-700 p-3 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
+        <div className="bg-gray-200 p-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Download className="w-6 h-6 text-white" />
-            <h2 className="text-2xl font-bold text-white">Export WBS</h2>
+            <Download className="w-4 h-4 text-gray-900" />
+            <h2 className="text-base font-semibold text-gray-900">Export WBS</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-gray-700 p-2 rounded-lg">
-            <X className="w-6 h-6" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
-        <div className="p-6 space-y-2">
+        <div className="p-3 space-y-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Format</label>
-            <select value={format} onChange={(e) => setFormat(e.target.value)} className="w-full px-3 py-2 border rounded-lg">
+            <select value={format} onChange={(e) => setFormat(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="excel">Excel (.xlsx)</option>
               <option value="pdf">PDF</option>
               <option value="csv">CSV</option>
@@ -642,11 +633,11 @@ export function ExportWBSModal({ isOpen, onClose, onExport }: any) {
           </div>
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-between border-t">
-          <button onClick={onClose} className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg">Cancel</button>
-          <button onClick={() => onExport({ format, includeChildren, includeMetrics })} className="px-4 py-2 bg-gray-600 text-white rounded-lg flex items-center gap-2">
-            <Download className="w-4 h-4" />
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button variant="outline" onClick={() => onExport({ format, includeChildren, includeMetrics })}>
+            <Download />
             Export
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -659,18 +650,18 @@ export function ImportWBSTemplateModal({ isOpen, onClose, onImport, templates = 
 
   if (!isOpen) return null
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-3xl w-full">
-        <div className="bg-gradient-to-r from-red-600 to-red-700 p-3 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full">
+        <div className="p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Upload className="w-6 h-6 text-white" />
-            <h2 className="text-2xl font-bold text-white">Import WBS Template</h2>
+            <Upload className="w-4 h-4 text-gray-900" />
+            <h2 className="text-base font-semibold text-gray-900">Import WBS Template</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-red-700 p-2 rounded-lg">
-            <X className="w-6 h-6" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
-        <div className="p-6 space-y-2">
+        <div className="p-3 space-y-2">
           {(templates as Array<{ id: string; name: string; packages: number }>).map((template) => (
             <label key={template.id} className={`block p-3 border-2 rounded-lg cursor-pointer ${selectedTemplate === template.id ? 'border-red-500 bg-red-50' : 'border-gray-200'}`}>
               <input type="radio" name="template" value={template.id} checked={selectedTemplate === template.id} onChange={(e) => setSelectedTemplate(e.target.value)} className="sr-only" />
@@ -679,17 +670,17 @@ export function ImportWBSTemplateModal({ isOpen, onClose, onImport, templates = 
                   <p className="font-semibold text-gray-900">{template.name}</p>
                   <p className="text-sm text-gray-600">{template.packages} work packages</p>
                 </div>
-                {selectedTemplate === template.id && <CheckCircle className="w-6 h-6 text-red-600" />}
+                {selectedTemplate === template.id && <CheckCircle className="w-4 h-4 text-red-600" />}
               </div>
             </label>
           ))}
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-between border-t">
-          <button onClick={onClose} className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg">Cancel</button>
-          <button onClick={() => onImport(selectedTemplate)} disabled={!selectedTemplate} className="px-4 py-2 bg-red-600 text-white rounded-lg disabled:opacity-50 flex items-center gap-2">
-            <Upload className="w-4 h-4" />
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button variant="destructive" onClick={() => onImport(selectedTemplate)} disabled={!selectedTemplate}>
+            <Upload />
             Import Template
-          </button>
+          </Button>
         </div>
       </div>
     </div>

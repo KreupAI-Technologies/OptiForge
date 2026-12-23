@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState } from 'react';
 import {
@@ -14,12 +15,9 @@ import {
   Target,
   Award,
   BarChart3,
-  PieChart,
-  LineChart,
   Package,
   Users,
   Calendar,
-  Filter,
   Download,
   Eye,
   Settings,
@@ -28,7 +26,6 @@ import {
   Bell,
   ChevronDown,
   ChevronUp,
-  Info,
   Lightbulb,
 } from 'lucide-react';
 
@@ -173,16 +170,16 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
   };
 
   return (
-    <div className={`space-y-3 ${className}`}>
+    <div className={`space-y-2 ${className}`}>
       {/* Stats Dashboard */}
       <div className="grid grid-cols-5 gap-2">
-        <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Total Quotes</p>
-          <p className="text-3xl font-bold">{stats.totalQuotes}</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Total Quotes</p>
+          <p className="text-xl font-semibold">{stats.totalQuotes}</p>
         </div>
-        <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Avg Margin</p>
-          <p className="text-3xl font-bold">{Number(stats.avgMargin ?? 0).toFixed(1)}%</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Avg Margin</p>
+          <p className="text-xl font-semibold">{Number(stats.avgMargin ?? 0).toFixed(1)}%</p>
           <div className="flex items-center mt-1">
             {stats.avgMargin >= targetMargin ? (
               <TrendingUp className="h-4 w-4 mr-1" />
@@ -192,17 +189,17 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
             <span className="text-xs">Target: {targetMargin}%</span>
           </div>
         </div>
-        <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Total Revenue</p>
-          <p className="text-3xl font-bold">${((Number(stats.totalRevenue) || 0) / 1000).toFixed(0)}K</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Total Revenue</p>
+          <p className="text-xl font-semibold">${((Number(stats.totalRevenue) || 0) / 1000).toFixed(0)}K</p>
         </div>
-        <div className="bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Total Margin</p>
-          <p className="text-3xl font-bold">${((Number(stats.totalMargin) || 0) / 1000).toFixed(0)}K</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Total Margin</p>
+          <p className="text-xl font-semibold">${((Number(stats.totalMargin) || 0) / 1000).toFixed(0)}K</p>
         </div>
-        <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Healthy/Critical</p>
-          <p className="text-3xl font-bold">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Healthy/Critical</p>
+          <p className="text-xl font-semibold">
             {stats.healthyQuotes}/{stats.criticalQuotes}
           </p>
         </div>
@@ -235,9 +232,9 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
 
         {/* Analysis Tab */}
         {activeTab === 'analysis' && (
-          <div className="p-6">
+          <div className="p-3">
             {/* Toolbar */}
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between mb-2">
               <div className="flex items-center space-x-2">
                 {['all', 'excellent', 'healthy', 'warning', 'critical'].map((f) => (
                   <button
@@ -253,13 +250,12 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
               </div>
 
               {onExportAnalysis && (
-                <button
+                <Button
                   onClick={onExportAnalysis}
-                  className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center space-x-2"
                 >
-                  <Download className="h-4 w-4" />
+                  <Download />
                   <span>Export Analysis</span>
-                </button>
+                </Button>
               )}
             </div>
 
@@ -275,11 +271,11 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
                 return (
                   <div
                     key={quote.id}
-                    className="bg-white border-2 border-gray-200 rounded-lg hover:border-blue-400 hover:shadow-lg transition-all"
+                    className="bg-white border-2 border-gray-200 rounded-lg hover:border-blue-400"
                   >
-                    <div className="p-4">
+                    <div className="p-3">
                       <div className="flex items-start justify-between">
-                        <div className="flex items-start space-x-4 flex-1">
+                        <div className="flex items-start space-x-3 flex-1">
                           {/* Status Icon */}
                           <div className={`p-3 rounded-lg ${statusConfig.bg}`}>
                             <StatusIcon className={`h-6 w-6 ${statusConfig.color}`} />
@@ -288,9 +284,9 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
                           {/* Quote Info */}
                           <div className="flex-1">
                             <div className="flex items-center space-x-3 mb-2">
-                              <h3 className="text-lg font-bold text-gray-900">{quote.quoteName}</h3>
+                              <h3 className="text-sm font-semibold text-gray-900">{quote.quoteName}</h3>
                               <span
-                                className={`px-2 py-1 rounded-full text-xs font-semibold border ${statusConfig.bg} ${statusConfig.color} ${statusConfig.border}`}
+                                className={`px-1.5 py-0.5 rounded text-xs font-semibold border ${statusConfig.bg} ${statusConfig.color} ${statusConfig.border}`}
                               >
                                 {statusConfig.label}
                               </span>
@@ -300,25 +296,25 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
                               </div>
                             </div>
 
-                            <p className="text-sm text-gray-600 mb-3">{quote.customer}</p>
+                            <p className="text-sm text-gray-600 mb-2">{quote.customer}</p>
 
                             {/* Margin Metrics */}
-                            <div className="grid grid-cols-4 gap-2 mb-3">
+                            <div className="grid grid-cols-4 gap-2 mb-2">
                               <div className="bg-blue-50 rounded-lg p-3">
                                 <p className="text-xs text-blue-600 mb-1">Revenue</p>
-                                <p className="text-lg font-bold text-blue-900">${(quote.totalRevenue ?? 0).toLocaleString()}</p>
+                                <p className="text-base font-semibold text-blue-900">${(quote.totalRevenue ?? 0).toLocaleString()}</p>
                               </div>
                               <div className="bg-orange-50 rounded-lg p-3">
                                 <p className="text-xs text-orange-600 mb-1">Cost</p>
-                                <p className="text-lg font-bold text-orange-900">${(quote.totalCost ?? 0).toLocaleString()}</p>
+                                <p className="text-base font-semibold text-orange-900">${(quote.totalCost ?? 0).toLocaleString()}</p>
                               </div>
                               <div className="bg-green-50 rounded-lg p-3">
                                 <p className="text-xs text-green-600 mb-1">Margin</p>
-                                <p className="text-lg font-bold text-green-900">${(quote.totalMargin ?? 0).toLocaleString()}</p>
+                                <p className="text-base font-semibold text-green-900">${(quote.totalMargin ?? 0).toLocaleString()}</p>
                               </div>
                               <div className={`rounded-lg p-3 ${statusConfig.bg}`}>
                                 <p className={`text-xs ${statusConfig.color} mb-1`}>Margin %</p>
-                                <p className={`text-lg font-bold ${statusConfig.color}`}>{Number(quote.marginPercent ?? 0).toFixed(1)}%</p>
+                                <p className={`text-base font-semibold ${statusConfig.color}`}>{Number(quote.marginPercent ?? 0).toFixed(1)}%</p>
                               </div>
                             </div>
 
@@ -338,7 +334,7 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
                               </div>
                             )}
 
-                            <div className="flex items-center text-xs text-gray-600 space-x-4">
+                            <div className="flex items-center text-xs text-gray-600 space-x-3">
                               <span className="flex items-center">
                                 <Users className="h-3 w-3 mr-1" />
                                 {quote.createdBy}
@@ -358,29 +354,31 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
                         {/* Action Buttons */}
                         <div className="flex items-center space-x-2 ml-4">
                           {onOptimizeMargin && (
-                            <button
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={() => onOptimizeMargin(quote.id)}
-                              className="p-2 text-purple-600 hover:bg-purple-50 rounded transition-colors"
                               title="Optimize Margin"
                             >
-                              <Zap className="h-4 w-4" />
-                            </button>
+                              <Zap />
+                            </Button>
                           )}
                           {onViewQuote && (
-                            <button
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={() => onViewQuote(quote.id)}
-                              className="p-2 text-blue-600 hover:bg-blue-50 rounded transition-colors"
                               title="View Quote"
                             >
-                              <Eye className="h-4 w-4" />
-                            </button>
+                              <Eye />
+                            </Button>
                           )}
-                          <button
+                          <Button
+                            variant="ghost"
                             onClick={() => toggleExpanded(quote.id)}
-                            className="p-2 text-gray-600 hover:bg-gray-100 rounded transition-colors"
                           >
                             {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-                          </button>
+                          </Button>
                         </div>
                       </div>
                     </div>
@@ -388,7 +386,7 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
                     {/* Expanded Product Details */}
                     {isExpanded && (
                       <div className="border-t border-gray-200 p-3 bg-gray-50">
-                        <h4 className="text-sm font-semibold text-gray-900 mb-3">Product-Level Margin Analysis</h4>
+                        <h4 className="text-sm font-semibold text-gray-900 mb-2">Product-Level Margin Analysis</h4>
                         <div className="space-y-2">
                           {(quote.products ?? []).map((product) => {
                             const productStatus = getMarginStatusConfig(product.status);
@@ -401,7 +399,7 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
                                 <div className="flex items-start justify-between">
                                   <div className="flex-1">
                                     <div className="flex items-center space-x-2 mb-2">
-                                      <h5 className="text-sm font-bold text-gray-900">{product.productName}</h5>
+                                      <h5 className="text-sm font-semibold text-gray-900">{product.productName}</h5>
                                       <span className="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-xs">
                                         {product.category}
                                       </span>
@@ -412,7 +410,7 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
                                       </span>
                                     </div>
 
-                                    <div className="grid grid-cols-5 gap-3 text-xs">
+                                    <div className="grid grid-cols-5 gap-2 text-xs">
                                       <div>
                                         <p className="text-gray-500">Base Price</p>
                                         <p className="font-semibold text-gray-900">${Number(product.basePrice ?? 0).toFixed(2)}</p>
@@ -483,8 +481,8 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
             </div>
 
             {filteredQuotes.length === 0 && (
-              <div className="text-center py-12">
-                <BarChart3 className="h-12 w-12 text-gray-400 mb-3" />
+              <div className="text-center py-6">
+                <BarChart3 className="h-5 w-5 text-gray-400 mb-3" />
                 <p className="text-gray-600">No quotes found matching your filter</p>
               </div>
             )}
@@ -493,21 +491,20 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
 
         {/* Guardrails Tab */}
         {activeTab === 'guardrails' && (
-          <div className="p-6">
-            <div className="flex justify-between items-center mb-3">
-              <h3 className="text-lg font-bold text-gray-900">Margin Protection Rules</h3>
+          <div className="p-3">
+            <div className="flex justify-between items-center mb-2">
+              <h3 className="text-sm font-semibold text-gray-900">Margin Protection Rules</h3>
               {onCreateGuardrail && (
-                <button
+                <Button
                   onClick={onCreateGuardrail}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
                 >
-                  <Shield className="h-4 w-4" />
+                  <Shield />
                   <span>New Guardrail</span>
-                </button>
+                </Button>
               )}
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-2">
               {guardrails.map((guardrail) => {
                 const typeConfig = getGuardrailTypeConfig(guardrail.type);
                 const TypeIcon = typeConfig.icon;
@@ -515,22 +512,22 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
                 return (
                   <div
                     key={guardrail.id}
-                    className="bg-white border-2 border-gray-200 rounded-lg p-3 hover:border-blue-400 hover:shadow-md transition-all"
+                    className="bg-white border-2 border-gray-200 rounded-lg p-3 hover:border-blue-400"
                   >
                     <div className="flex items-start justify-between">
-                      <div className="flex items-start space-x-4 flex-1">
-                        <div className={`p-3 rounded-lg ${typeConfig.bg}`}>
-                          <TypeIcon className={`h-6 w-6 ${typeConfig.color}`} />
+                      <div className="flex items-start space-x-3 flex-1">
+                        <div className="flex-shrink-0 text-gray-400">
+                          <TypeIcon className="h-4 w-4" />
                         </div>
 
                         <div className="flex-1">
                           <div className="flex items-center space-x-3 mb-2">
-                            <h4 className="text-lg font-bold text-gray-900">{guardrail.name}</h4>
+                            <h4 className="text-sm font-semibold text-gray-900">{guardrail.name}</h4>
                             <span className={`px-2 py-1 rounded text-xs font-semibold ${typeConfig.bg} ${typeConfig.color}`}>
                               {typeConfig.label}
                             </span>
                             <span
-                              className={`px-2 py-1 rounded-full text-xs font-semibold ${
+                              className={`px-1.5 py-0.5 rounded text-xs font-semibold ${
                                 guardrail.enabled
                                   ? 'bg-green-100 text-green-700'
                                   : 'bg-gray-100 text-gray-600'
@@ -555,7 +552,7 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
                             <p className="text-sm text-gray-600 mb-2">{guardrail.description}</p>
                           )}
 
-                          <div className="flex items-center space-x-4 text-sm">
+                          <div className="flex items-center space-x-3 text-sm">
                             <div className="flex items-center space-x-2">
                               <Target className="h-4 w-4 text-gray-500" />
                               <span className="text-gray-700">
@@ -594,13 +591,14 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
                           </button>
                         )}
                         {onEditGuardrail && (
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => onEditGuardrail(guardrail.id)}
-                            className="p-2 text-blue-600 hover:bg-blue-50 rounded transition-colors"
                             title="Edit"
                           >
-                            <Settings className="h-4 w-4" />
-                          </button>
+                            <Settings />
+                          </Button>
                         )}
                       </div>
                     </div>
@@ -610,16 +608,16 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
             </div>
 
             {guardrails.length === 0 && (
-              <div className="text-center py-12">
-                <Shield className="h-12 w-12 text-gray-400 mb-3" />
+              <div className="text-center py-6">
+                <Shield className="h-5 w-5 text-gray-400 mb-3" />
                 <p className="text-gray-600">No margin guardrails configured</p>
                 {onCreateGuardrail && (
-                  <button
+                  <Button
                     onClick={onCreateGuardrail}
-                    className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                    className="mt-3"
                   >
                     Create First Guardrail
-                  </button>
+                  </Button>
                 )}
               </div>
             )}

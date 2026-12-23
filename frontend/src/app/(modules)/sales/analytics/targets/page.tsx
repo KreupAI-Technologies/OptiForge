@@ -1,8 +1,10 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
-import { ArrowLeft, Target, Trophy, TrendingUp, TrendingDown, Users, Package, DollarSign, Calendar, Award, AlertCircle } from 'lucide-react'
+import { ArrowLeft, Target, Trophy, TrendingUp, TrendingDown, Users, Package, Calendar, Award, AlertCircle } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { salesConfigService, TargetContributionDto } from '@/services/sales-config.service'
 import { exportToCsv } from '@/lib/export'
@@ -168,99 +170,100 @@ export default function TargetsPage() {
   }
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {/* Inline Header */}
-      <div className="flex items-center justify-between mb-3">
+      <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="h-5 w-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Sales Targets & Goals</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Sales Targets & Goals</h1>
             <p className="text-sm text-gray-600 mt-1">Track and manage sales performance goals</p>
           </div>
         </div>
-        <button onClick={() => setDialog({})} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
-          <Target className="h-5 w-5" />
+        <Button onClick={() => setDialog({})}>
+          <Target />
           Set New Target
-        </button>
+        </Button>
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-5 text-white shadow-lg">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-2 mb-2">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-100">Total Targets</p>
-              <p className="text-3xl font-bold mt-1">{stats.totalTargets}</p>
+              <p className="text-sm font-medium text-gray-600">Total Targets</p>
+              <p className="text-xl font-semibold mt-1">{stats.totalTargets}</p>
             </div>
-            <Target className="h-8 w-8 text-blue-200" />
+            <Target className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-5 text-white shadow-lg">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-100">Exceeded</p>
-              <p className="text-3xl font-bold mt-1">{stats.exceeded}</p>
+              <p className="text-sm font-medium text-gray-600">Exceeded</p>
+              <p className="text-xl font-semibold mt-1">{stats.exceeded}</p>
             </div>
-            <Trophy className="h-8 w-8 text-green-200" />
+            <Trophy className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-lg p-5 text-white shadow-lg">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-indigo-100">On Track</p>
-              <p className="text-3xl font-bold mt-1">{stats.onTrack}</p>
+              <p className="text-sm font-medium text-gray-600">On Track</p>
+              <p className="text-xl font-semibold mt-1">{stats.onTrack}</p>
             </div>
-            <TrendingUp className="h-8 w-8 text-indigo-200" />
+            <TrendingUp className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-lg p-5 text-white shadow-lg">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-yellow-100">At Risk</p>
-              <p className="text-3xl font-bold mt-1">{stats.atRisk}</p>
+              <p className="text-sm font-medium text-gray-600">At Risk</p>
+              <p className="text-xl font-semibold mt-1">{stats.atRisk}</p>
             </div>
-            <AlertCircle className="h-8 w-8 text-yellow-200" />
+            <AlertCircle className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-500 to-red-600 rounded-lg p-5 text-white shadow-lg">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-red-100">Behind</p>
-              <p className="text-3xl font-bold mt-1">{stats.behind}</p>
+              <p className="text-sm font-medium text-gray-600">Behind</p>
+              <p className="text-xl font-semibold mt-1">{stats.behind}</p>
             </div>
-            <TrendingDown className="h-8 w-8 text-red-200" />
+            <TrendingDown className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-5 text-white shadow-lg">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-100">Avg Progress</p>
-              <p className="text-3xl font-bold mt-1">{Number(stats.avgProgress ?? 0).toFixed(0)}%</p>
+              <p className="text-sm font-medium text-gray-600">Avg Progress</p>
+              <p className="text-xl font-semibold mt-1">{Number(stats.avgProgress ?? 0).toFixed(0)}%</p>
             </div>
-            <Award className="h-8 w-8 text-purple-200" />
+            <Award className="h-5 w-5 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Target Type</label>
             <select
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               {targetTypes.map(type => (
                 <option key={type} value={type}>
@@ -274,7 +277,7 @@ export default function TargetsPage() {
             <select
               value={selectedPeriod}
               onChange={(e) => setSelectedPeriod(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               {periods.map(period => (
                 <option key={period} value={period}>
@@ -287,10 +290,10 @@ export default function TargetsPage() {
       </div>
 
       {/* Targets Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         {filteredTargets.map((target) => (
-          <div key={target.id} className="bg-white rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
-            <div className="p-6">
+          <div key={target.id} className="bg-white rounded-lg border border-gray-200">
+            <div className="p-3">
               {/* Header */}
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
@@ -304,14 +307,14 @@ export default function TargetsPage() {
                     </div>
                   </div>
                 </div>
-                <span className={`px-3 py-1 rounded-full text-xs font-medium border flex items-center gap-1 ${getStatusColor(target.status)}`}>
+                <span className={`px-1.5 py-0.5 rounded text-xs font-medium border flex items-center gap-1 ${getStatusColor(target.status)}`}>
                   {getStatusIcon(target.status)}
                   {(target.status ?? '').replace('-', ' ').toUpperCase()}
                 </span>
               </div>
 
               {/* Target vs Achieved */}
-              <div className="grid grid-cols-2 gap-3 mb-2">
+              <div className="grid grid-cols-2 gap-2 mb-2">
                 <div className="bg-gray-50 rounded-lg p-3">
                   <p className="text-xs text-gray-600 mb-1">Target</p>
                   <p className="font-semibold text-gray-900">₹{((Number(target.target) || 0) / 100000).toFixed(2)}L</p>
@@ -326,7 +329,7 @@ export default function TargetsPage() {
               <div className="mb-2">
                 <div className="flex items-center justify-between text-sm mb-2">
                   <span className="text-gray-600">Progress</span>
-                  <span className="font-bold text-gray-900">{Number(target.progress ?? 0).toFixed(1)}%</span>
+                  <span className="font-semibold text-gray-900">{Number(target.progress ?? 0).toFixed(1)}%</span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-4">
                   <div
@@ -391,12 +394,12 @@ export default function TargetsPage() {
 
               {/* Actions */}
               <div className="flex gap-2">
-                <button onClick={() => openDetails(target)} className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+                <Button variant="outline" onClick={() => openDetails(target)} className="flex-1">
                   View Details
-                </button>
-                <button onClick={() => setDialog({ row: target })} className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                </Button>
+                <Button onClick={() => setDialog({ row: target })} className="flex-1">
                   Edit Target
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -404,8 +407,8 @@ export default function TargetsPage() {
       </div>
 
       {filteredTargets.length === 0 && (
-        <div className="text-center py-12">
-          <Target className="h-12 w-12 text-gray-400 mb-2" />
+        <div className="text-center py-6">
+          <Target className="h-5 w-5 text-gray-400 mb-2" />
           <p className="text-gray-600">No targets found matching your criteria</p>
         </div>
       )}
@@ -434,7 +437,8 @@ export default function TargetsPage() {
           wide
           actions={
             details.rows && (details.rows ?? []).length > 0 ? (
-              <button
+              <Button
+                variant="outline"
                 type="button"
                 onClick={() =>
                   exportToCsv(`target-${details.target.name}`, details.rows!, [
@@ -446,10 +450,9 @@ export default function TargetsPage() {
                     { key: 'value', label: 'Counted value' },
                   ])
                 }
-                className="px-4 py-2 text-sm rounded-lg border border-gray-300 bg-white"
               >
                 Export CSV
-              </button>
+              </Button>
             ) : undefined
           }
         >
@@ -460,30 +463,30 @@ export default function TargetsPage() {
           ) : (details.rows ?? []).length === 0 ? (
             <p className="text-gray-500">No booked orders count towards this target yet.</p>
           ) : (
-            <table className="w-full text-sm">
+            <DataGrid emptyText={null}>
               <thead>
-                <tr className="text-left text-gray-500">
-                  <th className="py-1">Order</th>
-                  <th className="py-1">Date</th>
-                  <th className="py-1">Customer</th>
-                  <th className="py-1">Sales person</th>
-                  <th className="py-1 text-right">Counted</th>
+                <tr className="text-gray-500">
+                  <th>Order</th>
+                  <th>Date</th>
+                  <th>Customer</th>
+                  <th>Sales person</th>
+                  <th className="text-right">Counted</th>
                 </tr>
               </thead>
               <tbody>
                 {(details.rows ?? []).map((r) => (
                   <tr key={r.orderId} className="border-t">
-                    <td className="py-1">
+                    <td>
                       <a className="text-blue-600 hover:underline" href={`/sales/orders/${r.orderId}`}>{r.orderNumber}</a>
                     </td>
-                    <td className="py-1">{r.orderDate}</td>
-                    <td className="py-1">{r.customerName}</td>
-                    <td className="py-1">{r.salesPerson}</td>
-                    <td className="py-1 text-right">₹{(r.value ?? 0).toLocaleString('en-IN')}</td>
+                    <td>{r.orderDate}</td>
+                    <td>{r.customerName}</td>
+                    <td>{r.salesPerson}</td>
+                    <td className="text-right">₹{(r.value ?? 0).toLocaleString('en-IN')}</td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           )}
         </ViewDialog>
       )}

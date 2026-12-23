@@ -1,8 +1,9 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { BookOpen, Search, Eye, ThumbsUp, Star, ExternalLink, Tag, FileText, Loader2, AlertCircle } from 'lucide-react'
+import { Search, Eye, ThumbsUp, Star, ExternalLink, Tag, FileText, Loader2, AlertCircle } from 'lucide-react';
 import { KnowledgeBaseService, type KnowledgeArticle } from '@/services/support.service'
 
 export type ArticleStatus = 'published' | 'draft' | 'archived';
@@ -91,76 +92,74 @@ export default function KnowledgeBaseIntegration() {
 
   return (
     <div className="space-y-3">
-      <div className="bg-white shadow-lg p-3">
-        <div className="flex items-center justify-between mb-3">
+      <div className="bg-white p-3">
+        <div className="flex items-center justify-between mb-2">
           <div>
-            <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
-              <BookOpen className="h-8 w-8 text-blue-600" />
+            <h1 className="text-xl font-semibold text-gray-900">
               Knowledge Base Integration
-            </h2>
+            </h1>
             <p className="text-gray-600 mt-1">Published self-service articles</p>
           </div>
-          <button
+          <Button
             onClick={() => router.push('/support/knowledge/create')}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
             Create Article
-          </button>
+          </Button>
         </div>
 
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
           <input
             type="text"
             placeholder="Search knowledge base..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" /> {error}
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div className="bg-white shadow-lg border border-gray-200 rounded-lg p-3">
-          <Eye className="h-8 w-8 text-blue-600 mb-3" />
-          <div className="text-3xl font-bold text-gray-900 mb-1">{totalViews.toLocaleString()}</div>
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+        <div className="bg-white border border-gray-200 rounded-lg p-3">
+          <Eye className="h-5 w-5 text-blue-600 mb-3" />
+          <div className="text-xl font-semibold text-gray-900 mb-1">{totalViews.toLocaleString()}</div>
           <div className="text-sm text-gray-600">Total Views</div>
         </div>
-        <div className="bg-white shadow-lg border border-gray-200 rounded-lg p-3">
-          <ThumbsUp className="h-8 w-8 text-green-600 mb-3" />
-          <div className="text-3xl font-bold text-green-600 mb-1">{totalHelpful.toLocaleString()}</div>
+        <div className="bg-white border border-gray-200 rounded-lg p-3">
+          <ThumbsUp className="h-5 w-5 text-green-600 mb-3" />
+          <div className="text-xl font-semibold text-green-600 mb-1">{totalHelpful.toLocaleString()}</div>
           <div className="text-sm text-gray-600">Helpful Votes</div>
         </div>
-        <div className="bg-white shadow-lg border border-gray-200 rounded-lg p-3">
-          <Star className="h-8 w-8 text-yellow-600 mb-3" />
-          <div className="text-3xl font-bold text-yellow-600 mb-1">{avgRating === null ? '—' : `${avgRating.toFixed(1)} ★`}</div>
+        <div className="bg-white border border-gray-200 rounded-lg p-3">
+          <Star className="h-5 w-5 text-yellow-600 mb-3" />
+          <div className="text-xl font-semibold text-yellow-600 mb-1">{avgRating === null ? '—' : `${avgRating.toFixed(1)} ★`}</div>
           <div className="text-sm text-gray-600">Avg Rating (from votes)</div>
         </div>
-        <div className="bg-white shadow-lg border border-gray-200 rounded-lg p-3">
-          <FileText className="h-8 w-8 text-purple-600 mb-3" />
-          <div className="text-3xl font-bold text-purple-600 mb-1">{totalAttached}</div>
+        <div className="bg-white border border-gray-200 rounded-lg p-3">
+          <FileText className="h-5 w-5 text-purple-600 mb-3" />
+          <div className="text-xl font-semibold text-gray-900 mb-1">{totalAttached}</div>
           <div className="text-sm text-gray-600">Linked Tickets</div>
         </div>
       </div>
 
-      <div className="bg-white shadow-lg border border-gray-200 rounded-lg overflow-hidden">
-        <div className="p-6 bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900">Knowledge Base Articles</h3>
+      <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+        <div className="p-3 bg-white border-b border-gray-200">
+          <h3 className="text-sm font-semibold text-gray-900">Knowledge Base Articles</h3>
           <p className="text-sm text-gray-600 mt-1">{articles.length} published articles</p>
         </div>
 
         {loading ? (
-          <div className="flex items-center justify-center gap-2 p-10 text-gray-500">
-            <Loader2 className="h-5 w-5 animate-spin" /> Loading articles…
+          <div className="flex items-center justify-center gap-2 p-3 text-gray-500">
+            <Loader2 className="h-4 w-4 animate-spin" /> Loading articles…
           </div>
         ) : articles.length === 0 ? (
-          <div className="p-10 text-center text-gray-500">
+          <div className="p-3 text-center text-gray-500">
             {searchQuery ? 'No published articles match your search.' : 'No published articles yet.'}
           </div>
         ) : (
@@ -168,21 +167,21 @@ export default function KnowledgeBaseIntegration() {
             {articles.map((article) => {
               const r = rating(article)
               return (
-                <div key={article.id} className="p-6 hover:bg-gray-50 transition-colors">
-                  <div className="flex items-start justify-between mb-3">
+                <div key={article.id} className="p-3 hover:bg-gray-50 transition-colors">
+                  <div className="flex items-start justify-between mb-2">
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2">
-                        <h4 className="text-lg font-semibold text-gray-900">{article.title}</h4>
+                        <h4 className="text-sm font-semibold text-gray-900">{article.title}</h4>
                         <span className={`px-2 py-1 rounded text-xs font-medium ${CATEGORY_COLORS[article.category] ?? 'bg-gray-100 text-gray-700'}`}>
                           {(article.category ?? '').replace(/[-_]/g, ' ').toUpperCase()}
                         </span>
                       </div>
-                      <div className="flex items-center gap-2 text-sm text-gray-600 mb-3">
+                      <div className="flex items-center gap-2 text-sm text-gray-600 mb-2">
                         {article.author && <><span>By {article.author}</span><span>•</span></>}
                         {article.lastUpdated && <><span>Updated {article.lastUpdated}</span><span>•</span></>}
                         <span>{article.articleNumber}</span>
                       </div>
-                      <div className="flex flex-wrap gap-2 mb-3">
+                      <div className="flex flex-wrap gap-2 mb-2">
                         {(article.tags ?? []).map((tag, idx) => (
                           <span key={idx} className="flex items-center gap-1 px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded">
                             <Tag className="h-3 w-3" />
@@ -191,31 +190,32 @@ export default function KnowledgeBaseIntegration() {
                         ))}
                       </div>
                     </div>
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       onClick={() => router.push(`/support/knowledge/view/${article.id}`)}
-                      className="flex items-center gap-1 px-3 py-1 text-blue-600 hover:bg-blue-50 rounded"
                     >
-                      <ExternalLink className="h-4 w-4" />
+                      <ExternalLink />
                       View
-                    </button>
+                    </Button>
                   </div>
 
                   <div className="grid grid-cols-4 gap-2 pt-3 border-t border-gray-200">
                     <div>
                       <div className="flex items-center gap-1 text-sm text-gray-600 mb-1"><Eye className="h-4 w-4" />Views</div>
-                      <div className="text-lg font-bold text-gray-900">{(article.views ?? 0).toLocaleString()}</div>
+                      <div className="text-base font-semibold text-gray-900">{(article.views ?? 0).toLocaleString()}</div>
                     </div>
                     <div>
                       <div className="flex items-center gap-1 text-sm text-gray-600 mb-1"><ThumbsUp className="h-4 w-4" />Helpful</div>
-                      <div className="text-lg font-bold text-green-600">{(article.helpful ?? 0).toLocaleString()}</div>
+                      <div className="text-base font-semibold text-green-600">{(article.helpful ?? 0).toLocaleString()}</div>
                     </div>
                     <div>
                       <div className="flex items-center gap-1 text-sm text-gray-600 mb-1"><Star className="h-4 w-4" />Rating</div>
-                      <div className="text-lg font-bold text-yellow-600">{r === null ? '—' : `${r.toFixed(1)} ★`}</div>
+                      <div className="text-base font-semibold text-yellow-600">{r === null ? '—' : `${r.toFixed(1)} ★`}</div>
                     </div>
                     <div>
                       <div className="flex items-center gap-1 text-sm text-gray-600 mb-1"><FileText className="h-4 w-4" />Linked tickets</div>
-                      <div className="text-lg font-bold text-purple-600">{article.attachedToTickets}</div>
+                      <div className="text-base font-semibold text-purple-600">{article.attachedToTickets}</div>
                     </div>
                   </div>
                 </div>

@@ -1,14 +1,13 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Download, ClipboardCheck, CheckCircle, XCircle } from 'lucide-react';
+import { ClipboardCheck, CheckCircle, XCircle } from 'lucide-react';
 import ClickableKPICard from '@/components/reports/ClickableKPICard';
 import ClickableTableRow from '@/components/reports/ClickableTableRow';
 import { fetchReportDataset } from '@/services/reports-management.service';
-import { exportToCsv } from '@/lib/export';
 
 interface InspectionResultsData {
     totalInspections: number;
@@ -58,25 +57,18 @@ export default function InspectionResultsReport() {
     }, []);
 
     return (
-        <div className="w-full p-3">
-            <div className="flex justify-between items-center mb-3">
+        <div className="p-3">
+            <div className="flex justify-between items-center mb-2">
                 <div>
-                    <h1 className="text-3xl font-bold mb-2">Inspection Results Report</h1>
+                    <h1 className="text-xl font-semibold mb-2">Inspection Results Report</h1>
                     <p className="text-gray-600">Quality inspection outcomes</p>
                 </div>
-                <Button
-                    variant="outline"
-                    onClick={() => exportToCsv('quality-inspection-results-by-type', data.byType)}
-                    disabled={data.byType.length === 0}
-                >
-                    <Download className="mr-2 h-4 w-4" />Export
-                </Button>
             </div>
 
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
             {loadError && <p className="text-xs text-red-600 mb-2">Failed to load report — {loadError}</p>}
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
                 <ClickableKPICard
                     title="Total Inspections"
                     value={data.totalInspections.toString()}
@@ -108,19 +100,19 @@ export default function InspectionResultsReport() {
             <Card>
                 <CardHeader><CardTitle>Results by Inspection Type</CardTitle></CardHeader>
                 <CardContent className="p-0">
-                    <table className="w-full">
-                        <thead className="bg-gray-50">
+                    <DataGrid>
+                        <thead>
                             <tr>
-                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Type</th>
-                                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500">Total</th>
-                                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500">Passed</th>
-                                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500">Failed</th>
-                                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500">Pass Rate</th>
+                                <th>Type</th>
+                                <th className="text-center">Total</th>
+                                <th className="text-center">Passed</th>
+                                <th className="text-center">Failed</th>
+                                <th className="text-center">Pass Rate</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y">
+                        <tbody>
                             {!isLoading && data.byType.length === 0 && (
-                                <tr><td colSpan={5} className="px-4 py-6 text-center text-sm text-gray-400">No inspection data available</td></tr>
+                                <tr><td colSpan={5} className="text-center text-gray-400">No inspection data available</td></tr>
                             )}
                             {data.byType.map((type, idx) => (
                                 <ClickableTableRow
@@ -129,15 +121,15 @@ export default function InspectionResultsReport() {
                                     queryParam="type"
                                     id={type.type}
                                 >
-                                    <td className="px-4 py-3 text-sm font-medium">{type.type}</td>
-                                    <td className="px-4 py-3 text-center"><Badge variant="outline">{type.total}</Badge></td>
-                                    <td className="px-4 py-3 text-center text-green-600 font-semibold">{type.passed}</td>
-                                    <td className="px-4 py-3 text-center text-red-600 font-semibold">{type.failed}</td>
-                                    <td className="px-4 py-3 text-center"><span className="font-semibold text-green-600">{type.rate}%</span></td>
+                                    <td className="font-medium">{type.type}</td>
+                                    <td className="text-center"><Badge variant="outline">{type.total}</Badge></td>
+                                    <td className="text-center text-green-600 font-semibold">{type.passed}</td>
+                                    <td className="text-center text-red-600 font-semibold">{type.failed}</td>
+                                    <td className="text-center"><span className="font-semibold text-green-600">{type.rate}%</span></td>
                                 </ClickableTableRow>
                             ))}
                         </tbody>
-                    </table>
+                    </DataGrid>
                 </CardContent>
             </Card>
         </div>

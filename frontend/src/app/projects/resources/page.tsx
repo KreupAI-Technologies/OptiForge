@@ -1,5 +1,8 @@
 "use client";
 
+import { cn } from '@/lib/utils';
+import { DataGrid } from '@/components/data-grid';
+import { Button, cardLink } from '@/components/ui/button';
 import { useEffect, useMemo, useState } from "react";
 import { projectManagementService, type ResourceWorkload } from "@/services/ProjectManagementService";
 import {
@@ -65,7 +68,7 @@ export default function ResourceAllocationPage() {
       const mapped: Res[] = raw.map((r: any) => ({
         id: r.id ?? r.userId ?? r.resourceId ?? '',
         userId: r.userId ?? r.id ?? '',
-        name: personOf.get(r.userId)?.name ?? r.resourceName ?? r.userName ?? r.name ?? r.userId ?? 'Unknown',
+        name: personOf.get(r.userId)?.name ?? r.resourceName ?? r.userName ?? r.name ?? 'Unknown',
         role: r.role ?? personOf.get(r.userId)?.designation ?? '-',
         dept: personOf.get(r.userId)?.department ?? r.department ?? r.dept ?? '-',
         utilization: Number(r.utilization ?? r.allocationPercentage ?? r.allocation ?? 0),
@@ -394,268 +397,281 @@ export default function ResourceAllocationPage() {
   };
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <Users className="h-8 w-8 text-teal-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Resource Allocation
         </h1>
         <p className="text-gray-600 mt-2">Allocate and manage project resources</p>
       </div>
 
       {/* Action Bar */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col gap-2">
           <div className="flex flex-col md:flex-row gap-2 justify-between">
             <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
               <input
                 type="text"
                 placeholder="Search resources..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div className="flex gap-2">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setShowFilter(true)}
-                className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
               >
-                <Filter className="h-4 w-4" />
+                <Filter />
                 Filter
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
                 onClick={() => setShowExport(true)}
-                className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
               >
-                <Download className="h-4 w-4" />
+                <Download />
                 Export
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() => {
                   setSelectedResource(null);
                   setShowAllocate(true);
                 }}
-                className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700"
               >
-                <PlusCircle className="h-4 w-4" />
+                <PlusCircle />
                 Allocate Resource
-              </button>
+              </Button>
             </div>
           </div>
 
           {/* Additional Action Buttons */}
           <div className="flex flex-wrap gap-2 pt-2 border-t border-gray-200">
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => setIsBulkAllocationModalOpen(true)}
-              className="flex items-center gap-2 px-3 py-1.5 text-sm bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
             >
-              <UserCheck className="h-4 w-4" />
+              <UserCheck />
               Bulk Allocate
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => setIsWorkloadBalancingModalOpen(true)}
-              className="flex items-center gap-2 px-3 py-1.5 text-sm bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
             >
-              <BarChart3 className="h-4 w-4" />
+              <BarChart3 />
               Balance Workload
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => setIsResourceAvailabilityModalOpen(true)}
-              className="flex items-center gap-2 px-3 py-1.5 text-sm bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
             >
-              <Calendar className="h-4 w-4" />
+              <Calendar />
               Check Availability
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => setIsRequestResourceModalOpen(true)}
-              className="flex items-center gap-2 px-3 py-1.5 text-sm bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
             >
-              <UserCheck className="h-4 w-4" />
+              <UserCheck />
               Request Resource
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => setIsResourceForecastModalOpen(true)}
-              className="flex items-center gap-2 px-3 py-1.5 text-sm bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
             >
-              <Zap className="h-4 w-4" />
+              <Zap />
               View Forecast
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-teal-50 to-teal-100 rounded-lg p-3 border border-teal-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-teal-600 text-sm font-medium">Total Resources</p>
-              <p className="text-3xl font-bold text-teal-900 mt-1">{headcount}</p>
+              <p className="text-gray-600 text-sm font-medium">Total Resources</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{headcount}</p>
             </div>
-            <Users className="h-12 w-12 text-teal-600 opacity-50" />
+            <Users className="h-4 w-4 text-gray-400" />
           </div>
         </div>
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-blue-600 text-sm font-medium">Booked, next 30 days</p>
-              <p className="text-3xl font-bold text-blue-900 mt-1">{stats.booked}</p>
+              <p className="text-gray-600 text-sm font-medium">Booked, next 30 days</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.booked}</p>
             </div>
-            <Users className="h-12 w-12 text-blue-600 opacity-50" />
+            <Users className="h-4 w-4 text-gray-400" />
           </div>
         </div>
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-green-600 text-sm font-medium">With free time</p>
-              <p className="text-3xl font-bold text-green-900 mt-1">{Math.max(0, headcount - stats.full)}</p>
+              <p className="text-gray-600 text-sm font-medium">With free time</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{Math.max(0, headcount - stats.full)}</p>
             </div>
-            <Users className="h-12 w-12 text-green-600 opacity-50" />
+            <Users className="h-4 w-4 text-gray-400" />
           </div>
         </div>
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-red-600 text-sm font-medium">Over-allocated</p>
-              <p className="text-3xl font-bold text-red-900 mt-1">{workload?.summary.over ?? 0}</p>
+              <p className="text-gray-600 text-sm font-medium">Over-allocated</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{workload?.summary.over ?? 0}</p>
             </div>
-            <Users className="h-12 w-12 text-red-600 opacity-50" />
+            <Users className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Overview cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
-        <a href="/projects/resources/utilization" className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 hover:shadow transition-shadow">
+        <a href="/projects/resources/utilization" className={cn(cardLink, 'block')}>
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Utilization</p>
-              <p className="text-2xl font-bold text-gray-900 mt-1">{stats.avg}%</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.avg}%</p>
             </div>
-            <ChevronRight className="h-6 w-6 text-gray-400" />
+            <ChevronRight className="h-4 w-4 text-gray-400" />
           </div>
           <p className="text-xs text-gray-500 mt-1">Average booking of people on live projects</p>
         </a>
-        <a href="/projects/resources/team" className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 hover:shadow transition-shadow">
+        <a href="/projects/resources/team" className={cn(cardLink, 'block')}>
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">On project teams</p>
-              <p className="text-2xl font-bold text-gray-900 mt-1">{workload?.summary.people ?? 0}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{workload?.summary.people ?? 0}</p>
             </div>
-            <ChevronRight className="h-6 w-6 text-gray-400" />
+            <ChevronRight className="h-4 w-4 text-gray-400" />
           </div>
           <p className="text-xs text-gray-500 mt-1">Across {stats.departments} department{stats.departments === 1 ? '' : 's'}</p>
         </a>
-        <a href="/projects/resources/calendar" className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 hover:shadow transition-shadow">
+        <a href="/projects/resources/calendar" className={cn(cardLink, 'block')}>
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Live assignments</p>
-              <p className="text-2xl font-bold text-gray-900 mt-1">{stats.assignments}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.assignments}</p>
             </div>
-            <ChevronRight className="h-6 w-6 text-gray-400" />
+            <ChevronRight className="h-4 w-4 text-gray-400" />
           </div>
           <p className="text-xs text-gray-500 mt-1">Overlapping the next 30 days</p>
         </a>
       </div>
 
       {/* Overutilized list */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-        <div className="px-4 py-3 border-b flex items-center gap-2">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+        <div className="px-3 py-2 border-b flex items-center gap-2">
           <AlertTriangle className="h-4 w-4 text-amber-600" />
           <h3 className="font-semibold text-gray-800">Top Overutilized Resources</h3>
         </div>
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Resource</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Role</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Department</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600">Utilization</th>
-                <th className="px-4 py-3 text-right text-xs font-semibold text-gray-600">Actions</th>
+                <th>Resource</th>
+                <th>Role</th>
+                <th>Department</th>
+                <th>Utilization</th>
+                <th className="text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200 bg-white">
+            <tbody>
               {isLoading && (
-                <tr><td colSpan={5} className="px-4 py-6 text-center text-sm text-gray-500">Loading resources...</td></tr>
+                <tr><td colSpan={5} className="text-center text-gray-500">Loading resources...</td></tr>
               )}
               {!isLoading && loadError && (
-                <tr><td colSpan={5} className="px-4 py-6 text-center text-sm text-red-600">{loadError}</td></tr>
+                <tr><td colSpan={5} className="text-center text-red-600">{loadError}</td></tr>
               )}
               {!isLoading && !loadError && list.length === 0 && (
-                <tr><td colSpan={5} className="px-4 py-6 text-center text-sm text-gray-500">No resources found.</td></tr>
+                <tr><td colSpan={5} className="text-center text-gray-500">No resources found.</td></tr>
               )}
               {!isLoading && !loadError && list.map(r => (
-                <tr key={r.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3 text-sm text-gray-800">{r.name} <span className="text-gray-400">({r.id})</span></td>
-                  <td className="px-4 py-3 text-sm text-gray-700">{r.role}</td>
-                  <td className="px-4 py-3 text-sm text-gray-700">{r.dept}</td>
-                  <td className="px-4 py-3">
+                <tr key={r.id}>
+                  <td className="text-gray-800">{r.name}</td>
+                  <td className="text-gray-700">{r.role}</td>
+                  <td className="text-gray-700">{r.dept}</td>
+                  <td>
                     <div className="w-40">
                       <div className="h-2 w-full bg-gray-100 rounded"><div className={`h-2 rounded ${r.utilization>85?'bg-red-500':'bg-yellow-500'}`} style={{ width: `${r.utilization}%` }} /></div>
                       <div className="mt-1 text-xs text-gray-600">{r.utilization}%</div>
                     </div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <div className="flex items-center justify-end gap-1">
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => {
                           setSelectedResource(r);
                           setIsResourceDetailsModalOpen(true);
                         }}
-                        className="p-1.5 text-blue-600 hover:bg-blue-50 rounded transition-colors"
+                        className="h-7 w-7"
                         title="View Details"
                       >
-                        <UserCheck className="h-4 w-4" />
-                      </button>
-                      <button
+                        <UserCheck />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => {
                           setSelectedResource(r);
                           setIsTransferResourceModalOpen(true);
                         }}
-                        className="p-1.5 text-indigo-600 hover:bg-indigo-50 rounded transition-colors"
+                        className="h-7 w-7"
                         title="Transfer"
                       >
-                        <TrendingUp className="h-4 w-4" />
-                      </button>
-                      <button
+                        <TrendingUp />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => {
                           setSelectedResource(r);
                           setIsResourceSkillsModalOpen(true);
                         }}
-                        className="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors"
+                        className="text-red-700 h-7 w-7"
                         title="Manage Skills"
                       >
-                        <Award className="h-4 w-4" />
-                      </button>
-                      <button
+                        <Award />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => {
                           setSelectedResource(r);
                           setIsTimeTrackingModalOpen(true);
                         }}
-                        className="p-1.5 text-violet-600 hover:bg-violet-50 rounded transition-colors"
+                        className="h-7 w-7"
                         title="Log Time"
                       >
-                        <Clock className="h-4 w-4" />
-                      </button>
-                      <button
+                        <Clock />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => {
                           setSelectedResource(r);
                           setIsReleaseResourceModalOpen(true);
                         }}
-                        className="p-1.5 text-cyan-600 hover:bg-cyan-50 rounded transition-colors"
+                        className="h-7 w-7"
                         title="Release"
                       >
-                        <UserMinus className="h-4 w-4" />
-                      </button>
+                        <UserMinus />
+                      </Button>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 

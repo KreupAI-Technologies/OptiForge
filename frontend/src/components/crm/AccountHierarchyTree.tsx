@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState } from 'react';
 import {
@@ -132,22 +133,22 @@ const TreeNode: React.FC<TreeNodeProps> = ({
 
       {/* Node Card */}
       <div className={`${level > 0 ? 'ml-8' : ''} mb-2`}>
-        <div className="bg-white rounded-lg border-2 border-gray-200 hover:border-blue-400 hover:shadow-lg transition-all">
-          <div className="p-4">
+        <div className="bg-white rounded-lg border-2 border-gray-200 hover:border-blue-400">
+          <div className="p-3">
             <div className="flex items-start gap-3">
               {/* Expand/Collapse Button */}
               <div className="flex-shrink-0">
                 {hasChildren ? (
-                  <button
+                  <Button
+                    variant="ghost"
                     onClick={() => setIsExpanded(!isExpanded)}
-                    className="p-1 hover:bg-gray-100 rounded transition-colors"
                   >
                     {isExpanded ? (
-                      <ChevronDown className="w-5 h-5 text-gray-600" />
+                      <ChevronDown className="w-4 h-4 text-gray-600" />
                     ) : (
-                      <ChevronRight className="w-5 h-5 text-gray-600" />
+                      <ChevronRight className="w-4 h-4 text-gray-600" />
                     )}
-                  </button>
+                  </Button>
                 ) : (
                   <div className="w-7" />
                 )}
@@ -156,16 +157,16 @@ const TreeNode: React.FC<TreeNodeProps> = ({
               {/* Node Content */}
               <div className="flex-1 min-w-0">
                 {/* Header */}
-                <div className="flex items-start justify-between mb-3">
+                <div className="flex items-start justify-between mb-2">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className={`p-2 rounded-lg border ${typeConfig.color} flex-shrink-0`}>
-                      <Icon className="w-5 h-5" />
+                    <div className="flex-shrink-0 text-gray-400">
+                      <Icon className="h-4 w-4" />
                     </div>
                     <div className="min-w-0">
-                      <h3 className="text-lg font-bold text-gray-900 truncate">{node.name}</h3>
+                      <h3 className="text-sm font-semibold text-gray-900 truncate">{node.name}</h3>
                       <div className="flex items-center gap-2 mt-1 flex-wrap">
                         <span
-                          className={`px-2 py-0.5 rounded-full text-xs font-semibold border ${typeConfig.color}`}
+                          className={`px-1.5 py-0.5 rounded text-xs font-semibold border ${typeConfig.color}`}
                         >
                           {typeConfig.label}
                         </span>
@@ -173,7 +174,7 @@ const TreeNode: React.FC<TreeNodeProps> = ({
                           <span className="text-xs text-gray-600">{node.industry}</span>
                         )}
                         <span
-                          className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
+                          className={`px-1.5 py-0.5 rounded text-xs font-semibold ${
                             node.status === 'active'
                               ? 'bg-green-100 text-green-700'
                               : node.status === 'pending'
@@ -191,56 +192,62 @@ const TreeNode: React.FC<TreeNodeProps> = ({
                   {showActions && (
                     <div className="flex items-center gap-1 flex-shrink-0">
                       {onView && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => onView(node.id)}
-                          className="p-1.5 text-blue-600 hover:bg-blue-50 rounded transition-colors"
                           title="View Details"
                         >
-                          <Eye className="w-4 h-4" />
-                        </button>
+                          <Eye />
+                        </Button>
                       )}
                       {onEdit && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => onEdit(node.id)}
-                          className="p-1.5 text-green-600 hover:bg-green-50 rounded transition-colors"
                           title="Edit"
                         >
-                          <Edit className="w-4 h-4" />
-                        </button>
+                          <Edit />
+                        </Button>
                       )}
                       {onAddChild && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => onAddChild(node.id)}
-                          className="p-1.5 text-purple-600 hover:bg-purple-50 rounded transition-colors"
                           title="Add Child Entity"
                         >
-                          <Plus className="w-4 h-4" />
-                        </button>
+                          <Plus />
+                        </Button>
                       )}
                       {onLink && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => onLink(node.id)}
-                          className="p-1.5 text-cyan-600 hover:bg-cyan-50 rounded transition-colors"
                           title="Link Account"
                         >
-                          <LinkIcon className="w-4 h-4" />
-                        </button>
+                          <LinkIcon />
+                        </Button>
                       )}
                       {onDelete && node.type !== 'parent' && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => onDelete(node.id)}
-                          className="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors"
+                          className="text-red-700"
                           title="Delete"
                         >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                          <Trash2 />
+                        </Button>
                       )}
                     </div>
                   )}
                 </div>
 
                 {/* Contact Info */}
-                <div className="grid grid-cols-2 gap-x-4 gap-y-2 mb-3 text-sm">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-2 mb-2 text-sm">
                   <div className="flex items-center gap-2 text-gray-600">
                     <MapPin className="w-4 h-4 flex-shrink-0" />
                     <span className="truncate">{node.location}</span>
@@ -280,26 +287,26 @@ const TreeNode: React.FC<TreeNodeProps> = ({
                   {node.employees !== undefined && (
                     <div className="bg-blue-50 rounded p-2">
                       <p className="text-xs text-blue-600 mb-1">Employees</p>
-                      <p className="text-lg font-bold text-blue-900">{(node.employees ?? 0).toLocaleString()}</p>
+                      <p className="text-base font-semibold text-blue-900">{(node.employees ?? 0).toLocaleString()}</p>
                     </div>
                   )}
                   {node.annualRevenue !== undefined && (
                     <div className="bg-green-50 rounded p-2">
                       <p className="text-xs text-green-600 mb-1">Revenue</p>
-                      <p className="text-lg font-bold text-green-900">
+                      <p className="text-base font-semibold text-green-900">
                         ${((Number(node.annualRevenue) || 0) / 1000000).toFixed(1)}M
                       </p>
                     </div>
                   )}
                   <div className="bg-purple-50 rounded p-2">
                     <p className="text-xs text-purple-600 mb-1">Account Value</p>
-                    <p className="text-lg font-bold text-purple-900">
+                    <p className="text-base font-semibold text-purple-900">
                       ${((Number(node.accountValue) || 0) / 1000000).toFixed(1)}M
                     </p>
                   </div>
                   <div className="bg-orange-50 rounded p-2">
                     <p className="text-xs text-orange-600 mb-1">Contracts</p>
-                    <p className="text-lg font-bold text-orange-900">{node.activeContracts}</p>
+                    <p className="text-base font-semibold text-orange-900">{node.activeContracts}</p>
                   </div>
                 </div>
 
@@ -314,7 +321,7 @@ const TreeNode: React.FC<TreeNodeProps> = ({
 
         {/* Children */}
         {hasChildren && isExpanded && (
-          <div className="relative mt-4 ml-4">
+          <div className="relative mt-3 ml-4">
             {/* Vertical connector line */}
             <div className="absolute left-2 top-0 bottom-0 w-0.5 bg-gray-300" />
             <div className="space-y-2">
@@ -383,31 +390,31 @@ export const AccountHierarchyTree: React.FC<AccountHierarchyTreeProps> = ({
   return (
     <div className={`${className}`}>
       {/* Summary Stats */}
-      <div className="grid grid-cols-5 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
-          <Building2 className="w-6 h-6 mb-2 opacity-80" />
-          <p className="text-2xl font-bold">{stats.entities}</p>
-          <p className="text-sm text-purple-100">Total Entities</p>
+      <div className="grid grid-cols-5 gap-2 mb-2">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <Building2 className="w-4 h-4 mb-2" />
+          <p className="text-xl font-semibold">{stats.entities}</p>
+          <p className="text-sm text-gray-600">Total Entities</p>
         </div>
-        <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-3 text-white">
-          <Users className="w-6 h-6 mb-2 opacity-80" />
-          <p className="text-2xl font-bold">{((Number(stats.employees) || 0) / 1000).toFixed(0)}K</p>
-          <p className="text-sm text-blue-100">Employees</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <Users className="w-4 h-4 mb-2" />
+          <p className="text-xl font-semibold">{((Number(stats.employees) || 0) / 1000).toFixed(0)}K</p>
+          <p className="text-sm text-gray-600">Employees</p>
         </div>
-        <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
-          <DollarSign className="w-6 h-6 mb-2 opacity-80" />
-          <p className="text-2xl font-bold">${(stats.revenue / 1000000000).toFixed(1)}B</p>
-          <p className="text-sm text-green-100">Total Revenue</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <DollarSign className="w-4 h-4 mb-2" />
+          <p className="text-xl font-semibold">${(stats.revenue / 1000000000).toFixed(1)}B</p>
+          <p className="text-sm text-gray-600">Total Revenue</p>
         </div>
-        <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg p-3 text-white">
-          <DollarSign className="w-6 h-6 mb-2 opacity-80" />
-          <p className="text-2xl font-bold">${((Number(stats.accountValue) || 0) / 1000000).toFixed(1)}M</p>
-          <p className="text-sm text-orange-100">Account Value</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <DollarSign className="w-4 h-4 mb-2" />
+          <p className="text-xl font-semibold">${((Number(stats.accountValue) || 0) / 1000000).toFixed(1)}M</p>
+          <p className="text-sm text-gray-600">Account Value</p>
         </div>
-        <div className="bg-gradient-to-br from-pink-500 to-pink-600 rounded-lg p-3 text-white">
-          <Package className="w-6 h-6 mb-2 opacity-80" />
-          <p className="text-2xl font-bold">{stats.contracts}</p>
-          <p className="text-sm text-pink-100">Active Contracts</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <Package className="w-4 h-4 mb-2" />
+          <p className="text-xl font-semibold">{stats.contracts}</p>
+          <p className="text-sm text-gray-600">Active Contracts</p>
         </div>
       </div>
 

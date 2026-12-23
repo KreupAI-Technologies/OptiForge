@@ -1,5 +1,8 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { cn } from '@/lib/utils';
+import { buttonVariants } from '@/components/ui/button';
 import { dateText, percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
@@ -12,9 +15,7 @@ import {
   DollarSign,
   Eye,
   Edit,
-  FileText,
   AlertCircle,
-  CheckCircle,
 } from 'lucide-react';
 import { FinanceService } from '@/services/finance.service';
 
@@ -88,8 +89,6 @@ export default function JobCostingListPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [typeFilter, setTypeFilter] = useState('All');
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
 
   // Calculate statistics
   const stats = {
@@ -116,9 +115,6 @@ export default function JobCostingListPage() {
   });
 
   // Pagination
-  const totalPages = Math.ceil(filteredCostings.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedCostings = filteredCostings.slice(startIndex, startIndex + itemsPerPage);
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -147,71 +143,71 @@ export default function JobCostingListPage() {
   };
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Job Costing</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Job Costing</h1>
           <p className="text-gray-600 mt-1">Track estimated vs actual costs for all manufacturing jobs</p>
         </div>
         <Link
           href="/finance/costing/edit/new"
-          className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+          className={buttonVariants()}
         >
-          <Plus className="w-5 h-5" />
+          <Plus />
           Create Cost Sheet
         </Link>
       </div>
 
       {isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading cost sheets…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {!isLoading && !loadError && costings.length === 0 && (
-        <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No cost sheets found.
         </div>
       )}
 
       {/* Statistics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Estimated</p>
-              <p className="text-2xl font-bold text-gray-900 mt-1">{formatCurrency(stats.totalEstimated)}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{formatCurrency(stats.totalEstimated)}</p>
             </div>
-            <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-              <Calculator className="w-6 h-6 text-blue-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Calculator className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Actual</p>
-              <p className="text-2xl font-bold text-gray-900 mt-1">{formatCurrency(stats.totalActual)}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{formatCurrency(stats.totalActual)}</p>
             </div>
-            <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-              <DollarSign className="w-6 h-6 text-green-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <DollarSign className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Variance</p>
-              <p className={`text-2xl font-bold mt-1 ${stats.totalVariance >= 0 ? 'text-green-900' : 'text-red-900'}`}>
+              <p className={`text-xl font-semibold mt-1 ${stats.totalVariance >= 0 ? 'text-green-900' : 'text-red-900'}`}>
                 {formatCurrency(Math.abs(stats.totalVariance))}
               </p>
             </div>
@@ -219,9 +215,9 @@ export default function JobCostingListPage() {
               stats.totalVariance >= 0 ? 'bg-green-100' : 'bg-red-100'
             }`}>
               {stats.totalVariance >= 0 ? (
-                <TrendingUp className="w-6 h-6 text-green-600" />
+                <TrendingUp className="w-4 h-4 text-green-600" />
               ) : (
-                <TrendingDown className="w-6 h-6 text-red-600" />
+                <TrendingDown className="w-4 h-4 text-red-600" />
               )}
             </div>
           </div>
@@ -232,34 +228,34 @@ export default function JobCostingListPage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Avg Profit Margin</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 {Number(stats.avgProfitMargin ?? 0).toFixed(1)}%
               </p>
             </div>
-            <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-              <TrendingUp className="w-6 h-6 text-purple-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <TrendingUp className="h-4 w-4" />
             </div>
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
           {/* Search */}
           <div className="lg:col-span-2">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
               <input
                 type="text"
                 placeholder="Search cost sheets..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
@@ -268,7 +264,7 @@ export default function JobCostingListPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="All">All Status</option>
             <option value="Draft">Draft</option>
@@ -281,7 +277,7 @@ export default function JobCostingListPage() {
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="All">All Types</option>
             <option value="Commercial Kitchen">Commercial Kitchen</option>
@@ -293,130 +289,106 @@ export default function JobCostingListPage() {
       </div>
 
       {/* Costings Table */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid search={false} emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Job Details
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Customer
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Estimated Cost
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Actual Cost
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Variance
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Profit Margin
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Status
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {paginatedCostings.map((costing) => (
-                <tr key={costing.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+            <tbody>
+              {filteredCostings.map((costing) => (
+                <tr key={costing.id}>
+                  <td>
                     <div>
                       <div className="font-medium text-gray-900">{costing.jobName}</div>
-                      <div className="text-sm text-gray-500">{costing.costSheetNumber}</div>
+                      <div className="text-gray-500">{costing.costSheetNumber}</div>
                       <div className="text-xs text-gray-400 mt-1">
                         {costing.projectType} · {formatDate(costing.costingDate)}
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm text-gray-900">{costing.customer}</div>
+                  <td>
+                    <div className="text-gray-900">{costing.customer}</div>
                     <div className="text-xs text-gray-500">By: {costing.costEngineer}</div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm font-medium text-gray-900">{formatCurrency(costing.totalEstimatedCost)}</div>
+                  <td>
+                    <div className="font-medium text-gray-900">{formatCurrency(costing.totalEstimatedCost)}</div>
                     <div className="text-xs text-gray-500">
                       M: {formatCurrency(costing.materialCost)}
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm font-medium text-gray-900">{formatCurrency(costing.totalActualCost)}</div>
+                  <td>
+                    <div className="font-medium text-gray-900">{formatCurrency(costing.totalActualCost)}</div>
                     {costing.status !== 'Draft' && (
                       <div className="text-xs text-gray-500">
                         {percentOf(costing.totalActualCost, costing.totalEstimatedCost)}% spent
                       </div>
                     )}
                   </td>
-                  <td className="px-3 py-2">
-                    <div className={`text-sm font-medium ${costing.variance >= 0 ? 'text-green-900' : 'text-red-900'}`}>
+                  <td>
+                    <div className={`font-medium ${costing.variance >= 0 ? 'text-gray-900' : 'text-gray-900'}`}>
                       {costing.variance >= 0 ? '+' : ''}{formatCurrency(costing.variance)}
                     </div>
                     <div className={`text-xs ${costing.variance >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                       {costing.variance >= 0 ? '+' : ''}{Number(costing.variancePercent ?? 0).toFixed(1)}%
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm font-medium text-purple-900">{costing.profitMargin}%</div>
+                  <td>
+                    <div className="font-medium text-gray-900">{costing.profitMargin}%</div>
                   </td>
-                  <td className="px-3 py-2">
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(costing.status)}`}>
+                  <td>
+                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(costing.status)}`}>
                       {costing.status}
                     </span>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex items-center gap-2">
                       <Link
                         href={`/finance/costing/view/${costing.id}`}
-                        className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                       
+                        className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'h-7 w-7')}
                       >
-                        <Eye className="w-4 h-4" />
+                        <Eye />
                       </Link>
                       <Link
                         href={`/finance/costing/edit/${costing.id}`}
-                        className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
-                       
+                        className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'h-7 w-7')}
                       >
-                        <Edit className="w-4 h-4" />
+                        <Edit />
                       </Link>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         {/* Pagination */}
-        <div className="bg-gray-50 px-3 py-2 border-t border-gray-200 flex items-center justify-between">
-          <div className="text-sm text-gray-700">
-            Showing {startIndex + 1} to {Math.min(startIndex + itemsPerPage, filteredCostings.length)} of{' '}
-            {filteredCostings.length} cost sheets
-          </div>
-          <div className="flex gap-2">
-            <button
-              onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-              disabled={currentPage === 1}
-              className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              Previous
-            </button>
-            <button
-              onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-              disabled={currentPage === totalPages}
-              className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              Next
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   );

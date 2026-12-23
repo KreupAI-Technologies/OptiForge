@@ -4,7 +4,7 @@ import { InstallationForm } from '@/components/after-sales-service/installations
 
 export default function AddInstallationPage() {
   return (
-    <div className="p-4 bg-gray-50 min-h-screen">
+    <div className="p-3">
       <InstallationForm />
     </div>
   );

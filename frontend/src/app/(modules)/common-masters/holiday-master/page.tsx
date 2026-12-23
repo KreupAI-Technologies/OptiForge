@@ -1,8 +1,9 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
-import { Plus, Search, Download, Filter, X, Calendar, MapPin, Star, Award, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
+import { Plus, Search, Download, Filter, X, MapPin, Star, Award, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Holiday, getHolidayStats } from '@/data/common-masters/holidays';
@@ -240,7 +241,7 @@ export default function HolidayMasterPage() {
       accessor: 'holidayType',
       sortable: true,
       render: (value) => (
-        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getTypeColor(value)} capitalize`}>
+        <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getTypeColor(value)} capitalize`}>
           {value}
         </span>
       )
@@ -251,7 +252,7 @@ export default function HolidayMasterPage() {
       accessor: 'category',
       sortable: true,
       render: (value) => (
-        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${value === 'mandatory' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
+        <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium capitalize ${value === 'mandatory' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
           }`}>
           {value}
         </span>
@@ -363,18 +364,18 @@ export default function HolidayMasterPage() {
   ];
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-gradient-to-br from-gray-50 via-pink-50 to-rose-50">
+    <div className="h-screen flex flex-col overflow-hidden bg-white border border-gray-200">
       {/* Toast Notification */}
       {toast && (
         <div className="fixed top-4 right-4 z-50 max-w-md animate-slide-in">
-          <div className={`rounded-lg shadow-lg p-3 ${toast.type === 'success' ? 'bg-green-50 border border-green-200' :
+          <div className={`rounded-lg p-3 ${toast.type === 'success' ? 'bg-green-50 border border-green-200' :
               toast.type === 'error' ? 'bg-red-50 border border-red-200' :
                 'bg-blue-50 border border-blue-200'
             }`}>
             <div className="flex items-start gap-3">
-              {toast.type === 'success' && <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />}
-              {toast.type === 'error' && <XCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />}
-              {toast.type === 'info' && <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />}
+              {toast.type === 'success' && <CheckCircle className="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" />}
+              {toast.type === 'error' && <XCircle className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />}
+              {toast.type === 'info' && <AlertCircle className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />}
               <p className={`text-sm font-medium ${toast.type === 'success' ? 'text-green-800' :
                   toast.type === 'error' ? 'text-red-800' :
                     'text-blue-800'
@@ -385,30 +386,28 @@ export default function HolidayMasterPage() {
       )}
 
       {/* Header */}
-      <div className="flex-none p-3 pb-4 space-y-2">
+      <div className="flex-none p-3 pb-3 space-y-2">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-              <Calendar className="w-7 h-7 text-pink-600" />
+            <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
               Holiday Master - 2025
             </h1>
             <p className="text-gray-600 mt-1">Manage public holidays, festival leaves, and company offs</p>
           </div>
           <div className="flex items-center gap-3">
-            <button
+            <Button
+              variant="outline"
               onClick={handleExport}
-              className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
-              <Download className="w-4 h-4" />
+              <Download />
               <span>Export Calendar</span>
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleAddHoliday}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 transition-colors"
             >
-              <Plus className="w-4 h-4" />
+              <Plus />
               <span>Add Holiday</span>
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -417,43 +416,43 @@ export default function HolidayMasterPage() {
         <div className="grid grid-cols-1 md:grid-cols-6 gap-2">
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1">Total Holidays</div>
-            <div className="text-2xl font-bold text-gray-900">{stats.total}</div>
+            <div className="text-xl font-semibold text-gray-900">{stats.total}</div>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1">Upcoming</div>
-            <div className="text-2xl font-bold text-pink-600">{stats.upcoming}</div>
+            <div className="text-xl font-semibold text-gray-900">{stats.upcoming}</div>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1">National</div>
-            <div className="text-2xl font-bold text-red-600">{stats.national}</div>
+            <div className="text-xl font-semibold text-red-600">{stats.national}</div>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1">Festivals</div>
-            <div className="text-2xl font-bold text-purple-600">{stats.festival}</div>
+            <div className="text-xl font-semibold text-gray-900">{stats.festival}</div>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1">Mandatory</div>
-            <div className="text-2xl font-bold text-green-600">{stats.mandatory}</div>
+            <div className="text-xl font-semibold text-green-600">{stats.mandatory}</div>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1">Restricted</div>
-            <div className="text-2xl font-bold text-yellow-600">{stats.restricted}</div>
+            <div className="text-xl font-semibold text-yellow-600">{stats.restricted}</div>
           </div>
         </div>
       </div>
 
-      <div className="flex-1 overflow-hidden px-6">
+      <div className="flex-1 overflow-hidden px-3">
         <div className="h-full flex flex-col bg-white rounded-lg border border-gray-200 overflow-hidden">
           <div className="flex-none p-3 border-b border-gray-200">
             <div className="flex items-center gap-2">
               <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
                   type="text"
                   placeholder="Search holidays by name or code..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <button
@@ -464,7 +463,7 @@ export default function HolidayMasterPage() {
                 <Filter className="w-4 h-4" />
                 <span>Filters</span>
                 {activeFilterCount > 0 && (
-                  <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-pink-600 rounded-full">
+                  <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-semibold text-white bg-pink-600 rounded-full">
                     {activeFilterCount}
                   </span>
                 )}
@@ -482,7 +481,7 @@ export default function HolidayMasterPage() {
 
             {/* Filter Panel */}
             {showFilters && (
-              <div className="mt-4 pt-4 border-t border-gray-200 grid grid-cols-1 md:grid-cols-3 gap-2">
+              <div className="mt-3 pt-3 border-t border-gray-200 grid grid-cols-1 md:grid-cols-3 gap-2">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Holiday Type
@@ -490,7 +489,7 @@ export default function HolidayMasterPage() {
                   <select
                     value={filterType}
                     onChange={(e) => setFilterType(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Types</option>
                     <option value="national">National</option>
@@ -507,7 +506,7 @@ export default function HolidayMasterPage() {
                   <select
                     value={filterCategory}
                     onChange={(e) => setFilterCategory(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Categories</option>
                     <option value="mandatory">Mandatory</option>
@@ -521,7 +520,7 @@ export default function HolidayMasterPage() {
                   <select
                     value={filterMonth}
                     onChange={(e) => setFilterMonth(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Months</option>
                     {months.map((month, idx) => (
@@ -536,6 +535,7 @@ export default function HolidayMasterPage() {
           {/* Data Table */}
           <div className="flex-1 overflow-auto">
             <DataTable
+          importer="holidays"
               data={filteredData}
               columns={columns}
               pagination={{
@@ -555,24 +555,24 @@ export default function HolidayMasterPage() {
 
       {/* Add/Edit Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-md">
-            <div className="flex items-center justify-between p-4 border-b border-gray-200">
-              <h2 className="text-lg font-semibold text-gray-900">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="bg-white rounded-lg w-full max-w-md">
+            <div className="flex items-center justify-between p-3 border-b border-gray-200">
+              <h2 className="text-base font-semibold text-gray-900">
                 {editingId ? 'Edit Holiday' : 'Add Holiday'}
               </h2>
               <button onClick={() => setShowModal(false)} className="text-gray-400 hover:text-gray-600">
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-4 space-y-4">
+            <div className="p-3 space-y-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Holiday Name</label>
                 <input
                   type="text"
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="e.g. Independence Day"
                 />
               </div>
@@ -582,7 +582,7 @@ export default function HolidayMasterPage() {
                   type="date"
                   value={form.date}
                   onChange={(e) => setForm({ ...form, date: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -590,7 +590,7 @@ export default function HolidayMasterPage() {
                 <select
                   value={form.type}
                   onChange={(e) => setForm({ ...form, type: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="national">National</option>
                   <option value="regional">Regional</option>
@@ -604,25 +604,24 @@ export default function HolidayMasterPage() {
                 <textarea
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   rows={2}
                 />
               </div>
             </div>
-            <div className="flex items-center justify-end gap-3 p-4 border-t border-gray-200">
-              <button
+            <div className="flex items-center justify-end gap-3 p-3 border-t border-gray-200">
+              <Button
+                variant="outline"
                 onClick={() => setShowModal(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSaveHoliday}
                 disabled={saving}
-                className="px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 disabled:opacity-50"
               >
                 {saving ? 'Saving...' : editingId ? 'Update' : 'Create'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

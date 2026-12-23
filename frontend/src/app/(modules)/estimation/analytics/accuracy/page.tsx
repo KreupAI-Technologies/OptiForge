@@ -1,10 +1,11 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   Target,
-  TrendingUp,
   TrendingDown,
   Download,
   Filter,
@@ -12,8 +13,7 @@ import {
   CheckCircle,
   XCircle,
   Calendar,
-  DollarSign,
-  Percent
+  Percent,
 } from 'lucide-react'
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow'
 import { estimationAnalyticsService, AccuracyAnalysis } from '@/services/estimation-analytics.service'
@@ -94,13 +94,13 @@ export default function EstimationAnalyticsAccuracyPage() {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'accurate':
-        return <CheckCircle className="h-5 w-5 text-green-600" />
+        return <CheckCircle className="h-4 w-4 text-green-600" />
       case 'over-estimated':
-        return <TrendingDown className="h-5 w-5 text-blue-600" />
+        return <TrendingDown className="h-4 w-4 text-blue-600" />
       case 'under-estimated':
-        return <AlertTriangle className="h-5 w-5 text-red-600" />
+        return <AlertTriangle className="h-4 w-4 text-red-600" />
       default:
-        return <XCircle className="h-5 w-5 text-gray-600" />
+        return <XCircle className="h-4 w-4 text-gray-600" />
     }
   }
 
@@ -115,184 +115,183 @@ export default function EstimationAnalyticsAccuracyPage() {
 
   if (loading) {
     return (
-      <div className="w-full h-full px-4 py-2 flex items-center justify-center">
+      <div className="w-full h-full px-3 py-2 flex items-center justify-center">
         <p className="text-sm text-gray-500">Loading accuracy analysis...</p>
       </div>
     )
   }
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {/* Action Buttons */}
-      <div className="mb-3 flex justify-end">
+      <div className="mb-2 flex justify-end">
         <div className="flex items-center gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={loadAnalysis}
-            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
           >
-            <Filter className="h-4 w-4" />
+            <Filter />
             Filter
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={loadAnalysis}
-            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
           >
-            <Calendar className="h-4 w-4" />
+            <Calendar />
             Date Range
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleExport}
-            className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2"
           >
-            <Download className="h-4 w-4" />
+            <Download />
             Export
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Completed Projects</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{totalProjects}</p>
-              <p className="text-xs text-blue-700 mt-1">Analyzed</p>
+              <p className="text-sm font-medium text-gray-600">Completed Projects</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{totalProjects}</p>
+              <p className="text-xs text-gray-600 mt-1">Analyzed</p>
             </div>
-            <Target className="h-10 w-10 text-blue-600" />
+            <Target className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-5 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Avg Accuracy</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{accuracyRate}{accuracyRate === '—' ? '' : '%'}</p>
-              <p className="text-xs text-green-700 mt-1">Overall</p>
+              <p className="text-sm font-medium text-gray-600">Avg Accuracy</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{accuracyRate}{accuracyRate === '—' ? '' : '%'}</p>
+              <p className="text-xs text-gray-600 mt-1">Overall</p>
             </div>
-            <CheckCircle className="h-10 w-10 text-green-600" />
+            <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-5 border border-red-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-red-600">Material Variance</p>
-              <p className="text-2xl font-bold text-red-900 mt-1">{materialVariance}%</p>
-              <p className="text-xs text-red-700 mt-1">Average</p>
+              <p className="text-sm font-medium text-gray-600">Material Variance</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{materialVariance}%</p>
+              <p className="text-xs text-gray-600 mt-1">Average</p>
             </div>
-            <AlertTriangle className="h-10 w-10 text-red-600" />
+            <AlertTriangle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Labor Variance</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{laborVariance}%</p>
-              <p className="text-xs text-blue-700 mt-1">Average</p>
+              <p className="text-sm font-medium text-gray-600">Labor Variance</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{laborVariance}%</p>
+              <p className="text-xs text-gray-600 mt-1">Average</p>
             </div>
-            <TrendingDown className="h-10 w-10 text-blue-600" />
+            <TrendingDown className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-5 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Avg Variance</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{avgVariance}%</p>
-              <p className="text-xs text-purple-700 mt-1">Absolute deviation</p>
+              <p className="text-sm font-medium text-gray-600">Avg Variance</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{avgVariance}%</p>
+              <p className="text-xs text-gray-600 mt-1">Absolute deviation</p>
             </div>
-            <Percent className="h-10 w-10 text-purple-600" />
+            <Percent className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Variance Breakdown */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 mb-3 p-3">
-        <h2 className="text-lg font-semibold text-gray-900 mb-2">Variance Breakdown</h2>
+      <div className="bg-white rounded-lg border border-gray-200 mb-2 p-3">
+        <h2 className="text-base font-semibold text-gray-900 mb-2">Variance Breakdown</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-          <div className="border border-red-200 rounded-lg p-3 bg-red-50">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
-                <AlertTriangle className="h-5 w-5 text-red-600" />
-                <span className="text-sm font-medium text-red-900">Material Variance</span>
+                <AlertTriangle className="h-4 w-4 text-gray-400" />
+                <span className="text-sm font-medium text-gray-600">Material Variance</span>
               </div>
-              <span className="text-2xl font-bold text-red-600">{materialVariance}%</span>
+              <span className="text-xl font-semibold text-gray-900">{materialVariance}%</span>
             </div>
-            <div className="w-full bg-red-200 rounded-full h-2">
+            <div className="w-full bg-gray-100 rounded-full h-2">
               <div
                 className="bg-red-600 h-2 rounded-full"
                 style={{ width: `${Math.min(Math.abs(analysis?.averageMaterialVariance ?? 0) * 5, 100)}%` }}
               ></div>
             </div>
-            <p className="text-xs text-red-700 mt-2">Average material cost deviation</p>
+            <p className="text-xs text-gray-600 mt-2">Average material cost deviation</p>
           </div>
 
-          <div className="border border-blue-200 rounded-lg p-3 bg-blue-50">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
-                <TrendingDown className="h-5 w-5 text-blue-600" />
-                <span className="text-sm font-medium text-blue-900">Labor Variance</span>
+                <TrendingDown className="h-4 w-4 text-gray-400" />
+                <span className="text-sm font-medium text-gray-600">Labor Variance</span>
               </div>
-              <span className="text-2xl font-bold text-blue-600">{laborVariance}%</span>
+              <span className="text-xl font-semibold text-gray-900">{laborVariance}%</span>
             </div>
-            <div className="w-full bg-blue-200 rounded-full h-2">
+            <div className="w-full bg-gray-100 rounded-full h-2">
               <div
                 className="bg-blue-600 h-2 rounded-full"
                 style={{ width: `${Math.min(Math.abs(analysis?.averageLaborVariance ?? 0) * 5, 100)}%` }}
               ></div>
             </div>
-            <p className="text-xs text-blue-700 mt-2">Average labor cost deviation</p>
+            <p className="text-xs text-gray-600 mt-2">Average labor cost deviation</p>
           </div>
 
-          <div className="border border-purple-200 rounded-lg p-3 bg-purple-50">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
-                <Percent className="h-5 w-5 text-purple-600" />
-                <span className="text-sm font-medium text-purple-900">Overhead Variance</span>
+                <Percent className="h-4 w-4 text-gray-400" />
+                <span className="text-sm font-medium text-gray-600">Overhead Variance</span>
               </div>
-              <span className="text-2xl font-bold text-purple-600">{overheadVariance}%</span>
+              <span className="text-xl font-semibold text-gray-900">{overheadVariance}%</span>
             </div>
-            <div className="w-full bg-purple-200 rounded-full h-2">
+            <div className="w-full bg-gray-100 rounded-full h-2">
               <div
                 className="bg-purple-600 h-2 rounded-full"
                 style={{ width: `${Math.min(Math.abs(analysis?.averageOverheadVariance ?? 0) * 5, 100)}%` }}
               ></div>
             </div>
-            <p className="text-xs text-purple-700 mt-2">Average overhead cost deviation</p>
+            <p className="text-xs text-gray-600 mt-2">Average overhead cost deviation</p>
           </div>
         </div>
       </div>
 
       {/* Accuracy by Estimator */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="px-3 py-2 border-b border-gray-200">
-          <h2 className="text-lg font-semibold text-gray-900">Accuracy by Estimator</h2>
+          <h2 className="text-base font-semibold text-gray-900">Accuracy by Estimator</h2>
           <p className="text-sm text-gray-600 mt-1">Average estimation accuracy per estimator</p>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid>
+            <thead>
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Estimator
                 </th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="text-center">
                   Estimates
                 </th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="text-center">
                   Avg Accuracy
                 </th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="text-center">
                   Status
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {byEstimator.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="px-4 py-6 text-center text-sm text-gray-500">
+                  <td colSpan={4} className="text-center text-gray-500">
                     No estimator accuracy data available
                   </td>
                 </tr>
@@ -303,21 +302,21 @@ export default function EstimationAnalyticsAccuracyPage() {
                   onClick={() => router.push(`/estimation?estimator=${encodeURIComponent(e.estimatorName)}`)}
                   className="hover:bg-gray-50 transition-colors"
                 >
-                  <td className="px-4 py-4 whitespace-nowrap">
-                    <div className="text-sm font-medium text-gray-900">{e.estimatorName}</div>
+                  <td>
+                    <div className="font-medium text-gray-900">{e.estimatorName}</div>
                   </td>
-                  <td className="px-4 py-4 whitespace-nowrap text-center">
-                    <span className="text-sm font-semibold text-gray-900">{e.count ?? 0}</span>
+                  <td className="text-center">
+                    <span className="font-semibold text-gray-900">{e.count ?? 0}</span>
                   </td>
-                  <td className="px-4 py-4 whitespace-nowrap text-center">
-                    <span className={`text-sm font-bold ${(e.averageAccuracy ?? 0) >= 90 ? 'text-green-600' : (e.averageAccuracy ?? 0) >= 80 ? 'text-blue-600' : 'text-yellow-600'}`}>
+                  <td className="text-center">
+                    <span className={`font-semibold ${(e.averageAccuracy ?? 0) >= 90 ? 'text-green-600' : (e.averageAccuracy ?? 0) >= 80 ? 'text-blue-600' : 'text-yellow-600'}`}>
                       {(e.averageAccuracy ?? 0).toFixed(1)}%
                     </span>
                   </td>
-                  <td className="px-4 py-4 whitespace-nowrap text-center">
+                  <td className="text-center">
                     <div className="flex items-center justify-center gap-2">
                       {(e.averageAccuracy ?? 0) >= 90 ? getStatusIcon('accurate') : getStatusIcon('under-estimated')}
-                      <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border ${(e.averageAccuracy ?? 0) >= 90 ? getStatusColor('accurate') : getStatusColor('under-estimated')}`}>
+                      <span className={`px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded border ${(e.averageAccuracy ?? 0) >= 90 ? getStatusColor('accurate') : getStatusColor('under-estimated')}`}>
                         {(e.averageAccuracy ?? 0) >= 90 ? 'Accurate' : 'Review'}
                       </span>
                     </div>
@@ -325,44 +324,44 @@ export default function EstimationAnalyticsAccuracyPage() {
                 </ClickableTableRow>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* Accuracy by Category */}
       {byCategory.length > 0 && (
-        <div className="mt-3 bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+        <div className="mt-3 bg-white rounded-lg border border-gray-200 overflow-hidden">
           <div className="px-3 py-2 border-b border-gray-200">
-            <h2 className="text-lg font-semibold text-gray-900">Variance by Category</h2>
+            <h2 className="text-base font-semibold text-gray-900">Variance by Category</h2>
             <p className="text-sm text-gray-600 mt-1">Average variance per category</p>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b border-gray-200">
+            <DataGrid emptyText={null}>
+              <thead>
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
-                  <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Count</th>
-                  <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Avg Variance</th>
+                  <th>Category</th>
+                  <th className="text-center">Count</th>
+                  <th className="text-center">Avg Variance</th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody>
                 {byCategory.map((c) => (
-                  <tr key={c.category} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-4 py-4 whitespace-nowrap">
-                      <div className="text-sm font-medium text-gray-900">{c.category}</div>
+                  <tr key={c.category}>
+                    <td>
+                      <div className="font-medium text-gray-900">{c.category}</div>
                     </td>
-                    <td className="px-4 py-4 whitespace-nowrap text-center">
-                      <span className="text-sm text-gray-900">{c.count ?? 0}</span>
+                    <td className="text-center">
+                      <span className="text-gray-900">{c.count ?? 0}</span>
                     </td>
-                    <td className="px-4 py-4 whitespace-nowrap text-center">
-                      <span className={`text-sm font-bold ${getVarianceColor(c.averageVariance ?? 0)}`}>
+                    <td className="text-center">
+                      <span className={`font-semibold ${getVarianceColor(c.averageVariance ?? 0)}`}>
                         {(c.averageVariance ?? 0).toFixed(1)}%
                       </span>
                     </td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         </div>
       )}

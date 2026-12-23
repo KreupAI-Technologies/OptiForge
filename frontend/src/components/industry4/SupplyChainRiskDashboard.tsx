@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 
 // Types
@@ -150,7 +152,7 @@ const SupplyChainRiskDashboard: React.FC<SupplyChainRiskDashboardProps> = ({ cla
   const unacknowledgedAlerts = riskAlerts.filter(a => !a.acknowledged).length;
 
   const renderOverview = () => (
-    <div className="space-y-3">
+    <div className="space-y-2">
       {/* Risk Summary Cards */}
       <div className="grid grid-cols-4 gap-2">
         <div className="bg-white border border-gray-200 rounded-lg p-3">
@@ -158,7 +160,7 @@ const SupplyChainRiskDashboard: React.FC<SupplyChainRiskDashboardProps> = ({ cla
             <span className="text-sm text-gray-600">Critical Risks</span>
             <div className="w-3 h-3 rounded-full bg-red-500"></div>
           </div>
-          <div className="text-3xl font-bold text-red-600">{riskSummary.critical}</div>
+          <div className="text-xl font-semibold text-red-600">{riskSummary.critical}</div>
           <div className="text-xs text-gray-500 mt-1">Immediate action required</div>
         </div>
         <div className="bg-white border border-gray-200 rounded-lg p-3">
@@ -166,7 +168,7 @@ const SupplyChainRiskDashboard: React.FC<SupplyChainRiskDashboardProps> = ({ cla
             <span className="text-sm text-gray-600">High Risks</span>
             <div className="w-3 h-3 rounded-full bg-amber-500"></div>
           </div>
-          <div className="text-3xl font-bold text-amber-600">{riskSummary.high}</div>
+          <div className="text-xl font-semibold text-amber-600">{riskSummary.high}</div>
           <div className="text-xs text-gray-500 mt-1">Monitor closely</div>
         </div>
         <div className="bg-white border border-gray-200 rounded-lg p-3">
@@ -176,7 +178,7 @@ const SupplyChainRiskDashboard: React.FC<SupplyChainRiskDashboardProps> = ({ cla
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
           </div>
-          <div className="text-3xl font-bold text-red-600">{riskSummary.soleSource + riskSummary.singleSource}</div>
+          <div className="text-xl font-semibold text-red-600">{riskSummary.soleSource + riskSummary.singleSource}</div>
           <div className="text-xs text-gray-500 mt-1">{riskSummary.soleSource} sole, {riskSummary.singleSource} single</div>
         </div>
         <div className="bg-white border border-gray-200 rounded-lg p-3">
@@ -186,17 +188,17 @@ const SupplyChainRiskDashboard: React.FC<SupplyChainRiskDashboardProps> = ({ cla
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
             </svg>
           </div>
-          <div className="text-3xl font-bold text-amber-600">{unacknowledgedAlerts}</div>
+          <div className="text-xl font-semibold text-amber-600">{unacknowledgedAlerts}</div>
           <div className="text-xs text-gray-500 mt-1">Unacknowledged</div>
         </div>
       </div>
 
       {/* Source Distribution and Stock Levels */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-2">
         {/* Source Type Distribution */}
         <div className="bg-white border border-gray-200 rounded-lg p-3">
           <h3 className="text-sm font-semibold text-gray-700 mb-2">Supplier Source Distribution</h3>
-          <div className="space-y-3">
+          <div className="space-y-2">
             {(['sole', 'single', 'dual', 'multi'] as SourceType[]).map(type => {
               const count = supplierRisks.filter(s => s.sourceType === type).length;
               const percentage = supplierRisks.length ? (count / supplierRisks.length) * 100 : 0;
@@ -211,7 +213,7 @@ const SupplyChainRiskDashboard: React.FC<SupplyChainRiskDashboardProps> = ({ cla
                   </div>
                   <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
                     <div
-                      className="h-full rounded-full transition-all"
+                      className="h-full rounded-full"
                       style={{ width: `${percentage}%`, backgroundColor: getSourceTypeColor(type) }}
                     ></div>
                   </div>
@@ -225,21 +227,21 @@ const SupplyChainRiskDashboard: React.FC<SupplyChainRiskDashboardProps> = ({ cla
         <div className="bg-white border border-gray-200 rounded-lg p-3">
           <h3 className="text-sm font-semibold text-gray-700 mb-2">Buffer Stock Status</h3>
           <div className="grid grid-cols-2 gap-2">
-            <div className="text-center p-3 bg-red-50 rounded-lg">
-              <div className="text-2xl font-bold text-red-600">{stockSummary.critical}</div>
-              <div className="text-xs text-red-700">Critical</div>
+            <div className="text-center rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <div className="text-xl font-semibold text-gray-900">{stockSummary.critical}</div>
+              <div className="text-xs text-gray-600">Critical</div>
             </div>
-            <div className="text-center p-3 bg-amber-50 rounded-lg">
-              <div className="text-2xl font-bold text-amber-600">{stockSummary.low}</div>
-              <div className="text-xs text-amber-700">Low</div>
+            <div className="text-center rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <div className="text-xl font-semibold text-gray-900">{stockSummary.low}</div>
+              <div className="text-xs text-gray-600">Low</div>
             </div>
-            <div className="text-center p-3 bg-green-50 rounded-lg">
-              <div className="text-2xl font-bold text-green-600">{stockSummary.adequate}</div>
-              <div className="text-xs text-green-700">Adequate</div>
+            <div className="text-center rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <div className="text-xl font-semibold text-gray-900">{stockSummary.adequate}</div>
+              <div className="text-xs text-gray-600">Adequate</div>
             </div>
-            <div className="text-center p-3 bg-blue-50 rounded-lg">
-              <div className="text-2xl font-bold text-blue-600">{stockSummary.excess}</div>
-              <div className="text-xs text-blue-700">Excess</div>
+            <div className="text-center rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <div className="text-xl font-semibold text-gray-900">{stockSummary.excess}</div>
+              <div className="text-xs text-gray-600">Excess</div>
             </div>
           </div>
         </div>
@@ -256,7 +258,7 @@ const SupplyChainRiskDashboard: React.FC<SupplyChainRiskDashboardProps> = ({ cla
             View All →
           </button>
         </div>
-        <div className="space-y-3">
+        <div className="space-y-2">
           {riskAlerts.slice(0, 3).map(alert => (
             <div
               key={alert.id}
@@ -310,7 +312,7 @@ const SupplyChainRiskDashboard: React.FC<SupplyChainRiskDashboardProps> = ({ cla
             key={supplier.id}
             className="bg-white border border-gray-200 rounded-lg p-3"
           >
-            <div className="flex justify-between items-start mb-3">
+            <div className="flex justify-between items-start mb-2">
               <div>
                 <h4 className="font-semibold text-gray-800">{supplier.supplierName}</h4>
                 <p className="text-xs text-gray-500">{supplier.category}</p>
@@ -331,21 +333,21 @@ const SupplyChainRiskDashboard: React.FC<SupplyChainRiskDashboardProps> = ({ cla
               </div>
             </div>
 
-            <div className="grid grid-cols-4 gap-2 mb-3 text-center">
+            <div className="grid grid-cols-4 gap-2 mb-2 text-center">
               <div className="bg-gray-50 rounded p-2">
-                <div className="text-lg font-bold text-gray-800">{supplier.leadTime != null ? `${supplier.leadTime}d` : '—'}</div>
+                <div className="text-base font-semibold text-gray-800">{supplier.leadTime != null ? `${supplier.leadTime}d` : '—'}</div>
                 <div className="text-xs text-gray-500">Lead Time</div>
               </div>
               <div className="bg-gray-50 rounded p-2">
-                <div className="text-lg font-bold text-gray-800">{supplier.onTimeDelivery != null ? `${supplier.onTimeDelivery}%` : '—'}</div>
+                <div className="text-base font-semibold text-gray-800">{supplier.onTimeDelivery != null ? `${supplier.onTimeDelivery}%` : '—'}</div>
                 <div className="text-xs text-gray-500">On-Time</div>
               </div>
               <div className="bg-gray-50 rounded p-2">
-                <div className="text-lg font-bold text-gray-800">{supplier.qualityScore != null ? `${supplier.qualityScore}%` : '—'}</div>
+                <div className="text-base font-semibold text-gray-800">{supplier.qualityScore != null ? `${supplier.qualityScore}%` : '—'}</div>
                 <div className="text-xs text-gray-500">Quality</div>
               </div>
               <div className="bg-gray-50 rounded p-2">
-                <div className="text-lg font-bold text-gray-800">{supplier.alternativeSuppliers}</div>
+                <div className="text-base font-semibold text-gray-800">{supplier.alternativeSuppliers}</div>
                 <div className="text-xs text-gray-500">Alternatives</div>
               </div>
             </div>
@@ -371,26 +373,26 @@ const SupplyChainRiskDashboard: React.FC<SupplyChainRiskDashboardProps> = ({ cla
   const renderInventory = () => (
     <div className="space-y-2">
       <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-        <table className="w-full">
-          <thead className="bg-gray-50">
+        <DataGrid emptyText={null}>
+          <thead>
             <tr>
-              <th className="text-left p-3 text-xs font-semibold text-gray-600">Material</th>
-              <th className="text-center p-3 text-xs font-semibold text-gray-600">Status</th>
-              <th className="text-center p-3 text-xs font-semibold text-gray-600">Current Stock</th>
-              <th className="text-center p-3 text-xs font-semibold text-gray-600">Buffer Level</th>
-              <th className="text-center p-3 text-xs font-semibold text-gray-600">Days Supply</th>
-              <th className="text-center p-3 text-xs font-semibold text-gray-600">Source Type</th>
-              <th className="text-center p-3 text-xs font-semibold text-gray-600">Next Delivery</th>
+              <th>Material</th>
+              <th className="text-center">Status</th>
+              <th className="text-center">Current Stock</th>
+              <th className="text-center">Buffer Level</th>
+              <th className="text-center">Days Supply</th>
+              <th className="text-center">Source Type</th>
+              <th className="text-center">Next Delivery</th>
             </tr>
           </thead>
           <tbody>
             {bufferStock.map(item => (
-              <tr key={item.id} className="border-t hover:bg-gray-50">
-                <td className="p-3">
-                  <div className="font-medium text-sm">{item.materialName}</div>
+              <tr key={item.id} className="border-t">
+                <td>
+                  <div className="font-medium">{item.materialName}</div>
                   <div className="text-xs text-gray-500">{item.materialCode}</div>
                 </td>
-                <td className="p-3 text-center">
+                <td className="text-center">
                   <span
                     className="px-2 py-1 rounded text-xs font-medium text-white"
                     style={{ backgroundColor: getStockStatusColor(item.status) }}
@@ -398,8 +400,8 @@ const SupplyChainRiskDashboard: React.FC<SupplyChainRiskDashboardProps> = ({ cla
                     {(item.status ?? '').toUpperCase()}
                   </span>
                 </td>
-                <td className="p-3 text-center">
-                  <div className="text-sm font-medium">{item.currentStock != null ? `${(item.currentStock ?? 0).toLocaleString()} ${item.unit}` : '—'}</div>
+                <td className="text-center">
+                  <div className="font-medium">{item.currentStock != null ? `${(item.currentStock ?? 0).toLocaleString()} ${item.unit}` : '—'}</div>
                   <div className="w-full h-1.5 bg-gray-200 rounded-full mt-1">
                     <div
                       className="h-full rounded-full"
@@ -410,15 +412,15 @@ const SupplyChainRiskDashboard: React.FC<SupplyChainRiskDashboardProps> = ({ cla
                     ></div>
                   </div>
                 </td>
-                <td className="p-3 text-center text-sm">
+                <td className="text-center">
                   {(item.bufferLevel ?? 0).toLocaleString()} {item.unit}
                 </td>
-                <td className="p-3 text-center">
+                <td className="text-center">
                   <span className={`font-medium ${item.daysOfSupply < 14 ? 'text-red-600' : 'text-gray-800'}`}>
                     {item.daysOfSupply} days
                   </span>
                 </td>
-                <td className="p-3 text-center">
+                <td className="text-center">
                   <span
                     className="px-2 py-1 rounded text-xs font-medium"
                     style={{
@@ -429,7 +431,7 @@ const SupplyChainRiskDashboard: React.FC<SupplyChainRiskDashboardProps> = ({ cla
                     {getSourceTypeLabel(item.sourceType)}
                   </span>
                 </td>
-                <td className="p-3 text-center text-sm">
+                <td className="text-center">
                   {item.nextDelivery
                     ? item.nextDelivery.toLocaleDateString()
                     : <span className="text-gray-400">Not scheduled</span>
@@ -438,7 +440,7 @@ const SupplyChainRiskDashboard: React.FC<SupplyChainRiskDashboardProps> = ({ cla
               </tr>
             ))}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
     </div>
   );
@@ -453,7 +455,7 @@ const SupplyChainRiskDashboard: React.FC<SupplyChainRiskDashboardProps> = ({ cla
           }`}
           style={{ borderLeftColor: getRiskColor(alert.severity) }}
         >
-          <div className="flex justify-between items-start mb-3">
+          <div className="flex justify-between items-start mb-2">
             <div>
               <div className="flex items-center gap-2">
                 <h4 className="font-semibold text-gray-800">{alert.title}</h4>
@@ -471,7 +473,7 @@ const SupplyChainRiskDashboard: React.FC<SupplyChainRiskDashboardProps> = ({ cla
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 mb-3">
+          <div className="grid grid-cols-2 gap-2 mb-2">
             <div>
               <div className="text-xs font-medium text-gray-500 mb-1">Affected Items</div>
               <div className="flex flex-wrap gap-1">
@@ -493,13 +495,13 @@ const SupplyChainRiskDashboard: React.FC<SupplyChainRiskDashboardProps> = ({ cla
               Created: {alert.createdAt.toLocaleDateString()} {alert.createdAt.toLocaleTimeString()}
             </span>
             {!alert.acknowledged && onAcknowledgeAlert && (
-              <button
+              <Button
+                size="sm"
                 onClick={() => acknowledge(alert)}
                 disabled={busy === alert.id}
-                className="px-3 py-1 bg-blue-600 text-white text-xs rounded hover:bg-blue-700 transition-colors disabled:opacity-50"
               >
                 Acknowledge
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -510,11 +512,11 @@ const SupplyChainRiskDashboard: React.FC<SupplyChainRiskDashboardProps> = ({ cla
   return (
     <div className={`bg-gray-50 rounded-lg p-3 ${className}`}>
       {error && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
       )}
-      <div className="flex justify-between items-center mb-3">
+      <div className="flex justify-between items-center mb-2">
         <div>
-          <h2 className="text-xl font-bold text-gray-800">Supply Chain Risk Dashboard</h2>
+          <h2 className="text-base font-semibold text-gray-800">Supply Chain Risk Dashboard</h2>
           <p className="text-sm text-gray-600">Monitor supply chain vulnerabilities and buffer stock levels</p>
         </div>
         <div className="flex gap-2">

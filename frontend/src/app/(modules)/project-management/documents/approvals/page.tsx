@@ -1,5 +1,6 @@
 'use client';
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { projectManagementService } from '@/services/ProjectManagementService';
@@ -235,13 +236,13 @@ export default function ClientApprovalsPage() {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'Pending':
-        return <Clock className="w-5 h-5 text-yellow-600" />;
+        return <Clock className="w-4 h-4 text-yellow-600" />;
       case 'Approved':
-        return <CheckCircle className="w-5 h-5 text-green-600" />;
+        return <CheckCircle className="w-4 h-4 text-green-600" />;
       case 'Rejected':
-        return <XCircle className="w-5 h-5 text-red-600" />;
+        return <XCircle className="w-4 h-4 text-red-600" />;
       case 'Expired':
-        return <AlertCircle className="w-5 h-5 text-gray-600" />;
+        return <AlertCircle className="w-4 h-4 text-gray-600" />;
       default:
         return null;
     }
@@ -256,19 +257,19 @@ export default function ClientApprovalsPage() {
   };
 
   return (
-    <div className="w-full h-screen overflow-y-auto overflow-x-hidden bg-gray-50">
-      <div className="px-3 py-2 space-y-3">
+    <div className="w-full h-screen overflow-y-auto overflow-x-hidden">
+      <div className="px-3 py-2 space-y-2">
         {error && (
-          <div className="bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold px-4 py-2 rounded-lg">{error}</div>
+          <div className="bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold px-3 py-2 rounded-lg">{error}</div>
         )}
         {notice && (
-          <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold px-4 py-2 rounded-lg flex justify-between">
+          <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold px-3 py-2 rounded-lg flex justify-between">
             <span>{notice}</span>
             <button onClick={() => setNotice(null)} aria-label="Dismiss">✕</button>
           </div>
         )}
         {loading && (
-          <div className="bg-slate-50 border border-slate-200 text-slate-500 text-xs font-bold px-4 py-2 rounded-lg">Loading approvals…</div>
+          <div className="bg-slate-50 border border-slate-200 text-slate-500 text-xs font-semibold px-3 py-2 rounded-lg">Loading approvals…</div>
         )}
         {/* Header */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
@@ -276,12 +277,12 @@ export default function ClientApprovalsPage() {
             <div className="flex items-center gap-2">
               <Link
                 href="/project-management/documents"
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                className={buttonVariants({ variant: 'ghost', size: 'icon' })}
               >
-                <ArrowLeft className="w-5 h-5" />
+                <ArrowLeft />
               </Link>
               <div>
-                <h1 className="text-3xl font-bold text-gray-900">
+                <h1 className="text-xl font-semibold text-gray-900">
                   Client Approvals & E-Signatures
                 </h1>
                 <p className="text-sm text-gray-600 mt-1">
@@ -289,13 +290,12 @@ export default function ClientApprovalsPage() {
                 </p>
               </div>
             </div>
-            <button
+            <Button
               onClick={() => { setRequestForm(EMPTY_REQUEST); setShowRequestModal(true); }}
-              className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
             >
-              <Send className="w-4 h-4" />
+              <Send />
               Send for Approval
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -305,45 +305,45 @@ export default function ClientApprovalsPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Total Requests</p>
-                <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
+                <p className="text-xl font-semibold text-gray-900">{stats.total}</p>
               </div>
-              <FileText className="w-8 h-8 text-gray-600" />
+              <FileText className="w-5 h-5 text-gray-600" />
             </div>
           </div>
           <div className="bg-white p-3 rounded-lg border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Pending</p>
-                <p className="text-2xl font-bold text-yellow-600">{stats.pending}</p>
+                <p className="text-xl font-semibold text-yellow-600">{stats.pending}</p>
               </div>
-              <Clock className="w-8 h-8 text-yellow-600" />
+              <Clock className="w-5 h-5 text-yellow-600" />
             </div>
           </div>
           <div className="bg-white p-3 rounded-lg border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Approved</p>
-                <p className="text-2xl font-bold text-green-600">{stats.approved}</p>
+                <p className="text-xl font-semibold text-green-600">{stats.approved}</p>
               </div>
-              <CheckCircle className="w-8 h-8 text-green-600" />
+              <CheckCircle className="w-5 h-5 text-green-600" />
             </div>
           </div>
           <div className="bg-white p-3 rounded-lg border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Rejected</p>
-                <p className="text-2xl font-bold text-red-600">{stats.rejected}</p>
+                <p className="text-xl font-semibold text-red-600">{stats.rejected}</p>
               </div>
-              <XCircle className="w-8 h-8 text-red-600" />
+              <XCircle className="w-5 h-5 text-red-600" />
             </div>
           </div>
           <div className="bg-white p-3 rounded-lg border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Expired</p>
-                <p className="text-2xl font-bold text-gray-600">{stats.expired}</p>
+                <p className="text-xl font-semibold text-gray-600">{stats.expired}</p>
               </div>
-              <AlertCircle className="w-8 h-8 text-gray-600" />
+              <AlertCircle className="w-5 h-5 text-gray-600" />
             </div>
           </div>
         </div>
@@ -355,7 +355,7 @@ export default function ClientApprovalsPage() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="All">All Status</option>
               <option value="Pending">Pending</option>
@@ -369,20 +369,20 @@ export default function ClientApprovalsPage() {
         {/* Approvals List */}
         <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
           <div className="px-3 py-2 border-b border-gray-200 bg-gray-50">
-            <h2 className="text-lg font-semibold text-gray-900">Approval Requests</h2>
+            <h2 className="text-base font-semibold text-gray-900">Approval Requests</h2>
           </div>
           <div className="divide-y divide-gray-200">
             {!loading && filteredApprovals.length === 0 && (
-              <div className="p-10 text-center text-sm font-bold text-gray-400">No approval requests found.</div>
+              <div className="p-3 text-center text-sm font-semibold text-gray-400">No approval requests found.</div>
             )}
             {filteredApprovals.map((approval) => (
-              <div key={approval.id} className="p-6 hover:bg-gray-50">
+              <div key={approval.id} className="p-3 hover:bg-gray-50">
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
                       {getStatusIcon(approval.status)}
                       <div>
-                        <h3 className="text-lg font-semibold text-gray-900">
+                        <h3 className="text-sm font-semibold text-gray-900">
                           {approval.documentName}
                         </h3>
                         <p className="text-sm text-gray-600">
@@ -391,7 +391,7 @@ export default function ClientApprovalsPage() {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3 text-sm">
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2 text-sm">
                       <div>
                         <p className="text-xs text-gray-500">Sent To</p>
                         <p className="font-medium text-gray-900 flex items-center gap-1">
@@ -458,63 +458,70 @@ export default function ClientApprovalsPage() {
 
                   <div className="ml-6 flex flex-col items-end gap-3">
                     <span
-                      className={`px-3 py-1 text-xs font-medium rounded-full ${getStatusColor(approval.status)}`}
+                      className={`px-1.5 py-0.5 text-xs font-medium rounded ${getStatusColor(approval.status)}`}
                     >
                       {approval.status}
                     </span>
                     <div className="flex items-center gap-2">
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => openFile(approval, false)}
                         disabled={!fileOf(approval)}
-                        className="p-2 hover:bg-gray-100 rounded-lg transition-colors disabled:opacity-40"
                         title={fileOf(approval) ? 'View Document' : 'No file uploaded for this document'}
                       >
-                        <Eye className="w-4 h-4 text-gray-600" />
-                      </button>
-                      <button
+                        <Eye />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => openFile(approval, true)}
                         disabled={!fileOf(approval)}
-                        className="p-2 hover:bg-gray-100 rounded-lg transition-colors disabled:opacity-40"
                         title={fileOf(approval) ? 'Download' : 'No file uploaded for this document'}
                       >
-                        <Download className="w-4 h-4 text-gray-600" />
-                      </button>
+                        <Download />
+                      </Button>
                       {approval.status === 'Pending' && (
                         <>
-                          <button
+                          <Button
+                            variant="outline"
+                            size="sm"
                             onClick={() => remind(approval)}
                             disabled={busyId === approval.id}
-                            className="px-3 py-2 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors text-xs font-medium disabled:opacity-50"
                           >
-                            <Send className="w-3 h-3 inline mr-1" />
+                            <Send />
                             Remind
-                          </button>
-                          <button
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
                             onClick={() => { setDecisionComments(''); setDecision({ approval, kind: 'approve' }); }}
                             disabled={busyId === approval.id}
-                            className="px-3 py-2 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition-colors text-xs font-medium disabled:opacity-50"
                           >
-                            <CheckCircle className="w-3 h-3 inline mr-1" />
+                            <CheckCircle />
                             Approve
-                          </button>
-                          <button
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
                             onClick={() => { setDecisionComments(''); setDecision({ approval, kind: 'reject' }); }}
                             disabled={busyId === approval.id}
-                            className="px-3 py-2 bg-red-50 text-red-700 rounded-lg hover:bg-red-100 transition-colors text-xs font-medium disabled:opacity-50"
+                            className="text-red-700"
                           >
-                            <XCircle className="w-3 h-3 inline mr-1" />
+                            <XCircle />
                             Reject
-                          </button>
+                          </Button>
                         </>
                       )}
                       {approval.status !== 'Pending' && approval.approvalDate && (
-                        <button
+                        <Button
+                          variant="outline"
+                          size="sm"
                           onClick={() => { setSelectedApproval(approval); setShowSignatureModal(true); }}
-                          className="px-3 py-2 bg-gray-50 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors text-xs font-medium"
                         >
-                          <PenTool className="w-3 h-3 inline mr-1" />
+                          <PenTool />
                           Record
-                        </button>
+                        </Button>
                       )}
                     </div>
                   </div>
@@ -526,16 +533,16 @@ export default function ClientApprovalsPage() {
 
         {/* E-Signature Modal */}
         {showSignatureModal && selectedApproval && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-lg p-3 max-w-2xl w-full mx-4">
+          <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+            <div className="bg-white rounded-lg p-3 max-w-2xl w-full mx-3">
               <div className="flex items-center justify-between mb-2">
-                <h2 className="text-2xl font-bold text-gray-900">Client E-Signature</h2>
-                <button
+                <h2 className="text-base font-semibold text-gray-900">Client E-Signature</h2>
+                <Button
+                  variant="ghost"
                   onClick={() => setShowSignatureModal(false)}
-                  className="p-2 hover:bg-gray-100 rounded-lg"
                 >
                   ✕
-                </button>
+                </Button>
               </div>
 
               <div className="space-y-2">
@@ -561,7 +568,7 @@ export default function ClientApprovalsPage() {
                 <div className="border-2 border-gray-300 rounded-lg p-3 bg-gray-50">
                   <p className="text-xs text-gray-500 mb-2">Digital Signature:</p>
                   <div className="bg-white border-2 border-blue-600 rounded-lg p-3 text-center">
-                    <p className="text-2xl font-signature text-blue-600">
+                    <p className="text-xl font-signature text-gray-900">
                       {selectedApproval.approvedBy}
                     </p>
                     <p className="text-xs text-gray-500 mt-2">Digitally signed on {selectedApproval.approvalDate}</p>
@@ -582,20 +589,19 @@ export default function ClientApprovalsPage() {
                 )}
               </div>
 
-              <div className="mt-6 flex justify-end gap-3">
-                <button
+              <div className="mt-3 flex justify-end gap-3">
+                <Button
+                  variant="outline"
                   onClick={() => setShowSignatureModal(false)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
                 >
                   Close
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={() => downloadCertificate(selectedApproval)}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                 >
-                  <Download className="w-4 h-4 inline mr-2" />
+                  <Download />
                   Download Certificate
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -603,16 +609,16 @@ export default function ClientApprovalsPage() {
 
         {/* Send for Approval Modal */}
         {showRequestModal && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-lg p-4 max-w-lg w-full mx-4 space-y-3">
-              <h2 className="text-xl font-bold text-gray-900">Send for Approval</h2>
+          <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+            <div className="bg-white rounded-lg p-3 max-w-lg w-full mx-3 space-y-3">
+              <h2 className="text-base font-semibold text-gray-900">Send for Approval</h2>
               {error && <p className="text-sm text-red-600">{error}</p>}
               <label className="block text-sm font-medium text-gray-700">
                 Document
                 <select
                   value={requestForm.documentId}
                   onChange={(e) => setRequestForm({ ...requestForm, documentId: e.target.value })}
-                  className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg"
+                  className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select a document…</option>
                   {docs.map((d) => (
@@ -622,25 +628,25 @@ export default function ClientApprovalsPage() {
               </label>
               <label className="block text-sm font-medium text-gray-700">
                 Approver name
-                <input value={requestForm.sentToClient} onChange={(e) => setRequestForm({ ...requestForm, sentToClient: e.target.value })} className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg" />
+                <input value={requestForm.sentToClient} onChange={(e) => setRequestForm({ ...requestForm, sentToClient: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
               <label className="block text-sm font-medium text-gray-700">
                 Approver e-mail
-                <input type="email" value={requestForm.clientEmail} onChange={(e) => setRequestForm({ ...requestForm, clientEmail: e.target.value })} className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg" />
+                <input type="email" value={requestForm.clientEmail} onChange={(e) => setRequestForm({ ...requestForm, clientEmail: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
               <label className="block text-sm font-medium text-gray-700">
                 Due date
-                <input type="date" value={requestForm.dueDate} onChange={(e) => setRequestForm({ ...requestForm, dueDate: e.target.value })} className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg" />
+                <input type="date" value={requestForm.dueDate} onChange={(e) => setRequestForm({ ...requestForm, dueDate: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
               <label className="block text-sm font-medium text-gray-700">
                 Message
-                <textarea value={requestForm.comments} onChange={(e) => setRequestForm({ ...requestForm, comments: e.target.value })} rows={2} className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg" />
+                <textarea value={requestForm.comments} onChange={(e) => setRequestForm({ ...requestForm, comments: e.target.value })} rows={2} className="py-1.5 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
               <div className="flex justify-end gap-2">
-                <button onClick={() => setShowRequestModal(false)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
-                <button onClick={submitRequest} disabled={busyId === 'new'} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+                <Button variant="outline" onClick={() => setShowRequestModal(false)}>Cancel</Button>
+                <Button onClick={submitRequest} disabled={busyId === 'new'}>
                   {busyId === 'new' ? 'Sending…' : 'Send'}
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -648,9 +654,9 @@ export default function ClientApprovalsPage() {
 
         {/* Approve / Reject Modal */}
         {decision && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-lg p-4 max-w-lg w-full mx-4 space-y-3">
-              <h2 className="text-xl font-bold text-gray-900">
+          <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+            <div className="bg-white rounded-lg p-3 max-w-lg w-full mx-3 space-y-3">
+              <h2 className="text-base font-semibold text-gray-900">
                 {decision.kind === 'approve' ? 'Approve' : 'Reject'} {decision.approval.documentName}
               </h2>
               <p className="text-xs text-gray-500">
@@ -659,10 +665,10 @@ export default function ClientApprovalsPage() {
               {error && <p className="text-sm text-red-600">{error}</p>}
               <label className="block text-sm font-medium text-gray-700">
                 {decision.kind === 'approve' ? 'Comments (optional)' : 'Reason for rejection'}
-                <textarea value={decisionComments} onChange={(e) => setDecisionComments(e.target.value)} rows={3} className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg" />
+                <textarea value={decisionComments} onChange={(e) => setDecisionComments(e.target.value)} rows={3} className="py-1.5 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
               <div className="flex justify-end gap-2">
-                <button onClick={() => setDecision(null)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+                <Button variant="outline" onClick={() => setDecision(null)}>Cancel</Button>
                 <button
                   onClick={submitDecision}
                   disabled={busyId === decision.approval.id}
@@ -678,7 +684,7 @@ export default function ClientApprovalsPage() {
         {/* Info Box */}
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
           <div className="flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-blue-600 mt-0.5" />
+            <AlertCircle className="w-4 h-4 text-blue-600 mt-0.5" />
             <div>
               <h3 className="text-sm font-medium text-blue-900">About Client Approvals</h3>
               <p className="text-sm text-blue-700 mt-1">

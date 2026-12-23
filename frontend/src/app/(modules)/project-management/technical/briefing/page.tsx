@@ -12,7 +12,6 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { projectManagementService, Project, TechnicalBriefing } from '@/services/ProjectManagementService';
 
 export default function LayoutBriefingPage() {
@@ -144,26 +143,26 @@ export default function LayoutBriefingPage() {
 
   if (!projectId) {
     return (
-      <div className="w-full py-2 space-y-6 px-3">
-        <div className="flex items-center gap-2 mb-3">
+      <div className="w-full py-2 space-y-2 px-3">
+        <div className="flex items-center gap-2 mb-2">
           <Button variant="ghost" onClick={() => router.back()} className="p-0 hover:bg-transparent">
-            <ArrowLeft className="w-6 h-6 text-gray-600" />
+            <ArrowLeft className="w-4 h-4 text-gray-600" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Select Project for Briefing</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Select Project for Briefing</h1>
             <p className="text-sm text-gray-500">Step 3.2: Technical alignment session</p>
           </div>
         </div>
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-20">
+          <div className="flex flex-col items-center justify-center py-6">
             <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
-            <p className="mt-4 text-gray-500">Loading projects...</p>
+            <p className="mt-3 text-gray-500">Loading projects...</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
             {projects.map((project) => (
-              <Card key={project.id} className="hover:shadow-md transition-shadow">
+              <Card key={project.id}>
                 <CardHeader className="pb-3">
                   <div className="flex justify-between items-start">
                     <Badge variant="outline" className="mb-2">{project.projectCode}</Badge>
@@ -188,7 +187,7 @@ export default function LayoutBriefingPage() {
                 </CardContent>
                 <CardFooter>
                   <Button
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold"
+                    className="w-full"
                     onClick={() => router.push(`/project-management/technical/briefing?projectId=${project.id}`)}
                   >
                     Select Project
@@ -203,14 +202,14 @@ export default function LayoutBriefingPage() {
   }
 
   return (
-    <div className="w-full py-2 space-y-4 px-3">
-      <div className="flex items-center justify-between mb-3">
+    <div className="p-3 space-y-2">
+      <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
           <Button variant="ghost" onClick={() => router.push('/project-management/technical/briefing')} className="p-0 hover:bg-transparent">
-            <ArrowLeft className="w-6 h-6 text-gray-600" />
+            <ArrowLeft className="w-4 h-4 text-gray-600" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Technical Briefing Session</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Technical Briefing Session</h1>
             <p className="text-sm text-gray-500">{selectedProject?.name} • Step 3.2</p>
           </div>
         </div>
@@ -220,25 +219,25 @@ export default function LayoutBriefingPage() {
       </div>
 
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-20">
+        <div className="flex flex-col items-center justify-center py-6">
           <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
-          <p className="mt-4 text-gray-500">Loading session data...</p>
+          <p className="mt-3 text-gray-500">Loading session data...</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="md:col-span-2 space-y-4">
-            <Card className="shadow-sm">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="md:col-span-2 space-y-3">
+            <Card>
               <CardHeader className="border-b bg-gray-50/50">
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <Briefcase className="w-5 h-5 text-purple-600" />
+                <CardTitle className="text-base flex items-center gap-2">
+                  <Briefcase className="w-4 h-4 text-purple-600" />
                   Record Session Details
                 </CardTitle>
                 <CardDescription>Conduct alignment briefing with the technical design team</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-6 pt-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <CardContent className="space-y-3 pt-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-2">
-                    <Label className="text-xs uppercase font-bold text-gray-500">Date of Briefing</Label>
+                    <Label className="text-xs font-semibold text-gray-500">Date of Briefing</Label>
                     <div className="relative">
                       <Calendar className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
                       <Input
@@ -251,7 +250,7 @@ export default function LayoutBriefingPage() {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-xs uppercase font-bold text-gray-500">Briefing Time</Label>
+                    <Label className="text-xs font-semibold text-gray-500">Briefing Time</Label>
                     <div className="relative">
                       <Clock className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
                       <Input
@@ -265,8 +264,8 @@ export default function LayoutBriefingPage() {
                   </div>
                 </div>
 
-                <div className="space-y-2 p-4 border rounded-xl bg-gray-50/30">
-                  <Label className="text-xs uppercase font-bold text-gray-500">Documents Handed Over</Label>
+                <div className="space-y-2 p-3 border rounded-lg bg-gray-50/30">
+                  <Label className="text-xs font-semibold text-gray-500">Documents Handed Over</Label>
                   {briefing?.documents?.length ? (
                     <ul className="text-sm text-gray-700 list-disc pl-5">
                       {(briefing.documents ?? []).map((d) => <li key={d.id}>{d.name} <span className="text-xs text-gray-500">({d.type})</span></li>)}
@@ -276,8 +275,8 @@ export default function LayoutBriefingPage() {
                   )}
                 </div>
 
-                <div className="space-y-3 p-4 border rounded-xl bg-gray-50/30">
-                  <Label className="text-xs uppercase font-bold text-gray-500">Session Attendees</Label>
+                <div className="space-y-3 p-3 border rounded-lg bg-gray-50/30">
+                  <Label className="text-xs font-semibold text-gray-500">Session Attendees</Label>
                   {!briefing?.isCompleted && (
                     <div className="flex gap-2">
                       <Input
@@ -294,8 +293,8 @@ export default function LayoutBriefingPage() {
                   <div className="flex flex-wrap gap-2">
                     {attendees.map((attendee) => (
                       <Badge key={attendee} variant="secondary" className="pl-1 pr-2 py-1 flex items-center gap-1.5 bg-white border">
-                        <div className="h-6 w-6 rounded-full bg-purple-100 flex items-center justify-center">
-                          <Users className="w-3 h-3 text-purple-600" />
+                        <div className="flex-shrink-0 text-gray-400">
+                          <Users className="h-4 w-4" />
                         </div>
                         <span className="text-gray-700">{attendee}</span>
                         {!briefing?.isCompleted && (
@@ -309,7 +308,7 @@ export default function LayoutBriefingPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-xs uppercase font-bold text-gray-500">Briefing Notes & Requirements</Label>
+                  <Label className="text-xs font-semibold text-gray-500">Briefing Notes & Requirements</Label>
                   <Textarea
                     placeholder="Record key discussion points, design constraints, and special requirements..."
                     className="min-h-[150px] bg-white"
@@ -322,7 +321,7 @@ export default function LayoutBriefingPage() {
               {!briefing?.isCompleted && (
                 <CardFooter className="bg-gray-50/50 border-t justify-end py-4">
                   <Button
-                    className="bg-purple-600 hover:bg-purple-700 px-8"
+                    className="px-8"
                     onClick={handleComplete}
                   >
                     Complete & Save Briefing
@@ -332,16 +331,16 @@ export default function LayoutBriefingPage() {
             </Card>
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-2">
             <Card className="border-purple-100 bg-purple-50/30">
               <CardHeader className="pb-2">
-                <CardTitle className="text-purple-900 flex items-center gap-2 text-lg">
-                  <FileText className="w-5 h-5" />
+                <CardTitle className="text-purple-900 flex items-center gap-2 text-base">
+                  <FileText className="w-4 h-4" />
                   Agenda Checklist
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-3">
+              <CardContent className="space-y-2">
+                <div className="space-y-2">
                   {[
                     "Review Approved BOQ & Drawings",
                     "Discuss Specific Site Constraints",
@@ -360,11 +359,11 @@ export default function LayoutBriefingPage() {
               </CardContent>
             </Card>
 
-            <div className="p-5 rounded-xl border border-blue-100 bg-blue-50/50">
+            <div className="p-3 rounded-lg border border-blue-100 bg-blue-50/50">
               <div className="flex gap-3">
-                <AlertCircle className="w-5 h-5 text-blue-600 shrink-0" />
+                <AlertCircle className="w-4 h-4 text-blue-600 shrink-0" />
                 <div className="space-y-1">
-                  <h4 className="text-sm font-bold text-blue-900">Why this matters</h4>
+                  <h4 className="text-sm font-semibold text-blue-900">Why this matters</h4>
                   <p className="text-xs text-blue-800 leading-relaxed">
                     The briefing session is the single most important alignment point. Clear communication here prevents rework during the technical drawing phase.
                   </p>
@@ -373,19 +372,19 @@ export default function LayoutBriefingPage() {
             </div>
 
             {briefing?.isCompleted && (
-              <Card className="bg-green-50 border-green-100 shadow-sm">
-                <CardContent className="pt-6">
-                  <div className="flex flex-col items-center text-center space-y-3">
-                    <div className="h-12 w-12 rounded-full bg-green-100 flex items-center justify-center">
-                      <CheckCircle className="w-6 h-6 text-green-600" />
+              <Card className="bg-green-50 border-green-100">
+                <CardContent className="pt-3">
+                  <div className="flex flex-col items-center text-center space-y-2">
+                    <div className="flex-shrink-0 text-gray-400">
+                      <CheckCircle className="h-4 w-4" />
                     </div>
                     <div>
-                      <h4 className="font-bold text-green-900">Record Completed</h4>
+                      <h4 className="font-semibold text-green-900">Record Completed</h4>
                       <p className="text-xs text-green-700 px-4">
                         This session record is now locked and has been shared with all attendees.
                       </p>
                     </div>
-                    <Button variant="outline" className="w-full text-xs h-8" onClick={() => router.push('/project-management/technical/timeline')}>
+                    <Button variant="outline" className="w-full text-xs" onClick={() => router.push('/project-management/technical/timeline')}>
                       View Technical Timeline
                     </Button>
                   </div>

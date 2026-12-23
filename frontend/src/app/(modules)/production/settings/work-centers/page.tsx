@@ -1,8 +1,10 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Plus, Search, Edit2, Trash2, Settings, MapPin, Users, Clock, Activity, Loader2, AlertCircle, X, BarChart3, Wrench } from 'lucide-react';
+import { ArrowLeft, Plus, Search, Edit2, Settings, MapPin, Users, Clock, Activity, Loader2, AlertCircle, X, BarChart3, Wrench } from 'lucide-react';
 import { workCenterService, WorkCenter as ServiceWorkCenter } from '@/services/work-center.service';
 import { ShiftManager } from '@/components/production/ShiftManager';
 import { MaintenanceLogList } from '@/components/production/MaintenanceLogList';
@@ -156,7 +158,7 @@ export default function WorkCentersSettingsPage() {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <Loader2 className="w-12 h-12 text-blue-600 animate-spin mb-2" />
+          <Loader2 className="w-5 h-5 text-blue-600 animate-spin mb-2" />
           <p className="text-gray-600">Loading work centers...</p>
         </div>
       </div>
@@ -168,118 +170,119 @@ export default function WorkCentersSettingsPage() {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <AlertCircle className="w-12 h-12 text-red-600 mb-2" />
+          <AlertCircle className="w-5 h-5 text-red-600 mb-2" />
           <p className="text-gray-900 font-semibold mb-2">Error Loading Work Centers</p>
           <p className="text-gray-600">{error}</p>
-          <button
+          <Button
             onClick={() => window.location.reload()}
-            className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+            className="mt-3"
           >
             Retry
-          </button>
+          </Button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2">
+    <div className="p-3">
       {/* Inline Header */}
-      <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div className="mb-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Work Centers</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Work Centers</h1>
             <p className="text-sm text-gray-500 mt-1">Manage production work centers and stations</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={() => setEditing('new')} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2">
-            <Plus className="w-4 h-4" />
+          <Button onClick={() => setEditing('new')}>
+            <Plus />
             <span>Add Work Center</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total Work Centers</p>
-              <p className="text-3xl font-bold text-blue-900 mt-1">{workCenters.length}</p>
+              <p className="text-sm font-medium text-gray-600">Total Work Centers</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{workCenters.length}</p>
             </div>
-            <div className="p-3 bg-blue-200 rounded-lg">
-              <Settings className="w-6 h-6 text-blue-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Settings className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Active Centers</p>
-              <p className="text-3xl font-bold text-green-900 mt-1">
+              <p className="text-sm font-medium text-gray-600">Active Centers</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 {workCenters.filter(wc => wc.status === 'active').length}
               </p>
             </div>
-            <div className="p-3 bg-green-200 rounded-lg">
-              <Activity className="w-6 h-6 text-green-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Activity className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Total Operators</p>
-              <p className="text-3xl font-bold text-purple-900 mt-1">
+              <p className="text-sm font-medium text-gray-600">Total Operators</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 {workCenters.reduce((sum, wc) => sum + (Number(wc.operators) || 0), 0)}
               </p>
             </div>
-            <div className="p-3 bg-purple-200 rounded-lg">
-              <Users className="w-6 h-6 text-purple-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Users className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Avg Efficiency</p>
-              <p className="text-3xl font-bold text-orange-900 mt-1">
+              <p className="text-sm font-medium text-gray-600">Avg Efficiency</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 {workCenters.length > 0 ? (workCenters.reduce((sum, wc) => sum + (Number(wc.efficiency) || 0), 0) / (workCenters.length || 1)).toFixed(1) : 0}%
               </p>
             </div>
-            <div className="p-3 bg-orange-200 rounded-lg">
-              <Activity className="w-6 h-6 text-orange-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Activity className="h-4 w-4" />
             </div>
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col sm:flex-row gap-2">
           <div className="flex-1 relative">
-            <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search by name, code, or department..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="active">Active</option>
@@ -290,102 +293,107 @@ export default function WorkCentersSettingsPage() {
       </div>
 
       {/* Work Centers List */}
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid search={false} emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Code</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Department</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Location</th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Capacity</th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Operators</th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Efficiency</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Cost/Hour</th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Status</th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Actions</th>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Department</th>
+                <th>Type</th>
+                <th>Location</th>
+                <th className="text-center">Capacity</th>
+                <th className="text-center">Operators</th>
+                <th className="text-center">Efficiency</th>
+                <th className="text-right">Cost/Hour</th>
+                <th className="text-center">Status</th>
+                <th className="text-center">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody>
               {filteredWorkCenters.map((wc) => (
-                <tr key={wc.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3 text-sm font-mono font-bold text-gray-900">{wc.code}</td>
-                  <td className="px-4 py-3">
-                    <div className="text-sm font-semibold text-gray-900">{wc.name}</div>
+                <tr key={wc.id}>
+                  <td className="font-mono font-semibold text-gray-900">{wc.code}</td>
+                  <td>
+                    <div className="font-semibold text-gray-900">{wc.name}</div>
                     <div className="text-xs text-gray-500 flex items-center gap-1 mt-1">
                       <Clock className="w-3 h-3" />
                       {wc.workingHours}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-sm text-gray-700">{wc.department}</td>
-                  <td className="px-4 py-3">
-                    <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
+                  <td className="text-gray-700">{wc.department}</td>
+                  <td>
+                    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-700">
                       {wc.type}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-sm text-gray-600">
+                  <td className="text-gray-600">
                     <div className="flex items-center gap-1">
                       <MapPin className="w-3 h-3 text-gray-400" />
                       {wc.location}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-sm font-semibold text-gray-900 text-center">{wc.capacity}</td>
-                  <td className="px-4 py-3 text-sm text-gray-900 text-center">
+                  <td className="font-semibold text-gray-900 text-center">{wc.capacity}</td>
+                  <td className="text-gray-900 text-center">
                     <div className="flex items-center justify-center gap-1">
                       <Users className="w-3 h-3 text-gray-400" />
                       {wc.operators}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-sm text-center">
-                    <span className={`font-bold ${getEfficiencyColor(wc.efficiency)}`}>{wc.efficiency}%</span>
+                  <td className="text-center">
+                    <span className={`font-semibold ${getEfficiencyColor(wc.efficiency)}`}>{wc.efficiency}%</span>
                   </td>
-                  <td className="px-4 py-3 text-sm text-gray-900 text-right font-semibold">
+                  <td className="text-gray-900 text-right font-semibold">
                     ${wc.costPerHour}
                   </td>
-                  <td className="px-4 py-3 text-center">
-                    <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(wc.status)}`}>
+                  <td className="text-center">
+                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(wc.status)}`}>
                       {wc.status}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <div className="flex items-center justify-center gap-2">
-                      <button
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={async () => {
                           const data = await workCenterService.getWorkCenterById(wc.id);
                           setSelectedWC(data);
                           setIsPanelOpen(true);
                         }}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 border border-blue-300 rounded-lg hover:bg-blue-50 text-sm font-semibold text-blue-600 transition-colors"
                       >
-                        <Wrench className="w-4 h-4" />
+                        <Wrench />
                         Manage
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => router.push(`/production/analytics/work-centers/${wc.id}`)}
-                        className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-600 transition-colors"
+                        className="h-7 w-7"
                         title="Analytics"
                       >
-                        <BarChart3 className="w-4 h-4" />
-                      </button>
-                      <button
+                        <BarChart3 />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => openEdit(wc.id)}
                         title="Edit"
-                        className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-600 transition-colors"
+                        className="h-7 w-7"
                       >
-                        <Edit2 className="w-4 h-4" />
-                      </button>
+                        <Edit2 />
+                      </Button>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         {filteredWorkCenters.length === 0 && (
-          <div className="text-center py-12">
+          <div className="text-center py-6">
             <p className="text-gray-500">No work centers found matching your criteria</p>
           </div>
         )}
@@ -394,23 +402,23 @@ export default function WorkCentersSettingsPage() {
       {/* Side Management Panel */}
       {isPanelOpen && selectedWC && (
         <>
-          <div className="fixed inset-0 bg-black/30 backdrop-blur-sm z-40 transition-opacity" onClick={() => setIsPanelOpen(false)} />
-          <div className="fixed right-0 top-0 h-full w-full max-w-2xl bg-white shadow-2xl z-50 overflow-y-auto animate-in slide-in-from-right duration-300">
-            <div className="p-6">
-              <div className="flex items-center justify-between mb-8 border-b pb-4">
+          <div className="fixed inset-0 bg-gray-950/40 z-40 transition-opacity" onClick={() => setIsPanelOpen(false)} />
+          <div className="fixed right-0 top-0 h-full w-full max-w-2xl bg-white shadow-xl z-50 overflow-y-auto animate-in slide-in-from-right duration-300">
+            <div className="p-3">
+              <div className="flex items-center justify-between mb-2 border-b pb-3">
                 <div>
-                  <h2 className="text-2xl font-black text-gray-900">{selectedWC.workCenterCode}</h2>
+                  <h2 className="text-base font-semibold text-gray-900">{selectedWC.workCenterCode}</h2>
                   <p className="text-gray-500 font-medium">{selectedWC.workCenterName}</p>
                 </div>
                 <button
                   onClick={() => setIsPanelOpen(false)}
                   className="p-2 hover:bg-gray-100 rounded-full transition-colors"
                 >
-                  <X className="w-6 h-6 text-gray-400" />
+                  <X className="w-4 h-4 text-gray-400" />
                 </button>
               </div>
 
-              <div className="space-y-8">
+              <div className="space-y-2">
                 <section>
                   <ShiftManager
                     initialShifts={(selectedWC as any).shifts}

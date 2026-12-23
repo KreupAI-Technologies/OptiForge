@@ -1,23 +1,11 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useCallback } from 'react';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
-import { exportToCsv } from '@/lib/export';
 import { useRouter } from 'next/navigation';
-import {
-  ArrowLeft,
-  Calendar,
-  Clock,
-  CheckCircle,
-  AlertCircle,
-  Download,
-  Filter,
-  Search,
-  Plus,
-  Edit,
-  Trash2,
-  PlayCircle
-} from 'lucide-react';
+import { ArrowLeft, Calendar, Clock, CheckCircle, AlertCircle, Filter, Search, Plus, Edit, Trash2, PlayCircle } from 'lucide-react';
 
 interface PreventiveMaintenance {
   id: string;
@@ -120,16 +108,6 @@ export default function PreventiveMaintenancePage() {
     }
   };
 
-  const getTaskTypeIcon = (type: string) => {
-    switch (type) {
-      case 'inspection': return '🔍';
-      case 'lubrication': return '🛢️';
-      case 'calibration': return '⚙️';
-      case 'replacement': return '🔧';
-      case 'cleaning': return '🧹';
-      default: return '🔧';
-    }
-  };
 
   const handleStartTask = async (task: PreventiveMaintenance) => {
     if (!confirm(`Start preventive maintenance task ${task.id} for ${task.equipmentName}?`)) return;
@@ -175,25 +153,6 @@ export default function PreventiveMaintenancePage() {
     }
   };
 
-  const handleExport = () => {
-    exportToCsv(
-      `preventive-maintenance-${new Date().toISOString().slice(0, 10)}`,
-      filteredTasks,
-      [
-        { key: 'id', label: 'Task ID' },
-        { key: 'equipmentCode', label: 'Equipment Code' },
-        { key: 'equipmentName', label: 'Equipment Name' },
-        { key: 'taskType', label: 'Task Type' },
-        { key: 'frequency', label: 'Frequency' },
-        { key: 'lastCompleted', label: 'Last Completed' },
-        { key: 'nextDue', label: 'Next Due' },
-        { key: 'estimatedDuration', label: 'Duration (h)' },
-        { key: 'assignedTo', label: 'Assigned To' },
-        { key: 'status', label: 'Status' },
-        { key: 'priority', label: 'Priority' },
-      ],
-    );
-  };
 
   const handleAddNew = () => {
     setEditingTask(null);
@@ -230,93 +189,86 @@ export default function PreventiveMaintenancePage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2">
+    <div className="p-3">
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading preventive maintenance…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {actionError && !showAddModal && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {actionError}
         </div>
       )}
       {/* Header */}
-      <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div className="mb-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Preventive Maintenance Schedule</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Preventive Maintenance Schedule</h1>
             <p className="text-sm text-gray-500 mt-1">Manage scheduled maintenance tasks</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button
-            onClick={handleExport}
-            className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
-          >
-            <Download className="w-4 h-4" />
-            Export
-          </button>
-          <button
+          <Button
             onClick={handleAddNew}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
-            <Plus className="w-4 h-4" />
+            <Plus />
             Add Schedule
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
         <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Tasks</p>
-              <p className="text-2xl font-bold text-gray-900">{totalTasks}</p>
+              <p className="text-xl font-semibold text-gray-900">{totalTasks}</p>
             </div>
-            <Calendar className="w-8 h-8 text-blue-600" />
+            <Calendar className="w-5 h-5 text-blue-600" />
           </div>
         </div>
         <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Scheduled</p>
-              <p className="text-2xl font-bold text-blue-600">{scheduled}</p>
+              <p className="text-xl font-semibold text-gray-900">{scheduled}</p>
             </div>
-            <Clock className="w-8 h-8 text-blue-600" />
+            <Clock className="w-5 h-5 text-blue-600" />
           </div>
         </div>
         <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Overdue</p>
-              <p className="text-2xl font-bold text-red-600">{overdue}</p>
+              <p className="text-xl font-semibold text-red-600">{overdue}</p>
             </div>
-            <AlertCircle className="w-8 h-8 text-red-600" />
+            <AlertCircle className="w-5 h-5 text-red-600" />
           </div>
         </div>
         <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">In Progress</p>
-              <p className="text-2xl font-bold text-yellow-600">{inProgress}</p>
+              <p className="text-xl font-semibold text-yellow-600">{inProgress}</p>
             </div>
-            <CheckCircle className="w-8 h-8 text-yellow-600" />
+            <CheckCircle className="w-5 h-5 text-yellow-600" />
           </div>
         </div>
       </div>
@@ -325,21 +277,21 @@ export default function PreventiveMaintenancePage() {
       <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search by equipment or task ID..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <div className="relative">
-            <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none"
+              className="h-8 w-full pl-8 appearance-none rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Status</option>
               <option value="scheduled">Scheduled</option>
@@ -349,11 +301,11 @@ export default function PreventiveMaintenancePage() {
             </select>
           </div>
           <div className="relative">
-            <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <select
               value={filterFrequency}
               onChange={(e) => setFilterFrequency(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none"
+              className="h-8 w-full pl-8 appearance-none rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Frequencies</option>
               <option value="daily">Daily</option>
@@ -369,64 +321,64 @@ export default function PreventiveMaintenancePage() {
       {/* Tasks Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Task ID</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Equipment</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Task Type</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Frequency</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Last Done</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Next Due</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Duration</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Assigned To</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Priority</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Progress</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                <th>Task ID</th>
+                <th>Equipment</th>
+                <th>Task Type</th>
+                <th>Frequency</th>
+                <th>Last Done</th>
+                <th>Next Due</th>
+                <th>Duration</th>
+                <th>Assigned To</th>
+                <th>Status</th>
+                <th>Priority</th>
+                <th>Progress</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody>
               {filteredTasks.map((task) => (
-                <tr key={task.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className="text-sm font-medium text-gray-900">{task.id}</span>
+                <tr key={task.id}>
+                  <td>
+                    <span className="font-medium text-gray-900">{task.id}</span>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm font-medium text-gray-900">{task.equipmentCode}</div>
-                    <div className="text-sm text-gray-500">{task.equipmentName}</div>
+                  <td>
+                    <div className="font-medium text-gray-900">{task.equipmentCode}</div>
+                    <div className="text-gray-500">{task.equipmentName}</div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className="text-sm text-gray-900">
-                      {getTaskTypeIcon(task.taskType)} {task.taskType}
+                  <td>
+                    <span className="text-gray-900">
+                      {task.taskType}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className="text-sm text-gray-900 capitalize">{task.frequency}</span>
+                  <td>
+                    <span className="text-gray-900 capitalize">{task.frequency}</span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className="text-sm text-gray-900">{task.lastCompleted}</span>
+                  <td>
+                    <span className="text-gray-900">{task.lastCompleted}</span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className="text-sm text-gray-900">{task.nextDue}</span>
+                  <td>
+                    <span className="text-gray-900">{task.nextDue}</span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className="text-sm text-gray-900">{task.estimatedDuration}h</span>
+                  <td>
+                    <span className="text-gray-900">{task.estimatedDuration}h</span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className="text-sm text-gray-900">{task.assignedTo}</span>
+                  <td>
+                    <span className="text-gray-900">{task.assignedTo}</span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(task.status)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 text-xs font-medium rounded ${getStatusColor(task.status)}`}>
                       {task.status}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-2 py-1 text-xs font-medium rounded-full ${getPriorityColor(task.priority)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 text-xs font-medium rounded ${getPriorityColor(task.priority)}`}>
                       {task.priority}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div className="flex items-center gap-2">
                       <div className="w-20 bg-gray-200 rounded-full h-2">
                         <div
@@ -439,7 +391,7 @@ export default function PreventiveMaintenancePage() {
                       </span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div className="flex items-center gap-2">
                       {task.status === 'scheduled' && (
                         <button
@@ -447,7 +399,7 @@ export default function PreventiveMaintenancePage() {
                           className="text-green-600 hover:text-green-900"
                           title="Start Task"
                         >
-                          <PlayCircle className="w-5 h-5" />
+                          <PlayCircle className="w-4 h-4" />
                         </button>
                       )}
                       <button
@@ -455,29 +407,29 @@ export default function PreventiveMaintenancePage() {
                         className="text-blue-600 hover:text-blue-900"
                         title="Edit Task"
                       >
-                        <Edit className="w-5 h-5" />
+                        <Edit className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => handleDeleteTask(task)}
                         className="text-red-600 hover:text-red-900"
                         title="Delete Task"
                       >
-                        <Trash2 className="w-5 h-5" />
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* Add / Edit Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
           <div className="bg-white rounded-lg p-3 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <h2 className="text-xl font-bold text-gray-900 mb-2">
+            <h2 className="text-base font-semibold text-gray-900 mb-2">
               {editingTask ? `Edit Schedule ${editingTask.id}` : 'Add New Preventive Maintenance Schedule'}
             </h2>
             {actionError && (
@@ -492,7 +444,7 @@ export default function PreventiveMaintenancePage() {
                   type="text"
                   value={form.equipmentCode}
                   onChange={(e) => setForm({ ...form, equipmentCode: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg"
+                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -501,7 +453,7 @@ export default function PreventiveMaintenancePage() {
                   type="text"
                   value={form.equipmentName}
                   onChange={(e) => setForm({ ...form, equipmentName: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg"
+                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -509,7 +461,7 @@ export default function PreventiveMaintenancePage() {
                 <select
                   value={form.taskType}
                   onChange={(e) => setForm({ ...form, taskType: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg"
+                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="inspection">Inspection</option>
                   <option value="lubrication">Lubrication</option>
@@ -523,7 +475,7 @@ export default function PreventiveMaintenancePage() {
                 <select
                   value={form.frequency}
                   onChange={(e) => setForm({ ...form, frequency: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg"
+                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="daily">Daily</option>
                   <option value="weekly">Weekly</option>
@@ -538,7 +490,7 @@ export default function PreventiveMaintenancePage() {
                   type="date"
                   value={form.nextDue}
                   onChange={(e) => setForm({ ...form, nextDue: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg"
+                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -548,7 +500,7 @@ export default function PreventiveMaintenancePage() {
                   min={0}
                   value={form.estimatedDuration}
                   onChange={(e) => setForm({ ...form, estimatedDuration: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg"
+                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -557,7 +509,7 @@ export default function PreventiveMaintenancePage() {
                   type="text"
                   value={form.assignedTo}
                   onChange={(e) => setForm({ ...form, assignedTo: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg"
+                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -565,7 +517,7 @@ export default function PreventiveMaintenancePage() {
                 <select
                   value={form.priority}
                   onChange={(e) => setForm({ ...form, priority: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg"
+                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="critical">Critical</option>
                   <option value="high">High</option>
@@ -575,20 +527,19 @@ export default function PreventiveMaintenancePage() {
               </div>
             </div>
             <div className="flex justify-end gap-2">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => { setShowAddModal(false); setEditingTask(null); setActionError(null); }}
                 disabled={submitting}
-                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 disabled:opacity-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSubmitForm}
                 disabled={submitting}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
               >
                 {submitting ? 'Saving…' : editingTask ? 'Save Changes' : 'Create Schedule'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

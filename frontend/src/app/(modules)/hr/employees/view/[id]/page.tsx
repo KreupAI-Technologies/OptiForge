@@ -1,4 +1,7 @@
 'use client';
+import { DataGrid } from '@/components/data-grid';
+import { loadNames } from '@/lib/names';
+import { Button } from '@/components/ui/button';
 import { dateText, percentOf, timeText } from '@/lib/date-text';
 import { use } from 'react';
 
@@ -16,19 +19,14 @@ import {
   Mail,
   Phone,
   MapPin,
-  Briefcase,
   Calendar,
   Award,
   TrendingUp,
   Clock,
   DollarSign,
-  FileText,
-  Users,
   CheckCircle2,
   XCircle,
   AlertTriangle,
-  Building2,
-  CreditCard,
   Target,
 } from 'lucide-react';
 
@@ -143,6 +141,7 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
           INTERN: 'intern', TEMPORARY: 'contract',
         };
         const fullName = e.fullName || `${e.firstName ?? ''} ${e.lastName ?? ''}`.trim();
+        const nameOf = await loadNames();
         const mappedEmployee: Employee = {
           id: String(e.id ?? params.id),
           employeeId: e.employeeCode ?? '',
@@ -160,8 +159,8 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
           state: e.state ?? '',
           pincode: e.postalCode ?? e.pincode ?? '',
           country: e.country ?? '',
-          department: e.departmentName ?? (e.departmentId ? String(e.departmentId) : ''),
-          position: e.designation ?? (e.designationId ? String(e.designationId) : ''),
+          department: e.departmentName ?? nameOf(e.departmentId),
+          position: e.designation ?? nameOf(e.designationId),
           employmentType: empTypeMap[String(e.employmentType ?? '')] ?? 'full_time',
           status: empStatusMap[String(e.status ?? '')] ?? 'active',
           joinDate: e.dateOfJoining ? new Date(e.dateOfJoining).toISOString().slice(0, 10) : (e.joiningDate ?? ''),
@@ -331,7 +330,7 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
     return (
       <div className="w-full h-full px-3 py-2 flex items-center justify-center">
         <div className="flex items-center gap-2 text-gray-600">
-          <Clock className="h-5 w-5 animate-spin" />
+          <Clock className="h-4 w-4 animate-spin" />
           Loading employee…
         </div>
       </div>
@@ -342,12 +341,11 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
     return (
       <div className="w-full h-full px-3 py-2 flex flex-col items-center justify-center gap-3 text-center">
         <div className="text-red-600 font-medium">{loadError || 'Employee not found.'}</div>
-        <button
+        <Button
           onClick={() => router.push('/hr/employees')}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
         >
           Back to Employees
-        </button>
+        </Button>
       </div>
     );
   }
@@ -375,26 +373,26 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-3">
+    <div className="p-3">
       <div className="w-full">
         {/* Header */}
-        <div className="mb-3 flex items-center justify-between">
+        <div className="mb-2 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <button
+            <Button
+              variant="outline"
               onClick={handleBack}
-              className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
             >
-              <ArrowLeft className="w-5 h-5 text-gray-600" />
+              <ArrowLeft />
               <span className="text-gray-700">Back</span>
-            </button>
+            </Button>
             <div>
               <div className="flex items-center gap-3">
-                <h1 className="text-3xl font-bold text-gray-900">{employee.fullName}</h1>
-                <span className={`px-3 py-1 rounded-full text-sm font-medium flex items-center gap-1.5 ${statusConfig.color}`}>
+                <h1 className="text-xl font-semibold text-gray-900">{employee.fullName}</h1>
+                <span className={`px-1.5 py-0.5 rounded text-xs font-medium flex items-center gap-1.5 ${statusConfig.color}`}>
                   {statusConfig.icon}
                   {statusConfig.label}
                 </span>
-                <span className={`px-3 py-1 rounded-full text-sm font-medium ${employmentTypeConfig.color}`}>
+                <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${employmentTypeConfig.color}`}>
                   {employmentTypeConfig.label}
                 </span>
               </div>
@@ -404,70 +402,69 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
             </div>
           </div>
           <div className="flex gap-3">
-            <button
+            <Button
               onClick={handleEdit}
-              className="px-6 py-2.5 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg hover:from-blue-700 hover:to-blue-800 font-medium transition-all flex items-center gap-2"
             >
-              <Edit2 className="w-4 h-4" />
+              <Edit2 />
               Edit
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="destructive"
               onClick={handleDelete}
               disabled={deleting}
-              className="px-6 py-2.5 bg-gradient-to-r from-red-600 to-red-700 text-white rounded-lg hover:from-red-700 hover:to-red-800 font-medium transition-all flex items-center gap-2 disabled:opacity-60"
             >
-              <Trash2 className="w-4 h-4" />
+              <Trash2 />
               {deleting ? 'Deleting…' : 'Delete'}
-            </button>
+            </Button>
           </div>
         </div>
 
         {isLoading && (
-          <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+          <div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
             Loading…
           </div>
         )}
         {loadError && !isLoading && (
-          <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             {loadError}
           </div>
         )}
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-5 gap-2 mb-3">
-          <div className="bg-gradient-to-br from-blue-500 to-blue-600 p-3 rounded-xl text-white">
-            <Calendar className="w-8 h-8 mb-3 opacity-80" />
-            <div className="text-3xl font-bold mb-1">
+        <div className="grid grid-cols-5 gap-2 mb-2">
+          <div className="p-3 rounded-lg border border-gray-200 bg-white">
+            <Calendar className="w-5 h-5 mb-3" />
+            <div className="text-xl font-semibold mb-1">
               {Math.floor((new Date().getTime() - new Date(employee.joinDate).getTime()) / (1000 * 60 * 60 * 24 * 365))}y
             </div>
-            <div className="text-blue-100 text-sm">Tenure</div>
+            <div className="text-gray-600 text-sm">Tenure</div>
           </div>
-          <div className="bg-gradient-to-br from-green-500 to-green-600 p-3 rounded-xl text-white">
-            <TrendingUp className="w-8 h-8 mb-3 opacity-80" />
-            <div className="text-3xl font-bold mb-1">{Number(employee.performanceRating ?? 0).toFixed(1)}</div>
-            <div className="text-green-100 text-sm">Performance Rating</div>
+          <div className="p-3 rounded-lg border border-gray-200 bg-white">
+            <TrendingUp className="w-5 h-5 mb-3" />
+            <div className="text-xl font-semibold mb-1">{Number(employee.performanceRating ?? 0).toFixed(1)}</div>
+            <div className="text-gray-600 text-sm">Performance Rating</div>
           </div>
-          <div className="bg-gradient-to-br from-purple-500 to-purple-600 p-3 rounded-xl text-white">
-            <Clock className="w-8 h-8 mb-3 opacity-80" />
-            <div className="text-3xl font-bold mb-1">{employee.leaveBalance}</div>
-            <div className="text-purple-100 text-sm">Leave Balance</div>
+          <div className="p-3 rounded-lg border border-gray-200 bg-white">
+            <Clock className="w-5 h-5 mb-3" />
+            <div className="text-xl font-semibold mb-1">{employee.leaveBalance}</div>
+            <div className="text-gray-600 text-sm">Leave Balance</div>
           </div>
-          <div className="bg-gradient-to-br from-orange-500 to-orange-600 p-3 rounded-xl text-white">
-            <DollarSign className="w-8 h-8 mb-3 opacity-80" />
-            <div className="text-3xl font-bold mb-1">₹{((Number(employee.salary) || 0) / 1000).toFixed(0)}K</div>
-            <div className="text-orange-100 text-sm">Monthly Salary</div>
+          <div className="p-3 rounded-lg border border-gray-200 bg-white">
+            <DollarSign className="w-5 h-5 mb-3" />
+            <div className="text-xl font-semibold mb-1">₹{((Number(employee.salary) || 0) / 1000).toFixed(0)}K</div>
+            <div className="text-gray-600 text-sm">Monthly Salary</div>
           </div>
-          <div className="bg-gradient-to-br from-indigo-500 to-indigo-600 p-3 rounded-xl text-white">
-            <Target className="w-8 h-8 mb-3 opacity-80" />
-            <div className="text-3xl font-bold mb-1">{percentOf(employee.totalLeave - employee.usedLeave, employee.totalLeave)}%</div>
-            <div className="text-indigo-100 text-sm">Attendance Rate</div>
+          <div className="p-3 rounded-lg border border-gray-200 bg-white">
+            <Target className="w-5 h-5 mb-3" />
+            <div className="text-xl font-semibold mb-1">{percentOf(employee.totalLeave - employee.usedLeave, employee.totalLeave)}%</div>
+            <div className="text-gray-600 text-sm">Attendance Rate</div>
           </div>
         </div>
 
         {/* Tabs */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 mb-3">
+        <div className="bg-white rounded-lg border border-gray-200 mb-2">
           <div className="border-b border-gray-200">
-            <div className="flex gap-8 px-6">
+            <div className="flex gap-3 px-3">
               <button
                 onClick={() => setActiveTab('overview')}
                 className={`py-4 border-b-2 font-medium transition-colors ${
@@ -521,18 +518,17 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
             </div>
           </div>
 
-          <div className="p-6">
+          <div className="p-3">
             {/* Overview Tab */}
             {activeTab === 'overview' && (
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {/* Personal Information */}
                 <div>
-                  <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
-                    <User className="w-5 h-5 text-blue-600" />
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                     Personal Information
                   </h3>
                   <div className="grid grid-cols-3 gap-2">
-                    <div className="p-4 bg-gray-50 rounded-lg">
+                    <div className="p-3 bg-gray-50 rounded-lg">
                       <div className="text-sm text-gray-600 mb-1">Date of Birth</div>
                       <div className="font-semibold text-gray-900">
                         {dateText(employee.dateOfBirth, 'en-IN', {
@@ -542,11 +538,11 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
                         })}
                       </div>
                     </div>
-                    <div className="p-4 bg-gray-50 rounded-lg">
+                    <div className="p-3 bg-gray-50 rounded-lg">
                       <div className="text-sm text-gray-600 mb-1">Gender</div>
                       <div className="font-semibold text-gray-900">{employee.gender}</div>
                     </div>
-                    <div className="p-4 bg-gray-50 rounded-lg">
+                    <div className="p-3 bg-gray-50 rounded-lg">
                       <div className="text-sm text-gray-600 mb-1">Blood Group</div>
                       <div className="font-semibold text-gray-900">{employee.bloodGroup}</div>
                     </div>
@@ -555,33 +551,32 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
 
                 {/* Contact Information */}
                 <div>
-                  <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
-                    <Phone className="w-5 h-5 text-green-600" />
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                     Contact Information
                   </h3>
                   <div className="grid grid-cols-2 gap-2">
-                    <div className="p-4 bg-gray-50 rounded-lg">
+                    <div className="p-3 bg-gray-50 rounded-lg">
                       <div className="flex items-center gap-3 text-gray-600 mb-2">
                         <Mail className="w-4 h-4" />
                         <span className="text-sm font-medium">Email</span>
                       </div>
                       <div className="font-semibold text-gray-900">{employee.email}</div>
                     </div>
-                    <div className="p-4 bg-gray-50 rounded-lg">
+                    <div className="p-3 bg-gray-50 rounded-lg">
                       <div className="flex items-center gap-3 text-gray-600 mb-2">
                         <Phone className="w-4 h-4" />
                         <span className="text-sm font-medium">Phone</span>
                       </div>
                       <div className="font-semibold text-gray-900">{employee.phone}</div>
                     </div>
-                    <div className="p-4 bg-gray-50 rounded-lg">
+                    <div className="p-3 bg-gray-50 rounded-lg">
                       <div className="flex items-center gap-3 text-gray-600 mb-2">
                         <Phone className="w-4 h-4" />
                         <span className="text-sm font-medium">Alternate Phone</span>
                       </div>
                       <div className="font-semibold text-gray-900">{employee.alternatePhone}</div>
                     </div>
-                    <div className="p-4 bg-gray-50 rounded-lg">
+                    <div className="p-3 bg-gray-50 rounded-lg">
                       <div className="flex items-center gap-3 text-gray-600 mb-2">
                         <MapPin className="w-4 h-4" />
                         <span className="text-sm font-medium">Location</span>
@@ -593,11 +588,10 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
 
                 {/* Address */}
                 <div>
-                  <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
-                    <MapPin className="w-5 h-5 text-purple-600" />
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                     Address
                   </h3>
-                  <div className="p-4 bg-gray-50 rounded-lg">
+                  <div className="p-3 bg-gray-50 rounded-lg">
                     <div className="text-gray-900 font-semibold mb-2">{employee.address}</div>
                     <div className="text-gray-600">
                       {employee.city}, {employee.state} - {employee.pincode}
@@ -608,36 +602,35 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
 
                 {/* Employment Details */}
                 <div>
-                  <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
-                    <Briefcase className="w-5 h-5 text-orange-600" />
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                     Employment Details
                   </h3>
                   <div className="grid grid-cols-2 gap-2">
-                    <div className="p-4 bg-gray-50 rounded-lg">
+                    <div className="p-3 bg-gray-50 rounded-lg">
                       <div className="text-sm text-gray-600 mb-1">Department</div>
                       <div className="font-semibold text-gray-900">{employee.department}</div>
                     </div>
-                    <div className="p-4 bg-gray-50 rounded-lg">
+                    <div className="p-3 bg-gray-50 rounded-lg">
                       <div className="text-sm text-gray-600 mb-1">Position</div>
                       <div className="font-semibold text-gray-900">{employee.position}</div>
                     </div>
-                    <div className="p-4 bg-gray-50 rounded-lg">
+                    <div className="p-3 bg-gray-50 rounded-lg">
                       <div className="text-sm text-gray-600 mb-1">Join Date</div>
                       <div className="font-semibold text-gray-900">
                         {dateText(employee.joinDate, 'en-IN')}
                       </div>
                     </div>
-                    <div className="p-4 bg-gray-50 rounded-lg">
+                    <div className="p-3 bg-gray-50 rounded-lg">
                       <div className="text-sm text-gray-600 mb-1">Confirmation Date</div>
                       <div className="font-semibold text-gray-900">
                         {dateText(employee.confirmationDate, 'en-IN')}
                       </div>
                     </div>
-                    <div className="p-4 bg-gray-50 rounded-lg">
+                    <div className="p-3 bg-gray-50 rounded-lg">
                       <div className="text-sm text-gray-600 mb-1">Reporting To</div>
                       <div className="font-semibold text-gray-900">{employee.reportingTo}</div>
                     </div>
-                    <div className="p-4 bg-gray-50 rounded-lg">
+                    <div className="p-3 bg-gray-50 rounded-lg">
                       <div className="text-sm text-gray-600 mb-1">Work Location</div>
                       <div className="font-semibold text-gray-900">{employee.location}</div>
                     </div>
@@ -645,17 +638,16 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
                 </div>
 
                 {/* Performance & Leave */}
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
-                      <Award className="w-5 h-5 text-yellow-600" />
+                    <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                       Performance
                     </h3>
-                    <div className="p-6 bg-gradient-to-br from-yellow-50 to-orange-50 rounded-xl border border-yellow-200">
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                       <div className="flex items-center justify-between mb-2">
                         <div>
                           <div className="text-sm text-gray-600 mb-1">Overall Rating</div>
-                          <div className="text-4xl font-bold text-yellow-600">{Number(employee.performanceRating ?? 0).toFixed(1)}</div>
+                          <div className="text-xl font-semibold text-gray-900">{Number(employee.performanceRating ?? 0).toFixed(1)}</div>
                         </div>
                         <div className="text-right">
                           {renderStars(Math.round(employee.performanceRating))}
@@ -666,22 +658,21 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
                   </div>
 
                   <div>
-                    <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
-                      <Clock className="w-5 h-5 text-purple-600" />
+                    <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                       Leave Balance
                     </h3>
-                    <div className="p-6 bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl border border-purple-200">
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                       <div className="grid grid-cols-3 gap-2 text-center">
                         <div>
-                          <div className="text-2xl font-bold text-purple-600">{employee.totalLeave}</div>
+                          <div className="text-xl font-semibold text-gray-900">{employee.totalLeave}</div>
                           <div className="text-xs text-gray-600">Total</div>
                         </div>
                         <div>
-                          <div className="text-2xl font-bold text-red-600">{employee.usedLeave}</div>
+                          <div className="text-xl font-semibold text-gray-900">{employee.usedLeave}</div>
                           <div className="text-xs text-gray-600">Used</div>
                         </div>
                         <div>
-                          <div className="text-2xl font-bold text-green-600">{employee.leaveBalance}</div>
+                          <div className="text-xl font-semibold text-gray-900">{employee.leaveBalance}</div>
                           <div className="text-xs text-gray-600">Balance</div>
                         </div>
                       </div>
@@ -691,24 +682,23 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
 
                 {/* Statutory Information */}
                 <div>
-                  <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
-                    <FileText className="w-5 h-5 text-indigo-600" />
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                     Statutory Information
                   </h3>
                   <div className="grid grid-cols-2 gap-2">
-                    <div className="p-4 bg-gray-50 rounded-lg">
+                    <div className="p-3 bg-gray-50 rounded-lg">
                       <div className="text-sm text-gray-600 mb-1">PAN Number</div>
                       <div className="font-semibold text-gray-900 font-mono">{employee.panNumber}</div>
                     </div>
-                    <div className="p-4 bg-gray-50 rounded-lg">
+                    <div className="p-3 bg-gray-50 rounded-lg">
                       <div className="text-sm text-gray-600 mb-1">Aadhaar Number</div>
                       <div className="font-semibold text-gray-900 font-mono">{employee.aadhaarNumber}</div>
                     </div>
-                    <div className="p-4 bg-gray-50 rounded-lg">
+                    <div className="p-3 bg-gray-50 rounded-lg">
                       <div className="text-sm text-gray-600 mb-1">UAN Number</div>
                       <div className="font-semibold text-gray-900 font-mono">{employee.uanNumber}</div>
                     </div>
-                    <div className="p-4 bg-gray-50 rounded-lg">
+                    <div className="p-3 bg-gray-50 rounded-lg">
                       <div className="text-sm text-gray-600 mb-1">ESI Number</div>
                       <div className="font-semibold text-gray-900 font-mono">{employee.esiNumber}</div>
                     </div>
@@ -717,20 +707,19 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
 
                 {/* Bank Details */}
                 <div>
-                  <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
-                    <CreditCard className="w-5 h-5 text-green-600" />
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                     Bank Details
                   </h3>
                   <div className="grid grid-cols-3 gap-2">
-                    <div className="p-4 bg-gray-50 rounded-lg">
+                    <div className="p-3 bg-gray-50 rounded-lg">
                       <div className="text-sm text-gray-600 mb-1">Bank Name</div>
                       <div className="font-semibold text-gray-900">{employee.bankName}</div>
                     </div>
-                    <div className="p-4 bg-gray-50 rounded-lg">
+                    <div className="p-3 bg-gray-50 rounded-lg">
                       <div className="text-sm text-gray-600 mb-1">Account Number</div>
                       <div className="font-semibold text-gray-900 font-mono">{employee.accountNumber}</div>
                     </div>
-                    <div className="p-4 bg-gray-50 rounded-lg">
+                    <div className="p-3 bg-gray-50 rounded-lg">
                       <div className="text-sm text-gray-600 mb-1">IFSC Code</div>
                       <div className="font-semibold text-gray-900 font-mono">{employee.ifscCode}</div>
                     </div>
@@ -739,11 +728,11 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
 
                 {/* Emergency Contact */}
                 <div>
-                  <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
-                    <AlertTriangle className="w-5 h-5 text-red-600" />
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                    <AlertTriangle className="w-4 h-4 text-red-600" />
                     Emergency Contact
                   </h3>
-                  <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+                  <div className="p-3 bg-red-50 border border-red-200 rounded-lg">
                     <div className="grid grid-cols-3 gap-2">
                       <div>
                         <div className="text-sm text-red-600 mb-1">Name</div>
@@ -762,13 +751,12 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
                 </div>
 
                 {/* Education & Skills */}
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
-                      <FileText className="w-5 h-5 text-blue-600" />
+                    <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                       Education
                     </h3>
-                    <div className="p-4 bg-gray-50 rounded-lg">
+                    <div className="p-3 bg-gray-50 rounded-lg">
                       <div className="font-semibold text-gray-900">{employee.education}</div>
                       <div className="text-sm text-gray-600 mt-2">
                         Previous Experience: {employee.previousExperience} years
@@ -777,13 +765,12 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
                   </div>
 
                   <div>
-                    <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
-                      <Target className="w-5 h-5 text-purple-600" />
+                    <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                       Skills
                     </h3>
                     <div className="flex flex-wrap gap-2">
                       {(employee.skills ?? []).map((skill) => (
-                        <span key={skill} className="px-3 py-1.5 bg-purple-100 text-purple-700 rounded-full text-sm font-medium">
+                        <span key={skill} className="px-1.5 py-0.5 bg-purple-100 text-purple-700 rounded text-xs font-medium">
                           {skill}
                         </span>
                       ))}
@@ -796,33 +783,33 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
             {/* Attendance Tab */}
             {activeTab === 'attendance' && (
               <div>
-                <h3 className="text-lg font-bold text-gray-900 mb-2">Recent Attendance</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Recent Attendance</h3>
                 <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead className="bg-gray-50 border-b border-gray-200">
+                  <DataGrid emptyText={null}>
+                    <thead>
                       <tr>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Date</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Check In</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Check Out</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Hours Worked</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Status</th>
+                        <th>Date</th>
+                        <th>Check In</th>
+                        <th>Check Out</th>
+                        <th>Hours Worked</th>
+                        <th>Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-200">
+                    <tbody>
                       {attendanceRecords.map((record, index) => {
                         const statusConfig = getAttendanceStatusConfig(record.status);
                         return (
-                          <tr key={index} className="hover:bg-gray-50">
-                            <td className="px-4 py-4 font-semibold text-gray-900">
+                          <tr key={index}>
+                            <td className="font-semibold text-gray-900">
                               {dateText(record.date, 'en-IN')}
                             </td>
-                            <td className="px-4 py-4 text-gray-600">{record.checkIn}</td>
-                            <td className="px-4 py-4 text-gray-600">{record.checkOut}</td>
-                            <td className="px-4 py-4 font-semibold text-gray-900">
+                            <td className="text-gray-600">{record.checkIn}</td>
+                            <td className="text-gray-600">{record.checkOut}</td>
+                            <td className="font-semibold text-gray-900">
                               {record.hoursWorked > 0 ? `${Number(record.hoursWorked ?? 0).toFixed(2)} hrs` : '-'}
                             </td>
-                            <td className="px-4 py-4">
-                              <span className={`px-3 py-1 rounded-full text-xs font-medium ${statusConfig.color}`}>
+                            <td>
+                              <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${statusConfig.color}`}>
                                 {statusConfig.label}
                               </span>
                             </td>
@@ -830,7 +817,7 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
                         );
                       })}
                     </tbody>
-                  </table>
+                  </DataGrid>
                 </div>
               </div>
             )}
@@ -838,21 +825,21 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
             {/* Leave Tab */}
             {activeTab === 'leave' && (
               <div>
-                <h3 className="text-lg font-bold text-gray-900 mb-2">Leave History</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Leave History</h3>
                 <div className="space-y-2">
                   {leaveRecords.map((leave) => {
                     const statusConfig = getLeaveStatusConfig(leave.status);
                     return (
-                      <div key={leave.id} className="p-4 bg-gray-50 rounded-lg border border-gray-200">
-                        <div className="flex items-start justify-between mb-3">
+                      <div key={leave.id} className="p-3 bg-gray-50 rounded-lg border border-gray-200">
+                        <div className="flex items-start justify-between mb-2">
                           <div>
-                            <div className="font-bold text-gray-900">{leave.leaveType}</div>
+                            <div className="font-semibold text-gray-900">{leave.leaveType}</div>
                             <div className="text-sm text-gray-600 mt-1">
                               {dateText(leave.startDate, 'en-IN')} - {dateText(leave.endDate, 'en-IN')}
                             </div>
                           </div>
                           <div className="text-right">
-                            <span className={`px-3 py-1 rounded-full text-xs font-medium ${statusConfig.color}`}>
+                            <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${statusConfig.color}`}>
                               {statusConfig.label}
                             </span>
                             <div className="text-sm font-semibold text-gray-900 mt-2">{leave.days} day(s)</div>
@@ -870,18 +857,17 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
 
             {/* Documents Tab */}
             {activeTab === 'documents' && (
-              <div className="space-y-3">
-                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
-                  <FileText className="w-5 h-5 text-blue-600" />
+              <div className="space-y-2">
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                   Employee Documents Vault
                 </h3>
 
                 <EmployeeDocuments employeeId={params.id} />
 
                 {/* Skill Matrix */}
-                <div className="p-6 bg-gradient-to-br from-indigo-50 to-blue-50 rounded-xl border border-indigo-200">
-                  <h4 className="font-bold text-gray-900 mb-2 flex items-center gap-2">
-                    <Target className="w-5 h-5 text-indigo-600" />
+                <div className="p-3 bg-white rounded-lg border border-gray-200">
+                  <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                    <Target className="w-4 h-4 text-indigo-600" />
                     Skill Matrix & Competency Levels
                   </h4>
                   <div className="space-y-2">
@@ -899,14 +885,14 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
                             <span className="font-semibold text-gray-900">{item.skill}</span>
                             <span className="ml-2 px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded text-xs">{item.category}</span>
                           </div>
-                          <span className="font-bold text-indigo-600">{item.level}%</span>
+                          <span className="font-semibold text-indigo-600">{item.level}%</span>
                         </div>
                         <div className="w-full h-2.5 bg-gray-200 rounded-full overflow-hidden">
                           <div
-                            className={`h-full rounded-full transition-all ${
-                              item.level >= 85 ? 'bg-gradient-to-r from-green-500 to-emerald-500' :
-                              item.level >= 75 ? 'bg-gradient-to-r from-blue-500 to-indigo-500' :
-                              'bg-gradient-to-r from-yellow-500 to-orange-500'
+                            className={`h-full rounded-full ${
+                              item.level >= 85 ? 'bg-green-600' :
+                              item.level >= 75 ? 'bg-primary-600' :
+                              'bg-amber-600'
                             }`}
                             style={{ width: `${item.level}%` }}
                           />
@@ -917,9 +903,9 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
                 </div>
 
                 {/* Career Progression Timeline */}
-                <div className="p-6 bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl border border-purple-200">
-                  <h4 className="font-bold text-gray-900 mb-2 flex items-center gap-2">
-                    <TrendingUp className="w-5 h-5 text-purple-600" />
+                <div className="p-3 bg-white rounded-lg border border-gray-200">
+                  <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                    <TrendingUp className="w-4 h-4 text-purple-600" />
                     Career Progression Timeline
                   </h4>
                   <div className="space-y-2">
@@ -936,16 +922,16 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
                             item.type === 'confirmed' ? 'bg-green-100' : 'bg-blue-100'
                           }`}>
                             {item.type === 'promoted' ? (
-                              <TrendingUp className="w-5 h-5 text-purple-600" />
+                              <TrendingUp className="w-4 h-4 text-purple-600" />
                             ) : item.type === 'confirmed' ? (
-                              <CheckCircle2 className="w-5 h-5 text-green-600" />
+                              <CheckCircle2 className="w-4 h-4 text-green-600" />
                             ) : (
-                              <User className="w-5 h-5 text-blue-600" />
+                              <User className="w-4 h-4 text-blue-600" />
                             )}
                           </div>
                           {idx < 3 && <div className="w-0.5 h-12 bg-purple-200 my-1" />}
                         </div>
-                        <div className="flex-1 pb-4">
+                        <div className="flex-1 pb-3">
                           <div className="text-sm text-gray-600 mb-1">
                             {dateText(item.date, 'en-IN', { month: 'short', year: 'numeric' })}
                           </div>
@@ -962,7 +948,7 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
             {/* Activity Tab */}
             {activeTab === 'activity' && (
               <div>
-                <h3 className="text-lg font-bold text-gray-900 mb-2">Activity Timeline</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Activity Timeline</h3>
                 <div className="space-y-2">
                   {activities.length === 0 && (
                     <p className="text-sm text-gray-500">No attendance or leave recorded for this employee yet.</p>
@@ -975,16 +961,16 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
                           activity.type === 'info' ? 'bg-blue-100' : 'bg-gray-100'
                         }`}>
                           {activity.type === 'success' ? (
-                            <CheckCircle2 className="w-5 h-5 text-green-600" />
+                            <CheckCircle2 className="w-4 h-4 text-green-600" />
                           ) : (
-                            <Clock className="w-5 h-5 text-blue-600" />
+                            <Clock className="w-4 h-4 text-blue-600" />
                           )}
                         </div>
                         {index < activities.length - 1 && (
                           <div className="w-0.5 h-12 bg-gray-200 my-1" />
                         )}
                       </div>
-                      <div className="flex-1 pb-8">
+                      <div className="flex-1 pb-3">
                         <div className="text-sm text-gray-600 mb-1">{activity.date}</div>
                         <div className="font-semibold text-gray-900">{activity.action}</div>
                         {activity.user && <div className="text-sm text-gray-600">{activity.user}</div>}

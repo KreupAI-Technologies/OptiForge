@@ -1,5 +1,6 @@
 'use client';
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -46,21 +47,21 @@ export function InstallationCalendar() {
   const today = isoDay();
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
       <div className="flex flex-wrap justify-between items-center gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Installation Calendar</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Installation Calendar</h1>
           <p className="text-sm text-gray-500">Scheduled installations by day and slot</p>
         </div>
         <div className="flex items-center gap-2">
-          <button aria-label="Previous month" onClick={() => shift(-1)} className="p-2 border rounded-lg bg-white">
-            <ChevronLeft className="w-4 h-4" />
-          </button>
+          <Button variant="ghost" size="icon" aria-label="Previous month" onClick={() => shift(-1)}>
+            <ChevronLeft />
+          </Button>
           <span className="font-medium w-40 text-center">{month.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</span>
-          <button aria-label="Next month" onClick={() => shift(1)} className="p-2 border rounded-lg bg-white">
-            <ChevronRight className="w-4 h-4" />
-          </button>
-          <Link href="/after-sales-service/installations/pending" className="px-3 py-2 text-sm rounded-lg border bg-white">
+          <Button variant="ghost" size="icon" aria-label="Next month" onClick={() => shift(1)}>
+            <ChevronRight />
+          </Button>
+          <Link href="/after-sales-service/installations/pending" className={buttonVariants({ variant: 'outline' })}>
             Unscheduled
           </Link>
         </div>
@@ -78,7 +79,7 @@ export function InstallationCalendar() {
           const inMonth = d.getMonth() === month.getMonth();
           return (
             <div key={k} className={`bg-white min-h-[96px] p-1 ${inMonth ? '' : 'opacity-50'}`}>
-              <div className={`text-xs mb-1 ${k === today ? 'font-bold text-blue-600' : 'text-gray-500'}`}>{d.getDate()}</div>
+              <div className={`text-xs mb-1 ${k === today ? 'font-semibold text-blue-600' : 'text-gray-500'}`}>{d.getDate()}</div>
               <div className="space-y-1">
                 {list
                   .sort((a, b) => (a.scheduledTimeSlot ?? '').localeCompare(b.scheduledTimeSlot ?? ''))
@@ -86,7 +87,7 @@ export function InstallationCalendar() {
                     <Link
                       key={r.id}
                       href={`/after-sales-service/installations/view/${r.id}`}
-                      className={`block text-[11px] rounded px-1 py-0.5 truncate ${INSTALL_STATUS_TONE[r.status]}`}
+                      className={`block text-xs rounded px-1 py-0.5 truncate ${INSTALL_STATUS_TONE[r.status]}`}
                       title={`${r.installationNumber} · ${r.customerName} · ${r.leadTechnician ?? ''}`}
                     >
                       {r.scheduledTimeSlot?.slice(0, 5)} {r.customerName}

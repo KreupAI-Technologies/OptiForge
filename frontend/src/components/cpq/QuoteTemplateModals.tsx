@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { crmService } from '@/services/crm.service'
 
@@ -142,17 +143,17 @@ export function TemplateModal({ isOpen, onClose, onSave, template }: TemplateMod
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full  max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-blue-600 text-white px-3 py-2 flex items-center justify-between rounded-t-lg">
-          <h2 className="text-xl font-bold">{template ? 'Edit Template' : 'Create New Template'}</h2>
-          <button onClick={onClose} className="text-white hover:bg-blue-700 rounded-lg p-1 transition-colors">
-            <X className="h-6 w-6" />
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
+          <h2 className="text-base font-semibold">{template ? 'Edit Template' : 'Create New Template'}</h2>
+          <button onClick={onClose} className="text-gray-900 hover:bg-blue-700 rounded-lg p-1 transition-colors">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           <div className="grid grid-cols-2 gap-3">
             {/* Left Column */}
             <div className="space-y-2">
@@ -165,7 +166,7 @@ export function TemplateModal({ isOpen, onClose, onSave, template }: TemplateMod
                   type="text"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="e.g., Premium Kitchen Package"
                 />
               </div>
@@ -178,7 +179,7 @@ export function TemplateModal({ isOpen, onClose, onSave, template }: TemplateMod
                 <textarea
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   rows={3}
                   placeholder="Brief description of this template..."
                 />
@@ -192,7 +193,7 @@ export function TemplateModal({ isOpen, onClose, onSave, template }: TemplateMod
                 <select
                   value={formData.category}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="Premium">Premium</option>
                   <option value="Deluxe">Deluxe</option>
@@ -211,7 +212,7 @@ export function TemplateModal({ isOpen, onClose, onSave, template }: TemplateMod
                   <select
                     value={formData.status}
                     onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="active">Active</option>
                     <option value="inactive">Inactive</option>
@@ -224,7 +225,7 @@ export function TemplateModal({ isOpen, onClose, onSave, template }: TemplateMod
                       type="checkbox"
                       checked={formData.isFavorite}
                       onChange={(e) => setFormData({ ...formData, isFavorite: e.target.checked })}
-                      className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                      className="h-4 w-4 text-blue-600 border-gray-300 rounded"
                     />
                     <span className="ml-2 text-sm text-gray-700">Mark as favorite</span>
                   </label>
@@ -245,7 +246,7 @@ export function TemplateModal({ isOpen, onClose, onSave, template }: TemplateMod
                         type="text"
                         value={section.name}
                         onChange={(e) => handleSectionChange(section.id, 'name', e.target.value)}
-                        className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+                        className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                         placeholder="Section name..."
                       />
                       <label className="flex items-center px-3 py-2 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50">
@@ -253,34 +254,36 @@ export function TemplateModal({ isOpen, onClose, onSave, template }: TemplateMod
                           type="checkbox"
                           checked={section.required}
                           onChange={(e) => handleSectionChange(section.id, 'required', e.target.checked)}
-                          className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                          className="h-4 w-4 text-blue-600 border-gray-300 rounded"
                         />
                         <span className="ml-2 text-xs text-gray-600 whitespace-nowrap">Required</span>
                       </label>
                       {sections.length > 1 && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => handleRemoveSection(section.id)}
-                          className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                          className="text-red-700"
                         >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
+                          <Trash2 />
+                        </Button>
                       )}
                     </div>
                   ))}
-                  <button
+                  <Button
+                    variant="outline"
                     onClick={handleAddSection}
-                    className="w-full px-3 py-2 text-blue-600 border border-blue-300 rounded-lg hover:bg-blue-50 flex items-center justify-center gap-2"
+                    className="w-full"
                   >
-                    <Plus className="h-4 w-4" />
+                    <Plus />
                     Add Section
-                  </button>
+                  </Button>
                 </div>
               </div>
 
               {/* Preview */}
-              <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-3 border border-blue-200">
-                <h3 className="text-sm font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                  <FileText className="h-4 w-4 text-blue-600" />
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                   Template Preview
                 </h3>
                 <div className="bg-white rounded-lg p-3 border border-gray-300 text-xs space-y-2">
@@ -310,19 +313,18 @@ export function TemplateModal({ isOpen, onClose, onSave, template }: TemplateMod
           </div>
 
           {/* Action Buttons */}
-          <div className="flex justify-end gap-3 mt-6 pt-6 border-t">
-            <button
+          <div className="flex justify-end gap-3 mt-3 pt-3 border-t">
+            <Button
+              variant="outline"
               onClick={onClose}
-              className="px-6 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleSubmit}
-              className="px-6 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors"
             >
               {template ? 'Update Template' : 'Create Template'}
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -342,32 +344,32 @@ export function ViewTemplateModal({ isOpen, onClose, template, onEdit, onUse, on
   ]
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full  max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-blue-600 text-white px-3 py-2 flex items-center justify-between rounded-t-lg">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <FileText className="h-6 w-6" />
+            <FileText className="h-4 w-4" />
             <div>
-              <h2 className="text-xl font-bold">{template.name}</h2>
+              <h2 className="text-base font-semibold">{template.name}</h2>
               <p className="text-sm opacity-90">{template.id}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-blue-700 rounded-lg p-1 transition-colors">
-            <X className="h-6 w-6" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-blue-700 rounded-lg p-1 transition-colors">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
           {/* Template Details */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-500 mb-1">Template ID</label>
               <p className="text-gray-900 font-mono">{template.id}</p>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-500 mb-1">Category</label>
-              <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border ${
+              <span className={`px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded border ${
                 template.category === 'Premium' ? 'bg-purple-100 text-purple-700 border-purple-200' :
                 template.category === 'Deluxe' ? 'bg-blue-100 text-blue-700 border-blue-200' :
                 template.category === 'Standard' ? 'bg-green-100 text-green-700 border-green-200' :
@@ -379,7 +381,7 @@ export function ViewTemplateModal({ isOpen, onClose, template, onEdit, onUse, on
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-500 mb-1">Status</label>
-              <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border ${
+              <span className={`px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded border ${
                 template.status === 'active'
                   ? 'bg-green-100 text-green-700 border-green-200'
                   : 'bg-gray-100 text-gray-700 border-gray-200'
@@ -391,7 +393,7 @@ export function ViewTemplateModal({ isOpen, onClose, template, onEdit, onUse, on
               <label className="block text-sm font-medium text-gray-500 mb-1">Favorite</label>
               <p className="text-gray-900">
                 {template.isFavorite ? (
-                  <Star className="h-5 w-5 text-yellow-500 fill-yellow-500 inline" />
+                  <Star className="h-4 w-4 text-yellow-500 fill-yellow-500 inline" />
                 ) : (
                   <span className="text-gray-400">Not favorited</span>
                 )}
@@ -407,32 +409,32 @@ export function ViewTemplateModal({ isOpen, onClose, template, onEdit, onUse, on
 
           {/* Usage Statistics */}
           <div className="grid grid-cols-3 gap-2">
-            <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-              <p className="text-sm font-medium text-blue-600">Total Sections</p>
-              <p className="text-3xl font-bold text-blue-900 mt-1">{template.sections}</p>
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <p className="text-sm font-medium text-gray-600">Total Sections</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{template.sections}</p>
             </div>
-            <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
-              <p className="text-sm font-medium text-green-600">Times Used</p>
-              <p className="text-3xl font-bold text-green-900 mt-1">{template.usageCount}</p>
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <p className="text-sm font-medium text-gray-600">Times Used</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{template.usageCount}</p>
             </div>
-            <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <p className="text-sm font-medium text-purple-600">Last Used</p>
-              <p className="text-lg font-bold text-purple-900 mt-1">
+              <p className="text-base font-semibold text-purple-900 mt-1">
                 {dateText(template.lastUsed, 'en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
               </p>
             </div>
           </div>
 
           {/* Template Structure */}
-          <div className="bg-gradient-to-br from-indigo-50 to-blue-50 rounded-lg p-3 border border-indigo-200">
-            <h3 className="text-sm font-semibold text-gray-900 mb-3">Template Structure</h3>
-            <div className="space-y-3">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Template Structure</h3>
+            <div className="space-y-2">
               {sampleSections.slice(0, template.sections).map((section, index) => (
                 <div key={index} className="bg-white rounded-lg p-3 border border-gray-200">
                   <div className="flex items-center justify-between mb-2">
                     <h4 className="text-sm font-semibold text-gray-900">{section.name}</h4>
                     {section.required && (
-                      <span className="px-2 py-0.5 bg-red-100 text-red-700 text-xs rounded-full">Required</span>
+                      <span className="px-1.5 py-0.5 bg-red-100 text-red-700 text-xs rounded">Required</span>
                     )}
                   </div>
                   <p className="text-xs text-gray-600">
@@ -444,34 +446,33 @@ export function ViewTemplateModal({ isOpen, onClose, template, onEdit, onUse, on
           </div>
 
           {/* Action Buttons */}
-          <div className="flex items-center justify-between pt-6 border-t">
-            <button
+          <div className="flex items-center justify-between pt-3 border-t">
+            <Button
+              variant="outline"
               onClick={onClose}
-              className="px-6 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Close
-            </button>
+            </Button>
             <div className="flex gap-3">
-              <button
+              <Button
+                variant="outline"
                 onClick={onDuplicate}
-                className="px-6 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2"
               >
-                <Copy className="h-4 w-4" />
+                <Copy />
                 Duplicate
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
                 onClick={onEdit}
-                className="px-6 py-2 text-white bg-gray-600 rounded-lg hover:bg-gray-700 transition-colors"
               >
                 Edit Template
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={onUse}
-                className="px-6 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
               >
-                <Plus className="h-4 w-4" />
+                <Plus />
                 Use Template
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -534,20 +535,20 @@ export function UseTemplateModal({ isOpen, onClose, template, onConfirm }: UseTe
   if (!isOpen || !template) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full max-w-2xl">
         {/* Header */}
-        <div className="bg-gradient-to-r from-green-600 to-green-600 text-white px-3 py-2 flex items-center justify-between rounded-t-lg">
+        <div className="px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div>
-            <h2 className="text-xl font-bold">Create Quote from Template</h2>
+            <h2 className="text-base font-semibold">Create Quote from Template</h2>
             <p className="text-sm opacity-90">Using: {template.name}</p>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-green-700 rounded-lg p-1 transition-colors">
-            <X className="h-6 w-6" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-green-700 rounded-lg p-1 transition-colors">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           {/* Quick Setup */}
           <div className="space-y-2">
             <h3 className="text-sm font-semibold text-gray-900">Quick Setup</h3>
@@ -565,7 +566,7 @@ export function UseTemplateModal({ isOpen, onClose, template, onConfirm }: UseTe
                     customerName: customers.find((c) => c.id === e.target.value)?.name ?? '',
                   })
                 }
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select a customer…</option>
                 {customers.map((c) => (
@@ -582,7 +583,7 @@ export function UseTemplateModal({ isOpen, onClose, template, onConfirm }: UseTe
                 type="text"
                 value={quoteData.projectName}
                 onChange={(e) => setQuoteData({ ...quoteData, projectName: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="e.g., Apartment 3BHK Kitchen"
               />
             </div>
@@ -595,14 +596,14 @@ export function UseTemplateModal({ isOpen, onClose, template, onConfirm }: UseTe
                 type="date"
                 value={quoteData.validUntil}
                 onChange={(e) => setQuoteData({ ...quoteData, validUntil: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
 
           {/* Info Box */}
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 flex gap-3">
-            <AlertCircle className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
+            <AlertCircle className="h-4 w-4 text-blue-600 flex-shrink-0 mt-0.5" />
             <div className="text-sm text-blue-700">
               <p className="font-medium mb-1">What happens next?</p>
               <p>A draft quote is created with the template&apos;s lines and terms, and opens in the quote editor.</p>
@@ -611,20 +612,19 @@ export function UseTemplateModal({ isOpen, onClose, template, onConfirm }: UseTe
           {formError && <p className="text-sm text-red-600">{formError}</p>}
 
           {/* Action Buttons */}
-          <div className="flex justify-end gap-3 pt-4 border-t">
-            <button
+          <div className="flex justify-end gap-3 pt-3 border-t">
+            <Button
+              variant="outline"
               onClick={onClose}
-              className="px-6 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleSubmit}
-              className="px-6 py-2 text-white bg-green-600 rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2"
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               Create Quote
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -666,17 +666,17 @@ export function FilterModal({ isOpen, onClose, onApply }: FilterModalProps) {
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full max-w-2xl">
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-600 to-blue-600 text-white px-3 py-2 flex items-center justify-between rounded-t-lg">
-          <h2 className="text-xl font-bold">Filter Templates</h2>
-          <button onClick={onClose} className="text-white hover:bg-blue-700 rounded-lg p-1 transition-colors">
-            <X className="h-6 w-6" />
+        <div className="px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
+          <h2 className="text-base font-semibold">Filter Templates</h2>
+          <button onClick={onClose} className="text-gray-900 hover:bg-blue-700 rounded-lg p-1 transition-colors">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           {/* Category */}
           <div>
             <label className="block text-sm font-medium text-gray-900 mb-3">Category</label>
@@ -724,7 +724,7 @@ export function FilterModal({ isOpen, onClose, onApply }: FilterModalProps) {
                 type="checkbox"
                 checked={filters.favorites}
                 onChange={(e) => setFilters({ ...filters, favorites: e.target.checked })}
-                className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                className="h-4 w-4 text-blue-600 border-gray-300 rounded"
               />
               <span className="ml-2 text-sm font-medium text-gray-900">Show only favorites</span>
             </label>
@@ -738,7 +738,7 @@ export function FilterModal({ isOpen, onClose, onApply }: FilterModalProps) {
                 type="number"
                 value={filters.usageRange.min || ''}
                 onChange={(e) => setFilters({ ...filters, usageRange: { ...filters.usageRange, min: parseInt(e.target.value) || 0 } })}
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                 placeholder="Min"
                 min="0"
               />
@@ -747,7 +747,7 @@ export function FilterModal({ isOpen, onClose, onApply }: FilterModalProps) {
                 type="number"
                 value={filters.usageRange.max || ''}
                 onChange={(e) => setFilters({ ...filters, usageRange: { ...filters.usageRange, max: parseInt(e.target.value) || 0 } })}
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                 placeholder="Max"
                 min="0"
               />
@@ -755,26 +755,25 @@ export function FilterModal({ isOpen, onClose, onApply }: FilterModalProps) {
           </div>
 
           {/* Action Buttons */}
-          <div className="flex justify-between pt-6 border-t">
-            <button
+          <div className="flex justify-between pt-3 border-t">
+            <Button
+              variant="outline"
               onClick={handleReset}
-              className="px-6 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Reset Filters
-            </button>
+            </Button>
             <div className="flex gap-3">
-              <button
+              <Button
+                variant="outline"
                 onClick={onClose}
-                className="px-6 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleApply}
-                className="px-6 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors"
               >
                 Apply Filters
-              </button>
+              </Button>
             </div>
           </div>
         </div>

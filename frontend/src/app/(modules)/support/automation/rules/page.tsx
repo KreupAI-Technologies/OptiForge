@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText, percentOf } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react'
 import { Plus, Play, Pause, Edit2, Trash2, Zap, Filter, Search, Copy, BarChart, AlertCircle, FlaskConical, Loader2, X } from 'lucide-react'
@@ -183,20 +184,20 @@ export default function AutomationRules() {
     form && setForm({ ...form, actions: (form.actions ?? []).map((a, j) => (j === i ? { ...a, ...patch } : a)) })
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Automation Rules</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Automation Rules</h1>
           <p className="text-gray-600 mt-1">Rules run on new tickets in priority order; test any rule against a ticket first</p>
         </div>
-        <button onClick={() => { setFormError(null); setForm(EMPTY) }} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
-          <Plus className="h-4 w-4" />
+        <Button onClick={() => { setFormError(null); setForm(EMPTY) }}>
+          <Plus />
           Create Rule
-        </button>
+        </Button>
       </div>
 
       {(loadError || actionError) && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" /> {loadError || actionError}
           {loadError && <button onClick={load} className="ml-auto underline">Retry</button>}
         </div>
@@ -204,29 +205,29 @@ export default function AutomationRules() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2">
         {stats.map((stat) => (
-          <div key={stat.label} className="bg-white rounded-lg shadow-sm border p-3">
+          <div key={stat.label} className="bg-white rounded-lg border p-3">
             <div className="flex items-center justify-between mb-2">
               <span className="text-gray-600 text-sm">{stat.label}</span>
-              <div className={`${stat.color} p-2 rounded-lg`}><stat.icon className="h-4 w-4 text-white" /></div>
+              <div className="flex-shrink-0 text-gray-400"><stat.icon className="h-4 w-4" /></div>
             </div>
-            <div className="text-2xl font-bold text-gray-900">{stat.value}</div>
+            <div className="text-xl font-semibold text-gray-900">{stat.value}</div>
             <div className="text-xs text-gray-500 mt-1">{stat.change}</div>
           </div>
         ))}
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border p-3">
+      <div className="bg-white rounded-lg border p-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-            <input type="text" placeholder="Search rules..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg" />
+            <input type="text" placeholder="Search rules..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm" />
           </div>
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="w-full px-4 py-2 border border-gray-300 rounded-lg">
+          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
             <option value="all">All Status</option>
             <option value="active">Active</option>
             <option value="inactive">Inactive</option>
           </select>
-          <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} className="w-full px-4 py-2 border border-gray-300 rounded-lg">
+          <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
             <option value="all">All Categories</option>
             {Array.from(new Set(rules.map(r => r.category).filter(Boolean))).map(cat => <option key={cat!} value={cat!}>{cat}</option>)}
           </select>
@@ -234,12 +235,12 @@ export default function AutomationRules() {
       </div>
 
       {isLoading ? (
-        <div className="flex items-center justify-center gap-2 p-12 text-gray-500"><Loader2 className="h-5 w-5 animate-spin" /> Loading rules…</div>
+        <div className="flex items-center justify-center gap-2 p-3 text-gray-500"><Loader2 className="h-4 w-4 animate-spin" /> Loading rules…</div>
       ) : (
         <div className="space-y-2">
           {filteredRules.map((rule) => (
-            <div key={rule.id} className="bg-white rounded-lg shadow-sm border hover:shadow-md transition-shadow">
-              <div className="p-6">
+            <div key={rule.id} className="bg-white rounded-lg border">
+              <div className="p-3">
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
@@ -247,30 +248,30 @@ export default function AutomationRules() {
                       <span className={`px-2 py-1 rounded text-xs font-medium ${getTriggerColor(rule.trigger?.type ?? '')}`}>{rule.trigger?.type ?? 'No trigger'}</span>
                       <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs font-medium">Priority {rule.priority}</span>
                     </div>
-                    <h3 className="text-lg font-semibold text-gray-900 mb-1">{rule.name}</h3>
+                    <h3 className="text-sm font-semibold text-gray-900 mb-1">{rule.name}</h3>
                     <p className="text-sm text-gray-600">{rule.description}</p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${rule.active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${rule.active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
                       {rule.active ? 'Active' : 'Inactive'}
                     </span>
-                    <button onClick={() => { setFormError(null); setForm(toForm(rule)) }} className="inline-flex items-center gap-1.5 px-3 py-2 hover:bg-gray-100 rounded-lg text-sm">
-                      <Edit2 className="h-4 w-4 text-gray-600" /><span className="text-gray-700">Edit</span>
-                    </button>
-                    <button onClick={() => { setFormError(null); setForm(toForm(rule, true)) }} className="inline-flex items-center gap-1.5 px-3 py-2 hover:bg-gray-100 rounded-lg text-sm">
-                      <Copy className="h-4 w-4 text-gray-600" /><span className="text-gray-700">Copy</span>
-                    </button>
-                    <button
+                    <Button variant="ghost" onClick={() => { setFormError(null); setForm(toForm(rule)) }}>
+                      <Edit2 /><span className="text-gray-700">Edit</span>
+                    </Button>
+                    <Button variant="ghost" onClick={() => { setFormError(null); setForm(toForm(rule, true)) }}>
+                      <Copy /><span className="text-gray-700">Copy</span>
+                    </Button>
+                    <Button
+                      variant="ghost"
                       onClick={() => window.confirm(`Delete rule "${rule.name}"?`) && act(rule.id, () => supportAutomation.rules.remove(rule.id))}
                       disabled={busyId === rule.id}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 hover:bg-gray-100 rounded-lg text-sm disabled:opacity-50"
                     >
-                      <Trash2 className="h-4 w-4 text-red-600" /><span className="text-red-700">Delete</span>
-                    </button>
+                      <Trash2 /><span className="text-red-700">Delete</span>
+                    </Button>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-2">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mb-2">
                   <div>
                     <div className="text-xs font-medium text-gray-700 mb-2">CONDITIONS</div>
                     <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
@@ -299,19 +300,20 @@ export default function AutomationRules() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between pt-4 border-t">
+                <div className="flex items-center justify-between pt-3 border-t">
                   <div className="flex items-center gap-3 text-sm">
                     <div><span className="text-gray-500">Executions:</span><span className="ml-1 font-semibold text-gray-900">{rule.executionCount}</span></div>
                     <div><span className="text-gray-500">Success Rate:</span><span className="ml-1 font-semibold">{rule.executionCount ? `${rate(rule)}%` : '—'}</span></div>
                     {rule.lastExecuted && <div><span className="text-gray-500">Last Run:</span><span className="ml-1 font-medium text-gray-900">{dateTimeText(rule.lastExecuted)}</span></div>}
                   </div>
                   <div className="flex gap-2">
-                    <button
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={() => { setTesting(rule); setTicketId(''); setTestResult(null); setTestError(null) }}
-                      className="px-3 py-1.5 rounded-lg text-sm font-medium bg-blue-50 text-blue-700 hover:bg-blue-100"
                     >
-                      <FlaskConical className="h-3 w-3 inline mr-1" />Test
-                    </button>
+                      <FlaskConical />Test
+                    </Button>
                     <button
                       onClick={() => act(rule.id, () => supportAutomation.rules.update(rule.id, { active: !rule.active }))}
                       disabled={busyId === rule.id}
@@ -325,9 +327,9 @@ export default function AutomationRules() {
             </div>
           ))}
           {filteredRules.length === 0 && (
-            <div className="bg-white rounded-lg shadow-sm border p-12 text-center">
-              <Filter className="h-12 w-12 text-gray-400 mx-auto mb-2" />
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">{rules.length ? 'No Rules Found' : 'No rules yet'}</h3>
+            <div className="bg-white rounded-lg border p-3 text-center">
+              <Filter className="h-5 w-5 text-gray-400 mx-auto mb-2" />
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">{rules.length ? 'No Rules Found' : 'No rules yet'}</h3>
               <p className="text-gray-600">{rules.length ? 'Try adjusting your filters or search query' : 'Create a rule to automate ticket handling.'}</p>
             </div>
           )}
@@ -335,27 +337,27 @@ export default function AutomationRules() {
       )}
 
       {form && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-3xl max-h-[90vh] overflow-auto rounded-xl bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b p-4">
-              <h3 className="text-lg font-semibold">{form.id ? 'Edit Rule' : 'Create Rule'}</h3>
-              <button onClick={() => setForm(null)}><X className="h-5 w-5 text-gray-500" /></button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="w-full max-w-3xl max-h-[90vh] overflow-auto rounded-lg bg-white">
+            <div className="flex items-center justify-between border-b p-3">
+              <h3 className="text-sm font-semibold">{form.id ? 'Edit Rule' : 'Create Rule'}</h3>
+              <button onClick={() => setForm(null)}><X className="h-4 w-4 text-gray-500" /></button>
             </div>
-            <div className="p-4 space-y-3">
+            <div className="p-3 space-y-3">
               {formError && <p className="rounded bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">{formError}</p>}
               <div className="grid grid-cols-3 gap-2">
-                <input className="col-span-2 px-3 py-2 border rounded-lg" placeholder="Name *" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} />
-                <input className="px-3 py-2 border rounded-lg" placeholder="Category" value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} />
-                <select className="px-3 py-2 border rounded-lg" value={form.triggerType} onChange={e => setForm({ ...form, triggerType: e.target.value })}>
+                <input className="h-8 col-span-2 rounded border border-gray-300 px-2 text-sm" placeholder="Name *" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} />
+                <input className="h-8 rounded border border-gray-300 px-2 text-sm" placeholder="Category" value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} />
+                <select className="h-8 rounded border border-gray-300 px-2 text-sm" value={form.triggerType} onChange={e => setForm({ ...form, triggerType: e.target.value })}>
                   {RULE_TRIGGERS.map(t => <option key={t}>{t}</option>)}
                 </select>
-                <input className="px-3 py-2 border rounded-lg" type="number" min="1" placeholder="Priority (lower runs first)" value={form.priority} onChange={e => setForm({ ...form, priority: e.target.value })} />
+                <input className="h-8 rounded border border-gray-300 px-2 text-sm" type="number" min="1" placeholder="Priority (lower runs first)" value={form.priority} onChange={e => setForm({ ...form, priority: e.target.value })} />
                 <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.active} onChange={e => setForm({ ...form, active: e.target.checked })} /> Active</label>
               </div>
               {form.triggerType !== 'Ticket Created' && (
                 <p className="text-xs text-orange-600">Only “Ticket Created” rules run by themselves; other triggers run when you apply them from Test.</p>
               )}
-              <textarea className="w-full px-3 py-2 border rounded-lg" rows={2} placeholder="Description" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} />
+              <textarea className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" rows={2} placeholder="Description" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} />
               <div>
                 <h4 className="text-sm font-semibold mb-2">Conditions (all must hold)</h4>
                 <ConditionEditor value={form.criteria} onChange={criteria => setForm({ ...form, criteria })} />
@@ -365,12 +367,12 @@ export default function AutomationRules() {
                 <div className="space-y-2">
                   {(form.actions ?? []).map((a, i) => (
                     <div key={i} className="flex gap-2">
-                      <select className="px-3 py-2 border rounded-lg text-sm" value={a.type} onChange={e => setAction(i, { type: e.target.value })}>
+                      <select className="h-8 rounded border border-gray-300 px-2 text-sm" value={a.type} onChange={e => setAction(i, { type: e.target.value })}>
                         {RULE_ACTIONS.map(t => <option key={t}>{t}</option>)}
                       </select>
-                      <input className="px-3 py-2 border rounded-lg text-sm w-56" placeholder={VALUE_HINT[a.type]} value={a.value ?? ''} onChange={e => setAction(i, { value: e.target.value })} />
-                      <input className="flex-1 px-3 py-2 border rounded-lg text-sm" placeholder="details / message" value={a.details} onChange={e => setAction(i, { details: e.target.value })} />
-                      <button onClick={() => setForm({ ...form, actions: (form.actions ?? []).filter((_, j) => j !== i) })} className="p-2 text-red-600 hover:bg-red-50 rounded"><Trash2 className="h-4 w-4" /></button>
+                      <input className="h-8 w-56 rounded border border-gray-300 px-2 text-sm" placeholder={VALUE_HINT[a.type]} value={a.value ?? ''} onChange={e => setAction(i, { value: e.target.value })} />
+                      <input className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm" placeholder="details / message" value={a.details} onChange={e => setAction(i, { details: e.target.value })} />
+                      <Button variant="ghost" size="icon" onClick={() => setForm({ ...form, actions: (form.actions ?? []).filter((_, j) => j !== i) })} className="text-red-700"><Trash2 /></Button>
                     </div>
                   ))}
                   <button onClick={() => setForm({ ...form, actions: [...form.actions, { type: 'Add Tag', value: '', details: '' }] })} className="inline-flex items-center gap-1 text-sm text-blue-600">
@@ -379,31 +381,31 @@ export default function AutomationRules() {
                 </div>
               </div>
             </div>
-            <div className="flex justify-end gap-2 border-t p-4">
-              <button onClick={() => setForm(null)} className="px-4 py-2 text-sm border rounded-lg">Cancel</button>
-              <button onClick={save} disabled={saving} className="px-4 py-2 text-sm text-white bg-blue-600 rounded-lg disabled:opacity-50">{saving ? 'Saving…' : 'Save Rule'}</button>
+            <div className="flex justify-end gap-2 border-t p-3">
+              <Button variant="outline" onClick={() => setForm(null)}>Cancel</Button>
+              <Button onClick={save} disabled={saving}>{saving ? 'Saving…' : 'Save Rule'}</Button>
             </div>
           </div>
         </div>
       )}
 
       {testing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-auto rounded-xl bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b p-4">
-              <h3 className="text-lg font-semibold">Test “{testing.name}”</h3>
-              <button onClick={() => setTesting(null)}><X className="h-5 w-5 text-gray-500" /></button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="w-full max-w-2xl max-h-[90vh] overflow-auto rounded-lg bg-white">
+            <div className="flex items-center justify-between border-b p-3">
+              <h3 className="text-sm font-semibold">Test “{testing.name}”</h3>
+              <button onClick={() => setTesting(null)}><X className="h-4 w-4 text-gray-500" /></button>
             </div>
-            <div className="p-4 space-y-3">
+            <div className="p-3 space-y-2">
               <TicketPicker value={ticketId} onChange={(id) => { setTicketId(id); setTestResult(null) }} />
               {testError && <p className="text-sm text-red-600">{testError}</p>}
               {testResult && <RuleTestResultView result={testResult} />}
             </div>
-            <div className="flex justify-end gap-2 border-t p-4">
-              <button onClick={() => runTest(false)} disabled={!ticketId || testBusy} className="px-4 py-2 text-sm border rounded-lg disabled:opacity-50">Dry Run</button>
-              <button onClick={() => runTest(true)} disabled={!ticketId || testBusy || !testing.active} title={testing.active ? '' : 'Activate the rule to apply it'} className="px-4 py-2 text-sm text-white bg-blue-600 rounded-lg disabled:opacity-50">
+            <div className="flex justify-end gap-2 border-t p-3">
+              <Button variant="outline" onClick={() => runTest(false)} disabled={!ticketId || testBusy}>Dry Run</Button>
+              <Button onClick={() => runTest(true)} disabled={!ticketId || testBusy || !testing.active} title={testing.active ? '' : 'Activate the rule to apply it'}>
                 Apply to Ticket
-              </button>
+              </Button>
             </div>
           </div>
         </div>

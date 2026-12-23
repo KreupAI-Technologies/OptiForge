@@ -1,37 +1,12 @@
 'use client'
+import { cn } from '@/lib/utils';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import Link from 'next/link'
 import { use } from 'react';
 
 import { useState, useEffect } from 'react'
-import {
-  BarChart,
-  Bar,
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-} from 'recharts'
-import {
-  LayoutDashboard,
-  Calendar,
-  Users,
-  DollarSign,
-  CheckCircle,
-  AlertTriangle,
-  Clock,
-  ArrowRight,
-  MoreVertical,
-  Flag,
-  ChevronRight
-} from 'lucide-react'
+import { LayoutDashboard, Calendar, Users, DollarSign, CheckCircle, Clock, Flag, ChevronRight } from 'lucide-react';
 import { projectManagementService, Project, ProjectTask, ProjectResource, ProjectBudget } from '@/services/ProjectManagementService'
 import { HandoverGate } from '@/components/project-management/HandoverGate'
 import { DocumentControlWidget } from '@/components/project-management/DocumentControlWidget'
@@ -79,7 +54,7 @@ interface CriticalTask {
   priority: string
 }
 
-const COLORS = ['#10b981', '#f59e0b', '#ef4444', '#3b82f6']
+const COLORS = ['var(--chart-4)', 'var(--chart-2)', 'var(--chart-6)', 'var(--chart-1)']
 
 export default function ProjectDashboardPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
   const params = use(paramsPromise);
@@ -209,7 +184,7 @@ export default function ProjectDashboardPage({ params: paramsPromise }: { params
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center space-y-2">
           <p className="text-red-600">{loadError}</p>
-          <button onClick={() => { setLoadError(null); fetchProjectData() }} className="px-4 py-2 border rounded-lg text-sm">Retry</button>
+          <Button variant="outline" onClick={() => { setLoadError(null); fetchProjectData() }}>Retry</Button>
         </div>
       </div>
     )
@@ -234,13 +209,13 @@ export default function ProjectDashboardPage({ params: paramsPromise }: { params
   ]
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex justify-between items-start">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-gray-900">{project?.name || 'Project Dashboard'}</h1>
-            <span className={`px-2 py-1 text-xs font-semibold rounded-full ${project?.status === 'Completed' ? 'bg-green-100 text-green-800' :
+            <h1 className="text-xl font-semibold text-gray-900">{project?.name || 'Project Dashboard'}</h1>
+            <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${project?.status === 'Completed' ? 'bg-green-100 text-green-800' :
               project?.status === 'In Progress' ? 'bg-blue-100 text-blue-800' :
                 project?.status === 'Delayed' ? 'bg-red-100 text-red-800' :
                   project?.status === 'On Hold' ? 'bg-yellow-100 text-yellow-800' :
@@ -254,11 +229,11 @@ export default function ProjectDashboardPage({ params: paramsPromise }: { params
           </p>
         </div>
         <div className="flex gap-2">
-          <Link href="/project-management/schedule" className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
+          <Link href="/project-management/schedule" className={buttonVariants({ variant: 'outline' })}>
             <Calendar className="h-4 w-4" />
             Schedule
           </Link>
-          <Link href={`/project-management/edit/${encodeURIComponent(params.id)}`} className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2">
+          <Link href={`/project-management/edit/${encodeURIComponent(params.id)}`} className={buttonVariants()}>
             <LayoutDashboard className="h-4 w-4" />
             Project Settings
           </Link>
@@ -276,12 +251,12 @@ export default function ProjectDashboardPage({ params: paramsPromise }: { params
             </div>
           </div>
           <div className="flex items-end gap-2">
-            <span className="text-3xl font-bold text-gray-900">{metrics.progress}%</span>
+            <span className="text-xl font-semibold text-gray-900">{metrics.progress}%</span>
             <span className="text-sm text-gray-500 mb-1">completed</span>
           </div>
-          <div className="mt-4 w-full bg-gray-200 rounded-full h-2">
+          <div className="mt-3 w-full bg-gray-200 rounded-full h-2">
             <div
-              className="bg-blue-600 h-2 rounded-full transition-all duration-500"
+              className="bg-blue-600 h-2 rounded-full"
               style={{ width: `${metrics.progress}%` }}
             ></div>
           </div>
@@ -296,7 +271,7 @@ export default function ProjectDashboardPage({ params: paramsPromise }: { params
             </div>
           </div>
           <div className="flex items-end gap-2">
-            <span className="text-3xl font-bold text-gray-900">
+            <span className="text-xl font-semibold text-gray-900">
               ${((Number(metrics.budget.spent) || 0) / 1000).toFixed(1)}k
             </span>
             <span className="text-sm text-gray-500 mb-1">
@@ -317,7 +292,7 @@ export default function ProjectDashboardPage({ params: paramsPromise }: { params
             </div>
           </div>
           <div className="flex items-end gap-2">
-            <span className="text-3xl font-bold text-gray-900">{metrics.timeline.daysRemaining}</span>
+            <span className="text-xl font-semibold text-gray-900">{metrics.timeline.daysRemaining}</span>
             <span className="text-sm text-gray-500 mb-1">days remaining</span>
           </div>
           <p className="text-sm text-gray-500 mt-2">
@@ -334,7 +309,7 @@ export default function ProjectDashboardPage({ params: paramsPromise }: { params
             </div>
           </div>
           <div className="flex items-end gap-2">
-            <span className="text-3xl font-bold text-gray-900">{metrics.resources.utilization}%</span>
+            <span className="text-xl font-semibold text-gray-900">{metrics.resources.utilization}%</span>
             <span className="text-sm text-gray-500 mb-1">avg utilization</span>
           </div>
           <p className="text-sm text-gray-500 mt-2">
@@ -345,7 +320,7 @@ export default function ProjectDashboardPage({ params: paramsPromise }: { params
 
       {/* Handover Gate Section - Only show if not approved */}
       {(project?.handoverStatus as string) !== 'approved' && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
           <div className="lg:col-span-2">
             <HandoverGate
               projectName={project?.name || 'New Project'}
@@ -362,87 +337,87 @@ export default function ProjectDashboardPage({ params: paramsPromise }: { params
           </div>
         </div>
       )}
-      <div className="lg:col-span-1 space-y-3">
-        <div className="bg-blue-600 rounded-2xl p-6 text-white shadow-xl shadow-blue-200">
-          <h3 className="text-lg font-black uppercase tracking-wider italic">Strategic Notice</h3>
-          <p className="text-xs font-bold text-blue-100 mt-2 leading-relaxed">
+      <div className="lg:col-span-1 space-y-2">
+        <div className="rounded-lg p-3 bg-white border border-gray-200 text-gray-900">
+          <h3 className="text-sm font-semibold">Strategic Notice</h3>
+          <p className="text-xs font-semibold text-gray-600 mt-2 leading-relaxed">
             The Handover Gate ensures that all technical and commercial prerequisites are met before production begins.
             Completion of this gate is mandatory for ISO-9001 compliance.
           </p>
-          <div className="mt-4 flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
+          <div className="mt-3 flex items-center gap-2">
+            <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
               <Flag className="w-4 h-4" />
             </div>
-            <span className="text-[10px] font-black uppercase tracking-widest text-white/80">Goal: Project Completed</span>
+            <span className="text-xs font-semibold text-gray-600">Goal: Project Completed</span>
           </div>
         </div>
-        <div className="bg-white border border-gray-100 rounded-2xl p-4 shadow-sm">
-          <h4 className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">Linked Assets</h4>
+        <div className="bg-white border border-gray-100 rounded-lg p-3">
+          <h4 className="text-xs font-semibold text-gray-400 mb-2">Linked Assets</h4>
           <div className="space-y-2">
-            <a href={`/project-management/${params.id}/boq`} className="flex items-center justify-between p-2 rounded-lg hover:bg-gray-50 border border-transparent hover:border-gray-100 transition-all">
-              <span className="text-xs font-bold text-gray-700">Project BOQ</span>
+            <a href={`/project-management/${params.id}/boq`} className={cn(buttonVariants({ variant: 'outline' }), 'justify-between')}>
+              <span className="text-xs font-semibold text-gray-700">Project BOQ</span>
               <ChevronRight className="w-4 h-4 text-gray-300" />
             </a>
-            <a href={`/project-management/${params.id}/design-assets`} className="flex items-center justify-between p-2 rounded-lg hover:bg-gray-50 border border-transparent hover:border-gray-100 transition-all">
-              <span className="text-xs font-bold text-gray-700">Design Drawings</span>
+            <a href={`/project-management/${params.id}/design-assets`} className={cn(buttonVariants({ variant: 'outline' }), 'justify-between')}>
+              <span className="text-xs font-semibold text-gray-700">Design Drawings</span>
               <ChevronRight className="w-4 h-4 text-gray-300" />
             </a>
             <div className="h-px bg-gray-50 my-1"></div>
-            <a href={`/project-management/${params.id}/verification/comparison`} className="flex items-center justify-between p-2 rounded-lg hover:bg-gray-50 border border-transparent hover:border-gray-100 transition-all">
-              <span className="text-xs font-bold text-blue-600">Verification Engine</span>
+            <a href={`/project-management/${params.id}/verification/comparison`} className={cn(buttonVariants({ variant: 'outline' }), 'justify-between')}>
+              <span className="text-xs font-semibold text-blue-600">Verification Engine</span>
               <ChevronRight className="w-4 h-4 text-blue-300" />
             </a>
-            <a href={`/project-management/${params.id}/verification/site-survey`} className="flex items-center justify-between p-2 rounded-lg hover:bg-gray-50 border border-transparent hover:border-gray-100 transition-all">
-              <span className="text-xs font-bold text-blue-600">Site Assessment</span>
+            <a href={`/project-management/${params.id}/verification/site-survey`} className={cn(buttonVariants({ variant: 'outline' }), 'justify-between')}>
+              <span className="text-xs font-semibold text-blue-600">Site Assessment</span>
               <ChevronRight className="w-4 h-4 text-blue-300" />
             </a>
-            <a href={`/project-management/${params.id}/technical/bom`} className="flex items-center justify-between p-2 rounded-lg hover:bg-gray-50 border border-transparent hover:border-gray-100 transition-all">
-              <span className="text-xs font-bold text-gray-700">Detailed BOM</span>
+            <a href={`/project-management/${params.id}/technical/bom`} className={cn(buttonVariants({ variant: 'outline' }), 'justify-between')}>
+              <span className="text-xs font-semibold text-gray-700">Detailed BOM</span>
               <ChevronRight className="w-4 h-4 text-gray-300" />
             </a>
-            <a href={`/project-management/technical/workload`} className="flex items-center justify-between p-2 rounded-lg hover:bg-gray-50 border border-transparent hover:border-gray-100 transition-all">
-              <span className="text-xs font-bold text-gray-700">Designer Workload</span>
+            <a href={`/project-management/technical/workload`} className={cn(buttonVariants({ variant: 'outline' }), 'justify-between')}>
+              <span className="text-xs font-semibold text-gray-700">Designer Workload</span>
               <ChevronRight className="w-4 h-4 text-gray-300" />
             </a>
-            <a href={`/project-management/${params.id}/procurement`} className="flex items-center justify-between p-2 rounded-lg hover:bg-gray-50 border border-transparent hover:border-gray-100 transition-all">
-              <span className="text-xs font-bold text-gray-700">Procurement Control</span>
+            <a href={`/project-management/${params.id}/procurement`} className={cn(buttonVariants({ variant: 'outline' }), 'justify-between')}>
+              <span className="text-xs font-semibold text-gray-700">Procurement Control</span>
               <ChevronRight className="w-4 h-4 text-gray-300" />
             </a>
-            <a href={`/project-management/${params.id}/procurement/receipt`} className="flex items-center justify-between p-2 rounded-lg hover:bg-gray-50 border border-transparent hover:border-gray-100 transition-all">
-              <span className="text-xs font-bold text-gray-700">Receive Goods (GRN)</span>
+            <a href={`/project-management/${params.id}/procurement/receipt`} className={cn(buttonVariants({ variant: 'outline' }), 'justify-between')}>
+              <span className="text-xs font-semibold text-gray-700">Receive Goods (GRN)</span>
               <ChevronRight className="w-4 h-4 text-gray-300" />
             </a>
-            <a href={`/project-management/${params.id}/production`} className="flex items-center justify-between p-2 rounded-lg hover:bg-gray-50 border border-transparent hover:border-gray-100 transition-all">
-              <span className="text-xs font-bold text-gray-700">Factory Floor Dashboard</span>
+            <a href={`/project-management/${params.id}/production`} className={cn(buttonVariants({ variant: 'outline' }), 'justify-between')}>
+              <span className="text-xs font-semibold text-gray-700">Factory Floor Dashboard</span>
               <ChevronRight className="w-4 h-4 text-gray-300" />
             </a>
-            <a href={`/project-management/${params.id}/production/nesting`} className="flex items-center justify-between p-2 rounded-lg hover:bg-gray-50 border border-transparent hover:border-gray-100 transition-all">
-              <span className="text-xs font-bold text-gray-700">Nesting Drawings</span>
+            <a href={`/project-management/${params.id}/production/nesting`} className={cn(buttonVariants({ variant: 'outline' }), 'justify-between')}>
+              <span className="text-xs font-semibold text-gray-700">Nesting Drawings</span>
               <ChevronRight className="w-4 h-4 text-gray-300" />
             </a>
-            <a href={`/project-management/${params.id}/qc`} className="flex items-center justify-between p-2 rounded-lg hover:bg-gray-50 border border-transparent hover:border-gray-100 transition-all">
-              <span className="text-xs font-bold text-gray-700">Final QC Audit</span>
+            <a href={`/project-management/${params.id}/qc`} className={cn(buttonVariants({ variant: 'outline' }), 'justify-between')}>
+              <span className="text-xs font-semibold text-gray-700">Final QC Audit</span>
               <ChevronRight className="w-4 h-4 text-gray-300" />
             </a>
-            <a href={`/project-management/${params.id}/packaging`} className="flex items-center justify-between p-2 rounded-lg hover:bg-gray-50 border border-transparent hover:border-gray-100 transition-all">
-              <span className="text-xs font-bold text-gray-700">Packaging Control</span>
+            <a href={`/project-management/${params.id}/packaging`} className={cn(buttonVariants({ variant: 'outline' }), 'justify-between')}>
+              <span className="text-xs font-semibold text-gray-700">Packaging Control</span>
               <ChevronRight className="w-4 h-4 text-gray-300" />
             </a>
-            <a href={`/project-management/${params.id}/logistics`} className="flex items-center justify-between p-2 rounded-lg hover:bg-gray-50 border border-transparent hover:border-gray-100 transition-all">
-              <span className="text-xs font-bold text-gray-700">Dispatch & Logistics</span>
+            <a href={`/project-management/${params.id}/logistics`} className={cn(buttonVariants({ variant: 'outline' }), 'justify-between')}>
+              <span className="text-xs font-semibold text-gray-700">Dispatch & Logistics</span>
               <ChevronRight className="w-4 h-4 text-gray-300" />
             </a>
-            <a href={`/project-management/${params.id}/installation/readiness`} className="flex items-center justify-between p-2 rounded-lg hover:bg-gray-50 border border-transparent hover:border-gray-100 transition-all">
-              <span className="text-xs font-bold text-gray-700">Site Readiness Portal</span>
+            <a href={`/project-management/${params.id}/installation/readiness`} className={cn(buttonVariants({ variant: 'outline' }), 'justify-between')}>
+              <span className="text-xs font-semibold text-gray-700">Site Readiness Portal</span>
               <ChevronRight className="w-4 h-4 text-gray-300" />
             </a>
-            <a href={`/project-management/${params.id}/installation/field`} className="flex items-center justify-between p-2 rounded-lg hover:bg-gray-50 border border-transparent hover:border-gray-100 transition-all">
-              <span className="text-xs font-bold text-gray-700">Field Agent Terminal</span>
+            <a href={`/project-management/${params.id}/installation/field`} className={cn(buttonVariants({ variant: 'outline' }), 'justify-between')}>
+              <span className="text-xs font-semibold text-gray-700">Field Agent Terminal</span>
               <ChevronRight className="w-4 h-4 text-gray-300" />
             </a>
-            <a href={`/project-management/${params.id}/closure`} className="flex items-center justify-between p-2 rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition-all shadow-lg shadow-slate-100">
-              <span className="text-xs font-black uppercase italic tracking-widest">Project Finalization & Handover</span>
-              <Trophy className="w-4 h-4 text-amber-400" />
+            <a href={`/project-management/${params.id}/closure`} className={cn(buttonVariants({ variant: 'outline' }), 'justify-between')}>
+              <span className="text-xs font-semibold italic">Project Finalization & Handover</span>
+              <Trophy />
             </a>
           </div>
         </div>

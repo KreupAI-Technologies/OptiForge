@@ -1,11 +1,12 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useState, useMemo } from 'react';
 import {
   LineChart,
   Line,
-  BarChart,
   Bar,
   XAxis,
   YAxis,
@@ -16,7 +17,7 @@ import {
   ReferenceLine,
   ComposedChart,
   Area,
-  Cell
+  Cell,
 } from 'recharts';
 import {
   AlertTriangle,
@@ -25,17 +26,13 @@ import {
   TrendingUp,
   TrendingDown,
   Activity,
-  Target,
   BarChart3,
-  PieChart,
   RefreshCw,
   Download,
   Filter,
-  Calendar,
   Gauge,
-  ShieldCheck,
   AlertCircle,
-  Info
+  Info,
 } from 'lucide-react';
 
 // Types
@@ -241,7 +238,7 @@ export function QualityControlDashboard({
     if (active && payload && payload.length) {
       const point = payload[0].payload;
       return (
-        <div className="bg-white dark:bg-gray-800 p-3 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
+        <div className="bg-white dark:bg-gray-800 p-3 rounded-lg border border-gray-200 dark:border-gray-700">
           <p className="font-semibold text-gray-900 dark:text-white">Sample #{label}</p>
           <p className="text-sm text-gray-600 dark:text-gray-400">
             Value: <span className="font-medium">{Number(point.value ?? 0).toFixed(3)}</span>
@@ -265,7 +262,7 @@ export function QualityControlDashboard({
     if (active && payload && payload.length) {
       const data = payload[0].payload;
       return (
-        <div className="bg-white dark:bg-gray-800 p-3 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
+        <div className="bg-white dark:bg-gray-800 p-3 rounded-lg border border-gray-200 dark:border-gray-700">
           <p className="font-semibold text-gray-900 dark:text-white">{data.category}</p>
           <p className="text-sm text-gray-600 dark:text-gray-400">
             Count: <span className="font-medium">{data.count}</span>
@@ -284,7 +281,7 @@ export function QualityControlDashboard({
 
   // Pareto bar colors (gradient from red to yellow)
   const getParetoColor = (index: number, total: number) => {
-    const hue = 0 + (index / total) * 60; // Red (0) to Yellow (60)
+    const hue = 0 + (index / (total || 1)) * 60; // Red (0) to Yellow (60)
     return `hsl(${hue}, 70%, 50%)`;
   };
 
@@ -294,8 +291,7 @@ export function QualityControlDashboard({
       <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-3 py-2">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-              <ShieldCheck className="w-7 h-7 text-green-600" />
+            <h1 className="text-xl font-semibold text-gray-900 dark:text-white flex items-center gap-2">
               Quality Control Dashboard
             </h1>
             <p className="text-sm text-gray-500 dark:text-gray-400 mt-1" suppressHydrationWarning>
@@ -331,27 +327,27 @@ export function QualityControlDashboard({
             </button>
 
             {/* Manual Refresh */}
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={handleRefresh}
-              className="p-2 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
               title="Refresh now"
             >
-              <RefreshCw className="w-5 h-5" />
-            </button>
+              <RefreshCw />
+            </Button>
 
             {/* Export */}
-            <button
+            <Button
               onClick={() => onExport?.('all')}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
             >
-              <Download className="w-4 h-4" />
+              <Download />
               <span className="font-medium">Export</span>
-            </button>
+            </Button>
           </div>
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex gap-2 mt-4 overflow-x-auto pb-1">
+        <div className="flex gap-2 mt-3 overflow-x-auto pb-1">
           {[
             { id: 'overview', label: 'Overview', icon: Gauge },
             { id: 'spc', label: 'SPC Charts', icon: Activity },
@@ -375,14 +371,14 @@ export function QualityControlDashboard({
       </div>
 
       {/* Main Content */}
-      <div className="p-6">
+      <div className="p-3">
         {error && (
-          <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
+          <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
         )}
-        {loading && <p className="mb-3 text-sm text-gray-500">Loading quality data…</p>}
+        {loading && <p className="mb-2 text-sm text-gray-500">Loading quality data…</p>}
         {/* Overview Tab */}
         {activeTab === 'overview' && (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {qualityMetrics.length === 0 && !loading && (
               <p className="text-sm text-gray-500">No inspections finished in this period.</p>
             )}
@@ -391,7 +387,7 @@ export function QualityControlDashboard({
               {qualityMetrics.map(metric => (
                 <div
                   key={metric.id}
-                  className={`bg-white dark:bg-gray-800 rounded-xl p-3 border-l-4 ${
+                  className={`bg-white dark:bg-gray-800 rounded-lg p-3 border-l-4 ${
                     metric.status === 'good' ? 'border-green-500' :
                     metric.status === 'warning' ? 'border-yellow-500' :
                     metric.status === 'unknown' ? 'border-gray-300' :
@@ -400,7 +396,7 @@ export function QualityControlDashboard({
                 >
                   <p className="text-sm text-gray-500 dark:text-gray-400">{metric.name}</p>
                   <div className="flex items-end gap-2 mt-1">
-                    <span className="text-2xl font-bold text-gray-900 dark:text-white">
+                    <span className="text-xl font-semibold text-gray-900 dark:text-white">
                       {metric.value === null ? '—' : `${metric.value}${metric.unit}`}
                     </span>
                     {metric.trend === 'up' && (
@@ -416,12 +412,11 @@ export function QualityControlDashboard({
             </div>
 
             {/* Charts Row */}
-            <div className="grid lg:grid-cols-2 gap-3">
+            <div className="grid lg:grid-cols-2 gap-2">
               {/* Mini SPC Chart */}
-              <div className="bg-white dark:bg-gray-800 rounded-xl p-3">
+              <div className="bg-white dark:bg-gray-800 rounded-lg p-3">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                    <Activity className="w-5 h-5 text-blue-500" />
                     Process Control (SPC)
                   </h3>
                   {outOfControlCount > 0 && (
@@ -438,13 +433,13 @@ export function QualityControlDashboard({
                       <XAxis dataKey="sample" tick={{ fontSize: 12 }} />
                       <YAxis domain={['auto', 'auto']} tick={{ fontSize: 12 }} />
                       <Tooltip content={<SPCTooltip />} />
-                      <ReferenceLine y={controlLimits.ucl} stroke="#ef4444" strokeDasharray="5 5" label={{ value: 'UCL', position: 'right', fontSize: 10 }} />
-                      <ReferenceLine y={controlLimits.mean} stroke="#22c55e" strokeDasharray="3 3" label={{ value: 'Mean', position: 'right', fontSize: 10 }} />
-                      <ReferenceLine y={controlLimits.lcl} stroke="#ef4444" strokeDasharray="5 5" label={{ value: 'LCL', position: 'right', fontSize: 10 }} />
+                      <ReferenceLine y={controlLimits.ucl} stroke="var(--chart-6)" strokeDasharray="5 5" label={{ value: 'UCL', position: 'right', fontSize: 10 }} />
+                      <ReferenceLine y={controlLimits.mean} stroke="var(--chart-4)" strokeDasharray="3 3" label={{ value: 'Mean', position: 'right', fontSize: 10 }} />
+                      <ReferenceLine y={controlLimits.lcl} stroke="var(--chart-6)" strokeDasharray="5 5" label={{ value: 'LCL', position: 'right', fontSize: 10 }} />
                       <Line
                         type="monotone"
                         dataKey="value"
-                        stroke="#3b82f6"
+                        stroke="var(--chart-1)"
                         strokeWidth={2}
                         dot={({ cx, cy, payload }: any) => (
                           <circle
@@ -452,8 +447,8 @@ export function QualityControlDashboard({
                             cx={cx}
                             cy={cy}
                             r={payload.outOfControl ? 6 : 3}
-                            fill={payload.outOfControl ? '#ef4444' : '#3b82f6'}
-                            stroke={payload.outOfControl ? '#ef4444' : '#3b82f6'}
+                            fill={payload.outOfControl ? 'var(--chart-6)' : 'var(--chart-1)'}
+                            stroke={payload.outOfControl ? 'var(--chart-6)' : 'var(--chart-1)'}
                           />
                         )}
                       />
@@ -463,10 +458,9 @@ export function QualityControlDashboard({
               </div>
 
               {/* Mini Pareto Chart */}
-              <div className="bg-white dark:bg-gray-800 rounded-xl p-3">
+              <div className="bg-white dark:bg-gray-800 rounded-lg p-3">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                    <BarChart3 className="w-5 h-5 text-orange-500" />
                     Defect Pareto
                   </h3>
                   <span className="text-sm text-gray-500 dark:text-gray-400">
@@ -486,7 +480,7 @@ export function QualityControlDashboard({
                           <Cell key={`cell-${index}`} fill={getParetoColor(index, defectData.length)} />
                         ))}
                       </Bar>
-                      <Line yAxisId="right" type="monotone" dataKey="cumulative" stroke="#f97316" strokeWidth={2} dot={{ fill: '#f97316', r: 4 }} />
+                      <Line yAxisId="right" type="monotone" dataKey="cumulative" stroke="var(--chart-2)" strokeWidth={2} dot={{ fill: 'var(--chart-2)', r: 4 }} />
                     </ComposedChart>
                   </ResponsiveContainer>
                 </div>
@@ -494,30 +488,30 @@ export function QualityControlDashboard({
             </div>
 
             {/* Recent Inspections */}
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-3">
+            <div className="bg-white dark:bg-gray-800 rounded-lg p-3">
               <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2 mb-2">
-                <CheckCircle className="w-5 h-5 text-green-500" />
+                <CheckCircle className="w-4 h-4 text-green-500" />
                 Recent Inspections
               </h3>
               <div className="overflow-x-auto">
-                <table className="w-full">
+                <DataGrid emptyText={null}>
                   <thead>
-                    <tr className="text-left text-sm text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700">
-                      <th className="pb-3 font-medium">Part #</th>
-                      <th className="pb-3 font-medium">Batch</th>
-                      <th className="pb-3 font-medium">Status</th>
-                      <th className="pb-3 font-medium">Inspector</th>
-                      <th className="pb-3 font-medium">Time</th>
-                      <th className="pb-3 font-medium">Defects</th>
+                    <tr className="text-gray-500 dark:text-gray-400 dark:border-gray-700">
+                      <th className="pb-3">Part #</th>
+                      <th className="pb-3">Batch</th>
+                      <th className="pb-3">Status</th>
+                      <th className="pb-3">Inspector</th>
+                      <th className="pb-3">Time</th>
+                      <th className="pb-3">Defects</th>
                     </tr>
                   </thead>
                   <tbody>
                     {inspectionResults.slice(0, 5).map(result => (
-                      <tr key={result.id} className="border-b border-gray-100 dark:border-gray-700/50 hover:bg-gray-50 dark:hover:bg-gray-700/50">
-                        <td className="py-3 font-medium text-gray-900 dark:text-white">{result.partNumber}</td>
-                        <td className="py-3 text-gray-600 dark:text-gray-400">{result.batchId}</td>
-                        <td className="py-3">
-                          <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
+                      <tr key={result.id} className="dark:border-gray-700/50 dark:hover:bg-gray-700/50">
+                        <td className="font-medium text-gray-900 dark:text-white">{result.partNumber}</td>
+                        <td className="text-gray-600 dark:text-gray-400">{result.batchId}</td>
+                        <td>
+                          <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${
                             result.status === 'pass' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
                             result.status === 'fail' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' :
                             'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'
@@ -528,15 +522,15 @@ export function QualityControlDashboard({
                             {(result.status ?? '').toUpperCase()}
                           </span>
                         </td>
-                        <td className="py-3 text-gray-600 dark:text-gray-400">{result.inspector}</td>
-                        <td className="py-3 text-gray-600 dark:text-gray-400">{result.timestamp.toLocaleTimeString()}</td>
-                        <td className="py-3 text-gray-600 dark:text-gray-400">
+                        <td className="text-gray-600 dark:text-gray-400">{result.inspector}</td>
+                        <td className="text-gray-600 dark:text-gray-400">{result.timestamp.toLocaleTimeString()}</td>
+                        <td className="text-gray-600 dark:text-gray-400">
                           {(result.defects ?? []).length > 0 ? (result.defects ?? []).join(', ') : '-'}
                         </td>
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
             </div>
           </div>
@@ -544,10 +538,10 @@ export function QualityControlDashboard({
 
         {/* SPC Tab */}
         {activeTab === 'spc' && (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {/* SPC Info Banner */}
-            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-3 flex items-start gap-3">
-              <Info className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
+            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3 flex items-start gap-3">
+              <Info className="w-4 h-4 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
               <div>
                 <h4 className="font-medium text-blue-900 dark:text-blue-100">Statistical Process Control (SPC)</h4>
                 <p className="text-sm text-blue-700 dark:text-blue-300 mt-1">
@@ -581,28 +575,28 @@ export function QualityControlDashboard({
 
             {/* Control Limits Card */}
             <div className="grid md:grid-cols-4 gap-2">
-              <div className="bg-white dark:bg-gray-800 rounded-xl p-3 text-center">
+              <div className="bg-white dark:bg-gray-800 rounded-lg p-3 text-center">
                 <p className="text-sm text-gray-500 dark:text-gray-400">Upper Control Limit (UCL)</p>
-                <p className="text-2xl font-bold text-red-600">{Number(controlLimits.ucl ?? 0).toFixed(3)}</p>
+                <p className="text-xl font-semibold text-red-600">{Number(controlLimits.ucl ?? 0).toFixed(3)}</p>
               </div>
-              <div className="bg-white dark:bg-gray-800 rounded-xl p-3 text-center">
+              <div className="bg-white dark:bg-gray-800 rounded-lg p-3 text-center">
                 <p className="text-sm text-gray-500 dark:text-gray-400">Process Mean</p>
-                <p className="text-2xl font-bold text-green-600">{Number(controlLimits.mean ?? 0).toFixed(3)}</p>
+                <p className="text-xl font-semibold text-green-600">{Number(controlLimits.mean ?? 0).toFixed(3)}</p>
               </div>
-              <div className="bg-white dark:bg-gray-800 rounded-xl p-3 text-center">
+              <div className="bg-white dark:bg-gray-800 rounded-lg p-3 text-center">
                 <p className="text-sm text-gray-500 dark:text-gray-400">Lower Control Limit (LCL)</p>
-                <p className="text-2xl font-bold text-red-600">{Number(controlLimits.lcl ?? 0).toFixed(3)}</p>
+                <p className="text-xl font-semibold text-red-600">{Number(controlLimits.lcl ?? 0).toFixed(3)}</p>
               </div>
-              <div className="bg-white dark:bg-gray-800 rounded-xl p-3 text-center">
+              <div className="bg-white dark:bg-gray-800 rounded-lg p-3 text-center">
                 <p className="text-sm text-gray-500 dark:text-gray-400">Standard Deviation (σ)</p>
-                <p className="text-2xl font-bold text-blue-600">{Number(controlLimits.sigma ?? 0).toFixed(4)}</p>
+                <p className="text-xl font-semibold text-gray-900">{Number(controlLimits.sigma ?? 0).toFixed(4)}</p>
               </div>
             </div>
 
             {/* Full SPC Chart */}
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-3">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">X-bar Control Chart</h3>
+            <div className="bg-white dark:bg-gray-800 rounded-lg p-3">
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-sm font-semibold text-gray-900 dark:text-white">X-bar Control Chart</h3>
                 <div className="flex items-center gap-2 text-sm">
                   <span className="flex items-center gap-2">
                     <span className="w-3 h-3 bg-red-500 rounded-full" />
@@ -631,11 +625,11 @@ export function QualityControlDashboard({
                     <Tooltip content={<SPCTooltip />} />
 
                     {/* Control Limit Lines */}
-                    <ReferenceLine y={controlLimits.ucl} stroke="#ef4444" strokeWidth={2} strokeDasharray="8 4" />
-                    <ReferenceLine y={controlLimits.usl || 0} stroke="#f97316" strokeWidth={1} strokeDasharray="4 4" />
-                    <ReferenceLine y={controlLimits.mean} stroke="#22c55e" strokeWidth={2} />
-                    <ReferenceLine y={controlLimits.lsl || 0} stroke="#f97316" strokeWidth={1} strokeDasharray="4 4" />
-                    <ReferenceLine y={controlLimits.lcl} stroke="#ef4444" strokeWidth={2} strokeDasharray="8 4" />
+                    <ReferenceLine y={controlLimits.ucl} stroke="var(--chart-6)" strokeWidth={2} strokeDasharray="8 4" />
+                    <ReferenceLine y={controlLimits.usl || 0} stroke="var(--chart-2)" strokeWidth={1} strokeDasharray="4 4" />
+                    <ReferenceLine y={controlLimits.mean} stroke="var(--chart-4)" strokeWidth={2} />
+                    <ReferenceLine y={controlLimits.lsl || 0} stroke="var(--chart-2)" strokeWidth={1} strokeDasharray="4 4" />
+                    <ReferenceLine y={controlLimits.lcl} stroke="var(--chart-6)" strokeWidth={2} strokeDasharray="8 4" />
 
                     {/* 2-sigma zones */}
                     <Area
@@ -650,7 +644,7 @@ export function QualityControlDashboard({
                     <Line
                       type="monotone"
                       dataKey="value"
-                      stroke="#3b82f6"
+                      stroke="var(--chart-1)"
                       strokeWidth={2}
                       dot={({ cx, cy, payload }: any) => (
                         <circle
@@ -658,12 +652,12 @@ export function QualityControlDashboard({
                           cx={cx}
                           cy={cy}
                           r={payload.outOfControl ? 8 : 4}
-                          fill={payload.outOfControl ? '#ef4444' : '#3b82f6'}
-                          stroke={payload.outOfControl ? '#991b1b' : '#1d4ed8'}
+                          fill={payload.outOfControl ? 'var(--chart-6)' : 'var(--chart-1)'}
+                          stroke={payload.outOfControl ? '#991b1b' : 'var(--chart-1)'}
                           strokeWidth={2}
                         />
                       )}
-                      activeDot={{ r: 8, fill: '#3b82f6', stroke: '#1d4ed8', strokeWidth: 2 }}
+                      activeDot={{ r: 8, fill: 'var(--chart-1)', stroke: 'var(--chart-1)', strokeWidth: 2 }}
                     />
                   </LineChart>
                 </ResponsiveContainer>
@@ -672,42 +666,42 @@ export function QualityControlDashboard({
 
             {/* Out of Control Points Table */}
             {outOfControlCount > 0 && (
-              <div className="bg-white dark:bg-gray-800 rounded-xl p-3">
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2 mb-2">
-                  <AlertTriangle className="w-5 h-5 text-red-500" />
+              <div className="bg-white dark:bg-gray-800 rounded-lg p-3">
+                <h3 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2 mb-2">
+                  <AlertTriangle className="w-4 h-4 text-red-500" />
                   Out of Control Points
                 </h3>
                 <div className="overflow-x-auto">
-                  <table className="w-full">
+                  <DataGrid emptyText={null}>
                     <thead>
-                      <tr className="text-left text-sm text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700">
-                        <th className="pb-3 font-medium">Sample #</th>
-                        <th className="pb-3 font-medium">Value</th>
-                        <th className="pb-3 font-medium">Deviation</th>
-                        <th className="pb-3 font-medium">Rule Violated</th>
-                        <th className="pb-3 font-medium">Timestamp</th>
+                      <tr className="text-gray-500 dark:text-gray-400 dark:border-gray-700">
+                        <th className="pb-3">Sample #</th>
+                        <th className="pb-3">Value</th>
+                        <th className="pb-3">Deviation</th>
+                        <th className="pb-3">Rule Violated</th>
+                        <th className="pb-3">Timestamp</th>
                       </tr>
                     </thead>
                     <tbody>
                       {analyzedSpcData.filter(d => d.outOfControl).map(point => (
-                        <tr key={point.id} className="border-b border-gray-100 dark:border-gray-700/50">
-                          <td className="py-3 font-medium text-gray-900 dark:text-white">#{point.sampleNumber}</td>
-                          <td className="py-3 text-red-600 font-semibold">{Number(point.value ?? 0).toFixed(3)}</td>
-                          <td className="py-3 text-gray-600 dark:text-gray-400">
+                        <tr key={point.id} className="dark:border-gray-700/50">
+                          <td className="font-medium text-gray-900 dark:text-white">#{point.sampleNumber}</td>
+                          <td className="text-red-600 font-semibold">{Number(point.value ?? 0).toFixed(3)}</td>
+                          <td className="text-gray-600 dark:text-gray-400">
                             {((point.value - controlLimits.mean) / controlLimits.sigma).toFixed(2)}σ
                           </td>
-                          <td className="py-3">
-                            <span className="px-2 py-1 bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 rounded-full text-xs">
+                          <td>
+                            <span className="px-1.5 py-0.5 bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 rounded text-xs">
                               {point.rule}
                             </span>
                           </td>
-                          <td className="py-3 text-gray-600 dark:text-gray-400">
+                          <td className="text-gray-600 dark:text-gray-400">
                             {(point.timestamp ?? 0).toLocaleString()}
                           </td>
                         </tr>
                       ))}
                     </tbody>
-                  </table>
+                  </DataGrid>
                 </div>
               </div>
             )}
@@ -716,10 +710,10 @@ export function QualityControlDashboard({
 
         {/* Pareto Tab */}
         {activeTab === 'pareto' && (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {/* Pareto Info Banner */}
-            <div className="bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded-xl p-3 flex items-start gap-3">
-              <Info className="w-5 h-5 text-orange-600 dark:text-orange-400 flex-shrink-0 mt-0.5" />
+            <div className="bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded-lg p-3 flex items-start gap-3">
+              <Info className="w-4 h-4 text-orange-600 dark:text-orange-400 flex-shrink-0 mt-0.5" />
               <div>
                 <h4 className="font-medium text-orange-900 dark:text-orange-100">Pareto Principle (80/20 Rule)</h4>
                 <p className="text-sm text-orange-700 dark:text-orange-300 mt-1">
@@ -731,32 +725,32 @@ export function QualityControlDashboard({
 
             {/* Summary Cards */}
             <div className="grid md:grid-cols-3 gap-2">
-              <div className="bg-white dark:bg-gray-800 rounded-xl p-3">
+              <div className="bg-white dark:bg-gray-800 rounded-lg p-3">
                 <p className="text-sm text-gray-500 dark:text-gray-400">Total Defects</p>
-                <p className="text-3xl font-bold text-gray-900 dark:text-white">
+                <p className="text-xl font-semibold text-gray-900 dark:text-white">
                   {defectData.reduce((a, b) => a + (Number(b.count) || 0), 0)}
                 </p>
               </div>
-              <div className="bg-white dark:bg-gray-800 rounded-xl p-3">
+              <div className="bg-white dark:bg-gray-800 rounded-lg p-3">
                 <p className="text-sm text-gray-500 dark:text-gray-400">Top 3 Categories</p>
-                <p className="text-3xl font-bold text-orange-600">
+                <p className="text-xl font-semibold text-orange-600">
                   {defectData.slice(0, 3).reduce((a, b) => a + (Number(b.count) || 0), 0)}
                 </p>
                 <p className="text-sm text-gray-400">
                   ({defectTotal ? percentOf(defectData.slice(0, 3).reduce((a, b) => a + (Number(b.count) || 0), 0), defectTotal) : 0}% of total)
                 </p>
               </div>
-              <div className="bg-white dark:bg-gray-800 rounded-xl p-3">
+              <div className="bg-white dark:bg-gray-800 rounded-lg p-3">
                 <p className="text-sm text-gray-500 dark:text-gray-400">Categories</p>
-                <p className="text-3xl font-bold text-gray-900 dark:text-white">
+                <p className="text-xl font-semibold text-gray-900 dark:text-white">
                   {defectData.length}
                 </p>
               </div>
             </div>
 
             {/* Full Pareto Chart */}
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-3">
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">Defect Pareto Chart</h3>
+            <div className="bg-white dark:bg-gray-800 rounded-lg p-3">
+              <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">Defect Pareto Chart</h3>
               <div className="h-96">
                 <ResponsiveContainer width="100%" height="100%">
                   <ComposedChart data={defectData} margin={{ top: 20, right: 60, left: 20, bottom: 80 }}>
@@ -785,7 +779,7 @@ export function QualityControlDashboard({
                     <Legend />
 
                     {/* 80% Reference Line */}
-                    <ReferenceLine yAxisId="right" y={80} stroke="#9333ea" strokeDasharray="5 5" label={{ value: '80%', position: 'right', fontSize: 12 }} />
+                    <ReferenceLine yAxisId="right" y={80} stroke="var(--chart-3)" strokeDasharray="5 5" label={{ value: '80%', position: 'right', fontSize: 12 }} />
 
                     <Bar yAxisId="left" dataKey="count" name="Defect Count" radius={[4, 4, 0, 0]}>
                       {defectData.map((_, index) => (
@@ -797,9 +791,9 @@ export function QualityControlDashboard({
                       type="monotone"
                       dataKey="cumulative"
                       name="Cumulative %"
-                      stroke="#f97316"
+                      stroke="var(--chart-2)"
                       strokeWidth={3}
-                      dot={{ fill: '#f97316', r: 5, strokeWidth: 2, stroke: '#fff' }}
+                      dot={{ fill: 'var(--chart-2)', r: 5, strokeWidth: 2, stroke: '#fff' }}
                     />
                   </ComposedChart>
                 </ResponsiveContainer>
@@ -807,33 +801,33 @@ export function QualityControlDashboard({
             </div>
 
             {/* Defect Details Table */}
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-3">
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Defect Categories Breakdown</h3>
+            <div className="bg-white dark:bg-gray-800 rounded-lg p-3">
+              <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">Defect Categories Breakdown</h3>
               <div className="overflow-x-auto">
-                <table className="w-full">
+                <DataGrid emptyText={null}>
                   <thead>
-                    <tr className="text-left text-sm text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700">
-                      <th className="pb-3 font-medium">Rank</th>
-                      <th className="pb-3 font-medium">Category</th>
-                      <th className="pb-3 font-medium">Count</th>
-                      <th className="pb-3 font-medium">Percentage</th>
-                      <th className="pb-3 font-medium">Cumulative</th>
-                      <th className="pb-3 font-medium">Progress</th>
+                    <tr className="text-gray-500 dark:text-gray-400 dark:border-gray-700">
+                      <th className="pb-3">Rank</th>
+                      <th className="pb-3">Category</th>
+                      <th className="pb-3">Count</th>
+                      <th className="pb-3">Percentage</th>
+                      <th className="pb-3">Cumulative</th>
+                      <th className="pb-3">Progress</th>
                     </tr>
                   </thead>
                   <tbody>
                     {defectData.map((defect, index) => (
-                      <tr key={defect.category} className="border-b border-gray-100 dark:border-gray-700/50 hover:bg-gray-50 dark:hover:bg-gray-700/50">
-                        <td className="py-3 font-medium text-gray-900 dark:text-white">#{index + 1}</td>
-                        <td className="py-3 font-medium text-gray-900 dark:text-white">{defect.category}</td>
-                        <td className="py-3 text-gray-600 dark:text-gray-400">{defect.count}</td>
-                        <td className="py-3 text-gray-600 dark:text-gray-400">{defect.percentage}%</td>
-                        <td className="py-3">
+                      <tr key={defect.category} className="dark:border-gray-700/50 dark:hover:bg-gray-700/50">
+                        <td className="font-medium text-gray-900 dark:text-white">#{index + 1}</td>
+                        <td className="font-medium text-gray-900 dark:text-white">{defect.category}</td>
+                        <td className="text-gray-600 dark:text-gray-400">{defect.count}</td>
+                        <td className="text-gray-600 dark:text-gray-400">{defect.percentage}%</td>
+                        <td>
                           <span className={`font-medium ${defect.cumulative <= 80 ? 'text-orange-600' : 'text-gray-500'}`}>
                             {defect.cumulative}%
                           </span>
                         </td>
-                        <td className="py-3 w-40">
+                        <td className="w-40">
                           <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
                             <div
                               className="h-2 rounded-full"
@@ -847,7 +841,7 @@ export function QualityControlDashboard({
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
             </div>
           </div>
@@ -858,36 +852,36 @@ export function QualityControlDashboard({
           <div className="space-y-3">
             {/* Inspection Summary */}
             <div className="grid md:grid-cols-4 gap-2">
-              <div className="bg-white dark:bg-gray-800 rounded-xl p-3 border-l-4 border-green-500">
+              <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200">
                 <p className="text-sm text-gray-500 dark:text-gray-400">Passed</p>
-                <p className="text-3xl font-bold text-green-600">
+                <p className="text-xl font-semibold text-green-600">
                   {inspectionResults.filter(r => r.status === 'pass').length}
                 </p>
               </div>
-              <div className="bg-white dark:bg-gray-800 rounded-xl p-3 border-l-4 border-red-500">
+              <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200">
                 <p className="text-sm text-gray-500 dark:text-gray-400">Failed</p>
-                <p className="text-3xl font-bold text-red-600">
+                <p className="text-xl font-semibold text-red-600">
                   {inspectionResults.filter(r => r.status === 'fail').length}
                 </p>
               </div>
-              <div className="bg-white dark:bg-gray-800 rounded-xl p-3 border-l-4 border-yellow-500">
+              <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200">
                 <p className="text-sm text-gray-500 dark:text-gray-400">On Hold</p>
-                <p className="text-3xl font-bold text-yellow-600">
+                <p className="text-xl font-semibold text-yellow-600">
                   {inspectionResults.filter(r => r.status === 'hold').length}
                 </p>
               </div>
-              <div className="bg-white dark:bg-gray-800 rounded-xl p-3 border-l-4 border-blue-500">
+              <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200">
                 <p className="text-sm text-gray-500 dark:text-gray-400">Pass Rate</p>
-                <p className="text-3xl font-bold text-blue-600">
+                <p className="text-xl font-semibold text-gray-900">
                   {inspectionResults.length ? `${percentOf(passCount, inspectionResults.length)}%` : '—'}
                 </p>
               </div>
             </div>
 
             {/* Full Inspection Table */}
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-3">
+            <div className="bg-white dark:bg-gray-800 rounded-lg p-3">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">All Inspections</h3>
+                <h3 className="text-sm font-semibold text-gray-900 dark:text-white">All Inspections</h3>
                 <div className="flex items-center gap-2">
                   <label className="flex items-center gap-2 px-3 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg text-sm">
                     <Filter className="w-4 h-4" />
@@ -906,25 +900,25 @@ export function QualityControlDashboard({
                 </div>
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full">
+                <DataGrid emptyText={null}>
                   <thead>
-                    <tr className="text-left text-sm text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700">
-                      <th className="pb-3 font-medium">Part Number</th>
-                      <th className="pb-3 font-medium">Batch ID</th>
-                      <th className="pb-3 font-medium">Status</th>
-                      <th className="pb-3 font-medium">Inspector</th>
-                      <th className="pb-3 font-medium">Time</th>
-                      <th className="pb-3 font-medium">Measurements</th>
-                      <th className="pb-3 font-medium">Defects</th>
+                    <tr className="text-gray-500 dark:text-gray-400 dark:border-gray-700">
+                      <th className="pb-3">Part Number</th>
+                      <th className="pb-3">Batch ID</th>
+                      <th className="pb-3">Status</th>
+                      <th className="pb-3">Inspector</th>
+                      <th className="pb-3">Time</th>
+                      <th className="pb-3">Measurements</th>
+                      <th className="pb-3">Defects</th>
                     </tr>
                   </thead>
                   <tbody>
                     {inspectionResults.filter(r => inspectionFilter === 'all' || r.status === inspectionFilter).map(result => (
-                      <tr key={result.id} className="border-b border-gray-100 dark:border-gray-700/50 hover:bg-gray-50 dark:hover:bg-gray-700/50">
-                        <td className="py-3 font-medium text-gray-900 dark:text-white">{result.partNumber}</td>
-                        <td className="py-3 text-gray-600 dark:text-gray-400">{result.batchId}</td>
-                        <td className="py-3">
-                          <span className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold ${
+                      <tr key={result.id} className="dark:border-gray-700/50 dark:hover:bg-gray-700/50">
+                        <td className="font-medium text-gray-900 dark:text-white">{result.partNumber}</td>
+                        <td className="text-gray-600 dark:text-gray-400">{result.batchId}</td>
+                        <td>
+                          <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-semibold ${
                             result.status === 'pass' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
                             result.status === 'fail' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' :
                             'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'
@@ -935,11 +929,11 @@ export function QualityControlDashboard({
                             {(result.status ?? '').toUpperCase()}
                           </span>
                         </td>
-                        <td className="py-3 text-gray-600 dark:text-gray-400">{result.inspector}</td>
-                        <td className="py-3 text-gray-600 dark:text-gray-400">
+                        <td className="text-gray-600 dark:text-gray-400">{result.inspector}</td>
+                        <td className="text-gray-600 dark:text-gray-400">
                           {(result.timestamp ?? 0).toLocaleString()}
                         </td>
-                        <td className="py-3">
+                        <td>
                           <div className="flex flex-wrap gap-1">
                             {(result.measurements ?? []).map(m => {
                               const inSpec = m.value >= m.spec.min && m.value <= m.spec.max;
@@ -959,7 +953,7 @@ export function QualityControlDashboard({
                             })}
                           </div>
                         </td>
-                        <td className="py-3 text-gray-600 dark:text-gray-400">
+                        <td className="text-gray-600 dark:text-gray-400">
                           {(result.defects ?? []).length > 0 ? (
                             <span className="text-red-600 dark:text-red-400">{(result.defects ?? []).join(', ')}</span>
                           ) : (
@@ -969,7 +963,7 @@ export function QualityControlDashboard({
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
             </div>
           </div>

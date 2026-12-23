@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { CornerUpLeft, User, Calendar, CheckCircle, AlertTriangle, XCircle, X } from 'lucide-react';
@@ -224,52 +225,52 @@ export default function Page() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900">Asset Returns</h1>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Asset Returns</h1>
         <p className="text-sm text-gray-600 mt-1">Manage asset returns and inspections</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading returns…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-          <p className="text-sm font-medium text-blue-600">Total Returns</p>
-          <p className="text-2xl font-bold text-blue-900 mt-1">{stats.total}</p>
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Total Returns</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
         </div>
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
-          <p className="text-sm font-medium text-yellow-600">Pending Inspection</p>
-          <p className="text-2xl font-bold text-yellow-900 mt-1">{stats.pending}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Pending Inspection</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.pending}</p>
         </div>
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
-          <p className="text-sm font-medium text-green-600">Accepted</p>
-          <p className="text-2xl font-bold text-green-900 mt-1">{stats.accepted}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Accepted</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.accepted}</p>
         </div>
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
-          <p className="text-sm font-medium text-orange-600">Repair Needed</p>
-          <p className="text-2xl font-bold text-orange-900 mt-1">{stats.repair}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Repair Needed</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.repair}</p>
         </div>
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
-          <p className="text-sm font-medium text-red-600">Rejected</p>
-          <p className="text-2xl font-bold text-red-900 mt-1">{stats.rejected}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Rejected</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.rejected}</p>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-            <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Status</option>
               <option value="pending_inspection">Pending Inspection</option>
               <option value="inspected">Inspected</option>
@@ -280,7 +281,7 @@ export default function Page() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Condition</label>
-            <select value={selectedCondition} onChange={(e) => setSelectedCondition(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select value={selectedCondition} onChange={(e) => setSelectedCondition(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Conditions</option>
               <option value="excellent">Excellent</option>
               <option value="good">Good</option>
@@ -290,9 +291,9 @@ export default function Page() {
             </select>
           </div>
           <div className="flex items-end">
-            <button onClick={() => setShowForm(true)} className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
+            <Button onClick={() => setShowForm(true)} className="w-full">
               Process Return
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -303,20 +304,20 @@ export default function Page() {
           const daysAssigned = Math.floor((new Date(returnItem.returnDate).getTime() - new Date(returnItem.assignedDate).getTime()) / (1000 * 60 * 60 * 24));
 
           return (
-            <div key={returnItem.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+            <div key={returnItem.id} className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <div className="h-12 w-12 bg-orange-50 rounded-lg flex items-center justify-center">
-                      <CornerUpLeft className="h-6 w-6 text-orange-600" />
+                    <div className="flex-shrink-0 text-gray-400">
+                      <CornerUpLeft className="h-4 w-4" />
                     </div>
                     <div>
-                      <h3 className="text-lg font-bold text-gray-900">{returnItem.assetType}</h3>
+                      <h3 className="text-sm font-semibold text-gray-900">{returnItem.assetType}</h3>
                       <p className="text-sm text-gray-600">{returnItem.assetTag} • {returnItem.returnId}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[returnItem.status]}`}>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[returnItem.status]}`}>
                       {(returnItem.status ?? '').split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
                     </span>
                     <span className={`px-2 py-1 text-xs font-semibold rounded ${conditionColors[returnItem.condition]}`}>
@@ -329,15 +330,15 @@ export default function Page() {
                 </div>
                 {returnItem.damageCharges && (
                   <div className="text-right">
-                    <p className="text-xs text-red-500 uppercase font-medium mb-1">Damage Charges</p>
-                    <p className="text-2xl font-bold text-red-600">₹{(returnItem.damageCharges ?? 0).toLocaleString('en-IN')}</p>
+                    <p className="text-xs text-red-500 font-medium mb-1">Damage Charges</p>
+                    <p className="text-xl font-semibold text-red-600">₹{(returnItem.damageCharges ?? 0).toLocaleString('en-IN')}</p>
                   </div>
                 )}
               </div>
 
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2 py-4 border-y border-gray-200">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2 py-3 border-y border-gray-200">
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Returned By</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Returned By</p>
                   <p className="text-sm font-semibold text-gray-900 flex items-center gap-1">
                     <User className="h-4 w-4 text-gray-500" />
                     {returnItem.returnedBy}
@@ -345,27 +346,27 @@ export default function Page() {
                   <p className="text-xs text-gray-600">{returnItem.employeeCode} • {returnItem.department}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Assigned Date</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Assigned Date</p>
                   <p className="text-sm font-semibold text-gray-900 flex items-center gap-1">
                     <Calendar className="h-4 w-4 text-gray-500" />
                     {dateText(returnItem.assignedDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Return Date</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Return Date</p>
                   <p className="text-sm font-semibold text-gray-900">
                     {dateText(returnItem.returnDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Usage Period</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Usage Period</p>
                   <p className="text-sm font-semibold text-gray-900">{daysAssigned} days</p>
                 </div>
               </div>
 
               <div className="mb-2">
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-xs text-gray-500 uppercase font-medium">Accessories</p>
+                  <p className="text-xs text-gray-500 font-medium">Accessories</p>
                   {allAccessoriesReturned ? (
                     <span className="text-xs font-semibold text-green-600 flex items-center gap-1">
                       <CheckCircle className="h-3 w-3" />
@@ -432,7 +433,7 @@ export default function Page() {
                 <div className="bg-red-50 rounded-lg p-3 mb-2 border border-red-200">
                   <div className="flex items-center gap-2 mb-1">
                     <AlertTriangle className="h-4 w-4 text-red-600" />
-                    <p className="text-xs text-red-700 uppercase font-medium">Missing Accessories</p>
+                    <p className="text-xs text-red-700 font-medium">Missing Accessories</p>
                   </div>
                   <p className="text-sm text-red-900">
                     {(returnItem.accessories ?? []).filter(acc => !acc.returned).map(acc => acc.item).join(', ')} not returned.
@@ -442,27 +443,27 @@ export default function Page() {
               )}
 
               <div className="flex gap-2">
-                <button onClick={() => setDetailReturn(returnItem)} className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">
+                <Button variant="outline" onClick={() => setDetailReturn(returnItem)}>
                   View Details
-                </button>
+                </Button>
                 {returnItem.status === 'pending_inspection' && (
                   <>
-                    <button onClick={() => applyTransition(returnItem, 'inspected')} disabled={transitioningId === returnItem.id} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm disabled:opacity-50">
+                    <Button onClick={() => applyTransition(returnItem, 'inspected')} disabled={transitioningId === returnItem.id}>
                       Start Inspection
-                    </button>
+                    </Button>
                   </>
                 )}
                 {returnItem.status === 'inspected' && (
                   <>
-                    <button onClick={() => applyTransition(returnItem, 'accepted')} disabled={transitioningId === returnItem.id} className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium text-sm disabled:opacity-50">
+                    <Button onClick={() => applyTransition(returnItem, 'accepted')} disabled={transitioningId === returnItem.id}>
                       Accept Return
-                    </button>
-                    <button onClick={() => applyTransition(returnItem, 'repair_needed')} disabled={transitioningId === returnItem.id} className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 font-medium text-sm disabled:opacity-50">
+                    </Button>
+                    <Button onClick={() => applyTransition(returnItem, 'repair_needed')} disabled={transitioningId === returnItem.id}>
                       Mark for Repair
-                    </button>
-                    <button onClick={() => applyTransition(returnItem, 'rejected')} disabled={transitioningId === returnItem.id} className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium text-sm disabled:opacity-50">
+                    </Button>
+                    <Button variant="destructive" onClick={() => applyTransition(returnItem, 'rejected')} disabled={transitioningId === returnItem.id}>
                       Reject
-                    </button>
+                    </Button>
                   </>
                 )}
               </div>
@@ -472,107 +473,107 @@ export default function Page() {
       </div>
 
       {detailReturn && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl max-w-2xl max-h-[90vh] overflow-y-auto w-full">
-            <div className="bg-gradient-to-r from-orange-600 to-orange-700 px-4 py-3 flex items-center justify-between rounded-t-xl">
-              <h2 className="text-lg font-bold text-white">Return Details</h2>
-              <button onClick={() => setDetailReturn(null)} className="text-white hover:text-orange-100">
-                <X className="h-5 w-5" />
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg max-w-2xl max-h-[90vh] overflow-y-auto w-full">
+            <div className="px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
+              <h2 className="text-base font-semibold text-gray-900">Return Details</h2>
+              <button onClick={() => setDetailReturn(null)} className="text-gray-900 hover:text-gray-600">
+                <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="p-4">
-              <div className="grid grid-cols-2 gap-3 text-sm">
+            <div className="p-3">
+              <div className="grid grid-cols-2 gap-2 text-sm">
                 <div>
-                  <p className="text-xs text-gray-500 uppercase">Asset Type</p>
+                  <p className="text-xs text-gray-500">Asset Type</p>
                   <p className="font-semibold text-gray-900">{detailReturn.assetType}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase">Asset Tag</p>
+                  <p className="text-xs text-gray-500">Asset Tag</p>
                   <p className="font-semibold text-gray-900">{detailReturn.assetTag}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase">Return ID</p>
+                  <p className="text-xs text-gray-500">Return ID</p>
                   <p className="font-semibold text-gray-900">{detailReturn.returnId}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase">Returned By</p>
+                  <p className="text-xs text-gray-500">Returned By</p>
                   <p className="font-semibold text-gray-900">{detailReturn.returnedBy}</p>
                   <p className="text-xs text-gray-600">{detailReturn.employeeCode} • {detailReturn.department}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase">Return Reason</p>
+                  <p className="text-xs text-gray-500">Return Reason</p>
                   <p className="font-semibold text-gray-900">{reasonLabels[detailReturn.returnReason]}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase">Condition</p>
+                  <p className="text-xs text-gray-500">Condition</p>
                   <p className="font-semibold text-gray-900">{(detailReturn.condition ?? '').charAt(0).toUpperCase() + (detailReturn.condition ?? '').slice(1)}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase">Status</p>
+                  <p className="text-xs text-gray-500">Status</p>
                   <p className="font-semibold text-gray-900">{(detailReturn.status ?? '').split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase">Assigned Date</p>
+                  <p className="text-xs text-gray-500">Assigned Date</p>
                   <p className="font-semibold text-gray-900">{detailReturn.assignedDate}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase">Return Date</p>
+                  <p className="text-xs text-gray-500">Return Date</p>
                   <p className="font-semibold text-gray-900">{detailReturn.returnDate}</p>
                 </div>
                 {detailReturn.inspectedBy && (
                   <div>
-                    <p className="text-xs text-gray-500 uppercase">Inspected By</p>
+                    <p className="text-xs text-gray-500">Inspected By</p>
                     <p className="font-semibold text-gray-900">{detailReturn.inspectedBy}</p>
                   </div>
                 )}
                 {detailReturn.inspectionNotes && (
                   <div className="col-span-2">
-                    <p className="text-xs text-gray-500 uppercase">Inspection Notes</p>
+                    <p className="text-xs text-gray-500">Inspection Notes</p>
                     <p className="font-semibold text-gray-900">{detailReturn.inspectionNotes}</p>
                   </div>
                 )}
                 {detailReturn.damageCharges != null && (
                   <div>
-                    <p className="text-xs text-gray-500 uppercase">Damage Charges</p>
+                    <p className="text-xs text-gray-500">Damage Charges</p>
                     <p className="font-semibold text-red-600">₹{(detailReturn.damageCharges ?? 0).toLocaleString('en-IN')}</p>
                   </div>
                 )}
               </div>
-              <button onClick={() => setDetailReturn(null)} className="w-full mt-4 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 font-medium text-sm">
+              <Button variant="outline" onClick={() => setDetailReturn(null)} className="w-full mt-3">
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         </div>
       )}
 
       {showForm && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl max-w-2xl max-h-[90vh] overflow-y-auto w-full">
-            <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-4 py-3 flex items-center justify-between rounded-t-xl">
-              <h2 className="text-lg font-bold text-white">Process Asset Return</h2>
-              <button onClick={() => setShowForm(false)} className="text-white hover:text-blue-100">
-                <X className="h-5 w-5" />
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg max-w-2xl max-h-[90vh] overflow-y-auto w-full">
+            <div className="px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
+              <h2 className="text-base font-semibold text-gray-900">Process Asset Return</h2>
+              <button onClick={() => setShowForm(false)} className="text-gray-900 hover:text-gray-600">
+                <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="p-4">
+            <div className="p-3">
               {submitError && (
-                <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                   {submitError}
                 </div>
               )}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Asset Tag</label>
-                  <input value={form.assetTag} onChange={(e) => setForm({ ...form, assetTag: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input value={form.assetTag} onChange={(e) => setForm({ ...form, assetTag: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Asset Type</label>
-                  <input value={form.assetType} onChange={(e) => setForm({ ...form, assetType: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input value={form.assetType} onChange={(e) => setForm({ ...form, assetType: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Asset Category</label>
-                  <select value={form.assetCategory} onChange={(e) => setForm({ ...form, assetCategory: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <select value={form.assetCategory} onChange={(e) => setForm({ ...form, assetCategory: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                     <option value="laptop">Laptop</option>
                     <option value="desktop">Desktop</option>
                     <option value="mobile">Mobile</option>
@@ -585,27 +586,27 @@ export default function Page() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Returned By</label>
-                  <input value={form.returnedBy} onChange={(e) => setForm({ ...form, returnedBy: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input value={form.returnedBy} onChange={(e) => setForm({ ...form, returnedBy: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Employee Code</label>
-                  <input value={form.employeeCode} onChange={(e) => setForm({ ...form, employeeCode: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input value={form.employeeCode} onChange={(e) => setForm({ ...form, employeeCode: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>
-                  <input value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Assigned Date</label>
-                  <input type="date" value={form.assignedDate} onChange={(e) => setForm({ ...form, assignedDate: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input type="date" value={form.assignedDate} onChange={(e) => setForm({ ...form, assignedDate: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Return Date</label>
-                  <input type="date" value={form.returnDate} onChange={(e) => setForm({ ...form, returnDate: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input type="date" value={form.returnDate} onChange={(e) => setForm({ ...form, returnDate: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Return Reason</label>
-                  <select value={form.returnReason} onChange={(e) => setForm({ ...form, returnReason: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <select value={form.returnReason} onChange={(e) => setForm({ ...form, returnReason: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                     <option value="resignation">Resignation</option>
                     <option value="transfer">Department Transfer</option>
                     <option value="upgrade">Equipment Upgrade</option>
@@ -616,7 +617,7 @@ export default function Page() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Condition</label>
-                  <select value={form.condition} onChange={(e) => setForm({ ...form, condition: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <select value={form.condition} onChange={(e) => setForm({ ...form, condition: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                     <option value="excellent">Excellent</option>
                     <option value="good">Good</option>
                     <option value="fair">Fair</option>
@@ -625,13 +626,13 @@ export default function Page() {
                   </select>
                 </div>
               </div>
-              <div className="flex gap-2 mt-4">
-                <button onClick={handleSubmit} disabled={isSubmitting} className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm disabled:opacity-60">
+              <div className="flex gap-2 mt-3">
+                <Button onClick={handleSubmit} disabled={isSubmitting} className="flex-1">
                   {isSubmitting ? 'Processing…' : 'Process Return'}
-                </button>
-                <button onClick={() => setShowForm(false)} className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 font-medium text-sm">
+                </Button>
+                <Button variant="outline" onClick={() => setShowForm(false)}>
                   Cancel
-                </button>
+                </Button>
               </div>
             </div>
           </div>

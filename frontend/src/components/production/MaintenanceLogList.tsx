@@ -1,8 +1,9 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect, useCallback } from 'react';
-import { Wrench, Plus, History, CheckCircle, AlertTriangle, Clock, ChevronRight } from 'lucide-react';
+import { Plus, History, CheckCircle, AlertTriangle, Clock, ChevronRight } from 'lucide-react';
 import { workCenterService } from '@/services/work-center.service';
 
 interface MaintenanceLog {
@@ -105,49 +106,49 @@ export const MaintenanceLogList: React.FC<MaintenanceLogListProps> = ({ workCent
     };
 
     return (
-        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-            <div className="px-4 py-3 bg-gray-50 border-b border-gray-200 flex items-center justify-between">
-                <h3 className="font-bold text-gray-900 flex items-center gap-2 text-sm uppercase tracking-wider">
-                    <Wrench className="w-4 h-4 text-orange-600" />
+        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+            <div className="px-3 py-2 bg-gray-50 border-b border-gray-200 flex items-center justify-between">
+                <h3 className="font-semibold text-gray-900 flex items-center gap-2 text-sm capitalize">
                     Maintenance History
                 </h3>
                 {logs.length > 5 && (
-                    <button
+                    <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => setShowAll((v) => !v)}
-                        className="text-xs px-2 py-1 bg-white border border-gray-300 rounded hover:bg-gray-50 font-semibold transition-colors"
                     >
                         {showAll ? 'Show Recent' : `View All (${logs.length})`}
-                    </button>
+                    </Button>
                 )}
             </div>
 
-            {error && <div className="px-4 py-2 text-xs text-red-700 bg-red-50 border-b border-red-100">{error}</div>}
+            {error && <div className="px-3 py-2 text-xs text-red-700 bg-red-50 border-b border-red-100">{error}</div>}
             <div className="divide-y divide-gray-100">
                 {loading ? (
-                    <div className="p-4 text-center text-sm text-gray-500">Loading history...</div>
+                    <div className="p-3 text-center text-sm text-gray-500">Loading history...</div>
                 ) : logs.length === 0 ? (
-                    <div className="p-4 text-center text-sm text-gray-500">No maintenance logs found</div>
+                    <div className="p-3 text-center text-sm text-gray-500">No maintenance logs found</div>
                 ) : (
                     visibleLogs.map((log) => (
                         <div key={log.id} className="p-3 hover:bg-gray-50 transition-colors cursor-pointer group">
                             <div className="flex items-start justify-between mb-1">
                                 <div className="flex items-center gap-2">
-                                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${getStatusColor(log.status)} flex items-center gap-1`}>
+                                    <span className={`px-1.5 py-0.5 rounded text-xs font-semibold uppercase ${getStatusColor(log.status)} flex items-center gap-1`}>
                                         {getStatusIcon(log.status)}
                                         {log.status}
                                     </span>
-                                    <span className="text-xs font-bold text-gray-900">{log.maintenanceType}</span>
+                                    <span className="text-xs font-semibold text-gray-900">{log.maintenanceType}</span>
                                 </div>
-                                <span className="text-[10px] font-medium text-gray-400">
+                                <span className="text-xs font-medium text-gray-400">
                                     {dateText(log.scheduledDate)}
                                 </span>
                             </div>
                             <p className="text-xs text-gray-600 line-clamp-1 mb-2">{log.description}</p>
                             <div className="flex items-center justify-between">
-                                <div className="text-[10px] text-gray-500">
+                                <div className="text-xs text-gray-500">
                                     By: <span className="font-semibold text-gray-700">{log.performedBy || 'System'}</span>
                                 </div>
-                                <div className="text-[10px] text-orange-600 font-bold">
+                                <div className="text-xs text-orange-600 font-semibold">
                                     Cost: ₹{(log.cost ?? 0).toLocaleString()}
                                 </div>
                             </div>
@@ -162,26 +163,26 @@ export const MaintenanceLogList: React.FC<MaintenanceLogListProps> = ({ workCent
             {formOpen && (
                 <form onSubmit={handleSubmit} className="p-3 border-t border-gray-200 space-y-2 text-xs">
                     <div className="grid grid-cols-2 gap-2">
-                        <select value={form.maintenanceType} onChange={(e) => setForm({ ...form, maintenanceType: e.target.value })} className="border border-gray-300 rounded px-2 py-1">
+                        <select value={form.maintenanceType} onChange={(e) => setForm({ ...form, maintenanceType: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm">
                             {['Preventive', 'Breakdown', 'Corrective', 'Predictive', 'Calibration'].map((t) => <option key={t}>{t}</option>)}
                         </select>
-                        <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="border border-gray-300 rounded px-2 py-1">
+                        <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm">
                             {['Scheduled', 'In Progress', 'Completed'].map((t) => <option key={t}>{t}</option>)}
                         </select>
-                        <input type="date" value={form.scheduledDate} onChange={(e) => setForm({ ...form, scheduledDate: e.target.value })} className="border border-gray-300 rounded px-2 py-1" required />
-                        <input type="number" min="0" step="0.01" placeholder="Cost" value={form.cost} onChange={(e) => setForm({ ...form, cost: e.target.value })} className="border border-gray-300 rounded px-2 py-1" />
+                        <input type="date" value={form.scheduledDate} onChange={(e) => setForm({ ...form, scheduledDate: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm" required />
+                        <input type="number" min="0" step="0.01" placeholder="Cost" value={form.cost} onChange={(e) => setForm({ ...form, cost: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm" />
                     </div>
-                    <input placeholder="Performed by" value={form.performedBy} onChange={(e) => setForm({ ...form, performedBy: e.target.value })} className="w-full border border-gray-300 rounded px-2 py-1" />
-                    <textarea placeholder="What was done / needs doing" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="w-full border border-gray-300 rounded px-2 py-1" rows={2} required />
+                    <input placeholder="Performed by" value={form.performedBy} onChange={(e) => setForm({ ...form, performedBy: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
+                    <textarea placeholder="What was done / needs doing" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" rows={2} required />
                     <div className="flex justify-end gap-2">
-                        <button type="button" onClick={() => setFormOpen(false)} className="px-3 py-1 border border-gray-300 rounded">Cancel</button>
-                        <button type="submit" disabled={saving} className="px-3 py-1 bg-orange-600 text-white rounded disabled:opacity-60">{saving ? 'Saving…' : 'Save'}</button>
+                        <Button variant="outline" size="sm" type="button" onClick={() => setFormOpen(false)}>Cancel</Button>
+                        <Button size="sm" type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save'}</Button>
                     </div>
                 </form>
             )}
 
             <div className="p-3 bg-orange-50/50">
-                <button onClick={() => setFormOpen((v) => !v)} className="w-full py-2 bg-white border border-orange-200 rounded-lg text-orange-600 text-xs font-bold hover:bg-orange-50 transition-colors shadow-sm flex items-center justify-center gap-2">
+                <button onClick={() => setFormOpen((v) => !v)} className="w-full py-2 bg-white border border-orange-200 rounded-lg text-orange-600 text-xs font-semibold hover:bg-orange-50 transition-colors flex items-center justify-center gap-2">
                     <Plus className="w-3 h-3" />
                     Log Maintenance
                 </button>

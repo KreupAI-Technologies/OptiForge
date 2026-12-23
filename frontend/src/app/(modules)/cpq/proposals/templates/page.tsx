@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { FileText, Search, Download, Plus, Eye, Edit, Copy, Star, ToggleLeft, ToggleRight, Layers, TrendingUp, Trash2, X } from 'lucide-react'
@@ -55,25 +56,25 @@ export default function CPQProposalsTemplatesPage() {
   }
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       <Notice notice={notice} onClose={() => setNotice(null)} />
-      <div className="mb-3 flex justify-end gap-3">
-        <button
+      <div className="mb-2 flex justify-end gap-3">
+        <Button
+          variant="outline"
           onClick={() => exportToCsv('proposal-templates', shown.map((t) => ({ name: t.name, category: t.category ?? '', sections: t.sections?.length ?? 0, usage: t.usageCount, default: t.isDefault, active: t.isActive, updated: t.updatedAt })))}
           disabled={!shown.length}
-          className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2 disabled:opacity-50"
         >
-          <Download className="h-4 w-4" /> Export
-        </button>
-        <button onClick={() => setDialog({ kind: 'edit', template: { isActive: true, sections: [] } })} className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2">
-          <Plus className="h-4 w-4" /> Create Template
-        </button>
+          <Download /> Export
+        </Button>
+        <Button onClick={() => setDialog({ kind: 'edit', template: { isActive: true, sections: [] } })}>
+          <Plus /> Create Template
+        </Button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-3">
-        <Stat label="Templates" value={templates.length} icon={<FileText className="h-8 w-8 text-blue-600" />} />
-        <Stat label="Active" value={templates.filter((t) => t.isActive).length} icon={<Layers className="h-8 w-8 text-green-600" />} />
-        <Stat label="Proposals built" value={templates.reduce((s, t) => s + Number(t.usageCount || 0), 0)} icon={<TrendingUp className="h-8 w-8 text-purple-600" />} />
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
+        <Stat label="Templates" value={templates.length} icon={<FileText className="h-5 w-5 text-blue-600" />} />
+        <Stat label="Active" value={templates.filter((t) => t.isActive).length} icon={<Layers className="h-5 w-5 text-green-600" />} />
+        <Stat label="Proposals built" value={templates.reduce((s, t) => s + Number(t.usageCount || 0), 0)} icon={<TrendingUp className="h-5 w-5 text-purple-600" />} />
       </div>
 
       <div className="mb-3 flex flex-wrap gap-2">
@@ -84,15 +85,15 @@ export default function CPQProposalsTemplatesPage() {
         <Tab active={defaultsOnly} onClick={() => setDefaultsOnly((v) => !v)}>Default ({templates.filter((t) => t.isDefault).length})</Tab>
         <div className="relative ml-auto w-full md:w-72">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search templates…" className="w-full pl-9 pr-3 py-1.5 border border-gray-300 rounded-lg text-sm" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search templates…" className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm" />
         </div>
       </div>
 
       {loading && <p className="text-sm text-gray-500">Loading templates…</p>}
-      {!loading && !shown.length && <p className="rounded-lg border bg-gray-50 p-4 text-sm text-gray-600">No proposal templates found.</p>}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+      {!loading && !shown.length && <p className="rounded-lg border bg-gray-50 p-3 text-sm text-gray-600">No proposal templates found.</p>}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">
         {shown.map((t) => (
-          <div key={t.id} className={`bg-white rounded-lg border border-gray-200 p-4 ${t.isActive ? '' : 'opacity-60'}`}>
+          <div key={t.id} className={`bg-white rounded-lg border border-gray-200 p-3 ${t.isActive ? '' : 'opacity-60'}`}>
             <div className="flex items-start justify-between">
               <div>
                 <h3 className="font-semibold text-gray-900">{t.name}</h3>
@@ -103,15 +104,14 @@ export default function CPQProposalsTemplatesPage() {
             {t.description && <p className="mt-2 text-sm text-gray-600 line-clamp-2">{t.description}</p>}
             <p className="mt-2 text-xs text-gray-500">{t.sections?.length ?? 0} sections · used {t.usageCount}× · updated {day(t.updatedAt)}</p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <button onClick={() => router.push(`/cpq/proposals/builder?templateId=${t.id}`)} disabled={!t.isActive} className="px-3 py-1.5 text-sm rounded-lg bg-blue-600 text-white disabled:opacity-50">Use Template</button>
-              <button onClick={() => setDialog({ kind: 'preview', template: t })} className="p-1.5 rounded-lg border border-gray-300" aria-label="Preview" title="Preview"><Eye className="h-4 w-4" /></button>
-              <button onClick={() => setDialog({ kind: 'edit', template: t })} className="p-1.5 rounded-lg border border-gray-300" aria-label="Edit" title="Edit"><Edit className="h-4 w-4" /></button>
-              <button onClick={() => setDialog({ kind: 'edit', template: { name: `${t.name} (copy)`, description: t.description, category: t.category, sections: t.sections, defaultCoverLetter: t.defaultCoverLetter, defaultFooter: t.defaultFooter, isActive: true } })}
-                className="p-1.5 rounded-lg border border-gray-300" aria-label="Duplicate" title="Duplicate"><Copy className="h-4 w-4" /></button>
-              <button onClick={() => toggleActive(t)} className="p-1.5 rounded-lg border border-gray-300" aria-label={t.isActive ? 'Deactivate' : 'Activate'} title={t.isActive ? 'Deactivate' : 'Activate'}>
+              <Button size="sm" onClick={() => router.push(`/cpq/proposals/builder?templateId=${t.id}`)} disabled={!t.isActive}>Use Template</Button>
+              <Button variant="ghost" size="icon" onClick={() => setDialog({ kind: 'preview', template: t })} aria-label="Preview" title="Preview"><Eye /></Button>
+              <Button variant="ghost" size="icon" onClick={() => setDialog({ kind: 'edit', template: t })} aria-label="Edit" title="Edit"><Edit /></Button>
+              <Button variant="ghost" size="icon" onClick={() => setDialog({ kind: 'edit', template: { name: `${t.name} (copy)`, description: t.description, category: t.category, sections: t.sections, defaultCoverLetter: t.defaultCoverLetter, defaultFooter: t.defaultFooter, isActive: true } })} aria-label="Duplicate" title="Duplicate"><Copy /></Button>
+              <Button variant="outline" onClick={() => toggleActive(t)} aria-label={t.isActive ? 'Deactivate' : 'Activate'} title={t.isActive ? 'Deactivate' : 'Activate'}>
                 {t.isActive ? <ToggleRight className="h-4 w-4 text-green-600" /> : <ToggleLeft className="h-4 w-4" />}
-              </button>
-              <button onClick={() => setDialog({ kind: 'delete', template: t })} className="p-1.5 rounded-lg border border-red-200 text-red-600" aria-label="Delete" title="Delete"><Trash2 className="h-4 w-4" /></button>
+              </Button>
+              <Button variant="ghost" size="icon" onClick={() => setDialog({ kind: 'delete', template: t })} className="text-red-700" aria-label="Delete" title="Delete"><Trash2 /></Button>
             </div>
           </div>
         ))}
@@ -172,7 +172,7 @@ function TemplateDialog({ template, onClose, onSaved }: { template: Partial<Prop
       </div>
       <label className="block text-sm font-medium text-gray-700">Description<textarea rows={2} className={inputCls} value={form.description ?? ''} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
       <label className="block text-sm font-medium text-gray-700">Default cover letter<textarea rows={3} className={inputCls} value={form.defaultCoverLetter ?? ''} onChange={(e) => setForm({ ...form, defaultCoverLetter: e.target.value })} /></label>
-      <div className="flex gap-4 text-sm">
+      <div className="flex gap-3 text-sm">
         <label className="flex items-center gap-2"><input type="checkbox" checked={form.isDefault ?? false} onChange={(e) => setForm({ ...form, isDefault: e.target.checked })} /> Default template</label>
         <label className="flex items-center gap-2"><input type="checkbox" checked={form.isActive ?? true} onChange={(e) => setForm({ ...form, isActive: e.target.checked })} /> Active</label>
       </div>
@@ -187,11 +187,11 @@ function TemplateDialog({ template, onClose, onSaved }: { template: Partial<Prop
         {sections.map((s, i) => (
           <div key={s.sectionId} className="mt-2 rounded-lg border p-2 space-y-1">
             <div className="flex gap-2 items-center">
-              <input className="flex-1 border rounded px-2 py-1 text-sm" placeholder="Title" value={s.title} onChange={(e) => setSections(sections.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} />
+              <input className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm" placeholder="Title" value={s.title} onChange={(e) => setSections(sections.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} />
               <label className="text-xs flex items-center gap-1"><input type="checkbox" checked={s.isRequired} onChange={(e) => setSections(sections.map((x, j) => (j === i ? { ...x, isRequired: e.target.checked } : x)))} /> required</label>
               <button type="button" aria-label="Remove section" className="text-red-600" onClick={() => setSections(sections.filter((_, j) => j !== i))}><X className="h-4 w-4" /></button>
             </div>
-            <textarea rows={3} className="w-full border rounded px-2 py-1 text-sm" placeholder="Default content" value={s.defaultContent} onChange={(e) => setSections(sections.map((x, j) => (j === i ? { ...x, defaultContent: e.target.value } : x)))} />
+            <textarea rows={3} className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" placeholder="Default content" value={s.defaultContent} onChange={(e) => setSections(sections.map((x, j) => (j === i ? { ...x, defaultContent: e.target.value } : x)))} />
           </div>
         ))}
       </div>
@@ -207,8 +207,8 @@ function Tab({ active, onClick, children }: { active: boolean; onClick: () => vo
 
 function Stat({ label, value, icon }: { label: string; value: number; icon: React.ReactNode }) {
   return (
-    <div className="bg-white rounded-lg p-4 border border-gray-200 flex items-center justify-between">
-      <div><p className="text-sm text-gray-600">{label}</p><p className="text-2xl font-bold text-gray-900">{value}</p></div>
+    <div className="bg-white rounded-lg p-3 border border-gray-200 flex items-center justify-between">
+      <div><p className="text-sm text-gray-600">{label}</p><p className="text-xl font-semibold text-gray-900">{value}</p></div>
       {icon}
     </div>
   )

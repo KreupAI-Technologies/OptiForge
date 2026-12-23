@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { Plus, Trash2, Play } from 'lucide-react';
 import { Shell } from '@/components/sales/DialogShell';
@@ -306,14 +307,16 @@ export function ReportBuilderDialog({ report, createdBy, onClose, onSaved }: Rep
                 />
               )}
               {metrics.length > 1 && (
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon"
                   type="button"
                   aria-label="Remove metric"
                   onClick={() => setMetrics(metrics.filter((_, j) => j !== i))}
-                  className="p-2 text-red-600 hover:bg-red-50 rounded"
+                  className="text-red-700"
                 >
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                  <Trash2 />
+                </Button>
               )}
             </div>
           ))}
@@ -361,28 +364,31 @@ export function ReportBuilderDialog({ report, createdBy, onClose, onSaved }: Rep
                   onChange={(e) => setFilters(filters.map((x, j) => (j === i ? { ...x, value: e.target.value } : x)))}
                 />
               )}
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 type="button"
                 aria-label="Remove filter"
                 onClick={() => setFilters(filters.filter((_, j) => j !== i))}
-                className="p-2 text-red-600 hover:bg-red-50 rounded"
+                className="text-red-700"
               >
-                <Trash2 className="h-4 w-4" />
-              </button>
+                <Trash2 />
+              </Button>
             </div>
           ))}
         </div>
       </div>
 
       <div className="border-t pt-3">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           onClick={runPreview}
           disabled={previewing}
-          className="flex items-center gap-2 px-3 py-1.5 text-sm border border-blue-300 text-blue-700 rounded-lg hover:bg-blue-50 disabled:opacity-50"
         >
-          <Play className="h-4 w-4" /> {previewing ? 'Running…' : 'Preview on live data'}
-        </button>
+          <Play /> {previewing ? 'Running…' : 'Preview on live data'}
+        </Button>
         {preview && (
           <div className="mt-3">
             <ReportResultTable result={preview} />

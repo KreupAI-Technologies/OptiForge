@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import type { JSX } from 'react';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
@@ -16,22 +18,8 @@ import {
   ChevronDown,
   ChevronRight,
   IndianRupee,
-  Package,
-  Calendar,
-  Clock,
-  Percent,
-  Box,
-  ListTree,
   AlertCircle,
-  CheckCircle,
   Info,
-  ChevronUp,
-  Link2,
-  Copy,
-  Eye,
-  EyeOff,
-  Grid,
-  List,
   ArrowUp,
   ArrowDown,
   Indent,
@@ -576,20 +564,21 @@ export default function BOMEditPage() {
     const isSearching = showItemSearch === component.id;
 
     const rows: JSX.Element[] = [
-      <tr key={component.id} className="hover:bg-gray-50 border-b border-gray-200">
-        <td className="px-3 py-2">
+      <tr key={component.id}>
+        <td>
           <div className="flex items-center space-x-2" style={{ paddingLeft: `${component.level * 24}px` }}>
             {hasChildren ? (
-              <button
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={() => toggleComponent(component.id)}
-                className="p-0.5 hover:bg-gray-200 rounded"
               >
                 {isExpanded ? (
                   <ChevronDown className="h-4 w-4 text-gray-600" />
                 ) : (
                   <ChevronRight className="h-4 w-4 text-gray-600" />
                 )}
-              </button>
+              </Button>
             ) : (
               <span className="w-5"></span>
             )}
@@ -598,12 +587,12 @@ export default function BOMEditPage() {
             </span>
           </div>
         </td>
-        <td className="px-3 py-2">
+        <td>
           <div className="relative">
             {!component.itemCode ? (
               <button
                 onClick={() => setShowItemSearch(component.id)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-left text-sm text-gray-500 hover:bg-gray-50 flex items-center justify-between"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-left text-gray-500 hover:bg-gray-50 flex items-center justify-between"
               >
                 <span>Select item...</span>
                 <Search className="h-4 w-4" />
@@ -611,27 +600,29 @@ export default function BOMEditPage() {
             ) : (
               <div className="flex items-center space-x-2">
                 <div className="flex-1">
-                  <div className="font-mono text-sm font-semibold text-gray-900">{component.itemCode}</div>
+                  <div className="font-mono font-semibold text-gray-900">{component.itemCode}</div>
                   <div className="text-xs text-gray-600">{component.itemName}</div>
                 </div>
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => setShowItemSearch(component.id)}
-                  className="p-1 hover:bg-gray-200 rounded"
+                  className="h-7 w-7"
                 >
-                  <Search className="h-4 w-4 text-gray-600" />
-                </button>
+                  <Search />
+                </Button>
               </div>
             )}
 
             {isSearching && (
-              <div className="absolute top-full left-0 mt-1 w-96 bg-white border border-gray-300 rounded-lg shadow-lg z-10 max-h-64 overflow-y-auto">
+              <div className="absolute top-full left-0 mt-1 w-96 bg-white border border-gray-300 rounded-lg shadow-xl z-10 max-h-64 overflow-y-auto">
                 <div className="p-2 border-b border-gray-200">
                   <input
                     type="text"
                     placeholder="Search items..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     autoFocus
                   />
                 </div>
@@ -648,10 +639,10 @@ export default function BOMEditPage() {
                         onClick={() => handleItemSelect(component.id, item)}
                         className="w-full px-3 py-2 text-left hover:bg-blue-50 border-b border-gray-100 last:border-0"
                       >
-                        <div className="font-mono text-sm font-semibold text-gray-900">{item.code}</div>
+                        <div className="font-mono font-semibold text-gray-900">{item.code}</div>
                         <div className="text-xs text-gray-600">{item.name}</div>
                         <div className="flex items-center space-x-2 mt-1">
-                          <span className={`px-2 py-0.5 text-xs font-semibold rounded-full ${itemTypeColors[item.type as keyof typeof itemTypeColors]}`}>
+                          <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${itemTypeColors[item.type as keyof typeof itemTypeColors]}`}>
                             {itemTypeLabels[item.type as keyof typeof itemTypeLabels]}
                           </span>
                           <span className="text-xs text-gray-500">Stock: {item.stock}</span>
@@ -660,54 +651,55 @@ export default function BOMEditPage() {
                     ))}
                 </div>
                 <div className="p-2 border-t border-gray-200 flex justify-end">
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="sm"
                     onClick={() => setShowItemSearch(null)}
-                    className="px-3 py-1 text-sm text-gray-600 hover:bg-gray-100 rounded"
                   >
                     Close
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}
           </div>
         </td>
-        <td className="px-3 py-2">
+        <td>
           <input
             type="number"
             value={component.quantity}
             onChange={(e) => handleQuantityChange(component.id, parseFloat(e.target.value) || 0)}
-            className="w-24 px-2 py-1 border border-gray-300 rounded text-sm text-center focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="h-8 w-24 text-center rounded border border-gray-300 px-2 text-sm"
             step="0.01"
             min="0"
           />
         </td>
-        <td className="px-3 py-2">
-          <span className="text-sm text-gray-700">{component.uom}</span>
+        <td>
+          <span className="text-gray-700">{component.uom}</span>
         </td>
-        <td className="px-3 py-2">
+        <td>
           <input
             type="number"
             value={component.scrapPercent}
             onChange={(e) => handleScrapPercentChange(component.id, parseFloat(e.target.value) || 0)}
-            className="w-20 px-2 py-1 border border-gray-300 rounded text-sm text-center focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="h-8 w-20 text-center rounded border border-gray-300 px-2 text-sm"
             step="0.1"
             min="0"
             max="100"
           />
         </td>
-        <td className="px-3 py-2">
-          <div className="flex items-center justify-end text-gray-900 text-sm">
+        <td>
+          <div className="flex items-center justify-end text-gray-900">
             <IndianRupee className="h-3.5 w-3.5" />
             <span>{Number(component.costPerUnit ?? 0).toFixed(2)}</span>
           </div>
         </td>
-        <td className="px-3 py-2">
-          <div className="flex items-center justify-end text-blue-900 font-semibold text-sm">
+        <td>
+          <div className="flex items-center justify-end text-gray-900 font-semibold">
             <IndianRupee className="h-4 w-4" />
             <span>{Number(component.extendedCost ?? 0).toFixed(2)}</span>
           </div>
         </td>
-        <td className="px-3 py-2">
+        <td>
           <select
             value={component.makeOrBuy}
             onChange={(e) => {
@@ -724,13 +716,13 @@ export default function BOMEditPage() {
               };
               setComponents(updateMakeOrBuy(components));
             }}
-            className="px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="make">Make</option>
             <option value="buy">Buy</option>
           </select>
         </td>
-        <td className="px-3 py-2">
+        <td>
           <div className="flex items-center space-x-1">
             <label className="flex items-center">
               <input
@@ -778,56 +770,62 @@ export default function BOMEditPage() {
             </label>
           </div>
         </td>
-        <td className="px-3 py-2">
+        <td>
           <div className="flex items-center space-x-1">
             {component.level < 3 && (
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => addComponent(component.level + 1, component.id)}
-                className="p-1 hover:bg-blue-100 rounded text-blue-600"
-
+                className="h-7 w-7"
               >
-                <Plus className="h-4 w-4" />
-              </button>
+                <Plus />
+              </Button>
             )}
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => moveComponentUp(component.id)}
-              className="p-1 hover:bg-gray-200 rounded text-gray-600"
-
+              className="h-7 w-7"
             >
-              <ArrowUp className="h-3.5 w-3.5" />
-            </button>
-            <button
+              <ArrowUp />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => moveComponentDown(component.id)}
-              className="p-1 hover:bg-gray-200 rounded text-gray-600"
-
+              className="h-7 w-7"
             >
-              <ArrowDown className="h-3.5 w-3.5" />
-            </button>
+              <ArrowDown />
+            </Button>
             {component.level > 0 && (
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => outdentComponent(component.id)}
-                className="p-1 hover:bg-gray-200 rounded text-gray-600"
-
+                className="h-7 w-7"
               >
-                <Outdent className="h-3.5 w-3.5" />
-              </button>
+                <Outdent />
+              </Button>
             )}
             {component.level < 3 && (
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => indentComponent(component.id)}
-                className="p-1 hover:bg-gray-200 rounded text-gray-600"
-
+                className="h-7 w-7"
               >
-                <Indent className="h-3.5 w-3.5" />
-              </button>
+                <Indent />
+              </Button>
             )}
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => removeComponent(component.id)}
-              className="p-1 hover:bg-red-100 rounded text-red-600"
-
+              className="text-red-700 h-7 w-7"
             >
-              <Trash2 className="h-4 w-4" />
-            </button>
+              <Trash2 />
+            </Button>
           </div>
         </td>
       </tr>,
@@ -843,24 +841,24 @@ export default function BOMEditPage() {
   };
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {loading && (
-        <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">
+        <div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           Loading BOM…
         </div>
       )}
       {error && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {error}
         </div>
       )}
       {status && status !== 'Draft' && (
-        <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800">
+        <div className="mb-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
           This BOM is {status}. Only a draft BOM can be edited: copy it as a new version from the BOM list.
         </div>
       )}
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <button
           onClick={() => router.push('/production/bom')}
           className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 mb-2"
@@ -870,41 +868,37 @@ export default function BOMEditPage() {
         </button>
 
         <div className="flex items-start justify-between">
-          <div className="flex items-start space-x-4">
-            <div className="h-16 w-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center flex-shrink-0">
-              <ListTree className="h-8 w-8 text-white" />
-            </div>
+          <div className="flex items-start space-x-3">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Edit Bill of Materials</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Edit Bill of Materials</h1>
               <p className="text-sm text-gray-500 mt-1">{bom.bomNumber}</p>
             </div>
           </div>
 
           <div className="flex items-center space-x-2">
-            <button
+            <Button
               onClick={handleSave}
               disabled={saving || (status !== '' && status !== 'Draft')}
-              className="flex items-center space-x-2 px-6 py-2.5 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium disabled:opacity-50"
             >
-              <Save className="h-4 w-4" />
+              <Save />
               <span>{saving ? 'Saving...' : 'Save Changes'}</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={handleCancel}
-              className="flex items-center space-x-2 px-6 py-2.5 border border-gray-300 rounded-lg hover:bg-gray-50 font-medium"
             >
-              <X className="h-4 w-4" />
+              <X />
               <span>Cancel</span>
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       {/* Validation Errors */}
       {validationErrors.length > 0 && (
-        <div className="mb-3 bg-red-50 border border-red-200 rounded-lg p-3">
+        <div className="mb-2 bg-red-50 border border-red-200 rounded-lg p-3">
           <div className="flex items-start space-x-2">
-            <AlertCircle className="h-5 w-5 text-red-600 flex-shrink-0 mt-0.5" />
+            <AlertCircle className="h-4 w-4 text-red-600 flex-shrink-0 mt-0.5" />
             <div className="flex-1">
               <h4 className="text-sm font-semibold text-red-900 mb-2">Please fix the following errors:</h4>
               <ul className="list-disc list-inside space-y-1">
@@ -919,8 +913,7 @@ export default function BOMEditPage() {
 
       {/* BOM Details Form */}
       <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
-        <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center space-x-2">
-          <Package className="h-5 w-5 text-blue-600" />
+        <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center space-x-2">
           <span>BOM Header Information</span>
         </h3>
 
@@ -933,7 +926,7 @@ export default function BOMEditPage() {
             <select
               value={bom.productCode}
               onChange={(e) => handleProductChange(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="">Select Product</option>
               {products.map((product) => (
@@ -951,7 +944,7 @@ export default function BOMEditPage() {
               type="text"
               value={bom.version}
               onChange={(e) => setBom({ ...bom, version: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="V1.0"
             />
           </div>
@@ -963,7 +956,7 @@ export default function BOMEditPage() {
               type="text"
               value={bom.revision}
               onChange={(e) => setBom({ ...bom, revision: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="R1"
             />
           </div>
@@ -974,7 +967,7 @@ export default function BOMEditPage() {
             <select
               value={bom.bomType}
               onChange={(e) => setBom({ ...bom, bomType: e.target.value as any })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="manufacturing">Manufacturing BOM</option>
               <option value="engineering">Engineering BOM</option>
@@ -990,7 +983,7 @@ export default function BOMEditPage() {
               type="date"
               value={bom.effectiveDate}
               onChange={(e) => setBom({ ...bom, effectiveDate: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
@@ -1001,7 +994,7 @@ export default function BOMEditPage() {
               type="date"
               value={bom.expiryDate}
               onChange={(e) => setBom({ ...bom, expiryDate: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
@@ -1012,7 +1005,7 @@ export default function BOMEditPage() {
               type="number"
               value={bom.batchSize}
               onChange={(e) => setBom({ ...bom, batchSize: parseInt(e.target.value) || 0 })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="10"
               min="1"
             />
@@ -1025,7 +1018,7 @@ export default function BOMEditPage() {
               type="number"
               value={bom.leadTime}
               onChange={(e) => setBom({ ...bom, leadTime: parseInt(e.target.value) || 0 })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="7"
               min="0"
             />
@@ -1038,7 +1031,7 @@ export default function BOMEditPage() {
               type="number"
               value={bom.scrapPercentage}
               onChange={(e) => setBom({ ...bom, scrapPercentage: parseFloat(e.target.value) || 0 })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="3.5"
               step="0.1"
               min="0"
@@ -1049,7 +1042,7 @@ export default function BOMEditPage() {
 
         {/* Product Details (Auto-populated) */}
         {selectedProduct && (
-          <div className="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
+          <div className="mt-3 p-3 bg-blue-50 rounded-lg border border-blue-200">
             <h4 className="text-sm font-semibold text-blue-900 mb-2">Product Details</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
               <div>
@@ -1076,33 +1069,31 @@ export default function BOMEditPage() {
       {/* Components Section */}
       <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="flex items-center justify-between mb-2">
-          <h3 className="text-lg font-bold text-gray-900 flex items-center space-x-2">
-            <ListTree className="h-5 w-5 text-green-600" />
+          <h3 className="text-sm font-semibold text-gray-900 flex items-center space-x-2">
             <span>Multi-Level Component Tree</span>
           </h3>
-          <button
+          <Button
             onClick={() => addComponent(0)}
-            className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
-            <Plus className="h-4 w-4" />
+            <Plus />
             <span>Add Component</span>
-          </button>
+          </Button>
         </div>
 
         <div className="overflow-x-auto border border-gray-200 rounded-lg">
-          <table className="w-full">
-            <thead className="bg-gray-100 border-b border-gray-200">
+          <DataGrid search={false} emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-bold text-gray-700 uppercase">Level</th>
-                <th className="px-3 py-2 text-left text-xs font-bold text-gray-700 uppercase">Item Code</th>
-                <th className="px-3 py-2 text-center text-xs font-bold text-gray-700 uppercase">Quantity</th>
-                <th className="px-3 py-2 text-center text-xs font-bold text-gray-700 uppercase">UOM</th>
-                <th className="px-3 py-2 text-center text-xs font-bold text-gray-700 uppercase">Scrap %</th>
-                <th className="px-3 py-2 text-right text-xs font-bold text-gray-700 uppercase">Cost/Unit</th>
-                <th className="px-3 py-2 text-right text-xs font-bold text-gray-700 uppercase">Extended</th>
-                <th className="px-3 py-2 text-center text-xs font-bold text-gray-700 uppercase">Make/Buy</th>
-                <th className="px-3 py-2 text-center text-xs font-bold text-gray-700 uppercase">Properties</th>
-                <th className="px-3 py-2 text-center text-xs font-bold text-gray-700 uppercase">Actions</th>
+                <th>Level</th>
+                <th>Item Code</th>
+                <th className="text-center">Quantity</th>
+                <th className="text-center">UOM</th>
+                <th className="text-center">Scrap %</th>
+                <th className="text-right">Cost/Unit</th>
+                <th className="text-right">Extended</th>
+                <th className="text-center">Make/Buy</th>
+                <th className="text-center">Properties</th>
+                <th className="text-center">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -1110,22 +1101,22 @@ export default function BOMEditPage() {
             </tbody>
             <tfoot className="bg-gray-50 border-t-2 border-gray-300">
               <tr>
-                <td colSpan={6} className="px-3 py-3 text-right">
-                  <span className="text-lg font-bold text-gray-900">Total Cost:</span>
+                <td colSpan={6} className="text-right">
+                  <span className="text-base font-semibold text-gray-900">Total Cost:</span>
                 </td>
-                <td colSpan={4} className="px-3 py-3">
-                  <div className="flex items-center text-xl font-bold text-green-700">
-                    <IndianRupee className="h-5 w-5" />
+                <td colSpan={4}>
+                  <div className="flex items-center text-xl font-semibold text-green-700">
+                    <IndianRupee className="h-4 w-4" />
                     <span>{calculateTotalCost(components).toFixed(2)}</span>
                   </div>
                 </td>
               </tr>
             </tfoot>
-          </table>
+          </DataGrid>
         </div>
 
         {/* Helper Text */}
-        <div className="mt-4 p-3 bg-gray-50 rounded-lg border border-gray-200">
+        <div className="mt-3 p-3 bg-gray-50 rounded-lg border border-gray-200">
           <div className="flex items-start space-x-2">
             <Info className="h-4 w-4 text-blue-600 flex-shrink-0 mt-0.5" />
             <div className="text-xs text-gray-600">

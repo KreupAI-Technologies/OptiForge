@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react'
 import { Lightbulb } from 'lucide-react'
 import { FieldDef, ColumnDef, opts } from './PricingCrud'
@@ -66,7 +67,7 @@ export function TryRecommendations() {
     <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm">
       <div className="flex flex-wrap items-center gap-2">
         <Lightbulb className="h-4 w-4 text-blue-700" />
-        <select aria-label="Product" value={productId} onChange={(e) => setProductId(e.target.value)} className="rounded border border-gray-300 px-2 py-1.5">
+        <select aria-label="Product" value={productId} onChange={(e) => setProductId(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
           <option value="">Pick a product…</option>
           {products.map((p) => (
             <option key={p.id} value={p.id}>
@@ -74,7 +75,8 @@ export function TryRecommendations() {
             </option>
           ))}
         </select>
-        <button
+        <Button
+          size="sm"
           type="button"
           disabled={!productId}
           onClick={async () => {
@@ -85,10 +87,9 @@ export function TryRecommendations() {
               setError(errorText(err))
             }
           }}
-          className="rounded-lg bg-blue-600 px-3 py-1.5 text-white disabled:opacity-50"
         >
           Show recommendations
-        </button>
+        </Button>
       </div>
       {error && <p className="mt-2 text-red-700">{error}</p>}
       {result && (

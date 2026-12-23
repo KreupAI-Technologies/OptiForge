@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import React from 'react'
 import { AlertTriangle, CheckCircle2, Info, XCircle } from 'lucide-react'
 import { ModalWrapper } from './ModalWrapper'
@@ -85,17 +86,17 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
       showCloseButton={false}
     >
       <div className="text-center">
-        <div className={`mx-auto flex items-center justify-center h-12 w-12 rounded-full ${config.bgColor} mb-2`}>
-          <Icon className={`h-6 w-6 ${config.iconColor}`} />
+        <div className="flex-shrink-0 text-gray-400">
+          <Icon className="h-4 w-4" />
         </div>
-        <h3 className="text-lg font-semibold text-gray-900 mb-2">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">
           {title}
         </h3>
         <p className="text-sm text-gray-600 mb-2">
           {message}
         </p>
         {impactAnalysis && impactAnalysis.length > 0 && (
-          <div className={`${config.bgColor} rounded-lg p-3 mb-3 text-left`}>
+          <div className={`${config.bgColor} rounded-lg p-3 mb-2 text-left`}>
             <p className="text-sm font-medium text-gray-700 mb-2">Impact Analysis:</p>
             <ul className="space-y-1">
               {impactAnalysis.map((impact, index) => (
@@ -108,13 +109,14 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           </div>
         )}
         <div className="flex items-center gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
             disabled={loading}
-            className="flex-1 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 transition-colors"
+            className="flex-1"
           >
             {cancelLabel}
-          </button>
+          </Button>
           <button
             onClick={onConfirm}
             disabled={loading}

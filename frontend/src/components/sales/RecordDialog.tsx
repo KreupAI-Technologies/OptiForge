@@ -117,7 +117,7 @@ export default function RecordDialog({
           return (
             <label key={f.key} htmlFor={id} className={`block text-sm ${wide ? 'md:col-span-2' : ''}`}>
               {f.type === 'checkbox' ? (
-                <span className="flex items-center gap-2 mt-6">
+                <span className="flex items-center gap-2 mt-3">
                   <input id={id} type="checkbox" checked={Boolean(values[f.key])} disabled={f.readOnly} onChange={(e) => set(e.target.checked)} />
                   <span className="text-gray-700">{f.label}</span>
                 </span>

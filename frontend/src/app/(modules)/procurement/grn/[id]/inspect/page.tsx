@@ -1,5 +1,6 @@
 'use client'
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
@@ -17,22 +18,13 @@ import {
   Camera,
   Upload,
   FileText,
-  Calendar,
-  User,
-  Building2,
-  ClipboardCheck,
-  AlertTriangle,
   Plus,
   Minus,
-  Edit2,
-  MessageSquare,
   Shield,
   Truck,
-  Hash,
-  Info,
   ChevronDown,
-  ChevronUp
-} from 'lucide-react'
+  ChevronUp,
+} from 'lucide-react';
 
 interface InspectionItem {
   id: string
@@ -446,10 +438,10 @@ export default function GRNInspectionPage() {
 
   if (loading) {
     return (
-      <div className="p-6 w-full flex items-center justify-center h-screen">
+      <div className="p-3 w-full flex items-center justify-center h-screen">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading inspection...</p>
+          <p className="mt-3 text-gray-600">Loading inspection...</p>
         </div>
       </div>
     )
@@ -457,12 +449,12 @@ export default function GRNInspectionPage() {
 
   if (loadError || !grnDetails) {
     return (
-      <div className="p-6 w-full flex items-center justify-center h-screen">
+      <div className="p-3 w-full flex items-center justify-center h-screen">
         <div className="text-center">
-          <AlertCircle className="h-12 w-12 text-red-500 mb-2 mx-auto" />
-          <h2 className="text-xl font-bold text-gray-800 mb-2">Unable to load inspection</h2>
-          <p className="text-gray-600 mb-3">{loadError ?? 'Goods Receipt not found.'}</p>
-          <Link href="/procurement/grn" className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 inline-block">
+          <AlertCircle className="h-5 w-5 text-red-500 mb-2 mx-auto" />
+          <h2 className="text-base font-semibold text-gray-800 mb-2">Unable to load inspection</h2>
+          <p className="text-gray-600 mb-2">{loadError ?? 'Goods Receipt not found.'}</p>
+          <Link href="/procurement/grn" className={buttonVariants()}>
             Back to GRN List
           </Link>
         </div>
@@ -471,52 +463,50 @@ export default function GRNInspectionPage() {
   }
 
   return (
-    <div className="p-6 w-full">
+    <div className="p-3">
       {/* Header */}
-      <div className="flex justify-between items-start mb-3">
+      <div className="flex justify-between items-start mb-2">
         <div>
           <div className="flex items-center gap-3 mb-2">
             <Link
               href="/procurement/grn"
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              className={buttonVariants({ variant: 'ghost', size: 'icon' })}
             >
-              <ArrowLeft className="h-5 w-5" />
+              <ArrowLeft />
             </Link>
-            <h1 className="text-2xl font-bold text-gray-900">Quality Inspection</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Quality Inspection</h1>
           </div>
           <p className="text-gray-600 ml-11">GRN: {grnDetails.grnNumber} | PO: {grnDetails.poNumber}</p>
         </div>
         <div className="flex gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={handleSaveDraft}
             disabled={submitting}
-            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2 disabled:opacity-50"
           >
-            <Save className="h-4 w-4" />
+            <Save />
             Save Draft
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmitInspection}
             disabled={submitting}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:opacity-50"
           >
-            <Send className="h-4 w-4" />
+            <Send />
             Complete Inspection
-          </button>
+          </Button>
         </div>
       </div>
 
       {actionError && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>
       )}
       {notice && (
-        <div className="mb-3 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{notice}</div>
+        <div className="mb-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{notice}</div>
       )}
 
       {/* GRN Details */}
-      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
-        <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-          <FileText className="h-5 w-5 text-gray-400" />
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
           Delivery Information
         </h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
@@ -544,70 +534,70 @@ export default function GRNInspectionPage() {
       </div>
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500">Ordered</p>
-              <p className="text-2xl font-bold text-gray-900">{totals.ordered}</p>
+              <p className="text-xl font-semibold text-gray-900">{totals.ordered}</p>
             </div>
-            <Package className="h-8 w-8 text-gray-400" />
+            <Package className="h-5 w-5 text-gray-400" />
           </div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500">Received</p>
-              <p className="text-2xl font-bold text-blue-600">{totals.received}</p>
+              <p className="text-xl font-semibold text-blue-600">{totals.received}</p>
             </div>
-            <Truck className="h-8 w-8 text-blue-400" />
+            <Truck className="h-5 w-5 text-blue-400" />
           </div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500">Accepted</p>
-              <p className="text-2xl font-bold text-green-600">{totals.accepted}</p>
+              <p className="text-xl font-semibold text-green-600">{totals.accepted}</p>
             </div>
-            <CheckCircle className="h-8 w-8 text-green-400" />
+            <CheckCircle className="h-5 w-5 text-green-400" />
           </div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500">Rejected</p>
-              <p className="text-2xl font-bold text-red-600">{totals.rejected}</p>
+              <p className="text-xl font-semibold text-red-600">{totals.rejected}</p>
             </div>
-            <XCircle className="h-8 w-8 text-red-400" />
+            <XCircle className="h-5 w-5 text-red-400" />
           </div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500">Acceptance</p>
-              <p className="text-2xl font-bold text-indigo-600">{acceptanceRate}%</p>
+              <p className="text-xl font-semibold text-indigo-600">{acceptanceRate}%</p>
             </div>
-            <Shield className="h-8 w-8 text-indigo-400" />
+            <Shield className="h-5 w-5 text-indigo-400" />
           </div>
         </div>
       </div>
 
       {/* Inspection Items */}
-      <div className="space-y-2 mb-3">
+      <div className="space-y-2 mb-2">
         {items.map((item, index) => (
           <div key={item.id} className="bg-white rounded-lg border border-gray-200 overflow-hidden">
             {/* Item Header */}
             <div
-              className="p-4 bg-gray-50 cursor-pointer hover:bg-gray-100 transition-colors"
+              className="p-3 bg-gray-50 cursor-pointer hover:bg-gray-100 transition-colors"
               onClick={() => toggleItemExpansion(item.id)}
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className="flex items-center gap-2">
                     {expandedItems.includes(item.id) ? (
-                      <ChevronUp className="h-5 w-5 text-gray-400" />
+                      <ChevronUp className="h-4 w-4 text-gray-400" />
                     ) : (
-                      <ChevronDown className="h-5 w-5 text-gray-400" />
+                      <ChevronDown className="h-4 w-4 text-gray-400" />
                     )}
                     <span className="text-sm font-medium text-gray-500">#{index + 1}</span>
                   </div>
@@ -619,7 +609,7 @@ export default function GRNInspectionPage() {
                 <div className="flex items-center gap-2">
                   <div className="text-right">
                     <p className="text-sm text-gray-500">Status</p>
-                    <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${getStatusColor(item.inspectionStatus)}`}>
+                    <span className={`inline-block px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(item.inspectionStatus)}`}>
                       {item.inspectionStatus}
                     </span>
                   </div>
@@ -633,28 +623,29 @@ export default function GRNInspectionPage() {
 
             {/* Expanded Content */}
             {expandedItems.includes(item.id) && (
-              <div className="p-4 border-t">
+              <div className="p-3 border-t">
                 {/* Quantity Inspection */}
                 <div className="mb-3">
                   <h5 className="text-sm font-medium text-gray-700 mb-3">Quantity Verification</h5>
                   <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
                     <div>
                       <label className="block text-xs text-gray-500 mb-1">Ordered Qty</label>
-                      <div className="text-lg font-medium text-gray-900">{item.orderedQty} {item.unit}</div>
+                      <div className="text-base font-medium text-gray-900">{item.orderedQty} {item.unit}</div>
                     </div>
                     <div>
                       <label className="block text-xs text-gray-500 mb-1">Received Qty</label>
-                      <div className="text-lg font-medium text-gray-900">{item.receivedQty} {item.unit}</div>
+                      <div className="text-base font-medium text-gray-900">{item.receivedQty} {item.unit}</div>
                     </div>
                     <div>
                       <label className="block text-xs text-gray-500 mb-1">Accepted Qty</label>
                       <div className="flex items-center gap-2">
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => updateItemQuantity(item.id, 'acceptedQty', -1)}
-                          className="p-1 hover:bg-gray-100 rounded"
                         >
-                          <Minus className="h-4 w-4" />
-                        </button>
+                          <Minus />
+                        </Button>
                         <input
                           type="number"
                           value={item.acceptedQty}
@@ -662,25 +653,27 @@ export default function GRNInspectionPage() {
                             const newValue = parseInt(e.target.value) || 0
                             updateItemQuantity(item.id, 'acceptedQty', newValue - item.acceptedQty)
                           }}
-                          className="w-20 text-center border border-gray-300 rounded px-2 py-1 text-green-600 font-medium"
+                          className="h-8 w-20 text-center rounded border border-gray-300 px-2 text-sm"
                         />
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => updateItemQuantity(item.id, 'acceptedQty', 1)}
-                          className="p-1 hover:bg-gray-100 rounded"
                         >
-                          <Plus className="h-4 w-4" />
-                        </button>
+                          <Plus />
+                        </Button>
                       </div>
                     </div>
                     <div>
                       <label className="block text-xs text-gray-500 mb-1">Rejected Qty</label>
                       <div className="flex items-center gap-2">
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => updateItemQuantity(item.id, 'rejectedQty', -1)}
-                          className="p-1 hover:bg-gray-100 rounded"
                         >
-                          <Minus className="h-4 w-4" />
-                        </button>
+                          <Minus />
+                        </Button>
                         <input
                           type="number"
                           value={item.rejectedQty}
@@ -688,21 +681,22 @@ export default function GRNInspectionPage() {
                             const newValue = parseInt(e.target.value) || 0
                             updateItemQuantity(item.id, 'rejectedQty', newValue - item.rejectedQty)
                           }}
-                          className="w-20 text-center border border-gray-300 rounded px-2 py-1 text-red-600 font-medium"
+                          className="h-8 w-20 text-center text-red-600 rounded border border-gray-300 px-2 text-sm"
                         />
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => updateItemQuantity(item.id, 'rejectedQty', 1)}
-                          className="p-1 hover:bg-gray-100 rounded"
                         >
-                          <Plus className="h-4 w-4" />
-                        </button>
+                          <Plus />
+                        </Button>
                       </div>
                     </div>
                   </div>
                 </div>
 
                 {/* Quality Checks */}
-                <div className="mb-3">
+                <div className="mb-2">
                   <h5 className="text-sm font-medium text-gray-700 mb-3">Quality Checks</h5>
                   <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
                     {Object.entries(item.qualityChecks).map(([check, status]) => (
@@ -747,7 +741,7 @@ export default function GRNInspectionPage() {
                         value={item.batchNumber || ''}
                         onChange={(e) => patchItem(item.id, { batchNumber: e.target.value })}
                         placeholder="Enter batch number"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -757,7 +751,7 @@ export default function GRNInspectionPage() {
                         value={item.serialNumber || ''}
                         onChange={(e) => patchItem(item.id, { serialNumber: e.target.value })}
                         placeholder="Enter serial numbers (comma separated)"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -770,7 +764,7 @@ export default function GRNInspectionPage() {
                     <input
                       type="text"
                       placeholder="Add defect description"
-                      className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                      className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                       value={defectInputs[item.id] ?? ''}
                       onChange={(e) => setDefectInputs((prev) => ({ ...prev, [item.id]: e.target.value }))}
                       onKeyDown={(e) => {
@@ -780,23 +774,23 @@ export default function GRNInspectionPage() {
                         }
                       }}
                     />
-                    <button
+                    <Button
+                      variant="destructive"
                       type="button"
                       onClick={() => {
                         addDefect(item.id, defectInputs[item.id] ?? '')
                         setDefectInputs((prev) => ({ ...prev, [item.id]: '' }))
                       }}
-                      className="px-3 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm"
                     >
                       Add Defect
-                    </button>
+                    </Button>
                   </div>
                   {item.defects && item.defects.length > 0 && (
                     <div className="flex flex-wrap gap-2">
                       {item.defects.map((defect, idx) => (
                         <span
                           key={idx}
-                          className="inline-flex items-center gap-1 px-2 py-1 bg-red-100 text-red-700 rounded-full text-xs"
+                          className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-red-100 text-red-700 rounded text-xs"
                         >
                           <AlertCircle className="h-3 w-3" />
                           {defect}
@@ -820,7 +814,7 @@ export default function GRNInspectionPage() {
                     onChange={(e) => updateRemarks(item.id, e.target.value)}
                     placeholder="Add inspection notes..."
                     rows={3}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
 
@@ -869,8 +863,7 @@ export default function GRNInspectionPage() {
 
       {/* Overall Inspection Notes */}
       <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
-        <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-          <MessageSquare className="h-5 w-5 text-gray-400" />
+        <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
           Overall Inspection Notes
         </h3>
         <textarea
@@ -878,19 +871,18 @@ export default function GRNInspectionPage() {
           onChange={(e) => setInspectionNotes(e.target.value)}
           placeholder="Add overall inspection comments, observations, or recommendations..."
           rows={4}
-          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
         />
       </div>
 
       {/* Attachments */}
       <div className="bg-white rounded-lg border border-gray-200 p-3">
-        <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-          <FileText className="h-5 w-5 text-gray-400" />
+        <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
           Supporting Documents
         </h3>
-        <div className="border-2 border-dashed border-gray-300 rounded-lg p-8">
+        <div className="border-2 border-dashed border-gray-300 rounded-lg p-3">
           <div className="text-center">
-            <Upload className="h-12 w-12 text-gray-400 mb-2" />
+            <Upload className="h-5 w-5 text-gray-400 mb-2" />
             <p className="text-gray-600 mb-2">Drop files here or click to upload</p>
             <p className="text-sm text-gray-500 mb-2">
               Quality certificates, test reports, photos (Max 10MB)
@@ -916,11 +908,11 @@ export default function GRNInspectionPage() {
           </div>
         </div>
         {attachments.length > 0 && (
-          <div className="mt-4 space-y-2">
+          <div className="mt-3 space-y-2">
             {attachments.map((file) => (
               <div key={file.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                 <div className="flex items-center gap-3">
-                  <FileText className="h-5 w-5 text-gray-400" />
+                  <FileText className="h-4 w-4 text-gray-400" />
                   <div>
                     <a
                       href={AttachmentsService.downloadUrl(file.id)}

@@ -1,9 +1,11 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Upload, FileText, Loader2, AlertCircle, ScanText, RefreshCw, ExternalLink, X } from 'lucide-react';
+import { ArrowLeft, Upload, Loader2, AlertCircle, ScanText, RefreshCw, ExternalLink, X } from 'lucide-react';
 import {
     advancedFeaturesService,
     OCR_DOC_TYPES,
@@ -135,21 +137,21 @@ export default function OCRPage() {
     };
 
     return (
-        <div className="w-full min-h-screen bg-gray-50 p-3">
-            <div className="mb-3 flex items-center justify-between">
+        <div className="p-3">
+            <div className="mb-2 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                    <Link href="/advanced-features" className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                        <ArrowLeft className="w-5 h-5 text-gray-600" />
+                    <Link href="/advanced-features" className={buttonVariants({ variant: 'outline' })}>
+                        <ArrowLeft />
                         <span className="text-gray-700">Back</span>
                     </Link>
                     <div>
-                        <h1 className="text-3xl font-bold text-gray-900">OCR Integration</h1>
+                        <h1 className="text-xl font-semibold text-gray-900">OCR Integration</h1>
                         <p className="text-gray-600 mt-1">Read text and header fields from scanned invoices, orders and receipts</p>
                     </div>
                 </div>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-3">
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mb-2">
                 {[
                     { label: 'Total', value: stats?.total ?? 0 },
                     { label: 'Completed', value: stats?.completed ?? 0 },
@@ -157,23 +159,23 @@ export default function OCRPage() {
                     { label: 'Queued', value: stats?.queued ?? 0 },
                     { label: 'Failed', value: stats?.failed ?? 0 },
                 ].map((k) => (
-                    <div key={k.label} className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-                        <p className="text-2xl font-bold text-gray-900">{loading ? '—' : k.value}</p>
+                    <div key={k.label} className="bg-white rounded-lg border border-gray-200 p-3">
+                        <p className="text-xl font-semibold text-gray-900">{loading ? '—' : k.value}</p>
                         <p className="text-sm text-gray-600 mt-1">{k.label}</p>
                     </div>
                 ))}
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
                 <div className="lg:col-span-1 space-y-3">
-                    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-                        <h2 className="text-lg font-bold text-gray-900 mb-2">Upload Document</h2>
+                    <div className="bg-white rounded-lg border border-gray-200 p-3">
+                        <h2 className="text-base font-semibold text-gray-900 mb-2">Upload Document</h2>
                         <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="ocr-doc-type">Document type</label>
                         <select
                             id="ocr-doc-type"
                             value={docType}
                             onChange={(e) => setDocType(e.target.value)}
-                            className="w-full mb-3 px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                            className="h-8 w-full mb-3 rounded border border-gray-300 px-2 text-sm"
                         >
                             {OCR_DOC_TYPES.map((t) => (
                                 <option key={t.value} value={t.value}>{t.label}</option>
@@ -191,10 +193,10 @@ export default function OCRPage() {
                                 setDragOver(false);
                                 if (!uploading) void upload(e.dataTransfer.files);
                             }}
-                            className={`border-2 border-dashed rounded-xl p-8 text-center transition-colors cursor-pointer ${dragOver ? 'border-blue-500 bg-blue-50' : 'border-gray-300 bg-gray-50 hover:border-blue-500'}`}
+                            className={`border-2 border-dashed rounded-lg p-3 text-center transition-colors cursor-pointer ${dragOver ? 'border-blue-500 bg-blue-50' : 'border-gray-300 bg-gray-50 hover:border-blue-500'}`}
                         >
                             <div className="w-12 h-12 mx-auto bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mb-2">
-                                {uploading ? <Loader2 className="w-6 h-6 animate-spin" /> : <Upload className="w-6 h-6" />}
+                                {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
                             </div>
                             <p className="text-gray-900 font-medium mb-1">{uploading ? 'Uploading…' : 'Click to upload or drag and drop'}</p>
                             <p className="text-sm text-gray-500">PDF, PNG, JPG, TIFF, WebP up to 10 MB</p>
@@ -219,10 +221,10 @@ export default function OCRPage() {
                     </div>
 
                     {selected && (
-                        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+                        <div className="bg-white rounded-lg border border-gray-200 p-3">
                             <div className="flex items-start justify-between gap-2 mb-2">
                                 <div className="min-w-0">
-                                    <h2 className="text-lg font-bold text-gray-900 truncate">{selected.fileName}</h2>
+                                    <h2 className="text-base font-semibold text-gray-900 truncate">{selected.fileName}</h2>
                                     <p className="text-xs text-gray-500">
                                         {selected.method ? METHOD_LABEL[selected.method] ?? selected.method : '—'}
                                         {selected.pages ? ` · ${selected.pages} page${selected.pages === 1 ? '' : 's'}` : ''}
@@ -233,24 +235,25 @@ export default function OCRPage() {
                                     <X className="w-4 h-4" />
                                 </button>
                             </div>
-                            <div className="flex gap-2 mb-3">
+                            <div className="flex gap-2 mb-2">
                                 {selected.fileUrl && (
                                     <a
                                         href={AttachmentsService.resolveUrl(selected.fileUrl)}
                                         target="_blank"
                                         rel="noreferrer"
-                                        className="inline-flex items-center gap-1 px-2 py-1 text-xs border border-gray-300 rounded-lg hover:bg-gray-50"
+                                        className={buttonVariants({ variant: 'outline', size: 'sm' })}
                                     >
-                                        <ExternalLink className="w-3 h-3" /> Original
+                                        <ExternalLink /> Original
                                     </a>
                                 )}
-                                <button
+                                <Button
+                                    variant="outline"
+                                    size="sm"
                                     onClick={() => void reprocess()}
                                     disabled={reprocessing || isPending(selected)}
-                                    className="inline-flex items-center gap-1 px-2 py-1 text-xs border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
                                 >
                                     <RefreshCw className={`w-3 h-3 ${reprocessing ? 'animate-spin' : ''}`} /> Read again
-                                </button>
+                                </Button>
                             </div>
                             {selected.error && <p className="text-sm text-red-600 mb-2">{selected.error}</p>}
                             {isPending(selected) ? (
@@ -261,7 +264,7 @@ export default function OCRPage() {
                                 <>
                                     <h3 className="text-sm font-medium text-gray-700 mb-1">Fields found</h3>
                                     {(selected.fields ?? []).length === 0 ? (
-                                        <p className="text-sm text-gray-500 mb-3">No labelled fields were recognised.</p>
+                                        <p className="text-sm text-gray-500 mb-2">No labelled fields were recognised.</p>
                                     ) : (
                                         <dl className="mb-3 divide-y divide-gray-100 border rounded-lg">
                                             {(selected.fields ?? []).map((f) => (
@@ -287,69 +290,66 @@ export default function OCRPage() {
                 </div>
 
                 <div className="lg:col-span-2">
-                    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-                        <div className="flex items-center gap-3 mb-3 border-b border-gray-100 pb-4">
-                            <div className="p-2 bg-blue-100 rounded-lg">
-                                <FileText className="w-6 h-6 text-blue-600" />
-                            </div>
+                    <div className="bg-white rounded-lg border border-gray-200 p-3">
+                        <div className="flex items-center gap-3 mb-2 border-b border-gray-100 pb-3">
                             <div>
-                                <h2 className="text-lg font-bold text-gray-900">Processed Documents</h2>
+                                <h2 className="text-base font-semibold text-gray-900">Processed Documents</h2>
                                 <p className="text-sm text-gray-500">Select a document to see its text and fields</p>
                             </div>
                         </div>
 
                         {loading ? (
-                            <div className="flex items-center justify-center gap-2 text-gray-500 py-16">
-                                <Loader2 className="w-5 h-5 animate-spin" />
+                            <div className="flex items-center justify-center gap-2 text-gray-500 py-6">
+                                <Loader2 className="w-4 h-4 animate-spin" />
                                 <span>Loading documents…</span>
                             </div>
                         ) : error ? (
-                            <div className="flex flex-col items-center justify-center text-center py-16">
-                                <AlertCircle className="w-8 h-8 text-red-500 mb-2" />
+                            <div className="flex flex-col items-center justify-center text-center py-6">
+                                <AlertCircle className="w-5 h-5 text-red-500 mb-2" />
                                 <p className="text-red-700 font-medium">{error}</p>
                             </div>
                         ) : documents.length === 0 ? (
-                            <div className="flex flex-col items-center justify-center text-center py-16">
-                                <ScanText className="w-8 h-8 text-gray-400 mb-2" />
+                            <div className="flex flex-col items-center justify-center text-center py-6">
+                                <ScanText className="w-5 h-5 text-gray-400 mb-2" />
                                 <p className="text-gray-900 font-medium">No documents processed yet</p>
                                 <p className="text-sm text-gray-500 mt-1">Upload an invoice or receipt to get started.</p>
                             </div>
                         ) : (
                             <div className="border rounded-lg overflow-hidden">
-                                <table className="w-full text-sm text-left">
-                                    <thead className="bg-gray-50 border-b border-gray-200">
+                                <DataGrid emptyText={null}>
+                                    <thead>
                                         <tr>
-                                            <th className="px-4 py-2 font-medium text-gray-700">File</th>
-                                            <th className="px-4 py-2 font-medium text-gray-700">Type</th>
-                                            <th className="px-4 py-2 font-medium text-gray-700">Uploaded</th>
-                                            <th className="px-4 py-2 font-medium text-gray-700">Status</th>
-                                            <th className="px-4 py-2 font-medium text-gray-700 text-right">Fields</th>
-                                            <th className="px-4 py-2 font-medium text-gray-700 text-right">Confidence</th>
+                                            <th>File</th>
+                                            <th>Type</th>
+                                            <th>Uploaded</th>
+                                            <th>Status</th>
+                                            <th className="text-right">Fields</th>
+                                            <th className="text-right">Confidence</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-gray-100">
+                                    <tbody>
                                         {documents.map((doc) => (
                                             <tr
                                                 key={doc.id}
                                                 onClick={() => void open(doc)}
                                                 className={`cursor-pointer hover:bg-gray-50 ${selectedId === doc.id ? 'bg-blue-50' : ''}`}
                                             >
-                                                <td className="px-4 py-2 text-gray-900">{doc.fileName}</td>
-                                                <td className="px-4 py-2 text-gray-600 capitalize">{(doc.docType ?? '').replace(/_/g, ' ')}</td>
-                                                <td className="px-4 py-2 text-gray-600">{dateTimeText(doc.uploadedAt)}</td>
-                                                <td className="px-4 py-2">
-                                                    <span className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${STATUS_STYLES[doc.status] ?? STATUS_STYLES.queued}`}>
+                                                <td className="text-gray-900">{doc.fileName}</td>
+                                                <td className="text-gray-600 capitalize">{(doc.docType ?? '').replace(/_/g, ' ')}</td>
+                                                <td className="text-gray-600">{dateTimeText(doc.uploadedAt)}</td>
+                                                <td>
+                                                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium capitalize ${STATUS_STYLES[doc.status] ?? STATUS_STYLES.queued}`}>
                                                         {doc.status}
                                                     </span>
                                                 </td>
-                                                <td className="px-4 py-2 text-gray-900 text-right">{doc.status === 'completed' ? (doc.fields ?? []).length : '—'}</td>
-                                                <td className="px-4 py-2 text-gray-900 text-right">
+                                                <td className="text-gray-900 text-right">{doc.status === 'completed' ? (doc.fields ?? []).length : '—'}</td>
+                                                <td className="text-gray-900 text-right">
                                                     {doc.status === 'completed' ? `${Math.round((doc.confidence ?? 0) * 100)}%` : '—'}
                                                 </td>
                                             </tr>
                                         ))}
                                     </tbody>
-                                </table>
+                                </DataGrid>
                             </div>
                         )}
                     </div>

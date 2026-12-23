@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonVariants } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
@@ -110,13 +111,13 @@ export default function ShutterTrackerPage() {
     const getTypeColor = (type: string) => {
         switch (type) {
             case 'Glass':
-                return 'from-cyan-500 to-blue-600';
+                return 'bg-primary-600';
             case 'Wood':
-                return 'from-amber-500 to-orange-600';
+                return 'bg-amber-600';
             case 'Steel':
-                return 'from-gray-500 to-slate-600';
+                return 'bg-gray-600';
             default:
-                return 'from-gray-500 to-gray-600';
+                return 'bg-gray-600';
         }
     };
 
@@ -158,20 +159,20 @@ export default function ShutterTrackerPage() {
     };
 
     return (
-        <div className="w-full h-screen overflow-y-auto overflow-x-hidden bg-gray-50">
-            <div className="px-3 py-2 space-y-3">
+        <div className="w-full h-screen overflow-y-auto overflow-x-hidden">
+            <div className="px-3 py-2 space-y-2">
                 {/* Header */}
                 <div className="bg-white rounded-lg border border-gray-200 p-3">
                     <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-2">
                             <Link
                                 href="/production/work-orders"
-                                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                                className={buttonVariants({ variant: 'ghost', size: 'icon' })}
                             >
-                                <ArrowLeft className="w-5 h-5" />
+                                <ArrowLeft />
                             </Link>
                             <div>
-                                <h1 className="text-3xl font-bold text-gray-900">Shutter Processing Tracker</h1>
+                                <h1 className="text-xl font-semibold text-gray-900">Shutter Processing Tracker</h1>
                                 <p className="text-sm text-gray-600 mt-1">
                                     Track Glass, Wood, and Steel shutter production and installation
                                 </p>
@@ -186,45 +187,45 @@ export default function ShutterTrackerPage() {
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-gray-600">Total Shutters</p>
-                                <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
+                                <p className="text-xl font-semibold text-gray-900">{stats.total}</p>
                             </div>
-                            <Package className="w-8 h-8 text-gray-600" />
+                            <Package className="w-5 h-5 text-gray-600" />
                         </div>
                     </div>
-                    <div className="bg-gradient-to-br from-cyan-50 to-blue-100 p-3 rounded-lg border border-cyan-200">
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm text-cyan-600">Glass</p>
-                                <p className="text-2xl font-bold text-cyan-900">{stats.glass}</p>
+                                <p className="text-sm text-gray-600">Glass</p>
+                                <p className="text-xl font-semibold text-gray-900">{stats.glass}</p>
                             </div>
-                            <Square className="w-8 h-8 text-cyan-600" />
+                            <Square className="h-4 w-4 text-gray-400" />
                         </div>
                     </div>
-                    <div className="bg-gradient-to-br from-amber-50 to-orange-100 p-3 rounded-lg border border-amber-200">
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm text-amber-600">Wood</p>
-                                <p className="text-2xl font-bold text-amber-900">{stats.wood}</p>
+                                <p className="text-sm text-gray-600">Wood</p>
+                                <p className="text-xl font-semibold text-gray-900">{stats.wood}</p>
                             </div>
-                            <TreePine className="w-8 h-8 text-amber-600" />
+                            <TreePine className="h-4 w-4 text-gray-400" />
                         </div>
                     </div>
-                    <div className="bg-gradient-to-br from-gray-50 to-slate-100 p-3 rounded-lg border border-gray-300">
+                    <div className="bg-white p-3 rounded-lg border border-gray-300">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-gray-600">Steel</p>
-                                <p className="text-2xl font-bold text-gray-900">{stats.steel}</p>
+                                <p className="text-xl font-semibold text-gray-900">{stats.steel}</p>
                             </div>
-                            <HardHat className="w-8 h-8 text-gray-600" />
+                            <HardHat className="w-5 h-5 text-gray-600" />
                         </div>
                     </div>
-                    <div className="bg-gradient-to-br from-green-50 to-emerald-100 p-3 rounded-lg border border-green-200">
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm text-green-600">Ready</p>
-                                <p className="text-2xl font-bold text-green-900">{stats.ready}</p>
+                                <p className="text-sm text-gray-600">Ready</p>
+                                <p className="text-xl font-semibold text-gray-900">{stats.ready}</p>
                             </div>
-                            <CheckCircle className="w-8 h-8 text-green-600" />
+                            <CheckCircle className="h-4 w-4 text-gray-400" />
                         </div>
                     </div>
                 </div>
@@ -235,17 +236,17 @@ export default function ShutterTrackerPage() {
                         <select
                             value={filterType}
                             onChange={(e) => setFilterType(e.target.value)}
-                            className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
                             <option value="all">All Types</option>
-                            <option value="Glass">🔹 Glass</option>
-                            <option value="Wood">🌳 Wood</option>
-                            <option value="Steel">🔧 Steel</option>
+                            <option value="Glass">Glass</option>
+                            <option value="Wood">Wood</option>
+                            <option value="Steel">Steel</option>
                         </select>
                         <select
                             value={filterStatus}
                             onChange={(e) => setFilterStatus(e.target.value)}
-                            className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
                             <option value="all">All Status</option>
                             <option value="Pending">Pending</option>
@@ -258,19 +259,19 @@ export default function ShutterTrackerPage() {
 
                 {/* Load states */}
                 {isLoading && (
-                    <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+                    <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
                         <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
                         Loading shutter orders…
                     </div>
                 )}
                 {loadError && !isLoading && (
-                    <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                         <AlertTriangle className="h-4 w-4" />
                         {loadError}
                     </div>
                 )}
                 {!isLoading && !loadError && filteredShutters.length === 0 && (
-                    <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+                    <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
                         No shutter orders found.
                     </div>
                 )}
@@ -283,32 +284,32 @@ export default function ShutterTrackerPage() {
                         const progress = percentOf(shutter.completedQuantity, shutter.quantity);
 
                         return (
-                            <div key={shutter.id} className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg transition-shadow">
+                            <div key={shutter.id} className="bg-white rounded-lg border border-gray-200 p-3">
                                 <div className="flex items-start gap-2">
                                     {/* Icon */}
-                                    <div className={`w-16 h-16 rounded-lg bg-gradient-to-br ${getTypeColor(shutter.shutterType)} flex items-center justify-center flex-shrink-0`}>
-                                        <Icon className="w-8 h-8 text-white" />
+                                    <div className="flex-shrink-0 text-gray-400">
+                                        <Icon className="h-4 w-4" />
                                     </div>
 
                                     {/* Content */}
                                     <div className="flex-1">
-                                        <div className="flex items-start justify-between mb-3">
+                                        <div className="flex items-start justify-between mb-2">
                                             <div>
                                                 <div className="flex items-center gap-2 mb-1">
-                                                    <h3 className="text-xl font-bold text-gray-900">{shutter.productName}</h3>
+                                                    <h3 className="text-sm font-semibold text-gray-900">{shutter.productName}</h3>
                                                     <span className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded font-medium">
                                                         {shutter.shutterType}
                                                     </span>
                                                 </div>
                                                 <p className="text-sm text-gray-600">{shutter.woNumber}</p>
                                             </div>
-                                            <span className={`px-3 py-1 text-xs font-medium rounded-full flex items-center gap-1 border ${getStatusColor(shutter.status)}`}>
+                                            <span className={`px-1.5 py-0.5 text-xs font-medium rounded flex items-center gap-1 border ${getStatusColor(shutter.status)}`}>
                                                 <StatusIcon className="w-3 h-3" />
                                                 {shutter.status}
                                             </span>
                                         </div>
 
-                                        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3 text-sm">
+                                        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2 text-sm">
                                             <div>
                                                 <p className="text-xs text-gray-500">Team</p>
                                                 <p className="font-medium text-gray-900 flex items-center gap-1">
@@ -342,7 +343,7 @@ export default function ShutterTrackerPage() {
                                             </div>
                                             <div className="w-full bg-gray-200 rounded-full h-2.5">
                                                 <div
-                                                    className={`h-2.5 rounded-full bg-gradient-to-r ${getTypeColor(shutter.shutterType)}`}
+                                                    className={`h-2.5 rounded-full ${getTypeColor(shutter.shutterType)}`}
                                                     style={{ width: `${progress}%` }}
                                                 ></div>
                                             </div>
@@ -364,7 +365,7 @@ export default function ShutterTrackerPage() {
                 {/* Info Box */}
                 <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
                     <div className="flex items-start gap-3">
-                        <Package className="w-5 h-5 text-amber-600 mt-0.5" />
+                        <Package className="w-4 h-4 text-amber-600 mt-0.5" />
                         <div>
                             <h3 className="text-sm font-medium text-amber-900">Shutter Processing (Step 5.11)</h3>
                             <p className="text-sm text-amber-700 mt-1">

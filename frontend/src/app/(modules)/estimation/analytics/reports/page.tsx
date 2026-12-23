@@ -1,12 +1,12 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   FileText,
   Download,
   Calendar,
-  Filter,
   TrendingUp,
   DollarSign,
   Target,
@@ -17,7 +17,7 @@ import {
   Activity,
   Loader2,
   AlertCircle,
-  RefreshCw
+  RefreshCw,
 } from 'lucide-react'
 import {
   estimationReportScheduleService,
@@ -217,23 +217,23 @@ export default function EstimationAnalyticsReportsPage() {
   const getCategoryIcon = (category: string) => {
     switch (category) {
       case 'Summary Reports':
-        return <FileText className="h-5 w-5 text-blue-600" />
+        return <FileText className="h-4 w-4 text-blue-600" />
       case 'Performance Reports':
-        return <Activity className="h-5 w-5 text-purple-600" />
+        return <Activity className="h-4 w-4 text-purple-600" />
       case 'Quality Reports':
-        return <Target className="h-5 w-5 text-green-600" />
+        return <Target className="h-4 w-4 text-green-600" />
       case 'Team Reports':
-        return <Users className="h-5 w-5 text-orange-600" />
+        return <Users className="h-4 w-4 text-orange-600" />
       case 'Trend Analysis':
-        return <TrendingUp className="h-5 w-5 text-indigo-600" />
+        return <TrendingUp className="h-4 w-4 text-indigo-600" />
       case 'Sales Reports':
-        return <BarChart3 className="h-5 w-5 text-red-600" />
+        return <BarChart3 className="h-4 w-4 text-red-600" />
       case 'Financial Reports':
-        return <DollarSign className="h-5 w-5 text-emerald-600" />
+        return <DollarSign className="h-4 w-4 text-emerald-600" />
       case 'Customer Reports':
-        return <PieChart className="h-5 w-5 text-pink-600" />
+        return <PieChart className="h-4 w-4 text-pink-600" />
       default:
-        return <LineChart className="h-5 w-5 text-gray-600" />
+        return <LineChart className="h-4 w-4 text-gray-600" />
     }
   }
 
@@ -257,112 +257,114 @@ export default function EstimationAnalyticsReportsPage() {
         ]
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {/* Action Buttons */}
-      <div className="mb-3 flex justify-end">
+      <div className="mb-2 flex justify-end">
         <div className="flex items-center gap-3">
-          <button
-            onClick={loadReports}
-            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
+          <Button
+            variant="outline"
+            onClick={loadReports}>
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             Refresh
-          </button>
-          <button
-            onClick={handleScheduleRecurring}
-            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
-            <Calendar className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="outline"
+            onClick={handleScheduleRecurring}>
+            <Calendar />
             Schedule Report
-          </button>
-          <button
-            onClick={handleGenerateCustomReport}
-            className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2">
-            <FileText className="h-4 w-4" />
+          </Button>
+          <Button
+            onClick={handleGenerateCustomReport}>
+            <FileText />
             Generate Custom Report
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Error state */}
       {error && (
-        <div className="mb-3 flex items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3">
+        <div className="mb-2 flex items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2">
           <div className="flex items-center gap-2 text-red-700">
-            <AlertCircle className="h-5 w-5" />
+            <AlertCircle className="h-4 w-4" />
             <span className="text-sm">
               Could not load report schedules: {error}
             </span>
           </div>
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             onClick={loadReports}
-            className="px-3 py-1.5 text-sm text-red-700 bg-white border border-red-300 rounded-lg hover:bg-red-100">
+            className="text-red-700">
             Retry
-          </button>
+          </Button>
         </div>
       )}
 
       {/* Notice (e.g. features awaiting a backend endpoint) */}
       {notice && (
-        <div className="mb-3 flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
+        <div className="mb-2 flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
           <div className="flex items-center gap-2 text-amber-800">
-            <AlertCircle className="h-5 w-5" />
+            <AlertCircle className="h-4 w-4" />
             <span className="text-sm">{notice}</span>
           </div>
-          <button
-            onClick={() => setNotice(null)}
-            className="px-3 py-1.5 text-sm text-amber-800 bg-white border border-amber-300 rounded-lg hover:bg-amber-100">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setNotice(null)}>
             Dismiss
-          </button>
+          </Button>
         </div>
       )}
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Available Reports</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{reports.filter(r => r.status === 'available').length}</p>
-              <p className="text-xs text-blue-700 mt-1">Ready to download</p>
+              <p className="text-sm font-medium text-gray-600">Available Reports</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{reports.filter(r => r.status === 'available').length}</p>
+              <p className="text-xs text-gray-600 mt-1">Ready to download</p>
             </div>
-            <FileText className="h-10 w-10 text-blue-600" />
+            <FileText className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-5 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Report Categories</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{categories.length}</p>
-              <p className="text-xs text-purple-700 mt-1">Different types</p>
+              <p className="text-sm font-medium text-gray-600">Report Categories</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{categories.length}</p>
+              <p className="text-xs text-gray-600 mt-1">Different types</p>
             </div>
-            <BarChart3 className="h-10 w-10 text-purple-600" />
+            <BarChart3 className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-5 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Active Schedules</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{reports.filter(r => r.status === 'scheduled').length}</p>
-              <p className="text-xs text-green-700 mt-1">Automated reports</p>
+              <p className="text-sm font-medium text-gray-600">Active Schedules</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{reports.filter(r => r.status === 'scheduled').length}</p>
+              <p className="text-xs text-gray-600 mt-1">Automated reports</p>
             </div>
-            <Activity className="h-10 w-10 text-green-600" />
+            <Activity className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-5 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Total Schedules</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">{reports.length}</p>
-              <p className="text-xs text-orange-700 mt-1">Configured</p>
+              <p className="text-sm font-medium text-gray-600">Total Schedules</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{reports.length}</p>
+              <p className="text-xs text-gray-600 mt-1">Configured</p>
             </div>
-            <Download className="h-10 w-10 text-orange-600" />
+            <Download className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Category Filters */}
-      <div className="mb-3">
+      <div className="mb-2">
         <div className="flex flex-wrap gap-2">
           <button
             onClick={() => setSelectedCategory('all')}
@@ -391,28 +393,28 @@ export default function EstimationAnalyticsReportsPage() {
 
       {/* Loading state */}
       {loading && (
-        <div className="flex flex-col items-center justify-center py-16 text-gray-500">
-          <Loader2 className="h-8 w-8 animate-spin mb-3" />
+        <div className="flex flex-col items-center justify-center py-6 text-gray-500">
+          <Loader2 className="h-5 w-5 animate-spin mb-3" />
           <p className="text-sm">Loading report schedules...</p>
         </div>
       )}
 
       {/* Empty state */}
       {!loading && !error && filteredReports.length === 0 && (
-        <div className="flex flex-col items-center justify-center py-16 text-gray-500 border border-dashed border-gray-300 rounded-lg bg-white">
-          <FileText className="h-10 w-10 mb-3 text-gray-400" />
+        <div className="flex flex-col items-center justify-center py-6 text-gray-500 border border-dashed border-gray-300 rounded-lg bg-white">
+          <FileText className="h-5 w-5 mb-3 text-gray-400" />
           <p className="text-sm font-medium text-gray-700">No report schedules found</p>
           <p className="text-xs text-gray-500 mt-1">
             {selectedCategory === 'all'
               ? 'Create a scheduled report to see it here.'
               : `No reports in "${selectedCategory}".`}
           </p>
-          <button
+          <Button
             onClick={handleScheduleRecurring}
-            className="mt-4 px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2 text-sm">
-            <Calendar className="h-4 w-4" />
+            className="mt-3">
+            <Calendar />
             Schedule Report
-          </button>
+          </Button>
         </div>
       )}
 
@@ -422,9 +424,9 @@ export default function EstimationAnalyticsReportsPage() {
         {filteredReports.map((report) => (
           <div
             key={report.id}
-            className="bg-white rounded-lg shadow-sm border border-gray-200 p-5 hover:shadow-md transition-shadow"
+            className="bg-white rounded-lg border border-gray-200 p-3"
           >
-            <div className="flex items-start justify-between mb-3">
+            <div className="flex items-start justify-between mb-2">
               <div className="flex items-center gap-3">
                 {getCategoryIcon(report.category)}
                 <div>
@@ -432,7 +434,7 @@ export default function EstimationAnalyticsReportsPage() {
                   <p className="text-xs text-gray-500">{report.category}</p>
                 </div>
               </div>
-              <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border ${getStatusColor(report.status)}`}>
+              <span className={`px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded border ${getStatusColor(report.status)}`}>
                 {report.status === 'available' && 'Available'}
                 {report.status === 'generating' && 'Generating'}
                 {report.status === 'scheduled' && 'Scheduled'}
@@ -463,41 +465,42 @@ export default function EstimationAnalyticsReportsPage() {
             <div className="flex items-center gap-2">
               {report.status === 'available' && (
                 <>
-                  <button
+                  <Button
                     onClick={() => handleDownloadReport(report.id, report.name, 'pdf')}
                     disabled={downloadingId === report.id}
-                    className="flex-1 px-3 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center justify-center gap-2 text-sm disabled:opacity-60">
+                    className="flex-1">
                     {downloadingId === report.id ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
                       <Download className="h-4 w-4" />
                     )}
                     {downloadingId === report.id ? 'Downloading…' : 'PDF'}
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="outline"
                     onClick={() => handleDownloadReport(report.id, report.name, 'excel')}
-                    disabled={downloadingId === report.id}
-                    className="px-3 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 text-sm disabled:opacity-60">
+                    disabled={downloadingId === report.id}>
                     Excel
-                  </button>
-                  <button
-                    onClick={() => handleScheduleReport(report.id, report.name)}
-                    className="px-3 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => handleScheduleReport(report.id, report.name)}>
                     Schedule
-                  </button>
+                  </Button>
                 </>
               )}
               {report.status === 'generating' && (
-                <button className="w-full px-3 py-2 text-gray-600 bg-gray-100 rounded-lg cursor-not-allowed text-sm" disabled>
+                <Button variant="outline" className="w-full cursor-not-allowed" disabled>
                   Generating...
-                </button>
+                </Button>
               )}
               {report.status === 'scheduled' && (
-                <button
+                <Button
+                  variant="outline"
                   onClick={() => handleViewSchedule(report.id)}
-                  className="w-full px-3 py-2 text-yellow-700 bg-yellow-50 border border-yellow-200 rounded-lg text-sm">
+                  className="w-full">
                   View Schedule
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -506,14 +509,14 @@ export default function EstimationAnalyticsReportsPage() {
       )}
 
       {/* Quick Actions */}
-      <div className="mt-8 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-3 border border-blue-200">
-        <h3 className="text-lg font-semibold text-gray-900 mb-2">Quick Actions</h3>
+      <div className="mt-3 bg-white rounded-lg p-3 border border-gray-200">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Quick Actions</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <button
             onClick={handleScheduleRecurring}
             className="px-4 py-3 bg-white text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 text-left">
             <div className="flex items-center gap-3">
-              <Calendar className="h-5 w-5 text-blue-600" />
+              <Calendar className="h-4 w-4 text-blue-600" />
               <div>
                 <p className="text-sm font-medium">Schedule Recurring Report</p>
                 <p className="text-xs text-gray-500">Set up automated reports</p>
@@ -524,7 +527,7 @@ export default function EstimationAnalyticsReportsPage() {
             onClick={handleGenerateCustomReport}
             className="px-4 py-3 bg-white text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 text-left">
             <div className="flex items-center gap-3">
-              <FileText className="h-5 w-5 text-purple-600" />
+              <FileText className="h-4 w-4 text-purple-600" />
               <div>
                 <p className="text-sm font-medium">Create Custom Report</p>
                 <p className="text-xs text-gray-500">Build your own report</p>
@@ -537,9 +540,9 @@ export default function EstimationAnalyticsReportsPage() {
             className="px-4 py-3 bg-white text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 text-left disabled:opacity-60">
             <div className="flex items-center gap-3">
               {bulkDownloading ? (
-                <Loader2 className="h-5 w-5 text-green-600 animate-spin" />
+                <Loader2 className="h-4 w-4 text-green-600 animate-spin" />
               ) : (
-                <Download className="h-5 w-5 text-green-600" />
+                <Download className="h-4 w-4 text-green-600" />
               )}
               <div>
                 <p className="text-sm font-medium">

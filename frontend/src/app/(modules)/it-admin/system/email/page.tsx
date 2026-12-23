@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -168,38 +170,37 @@ export default function EmailSettingsPage() {
   const label = 'block text-sm font-medium text-gray-700 mb-1';
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2">
-      <div className="mb-3 flex items-center gap-2">
-        <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg" aria-label="Back">
-          <ArrowLeft className="w-5 h-5 text-gray-600" />
-        </button>
+    <div className="p-3">
+      <div className="mb-2 flex items-center gap-2">
+        <Button variant="ghost" size="icon" onClick={() => router.back()} aria-label="Back">
+          <ArrowLeft />
+        </Button>
         <div className="flex-1">
-          <h1 className="text-2xl font-bold text-gray-900">Email Settings</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Email Settings</h1>
           <p className="text-sm text-gray-500 mt-1">
             How this company&apos;s notifications, reminders and reports are emailed
           </p>
         </div>
-        <button
+        <Button
           onClick={handleSave}
           disabled={!dirty || saving}
-          className="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2 disabled:opacity-50"
         >
-          <Save className="w-4 h-4" />
+          <Save />
           {saving ? 'Saving…' : 'Save Changes'}
-        </button>
+        </Button>
       </div>
 
       {notice && (
         <div
-          className={`mb-3 rounded-lg p-3 text-sm border ${notice.ok ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700'}`}
+          className={`mb-2 rounded-lg p-3 text-sm border ${notice.ok ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700'}`}
         >
           {notice.text}
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <div className="lg:col-span-2 space-y-3">
-          <div className="bg-white rounded-xl border border-gray-200 p-3 space-y-3">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
+        <div className="lg:col-span-2 space-y-2">
+          <div className="bg-white rounded-lg border border-gray-200 p-3 space-y-3">
             <label className="flex items-start gap-3 cursor-pointer">
               <input
                 type="checkbox"
@@ -217,8 +218,8 @@ export default function EmailSettingsPage() {
 
             <div>
               <div className="flex items-center gap-2 mb-2">
-                <Server className="w-5 h-5 text-blue-600" />
-                <h2 className="text-lg font-bold text-gray-900">Mail server</h2>
+                <Server className="w-4 h-4 text-blue-600" />
+                <h2 className="text-base font-semibold text-gray-900">Mail server</h2>
               </div>
               <div className="space-y-2">
                 <label className="flex items-start gap-3 cursor-pointer">
@@ -331,10 +332,10 @@ export default function EmailSettingsPage() {
             )}
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-200 p-3">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center gap-2 mb-2">
-              <Mail className="w-5 h-5 text-green-600" />
-              <h2 className="text-lg font-bold text-gray-900">Sender</h2>
+              <Mail className="w-4 h-4 text-green-600" />
+              <h2 className="text-base font-semibold text-gray-900">Sender</h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
               <div>
@@ -370,52 +371,52 @@ export default function EmailSettingsPage() {
             )}
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-200 p-3">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
-              <h2 className="text-lg font-bold text-gray-900">Recent emails</h2>
+              <h2 className="text-base font-semibold text-gray-900">Recent emails</h2>
               <div className="flex items-center gap-2">
                 <select
                   value={logFilter}
                   onChange={(e) => setLogFilter(e.target.value as '' | EmailLogDto['status'])}
-                  className="px-2 py-1 border border-gray-300 rounded-lg text-sm"
+                  className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">All</option>
                   <option value="sent">Sent</option>
                   <option value="failed">Failed</option>
                   <option value="skipped">Skipped</option>
                 </select>
-                <button onClick={() => void loadActivity()} className="p-1.5 hover:bg-gray-100 rounded-lg" aria-label="Refresh">
-                  <RefreshCw className="w-4 h-4 text-gray-600" />
-                </button>
+                <Button variant="ghost" size="icon" onClick={() => void loadActivity()} aria-label="Refresh">
+                  <RefreshCw />
+                </Button>
               </div>
             </div>
             {log.length === 0 ? (
-              <p className="text-sm text-gray-500 py-4 text-center">No emails sent yet.</p>
+              <p className="text-sm text-gray-500 py-3 text-center">No emails sent yet.</p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <DataGrid emptyText={null}>
                   <thead>
-                    <tr className="text-left text-gray-500 border-b">
-                      <th className="py-2 pr-2">When</th>
-                      <th className="py-2 pr-2">To</th>
-                      <th className="py-2 pr-2">Subject</th>
-                      <th className="py-2 pr-2">Type</th>
-                      <th className="py-2 pr-2">Result</th>
+                    <tr className="text-gray-500">
+                      <th className="pr-2">When</th>
+                      <th className="pr-2">To</th>
+                      <th className="pr-2">Subject</th>
+                      <th className="pr-2">Type</th>
+                      <th className="pr-2">Result</th>
                     </tr>
                   </thead>
                   <tbody>
                     {log.map((row) => (
-                      <tr key={row.id} className="border-b last:border-0 align-top">
-                        <td className="py-2 pr-2 whitespace-nowrap text-gray-600">{dateTimeText(row.createdAt)}</td>
-                        <td className="py-2 pr-2 break-all">{row.toAddress}</td>
-                        <td className="py-2 pr-2">
+                      <tr key={row.id} className="last:border-0 align-top">
+                        <td className="pr-2 text-gray-600">{dateTimeText(row.createdAt)}</td>
+                        <td className="pr-2 break-all">{row.toAddress}</td>
+                        <td className="pr-2">
                           {row.subject}
                           {row.attachmentCount > 0 && (
                             <span className="ml-1 text-xs text-gray-500">({row.attachmentCount} attachment{row.attachmentCount > 1 ? 's' : ''})</span>
                           )}
                         </td>
-                        <td className="py-2 pr-2 capitalize text-gray-600">{row.kind}</td>
-                        <td className="py-2 pr-2">
+                        <td className="pr-2 capitalize text-gray-600">{row.kind}</td>
+                        <td className="pr-2">
                           <span className={`px-2 py-0.5 rounded text-xs font-medium ${STATUS_STYLE[row.status]}`}>{row.status}</span>
                           <span className="ml-1 text-xs text-gray-500">{row.server === 'company' ? 'own server' : 'platform'}</span>
                           {row.error && <div className="text-xs text-red-600 mt-1">{row.error}</div>}
@@ -423,17 +424,17 @@ export default function EmailSettingsPage() {
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
             )}
           </div>
         </div>
 
         <div className="space-y-3">
-          <div className="bg-white rounded-xl border border-gray-200 p-3">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center gap-2 mb-2">
-              <Send className="w-5 h-5 text-purple-600" />
-              <h2 className="text-lg font-bold text-gray-900">Send a test email</h2>
+              <Send className="w-4 h-4 text-purple-600" />
+              <h2 className="text-base font-semibold text-gray-900">Send a test email</h2>
             </div>
             <p className="text-xs text-gray-500 mb-2">Uses the settings on screen, including unsaved changes.</p>
             <input
@@ -443,14 +444,14 @@ export default function EmailSettingsPage() {
               placeholder="you@yourcompany.com"
               className={`${input} mb-2`}
             />
-            <button
+            <Button
               onClick={handleTest}
               disabled={!testTo || testing}
-              className="w-full px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-full"
             >
-              <Send className="w-4 h-4" />
+              <Send />
               {testing ? 'Sending…' : 'Send test'}
-            </button>
+            </Button>
             {testResult && (
               <div
                 className={`mt-2 rounded-lg p-2 text-sm flex items-start gap-2 ${testResult.ok ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}
@@ -461,24 +462,24 @@ export default function EmailSettingsPage() {
             )}
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-200 p-3">
-            <h2 className="text-lg font-bold text-gray-900 mb-2">This month</h2>
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h2 className="text-base font-semibold text-gray-900 mb-2">This month</h2>
             <div className="grid grid-cols-2 gap-2 text-sm">
               <div className="bg-gray-50 rounded-lg p-2">
                 <p className="text-gray-500">Sent (24 h)</p>
-                <p className="text-xl font-bold text-gray-900">{(stats.sent24h ?? 0).toLocaleString()}</p>
+                <p className="text-xl font-semibold text-gray-900">{(stats.sent24h ?? 0).toLocaleString()}</p>
               </div>
               <div className="bg-gray-50 rounded-lg p-2">
                 <p className="text-gray-500">Sent</p>
-                <p className="text-xl font-bold text-gray-900">{(stats.sentThisMonth ?? 0).toLocaleString()}</p>
+                <p className="text-xl font-semibold text-gray-900">{(stats.sentThisMonth ?? 0).toLocaleString()}</p>
               </div>
               <div className="bg-gray-50 rounded-lg p-2">
                 <p className="text-gray-500">Failed</p>
-                <p className="text-xl font-bold text-red-600">{(stats.failed ?? 0).toLocaleString()}</p>
+                <p className="text-xl font-semibold text-red-600">{(stats.failed ?? 0).toLocaleString()}</p>
               </div>
               <div className="bg-gray-50 rounded-lg p-2">
                 <p className="text-gray-500">Delivered to server</p>
-                <p className="text-xl font-bold text-green-600">{stats.sentThisMonth + stats.failed > 0 ? `${stats.deliveryRate}%` : '—'}</p>
+                <p className="text-xl font-semibold text-green-600">{stats.sentThisMonth + stats.failed > 0 ? `${stats.deliveryRate}%` : '—'}</p>
               </div>
             </div>
             {stats.skipped > 0 && <p className="mt-2 text-xs text-gray-500">{stats.skipped} skipped while sending was off.</p>}

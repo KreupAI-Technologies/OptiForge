@@ -1,5 +1,7 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { MasterDataService, MDWarehouse } from '@/services/master-data.service'
@@ -22,16 +24,12 @@ import {
   Info,
   Save,
   Send,
-  ChevronDown,
-  Building2,
   User,
   Clock,
   Paperclip,
-  Download,
   Calculator,
   Edit2,
   Copy,
-  ShoppingCart
 } from 'lucide-react'
 import { useItemOptions } from '@/lib/use-item-options'
 
@@ -381,7 +379,7 @@ export default function AddRequisitionPage() {
                   type="text"
                   value={form.prNumber || 'Assigned on save'}
                   disabled
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-500"
+                  className="h-8 w-full bg-gray-50 text-gray-500 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -394,7 +392,7 @@ export default function AddRequisitionPage() {
                   type="date"
                   value={form.requestDate}
                   onChange={(e) => setForm({ ...form, requestDate: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -406,7 +404,7 @@ export default function AddRequisitionPage() {
                 <select
                   value={form.department}
                   onChange={(e) => setForm({ ...form, department: e.target.value })}
-                  className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.department ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full px-3 py-2 border rounded-lg ${errors.department ? 'border-red-500' : 'border-gray-300'
                     }`}
                 >
                   <option value="">Select Department</option>
@@ -433,14 +431,14 @@ export default function AddRequisitionPage() {
                       key={priority}
                       type="button"
                       onClick={() => setForm({ ...form, priority: priority as any })}
-                      className={`px-3 py-2 rounded-lg font-medium text-sm transition-all ${form.priority === priority
+                      className={`px-3 py-2 rounded-lg font-medium text-sm ${form.priority === priority
                           ? priority === 'urgent'
-                            ? 'bg-red-600 text-white shadow-md'
+                            ? 'bg-red-600 text-white'
                             : priority === 'high'
-                              ? 'bg-orange-600 text-white shadow-md'
+                              ? 'bg-orange-600 text-white'
                               : priority === 'medium'
-                                ? 'bg-yellow-600 text-white shadow-md'
-                                : 'bg-gray-600 text-white shadow-md'
+                                ? 'bg-yellow-600 text-white'
+                                : 'bg-gray-600 text-white'
                           : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                         }`}
                     >
@@ -456,13 +454,13 @@ export default function AddRequisitionPage() {
                   Requested By <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
-                  <User className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                   <input
                     type="text"
                     value={form.requestedBy}
                     onChange={(e) => setForm({ ...form, requestedBy: e.target.value })}
                     placeholder="Enter requester name"
-                    className={`w-full pl-10 pr-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.requestedBy ? 'border-red-500' : 'border-gray-300'
+                    className={`w-full pl-10 pr-3 py-2 border rounded-lg ${errors.requestedBy ? 'border-red-500' : 'border-gray-300'
                       }`}
                   />
                 </div>
@@ -484,7 +482,7 @@ export default function AddRequisitionPage() {
                   value={form.requestedByEmail}
                   onChange={(e) => setForm({ ...form, requestedByEmail: e.target.value })}
                   placeholder="requester@company.com"
-                  className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.requestedByEmail ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full px-3 py-2 border rounded-lg ${errors.requestedByEmail ? 'border-red-500' : 'border-gray-300'
                     }`}
                 />
                 {errors.requestedByEmail && (
@@ -505,7 +503,7 @@ export default function AddRequisitionPage() {
                   value={form.requestedByPhone}
                   onChange={(e) => setForm({ ...form, requestedByPhone: e.target.value })}
                   placeholder="+91 98765 43210"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -519,7 +517,7 @@ export default function AddRequisitionPage() {
                   value={form.projectCode || ''}
                   onChange={(e) => setForm({ ...form, projectCode: e.target.value })}
                   placeholder="PRJ-2025-001"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -533,7 +531,7 @@ export default function AddRequisitionPage() {
                   value={form.costCenter || ''}
                   onChange={(e) => setForm({ ...form, costCenter: e.target.value })}
                   placeholder="CC-100"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -547,7 +545,7 @@ export default function AddRequisitionPage() {
                   onChange={(e) => setForm({ ...form, purpose: e.target.value })}
                   placeholder="Describe the purpose of this requisition..."
                   rows={4}
-                  className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.purpose ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full px-3 py-2 border rounded-lg ${errors.purpose ? 'border-red-500' : 'border-gray-300'
                     }`}
                 />
                 {errors.purpose && (
@@ -566,48 +564,47 @@ export default function AddRequisitionPage() {
 
       case 2:
         return (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {/* Items Header */}
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-lg font-semibold text-gray-900">Requisition Items</h3>
+                <h3 className="text-sm font-semibold text-gray-900">Requisition Items</h3>
                 <p className="text-sm text-gray-600 mt-1">
                   {(form.items ?? []).length} item{(form.items ?? []).length !== 1 ? 's' : ''} added •
                   Total: ₹{(form.estimatedTotal ?? 0).toLocaleString()}
                 </p>
               </div>
               <div className="flex items-center gap-3">
-                <button
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={() => setSearchingItems(true)}
-                  className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
                 >
-                  <Search className="h-4 w-4" />
+                  <Search />
                   Search Catalog
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
                   onClick={handleAddItem}
-                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                 >
-                  <Plus className="h-4 w-4" />
+                  <Plus />
                   Add Item
-                </button>
+                </Button>
               </div>
             </div>
 
             {errors.items && (
-              <div className="p-4 bg-red-50 border border-red-200 rounded-lg flex items-center gap-2">
-                <AlertCircle className="h-5 w-5 text-red-600" />
+              <div className="p-3 bg-red-50 border border-red-200 rounded-lg flex items-center gap-2">
+                <AlertCircle className="h-4 w-4 text-red-600" />
                 <p className="text-sm text-red-600">{errors.items}</p>
               </div>
             )}
 
             {/* Items List */}
             {(form.items ?? []).length > 0 ? (
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {(form.items ?? []).map((item, index) => (
-                  <div key={item.id} className="bg-white border border-gray-200 rounded-lg p-3 hover:shadow-md transition-shadow">
+                  <div key={item.id} className="bg-white border border-gray-200 rounded-lg p-3">
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
                         <div className="flex items-start justify-between">
@@ -615,7 +612,7 @@ export default function AddRequisitionPage() {
                             <div className="flex items-center gap-2">
                               <h4 className="font-semibold text-gray-900">{item.itemName || 'Unnamed Item'}</h4>
                               {item.urgency === 'urgent' && (
-                                <span className="px-2 py-0.5 bg-red-100 text-red-700 text-xs rounded-full">
+                                <span className="px-1.5 py-0.5 bg-red-100 text-red-700 text-xs rounded">
                                   Urgent
                                 </span>
                               )}
@@ -642,39 +639,40 @@ export default function AddRequisitionPage() {
                           </div>
                           <div>
                             <span className="text-gray-500">Total:</span>
-                            <span className="ml-2 font-bold text-green-700">₹{(item.totalPrice ?? 0).toLocaleString()}</span>
+                            <span className="ml-2 font-semibold text-green-700">₹{(item.totalPrice ?? 0).toLocaleString()}</span>
                           </div>
                         </div>
                       </div>
 
                       <div className="flex items-center gap-1 ml-4">
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           type="button"
                           onClick={() => {
                             setEditingItem(item)
                             setShowItemModal(true)
                           }}
-                          className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-
                         >
-                          <Edit2 className="h-4 w-4" />
-                        </button>
-                        <button
+                          <Edit2 />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           type="button"
                           onClick={() => handleDuplicateItem(item)}
-                          className="p-2 text-gray-600 hover:bg-gray-50 rounded-lg transition-colors"
-
                         >
-                          <Copy className="h-4 w-4" />
-                        </button>
-                        <button
+                          <Copy />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           type="button"
                           onClick={() => handleDeleteItem(item.id)}
-                          className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-
+                          className="text-red-700"
                         >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
+                          <Trash2 />
+                        </Button>
                       </div>
                     </div>
                   </div>
@@ -691,23 +689,22 @@ export default function AddRequisitionPage() {
                     </div>
                     <div className="text-right">
                       <p className="text-sm text-gray-600">Estimated Total</p>
-                      <p className="text-2xl font-bold text-green-700">₹{(form.estimatedTotal ?? 0).toLocaleString()}</p>
+                      <p className="text-xl font-semibold text-green-700">₹{(form.estimatedTotal ?? 0).toLocaleString()}</p>
                     </div>
                   </div>
                 </div>
               </div>
             ) : (
-              <div className="text-center py-12 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
-                <Package className="h-12 w-12 text-gray-400 mb-2" />
+              <div className="text-center py-6 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
+                <Package className="h-5 w-5 text-gray-400 mb-2" />
                 <p className="text-gray-600 mb-2">No items added yet</p>
                 <p className="text-sm text-gray-500 mb-2">Add items to your requisition to proceed</p>
-                <button
+                <Button
                   type="button"
                   onClick={handleAddItem}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                 >
                   Add First Item
-                </button>
+                </Button>
               </div>
             )}
           </div>
@@ -723,13 +720,13 @@ export default function AddRequisitionPage() {
                   Required Delivery Date <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
-                  <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                   <input
                     type="date"
                     value={form.deliveryDate}
                     onChange={(e) => setForm({ ...form, deliveryDate: e.target.value })}
                     min={new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().split('T')[0]}
-                    className={`w-full pl-10 pr-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.deliveryDate ? 'border-red-500' : 'border-gray-300'
+                    className={`w-full pl-10 pr-3 py-2 border rounded-lg ${errors.deliveryDate ? 'border-red-500' : 'border-gray-300'
                       }`}
                   />
                 </div>
@@ -757,7 +754,7 @@ export default function AddRequisitionPage() {
                     })
                   }}
                   disabled={isLoadingMasterData}
-                  className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.deliveryLocation ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full px-3 py-2 border rounded-lg ${errors.deliveryLocation ? 'border-red-500' : 'border-gray-300'
                     }`}
                 >
                   <option value="">{isLoadingMasterData ? 'Loading...' : 'Select Location'}</option>
@@ -783,7 +780,7 @@ export default function AddRequisitionPage() {
                     type="text"
                     value={form.deliveryAddress}
                     onChange={(e) => setForm({ ...form, deliveryAddress: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50"
+                    className="h-8 w-full bg-gray-50 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               )}
@@ -798,7 +795,7 @@ export default function AddRequisitionPage() {
                   value={form.contactPerson || ''}
                   onChange={(e) => setForm({ ...form, contactPerson: e.target.value })}
                   placeholder="Receiving person name"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -812,7 +809,7 @@ export default function AddRequisitionPage() {
                   value={form.contactPhone || ''}
                   onChange={(e) => setForm({ ...form, contactPhone: e.target.value })}
                   placeholder="+91 98765 43210"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -826,7 +823,7 @@ export default function AddRequisitionPage() {
                   onChange={(e) => setForm({ ...form, deliveryInstructions: e.target.value })}
                   placeholder="Any special instructions for delivery, handling, or storage..."
                   rows={4}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -834,7 +831,7 @@ export default function AddRequisitionPage() {
             {/* Delivery Timeline Info */}
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
               <div className="flex items-start gap-3">
-                <Info className="h-5 w-5 text-blue-600 mt-0.5 flex-shrink-0" />
+                <Info className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
                 <div>
                   <h4 className="font-medium text-blue-900">Standard Delivery Timelines</h4>
                   <div className="mt-2 grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-blue-700">
@@ -845,7 +842,7 @@ export default function AddRequisitionPage() {
                   </div>
                   {form.priority === 'urgent' && (
                     <p className="mt-2 text-sm font-medium text-red-700">
-                      ⚠ Urgent priority may incur expedited shipping charges
+                      Urgent priority may incur expedited shipping charges
                     </p>
                   )}
                 </div>
@@ -868,7 +865,7 @@ export default function AddRequisitionPage() {
                   value={form.budgetCode}
                   onChange={(e) => setForm({ ...form, budgetCode: e.target.value })}
                   placeholder="BUD-2025-001"
-                  className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.budgetCode ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full px-3 py-2 border rounded-lg ${errors.budgetCode ? 'border-red-500' : 'border-gray-300'
                     }`}
                 />
                 {errors.budgetCode && (
@@ -885,13 +882,13 @@ export default function AddRequisitionPage() {
                   Available Budget
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">₹</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">₹</span>
                   <input
                     type="number"
                     value={form.budgetAvailable}
                     onChange={(e) => setForm({ ...form, budgetAvailable: parseFloat(e.target.value) || 0 })}
                     placeholder="0"
-                    className="w-full pl-8 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -912,7 +909,7 @@ export default function AddRequisitionPage() {
                   onChange={(e) => setForm({ ...form, justification: e.target.value })}
                   placeholder="Provide detailed business justification for this requisition..."
                   rows={4}
-                  className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.justification ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full px-3 py-2 border rounded-lg ${errors.justification ? 'border-red-500' : 'border-gray-300'
                     }`}
                 />
                 {errors.justification && (
@@ -933,21 +930,21 @@ export default function AddRequisitionPage() {
                   onChange={(e) => setForm({ ...form, alternativeOptions: e.target.value })}
                   placeholder="Describe any alternative options that were considered..."
                   rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
 
             {/* Budget Summary */}
-            <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg p-3 border border-gray-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <h4 className="font-medium text-gray-900 mb-2 flex items-center gap-2">
-                <Calculator className="h-5 w-5 text-gray-600" />
+                <Calculator className="h-4 w-4 text-gray-600" />
                 Budget Analysis
               </h4>
-              <div className="space-y-3">
+              <div className="space-y-2">
                 <div className="flex items-center justify-between pb-3 border-b border-gray-200">
                   <span className="text-gray-600">Requisition Total:</span>
-                  <span className="font-semibold text-gray-900 text-lg">₹{(form.estimatedTotal ?? 0).toLocaleString()}</span>
+                  <span className="font-semibold text-gray-900 text-base">₹{(form.estimatedTotal ?? 0).toLocaleString()}</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-gray-600">Available Budget:</span>
@@ -955,7 +952,7 @@ export default function AddRequisitionPage() {
                 </div>
                 <div className="flex items-center justify-between pt-3 border-t border-gray-200">
                   <span className="text-gray-700 font-medium">Remaining After Approval:</span>
-                  <span className={`font-bold text-lg ${form.budgetAvailable - form.estimatedTotal >= 0 ? 'text-green-700' : 'text-red-700'
+                  <span className={`font-semibold text-base ${form.budgetAvailable - form.estimatedTotal >= 0 ? 'text-green-700' : 'text-red-700'
                     }`}>
                     ₹{Math.abs(form.budgetAvailable - form.estimatedTotal).toLocaleString()}
                     {form.budgetAvailable - form.estimatedTotal < 0 && ' (Over Budget)'}
@@ -963,7 +960,7 @@ export default function AddRequisitionPage() {
                 </div>
               </div>
               {errors.budget && (
-                <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+                <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded-lg">
                   <p className="text-sm text-red-600 flex items-center gap-2">
                     <AlertCircle className="h-4 w-4" />
                     {errors.budget}
@@ -976,22 +973,22 @@ export default function AddRequisitionPage() {
 
       case 5:
         return (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {/* Summary Card */}
-            <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-              <div className="px-3 py-2 bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-gray-200">
-                <h3 className="text-lg font-semibold text-gray-900">Requisition Summary</h3>
+            <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+              <div className="px-3 py-2 bg-white border-b border-gray-200">
+                <h3 className="text-sm font-semibold text-gray-900">Requisition Summary</h3>
                 <p className="text-sm text-gray-600 mt-1">Review all details before submission</p>
               </div>
 
-              <div className="p-6 space-y-3">
+              <div className="p-3 space-y-2">
                 {/* Basic Info */}
                 <div>
-                  <h4 className="font-medium text-gray-900 mb-3 flex items-center gap-2">
+                  <h4 className="font-medium text-gray-900 mb-2 flex items-center gap-2">
                     <FileText className="h-4 w-4 text-gray-500" />
                     Basic Information
                   </h4>
-                  <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
                     <div className="flex justify-between">
                       <span className="text-gray-600">PR Number:</span>
                       <span className="font-medium text-gray-900">{form.prNumber || 'Assigned on save'}</span>
@@ -1006,7 +1003,7 @@ export default function AddRequisitionPage() {
                     </div>
                     <div className="flex justify-between">
                       <span className="text-gray-600">Priority:</span>
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${form.priority === 'urgent' ? 'bg-red-100 text-red-700' :
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${form.priority === 'urgent' ? 'bg-red-100 text-red-700' :
                           form.priority === 'high' ? 'bg-orange-100 text-orange-700' :
                             form.priority === 'medium' ? 'bg-yellow-100 text-yellow-700' :
                               'bg-gray-100 text-gray-700'
@@ -1019,52 +1016,52 @@ export default function AddRequisitionPage() {
 
                 {/* Items Summary */}
                 <div>
-                  <h4 className="font-medium text-gray-900 mb-3 flex items-center gap-2">
+                  <h4 className="font-medium text-gray-900 mb-2 flex items-center gap-2">
                     <Package className="h-4 w-4 text-gray-500" />
                     Items ({(form.items ?? []).length})
                   </h4>
                   <div className="border border-gray-200 rounded-lg overflow-hidden">
-                    <table className="w-full text-sm">
-                      <thead className="bg-gray-50">
+                    <DataGrid search={false} emptyText={null}>
+                      <thead>
                         <tr>
-                          <th className="px-4 py-2 text-left text-gray-600">Item</th>
-                          <th className="px-4 py-2 text-center text-gray-600">Quantity</th>
-                          <th className="px-4 py-2 text-right text-gray-600">Unit Price</th>
-                          <th className="px-4 py-2 text-right text-gray-600">Total</th>
+                          <th>Item</th>
+                          <th className="text-center">Quantity</th>
+                          <th className="text-right">Unit Price</th>
+                          <th className="text-right">Total</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-gray-200">
+                      <tbody>
                         {(form.items ?? []).map((item) => (
-                          <tr key={item.id} className="hover:bg-gray-50">
-                            <td className="px-4 py-2">
+                          <tr key={item.id}>
+                            <td>
                               <div>
                                 <p className="font-medium text-gray-900">{item.itemName}</p>
                                 <p className="text-xs text-gray-500">{item.category}</p>
                               </div>
                             </td>
-                            <td className="px-4 py-2 text-center">{item.quantity} {item.unit}</td>
-                            <td className="px-4 py-2 text-right">₹{(item.estimatedPrice ?? 0).toLocaleString()}</td>
-                            <td className="px-4 py-2 text-right font-medium">₹{(item.totalPrice ?? 0).toLocaleString()}</td>
+                            <td className="text-center">{item.quantity} {item.unit}</td>
+                            <td className="text-right">₹{(item.estimatedPrice ?? 0).toLocaleString()}</td>
+                            <td className="text-right font-medium">₹{(item.totalPrice ?? 0).toLocaleString()}</td>
                           </tr>
                         ))}
                       </tbody>
                       <tfoot className="bg-gray-50 border-t-2 border-gray-200">
                         <tr>
-                          <td colSpan={3} className="px-4 py-3 text-right font-semibold">Grand Total:</td>
-                          <td className="px-4 py-3 text-right font-bold text-green-700 text-lg">
+                          <td colSpan={3} className="text-right font-semibold">Grand Total:</td>
+                          <td className="text-right font-semibold text-green-700 text-base">
                             ₹{(form.estimatedTotal ?? 0).toLocaleString()}
                           </td>
                         </tr>
                       </tfoot>
-                    </table>
+                    </DataGrid>
                   </div>
                 </div>
 
                 {/* Delivery & Approval */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                   {/* Delivery Info */}
                   <div>
-                    <h4 className="font-medium text-gray-900 mb-3 flex items-center gap-2">
+                    <h4 className="font-medium text-gray-900 mb-2 flex items-center gap-2">
                       <Calendar className="h-4 w-4 text-gray-500" />
                       Delivery Details
                     </h4>
@@ -1090,7 +1087,7 @@ export default function AddRequisitionPage() {
 
                   {/* Approval Info */}
                   <div>
-                    <h4 className="font-medium text-gray-900 mb-3 flex items-center gap-2">
+                    <h4 className="font-medium text-gray-900 mb-2 flex items-center gap-2">
                       <User className="h-4 w-4 text-gray-500" />
                       Approval Details
                     </h4>
@@ -1117,7 +1114,7 @@ export default function AddRequisitionPage() {
                   id="terms"
                   checked={form.termsAccepted}
                   onChange={(e) => setForm({ ...form, termsAccepted: e.target.checked })}
-                  className="mt-1 h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  className="mt-1 h-4 w-4 text-blue-600 border-gray-300 rounded"
                 />
                 <label htmlFor="terms" className="text-sm text-gray-700">
                   I confirm that the information provided is accurate and complete. I have reviewed and accept the company's
@@ -1135,14 +1132,14 @@ export default function AddRequisitionPage() {
 
             {/* Attachments */}
             <div>
-              <h4 className="font-medium text-gray-900 mb-3 flex items-center gap-2">
+              <h4 className="font-medium text-gray-900 mb-2 flex items-center gap-2">
                 <Paperclip className="h-4 w-4 text-gray-500" />
                 Supporting Documents
               </h4>
               <div className="border-2 border-dashed border-gray-300 rounded-lg p-3 text-center hover:border-gray-400 transition-colors">
-                <Upload className="h-10 w-10 text-gray-400 mb-3" />
+                <Upload className="h-5 w-5 text-gray-400 mb-3" />
                 <p className="text-sm text-gray-600 mb-2">Drag and drop files here, or click to browse</p>
-                <p className="text-xs text-gray-500 mb-3">Supported formats: PDF, DOC, DOCX, XLS, XLSX, PNG, JPG (Max 10MB)</p>
+                <p className="text-xs text-gray-500 mb-2">Supported formats: PDF, DOC, DOCX, XLS, XLSX, PNG, JPG (Max 10MB)</p>
                 <input
                   id="pr-attachments"
                   type="file"
@@ -1154,13 +1151,13 @@ export default function AddRequisitionPage() {
                     e.target.value = ''
                   }}
                 />
-                <button
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={() => document.getElementById('pr-attachments')?.click()}
-                  className="px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50"
                 >
                   Select Files
-                </button>
+                </Button>
               </div>
               {(form.attachments ?? []).length > 0 && (
                 <div className="mt-3 space-y-2">
@@ -1189,13 +1186,13 @@ export default function AddRequisitionPage() {
 
             {/* Additional Notes */}
             <div>
-              <h4 className="font-medium text-gray-900 mb-3">Additional Notes <span className="text-gray-400">(Optional)</span></h4>
+              <h4 className="font-medium text-gray-900 mb-2">Additional Notes <span className="text-gray-400">(Optional)</span></h4>
               <textarea
                 value={form.notes || ''}
                 onChange={(e) => setForm({ ...form, notes: e.target.value })}
                 placeholder="Any additional information or special requirements..."
                 rows={3}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
@@ -1207,10 +1204,10 @@ export default function AddRequisitionPage() {
   }
 
   return (
-    <div className="w-full min-h-screen bg-gray-50 px-3 py-2">
+    <div className="p-3">
       <div className="w-full">
         {/* Header */}
-        <div className="mb-3">
+        <div className="mb-2">
           <button
             onClick={() => router.push('/procurement/requisitions')}
             className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-2 transition-colors"
@@ -1220,7 +1217,7 @@ export default function AddRequisitionPage() {
           </button>
           <div className="flex items-start justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Create Purchase Requisition</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Create Purchase Requisition</h1>
               <p className="text-gray-600 mt-1">Complete all required fields to submit a new requisition</p>
             </div>
             <div className="flex items-center gap-2 text-sm text-gray-500">
@@ -1231,7 +1228,7 @@ export default function AddRequisitionPage() {
         </div>
 
         {/* Progress Steps */}
-        <div className="mb-8">
+        <div className="mb-2">
           <div className="flex items-center justify-between relative">
             {steps.map((step, index) => {
               const Icon = step.icon
@@ -1249,17 +1246,17 @@ export default function AddRequisitionPage() {
                     }}
                   >
                     <div
-                      className={`w-12 h-12 rounded-full flex items-center justify-center transition-all ${isCompleted
-                          ? 'bg-green-600 text-white shadow-md'
+                      className={`w-12 h-12 rounded-full flex items-center justify-center ${isCompleted
+                          ? 'bg-green-600 text-white'
                           : isCurrent
-                            ? 'bg-blue-600 text-white shadow-md animate-pulse'
+                            ? 'bg-blue-600 text-white animate-pulse'
                             : 'bg-gray-200 text-gray-400'
                         }`}
                     >
                       {isCompleted ? (
-                        <Check className="h-6 w-6" />
+                        <Check className="h-4 w-4" />
                       ) : (
-                        <Icon className="h-6 w-6" />
+                        <Icon className="h-4 w-4" />
                       )}
                     </div>
                     <div className="mt-2 text-center">
@@ -1275,7 +1272,7 @@ export default function AddRequisitionPage() {
                   </div>
                   {index < steps.length - 1 && (
                     <div
-                      className={`absolute top-6 left-[50%] w-full h-0.5 transition-all ${isCompleted ? 'bg-green-600' : 'bg-gray-200'
+                      className={`absolute top-6 left-[50%] w-full h-0.5 ${isCompleted ? 'bg-green-600' : 'bg-gray-200'
                         }`}
                       style={{ width: 'calc(100% - 3rem)' }}
                     />
@@ -1287,58 +1284,56 @@ export default function AddRequisitionPage() {
         </div>
 
         {/* Form Content */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3 md:p-8">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 md:p-3">
           {renderStepContent()}
         </div>
 
         {submitError && (
-          <div className="mt-4 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mt-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             <AlertCircle className="h-4 w-4" />
             {submitError}
           </div>
         )}
 
         {/* Navigation */}
-        <div className="mt-6 flex items-center justify-between">
+        <div className="mt-3 flex items-center justify-between">
           <div>
             {currentStep > 1 && (
-              <button
+              <Button
+                variant="outline"
                 type="button"
                 onClick={handlePrevious}
-                className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
               >
-                <ArrowLeft className="h-4 w-4" />
+                <ArrowLeft />
                 Previous
-              </button>
+              </Button>
             )}
           </div>
 
           <div className="flex items-center gap-3">
-            <button
+            <Button
+              variant="outline"
               type="button"
               onClick={() => handleSubmit(true)}
               disabled={isSaving}
-              className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
             >
-              <Save className="h-4 w-4" />
+              <Save />
               Save as Draft
-            </button>
+            </Button>
 
             {currentStep < 5 ? (
-              <button
+              <Button
                 type="button"
                 onClick={handleNext}
-                className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors shadow-md"
               >
                 Next Step
-                <ArrowRight className="h-4 w-4" />
-              </button>
+                <ArrowRight />
+              </Button>
             ) : (
-              <button
+              <Button
                 type="button"
                 onClick={() => handleSubmit(false)}
                 disabled={isSaving}
-                className="flex items-center gap-2 px-6 py-2 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-lg hover:from-green-700 hover:to-emerald-700 transition-all shadow-md disabled:opacity-50"
               >
                 {isSaving ? (
                   <>
@@ -1351,7 +1346,7 @@ export default function AddRequisitionPage() {
                     Submit for Approval
                   </>
                 )}
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -1359,25 +1354,25 @@ export default function AddRequisitionPage() {
 
       {/* Item Modal */}
       {showItemModal && editingItem && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl shadow-xl max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
-            <div className="p-6 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-indigo-50">
-              <h3 className="text-lg font-semibold text-gray-900">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+            <div className="p-3 border-b border-gray-200 bg-white">
+              <h3 className="text-sm font-semibold text-gray-900">
                 {(form.items ?? []).find(i => i.id === editingItem.id) ? 'Edit Item' : 'Add New Item'}
               </h3>
             </div>
 
-            <div className="p-6 space-y-2 overflow-y-auto flex-1">
+            <div className="p-3 space-y-2 overflow-y-auto flex-1">
               {searchingItems && (
                 <div className="mb-2 p-3 bg-blue-50 rounded-lg">
                   <div className="flex items-center gap-3 mb-3">
-                    <Search className="h-5 w-5 text-blue-600" />
+                    <Search className="h-4 w-4 text-blue-600" />
                     <input
                       type="text"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search item catalog..."
-                      className="flex-1 px-3 py-2 border border-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                       autoFocus
                     />
                   </div>
@@ -1429,7 +1424,7 @@ export default function AddRequisitionPage() {
                     value={editingItem.itemCode}
                     onChange={(e) => setEditingItem({ ...editingItem, itemCode: e.target.value })}
                     placeholder="ITM-001"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
 
@@ -1442,7 +1437,7 @@ export default function AddRequisitionPage() {
                     value={editingItem.itemName}
                     onChange={(e) => setEditingItem({ ...editingItem, itemName: e.target.value })}
                     placeholder="Enter item name"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
 
@@ -1453,7 +1448,7 @@ export default function AddRequisitionPage() {
                   <select
                     value={editingItem.category}
                     onChange={(e) => setEditingItem({ ...editingItem, category: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="">Select Category</option>
                     {categories.map(cat => (
@@ -1469,7 +1464,7 @@ export default function AddRequisitionPage() {
                   <select
                     value={editingItem.urgency || 'normal'}
                     onChange={(e) => setEditingItem({ ...editingItem, urgency: e.target.value as any })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="normal">Normal</option>
                     <option value="urgent">Urgent</option>
@@ -1493,12 +1488,12 @@ export default function AddRequisitionPage() {
                         })
                       }}
                       min="1"
-                      className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                     />
                     <select
                       value={editingItem.unit}
                       onChange={(e) => setEditingItem({ ...editingItem, unit: e.target.value })}
-                      className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 rounded border border-gray-300 px-2 text-sm"
                     >
                       {units.map(unit => (
                         <option key={unit} value={unit}>{unit}</option>
@@ -1512,7 +1507,7 @@ export default function AddRequisitionPage() {
                     Estimated Unit Price <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">₹</span>
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">₹</span>
                     <input
                       type="number"
                       value={editingItem.estimatedPrice}
@@ -1526,7 +1521,7 @@ export default function AddRequisitionPage() {
                       }}
                       min="0"
                       step="0.01"
-                      className="w-full pl-8 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
@@ -1536,7 +1531,7 @@ export default function AddRequisitionPage() {
                     Total Price
                   </label>
                   <div className="px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg">
-                    <span className="text-lg font-bold text-green-700">
+                    <span className="text-base font-semibold text-green-700">
                       ₹{(editingItem.quantity * editingItem.estimatedPrice).toLocaleString()}
                     </span>
                   </div>
@@ -1551,7 +1546,7 @@ export default function AddRequisitionPage() {
                     onChange={(e) => setEditingItem({ ...editingItem, description: e.target.value })}
                     placeholder="Item description..."
                     rows={3}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
 
@@ -1564,7 +1559,7 @@ export default function AddRequisitionPage() {
                     onChange={(e) => setEditingItem({ ...editingItem, specifications: e.target.value })}
                     placeholder="Technical specifications, requirements, or standards..."
                     rows={2}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
 
@@ -1577,7 +1572,7 @@ export default function AddRequisitionPage() {
                     value={editingItem.vendor || ''}
                     onChange={(e) => setEditingItem({ ...editingItem, vendor: e.target.value })}
                     placeholder="Vendor name or code"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
 
@@ -1590,35 +1585,34 @@ export default function AddRequisitionPage() {
                     onChange={(e) => setEditingItem({ ...editingItem, notes: e.target.value })}
                     placeholder="Additional notes or requirements..."
                     rows={2}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
             </div>
 
-            <div className="p-6 border-t border-gray-200 bg-gray-50 flex items-center justify-end gap-3">
-              <button
+            <div className="p-3 border-t border-gray-200 bg-gray-50 flex items-center justify-end gap-3">
+              <Button
+                variant="outline"
                 type="button"
                 onClick={() => {
                   setShowItemModal(false)
                   setEditingItem(null)
                   setSearchingItems(false)
                 }}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 onClick={() => {
                   if (editingItem.itemName && editingItem.category && editingItem.quantity > 0) {
                     handleSaveItem(editingItem)
                   }
                 }}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
               >
                 {(form.items ?? []).find(i => i.id === editingItem.id) ? 'Update Item' : 'Add Item'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

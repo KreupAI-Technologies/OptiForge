@@ -1,8 +1,10 @@
 'use client';
 
+import { cn } from '@/lib/utils';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
-import { CreditCard, Users, CheckCircle, AlertTriangle, XCircle, Calendar, IndianRupee, AlertCircle } from 'lucide-react';
+import { CreditCard, CheckCircle, AlertTriangle, XCircle, IndianRupee, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 import { HrSelfServiceService } from '@/services/hr-self-service.service';
 import { CardControls } from '@/services/hr-card-controls.service';
@@ -122,78 +124,78 @@ export default function Page() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900">Corporate Card Management</h1>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Corporate Card Management</h1>
         <p className="text-sm text-gray-600 mt-1">Manage and monitor corporate cards</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading cards…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total Cards</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{stats.total}</p>
+              <p className="text-sm font-medium text-gray-600">Total Cards</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
             </div>
-            <CreditCard className="h-8 w-8 text-blue-600" />
+            <CreditCard className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Active</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{stats.active}</p>
+              <p className="text-sm font-medium text-gray-600">Active</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.active}</p>
             </div>
-            <CheckCircle className="h-8 w-8 text-green-600" />
+            <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-red-600">Blocked</p>
-              <p className="text-2xl font-bold text-red-900 mt-1">{stats.blocked}</p>
+              <p className="text-sm font-medium text-gray-600">Blocked</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.blocked}</p>
             </div>
-            <XCircle className="h-8 w-8 text-red-600" />
+            <XCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Total Limit</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">₹{((Number(stats.totalLimit) || 0) / 100000).toFixed(1)}L</p>
+              <p className="text-sm font-medium text-gray-600">Total Limit</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(stats.totalLimit) || 0) / 100000).toFixed(1)}L</p>
             </div>
-            <IndianRupee className="h-8 w-8 text-purple-600" />
+            <IndianRupee className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Total Spent</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">₹{((Number(stats.totalSpent) || 0) / 100000).toFixed(1)}L</p>
+              <p className="text-sm font-medium text-gray-600">Total Spent</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(stats.totalSpent) || 0) / 100000).toFixed(1)}L</p>
             </div>
-            <AlertTriangle className="h-8 w-8 text-orange-600" />
+            <AlertTriangle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex gap-2">
           <div className="flex gap-2">
             <span className="text-sm font-medium text-gray-700">Type:</span>
@@ -238,16 +240,16 @@ export default function Page() {
         />
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         {filteredCards.map(card => (
-          <div key={card.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div key={card.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
-                  <CreditCard className="h-6 w-6 text-gray-400" />
-                  <h3 className="text-lg font-bold text-gray-900">{card.cardNumber}</h3>
+                  <CreditCard className="h-4 w-4 text-gray-400" />
+                  <h3 className="text-sm font-semibold text-gray-900">{card.cardNumber}</h3>
                 </div>
-                <div className="flex gap-2 mb-3">
+                <div className="flex gap-2 mb-2">
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${statusColors[card.status]}`}>
                     {(card.status ?? '').charAt(0).toUpperCase() + (card.status ?? '').slice(1)}
                   </span>
@@ -259,7 +261,7 @@ export default function Page() {
             </div>
 
             <div className="bg-gray-50 rounded-lg p-3 mb-2">
-              <p className="text-xs text-gray-500 uppercase font-medium mb-2">Card Holder</p>
+              <p className="text-xs text-gray-500 font-medium mb-2">Card Holder</p>
               <p className="text-sm font-semibold text-gray-900">{card.assignedTo}</p>
               <p className="text-xs text-gray-600">{card.designation} • {card.department}</p>
               <p className="text-xs text-gray-500">{card.employeeCode}</p>
@@ -267,12 +269,12 @@ export default function Page() {
 
             <div className="grid grid-cols-2 gap-2 mb-2">
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Card Limit</p>
-                <p className="text-lg font-bold text-gray-900">₹{(card.limit ?? 0).toLocaleString('en-IN')}</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Card Limit</p>
+                <p className="text-base font-semibold text-gray-900">₹{(card.limit ?? 0).toLocaleString('en-IN')}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Available</p>
-                <p className="text-lg font-bold text-green-600">₹{(card.available ?? 0).toLocaleString('en-IN')}</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Available</p>
+                <p className="text-base font-semibold text-green-600">₹{(card.available ?? 0).toLocaleString('en-IN')}</p>
               </div>
             </div>
 
@@ -293,7 +295,7 @@ export default function Page() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between pt-4 border-t border-gray-200 text-xs text-gray-600">
+            <div className="flex items-center justify-between pt-3 border-t border-gray-200 text-xs text-gray-600">
               <div>
                 <p>Provider: {card.cardProvider}</p>
                 <p>Expires: {card.expiryDate}</p>
@@ -301,22 +303,22 @@ export default function Page() {
               {card.lastUsedDate && <p>Last used: {card.lastUsedDate}</p>}
             </div>
 
-            <div className="flex gap-2 mt-4">
+            <div className="flex gap-2 mt-3">
               <Link
                 href={`/hr/cards/transactions?card=${encodeURIComponent(card.cardNumber)}`}
-                className="flex-1 px-3 py-2 text-center border border-gray-300 rounded-lg hover:bg-gray-50 text-sm font-medium text-gray-700"
+                className={cn(buttonVariants({ variant: 'outline' }), 'flex-1')}
               >
                 View Transactions
               </Link>
               {card.status === 'active' && (
-                <button onClick={() => blockCard(card)} disabled={busyId === card.id} className="px-3 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm font-medium disabled:opacity-50">
+                <Button variant="destructive" onClick={() => blockCard(card)} disabled={busyId === card.id}>
                   Block Card
-                </button>
+                </Button>
               )}
               {card.status === 'blocked' && (
-                <button onClick={() => act(card, () => CardControls.unblock(card.id))} disabled={busyId === card.id} className="px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm font-medium disabled:opacity-50">
+                <Button onClick={() => act(card, () => CardControls.unblock(card.id))} disabled={busyId === card.id}>
                   Unblock
-                </button>
+                </Button>
               )}
             </div>
           </div>

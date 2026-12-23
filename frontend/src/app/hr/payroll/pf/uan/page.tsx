@@ -1,8 +1,9 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
-import { Hash, Search, Edit, CheckCircle, AlertTriangle, UserPlus, Download, X, Save, FileText, ExternalLink, Upload, Mail, User, CreditCard, Users } from 'lucide-react';
+import { Hash, Search, Edit, CheckCircle, AlertTriangle, UserPlus, Download, X, Save, FileText, ExternalLink, User, CreditCard, Users } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { HrPayrollService } from '@/services/hr-payroll.service';
 
@@ -36,20 +37,20 @@ function EditUANModal({ employee, onClose }: { employee: EmployeeUAN; onClose: (
   });
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-3 z-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center p-3 z-50">
+      <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 bg-white border-b border-gray-200 px-3 py-2 flex justify-between items-center">
-          <h3 className="text-xl font-bold text-gray-900">Edit UAN Details - {employee.employeeName}</h3>
-          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-            <X className="h-5 w-5 text-gray-500" />
-          </button>
+          <h3 className="text-sm font-semibold text-gray-900">Edit UAN Details - {employee.employeeName}</h3>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           {/* Employee Info */}
           <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
             <h4 className="font-semibold text-blue-900 mb-2">Employee Information</h4>
-            <div className="grid grid-cols-2 gap-3 text-sm">
+            <div className="grid grid-cols-2 gap-2 text-sm">
               <div>
                 <p className="text-blue-700">Employee ID</p>
                 <p className="font-medium text-blue-900">{employee.employeeId}</p>
@@ -80,7 +81,7 @@ function EditUANModal({ employee, onClose }: { employee: EmployeeUAN; onClose: (
               onChange={(e) => setFormData({ ...formData, uan: e.target.value })}
               placeholder="12-digit UAN"
               maxLength={12}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
             <p className="text-xs text-gray-500 mt-1">12-digit Universal Account Number from EPFO</p>
           </div>
@@ -94,7 +95,7 @@ function EditUANModal({ employee, onClose }: { employee: EmployeeUAN; onClose: (
               value={formData.pfAccountNumber}
               onChange={(e) => setFormData({ ...formData, pfAccountNumber: e.target.value })}
               placeholder="XX/XXX/XXXXXXX/XXX"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
             <p className="text-xs text-gray-500 mt-1">Format: State/Office/Establishment/Member</p>
           </div>
@@ -109,7 +110,7 @@ function EditUANModal({ employee, onClose }: { employee: EmployeeUAN; onClose: (
               onChange={(e) => setFormData({ ...formData, previousUAN: e.target.value })}
               placeholder="Previous employer UAN"
               maxLength={12}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
             <p className="text-xs text-gray-500 mt-1">UAN from previous employment for PF transfer</p>
           </div>
@@ -123,7 +124,7 @@ function EditUANModal({ employee, onClose }: { employee: EmployeeUAN; onClose: (
                   type="checkbox"
                   checked={formData.aadharLinked}
                   onChange={(e) => setFormData({ ...formData, aadharLinked: e.target.checked })}
-                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  className="w-4 h-4 text-blue-600 border-gray-300 rounded"
                 />
                 <span className="text-sm text-gray-700">Aadhar Linked</span>
               </label>
@@ -132,7 +133,7 @@ function EditUANModal({ employee, onClose }: { employee: EmployeeUAN; onClose: (
                   type="checkbox"
                   checked={formData.bankLinked}
                   onChange={(e) => setFormData({ ...formData, bankLinked: e.target.checked })}
-                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  className="w-4 h-4 text-blue-600 border-gray-300 rounded"
                 />
                 <span className="text-sm text-gray-700">Bank Account Linked</span>
               </label>
@@ -141,7 +142,7 @@ function EditUANModal({ employee, onClose }: { employee: EmployeeUAN; onClose: (
                   type="checkbox"
                   checked={formData.nomineeAdded}
                   onChange={(e) => setFormData({ ...formData, nomineeAdded: e.target.checked })}
-                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  className="w-4 h-4 text-blue-600 border-gray-300 rounded"
                 />
                 <span className="text-sm text-gray-700">Nominee Details Added</span>
               </label>
@@ -149,23 +150,24 @@ function EditUANModal({ employee, onClose }: { employee: EmployeeUAN; onClose: (
           </div>
 
           {/* Actions */}
-          <div className="flex gap-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex gap-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               onClick={onClose}
-              className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+              className="flex-1"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => {
                 console.log('Saving UAN details:', formData);
                 onClose();
               }}
-              className="flex-1 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-2"
+              className="flex-1"
             >
-              <Save className="h-4 w-4" />
+              <Save />
               Save Changes
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -186,21 +188,21 @@ function GenerateUANModal({ employee, onClose }: { employee: EmployeeUAN; onClos
   });
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-3 z-50 overflow-y-auto">
-      <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center p-3 z-50 overflow-y-auto">
+      <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 bg-white border-b border-gray-200 px-3 py-2 flex justify-between items-center">
-          <h3 className="text-xl font-bold text-gray-900">Generate UAN - {employee.employeeName}</h3>
-          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-            <X className="h-5 w-5 text-gray-500" />
-          </button>
+          <h3 className="text-sm font-semibold text-gray-900">Generate UAN - {employee.employeeName}</h3>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
           {step === 'form' && (
             <>
               <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
                 <h4 className="font-semibold text-blue-900 mb-2">Employee Information</h4>
-                <div className="grid grid-cols-2 gap-3 text-sm">
+                <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
                     <p className="text-blue-700">Employee ID</p>
                     <p className="font-medium text-blue-900">{employee.employeeId}</p>
@@ -223,7 +225,7 @@ function GenerateUANModal({ employee, onClose }: { employee: EmployeeUAN; onClos
                     onChange={(e) => setFormData({ ...formData, aadharNumber: e.target.value })}
                     placeholder="XXXX XXXX XXXX"
                     maxLength={12}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   />
                 </div>
@@ -236,7 +238,7 @@ function GenerateUANModal({ employee, onClose }: { employee: EmployeeUAN; onClos
                     type="date"
                     value={formData.dateOfBirth}
                     onChange={(e) => setFormData({ ...formData, dateOfBirth: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   />
                 </div>
@@ -250,7 +252,7 @@ function GenerateUANModal({ employee, onClose }: { employee: EmployeeUAN; onClos
                     value={formData.fatherName}
                     onChange={(e) => setFormData({ ...formData, fatherName: e.target.value })}
                     placeholder="Full name"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   />
                 </div>
@@ -262,7 +264,7 @@ function GenerateUANModal({ employee, onClose }: { employee: EmployeeUAN; onClos
                   <select
                     value={formData.gender}
                     onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="male">Male</option>
                     <option value="female">Female</option>
@@ -277,7 +279,7 @@ function GenerateUANModal({ employee, onClose }: { employee: EmployeeUAN; onClos
                   <select
                     value={formData.maritalStatus}
                     onChange={(e) => setFormData({ ...formData, maritalStatus: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="single">Single</option>
                     <option value="married">Married</option>
@@ -296,7 +298,7 @@ function GenerateUANModal({ employee, onClose }: { employee: EmployeeUAN; onClos
                     onChange={(e) => setFormData({ ...formData, mobileNumber: e.target.value })}
                     placeholder="10-digit mobile number"
                     maxLength={10}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   />
                 </div>
@@ -310,7 +312,7 @@ function GenerateUANModal({ employee, onClose }: { employee: EmployeeUAN; onClos
                     value={formData.emailId}
                     onChange={(e) => setFormData({ ...formData, emailId: e.target.value })}
                     placeholder="employee@example.com"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   />
                 </div>
@@ -318,7 +320,7 @@ function GenerateUANModal({ employee, onClose }: { employee: EmployeeUAN; onClos
 
               <div className="bg-yellow-50 rounded-lg p-3 border border-yellow-200">
                 <div className="flex items-start gap-3">
-                  <AlertTriangle className="h-5 w-5 text-yellow-600 flex-shrink-0 mt-0.5" />
+                  <AlertTriangle className="h-4 w-4 text-yellow-600 flex-shrink-0 mt-0.5" />
                   <div className="text-sm text-yellow-800">
                     <p className="font-semibold mb-1">Important</p>
                     <ul className="space-y-1 list-disc list-inside">
@@ -331,36 +333,37 @@ function GenerateUANModal({ employee, onClose }: { employee: EmployeeUAN; onClos
                 </div>
               </div>
 
-              <div className="flex gap-3 pt-4 border-t border-gray-200">
-                <button
+              <div className="flex gap-3 pt-3 border-t border-gray-200">
+                <Button
+                  variant="outline"
                   onClick={onClose}
-                  className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                  className="flex-1"
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={() => setStep('success')}
-                  className="flex-1 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors flex items-center justify-center gap-2"
+                  className="flex-1"
                 >
-                  <UserPlus className="h-4 w-4" />
+                  <UserPlus />
                   Generate UAN
-                </button>
+                </Button>
               </div>
             </>
           )}
 
           {step === 'success' && (
             <>
-              <div className="text-center py-8">
-                <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-2">
-                  <CheckCircle className="h-10 w-10 text-green-600" />
+              <div className="text-center py-6">
+                <div className="flex-shrink-0 text-gray-400">
+                  <CheckCircle className="h-4 w-4" />
                 </div>
-                <h4 className="text-xl font-bold text-gray-900 mb-2">UAN Generated Successfully!</h4>
-                <p className="text-gray-600 mb-3">UAN request has been submitted to EPFO portal</p>
-                <div className="bg-blue-50 rounded-lg p-3 border border-blue-200 text-left max-w-md">
-                  <p className="text-sm text-blue-800 mb-2"><strong>Generated UAN:</strong></p>
-                  <p className="text-2xl font-mono font-bold text-blue-900 mb-3">101234567899</p>
-                  <p className="text-xs text-blue-700">UAN activation link sent to employee's mobile and email</p>
+                <h4 className="text-sm font-semibold text-gray-900 mb-2">UAN generated</h4>
+                <p className="text-gray-600 mb-2">UAN request has been submitted to EPFO portal</p>
+                <div className="rounded-lg text-left max-w-md px-3 py-2 bg-white border border-gray-200">
+                  <p className="text-sm text-gray-600 mb-2"><strong>Generated UAN:</strong></p>
+                  <p className="text-xl font-mono font-semibold text-gray-900 mb-2">101234567899</p>
+                  <p className="text-xs text-gray-600">UAN activation link sent to employee's mobile and email</p>
                 </div>
               </div>
 
@@ -374,13 +377,13 @@ function GenerateUANModal({ employee, onClose }: { employee: EmployeeUAN; onClos
                 </ul>
               </div>
 
-              <div className="flex gap-3 pt-4 border-t border-gray-200">
-                <button
+              <div className="flex gap-3 pt-3 border-t border-gray-200">
+                <Button
                   onClick={onClose}
-                  className="flex-1 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+                  className="flex-1"
                 >
                   Close
-                </button>
+                </Button>
               </div>
             </>
           )}
@@ -398,22 +401,22 @@ function CompleteKYCModal({ employee, onClose }: { employee: EmployeeUAN; onClos
   ];
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-3 z-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center p-3 z-50">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
         <div className="border-b border-gray-200 px-3 py-2 flex justify-between items-center">
-          <h3 className="text-xl font-bold text-gray-900">Complete KYC - {employee.employeeName}</h3>
-          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-            <X className="h-5 w-5 text-gray-500" />
-          </button>
+          <h3 className="text-sm font-semibold text-gray-900">Complete KYC - {employee.employeeName}</h3>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
           <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
-            <h4 className="font-semibold text-blue-900 mb-3">Employee UAN Details</h4>
-            <div className="grid grid-cols-2 gap-3 text-sm">
+            <h4 className="font-semibold text-blue-900 mb-2">Employee UAN Details</h4>
+            <div className="grid grid-cols-2 gap-2 text-sm">
               <div>
                 <p className="text-blue-700">UAN Number</p>
-                <p className="font-mono font-bold text-blue-900">{employee.uan}</p>
+                <p className="font-mono font-semibold text-blue-900">{employee.uan}</p>
               </div>
               <div>
                 <p className="text-blue-700">PF Account</p>
@@ -424,7 +427,7 @@ function CompleteKYCModal({ employee, onClose }: { employee: EmployeeUAN; onClos
 
           <div>
             <h4 className="font-semibold text-gray-900 mb-2">KYC Requirements</h4>
-            <div className="space-y-3">
+            <div className="space-y-2">
               {kycStatus.map((item, index) => {
                 const Icon = item.icon;
                 return (
@@ -443,9 +446,9 @@ function CompleteKYCModal({ employee, onClose }: { employee: EmployeeUAN; onClos
                       </span>
                     </div>
                     {item.completed ? (
-                      <CheckCircle className="h-5 w-5 text-green-600" />
+                      <CheckCircle className="h-4 w-4 text-green-600" />
                     ) : (
-                      <AlertTriangle className="h-5 w-5 text-yellow-600" />
+                      <AlertTriangle className="h-4 w-4 text-yellow-600" />
                     )}
                   </div>
                 );
@@ -455,7 +458,7 @@ function CompleteKYCModal({ employee, onClose }: { employee: EmployeeUAN; onClos
 
           <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
             <div className="flex items-start gap-3">
-              <FileText className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
+              <FileText className="h-4 w-4 text-blue-600 flex-shrink-0 mt-0.5" />
               <div className="text-sm text-blue-800">
                 <p className="font-semibold mb-2">How to Complete KYC</p>
                 <ol className="space-y-1 list-decimal list-inside">
@@ -472,7 +475,7 @@ function CompleteKYCModal({ employee, onClose }: { employee: EmployeeUAN; onClos
 
           <div className="bg-yellow-50 rounded-lg p-3 border border-yellow-200">
             <div className="flex items-start gap-3">
-              <AlertTriangle className="h-5 w-5 text-yellow-600 flex-shrink-0 mt-0.5" />
+              <AlertTriangle className="h-4 w-4 text-yellow-600 flex-shrink-0 mt-0.5" />
               <div className="text-sm text-yellow-800">
                 <p className="font-semibold mb-1">Important Note</p>
                 <p>KYC must be completed on EPFO member portal by the employee. Once submitted, employer needs to approve the KYC documents via EPFO employer portal.</p>
@@ -480,20 +483,21 @@ function CompleteKYCModal({ employee, onClose }: { employee: EmployeeUAN; onClos
             </div>
           </div>
 
-          <div className="flex gap-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex gap-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               onClick={onClose}
-              className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+              className="flex-1"
             >
               Close
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => window.open('https://unifiedportal-mem.epfindia.gov.in/', '_blank')}
-              className="flex-1 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-2"
+              className="flex-1"
             >
-              <ExternalLink className="h-4 w-4" />
+              <ExternalLink />
               Open EPFO Portal
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -503,25 +507,25 @@ function CompleteKYCModal({ employee, onClose }: { employee: EmployeeUAN; onClos
 
 function ViewUANPortalModal({ employee, onClose }: { employee: EmployeeUAN; onClose: () => void }) {
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-3 z-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center p-3 z-50">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
         <div className="border-b border-gray-200 px-3 py-2 flex justify-between items-center">
-          <h3 className="text-xl font-bold text-gray-900">UAN Portal Access - {employee.employeeName}</h3>
-          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-            <X className="h-5 w-5 text-gray-500" />
-          </button>
+          <h3 className="text-sm font-semibold text-gray-900">UAN Portal Access - {employee.employeeName}</h3>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
           <div className="bg-green-50 rounded-lg p-3 border border-green-200">
-            <div className="flex items-center gap-3 mb-3">
-              <CheckCircle className="h-6 w-6 text-green-600" />
+            <div className="flex items-center gap-3 mb-2">
+              <CheckCircle className="h-4 w-4 text-green-600" />
               <h4 className="font-semibold text-green-900">KYC Complete - Portal Access Enabled</h4>
             </div>
-            <div className="grid grid-cols-2 gap-3 text-sm">
+            <div className="grid grid-cols-2 gap-2 text-sm">
               <div>
                 <p className="text-green-700">UAN Number</p>
-                <p className="font-mono font-bold text-green-900">{employee.uan}</p>
+                <p className="font-mono font-semibold text-green-900">{employee.uan}</p>
               </div>
               <div>
                 <p className="text-green-700">PF Account</p>
@@ -531,7 +535,7 @@ function ViewUANPortalModal({ employee, onClose }: { employee: EmployeeUAN; onCl
           </div>
 
           <div>
-            <h4 className="font-semibold text-gray-900 mb-3">Available Services</h4>
+            <h4 className="font-semibold text-gray-900 mb-2">Available Services</h4>
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-sm text-gray-700 p-3 bg-gray-50 rounded-lg">
                 <CheckCircle className="h-4 w-4 text-green-600" />
@@ -558,7 +562,7 @@ function ViewUANPortalModal({ employee, onClose }: { employee: EmployeeUAN; onCl
 
           <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
             <div className="flex items-start gap-3">
-              <FileText className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
+              <FileText className="h-4 w-4 text-blue-600 flex-shrink-0 mt-0.5" />
               <div className="text-sm text-blue-800">
                 <p className="font-semibold mb-2">Portal Access Instructions</p>
                 <ul className="space-y-1 list-disc list-inside">
@@ -571,30 +575,29 @@ function ViewUANPortalModal({ employee, onClose }: { employee: EmployeeUAN; onCl
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <button
+          <div className="grid grid-cols-2 gap-2">
+            <Button
               onClick={() => window.open('https://unifiedportal-mem.epfindia.gov.in/', '_blank')}
-              className="px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-2"
             >
-              <ExternalLink className="h-4 w-4" />
+              <ExternalLink />
               Member Portal
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => window.open('https://passbook.epfindia.gov.in/', '_blank')}
-              className="px-4 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center justify-center gap-2"
             >
-              <FileText className="h-4 w-4" />
+              <FileText />
               View Passbook
-            </button>
+            </Button>
           </div>
 
-          <div className="flex gap-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex gap-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               onClick={onClose}
-              className="flex-1 bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition-colors"
+              className="flex-1"
             >
               Close
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -607,16 +610,16 @@ function ExportReportModal({ onClose, employees }: { onClose: () => void; employ
   const [includeKYC, setIncludeKYC] = useState(true);
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-3 z-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-lg w-full">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center p-3 z-50">
+      <div className="bg-white rounded-lg max-w-lg w-full">
         <div className="border-b border-gray-200 px-3 py-2 flex justify-between items-center">
-          <h3 className="text-xl font-bold text-gray-900">Export UAN Report</h3>
-          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-            <X className="h-5 w-5 text-gray-500" />
-          </button>
+          <h3 className="text-sm font-semibold text-gray-900">Export UAN Report</h3>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-3">Export Format</label>
             <div className="space-y-2">
@@ -626,7 +629,7 @@ function ExportReportModal({ onClose, employees }: { onClose: () => void; employ
                   value="excel"
                   checked={format === 'excel'}
                   onChange={(e) => setFormat(e.target.value as 'excel')}
-                  className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
+                  className="w-4 h-4 text-blue-600 border-gray-300"
                 />
                 <div>
                   <p className="font-semibold text-gray-900">Excel (.xlsx)</p>
@@ -639,7 +642,7 @@ function ExportReportModal({ onClose, employees }: { onClose: () => void; employ
                   value="pdf"
                   checked={format === 'pdf'}
                   onChange={(e) => setFormat(e.target.value as 'pdf')}
-                  className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
+                  className="w-4 h-4 text-blue-600 border-gray-300"
                 />
                 <div>
                   <p className="font-semibold text-gray-900">PDF</p>
@@ -652,7 +655,7 @@ function ExportReportModal({ onClose, employees }: { onClose: () => void; employ
                   value="csv"
                   checked={format === 'csv'}
                   onChange={(e) => setFormat(e.target.value as 'csv')}
-                  className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
+                  className="w-4 h-4 text-blue-600 border-gray-300"
                 />
                 <div>
                   <p className="font-semibold text-gray-900">CSV</p>
@@ -669,7 +672,7 @@ function ExportReportModal({ onClose, employees }: { onClose: () => void; employ
                 type="checkbox"
                 checked={includeKYC}
                 onChange={(e) => setIncludeKYC(e.target.checked)}
-                className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                className="w-4 h-4 text-blue-600 border-gray-300 rounded"
               />
               <span className="text-sm text-gray-700">Include KYC status details</span>
             </label>
@@ -681,23 +684,24 @@ function ExportReportModal({ onClose, employees }: { onClose: () => void; employ
             </p>
           </div>
 
-          <div className="flex gap-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex gap-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               onClick={onClose}
-              className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+              className="flex-1"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => {
                 exportToCsv('uan-report', employees);
                 onClose();
               }}
-              className="flex-1 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-2"
+              className="flex-1"
             >
-              <Download className="h-4 w-4" />
+              <Download />
               Export Report
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -786,71 +790,71 @@ export default function UANManagementPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900">UAN Management</h1>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">UAN Management</h1>
         <p className="text-sm text-gray-600 mt-1">Universal Account Number management and KYC tracking</p>
         {loadError && <div className="text-sm text-red-600 mt-1">{loadError}</div>}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total Employees</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{stats.total}</p>
+              <p className="text-sm font-medium text-gray-600">Total Employees</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
             </div>
-            <Hash className="h-8 w-8 text-blue-600" />
+            <Hash className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Active UAN</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{stats.active}</p>
+              <p className="text-sm font-medium text-gray-600">Active UAN</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.active}</p>
             </div>
-            <CheckCircle className="h-8 w-8 text-green-600" />
+            <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-yellow-600">Pending UAN</p>
-              <p className="text-2xl font-bold text-yellow-900 mt-1">{stats.pending}</p>
+              <p className="text-sm font-medium text-gray-600">Pending UAN</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.pending}</p>
             </div>
-            <AlertTriangle className="h-8 w-8 text-yellow-600" />
+            <AlertTriangle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">KYC Complete</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{stats.kycComplete}</p>
+              <p className="text-sm font-medium text-gray-600">KYC Complete</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.kycComplete}</p>
             </div>
-            <CheckCircle className="h-8 w-8 text-purple-600" />
+            <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
             <input
               type="text"
               placeholder="Search by employee name, ID, or UAN..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <select
             value={selectedDepartment}
             onChange={(e) => setSelectedDepartment(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             {departments.map(dept => (
               <option key={dept} value={dept}>
@@ -861,34 +865,33 @@ export default function UANManagementPage() {
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="active">Active</option>
             <option value="pending">Pending</option>
             <option value="inactive">Inactive</option>
           </select>
-          <button
+          <Button
             onClick={() => setShowExportModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
-            <Download className="h-4 w-4" />
+            <Download />
             Export Report
-          </button>
+          </Button>
         </div>
       </div>
 
       <div className="space-y-2">
         {filteredEmployees.map(employee => (
-          <div key={employee.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div key={employee.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
-                  <h3 className="text-lg font-bold text-gray-900">{employee.employeeName}</h3>
-                  <span className="px-3 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-700">
+                  <h3 className="text-sm font-semibold text-gray-900">{employee.employeeName}</h3>
+                  <span className="px-1.5 py-0.5 text-xs font-semibold rounded bg-gray-100 text-gray-700">
                     {employee.employeeId}
                   </span>
-                  <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[employee.uanStatus]}`}>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[employee.uanStatus]}`}>
                     <span className="inline-flex items-center gap-1">
                       {statusIcons[employee.uanStatus]}
                       {(employee.uanStatus ?? '').toUpperCase()}
@@ -902,24 +905,25 @@ export default function UANManagementPage() {
                   Joined: {dateText(employee.dateOfJoining, 'en-IN')}
                 </p>
               </div>
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => {
                   setSelectedEmployee(employee);
                   setShowEditModal(true);
                 }}
-                className="p-2 text-blue-600 hover:bg-blue-50 rounded"
               >
-                <Edit className="h-4 w-4" />
-              </button>
+                <Edit />
+              </Button>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
               <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
-                <h4 className="text-xs font-semibold text-blue-900 mb-3">UAN Details</h4>
+                <h4 className="text-sm font-semibold text-blue-900 mb-2">UAN Details</h4>
                 <div className="space-y-2">
                   <div>
                     <p className="text-xs text-blue-700">Universal Account Number</p>
-                    <p className="text-lg font-bold text-blue-900">
+                    <p className="text-base font-semibold text-blue-900">
                       {employee.uan || 'Not Assigned'}
                     </p>
                   </div>
@@ -937,7 +941,7 @@ export default function UANManagementPage() {
               </div>
 
               <div className="bg-green-50 rounded-lg p-3 border border-green-200">
-                <h4 className="text-xs font-semibold text-green-900 mb-3">KYC Status</h4>
+                <h4 className="text-sm font-semibold text-green-900 mb-2">KYC Status</h4>
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs text-green-700">Aadhar Linked</span>
@@ -964,18 +968,18 @@ export default function UANManagementPage() {
                     )}
                   </div>
                   <div className="flex items-center justify-between pt-2 border-t border-green-300">
-                    <span className="text-xs font-bold text-green-900">KYC Complete</span>
+                    <span className="text-xs font-semibold text-green-900">KYC Complete</span>
                     {employee.kycCompleted ? (
-                      <CheckCircle className="h-5 w-5 text-green-600" />
+                      <CheckCircle className="h-4 w-4 text-green-600" />
                     ) : (
-                      <AlertTriangle className="h-5 w-5 text-red-600" />
+                      <AlertTriangle className="h-4 w-4 text-red-600" />
                     )}
                   </div>
                 </div>
               </div>
 
               <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
-                <h4 className="text-xs font-semibold text-purple-900 mb-3">Actions</h4>
+                <h4 className="text-sm font-semibold text-purple-900 mb-2">Actions</h4>
                 <div className="space-y-2">
                   <div>
                     <p className="text-xs text-purple-700 mb-1">Last Updated</p>
@@ -989,38 +993,41 @@ export default function UANManagementPage() {
                   </div>
                   <div className="pt-2">
                     {employee.uanStatus === 'pending' && (
-                      <button
+                      <Button
+                        size="sm"
                         onClick={() => {
                           setSelectedEmployee(employee);
                           setShowGenerateModal(true);
                         }}
-                        className="w-full px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-xs font-medium"
+                        className="w-full"
                       >
-                        <UserPlus className="inline h-3 w-3 mr-1" />
+                        <UserPlus />
                         Generate UAN
-                      </button>
+                      </Button>
                     )}
                     {employee.uanStatus === 'active' && !employee.kycCompleted && (
-                      <button
+                      <Button
+                        size="sm"
                         onClick={() => {
                           setSelectedEmployee(employee);
                           setShowKYCModal(true);
                         }}
-                        className="w-full px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-xs font-medium"
+                        className="w-full"
                       >
                         Complete KYC
-                      </button>
+                      </Button>
                     )}
                     {employee.uanStatus === 'active' && employee.kycCompleted && (
-                      <button
+                      <Button
+                        size="sm"
                         onClick={() => {
                           setSelectedEmployee(employee);
                           setShowPortalModal(true);
                         }}
-                        className="w-full px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-xs font-medium"
+                        className="w-full"
                       >
                         View UAN Portal
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </div>
@@ -1039,7 +1046,7 @@ export default function UANManagementPage() {
         ))}
       </div>
 
-      <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-3">
+      <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
         <h3 className="text-sm font-semibold text-blue-900 mb-2">UAN Management Guidelines</h3>
         <ul className="text-sm text-blue-800 space-y-1">
           <li>• <strong>UAN (Universal Account Number):</strong> Single lifelong account number for PF across all employments</li>

@@ -1,25 +1,21 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { exportDashboardCsv, KpiRow } from '@/components/cpq/CpqUi'
 import {
   Package,
   TrendingUp,
-  TrendingDown,
   DollarSign,
   ShoppingCart,
   GitMerge,
   Target,
-  ArrowUpRight,
-  ArrowDownRight,
   Download,
-  Filter
 } from 'lucide-react'
 import { cpqAnalyticsLiveService, type ProductsDashboardLive } from '@/services/cpq/cpq-analytics-live.service'
 import {
-  LineChart,
-  Line,
   BarChart,
   Bar,
   PieChart,
@@ -32,11 +28,11 @@ import {
   CartesianGrid,
   Tooltip,
   Legend,
-  ResponsiveContainer
+  ResponsiveContainer,
 } from 'recharts'
 
 // Fixed colour palette for the product-mix pie (config, not data).
-const PRODUCT_MIX_COLORS = ['#3b82f6', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444', '#6b7280']
+const PRODUCT_MIX_COLORS = ['var(--chart-1)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-2)', 'var(--chart-6)', 'var(--chart-5)']
 
 interface ProductMixRow { category: string; value: number; percentage: number; deals: number; color: string }
 interface ProductTrendRow { month: string; kitchens: number; wardrobes: number; living: number; office: number; bathroom: number }
@@ -143,36 +139,36 @@ export default function CPQAnalyticsProductsPage() {
       topProducts,
     })
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {/* Header Actions */}
       <div className="mb-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Product Analytics</h2>
-          <p className="text-sm text-gray-600 mt-1">Comprehensive product mix, bundling, and profitability analysis</p>
+          <h1 className="text-xl font-semibold text-gray-900">Product Analytics</h1>
+          <p className="text-sm text-gray-600 mt-1">Product mix, bundling, and profitability analysis</p>
         </div>
         <div className="flex items-center gap-3">
           <select
             value={timeRange}
             onChange={(e) => setTimeRange(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="last-30-days">Last 30 Days</option>
             <option value="last-90-days">Last 90 Days</option>
             <option value="last-6-months">Last 6 Months</option>
             <option value="last-year">Last Year</option>
           </select>
-          <button type="button" onClick={exportDashboard} className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2">
-            <Download className="h-4 w-4" />
+          <Button type="button" onClick={exportDashboard}>
+            <Download />
             Export
-          </button>
+          </Button>
         </div>
       </div>
 
       {isLoading && (
-        <div className="mb-3 text-sm text-gray-500">Loading product analytics...</div>
+        <div className="mb-2 text-sm text-gray-500">Loading product analytics...</div>
       )}
       {!isLoading && loadError && (
-        <div className="mb-3 text-sm text-red-600">{loadError}</div>
+        <div className="mb-2 text-sm text-red-600">{loadError}</div>
       )}
 
       {/* Key Metrics (from the dashboard API) */}
@@ -186,15 +182,15 @@ export default function CPQAnalyticsProductsPage() {
       />
 
       {/* Charts Row 1 */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mb-2">
         {/* Product Mix */}
-        <div className="bg-white rounded-lg shadow-md border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <div>
-              <h3 className="text-lg font-bold text-gray-900">Product Mix by Revenue</h3>
+              <h3 className="text-sm font-semibold text-gray-900">Product Mix by Revenue</h3>
               <p className="text-sm text-gray-600">Revenue distribution across categories</p>
             </div>
-            <Package className="h-6 w-6 text-blue-600" />
+            <Package className="h-4 w-4 text-blue-600" />
           </div>
           <div className="flex items-center gap-3">
             <ResponsiveContainer width="50%" height={250}>
@@ -206,7 +202,7 @@ export default function CPQAnalyticsProductsPage() {
                   labelLine={false}
                   label={({ category, percentage }) => `${percentage}%`}
                   outerRadius={80}
-                  fill="#8884d8"
+                  fill="var(--chart-3)"
                   dataKey="percentage"
                 >
                   {productMix.map((entry, index) => (
@@ -224,7 +220,7 @@ export default function CPQAnalyticsProductsPage() {
                     <span className="text-sm font-medium text-gray-700">{item.category}</span>
                   </div>
                   <div className="text-right">
-                    <p className="text-sm font-bold text-gray-900">₹{item.value}Cr</p>
+                    <p className="text-sm font-semibold text-gray-900">₹{item.value}Cr</p>
                     <p className="text-xs text-gray-500">{item.deals} deals</p>
                   </div>
                 </div>
@@ -234,13 +230,13 @@ export default function CPQAnalyticsProductsPage() {
         </div>
 
         {/* Product Revenue Trend */}
-        <div className="bg-white rounded-lg shadow-md border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <div>
-              <h3 className="text-lg font-bold text-gray-900">Product Revenue Trend</h3>
+              <h3 className="text-sm font-semibold text-gray-900">Product Revenue Trend</h3>
               <p className="text-sm text-gray-600">Monthly revenue by category (₹Cr)</p>
             </div>
-            <TrendingUp className="h-6 w-6 text-green-600" />
+            <TrendingUp className="h-4 w-4 text-green-600" />
           </div>
           <ResponsiveContainer width="100%" height={250}>
             <AreaChart data={productTrend}>
@@ -249,50 +245,50 @@ export default function CPQAnalyticsProductsPage() {
               <YAxis />
               <Tooltip />
               <Legend />
-              <Area type="monotone" dataKey="kitchens" stackId="1" stroke="#3b82f6" fill="#93c5fd" name="Kitchens" />
-              <Area type="monotone" dataKey="wardrobes" stackId="1" stroke="#8b5cf6" fill="#c4b5fd" name="Wardrobes" />
-              <Area type="monotone" dataKey="living" stackId="1" stroke="#10b981" fill="#6ee7b7" name="Living Room" />
-              <Area type="monotone" dataKey="office" stackId="1" stroke="#f59e0b" fill="#fcd34d" name="Office" />
-              <Area type="monotone" dataKey="bathroom" stackId="1" stroke="#ef4444" fill="#fca5a5" name="Bathroom" />
+              <Area type="monotone" dataKey="kitchens" stackId="1" stroke="var(--chart-1)" fill="#93c5fd" name="Kitchens" />
+              <Area type="monotone" dataKey="wardrobes" stackId="1" stroke="var(--chart-3)" fill="var(--chart-3)" name="Wardrobes" />
+              <Area type="monotone" dataKey="living" stackId="1" stroke="var(--chart-4)" fill="#6ee7b7" name="Living Room" />
+              <Area type="monotone" dataKey="office" stackId="1" stroke="var(--chart-2)" fill="#fcd34d" name="Office" />
+              <Area type="monotone" dataKey="bathroom" stackId="1" stroke="var(--chart-6)" fill="#fca5a5" name="Bathroom" />
             </AreaChart>
           </ResponsiveContainer>
         </div>
       </div>
 
       {/* Bundle Performance */}
-      <div className="bg-white rounded-lg shadow-md border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex items-center justify-between mb-2">
           <div>
-            <h3 className="text-lg font-bold text-gray-900">Bundle Performance</h3>
+            <h3 className="text-sm font-semibold text-gray-900">Bundle Performance</h3>
             <p className="text-sm text-gray-600">Popular product bundles and their metrics</p>
           </div>
-          <GitMerge className="h-6 w-6 text-purple-600" />
+          <GitMerge className="h-4 w-4 text-purple-600" />
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <DataGrid>
             <thead>
-              <tr className="border-b border-gray-200">
-                <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">Bundle Name</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Popularity</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Avg Value</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Margin</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Conversion Rate</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Performance</th>
+              <tr>
+                <th>Bundle Name</th>
+                <th className="text-right">Popularity</th>
+                <th className="text-right">Avg Value</th>
+                <th className="text-right">Margin</th>
+                <th className="text-right">Conversion Rate</th>
+                <th className="text-right">Performance</th>
               </tr>
             </thead>
             <tbody>
               {bundles.map((bundle, idx) => (
-                <tr key={idx} className="border-b border-gray-100 hover:bg-gray-50">
-                  <td className="py-3 px-4">
+                <tr key={idx}>
+                  <td>
                     <p className="font-medium text-gray-900">{bundle.name}</p>
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="text-right">
                     <span className="text-gray-900 font-medium">{bundle.popularity}</span>
                   </td>
-                  <td className="py-3 px-4 text-right">
-                    <span className="text-blue-600 font-bold">₹{bundle.avgValue}L</span>
+                  <td className="text-right">
+                    <span className="text-blue-600 font-semibold">₹{bundle.avgValue}L</span>
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="text-right">
                     <span className={`px-2 py-1 rounded text-xs font-semibold ${
                       bundle.margin >= 28 ? 'bg-green-100 text-green-700' :
                       bundle.margin >= 25 ? 'bg-yellow-100 text-yellow-700' :
@@ -301,10 +297,10 @@ export default function CPQAnalyticsProductsPage() {
                       {bundle.margin}%
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-right">
-                    <span className="text-purple-600 font-bold">{bundle.conversionRate}%</span>
+                  <td className="text-right">
+                    <span className="text-purple-600 font-semibold">{bundle.conversionRate}%</span>
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="text-right">
                     <span className={`px-2 py-1 rounded text-xs font-semibold ${
                       bundle.conversionRate >= 60 ? 'bg-green-100 text-green-700' :
                       bundle.conversionRate >= 50 ? 'bg-yellow-100 text-yellow-700' :
@@ -317,18 +313,18 @@ export default function CPQAnalyticsProductsPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* Configuration Trends */}
-      <div className="bg-white rounded-lg shadow-md border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex items-center justify-between mb-2">
           <div>
-            <h3 className="text-lg font-bold text-gray-900">Configuration & Upsell Trends</h3>
+            <h3 className="text-sm font-semibold text-gray-900">Configuration & Upsell Trends</h3>
             <p className="text-sm text-gray-600">Feature adoption and average upsell value</p>
           </div>
-          <Target className="h-6 w-6 text-orange-600" />
+          <Target className="h-4 w-4 text-orange-600" />
         </div>
         <ResponsiveContainer width="100%" height={300}>
           <BarChart data={configTrends}>
@@ -338,46 +334,46 @@ export default function CPQAnalyticsProductsPage() {
             <YAxis yAxisId="right" orientation="right" />
             <Tooltip />
             <Legend />
-            <Bar yAxisId="left" dataKey="adoption" fill="#8b5cf6" name="Adoption %" />
-            <Bar yAxisId="right" dataKey="avgUpsell" fill="#10b981" name="Avg Upsell (₹L)" />
+            <Bar yAxisId="left" dataKey="adoption" fill="var(--chart-3)" name="Adoption %" />
+            <Bar yAxisId="right" dataKey="avgUpsell" fill="var(--chart-4)" name="Avg Upsell (₹L)" />
           </BarChart>
         </ResponsiveContainer>
       </div>
 
       {/* Cross-Sell Performance */}
-      <div className="bg-white rounded-lg shadow-md border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex items-center justify-between mb-2">
           <div>
-            <h3 className="text-lg font-bold text-gray-900">Cross-Sell Performance</h3>
+            <h3 className="text-sm font-semibold text-gray-900">Cross-Sell Performance</h3>
             <p className="text-sm text-gray-600">Product cross-sell success rates and values</p>
           </div>
-          <ShoppingCart className="h-6 w-6 text-green-600" />
+          <ShoppingCart className="h-4 w-4 text-green-600" />
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <DataGrid>
             <thead>
-              <tr className="border-b border-gray-200">
-                <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">Product Pair</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Attempts</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Conversions</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Success Rate</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Avg Value</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Effectiveness</th>
+              <tr>
+                <th>Product Pair</th>
+                <th className="text-right">Attempts</th>
+                <th className="text-right">Conversions</th>
+                <th className="text-right">Success Rate</th>
+                <th className="text-right">Avg Value</th>
+                <th className="text-right">Effectiveness</th>
               </tr>
             </thead>
             <tbody>
               {crossSell.map((item, idx) => (
-                <tr key={idx} className="border-b border-gray-100 hover:bg-gray-50">
-                  <td className="py-3 px-4">
+                <tr key={idx}>
+                  <td>
                     <p className="font-medium text-gray-900">{item.product}</p>
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="text-right">
                     <span className="text-gray-700">{item.attempts}</span>
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="text-right">
                     <span className="text-green-600 font-medium">{item.conversions}</span>
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="text-right">
                     <span className={`px-2 py-1 rounded text-xs font-semibold ${
                       item.successRate >= 45 ? 'bg-green-100 text-green-700' :
                       item.successRate >= 35 ? 'bg-yellow-100 text-yellow-700' :
@@ -386,10 +382,10 @@ export default function CPQAnalyticsProductsPage() {
                       {item.successRate}%
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-right">
-                    <span className="text-blue-600 font-bold">₹{item.avgValue}L</span>
+                  <td className="text-right">
+                    <span className="text-blue-600 font-semibold">₹{item.avgValue}L</span>
                   </td>
-                  <td className="py-3 px-4 text-right">
+                  <td className="text-right">
                     <span className={`px-2 py-1 rounded text-xs font-semibold ${
                       item.successRate >= 45 ? 'bg-green-100 text-green-700' :
                       item.successRate >= 35 ? 'bg-yellow-100 text-yellow-700' :
@@ -402,20 +398,20 @@ export default function CPQAnalyticsProductsPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* Charts Row 2 */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mb-2">
         {/* Product Profitability */}
-        <div className="bg-white rounded-lg shadow-md border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <div>
-              <h3 className="text-lg font-bold text-gray-900">Product Profitability</h3>
+              <h3 className="text-sm font-semibold text-gray-900">Product Profitability</h3>
               <p className="text-sm text-gray-600">Revenue vs cost by category (₹Cr)</p>
             </div>
-            <DollarSign className="h-6 w-6 text-green-600" />
+            <DollarSign className="h-4 w-4 text-green-600" />
           </div>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={profitability}>
@@ -424,27 +420,27 @@ export default function CPQAnalyticsProductsPage() {
               <YAxis />
               <Tooltip />
               <Legend />
-              <Bar dataKey="revenue" fill="#3b82f6" name="Revenue" />
-              <Bar dataKey="cost" fill="#ef4444" name="Cost" />
+              <Bar dataKey="revenue" fill="var(--chart-1)" name="Revenue" />
+              <Bar dataKey="cost" fill="var(--chart-6)" name="Cost" />
             </BarChart>
           </ResponsiveContainer>
         </div>
 
         {/* Top Products */}
-        <div className="bg-white rounded-lg shadow-md border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <div>
-              <h3 className="text-lg font-bold text-gray-900">Top 5 Products by Revenue</h3>
+              <h3 className="text-sm font-semibold text-gray-900">Top 5 Products by Revenue</h3>
               <p className="text-sm text-gray-600">Best performing individual products</p>
             </div>
-            <Target className="h-6 w-6 text-purple-600" />
+            <Target className="h-4 w-4 text-purple-600" />
           </div>
-          <div className="space-y-3">
+          <div className="space-y-2">
             {topProducts.map((product, idx) => (
               <div key={idx} className="bg-gray-50 rounded-lg p-3 border border-gray-200">
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex items-center gap-2">
-                    <div className="flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-br from-purple-100 to-purple-200 text-purple-700 font-bold text-sm">
+                    <div className="flex items-center justify-center w-8 h-8 rounded-full bg-white border border-gray-200 text-purple-700 font-semibold text-sm">
                       {idx + 1}
                     </div>
                     <div>
@@ -453,7 +449,7 @@ export default function CPQAnalyticsProductsPage() {
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="text-lg font-bold text-blue-600">₹{product.revenue}Cr</p>
+                    <p className="text-base font-semibold text-blue-600">₹{product.revenue}Cr</p>
                     <p className="text-xs text-gray-500">₹{product.avgValue}L avg</p>
                   </div>
                 </div>

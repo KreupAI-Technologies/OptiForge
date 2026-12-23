@@ -10,7 +10,7 @@ function JournalRedirect() {
   useEffect(() => {
     router.replace(id ? `/finance/accounting/view/${encodeURIComponent(id)}` : '/reports/finance/general-ledger');
   }, [id, router]);
-  return <p className="p-6 text-sm text-gray-500">Opening the journal…</p>;
+  return <p className="p-3 text-sm text-gray-500">Opening the journal…</p>;
 }
 
 export default function JournalPage() {

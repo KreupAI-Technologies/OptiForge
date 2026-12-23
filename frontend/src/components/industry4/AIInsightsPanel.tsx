@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
@@ -15,13 +16,10 @@ import {
   ChevronRight,
   RefreshCw,
   Sparkles,
-  BarChart3,
   ArrowUpRight,
   ArrowDownRight,
   Minus,
-  Info,
   CheckCircle,
-  XCircle,
 } from 'lucide-react';
 import { lookup } from '@/lib/lookup';
 
@@ -133,7 +131,7 @@ function ConfidenceMeter({ confidence, size = 'sm' }: { confidence: number; size
     <div className={`flex items-center gap-2 ${size === 'md' ? 'text-sm' : 'text-xs'}`}>
       <div className={`${size === 'md' ? 'w-20 h-2' : 'w-16 h-1.5'} bg-gray-200 rounded-full overflow-hidden`}>
         <div
-          className={`h-full ${getColor()} transition-all duration-500 rounded-full`}
+          className={`h-full ${getColor()} rounded-full`}
           style={{ width: `${confidence}%` }}
         />
       </div>
@@ -199,31 +197,29 @@ function InsightCard({
 
   return (
     <div
-      className={`
-        bg-white dark:bg-gray-800 rounded-xl border-2 transition-all duration-300
-        ${insight.priority === 'high' ? 'border-red-300 shadow-red-100' :
+      className={`bg-white dark:bg-gray-800 rounded-lg border-2 ${insight.priority === 'high' ? 'border-red-300' :
           insight.priority === 'medium' ? 'border-yellow-300' : 'border-gray-200 dark:border-gray-700'}
-        ${isExpanded ? 'shadow-lg' : 'hover:shadow-md'}
+        ${isExpanded ? '' : ''}
       `}
     >
       {/* Header */}
       <div
         onClick={onToggle}
-        className="p-4 cursor-pointer"
+        className="p-3 cursor-pointer"
       >
         <div className="flex items-start gap-3">
           {/* Category Icon */}
-          <div className={`w-10 h-10 rounded-lg ${category.bgColor} flex items-center justify-center flex-shrink-0`}>
-            <CategoryIcon className={`w-5 h-5 ${category.color}`} />
+          <div className="flex-shrink-0 text-gray-400">
+            <CategoryIcon className="h-4 w-4" />
           </div>
 
           {/* Content */}
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1">
-              <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${priority.bgColor} ${priority.color}`}>
+              <span className={`px-1.5 py-0.5 text-xs font-medium rounded ${priority.bgColor} ${priority.color}`}>
                 {priority.label}
               </span>
-              <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${category.bgColor} ${category.color}`}>
+              <span className={`px-1.5 py-0.5 text-xs font-medium rounded ${category.bgColor} ${category.color}`}>
                 {category.label}
               </span>
             </div>
@@ -241,9 +237,9 @@ function InsightCard({
 
       {/* Expanded Content */}
       {isExpanded && (
-        <div className="px-4 pb-4 border-t border-gray-100 dark:border-gray-700 pt-4">
+        <div className="px-3 pb-3 border-t border-gray-100 dark:border-gray-700 pt-3">
           {/* Prediction */}
-          <div className="mb-2 p-3 bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 rounded-lg">
+          <div className="mb-2 p-3 bg-white border border-gray-200 rounded-lg">
             <div className="flex items-center gap-2 mb-2">
               <Sparkles className="w-4 h-4 text-indigo-600" />
               <span className="text-sm font-medium text-indigo-600">AI Prediction</span>
@@ -257,7 +253,7 @@ function InsightCard({
           {/* Metrics */}
           {(insight.metrics ?? []).length > 0 && (
             <div className="mb-2">
-              <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
+              <h4 className="text-sm font-semibold text-gray-500 mb-2">
                 Predicted Changes
               </h4>
               <div className="space-y-2">
@@ -279,7 +275,7 @@ function InsightCard({
 
           {/* Recommended Actions */}
           <div>
-            <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
+            <h4 className="text-sm font-semibold text-gray-500 mb-2">
               Recommended Actions
             </h4>
             <div className="space-y-2">
@@ -300,7 +296,7 @@ function InsightCard({
           </div>
 
           {/* Footer */}
-          <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-700 flex items-center justify-between text-xs text-gray-500">
+          <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700 flex items-center justify-between text-xs text-gray-500">
             <span className="flex items-center gap-1">
               <Clock className="w-3.5 h-3.5" />
               Updated {insight.lastUpdated.toLocaleTimeString()}
@@ -361,7 +357,7 @@ export function AIInsightsPanel({
     return (
       <div className="flex items-center justify-center h-64">
         <div className="flex items-center gap-3">
-          <Brain className="w-8 h-8 animate-pulse text-indigo-600" />
+          <Brain className="w-5 h-5 animate-pulse text-indigo-600" />
           <span className="text-gray-600">Loading AI insights...</span>
         </div>
       </div>
@@ -369,36 +365,34 @@ export function AIInsightsPanel({
   }
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+    <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
       {/* Header */}
-      <div className="px-3 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white">
+      <div className="px-3 py-2 bg-white border-b border-gray-200 text-gray-900">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Brain className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-lg font-semibold">AI Insights Panel</h2>
-              <p className="text-sm text-indigo-100">Machine learning predictions & recommendations</p>
+              <h2 className="text-base font-semibold">AI Insights Panel</h2>
+              <p className="text-sm text-gray-600">Machine learning predictions & recommendations</p>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
             {highPriorityCount > 0 && (
-              <div className="flex items-center gap-2 px-3 py-1.5 bg-red-500/20 rounded-full">
-                <AlertTriangle className="w-4 h-4 text-red-300" />
+              <div className="flex items-center gap-2 px-3 py-1.5 bg-gray-100 rounded-full">
+                <AlertTriangle className="w-4 h-4 text-gray-600" />
                 <span className="text-sm font-medium">{highPriorityCount} High Priority</span>
               </div>
             )}
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => {
                 onRefresh?.();
               }}
-              className="p-2 hover:bg-white/10 rounded-lg transition-colors"
               disabled={isRefreshing}
             >
               <RefreshCw className={`w-5 h-5 ${isRefreshing ? 'animate-spin' : ''}`} />
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -408,7 +402,7 @@ export function AIInsightsPanel({
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setFilter('all')}
-            className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+            className={`px-1.5 py-0.5 rounded text-xs font-medium transition-colors ${
               filter === 'all'
                 ? 'bg-gray-800 text-white dark:bg-gray-200 dark:text-gray-800'
                 : 'bg-gray-200 text-gray-700 dark:bg-gray-600 dark:text-gray-300 hover:bg-gray-300'
@@ -424,7 +418,7 @@ export function AIInsightsPanel({
               <button
                 key={category}
                 onClick={() => setFilter(category)}
-                className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors flex items-center gap-1.5 ${
+                className={`px-1.5 py-0.5 rounded text-xs font-medium transition-colors flex items-center gap-1.5 ${
                   filter === category
                     ? `${config.bgColor} ${config.color}`
                     : 'bg-gray-200 text-gray-700 dark:bg-gray-600 dark:text-gray-300 hover:bg-gray-300'
@@ -438,7 +432,7 @@ export function AIInsightsPanel({
       </div>
 
       {/* Insights List */}
-      <div className="p-6 space-y-2 max-h-[700px] overflow-y-auto">
+      <div className="p-3 space-y-2 max-h-[700px] overflow-y-auto">
         {filteredInsights.map(insight => (
           <InsightCard
             key={insight.id}
@@ -453,8 +447,8 @@ export function AIInsightsPanel({
         ))}
 
         {filteredInsights.length === 0 && (
-          <div className="text-center py-12 text-gray-500">
-            <Brain className="w-12 h-12 mb-3 text-gray-300" />
+          <div className="text-center py-6 text-gray-500">
+            <Brain className="w-5 h-5 mb-3 text-gray-300" />
             <p>No insights for the selected category</p>
           </div>
         )}

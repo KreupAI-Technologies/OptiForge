@@ -1,7 +1,21 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useMemo, useEffect } from 'react';
-import { Plus, Search, Download, Filter, X, Users, TrendingUp, Award, CreditCard, Package, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
+import {
+  Plus,
+  Search,
+  Download,
+  Filter,
+  X,
+  Users,
+  TrendingUp,
+  Award,
+  CreditCard,
+  CheckCircle,
+  XCircle,
+  AlertCircle,
+} from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { CustomerCategory, getCustomerCategoryStats } from '@/data/common-masters/customer-categories';
@@ -238,7 +252,7 @@ export default function CustomerCategoryMasterPage() {
           <div className="text-xs text-gray-500">
             <span className="font-mono font-semibold text-blue-600">{row.categoryCode}</span>
             {row.tier && (
-              <span className={`ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium capitalize ${getTierColor(row.tier)}`}>
+              <span className={`ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium capitalize ${getTierColor(row.tier)}`}>
                 {row.tier}
               </span>
             )}
@@ -252,7 +266,7 @@ export default function CustomerCategoryMasterPage() {
       accessor: 'businessType',
       sortable: true,
       render: (value) => (
-        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium uppercase ${getBusinessTypeColor(value)}`}>
+        <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium uppercase ${getBusinessTypeColor(value)}`}>
           {value.replace('_', ' ')}
         </span>
       )
@@ -386,88 +400,86 @@ export default function CustomerCategoryMasterPage() {
   const stats = useMemo(() => getCustomerCategoryStats(categories), [categories]);
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-gradient-to-br from-gray-50 via-rose-50 to-pink-50">
+    <div className="h-screen flex flex-col overflow-hidden bg-white border border-gray-200">
       <div className="flex-1 overflow-y-auto">
         <div className="px-3 py-2 space-y-3">
           {/* Toast Notification */}
           {toast && (
-            <div className={`fixed top-4 right-4 z-50 flex items-center gap-2 px-4 py-3 rounded-lg shadow-lg ${
+            <div className={`fixed top-4 right-4 z-50 flex items-center gap-2 px-3 py-2 rounded-lg shadow-xl ${
               toast.type === 'success' ? 'bg-green-50 text-green-800 border border-green-200' :
               toast.type === 'error' ? 'bg-red-50 text-red-800 border border-red-200' :
               'bg-blue-50 text-blue-800 border border-blue-200'
             }`}>
-              {toast.type === 'success' && <CheckCircle className="w-5 h-5" />}
-              {toast.type === 'error' && <XCircle className="w-5 h-5" />}
-              {toast.type === 'info' && <AlertCircle className="w-5 h-5" />}
+              {toast.type === 'success' && <CheckCircle className="w-4 h-4" />}
+              {toast.type === 'error' && <XCircle className="w-4 h-4" />}
+              {toast.type === 'info' && <AlertCircle className="w-4 h-4" />}
               <span className="font-medium">{toast.message}</span>
             </div>
           )}
 
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-                <Users className="w-7 h-7 text-blue-600" />
+              <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
                 Customer Category Master
               </h1>
               <p className="text-gray-600 mt-1">Manage customer categories, pricing tiers, and credit terms</p>
             </div>
         <div className="flex items-center gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={handleExport}
-            className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
           >
-            <Download className="w-4 h-4" />
+            <Download />
             <span>Export</span>
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleAddCategory}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
           >
-            <Plus className="w-4 h-4" />
+            <Plus />
             <span>Add Category</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-6 gap-2">
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Total Categories</div>
-          <div className="text-2xl font-bold text-gray-900">{stats.total}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.total}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Total Customers</div>
-          <div className="text-2xl font-bold text-blue-600">{stats.totalCustomers}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.totalCustomers}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
             <TrendingUp className="w-3 h-3" /> Total Sales
           </div>
-          <div className="text-2xl font-bold text-green-600">₹{((Number(stats.totalSales) || 0) / 10000000).toFixed(1)}Cr</div>
+          <div className="text-xl font-semibold text-green-600">₹{((Number(stats.totalSales) || 0) / 10000000).toFixed(1)}Cr</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Outstanding</div>
-          <div className="text-2xl font-bold text-orange-600">₹{((Number(stats.totalOutstanding) || 0) / 1000000).toFixed(1)}M</div>
+          <div className="text-xl font-semibold text-orange-600">₹{((Number(stats.totalOutstanding) || 0) / 1000000).toFixed(1)}M</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Avg Discount</div>
-          <div className="text-2xl font-bold text-purple-600">{stats.avgDiscount}%</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.avgDiscount}%</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Avg Order Value</div>
-          <div className="text-2xl font-bold text-teal-600">₹{((Number(stats.avgOrderValue) || 0) / 1000).toFixed(0)}K</div>
+          <div className="text-xl font-semibold text-gray-900">₹{((Number(stats.avgOrderValue) || 0) / 1000).toFixed(0)}K</div>
         </div>
       </div>
 
       <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="flex items-center gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search customer categories by name, code, or description..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <button
@@ -479,7 +491,7 @@ export default function CustomerCategoryMasterPage() {
             <Filter className="w-4 h-4" />
             <span>Filters</span>
             {activeFilterCount > 0 && (
-              <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-blue-600 rounded-full">
+              <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-semibold text-white bg-blue-600 rounded-full">
                 {activeFilterCount}
               </span>
             )}
@@ -496,7 +508,7 @@ export default function CustomerCategoryMasterPage() {
         </div>
 
         {showFilters && (
-          <div className="mt-4 pt-4 border-t border-gray-200 grid grid-cols-1 md:grid-cols-2 gap-2">
+          <div className="mt-3 pt-3 border-t border-gray-200 grid grid-cols-1 md:grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Business Type
@@ -504,7 +516,7 @@ export default function CustomerCategoryMasterPage() {
               <select
                 value={filterBusinessType}
                 onChange={(e) => setFilterBusinessType(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Types</option>
                 <option value="b2b">B2B - Business to Business</option>
@@ -519,25 +531,26 @@ export default function CustomerCategoryMasterPage() {
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading customer categories…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {!isLoading && !loadError && categories.length === 0 && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No customer categories found.
         </div>
       )}
 
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <DataTable
+          importer="customer-categories"
           data={filteredData}
           columns={columns}
           pagination={{
@@ -551,21 +564,6 @@ export default function CustomerCategoryMasterPage() {
           emptyMessage="No customer categories found"
           emptyDescription="Try adjusting your search or filters to find what you're looking for."
         />
-      </div>
-
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-          <Package className="w-5 h-5" />
-          Customer Category Guidelines
-        </h3>
-        <ul className="text-sm text-blue-800 space-y-1 ml-7">
-          <li>✓ <strong>Tiered Pricing:</strong> Platinum, Gold, Silver, Bronze tiers with progressive discount structures</li>
-          <li>✓ <strong>Credit Management:</strong> Category-wise credit limits and payment terms (Net 30, Net 45, Net 60)</li>
-          <li>✓ <strong>Price List Assignment:</strong> Default price lists auto-applied based on customer category</li>
-          <li>✓ <strong>Volume Discounts:</strong> Additional discounts for bulk purchases based on category eligibility</li>
-          <li>✓ <strong>Special Pricing:</strong> Contract-based special pricing for VIP and corporate categories</li>
-          <li>✓ <strong>Sales Analytics:</strong> Track sales, outstanding amounts, and average order values by category</li>
-        </ul>
       </div>
         </div>
       </div>

@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import RecordAttachments from '@/components/procurement/RecordAttachments'
@@ -166,30 +167,31 @@ export default function OpportunityDetailPage() {
   )
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Header */}
       <div className="bg-white border-b border-gray-200">
-        <div className="p-6">
+        <div className="p-3">
           <div className="flex items-center gap-2 mb-2">
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => router.back()}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
             >
-              <ArrowLeft className="w-5 h-5 text-gray-600" />
-            </button>
+              <ArrowLeft />
+            </Button>
             <div className="flex-1">
-              <h1 className="text-2xl font-bold text-gray-900">{opportunity.name}</h1>
+              <h1 className="text-xl font-semibold text-gray-900">{opportunity.name}</h1>
               <p className="text-sm text-gray-600 mt-1">{opportunity.account}</p>
             </div>
             <div className="flex items-center gap-2">
-              <button
+              <Button
                 onClick={() => router.push(`/crm/opportunities/edit/${opportunityId}`)}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
               >
-                <Edit className="w-4 h-4" />
+                <Edit />
                 Edit
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="destructive"
                 onClick={async () => {
                   try {
                     await crmService.opportunities.delete(opportunityId)
@@ -199,49 +201,48 @@ export default function OpportunityDetailPage() {
                     addToast({ title: 'Delete Failed', message: 'Could not delete the opportunity.', variant: 'error' })
                   }
                 }}
-                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors flex items-center gap-2"
               >
-                <Trash2 className="w-4 h-4" />
+                <Trash2 />
                 Delete
-              </button>
+              </Button>
             </div>
           </div>
 
           {/* Stats Cards */}
           <div className="grid grid-cols-5 gap-2">
-            <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
-              <div className="text-sm text-green-600 font-medium flex items-center gap-1">
-                <DollarSign className="w-3 h-3" />
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <div className="text-sm text-gray-600 font-medium flex items-center gap-1">
+                <DollarSign className="h-4 w-4 text-gray-400" />
                 Amount
               </div>
-              <div className="text-2xl font-bold text-green-900 mt-1">
+              <div className="text-xl font-semibold text-gray-900 mt-1">
                 ₹{((Number(opportunity.amount) || 0) / 100000).toFixed(2)}L
               </div>
             </div>
-            <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-              <div className="text-sm text-blue-600 font-medium flex items-center gap-1">
-                <Target className="w-3 h-3" />
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <div className="text-sm text-gray-600 font-medium flex items-center gap-1">
+                <Target className="h-4 w-4 text-gray-400" />
                 Probability
               </div>
-              <div className="text-2xl font-bold text-blue-900 mt-1">{opportunity.probability}%</div>
+              <div className="text-xl font-semibold text-gray-900 mt-1">{opportunity.probability}%</div>
             </div>
-            <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <div className="text-sm text-purple-600 font-medium flex items-center gap-1">
                 <TrendingUp className="w-3 h-3" />
                 Stage
               </div>
-              <div className={`mt-2 px-3 py-1 rounded-full text-xs font-medium inline-block ${getStageColor(opportunity.stage)}`}>
+              <div className={`mt-2 px-1.5 py-0.5 rounded text-xs font-medium inline-block ${getStageColor(opportunity.stage)}`}>
                 {(opportunity.stage ?? '').replace('_', ' ').charAt(0).toUpperCase() + opportunity.stage.slice(1)}
               </div>
             </div>
-            <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <div className="text-sm text-orange-600 font-medium flex items-center gap-1">
                 <Calendar className="w-3 h-3" />
                 Close Date
               </div>
-              <div className="text-lg font-bold text-orange-900 mt-1">{opportunity.expectedCloseDate}</div>
+              <div className="text-base font-semibold text-orange-900 mt-1">{opportunity.expectedCloseDate}</div>
             </div>
-            <div className="bg-gradient-to-br from-teal-50 to-teal-100 rounded-lg p-3 border border-teal-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <div className="text-sm text-teal-600 font-medium flex items-center gap-1">
                 <User className="w-3 h-3" />
                 Owner
@@ -253,12 +254,12 @@ export default function OpportunityDetailPage() {
       </div>
 
       {/* Content */}
-      <div className="p-6 grid grid-cols-3 gap-3">
+      <div className="p-3 grid grid-cols-3 gap-2">
         {/* Left Column - Details */}
-        <div className="col-span-2 space-y-3">
+        <div className="col-span-2 space-y-2">
           {/* Opportunity Details */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h2 className="text-lg font-bold text-gray-900 mb-2">Opportunity Details</h2>
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Opportunity Details</h2>
 
             <div className="space-y-2">
               <div>
@@ -317,7 +318,7 @@ export default function OpportunityDetailPage() {
                 <p className="mt-1 text-gray-900">{opportunity.competitorInfo}</p>
               </div>
 
-              <div className="pt-4 border-t border-gray-200">
+              <div className="pt-3 border-t border-gray-200">
                 <div className="text-xs text-gray-500">
                   Created on {opportunity.createdAt}
                 </div>
@@ -327,8 +328,8 @@ export default function OpportunityDetailPage() {
 
           {/* Activity Timeline Placeholder */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h2 className="text-lg font-bold text-gray-900 mb-2">Activity Timeline</h2>
-            <div className="space-y-3">
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Activity Timeline</h2>
+            <div className="space-y-2">
               {timeline.length === 0 && !loading && (
                 <p className="text-sm text-gray-500">No activity recorded yet.</p>
               )}
@@ -350,46 +351,47 @@ export default function OpportunityDetailPage() {
         </div>
 
         {/* Right Column - Connections */}
-        <div className="space-y-3">
+        <div className="space-y-2">
           {/* Inter-Module Connections */}
           <CRMToSalesConnections connection={salesConnections} />
 
           {/* Quick Actions */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h3 className="font-bold text-gray-900 mb-3">Quick Actions</h3>
+            <h3 className="font-semibold text-gray-900 mb-2">Quick Actions</h3>
             <div className="space-y-2">
-              <button
+              <Button
                 onClick={handleCreateQuote}
-                className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+                className="w-full"
               >
                 Create Quote
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleCreateOrder}
-                className="w-full px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm font-medium"
+                className="w-full"
               >
                 Convert to Order
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() => activity.open('meeting')}
-                className="w-full px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm font-medium flex items-center justify-center gap-2"
+                className="w-full"
               >
-                <Calendar className="w-4 h-4" />
+                <Calendar />
                 Schedule Meeting
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
                 onClick={() => activity.open('email', { direction: 'sent' })}
-                className="w-full px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors text-sm font-medium flex items-center justify-center gap-2"
+                className="w-full"
               >
-                <Mail className="w-4 h-4" />
+                <Mail />
                 Send Email
-              </button>
+              </Button>
             </div>
           </div>
 
           {/* Attached Files */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h3 className="font-bold text-gray-900 mb-3">Attached Files</h3>
+            <h3 className="font-semibold text-gray-900 mb-2">Attached Files</h3>
             <RecordAttachments
               entityType="crm-opportunity"
               entityId={opportunityId}

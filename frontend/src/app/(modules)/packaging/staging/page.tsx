@@ -5,22 +5,21 @@ export const dynamic = 'force-dynamic';
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import {
-    Truck,
-    CheckCircle,
-    Clock,
-    User,
-    Calendar,
-    ArrowLeft,
-    FileText,
-    Package,
-    FolderKanban,
-    Search,
-    Building2,
-    Loader2,
+  Truck,
+  CheckCircle,
+  User,
+  Calendar,
+  ArrowLeft,
+  FileText,
+  Package,
+  FolderKanban,
+  Search,
+  Building2,
+  Loader2,
 } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { PackagingService, PackagingStagingDto } from '@/services/packaging.service';
@@ -191,11 +190,8 @@ export default function DispatchStagingPage() {
                     {/* Header */}
                     <div className="bg-white rounded-lg border p-3">
                         <div className="flex items-center gap-2">
-                            <div className="p-2 bg-blue-100 rounded-lg">
-                                <Truck className="w-6 h-6 text-blue-600" />
-                            </div>
                             <div>
-                                <h1 className="text-3xl font-bold text-gray-900">Dispatch Staging Area</h1>
+                                <h1 className="text-xl font-semibold text-gray-900">Dispatch Staging Area</h1>
                                 <p className="text-sm text-gray-600 mt-1">Select a project to view staged items</p>
                             </div>
                         </div>
@@ -207,7 +203,7 @@ export default function DispatchStagingPage() {
                         <input
                             type="text"
                             placeholder="Search projects..."
-                            className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                             value={projectSearch}
                             onChange={(e) => setProjectSearch(e.target.value)}
                         />
@@ -215,19 +211,19 @@ export default function DispatchStagingPage() {
 
                     {/* Projects Grid */}
                     {projectsLoading ? (
-                        <div className="flex items-center justify-center py-12">
-                            <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+                        <div className="flex items-center justify-center py-6">
+                            <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
                             <span className="ml-2 text-gray-600">Loading projects...</span>
                         </div>
                     ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                             {filteredProjects.map((project) => (
-                                <Card key={project.id} className="hover:shadow-lg transition-shadow cursor-pointer border-2 hover:border-blue-300" onClick={() => handleProjectSelect(project)}>
+                                <Card key={project.id} className="cursor-pointer border-2 hover:border-blue-300" onClick={() => handleProjectSelect(project)}>
                                     <CardHeader className="pb-2">
                                         <div className="flex items-start justify-between">
                                             <div className="flex items-center gap-2">
-                                                <FolderKanban className="h-5 w-5 text-blue-600" />
-                                                <CardTitle className="text-lg">{project.name}</CardTitle>
+                                                <FolderKanban className="h-4 w-4 text-blue-600" />
+                                                <CardTitle className="text-base">{project.name}</CardTitle>
                                             </div>
                                             <Badge variant="outline" className="capitalize">{project.status}</Badge>
                                         </div>
@@ -254,16 +250,16 @@ export default function DispatchStagingPage() {
 
     // Staged items view
     return (
-        <div className="w-full h-screen overflow-y-auto bg-gray-50">
-            <div className="px-3 py-2 space-y-3">
+        <div className="w-full h-screen overflow-y-auto">
+            <div className="px-3 py-2 space-y-2">
                 {/* Header */}
                 <div className="bg-white rounded-lg border p-3">
                     <div className="flex items-center gap-2">
-                        <button onClick={() => setSelectedProject(null)} className="p-2 hover:bg-gray-100 rounded-lg">
-                            <ArrowLeft className="w-5 h-5" />
-                        </button>
+                        <Button variant="ghost" size="icon" onClick={() => setSelectedProject(null)}>
+                            <ArrowLeft />
+                        </Button>
                         <div className="flex-1">
-                            <h1 className="text-3xl font-bold text-gray-900">Dispatch Staging Area</h1>
+                            <h1 className="text-xl font-semibold text-gray-900">Dispatch Staging Area</h1>
                             <p className="text-sm text-gray-600 mt-1">{selectedProject.name} • {selectedProject.clientName}</p>
                         </div>
                         <Button variant="outline" onClick={() => setSelectedProject(null)}>
@@ -274,8 +270,8 @@ export default function DispatchStagingPage() {
                 </div>
 
                 {loading ? (
-                    <div className="flex items-center justify-center py-12">
-                        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+                    <div className="flex items-center justify-center py-6">
+                        <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
                         <span className="ml-2 text-gray-600">Loading staged items...</span>
                     </div>
                 ) : (
@@ -286,34 +282,34 @@ export default function DispatchStagingPage() {
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <p className="text-sm text-gray-600">Total Staged</p>
-                                        <p className="text-2xl font-bold">{stats.total}</p>
+                                        <p className="text-xl font-semibold">{stats.total}</p>
                                     </div>
-                                    <Package className="w-8 h-8 text-gray-600" />
+                                    <Package className="w-5 h-5 text-gray-600" />
                                 </div>
                             </div>
                             <div className="bg-white p-3 rounded-lg border">
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <p className="text-sm text-green-600">Ready to Ship</p>
-                                        <p className="text-2xl font-bold text-green-900">{stats.readyToShip}</p>
+                                        <p className="text-xl font-semibold text-green-900">{stats.readyToShip}</p>
                                     </div>
-                                    <CheckCircle className="w-8 h-8 text-green-600" />
+                                    <CheckCircle className="w-5 h-5 text-green-600" />
                                 </div>
                             </div>
                             <div className="bg-white p-3 rounded-lg border">
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <p className="text-sm text-purple-600">Shipped</p>
-                                        <p className="text-2xl font-bold text-purple-900">{stats.shipped}</p>
+                                        <p className="text-xl font-semibold text-gray-900">{stats.shipped}</p>
                                     </div>
-                                    <Truck className="w-8 h-8 text-purple-600" />
+                                    <Truck className="w-5 h-5 text-purple-600" />
                                 </div>
                             </div>
                         </div>
 
                         {/* Filter */}
                         <div className="bg-white rounded-lg border p-3">
-                            <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="px-4 py-2 border rounded-lg">
+                            <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
                                 <option value="all">All Status</option>
                                 <option value="Staging">Staging</option>
                                 <option value="Ready to Ship">Ready to Ship</option>
@@ -324,22 +320,22 @@ export default function DispatchStagingPage() {
                         {/* Staged Items List */}
                         <div className="grid gap-2">
                             {filteredItems.map((item) => (
-                                <div key={item.id} className="bg-white rounded-lg border p-3 hover:shadow-lg transition">
+                                <div key={item.id} className="bg-white rounded-lg border p-3 transition">
                                     <div className="flex items-start gap-2">
                                         <div className={`w-16 h-16 rounded-lg ${item.status === 'Shipped' ? 'bg-purple-500' : item.status === 'Ready to Ship' ? 'bg-green-500' : 'bg-yellow-500'} flex items-center justify-center`}>
-                                            <Truck className="w-8 h-8 text-white" />
+                                            <Truck className="w-5 h-5 text-white" />
                                         </div>
                                         <div className="flex-1">
-                                            <div className="flex items-start justify-between mb-3">
+                                            <div className="flex items-start justify-between mb-2">
                                                 <div>
-                                                    <h3 className="text-xl font-bold">{item.productName}</h3>
+                                                    <h3 className="text-sm font-semibold">{item.productName}</h3>
                                                     <p className="text-sm text-gray-600">{item.woNumber} - {item.quantity} units</p>
                                                 </div>
-                                                <span className={`px-3 py-1 text-xs font-medium rounded-full border ${getStatusColor(item.status)}`}>
+                                                <span className={`px-1.5 py-0.5 text-xs font-medium rounded border ${getStatusColor(item.status)}`}>
                                                     {item.status}
                                                 </span>
                                             </div>
-                                            <div className="grid grid-cols-4 gap-2 mb-3 text-sm">
+                                            <div className="grid grid-cols-4 gap-2 mb-2 text-sm">
                                                 <div>
                                                     <p className="text-xs text-gray-500">Customer</p>
                                                     <p className="font-medium flex items-center gap-1">
@@ -386,7 +382,7 @@ export default function DispatchStagingPage() {
                                                     {item.status === 'Ready to Ship' && (
                                                         <Button
                                                             size="sm"
-                                                            className="bg-purple-600 hover:bg-purple-700"
+                                                            
                                                             disabled={updatingId === item.id}
                                                             onClick={() => handleAdvanceStatus(item, 'Shipped')}
                                                         >

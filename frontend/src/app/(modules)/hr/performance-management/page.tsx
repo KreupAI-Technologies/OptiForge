@@ -1,9 +1,18 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  Target, Star, MessageSquare, BarChart3, TrendingUp, AlertTriangle,
-  Plus, Search, Award, Users, Calendar, ThumbsUp, Send, Activity, PieChart, ClipboardList,
+  Target,
+  Star,
+  MessageSquare,
+  BarChart3,
+  AlertTriangle,
+  Search,
+  Award,
+  Calendar,
+  Activity,
+  PieChart,
 } from 'lucide-react';
 import {
   HrPerformanceService,
@@ -79,9 +88,9 @@ function PerformanceReportsSection({
 
   if (total === 0) {
     return (
-      <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-        <div className="text-center py-8 text-gray-400">
-          <BarChart3 className="h-12 w-12 mx-auto mb-4 opacity-50" />
+      <div className="bg-white rounded-lg p-3 border border-gray-200">
+        <div className="text-center py-3 text-gray-600">
+          <BarChart3 className="h-4 w-4 mx-auto mb-3 opacity-50" />
           <p>No performance review data yet</p>
           <p className="text-sm mt-2">Reports aggregate over performance review records.</p>
         </div>
@@ -90,42 +99,42 @@ function PerformanceReportsSection({
   }
 
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-          <p className="text-2xl font-bold text-white">{total}</p>
-          <p className="text-sm text-gray-400">Total Reviews</p>
+    <div className="space-y-2">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
+          <p className="text-xl font-semibold text-gray-900">{total}</p>
+          <p className="text-sm text-gray-600">Total Reviews</p>
         </div>
-        <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-          <p className="text-2xl font-bold text-white">{rated.length}</p>
-          <p className="text-sm text-gray-400">Finalised</p>
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
+          <p className="text-xl font-semibold text-gray-900">{rated.length}</p>
+          <p className="text-sm text-gray-600">Finalised</p>
         </div>
-        <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-          <p className="text-2xl font-bold text-white">{avgRating.toFixed(2)}</p>
-          <p className="text-sm text-gray-400">Avg. Final Rating</p>
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
+          <p className="text-xl font-semibold text-gray-900">{avgRating.toFixed(2)}</p>
+          <p className="text-sm text-gray-600">Avg. Final Rating</p>
         </div>
-        <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-          <p className="text-2xl font-bold text-white">{Object.keys(byDept).length}</p>
-          <p className="text-sm text-gray-400">Departments</p>
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
+          <p className="text-xl font-semibold text-gray-900">{Object.keys(byDept).length}</p>
+          <p className="text-sm text-gray-600">Departments</p>
         </div>
       </div>
 
       {(subTab === 'analytics' || subTab === 'distribution') && (
-        <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-          <p className="text-sm text-gray-400 mb-3">Rating Distribution</p>
-          <div className="space-y-3">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
+          <p className="text-sm text-gray-600 mb-2">Rating Distribution</p>
+          <div className="space-y-2">
             {[5, 4, 3, 2, 1].map((star) => {
               const count = distribution[star];
               const pct = rated.length ? (count / rated.length) * 100 : 0;
               return (
                 <div key={star}>
                   <div className="flex justify-between text-xs mb-1">
-                    <span className="text-gray-300 flex items-center gap-1">
-                      {star} <Star className="h-3 w-3 text-yellow-400 fill-yellow-400" />
+                    <span className="text-gray-700 flex items-center gap-1">
+                      {star} <Star className="h-3 w-3 text-yellow-700 fill-yellow-400" />
                     </span>
-                    <span className="text-white">{count} ({pct.toFixed(0)}%)</span>
+                    <span className="text-gray-900">{count} ({pct.toFixed(0)}%)</span>
                   </div>
-                  <div className="h-2 bg-gray-700 rounded-full overflow-hidden">
+                  <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
                     <div className="h-full bg-yellow-500 rounded-full" style={{ width: `${pct}%` }} />
                   </div>
                 </div>
@@ -136,41 +145,41 @@ function PerformanceReportsSection({
       )}
 
       {(subTab === 'analytics' || subTab === 'department') && (
-        <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
-          <table className="w-full text-sm">
-            <thead className="bg-gray-900">
+        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Department</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Reviews</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Avg. Rating</th>
+                <th>Department</th>
+                <th>Reviews</th>
+                <th>Avg. Rating</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-700">
+            <tbody>
               {Object.entries(byDept).map(([dept, v]) => (
                 <tr key={dept} className="hover:bg-gray-750">
-                  <td className="px-4 py-3 text-white">{dept}</td>
-                  <td className="px-4 py-3 text-gray-300">{v.count}</td>
-                  <td className="px-4 py-3 text-gray-300">
+                  <td className="text-gray-900">{dept}</td>
+                  <td className="text-gray-700">{v.count}</td>
+                  <td className="text-gray-700">
                     {v.rated ? (v.sum / v.rated).toFixed(2) : '-'}
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       )}
 
       {subTab === 'trends' && (
-        <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-          <p className="text-sm text-gray-400 mb-3">Reviews by Status</p>
-          <div className="space-y-3">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
+          <p className="text-sm text-gray-600 mb-2">Reviews by Status</p>
+          <div className="space-y-2">
             {Object.entries(byStatus).map(([status, count]) => (
               <div key={status}>
                 <div className="flex justify-between text-xs mb-1">
-                  <span className="text-gray-300 capitalize">{status.replace(/_/g, ' ')}</span>
-                  <span className="text-white">{count}</span>
+                  <span className="text-gray-700 capitalize">{status.replace(/_/g, ' ')}</span>
+                  <span className="text-gray-900">{count}</span>
                 </div>
-                <div className="h-2 bg-gray-700 rounded-full overflow-hidden">
+                <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
                   <div
                     className="h-full bg-blue-500 rounded-full"
                     style={{ width: `${total ? (count / total) * 100 : 0}%` }}
@@ -294,47 +303,47 @@ export default function PerformanceManagementPage() {
   const openReviews = reviews.filter((r) => !['Completed', 'Cancelled'].includes(r.status));
   const rated = reviews.filter((r) => r.finalRating != null);
   const tiles = [
-    { icon: Target, tone: 'text-blue-400', value: goals.length, label: 'Goals', sub: `${goals.filter((g) => g.status === 'completed').length} completed` },
-    { icon: Calendar, tone: 'text-yellow-400', value: cycles.filter((c) => c.status === 'active').length, label: 'Active cycles', sub: `${openReviews.length} reviews open` },
-    { icon: Star, tone: 'text-green-400', value: rated.length ? (rated.reduce((s, r) => s + num(r.finalRating), 0) / (rated.length || 1)).toFixed(2) : '-', label: 'Average rating', sub: `${rated.length} finalised` },
-    { icon: Award, tone: 'text-purple-400', value: recognitions.length, label: 'Recognitions', sub: `${pips.filter((p) => ['active', 'extended'].includes(p.status)).length} open PIPs` },
+    { icon: Target, tone: 'text-blue-700', value: goals.length, label: 'Goals', sub: `${goals.filter((g) => g.status === 'completed').length} completed` },
+    { icon: Calendar, tone: 'text-yellow-700', value: cycles.filter((c) => c.status === 'active').length, label: 'Active cycles', sub: `${openReviews.length} reviews open` },
+    { icon: Star, tone: 'text-green-700', value: rated.length ? (rated.reduce((s, r) => s + num(r.finalRating), 0) / (rated.length || 1)).toFixed(2) : '-', label: 'Average rating', sub: `${rated.length} finalised` },
+    { icon: Award, tone: 'text-purple-700', value: recognitions.length, label: 'Recognitions', sub: `${pips.filter((p) => ['active', 'extended'].includes(p.status)).length} open PIPs` },
   ];
 
   return (
-    <div className="min-h-screen bg-gray-900 p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
+    <div className="p-3 bg-white">
+      <div className="max-w-7xl mx-auto space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-white">Performance Management</h1>
-            <p className="text-gray-400">Goals, review cycles, ratings, feedback, KPIs and improvement plans</p>
+            <h1 className="text-xl font-semibold text-gray-900">Performance Management</h1>
+            <p className="text-gray-600">Goals, review cycles, ratings, feedback, KPIs and improvement plans</p>
           </div>
           <div className="relative">
-            <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search people, goals, feedback…" className="pl-9 pr-4 py-2 bg-gray-800 text-white rounded-lg border border-gray-700 text-sm w-72" />
+            <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-600" />
+            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search people, goals, feedback…" className="h-8 pl-9 w-72 rounded border border-gray-300 px-2 text-sm" />
           </div>
         </div>
-        {loadError && <div className="rounded-lg border border-red-900 bg-red-900/30 px-4 py-2 text-sm text-red-300">{loadError}</div>}
+        {loadError && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>}
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
           {tiles.map((t) => (
-            <div key={t.label} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
+            <div key={t.label} className="bg-white rounded-lg p-3 border border-gray-200">
               <div className="flex items-center justify-between mb-2">
                 <t.icon className={`h-5 w-5 ${t.tone}`} />
-                <span className="text-2xl font-bold text-white">{t.value}</span>
+                <span className="text-xl font-semibold text-gray-900">{t.value}</span>
               </div>
-              <p className="text-sm text-gray-400">{t.label}</p>
+              <p className="text-sm text-gray-600">{t.label}</p>
               <p className="text-xs text-gray-500 mt-1">{t.sub}</p>
             </div>
           ))}
         </div>
 
-        <div className="border-b border-gray-700">
+        <div className="border-b border-gray-200">
           <div className="flex gap-1 overflow-x-auto">
             {tabs.map((t) => (
               <button
                 key={t.id}
                 onClick={() => setMainTab(t.id)}
-                className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 whitespace-nowrap ${mainTab === t.id ? 'border-blue-500 text-blue-400' : 'border-transparent text-gray-400 hover:text-gray-300'}`}
+                className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 whitespace-nowrap ${mainTab === t.id ? 'border-blue-500 text-blue-700' : 'border-transparent text-gray-600 hover:text-gray-700'}`}
               >
                 <t.icon className="h-4 w-4" />
                 {t.label}
@@ -347,13 +356,13 @@ export default function PerformanceManagementPage() {
             <button
               key={s.id}
               onClick={() => go(mainTab, s.id)}
-              className={`px-3 py-2 text-sm rounded-lg ${sub[mainTab] === s.id ? 'bg-blue-600 text-white' : 'bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-gray-300'}`}
+              className={`px-3 py-2 text-sm rounded-lg ${sub[mainTab] === s.id ? 'bg-blue-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-100 hover:text-gray-700'}`}
             >
               {s.label}
             </button>
           ))}
         </div>
-        <div>{loading ? <p className="text-sm text-gray-400 py-8 text-center">Loading performance data…</p> : content()}</div>
+        <div>{loading ? <p className="text-sm text-gray-600 py-3 text-center">Loading performance data…</p> : content()}</div>
       </div>
     </div>
   );

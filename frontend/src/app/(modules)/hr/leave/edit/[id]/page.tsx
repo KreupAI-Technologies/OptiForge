@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ui/button';
 import { use } from 'react';
 
 import React, { useState, useEffect } from 'react';
@@ -7,19 +8,14 @@ import { LeaveService, leaveStatusKey } from '@/services/leave.service';
 import {
   ArrowLeft,
   Save,
-  Calendar,
-  User,
-  Briefcase,
   Mail,
   Phone,
-  MapPin,
   FileText,
   UserCheck,
   Upload,
   X,
   Download,
   AlertCircle,
-  Clock,
 } from 'lucide-react';
 
 interface LeaveRequest {
@@ -274,31 +270,30 @@ export default function EditLeavePage({ params: paramsPromise }: { params: Promi
   const totalDays = calculateTotalDays();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-3">
+    <div className="p-3">
       <div className="w-full">
         {/* Header */}
-        <div className="mb-3 flex items-center justify-between">
+        <div className="mb-2 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => router.back()}
-              className="p-2 hover:bg-white rounded-lg transition-colors"
             >
-              <ArrowLeft className="w-5 h-5" />
-            </button>
+              <ArrowLeft />
+            </Button>
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Edit Leave Request</h1>
-              <p className="text-gray-600 mt-1">Leave ID: {params.id}</p>
+              <h1 className="text-xl font-semibold text-gray-900">Edit Leave Request</h1>
             </div>
           </div>
         </div>
 
         {/* Employee Info Card */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3 mb-3">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-            <User className="w-5 h-5 text-blue-600" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
+          <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
             Employee Information
           </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
             <div>
               <label className="text-sm text-gray-600">Employee ID</label>
               <p className="font-semibold text-gray-900">{leaveRequest.employeeId}</p>
@@ -333,11 +328,10 @@ export default function EditLeavePage({ params: paramsPromise }: { params: Promi
         </div>
 
         {/* Leave Request Form */}
-        <form onSubmit={handleSubmit} className="space-y-3">
+        <form onSubmit={handleSubmit} className="space-y-2">
           {/* Leave Details Section */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Calendar className="w-5 h-5 text-blue-600" />
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Leave Details
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -348,7 +342,7 @@ export default function EditLeavePage({ params: paramsPromise }: { params: Promi
                 <select
                   value={formData.leaveType}
                   onChange={(e) => handleInputChange('leaveType', e.target.value)}
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.leaveType ? 'border-red-500' : 'border-gray-300'
                   }`}
                 >
@@ -371,7 +365,7 @@ export default function EditLeavePage({ params: paramsPromise }: { params: Promi
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Total Days
                 </label>
-                <div className="px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg font-semibold text-gray-900">
+                <div className="px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg font-semibold text-gray-900">
                   {totalDays} {totalDays === 1 ? 'day' : 'days'}
                 </div>
               </div>
@@ -384,7 +378,7 @@ export default function EditLeavePage({ params: paramsPromise }: { params: Promi
                   type="date"
                   value={formData.startDate}
                   onChange={(e) => handleInputChange('startDate', e.target.value)}
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.startDate ? 'border-red-500' : 'border-gray-300'
                   }`}
                 />
@@ -405,7 +399,7 @@ export default function EditLeavePage({ params: paramsPromise }: { params: Promi
                   value={formData.endDate}
                   onChange={(e) => handleInputChange('endDate', e.target.value)}
                   min={formData.startDate}
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.endDate ? 'border-red-500' : 'border-gray-300'
                   }`}
                 />
@@ -426,7 +420,7 @@ export default function EditLeavePage({ params: paramsPromise }: { params: Promi
                   onChange={(e) => handleInputChange('reason', e.target.value)}
                   rows={4}
                   placeholder="Please provide a detailed reason for your leave request"
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.reason ? 'border-red-500' : 'border-gray-300'
                   }`}
                 />
@@ -441,9 +435,8 @@ export default function EditLeavePage({ params: paramsPromise }: { params: Promi
           </div>
 
           {/* Contact Information Section */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Phone className="w-5 h-5 text-blue-600" />
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Contact Information
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -456,7 +449,7 @@ export default function EditLeavePage({ params: paramsPromise }: { params: Promi
                   value={formData.contactDuringLeave}
                   onChange={(e) => handleInputChange('contactDuringLeave', e.target.value)}
                   placeholder="+91 98765 43210"
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.contactDuringLeave ? 'border-red-500' : 'border-gray-300'
                   }`}
                 />
@@ -477,7 +470,7 @@ export default function EditLeavePage({ params: paramsPromise }: { params: Promi
                   value={formData.emergencyContact}
                   onChange={(e) => handleInputChange('emergencyContact', e.target.value)}
                   placeholder="Emergency contact person"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -490,7 +483,7 @@ export default function EditLeavePage({ params: paramsPromise }: { params: Promi
                   value={formData.emergencyPhone}
                   onChange={(e) => handleInputChange('emergencyPhone', e.target.value)}
                   placeholder="+91 98765 43211"
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.emergencyPhone ? 'border-red-500' : 'border-gray-300'
                   }`}
                 />
@@ -505,9 +498,9 @@ export default function EditLeavePage({ params: paramsPromise }: { params: Promi
           </div>
 
           {/* Handover Details Section */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <UserCheck className="w-5 h-5 text-blue-600" />
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
+              <UserCheck className="w-4 h-4 text-blue-600" />
               Handover Details
             </h3>
             <div className="grid grid-cols-1 gap-3">
@@ -520,7 +513,7 @@ export default function EditLeavePage({ params: paramsPromise }: { params: Promi
                   value={formData.handoverTo}
                   onChange={(e) => handleInputChange('handoverTo', e.target.value)}
                   placeholder="Employee name to handover responsibilities"
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.handoverTo ? 'border-red-500' : 'border-gray-300'
                   }`}
                 />
@@ -541,16 +534,15 @@ export default function EditLeavePage({ params: paramsPromise }: { params: Promi
                   onChange={(e) => handleInputChange('handoverNotes', e.target.value)}
                   rows={4}
                   placeholder="Provide detailed handover instructions and pending tasks"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
           </div>
 
           {/* Documents Section */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <FileText className="w-5 h-5 text-blue-600" />
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Supporting Documents
             </h3>
 
@@ -563,38 +555,40 @@ export default function EditLeavePage({ params: paramsPromise }: { params: Promi
                       className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200"
                     >
                       <div className="flex items-center gap-3">
-                        <FileText className="w-5 h-5 text-blue-600" />
+                        <FileText className="w-4 h-4 text-blue-600" />
                         <span className="text-sm font-medium text-gray-900">{file}</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <button
+                        <Button
+                          variant="outline"
                           type="button"
-                          className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                         >
-                          <Download className="w-4 h-4 text-gray-600" />
+                          <Download />
                           <span className="text-gray-700">Download</span>
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           type="button"
                           onClick={() => handleRemoveAttachment(index)}
-                          className="p-1 hover:bg-red-100 rounded transition-colors"
                         >
-                          <X className="w-4 h-4 text-red-600" />
-                        </button>
+                          <X />
+                        </Button>
                       </div>
                     </div>
                   ))}
                 </div>
               )}
 
-              <button
+              <Button
+                variant="ghost"
                 type="button"
                 onClick={handleAddAttachment}
-                className="w-full px-4 py-3 border-2 border-dashed border-gray-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors flex items-center justify-center gap-2 text-gray-600 hover:text-blue-600"
+                className="w-full"
               >
-                <Upload className="w-5 h-5" />
+                <Upload />
                 Upload Document
-              </button>
+              </Button>
               <p className="text-sm text-gray-500">
                 Supported formats: PDF, DOC, DOCX, JPG, PNG (Max 5MB)
               </p>
@@ -604,7 +598,7 @@ export default function EditLeavePage({ params: paramsPromise }: { params: Promi
           {/* Status Banner */}
           {leaveRequest.status === 'approved' && (
             <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
+              <AlertCircle className="w-4 h-4 text-yellow-600 flex-shrink-0 mt-0.5" />
               <div>
                 <p className="font-medium text-yellow-900">Approved Leave Request</p>
                 <p className="text-sm text-yellow-700 mt-1">
@@ -616,21 +610,20 @@ export default function EditLeavePage({ params: paramsPromise }: { params: Promi
 
           {/* Action Buttons */}
           <div className="flex gap-2 justify-end">
-            <button
+            <Button
+              variant="outline"
               type="button"
               onClick={() => router.back()}
-              className="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               disabled={isSubmitting}
-              className="px-6 py-2.5 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg hover:from-blue-700 hover:to-blue-800 font-medium transition-all flex items-center gap-2 shadow-lg shadow-blue-500/30 disabled:opacity-60"
             >
-              <Save className="w-4 h-4" />
+              <Save />
               {isSubmitting ? 'Updating...' : 'Update Leave Request'}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

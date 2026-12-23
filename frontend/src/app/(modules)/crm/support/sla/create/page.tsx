@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, AlertCircle, Plus, X, Clock, Target } from 'lucide-react';
@@ -90,10 +91,10 @@ export default function CreateSLAPolicyPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
+    <div className="p-3">
       <div className="w-full">
         {/* Header */}
-        <div className="mb-8">
+        <div className="mb-2">
           <button
             onClick={() => router.back()}
             className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-2"
@@ -101,24 +102,24 @@ export default function CreateSLAPolicyPage() {
             <ArrowLeft className="w-4 h-4" />
             Back to SLA Management
           </button>
-          <h1 className="text-3xl font-bold text-gray-900">Create SLA Policy</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Create SLA Policy</h1>
           <p className="text-gray-600 mt-2">Define service level agreement targets and response times</p>
         </div>
 
         {submitError && (
-          <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             <AlertCircle className="h-4 w-4" />
             {submitError}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-3">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <form onSubmit={handleSubmit} className="space-y-2">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
             {/* Main Form */}
-            <div className="lg:col-span-2 space-y-3">
+            <div className="lg:col-span-2 space-y-2">
               {/* Basic Information */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-semibold text-gray-900 mb-2">Basic Information</h2>
+                <h2 className="text-base font-semibold text-gray-900 mb-2">Basic Information</h2>
                 <div className="space-y-2">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -128,7 +129,7 @@ export default function CreateSLAPolicyPage() {
                       type="text"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                      className={`w-full px-3 py-2 border rounded-lg ${
                         errors.name ? 'border-red-500' : 'border-gray-300'
                       }`}
                       placeholder="e.g., Critical Issues - Enterprise"
@@ -144,7 +145,7 @@ export default function CreateSLAPolicyPage() {
                       value={formData.description}
                       onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                       rows={3}
-                      className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                      className={`w-full px-3 py-2 border rounded-lg ${
                         errors.description ? 'border-red-500' : 'border-gray-300'
                       }`}
                       placeholder="Describe when this SLA policy applies and its purpose"
@@ -160,7 +161,7 @@ export default function CreateSLAPolicyPage() {
                       <select
                         value={formData.priority}
                         onChange={(e) => setFormData({ ...formData, priority: e.target.value as any })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="critical">Critical</option>
                         <option value="high">High</option>
@@ -176,7 +177,7 @@ export default function CreateSLAPolicyPage() {
                       <select
                         value={formData.category}
                         onChange={(e) => setFormData({ ...formData, category: e.target.value as any })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="all">All Categories</option>
                         <option value="technical">Technical</option>
@@ -190,7 +191,7 @@ export default function CreateSLAPolicyPage() {
 
               {/* SLA Targets */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-semibold text-gray-900 mb-2">SLA Targets</h2>
+                <h2 className="text-base font-semibold text-gray-900 mb-2">SLA Targets</h2>
                 <div className="space-y-2">
                   <div className="grid grid-cols-2 gap-2">
                     <div>
@@ -202,7 +203,7 @@ export default function CreateSLAPolicyPage() {
                         value={formData.firstResponseTime}
                         onChange={(e) => setFormData({ ...formData, firstResponseTime: e.target.value })}
                         min="1"
-                        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                        className={`w-full px-3 py-2 border rounded-lg ${
                           errors.firstResponseTime ? 'border-red-500' : 'border-gray-300'
                         }`}
                         placeholder="15"
@@ -221,7 +222,7 @@ export default function CreateSLAPolicyPage() {
                         onChange={(e) => setFormData({ ...formData, resolutionTime: e.target.value })}
                         min="1"
                         step="0.5"
-                        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                        className={`w-full px-3 py-2 border rounded-lg ${
                           errors.resolutionTime ? 'border-red-500' : 'border-gray-300'
                         }`}
                         placeholder="4"
@@ -237,7 +238,7 @@ export default function CreateSLAPolicyPage() {
                         type="checkbox"
                         checked={formData.businessHoursOnly}
                         onChange={(e) => setFormData({ ...formData, businessHoursOnly: e.target.checked })}
-                        className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+                        className="w-4 h-4 text-blue-600 rounded"
                       />
                       <div>
                         <span className="text-sm font-medium text-blue-900">Business Hours Only</span>
@@ -251,7 +252,7 @@ export default function CreateSLAPolicyPage() {
               {/* Applies To */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
                 <div className="flex items-center justify-between mb-2">
-                  <h2 className="text-lg font-semibold text-gray-900">Applies To *</h2>
+                  <h2 className="text-base font-semibold text-gray-900">Applies To *</h2>
                   <button
                     type="button"
                     onClick={addAppliesTo}
@@ -268,17 +269,19 @@ export default function CreateSLAPolicyPage() {
                         type="text"
                         value={item}
                         onChange={(e) => updateAppliesTo(index, e.target.value)}
-                        className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                         placeholder="e.g., Enterprise Plan, Premium Support"
                       />
                       {appliesTo.length > 1 && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           type="button"
                           onClick={() => removeAppliesTo(index)}
-                          className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                          className="text-red-700"
                         >
-                          <X className="w-5 h-5" />
-                        </button>
+                          <X />
+                        </Button>
                       )}
                     </div>
                   ))}
@@ -289,13 +292,13 @@ export default function CreateSLAPolicyPage() {
 
               {/* Status */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-semibold text-gray-900 mb-2">Policy Status</h2>
+                <h2 className="text-base font-semibold text-gray-900 mb-2">Policy Status</h2>
                 <label className="flex items-center gap-3 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={formData.isActive}
                     onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
-                    className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+                    className="w-4 h-4 text-blue-600 rounded"
                   />
                   <div>
                     <span className="text-sm font-medium text-gray-700">Active Policy</span>
@@ -306,29 +309,30 @@ export default function CreateSLAPolicyPage() {
 
               {/* Action Buttons */}
               <div className="flex gap-2">
-                <button
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={() => router.back()}
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 font-medium"
+                  className="flex-1"
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex-1 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="flex-1"
                 >
                   {isSubmitting ? 'Creating…' : 'Create SLA Policy'}
-                </button>
+                </Button>
               </div>
             </div>
 
             {/* Sidebar */}
-            <div className="space-y-3">
+            <div className="space-y-2">
               {/* Quick Tips */}
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
                 <div className="flex items-start gap-3 mb-2">
-                  <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                  <AlertCircle className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
                   <div>
                     <h3 className="font-semibold text-blue-900 mb-1">SLA Best Practices</h3>
                     <ul className="text-sm text-blue-700 space-y-2">
@@ -344,7 +348,7 @@ export default function CreateSLAPolicyPage() {
 
               {/* Policy Summary */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Policy Summary</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Policy Summary</h3>
                 <div className="space-y-2">
                   <div>
                     <div className="text-sm text-gray-600 mb-1">Priority</div>
@@ -396,8 +400,8 @@ export default function CreateSLAPolicyPage() {
 
               {/* Response Time Guide */}
               <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Response Time Guide</h3>
-                <div className="space-y-3 text-sm">
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Response Time Guide</h3>
+                <div className="space-y-2 text-sm">
                   <div>
                     <div className="font-medium text-red-700">Critical</div>
                     <div className="text-gray-600">15-30 min response, 2-4h resolution</div>

@@ -1,5 +1,7 @@
 'use client'
 
+import { cn } from '@/lib/utils';
+import { Button, cardLink } from '@/components/ui/button';
 import { dateText, percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
@@ -7,7 +9,6 @@ import { FinanceService } from '@/services/finance.service'
 import {
   Wallet,
   TrendingUp,
-  TrendingDown,
   ArrowUpCircle,
   ArrowDownCircle,
   Calendar,
@@ -17,10 +18,9 @@ import {
   PiggyBank,
   BarChart3,
   ArrowUpRight,
-  ArrowDownRight,
   ArrowRight,
   GitCompare,
-  X
+  X,
 } from 'lucide-react'
 
 interface CashStats {
@@ -249,20 +249,20 @@ export default function CashManagementDashboard() {
   }
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-gradient-to-br from-slate-50 via-emerald-50 to-teal-50">
+    <div className="h-screen flex flex-col overflow-hidden bg-white border border-gray-200">
       <div className="flex-1 overflow-y-auto overflow-x-hidden">
         <div className="w-full p-3">
-          <div className="w-full space-y-3">
+          <div className="w-full space-y-2">
             {/* Loading Banner */}
             {isLoading && (
-              <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+              <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
                 Loading cash dashboard...
               </div>
             )}
 
             {/* Error Banner */}
             {loadError && (
-              <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                 <AlertCircle className="h-4 w-4 flex-shrink-0" />
                 <span>{loadError}</span>
               </div>
@@ -270,166 +270,163 @@ export default function CashManagementDashboard() {
 
             {/* Header Action */}
             <div className="flex items-center justify-end">
-              <button
+              <Button
                 onClick={openCreate}
-                className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-lg hover:from-emerald-700 hover:to-teal-700 transition-all shadow-md"
               >
-                <Wallet className="h-5 w-5" />
+                <Wallet />
                 Cash Transaction
-              </button>
+              </Button>
             </div>
 
             {/* Quick Access Menu */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Quick Access</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Quick Access</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2">
                 <Link
                   href="/finance/cash/bank-accounts"
-                  className="group flex items-center gap-3 p-3 rounded-lg border border-gray-200 hover:border-blue-500 hover:bg-blue-50 transition-all duration-200"
+                  className={cn(cardLink, 'group flex items-center gap-2')}
                 >
                   <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center group-hover:bg-blue-200 transition-colors">
-                    <Building2 className="h-5 w-5 text-blue-600" />
+                    <Building2 className="h-4 w-4 text-blue-600" />
                   </div>
                   <div className="flex-1">
                     <h4 className="text-sm font-medium text-gray-900 group-hover:text-blue-600">Bank Accounts</h4>
                     <p className="text-xs text-gray-500">Manage accounts</p>
                   </div>
-                  <ArrowRight className="h-4 w-4 text-gray-400 group-hover:text-blue-600 group-hover:translate-x-1 transition-all" />
+                  <ArrowRight />
                 </Link>
 
                 <Link
                   href="/finance/cash/bank-reconciliation"
-                  className="group flex items-center gap-3 p-3 rounded-lg border border-gray-200 hover:border-purple-500 hover:bg-purple-50 transition-all duration-200"
+                  className={cn(cardLink, 'group flex items-center gap-2')}
                 >
                   <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center group-hover:bg-purple-200 transition-colors">
-                    <GitCompare className="h-5 w-5 text-purple-600" />
+                    <GitCompare className="h-4 w-4 text-purple-600" />
                   </div>
                   <div className="flex-1">
                     <h4 className="text-sm font-medium text-gray-900 group-hover:text-purple-600">Reconciliation</h4>
                     <p className="text-xs text-gray-500">Match statements</p>
                   </div>
-                  <ArrowRight className="h-4 w-4 text-gray-400 group-hover:text-purple-600 group-hover:translate-x-1 transition-all" />
+                  <ArrowRight />
                 </Link>
 
                 <Link
                   href="/finance/cash/cash-flow-forecast"
-                  className="group flex items-center gap-3 p-3 rounded-lg border border-gray-200 hover:border-cyan-500 hover:bg-cyan-50 transition-all duration-200"
+                  className={cn(cardLink, 'group flex items-center gap-2')}
                 >
                   <div className="w-10 h-10 bg-cyan-100 rounded-lg flex items-center justify-center group-hover:bg-cyan-200 transition-colors">
-                    <TrendingUp className="h-5 w-5 text-cyan-600" />
+                    <TrendingUp className="h-4 w-4 text-cyan-600" />
                   </div>
                   <div className="flex-1">
                     <h4 className="text-sm font-medium text-gray-900 group-hover:text-cyan-600">Cash Forecast</h4>
                     <p className="text-xs text-gray-500">Cash projections</p>
                   </div>
-                  <ArrowRight className="h-4 w-4 text-gray-400 group-hover:text-cyan-600 group-hover:translate-x-1 transition-all" />
+                  <ArrowRight />
                 </Link>
 
                 <Link
                   href="/finance/cash/anticipated-receipts"
-                  className="group flex items-center gap-3 p-3 rounded-lg border border-gray-200 hover:border-green-500 hover:bg-green-50 transition-all duration-200"
+                  className={cn(cardLink, 'group flex items-center gap-2')}
                 >
                   <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center group-hover:bg-green-200 transition-colors">
-                    <ArrowDownCircle className="h-5 w-5 text-green-600" />
+                    <ArrowDownCircle className="h-4 w-4 text-green-600" />
                   </div>
                   <div className="flex-1">
                     <h4 className="text-sm font-medium text-gray-900 group-hover:text-green-600">Receipts</h4>
                     <p className="text-xs text-gray-500">Expected inflows</p>
                   </div>
-                  <ArrowRight className="h-4 w-4 text-gray-400 group-hover:text-green-600 group-hover:translate-x-1 transition-all" />
+                  <ArrowRight />
                 </Link>
 
                 <Link
                   href="/finance/cash/anticipated-payments"
-                  className="group flex items-center gap-3 p-3 rounded-lg border border-gray-200 hover:border-orange-500 hover:bg-orange-50 transition-all duration-200"
+                  className={cn(cardLink, 'group flex items-center gap-2')}
                 >
                   <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center group-hover:bg-orange-200 transition-colors">
-                    <ArrowUpCircle className="h-5 w-5 text-orange-600" />
+                    <ArrowUpCircle className="h-4 w-4 text-orange-600" />
                   </div>
                   <div className="flex-1">
                     <h4 className="text-sm font-medium text-gray-900 group-hover:text-orange-600">Payments</h4>
                     <p className="text-xs text-gray-500">Expected outflows</p>
                   </div>
-                  <ArrowRight className="h-4 w-4 text-gray-400 group-hover:text-orange-600 group-hover:translate-x-1 transition-all" />
+                  <ArrowRight />
                 </Link>
               </div>
             </div>
 
             {/* Stats Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
-              <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-lg p-5 border border-emerald-200 shadow-sm">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-emerald-600">Total Cash & Bank</p>
-                    <p className="text-2xl font-bold text-emerald-900 mt-1">{formatCurrency(stats.totalCash)}</p>
-                    <p className="text-xs text-emerald-700 mt-1">As of today</p>
+                    <p className="text-sm font-medium text-gray-600">Total Cash & Bank</p>
+                    <p className="text-xl font-semibold text-gray-900 mt-1">{formatCurrency(stats.totalCash)}</p>
+                    <p className="text-xs text-gray-600 mt-1">As of today</p>
                   </div>
-                  <Wallet className="h-10 w-10 text-emerald-600" />
+                  <Wallet className="h-4 w-4 text-gray-400" />
                 </div>
               </div>
 
-              <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200 shadow-sm">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-blue-600">Bank Balance</p>
-                    <p className="text-2xl font-bold text-blue-900 mt-1">{formatCurrency(stats.bankBalance)}</p>
-                    <p className="text-xs text-blue-700 mt-1">Multiple accounts</p>
+                    <p className="text-sm font-medium text-gray-600">Bank Balance</p>
+                    <p className="text-xl font-semibold text-gray-900 mt-1">{formatCurrency(stats.bankBalance)}</p>
+                    <p className="text-xs text-gray-600 mt-1">Multiple accounts</p>
                   </div>
-                  <Building2 className="h-10 w-10 text-blue-600" />
+                  <Building2 className="h-4 w-4 text-gray-400" />
                 </div>
               </div>
 
-              <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-5 border border-purple-200 shadow-sm">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-purple-600">Cash In Hand</p>
-                    <p className="text-2xl font-bold text-purple-900 mt-1">{formatCurrency(stats.cashInHand)}</p>
-                    <p className="text-xs text-purple-700 mt-1">Physical cash</p>
+                    <p className="text-sm font-medium text-gray-600">Cash In Hand</p>
+                    <p className="text-xl font-semibold text-gray-900 mt-1">{formatCurrency(stats.cashInHand)}</p>
+                    <p className="text-xs text-gray-600 mt-1">Physical cash</p>
                   </div>
-                  <PiggyBank className="h-10 w-10 text-purple-600" />
+                  <PiggyBank className="h-4 w-4 text-gray-400" />
                 </div>
               </div>
 
-              <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-5 border border-orange-200 shadow-sm">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-orange-600">Net Cash Flow (Today)</p>
-                    <p className="text-2xl font-bold text-orange-900 mt-1">{formatCurrency(stats.netCashFlow)}</p>
-                    <p className="text-xs text-orange-700 mt-1">Receipts - Payments</p>
+                    <p className="text-sm font-medium text-gray-600">Net Cash Flow (Today)</p>
+                    <p className="text-xl font-semibold text-gray-900 mt-1">{formatCurrency(stats.netCashFlow)}</p>
+                    <p className="text-xs text-gray-600 mt-1">Receipts - Payments</p>
                   </div>
-                  <TrendingUp className="h-10 w-10 text-orange-600" />
+                  <TrendingUp className="h-4 w-4 text-gray-400" />
                 </div>
               </div>
             </div>
 
             {/* Today's Activity */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                  <ArrowDownCircle className="h-5 w-5 text-green-600" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+              <div className="bg-white rounded-lg border border-gray-200 p-3">
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                   Today's Receipts
                 </h3>
-                <div className="text-3xl font-bold text-green-600 mb-2">{formatCurrency(stats.todayReceipts)}</div>
+                <div className="text-xl font-semibold text-green-600 mb-2">{formatCurrency(stats.todayReceipts)}</div>
                 <p className="text-sm text-gray-600">Collected from customers</p>
               </div>
 
-              <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                  <ArrowUpCircle className="h-5 w-5 text-red-600" />
+              <div className="bg-white rounded-lg border border-gray-200 p-3">
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                   Today's Payments
                 </h3>
-                <div className="text-3xl font-bold text-red-600 mb-2">{formatCurrency(stats.todayPayments)}</div>
+                <div className="text-xl font-semibold text-red-600 mb-2">{formatCurrency(stats.todayPayments)}</div>
                 <p className="text-sm text-gray-600">Paid to suppliers & expenses</p>
               </div>
             </div>
 
             {/* Main Content Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
               {/* Recent Transactions */}
-              <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-                <div className="p-6 border-b border-gray-200">
+              <div className="bg-white rounded-lg border border-gray-200">
+                <div className="p-3 border-b border-gray-200">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-lg font-semibold text-gray-900">Recent Transactions</h2>
+                    <h2 className="text-base font-semibold text-gray-900">Recent Transactions</h2>
                     <button
                       onClick={handleViewAll}
                       className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1"
@@ -439,7 +436,7 @@ export default function CashManagementDashboard() {
                     </button>
                   </div>
                 </div>
-                <div className="p-6">
+                <div className="p-3">
                   {showAll && allLoading && (
                     <p className="text-sm text-gray-500 mb-2">Loading all transactions…</p>
                   )}
@@ -463,7 +460,7 @@ export default function CashManagementDashboard() {
                           <div>
                             <p className="font-medium text-gray-900">{txn.description}</p>
                             <div className="flex items-center gap-2 mt-1">
-                              <span className={`px-2 py-0.5 rounded-full text-xs font-medium border ${getTypeColor(txn.type)}`}>
+                              <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getTypeColor(txn.type)}`}>
                                 {(txn.type ?? '').toUpperCase()}
                               </span>
                               <span className="text-xs text-gray-500">{txn.account}</span>
@@ -475,7 +472,7 @@ export default function CashManagementDashboard() {
                           <p className={`font-semibold ${txn.type === 'receipt' ? 'text-green-600' : 'text-red-600'}`}>
                             {txn.type === 'receipt' ? '+' : '-'}{formatCurrency(txn.amount)}
                           </p>
-                          <span className={`inline-block mt-1 px-2 py-0.5 rounded-full text-xs font-medium border ${getStatusColor(txn.status)}`}>
+                          <span className={`inline-block mt-1 px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(txn.status)}`}>
                             {txn.status}
                           </span>
                         </div>
@@ -486,26 +483,26 @@ export default function CashManagementDashboard() {
               </div>
 
               {/* Cash Flow Forecast */}
-              <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-                <div className="p-6 border-b border-gray-200">
+              <div className="bg-white rounded-lg border border-gray-200">
+                <div className="p-3 border-b border-gray-200">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-lg font-semibold text-gray-900">7-Day Cash Forecast</h2>
-                    <Calendar className="h-5 w-5 text-gray-400" />
+                    <h2 className="text-base font-semibold text-gray-900">7-Day Cash Forecast</h2>
+                    <Calendar className="h-4 w-4 text-gray-400" />
                   </div>
                 </div>
-                <div className="p-6">
+                <div className="p-3">
                   <div className="space-y-2">
                     {cashForecast.map((forecast, index) => (
-                      <div key={index} className="p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow">
-                        <div className="flex items-center justify-between mb-3">
+                      <div key={index} className="p-3 rounded-lg border border-gray-200">
+                        <div className="flex items-center justify-between mb-2">
                           <div>
                             <p className="font-semibold text-gray-900">{dateText(forecast.date, 'en-IN', { weekday: 'short', month: 'short', day: 'numeric' })}</p>
                           </div>
-                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${forecast.netFlow >= 0 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                          <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${forecast.netFlow >= 0 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
                             {forecast.netFlow >= 0 ? '+' : ''}{formatCurrency(forecast.netFlow)}
                           </span>
                         </div>
-                        <div className="grid grid-cols-2 gap-3 text-sm">
+                        <div className="grid grid-cols-2 gap-2 text-sm">
                           <div>
                             <p className="text-gray-600 text-xs">Receipts</p>
                             <p className="font-medium text-green-600">{formatCurrency(forecast.expectedReceipts)}</p>
@@ -530,30 +527,30 @@ export default function CashManagementDashboard() {
 
             {/* Financial Health Indicators */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-              <div className="bg-white rounded-lg p-5 border border-gray-200 shadow-sm">
-                <div className="flex items-center justify-between mb-3">
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
+                <div className="flex items-center justify-between mb-2">
                   <h3 className="text-sm font-medium text-gray-600">Projected Balance (7 days)</h3>
-                  <BarChart3 className="h-5 w-5 text-gray-400" />
+                  <BarChart3 className="h-4 w-4 text-gray-400" />
                 </div>
-                <p className="text-2xl font-bold text-gray-900">{formatCurrency(stats.projectedBalance)}</p>
+                <p className="text-xl font-semibold text-gray-900">{formatCurrency(stats.projectedBalance)}</p>
                 <p className="text-xs text-green-600 mt-1">{stats.totalCash > 0 ? `${percentText(stats.projectedBalance - stats.totalCash, stats.totalCash, 1)}% vs today` : 'vs today'}</p>
               </div>
 
-              <div className="bg-white rounded-lg p-5 border border-gray-200 shadow-sm">
-                <div className="flex items-center justify-between mb-3">
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
+                <div className="flex items-center justify-between mb-2">
                   <h3 className="text-sm font-medium text-gray-600">Overdraft Limit</h3>
-                  <CreditCard className="h-5 w-5 text-gray-400" />
+                  <CreditCard className="h-4 w-4 text-gray-400" />
                 </div>
-                <p className="text-2xl font-bold text-gray-900">{formatCurrency(stats.overdraftLimit)}</p>
+                <p className="text-xl font-semibold text-gray-900">{formatCurrency(stats.overdraftLimit)}</p>
                 <p className="text-xs text-gray-600 mt-1">Available credit facility</p>
               </div>
 
-              <div className="bg-white rounded-lg p-5 border border-gray-200 shadow-sm">
-                <div className="flex items-center justify-between mb-3">
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
+                <div className="flex items-center justify-between mb-2">
                   <h3 className="text-sm font-medium text-gray-600">Cash Coverage</h3>
-                  <AlertCircle className="h-5 w-5 text-gray-400" />
+                  <AlertCircle className="h-4 w-4 text-gray-400" />
                 </div>
-                <p className="text-2xl font-bold text-gray-900">{stats.todayPayments > 0 ? `${Math.round(stats.totalCash / stats.todayPayments)} days` : '—'}</p>
+                <p className="text-xl font-semibold text-gray-900">{stats.todayPayments > 0 ? `${Math.round(stats.totalCash / stats.todayPayments)} days` : '—'}</p>
                 <p className="text-xs text-green-600 mt-1">Based on today's burn</p>
               </div>
             </div>
@@ -563,16 +560,16 @@ export default function CashManagementDashboard() {
 
       {/* New Cash Transaction Modal */}
       {showCreate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900">New Cash Transaction</h3>
-              <button onClick={() => setShowCreate(false)} className="p-1 rounded hover:bg-gray-100">
-                <X className="h-5 w-5 text-gray-500" />
-              </button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="bg-white rounded-lg w-full max-w-lg max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between px-3 py-3 border-b border-gray-200">
+              <h3 className="text-sm font-semibold text-gray-900">New Cash Transaction</h3>
+              <Button variant="ghost" size="icon" onClick={() => setShowCreate(false)}>
+                <X />
+              </Button>
             </div>
 
-            <div className="px-5 py-4 space-y-3">
+            <div className="px-3 py-3 space-y-3">
               {saveError && (
                 <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{saveError}</div>
               )}
@@ -584,7 +581,7 @@ export default function CashManagementDashboard() {
                     type="date"
                     value={cashForm.date}
                     onChange={(e) => setCashForm({ ...cashForm, date: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -592,7 +589,7 @@ export default function CashManagementDashboard() {
                   <select
                     value={cashForm.type}
                     onChange={(e) => setCashForm({ ...cashForm, type: e.target.value as 'receipt' | 'payment' })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="receipt">Receipt</option>
                     <option value="payment">Payment</option>
@@ -604,7 +601,7 @@ export default function CashManagementDashboard() {
                     type="text"
                     value={cashForm.category}
                     onChange={(e) => setCashForm({ ...cashForm, category: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -613,7 +610,7 @@ export default function CashManagementDashboard() {
                     type="number"
                     value={cashForm.amount}
                     onChange={(e) => setCashForm({ ...cashForm, amount: Number(e.target.value) })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -622,7 +619,7 @@ export default function CashManagementDashboard() {
                     type="text"
                     value={cashForm.currency}
                     onChange={(e) => setCashForm({ ...cashForm, currency: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -631,7 +628,7 @@ export default function CashManagementDashboard() {
                     type="text"
                     value={cashForm.reference}
                     onChange={(e) => setCashForm({ ...cashForm, reference: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -642,25 +639,24 @@ export default function CashManagementDashboard() {
                   value={cashForm.description}
                   onChange={(e) => setCashForm({ ...cashForm, description: e.target.value })}
                   rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 px-5 py-4 border-t border-gray-200">
-              <button
+            <div className="flex items-center justify-end gap-2 px-3 py-3 border-t border-gray-200">
+              <Button
+                variant="outline"
                 onClick={() => setShowCreate(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleCreate}
                 disabled={saving}
-                className="px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-lg hover:from-emerald-700 hover:to-teal-700 text-sm disabled:opacity-50"
               >
                 {saving ? 'Saving…' : 'Create'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

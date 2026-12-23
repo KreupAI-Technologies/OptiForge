@@ -1,175 +1,162 @@
 'use client';
 
-import CompanySwitcher from '@/components/layout/CompanySwitcher';
-import SignOutButton from '@/components/layout/SignOutButton';
-import { useCompanyBranding } from '@/components/layout/useCompanyBranding';
-import { AttachmentsService } from '@/services/attachments.service';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
-import { Search, User, Menu, ChevronDown } from 'lucide-react';
-import { useAuth } from '@/context/AuthContext';
-import PageSearch from './PageSearch';
-import Sidebar from '@/components/Sidebar';
-import MegaMenu from '@/components/MegaMenu';
+import { usePathname, useRouter } from 'next/navigation';
+import { ChevronDown, Menu, Palette, User } from 'lucide-react';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import MegaMenu from '@/components/MegaMenu';
+import Sidebar from '@/components/Sidebar';
+import CompanySwitcher from '@/components/layout/CompanySwitcher';
+import PalettePicker from '@/components/layout/PalettePicker';
+import SignOutButton from '@/components/layout/SignOutButton';
+import { useCompanyBranding } from '@/components/layout/useCompanyBranding';
 import NotificationCenter from '@/components/notifications/NotificationCenter';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { useAuth } from '@/context/AuthContext';
+import { useUserPreferenceOptional } from '@/contexts/UserPreferenceContext';
+import { pageLabel } from '@/lib/page-label';
+import { AttachmentsService } from '@/services/attachments.service';
+import PageSearch from './PageSearch';
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
+  /** Kept for callers; the breadcrumb and each page's heading name the page. */
   pageTitle?: string;
 }
 
-export default function DashboardLayout({ children, pageTitle }: DashboardLayoutProps) {
+const MEGA_MENU_ITEMS = [
+  { id: 'sales', name: 'Sales & marketing' },
+  { id: 'operations', name: 'Operations' },
+  { id: 'projects', name: 'Projects' },
+  { id: 'admin', name: 'Admin & support' },
+];
+
+const ICON_BUTTON =
+  'inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded text-gray-600 hover:bg-gray-100 hover:text-gray-900';
+
+/** The frame around every signed-in page: side menu, header, breadcrumb, content. */
+export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const { user } = useAuth();
-  const [sidebarOpen, setSidebarOpen] = useState(true);
   const branding = useCompanyBranding();
+  const collapsedByDefault = useUserPreferenceOptional()?.preferences.sidebarCollapsed ?? false;
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const toggledByHand = useRef(false);
   const [activeMegaMenu, setActiveMegaMenu] = useState<string | null>(null);
 
-  const megaMenuItems = [
-    { id: 'sales', name: 'Sales & Marketing' },
-    { id: 'operations', name: 'Operations' },
-    { id: 'projects', name: 'Projects' },
-    { id: 'admin', name: 'Admin & Support' },
-  ];
+  // On a phone the menu covers the page, so it starts closed there.
+  useEffect(() => {
+    if (toggledByHand.current) return;
+    setSidebarOpen(!collapsedByDefault && window.innerWidth >= 1024);
+  }, [collapsedByDefault]);
+
+  useEffect(() => setActiveMegaMenu(null), [pathname]);
+
+  const toggleSidebar = () => {
+    toggledByHand.current = true;
+    setSidebarOpen((open) => !open);
+  };
 
   return (
-    <div className="h-screen flex bg-white overflow-hidden">
-      {/* Sidebar */}
-      <Sidebar isOpen={sidebarOpen} onToggle={() => setSidebarOpen(!sidebarOpen)} />
+    <div className="flex h-screen overflow-hidden bg-gray-50">
+      <Sidebar isOpen={sidebarOpen} onToggle={toggleSidebar} />
 
-      {/* Main Content Area */}
-      <div className={`flex-1 flex flex-col min-w-0 transition-all duration-300 ${sidebarOpen ? 'lg:pl-[280px]' : 'lg:pl-20'} overflow-hidden`}>
-        {/* Header */}
-        <header className="bg-gradient-to-r from-white via-white to-brand-blue/5 backdrop-blur-sm border-b border-gray-100 sticky top-0 z-40 shadow-sm flex-shrink-0">
-          <div className="w-full px-3">
-            <div className="flex justify-between items-center h-12 gap-2">
-              {/* Logo and Menu Toggle */}
-              <div className="flex items-center space-x-4 flex-shrink-0">
-                <button
-                  onClick={() => setSidebarOpen(!sidebarOpen)}
-                  className="lg:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors"
-                >
-                  <Menu className="h-6 w-6 text-gray-600" />
-                </button>
-                {branding?.showLogoInHeader && branding.logo ? (
-                  <div className="flex items-center h-12 max-w-[160px]">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={AttachmentsService.resolveUrl(branding.logo)}
-                      alt={branding.companyName ?? 'Company logo'}
-                      className="max-h-9 max-w-full object-contain"
-                    />
-                  </div>
-                ) : (
-                  <div className="flex items-center overflow-hidden h-12 w-16">
-                    <div className="relative w-12 h-12 transform scale-[2] origin-left">
-                      <Image
-                        src="/optiforge-logo.png"
-                        alt="OptiForge Icon"
-                        fill
-                        className="object-contain"
-                      />
-                    </div>
-                  </div>
-                )}
-              </div>
+      <div
+        className={`flex min-w-0 flex-1 flex-col overflow-hidden transition-[padding] duration-200 ${
+          sidebarOpen ? 'lg:pl-60' : 'lg:pl-14'
+        }`}
+      >
+        <header className="relative z-40 flex-shrink-0 border-b border-gray-200 bg-white">
+          <div className="flex h-12 items-center gap-2 px-3">
+            <button type="button" onClick={toggleSidebar} aria-label="Open menu" className={`${ICON_BUTTON} lg:hidden`}>
+              <Menu className="h-5 w-5" />
+            </button>
+            {branding?.showLogoInHeader && branding.logo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={AttachmentsService.resolveUrl(branding.logo)}
+                alt={branding.companyName ?? 'Company logo'}
+                className="max-h-8 max-w-[140px] object-contain"
+              />
+            ) : (
+              <Image src="/optiforge-wordmark.png" alt="OptiForge" width={55} height={32} className="lg:hidden" />
+            )}
 
-              {/* Mega Menu Navigation */}
-              <nav className="hidden lg:flex items-center space-x-1 flex-shrink-0">
-                {megaMenuItems.map((item) => (
+            <nav aria-label="Modules" className="hidden items-center xl:flex">
+              {MEGA_MENU_ITEMS.map((item) => {
+                const open = activeMegaMenu === item.id;
+                return (
                   <button
                     key={item.id}
-                    onClick={() => setActiveMegaMenu(activeMegaMenu === item.id ? null : item.id)}
-                    className={`flex items-center space-x-1 px-3 py-1.5 rounded-lg transition-all duration-200 ${activeMegaMenu === item.id
-                      ? 'bg-brand-red text-white shadow-lg shadow-brand-red/20'
-                      : 'text-gray-600 hover:bg-gray-50 hover:text-brand-blue'
-                      }`}
+                    type="button"
+                    aria-expanded={open}
+                    onClick={() => setActiveMegaMenu(open ? null : item.id)}
+                    className={`flex h-8 items-center gap-1 whitespace-nowrap rounded px-2.5 text-sm ${
+                      open ? 'bg-primary-50 text-primary-800' : 'text-gray-700 hover:bg-gray-100'
+                    }`}
                   >
-                    <span className="font-bold text-[13px] uppercase tracking-wide">{item.name}</span>
-                    <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${activeMegaMenu === item.id ? 'rotate-180' : ''}`} />
+                    {item.name}
+                    <ChevronDown className={`h-3.5 w-3.5 text-gray-400 ${open ? 'rotate-180' : ''}`} />
                   </button>
-                ))}
-              </nav>
+                );
+              })}
+            </nav>
 
-              {/* Page Title */}
-              {pageTitle && (
-                <div className="hidden xl:block px-4 border-l border-gray-300 min-w-0">
-                  <h2 title={pageTitle} className="truncate text-lg font-bold text-gray-900">{pageTitle}</h2>
-                </div>
-              )}
+            <div className="ml-auto hidden min-w-[8rem] max-w-xs flex-1 md:flex">
+              <PageSearch />
+            </div>
 
-              {/* Search Bar */}
-              <div className="hidden md:flex flex-1 min-w-[6rem] max-w-md ml-auto">
-                <PageSearch />
-              </div>
-
-              {/* User Actions */}
-              <div className="flex items-center space-x-2 flex-shrink-0">
-                {/* System admins: company being worked in */}
-                <CompanySwitcher />
-
-                {/* Notification Center */}
-                <NotificationCenter />
-
-                {/* User Profile */}
-                <button
-                  onClick={() => router.push('/profile')}
-                  title="My profile"
-                  className="flex items-center space-x-2 p-1.5 text-gray-700 hover:bg-gray-50 rounded-xl transition-all group"
-                >
-                  <div className="h-9 w-9 bg-brand-darkBlue rounded-lg flex items-center justify-center shadow-lg shadow-brand-darkBlue/10 group-hover:scale-105 transition-transform">
-                    <User className="h-5 w-5 text-white" />
-                  </div>
-                  <div className="hidden 2xl:flex flex-col items-start pr-2">
-                    <span className="font-bold text-[13px] leading-tight">{user?.fullName || user?.username || 'My profile'}</span>
-                    <span className="text-[10px] text-gray-400 font-medium leading-tight">
-                      {user ? (user.isSystemAdmin ? 'System admin' : user.userType || 'User') : ''}
-                    </span>
-                  </div>
-                </button>
-
-                <SignOutButton />
-              </div>
+            <div className="ml-auto flex flex-shrink-0 items-center gap-1 md:ml-0">
+              {/* System admins: company being worked in */}
+              <CompanySwitcher />
+              <Popover>
+                <PopoverTrigger asChild>
+                  <button type="button" title="Colours" aria-label="Colours" className={ICON_BUTTON}>
+                    <Palette className="h-[18px] w-[18px]" />
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent className="w-72">
+                  <p className="px-2 pb-1.5 pt-1 text-xs font-medium text-gray-500">Colours</p>
+                  <PalettePicker />
+                  <Link
+                    href="/settings/appearance"
+                    className="mt-1 block border-t border-gray-100 px-2 pb-1 pt-2 text-xs text-primary-700 hover:underline"
+                  >
+                    More display settings
+                  </Link>
+                </PopoverContent>
+              </Popover>
+              <NotificationCenter />
+              <button
+                type="button"
+                onClick={() => router.push('/profile')}
+                title="My profile"
+                className="flex h-8 items-center gap-2 rounded px-1.5 text-sm text-gray-700 hover:bg-gray-100"
+              >
+                <User className="h-[18px] w-[18px]" />
+                <span className="hidden max-w-[10rem] truncate 2xl:block">
+                  {user?.fullName || user?.username || 'My profile'}
+                </span>
+              </button>
+              <SignOutButton />
             </div>
           </div>
 
-          {/* Mega Menu */}
-          {activeMegaMenu && (
-            <MegaMenu activeMenu={activeMegaMenu} onClose={() => setActiveMegaMenu(null)} />
-          )}
+          {activeMegaMenu && <MegaMenu activeMenu={activeMegaMenu} onClose={() => setActiveMegaMenu(null)} />}
         </header>
 
-        {/* Main Content - Scrollable */}
-        <main className="flex-1 overflow-y-auto overflow-x-hidden bg-gray-50">
-          <div className="px-2 pt-2">
-            <Breadcrumbs />
-          </div>
-          {children}
-        </main>
-
-        {/* Footer */}
-        <footer className="bg-white border-t border-gray-200 flex-shrink-0">
-          <div className="w-full px-3 py-3">
-            <div className="flex flex-col md:flex-row justify-between items-center space-y-2 md:space-y-0">
-              <div className="text-center md:text-left">
-                <p className="text-sm font-semibold text-gray-700 mb-1">
-                  OptiForge - Solution to manufacturers
-                </p>
-                <p className="text-xs text-gray-500">
-                  Powered by KreupAI Technologies LLC
-                </p>
-              </div>
-              <div className="flex space-x-8">
-                <Link href="/help" className="text-sm font-medium text-gray-600 hover:text-blue-600 transition-colors">Help Center</Link>
-                <Link href="/documentation" className="text-sm font-medium text-gray-600 hover:text-blue-600 transition-colors">Documentation</Link>
-                <Link href="/support/incidents" className="text-sm font-medium text-gray-600 hover:text-blue-600 transition-colors">Contact Support</Link>
-              </div>
+        <main className="flex-1 overflow-y-auto overflow-x-hidden">
+          <div className="of-page">
+            <div className="px-3 pt-2">
+              <Breadcrumbs />
+              <h1 className="of-page-title mt-0.5 text-xl font-semibold text-gray-900">{pageLabel(pathname)}</h1>
             </div>
+            <div className="of-page-body">{children}</div>
           </div>
-        </footer>
+        </main>
       </div>
     </div>
   );

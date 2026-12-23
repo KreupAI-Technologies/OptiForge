@@ -8,16 +8,15 @@ import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
 import {
-    ArrowLeft,
-    ArrowRight,
-    Sparkles,
-    CheckCircle2,
-    Trash2,
-    Brush,
-    Search,
-    Loader2,
-    FolderKanban,
-    Building2
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Trash2,
+  Brush,
+  Search,
+  Loader2,
+  FolderKanban,
+  Building2,
 } from 'lucide-react';
 
 interface ProjectInfo {
@@ -155,14 +154,11 @@ function KitchenCleaningPageContent() {
     if (!selectedProject) {
         return (
             <div className="w-full h-screen overflow-y-auto bg-gray-50">
-                <div className="px-4 py-4 space-y-4">
-                    <div className="bg-white rounded-lg border p-4">
+                <div className="px-3 py-3 space-y-3">
+                    <div className="bg-white rounded-lg border p-3">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                                <Sparkles className="h-5 w-5 text-orange-600" />
-                            </div>
                             <div>
-                                <h1 className="text-2xl font-bold text-gray-900">Kitchen Cleaning</h1>
+                                <h1 className="text-xl font-semibold text-gray-900">Kitchen Cleaning</h1>
                                 <p className="text-sm text-gray-600">Select a project for kitchen cleaning</p>
                             </div>
                         </div>
@@ -175,23 +171,23 @@ function KitchenCleaningPageContent() {
                             placeholder="Search projects..."
                             value={projectSearch}
                             onChange={(e) => setProjectSearch(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                         />
                     </div>
 
                     {isLoadingProjects ? (
-                        <div className="flex items-center justify-center py-12">
-                            <Loader2 className="h-8 w-8 animate-spin text-orange-600" />
+                        <div className="flex items-center justify-center py-6">
+                            <Loader2 className="h-5 w-5 animate-spin text-orange-600" />
                             <span className="ml-2 text-gray-600">Loading projects...</span>
                         </div>
                     ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                             {filteredProjects.map((project) => (
-                                <Card key={project.id} className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => handleProjectSelect(project)}>
+                                <Card key={project.id} className="cursor-pointer" onClick={() => handleProjectSelect(project)}>
                                     <CardHeader className="pb-2">
                                         <div className="flex items-start justify-between">
                                             <div className="flex items-center gap-2">
-                                                <FolderKanban className="h-5 w-5 text-orange-600" />
+                                                <FolderKanban className="h-4 w-4 text-orange-600" />
                                                 <CardTitle className="text-base">{project.name}</CardTitle>
                                             </div>
                                             <Badge variant="outline" className="capitalize">{project.status}</Badge>
@@ -205,7 +201,7 @@ function KitchenCleaningPageContent() {
                                     </CardContent>
                                     <CardFooter>
                                         <Button
-                                            className="w-full bg-orange-600 hover:bg-orange-700"
+                                            className="w-full"
                                             onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }}
                                         >
                                             Select Project
@@ -221,11 +217,10 @@ function KitchenCleaningPageContent() {
     }
 
     return (
-        <div className="w-full py-2 space-y-8">
+        <div className="w-full py-2 space-y-2">
             <div className="flex justify-between items-center">
                 <div className="space-y-1">
-                    <h1 className="text-3xl font-bold flex items-center gap-2">
-                        <Sparkles className="h-8 w-8 text-orange-600" />
+                    <h1 className="text-xl font-semibold flex items-center gap-2">
                         8.10 Kitchen Cleaning
                     </h1>
                     <p className="text-muted-foreground">
@@ -249,7 +244,7 @@ function KitchenCleaningPageContent() {
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 <Card>
                     <CardHeader>
                         <CardTitle>Cleaning Checklist</CardTitle>
@@ -263,8 +258,8 @@ function KitchenCleaningPageContent() {
                                     onClick={() => handleToggleStatus(task.id)}
                                 >
                                     <div className="flex items-center gap-3">
-                                        <div className={`h-8 w-8 rounded-full flex items-center justify-center ${task.status === 'Cleaned' ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-400'}`}>
-                                            {task.status === 'Cleaned' ? <CheckCircle2 className="h-5 w-5" /> : <Brush className="h-4 w-4" />}
+                                        <div className={`h-8 w-8 rounded-full flex items-center justify-center ${task.status === 'Cleaned' ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-700'}`}>
+                                            {task.status === 'Cleaned' ? <CheckCircle2 className="h-4 w-4" /> : <Brush className="h-4 w-4" />}
                                         </div>
                                         <span className={`font-medium ${task.status === 'Cleaned' ? 'text-green-800' : ''}`}>{task.area}</span>
                                     </div>
@@ -279,7 +274,7 @@ function KitchenCleaningPageContent() {
                     <CardHeader>
                         <CardTitle>Waste Disposal</CardTitle>
                     </CardHeader>
-                    <CardContent className="space-y-3">
+                    <CardContent className="space-y-2">
                         <div className="bg-orange-50 p-3 rounded-lg border border-orange-100">
                             <h4 className="font-medium text-orange-800 mb-2 flex items-center gap-2">
                                 <Trash2 className="h-4 w-4" />
@@ -299,11 +294,11 @@ function KitchenCleaningPageContent() {
                             </p>
                             <div className="flex justify-center gap-2 text-sm">
                                 <div className="flex flex-col items-center">
-                                    <span className="font-bold text-2xl">{tasks.filter(t => t.status === 'Cleaned').length}</span>
+                                    <span className="font-semibold text-xl">{tasks.filter(t => t.status === 'Cleaned').length}</span>
                                     <span className="text-muted-foreground">Cleaned</span>
                                 </div>
                                 <div className="flex flex-col items-center">
-                                    <span className="font-bold text-2xl">{tasks.length}</span>
+                                    <span className="font-semibold text-xl">{tasks.length}</span>
                                     <span className="text-muted-foreground">Total</span>
                                 </div>
                             </div>

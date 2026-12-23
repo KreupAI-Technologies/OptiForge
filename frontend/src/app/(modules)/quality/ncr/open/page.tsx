@@ -221,13 +221,13 @@ export default function OpenNCRsPage() {
   const getSeverityIcon = (severity: string) => {
     switch (severity) {
       case 'critical':
-        return <XCircle className="w-5 h-5 text-red-600" />;
+        return <XCircle className="w-4 h-4 text-red-600" />;
       case 'major':
-        return <AlertTriangle className="w-5 h-5 text-orange-600" />;
+        return <AlertTriangle className="w-4 h-4 text-orange-600" />;
       case 'minor':
-        return <AlertCircle className="w-5 h-5 text-yellow-600" />;
+        return <AlertCircle className="w-4 h-4 text-yellow-600" />;
       default:
-        return <AlertCircle className="w-5 h-5 text-gray-600" />;
+        return <AlertCircle className="w-4 h-4 text-gray-600" />;
     }
   };
 
@@ -248,11 +248,8 @@ export default function OpenNCRsPage() {
           {/* Header */}
           <div className="bg-white rounded-lg border p-3">
             <div className="flex items-center gap-2">
-              <div className="p-2 bg-red-100 rounded-lg">
-                <FileWarning className="w-6 h-6 text-red-600" />
-              </div>
               <div>
-                <h1 className="text-3xl font-bold text-gray-900">Open NCRs</h1>
+                <h1 className="text-xl font-semibold text-gray-900">Open NCRs</h1>
                 <p className="text-sm text-gray-600 mt-1">Select a project to view open non-conformance reports</p>
               </div>
             </div>
@@ -264,7 +261,7 @@ export default function OpenNCRsPage() {
             <input
               type="text"
               placeholder="Search projects..."
-              className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               value={projectSearch}
               onChange={(e) => setProjectSearch(e.target.value)}
             />
@@ -272,19 +269,19 @@ export default function OpenNCRsPage() {
 
           {/* Projects Grid */}
           {projectsLoading ? (
-            <div className="flex items-center justify-center py-12">
-              <Loader2 className="h-8 w-8 animate-spin text-red-600" />
+            <div className="flex items-center justify-center py-6">
+              <Loader2 className="h-5 w-5 animate-spin text-red-600" />
               <span className="ml-2 text-gray-600">Loading projects...</span>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
               {filteredProjects.map((project) => (
-                <Card key={project.id} className="hover:shadow-lg transition-shadow cursor-pointer border-2 hover:border-red-300" onClick={() => handleProjectSelect(project)}>
+                <Card key={project.id} className="cursor-pointer border-2 hover:border-red-300" onClick={() => handleProjectSelect(project)}>
                   <CardHeader className="pb-2">
                     <div className="flex items-start justify-between">
                       <div className="flex items-center gap-2">
-                        <FolderKanban className="h-5 w-5 text-red-600" />
-                        <CardTitle className="text-lg">{project.name}</CardTitle>
+                        <FolderKanban className="h-4 w-4 text-red-600" />
+                        <CardTitle className="text-base">{project.name}</CardTitle>
                       </div>
                       <Badge variant="outline" className="capitalize">{project.status}</Badge>
                     </div>
@@ -311,16 +308,16 @@ export default function OpenNCRsPage() {
 
   // Open NCRs view
   return (
-    <div className="w-full h-screen overflow-y-auto bg-gray-50">
-      <div className="px-3 py-2 space-y-3">
+    <div className="w-full h-screen overflow-y-auto">
+      <div className="px-3 py-2 space-y-2">
         {/* Header */}
         <div className="bg-white rounded-lg border p-3">
           <div className="flex items-center gap-2">
-            <button onClick={() => setSelectedProject(null)} className="p-2 hover:bg-gray-100 rounded-lg">
-              <ArrowLeft className="w-5 h-5" />
-            </button>
+            <Button variant="ghost" size="icon" onClick={() => setSelectedProject(null)}>
+              <ArrowLeft />
+            </Button>
             <div className="flex-1">
-              <h1 className="text-3xl font-bold text-gray-900">Open NCRs</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Open NCRs</h1>
               <p className="text-sm text-gray-600 mt-1">{selectedProject.name} • {selectedProject.clientName}</p>
             </div>
             <div className="flex gap-2">
@@ -340,8 +337,8 @@ export default function OpenNCRsPage() {
         </div>
 
         {loading ? (
-          <div className="flex items-center justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-red-600" />
+          <div className="flex items-center justify-center py-6">
+            <Loader2 className="h-5 w-5 animate-spin text-red-600" />
             <span className="ml-2 text-gray-600">Loading open NCRs...</span>
           </div>
         ) : (
@@ -352,54 +349,54 @@ export default function OpenNCRsPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-gray-600">Total Open</p>
-                    <p className="text-2xl font-bold">{stats.total}</p>
+                    <p className="text-xl font-semibold">{stats.total}</p>
                   </div>
-                  <FileWarning className="w-8 h-8 text-gray-600" />
+                  <FileWarning className="w-5 h-5 text-gray-600" />
                 </div>
               </div>
-              <div className="bg-white p-3 rounded-lg border border-red-200">
+              <div className="bg-white p-3 rounded-lg border border-gray-200">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-red-600">Critical</p>
-                    <p className="text-2xl font-bold text-red-900">{stats.critical}</p>
+                    <p className="text-xl font-semibold text-red-900">{stats.critical}</p>
                   </div>
-                  <XCircle className="w-8 h-8 text-red-600" />
+                  <XCircle className="w-5 h-5 text-red-600" />
                 </div>
               </div>
-              <div className="bg-white p-3 rounded-lg border border-orange-200">
+              <div className="bg-white p-3 rounded-lg border border-gray-200">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-orange-600">Major</p>
-                    <p className="text-2xl font-bold text-orange-900">{stats.major}</p>
+                    <p className="text-xl font-semibold text-orange-900">{stats.major}</p>
                   </div>
-                  <AlertTriangle className="w-8 h-8 text-orange-600" />
+                  <AlertTriangle className="w-5 h-5 text-orange-600" />
                 </div>
               </div>
-              <div className="bg-white p-3 rounded-lg border border-yellow-200">
+              <div className="bg-white p-3 rounded-lg border border-gray-200">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-yellow-600">Minor</p>
-                    <p className="text-2xl font-bold text-yellow-900">{stats.minor}</p>
+                    <p className="text-xl font-semibold text-yellow-900">{stats.minor}</p>
                   </div>
-                  <AlertCircle className="w-8 h-8 text-yellow-600" />
+                  <AlertCircle className="w-5 h-5 text-yellow-600" />
                 </div>
               </div>
               <div className="bg-white p-3 rounded-lg border">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-red-600">Open</p>
-                    <p className="text-2xl font-bold text-red-900">{stats.open}</p>
+                    <p className="text-xl font-semibold text-red-900">{stats.open}</p>
                   </div>
-                  <Clock className="w-8 h-8 text-red-600" />
+                  <Clock className="w-5 h-5 text-red-600" />
                 </div>
               </div>
               <div className="bg-white p-3 rounded-lg border">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-blue-600">In Progress</p>
-                    <p className="text-2xl font-bold text-blue-900">{stats.inProgress}</p>
+                    <p className="text-xl font-semibold text-gray-900">{stats.inProgress}</p>
                   </div>
-                  <Clock className="w-8 h-8 text-blue-600" />
+                  <Clock className="w-5 h-5 text-blue-600" />
                 </div>
               </div>
             </div>
@@ -407,13 +404,13 @@ export default function OpenNCRsPage() {
             {/* Filters */}
             <div className="bg-white rounded-lg border p-3">
               <div className="flex gap-2">
-                <select value={filterSeverity} onChange={(e) => setFilterSeverity(e.target.value)} className="px-4 py-2 border rounded-lg">
+                <select value={filterSeverity} onChange={(e) => setFilterSeverity(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
                   <option value="all">All Severity</option>
                   <option value="critical">Critical</option>
                   <option value="major">Major</option>
                   <option value="minor">Minor</option>
                 </select>
-                <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="px-4 py-2 border rounded-lg">
+                <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
                   <option value="date">Sort by Date</option>
                   <option value="severity">Sort by Severity</option>
                 </select>
@@ -423,38 +420,38 @@ export default function OpenNCRsPage() {
             {/* NCR List */}
             <div className="grid gap-2">
               {filteredNCRs.length === 0 ? (
-                <div className="bg-white rounded-lg border p-8 text-center">
-                  <FileWarning className="w-12 h-12 text-gray-400 mx-auto mb-3" />
-                  <h3 className="text-lg font-medium text-gray-600">No open NCRs found</h3>
+                <div className="bg-white rounded-lg border p-3 text-center">
+                  <FileWarning className="w-5 h-5 text-gray-400 mx-auto mb-3" />
+                  <h3 className="text-sm font-medium text-gray-600">No open NCRs found</h3>
                   <p className="text-sm text-gray-500 mt-1">All non-conformances have been resolved</p>
-                  <Button className="mt-4" onClick={() => router.push(`/quality/ncr/new?projectId=${selectedProject.id}`)}>
+                  <Button className="mt-3" onClick={() => router.push(`/quality/ncr/new?projectId=${selectedProject.id}`)}>
                     <Plus className="w-4 h-4 mr-2" />
                     Report New NCR
                   </Button>
                 </div>
               ) : (
                 filteredNCRs.map((ncr) => (
-                  <div key={ncr.id} className={`bg-white rounded-lg border-2 p-3 hover:shadow-lg transition ${ncr.severity === 'critical' ? 'border-red-300' : ncr.severity === 'major' ? 'border-orange-300' : 'border-yellow-300'}`}>
+                  <div key={ncr.id} className={`bg-white rounded-lg border-2 p-3 transition ${ncr.severity === 'critical' ? 'border-red-300' : ncr.severity === 'major' ? 'border-orange-300' : 'border-yellow-300'}`}>
                     <div className="flex items-start gap-2">
                       <div className={`w-16 h-16 rounded-lg ${ncr.severity === 'critical' ? 'bg-red-500' : ncr.severity === 'major' ? 'bg-orange-500' : 'bg-yellow-500'} flex items-center justify-center`}>
-                        <AlertCircle className="w-8 h-8 text-white" />
+                        <AlertCircle className="w-5 h-5 text-white" />
                       </div>
                       <div className="flex-1">
-                        <div className="flex items-start justify-between mb-3">
+                        <div className="flex items-start justify-between mb-2">
                           <div>
-                            <h3 className="text-xl font-bold">{ncr.title}</h3>
+                            <h3 className="text-sm font-semibold">{ncr.title}</h3>
                             <p className="text-sm text-gray-600">{ncr.ncrNumber} - {ncr.sourceType}</p>
                           </div>
                           <div className="flex gap-2">
-                            <span className={`px-3 py-1 text-xs font-medium rounded-full border capitalize ${getSeverityColor(ncr.severity)}`}>
+                            <span className={`px-1.5 py-0.5 text-xs font-medium rounded border capitalize ${getSeverityColor(ncr.severity)}`}>
                               {ncr.severity}
                             </span>
-                            <span className={`px-3 py-1 text-xs font-medium rounded-full border capitalize ${getStatusColor(ncr.status)}`}>
+                            <span className={`px-1.5 py-0.5 text-xs font-medium rounded border capitalize ${getStatusColor(ncr.status)}`}>
                               {String(ncr.status).replace(/_/g, ' ')}
                             </span>
                           </div>
                         </div>
-                        <div className="grid grid-cols-4 gap-2 mb-3 text-sm">
+                        <div className="grid grid-cols-4 gap-2 mb-2 text-sm">
                           <div>
                             <p className="text-xs text-gray-500">Discovered By</p>
                             <p className="font-medium flex items-center gap-1">
@@ -497,7 +494,7 @@ export default function OpenNCRsPage() {
                           <Button
                             variant="outline"
                             size="sm"
-                            className="border-green-300 text-green-700 hover:bg-green-50"
+                            className="border-green-300 text-green-700"
                             onClick={() => { setQuickCloseTarget(ncr); setClosureNotes(''); }}
                           >
                             <CheckCircle className="w-4 h-4 mr-1" />
@@ -506,7 +503,7 @@ export default function OpenNCRsPage() {
                           <Button
                             variant="outline"
                             size="sm"
-                            className="border-blue-300 text-blue-700 hover:bg-blue-50"
+                            className="border-blue-300 text-blue-700"
                             onClick={() => { setAssignTarget(ncr); setAssignStatus(ncr.status === NCRStatus.OPEN ? NCRStatus.UNDER_REVIEW : ncr.status); setAssignedTo((ncr as NCR & { assignedTo?: string }).assignedTo ?? ''); }}
                           >
                             <UserCheck className="w-4 h-4 mr-1" />
@@ -525,15 +522,15 @@ export default function OpenNCRsPage() {
 
       {/* Quick Close Modal */}
       {quickCloseTarget && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-md">
-            <div className="flex items-center justify-between p-4 border-b border-gray-200">
-              <h3 className="text-lg font-bold text-gray-900">Quick Close NCR</h3>
-              <button onClick={() => setQuickCloseTarget(null)} className="p-1 rounded hover:bg-gray-100">
-                <XCircle className="w-5 h-5 text-gray-500" />
-              </button>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-w-md">
+            <div className="flex items-center justify-between p-3 border-b border-gray-200">
+              <h3 className="text-sm font-semibold text-gray-900">Quick Close NCR</h3>
+              <Button variant="ghost" size="icon" onClick={() => setQuickCloseTarget(null)}>
+                <XCircle />
+              </Button>
             </div>
-            <div className="p-4 space-y-3">
+            <div className="p-3 space-y-3">
               <p className="text-sm text-gray-600">
                 Close <span className="font-semibold">{quickCloseTarget.ncrNumber}</span>: {quickCloseTarget.title}
               </p>
@@ -544,16 +541,16 @@ export default function OpenNCRsPage() {
                   value={closureNotes}
                   onChange={(e) => setClosureNotes(e.target.value)}
                   placeholder="Describe the resolution and reason for closure..."
-                  className="w-full border border-gray-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
-            <div className="flex justify-end gap-2 p-4 border-t border-gray-200">
+            <div className="flex justify-end gap-2 p-3 border-t border-gray-200">
               <Button variant="outline" onClick={() => setQuickCloseTarget(null)} disabled={closureSubmitting}>
                 Cancel
               </Button>
               <Button
-                className="bg-green-600 hover:bg-green-700"
+                
                 onClick={handleQuickClose}
                 disabled={closureSubmitting || !closureNotes.trim()}
               >
@@ -567,15 +564,15 @@ export default function OpenNCRsPage() {
 
       {/* Assign / Update Status Modal */}
       {assignTarget && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-md">
-            <div className="flex items-center justify-between p-4 border-b border-gray-200">
-              <h3 className="text-lg font-bold text-gray-900">Assign NCR</h3>
-              <button onClick={() => setAssignTarget(null)} className="p-1 rounded hover:bg-gray-100">
-                <XCircle className="w-5 h-5 text-gray-500" />
-              </button>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-w-md">
+            <div className="flex items-center justify-between p-3 border-b border-gray-200">
+              <h3 className="text-sm font-semibold text-gray-900">Assign NCR</h3>
+              <Button variant="ghost" size="icon" onClick={() => setAssignTarget(null)}>
+                <XCircle />
+              </Button>
             </div>
-            <div className="p-4 space-y-3">
+            <div className="p-3 space-y-3">
               <p className="text-sm text-gray-600">
                 Update <span className="font-semibold">{assignTarget.ncrNumber}</span>: {assignTarget.title}
               </p>
@@ -584,7 +581,7 @@ export default function OpenNCRsPage() {
                 <select
                   value={assignStatus}
                   onChange={(e) => setAssignStatus(e.target.value as NCRStatus)}
-                  className="w-full border border-gray-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value={NCRStatus.UNDER_REVIEW}>Under Review</option>
                   <option value={NCRStatus.CONTAINMENT}>Containment</option>
@@ -602,16 +599,16 @@ export default function OpenNCRsPage() {
                   value={assignedTo}
                   onChange={(e) => setAssignedTo(e.target.value)}
                   placeholder="Enter assignee name..."
-                  className="w-full border border-gray-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
-            <div className="flex justify-end gap-2 p-4 border-t border-gray-200">
+            <div className="flex justify-end gap-2 p-3 border-t border-gray-200">
               <Button variant="outline" onClick={() => setAssignTarget(null)} disabled={assignSubmitting}>
                 Cancel
               </Button>
               <Button
-                className="bg-blue-600 hover:bg-blue-700"
+                
                 onClick={handleAssignUpdate}
                 disabled={assignSubmitting}
               >

@@ -8,6 +8,8 @@
  * the existing workflow steps and reads their results.
  */
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -232,7 +234,7 @@ const AdvancedPayroll: React.FC = () => {
         id="ap-run"
         value={selectedRunId}
         onChange={(e) => setSelectedRunId(e.target.value)}
-        className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+        className="h-8 rounded border border-gray-300 px-2 text-sm"
       >
         {runs.map((r) => (
           <option key={r.id} value={r.id}>
@@ -254,30 +256,30 @@ const AdvancedPayroll: React.FC = () => {
   };
 
   return (
-    <div className="space-y-3">
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+    <div className="space-y-2">
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-2xl font-bold text-gray-900">Advanced Payroll</h2>
+            <h1 className="text-xl font-semibold text-gray-900">Advanced Payroll</h1>
             <p className="text-gray-600 mt-1">Payroll runs, statutory deductions and returns from live payroll data</p>
           </div>
-          <button
+          <Button
+            variant="outline"
             onClick={loadRuns}
-            className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
-          </button>
+          </Button>
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 mt-3">
-          <Stat icon={<FileText className="h-5 w-5 text-blue-600" />} label="Runs this year" value={String(summary.runsThisYear)} />
-          <Stat icon={<Users className="h-5 w-5 text-purple-600" />} label="Employees (latest run)" value={String(summary.employees)} />
-          <Stat icon={<DollarSign className="h-5 w-5 text-green-600" />} label="Gross YTD" value={inr(summary.grossYtd)} sub={`Net ${inr(summary.netYtd)}`} />
-          <Stat icon={<Clock className="h-5 w-5 text-orange-600" />} label="Runs awaiting a step" value={String(summary.pending)} />
+          <Stat icon={<FileText className="h-4 w-4 text-blue-600" />} label="Runs this year" value={String(summary.runsThisYear)} />
+          <Stat icon={<Users className="h-4 w-4 text-purple-600" />} label="Employees (latest run)" value={String(summary.employees)} />
+          <Stat icon={<DollarSign className="h-4 w-4 text-green-600" />} label="Gross YTD" value={inr(summary.grossYtd)} sub={`Net ${inr(summary.netYtd)}`} />
+          <Stat icon={<Clock className="h-4 w-4 text-orange-600" />} label="Runs awaiting a step" value={String(summary.pending)} />
         </div>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+      <div className="bg-white rounded-lg border border-gray-200">
         <div className="border-b border-gray-200 flex overflow-x-auto">
           {TABS.map((tab) => (
             <button
@@ -300,15 +302,14 @@ const AdvancedPayroll: React.FC = () => {
           ) : (
             <>
               {activeTab === 'runs' && (
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div className="flex justify-between items-center">
-                    <h3 className="text-lg font-semibold text-gray-900">Payroll runs</h3>
-                    <button
+                    <h3 className="text-sm font-semibold text-gray-900">Payroll runs</h3>
+                    <Button
                       onClick={() => setCreateOpen(true)}
-                      className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                     >
-                      <Plus className="h-4 w-4" /> New payroll run
-                    </button>
+                      <Plus /> New payroll run
+                    </Button>
                   </div>
                   {!runs.length ? (
                     <Empty text="No payroll runs yet." />
@@ -319,7 +320,7 @@ const AdvancedPayroll: React.FC = () => {
                           <div>
                             <div className="flex items-center gap-2">
                               <h4 className="font-semibold text-gray-900">{run.title || `${monthName(run.month)} ${run.year}`}</h4>
-                              <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_STYLE[run.status] ?? 'bg-gray-100'}`}>
+                              <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${STATUS_STYLE[run.status] ?? 'bg-gray-100'}`}>
                                 {RUN_STATUS_LABEL[run.status] ?? run.status}
                               </span>
                             </div>
@@ -328,7 +329,7 @@ const AdvancedPayroll: React.FC = () => {
                               {run.paymentDate?.slice(0, 10)}
                             </p>
                           </div>
-                          <div className="grid grid-cols-4 gap-4 text-right text-sm">
+                          <div className="grid grid-cols-4 gap-2 text-right text-sm">
                             <Figure label="Employees" value={String(run.totalEmployees ?? 0)} />
                             <Figure label="Gross" value={inr(run.totalGrossSalary)} />
                             <Figure label="Deductions" value={inr(run.totalDeductions)} />
@@ -395,7 +396,7 @@ const AdvancedPayroll: React.FC = () => {
                         aria-label="Employee"
                         value={selectedSlipId}
                         onChange={(e) => setSelectedSlipId(e.target.value)}
-                        className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                        className="h-8 rounded border border-gray-300 px-2 text-sm"
                       >
                         {slips.map((s) => (
                           <option key={s.id} value={s.id}>
@@ -410,7 +411,7 @@ const AdvancedPayroll: React.FC = () => {
               )}
 
               {activeTab === 'tax' && (
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     {runPicker}
                     {slips.length > 0 && selectedRun && (
@@ -423,41 +424,41 @@ const AdvancedPayroll: React.FC = () => {
                   </div>
                   {slipsState() ?? (
                     <div className="overflow-x-auto">
-                      <table className="w-full text-sm">
-                        <thead className="bg-gray-50 text-gray-600">
+                      <DataGrid>
+                        <thead className="text-gray-600">
                           <tr>
-                            <th className="text-left p-2">Employee</th>
-                            <th className="text-left p-2">PAN</th>
-                            <th className="text-right p-2">Gross</th>
-                            <th className="text-right p-2">PF (employee)</th>
-                            <th className="text-right p-2">Professional tax</th>
-                            <th className="text-right p-2">TDS</th>
+                            <th>Employee</th>
+                            <th>PAN</th>
+                            <th className="text-right">Gross</th>
+                            <th className="text-right">PF (employee)</th>
+                            <th className="text-right">Professional tax</th>
+                            <th className="text-right">TDS</th>
                           </tr>
                         </thead>
                         <tbody>
                           {slips.map((s) => (
-                            <tr key={s.id} className="border-t border-gray-100">
-                              <td className="p-2">
+                            <tr key={s.id} className="border-t">
+                              <td>
                                 {s.employeeName} <span className="text-gray-500">({s.employeeCode})</span>
                               </td>
-                              <td className="p-2">{s.panNumber || <span className="text-red-600">Missing</span>}</td>
-                              <td className="p-2 text-right">{inr(s.grossSalary)}</td>
-                              <td className="p-2 text-right">{inr(s.pfEmployeeContribution)}</td>
-                              <td className="p-2 text-right">{inr(s.professionalTax)}</td>
-                              <td className="p-2 text-right font-medium">{inr(s.tds)}</td>
+                              <td>{s.panNumber || <span className="text-red-600">Missing</span>}</td>
+                              <td className="text-right">{inr(s.grossSalary)}</td>
+                              <td className="text-right">{inr(s.pfEmployeeContribution)}</td>
+                              <td className="text-right">{inr(s.professionalTax)}</td>
+                              <td className="text-right font-medium">{inr(s.tds)}</td>
                             </tr>
                           ))}
-                          <tr className="border-t-2 border-gray-300 font-semibold">
-                            <td className="p-2" colSpan={2}>
+                          <tr className="border-t-2 font-semibold">
+                            <td colSpan={2}>
                               Total ({slips.filter((s) => num(s.tds) > 0).length} employees with TDS)
                             </td>
-                            <td className="p-2 text-right">{inr(sum(slips, 'grossSalary'))}</td>
-                            <td className="p-2 text-right">{inr(sum(slips, 'pfEmployeeContribution'))}</td>
-                            <td className="p-2 text-right">{inr(sum(slips, 'professionalTax'))}</td>
-                            <td className="p-2 text-right">{inr(sum(slips, 'tds'))}</td>
+                            <td className="text-right">{inr(sum(slips, 'grossSalary'))}</td>
+                            <td className="text-right">{inr(sum(slips, 'pfEmployeeContribution'))}</td>
+                            <td className="text-right">{inr(sum(slips, 'professionalTax'))}</td>
+                            <td className="text-right">{inr(sum(slips, 'tds'))}</td>
                           </tr>
                         </tbody>
-                      </table>
+                      </DataGrid>
                     </div>
                   )}
                 </div>
@@ -466,7 +467,7 @@ const AdvancedPayroll: React.FC = () => {
               {activeTab === 'compliance' && <ComplianceTab />}
 
               {activeTab === 'audit' && (
-                <div className="space-y-3">
+                <div className="space-y-2">
                   {runPicker}
                   {!selectedRun ? <Empty text="No payroll runs yet." /> : <AuditTrail run={selectedRun} />}
                 </div>
@@ -572,7 +573,7 @@ function Stat({ icon, label, value, sub }: { icon: React.ReactNode; label: strin
         {icon}
         {label}
       </div>
-      <p className="text-xl font-bold text-gray-900 mt-1">{value}</p>
+      <p className="text-xl font-semibold text-gray-900 mt-1">{value}</p>
       {sub && <p className="text-xs text-gray-500">{sub}</p>}
     </div>
   );
@@ -599,27 +600,28 @@ function ActionButton({
   busy?: boolean;
 }) {
   return (
-    <button
+    <Button
+      variant="outline"
+      size="sm"
       onClick={onClick}
       disabled={busy}
-      className="flex items-center gap-2 px-3 py-1.5 border border-gray-300 rounded text-sm hover:bg-gray-50 disabled:opacity-50"
     >
       {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : icon}
       {label}
-    </button>
+    </Button>
   );
 }
 
 function Loading({ text }: { text: string }) {
   return (
-    <div className="flex items-center justify-center gap-2 py-10 text-gray-500">
-      <Loader2 className="h-5 w-5 animate-spin" /> {text}
+    <div className="flex items-center justify-center gap-2 py-6 text-gray-500">
+      <Loader2 className="h-4 w-4 animate-spin" /> {text}
     </div>
   );
 }
 
 function Empty({ text }: { text: string }) {
-  return <div className="py-10 text-center text-gray-500">{text}</div>;
+  return <div className="py-6 text-center text-gray-500">{text}</div>;
 }
 
 function ErrorBox({ text, onRetry }: { text: string; onRetry?: () => void }) {
@@ -640,7 +642,7 @@ function ErrorBox({ text, onRetry }: { text: string; onRetry?: () => void }) {
 function SlipBreakdown({ slip }: { slip?: SalarySlip }) {
   if (!slip) return null;
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
       <div className="border border-gray-200 rounded-lg p-3">
         <h4 className="font-semibold text-gray-900 mb-2">Earnings</h4>
         {(slip.earnings ?? []).map((l) => (
@@ -698,36 +700,36 @@ function SlipsModal({ run, onClose }: { run: PayrollRun; onClose: () => void }) 
         <Empty text="This run has no salary slips." />
       ) : (
         <div className="max-h-[60vh] overflow-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-gray-600 sticky top-0">
+          <DataGrid emptyText={null}>
+            <thead className="text-gray-600 sticky top-0">
               <tr>
-                <th className="text-left p-2">Employee</th>
-                <th className="text-left p-2">Department</th>
-                <th className="text-right p-2">Paid days</th>
-                <th className="text-right p-2">Gross</th>
-                <th className="text-right p-2">Deductions</th>
-                <th className="text-right p-2">Net</th>
-                <th className="text-left p-2">Status</th>
+                <th>Employee</th>
+                <th>Department</th>
+                <th className="text-right">Paid days</th>
+                <th className="text-right">Gross</th>
+                <th className="text-right">Deductions</th>
+                <th className="text-right">Net</th>
+                <th>Status</th>
               </tr>
             </thead>
             <tbody>
               {list.map((s) => (
-                <tr key={s.id} className="border-t border-gray-100">
-                  <td className="p-2">
+                <tr key={s.id} className="border-t">
+                  <td>
                     {s.employeeName} <span className="text-gray-500">({s.employeeCode})</span>
                   </td>
-                  <td className="p-2">{s.department ?? ''}</td>
-                  <td className="p-2 text-right">
+                  <td>{s.department ?? ''}</td>
+                  <td className="text-right">
                     {s.paidDays}/{s.workingDays}
                   </td>
-                  <td className="p-2 text-right">{inr(s.grossSalary)}</td>
-                  <td className="p-2 text-right">{inr(s.totalDeductions)}</td>
-                  <td className="p-2 text-right font-medium">{inr(s.netSalary)}</td>
-                  <td className="p-2">{s.status}</td>
+                  <td className="text-right">{inr(s.grossSalary)}</td>
+                  <td className="text-right">{inr(s.totalDeductions)}</td>
+                  <td className="text-right font-medium">{inr(s.netSalary)}</td>
+                  <td>{s.status}</td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       )}
     </ModalWrapper>
@@ -775,16 +777,15 @@ function CreateRunModal({ onClose, onCreated }: { onClose: () => void; onCreated
       title="New payroll run"
       footer={
         <div className="flex justify-end gap-2">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={submit}
             disabled={saving}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
           >
             {saving ? 'Creating…' : 'Create run'}
-          </button>
+          </Button>
         </div>
       }
     >
@@ -793,7 +794,7 @@ function CreateRunModal({ onClose, onCreated }: { onClose: () => void; onCreated
         <div className="grid grid-cols-2 gap-3">
           <label className="text-sm">
             Month
-            <select value={month} onChange={(e) => setMonth(Number(e.target.value))} className="mt-1 w-full px-3 py-2 border rounded-lg">
+            <select value={month} onChange={(e) => setMonth(Number(e.target.value))} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm">
               {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
                 <option key={m} value={m}>
                   {monthName(m)}
@@ -807,7 +808,7 @@ function CreateRunModal({ onClose, onCreated }: { onClose: () => void; onCreated
               type="number"
               value={year}
               onChange={(e) => setYear(Number(e.target.value))}
-              className="mt-1 w-full px-3 py-2 border rounded-lg"
+              className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </label>
         </div>
@@ -817,7 +818,7 @@ function CreateRunModal({ onClose, onCreated }: { onClose: () => void; onCreated
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder={`Payroll ${monthName(month)} ${year}`}
-            className="mt-1 w-full px-3 py-2 border rounded-lg"
+            className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
           />
         </label>
         <p className="text-xs text-gray-500">
@@ -829,12 +830,12 @@ function CreateRunModal({ onClose, onCreated }: { onClose: () => void; onCreated
             type="date"
             value={paymentDate}
             onChange={(e) => setPaymentDate(e.target.value)}
-            className="mt-1 w-full px-3 py-2 border rounded-lg"
+            className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
           />
         </label>
         <label className="block text-sm">
           Remarks
-          <textarea value={remarks} onChange={(e) => setRemarks(e.target.value)} rows={2} className="mt-1 w-full px-3 py-2 border rounded-lg" />
+          <textarea value={remarks} onChange={(e) => setRemarks(e.target.value)} rows={2} className="py-1.5 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
         </label>
       </div>
     </ModalWrapper>
@@ -852,7 +853,7 @@ function AuditTrail({ run }: { run: PayrollRun }) {
   return (
     <div className="space-y-2">
       <div className="flex items-start gap-3 p-3 border border-gray-200 rounded-lg">
-        <FileText className="h-5 w-5 text-blue-600 mt-0.5" />
+        <FileText className="h-4 w-4 text-blue-600 mt-0.5" />
         <div>
           <p className="font-medium text-gray-900">Created</p>
           <p className="text-sm text-gray-600">{run.createdBy ? `by ${run.createdBy}` : 'Creator not recorded'}</p>
@@ -860,7 +861,7 @@ function AuditTrail({ run }: { run: PayrollRun }) {
       </div>
       {steps.map((s) => (
         <div key={s.label} className="flex items-start gap-3 p-3 border border-gray-200 rounded-lg">
-          {s.at ? <CheckCircle className="h-5 w-5 text-green-600 mt-0.5" /> : <Clock className="h-5 w-5 text-gray-400 mt-0.5" />}
+          {s.at ? <CheckCircle className="h-4 w-4 text-green-600 mt-0.5" /> : <Clock className="h-4 w-4 text-gray-400 mt-0.5" />}
           <div>
             <p className={`font-medium ${s.at ? 'text-gray-900' : 'text-gray-500'}`}>{s.label}</p>
             <p className="text-sm text-gray-600">{s.at ? `${fmtDate(s.at)}${s.by ? ` by ${s.by}` : ''}` : 'Not yet'}</p>
@@ -924,7 +925,7 @@ function ComplianceTab() {
       <div className="flex flex-wrap items-end gap-3">
         <label className="text-sm">
           Return
-          <select value={kind} onChange={(e) => setKind(e.target.value as ReturnKind)} className="mt-1 block px-3 py-2 border rounded-lg">
+          <select value={kind} onChange={(e) => setKind(e.target.value as ReturnKind)} className="h-8 mt-1 block rounded border border-gray-300 px-2 text-sm">
             {(Object.keys(KIND_LABEL) as ReturnKind[]).map((k) => (
               <option key={k} value={k}>
                 {KIND_LABEL[k]}
@@ -934,7 +935,7 @@ function ComplianceTab() {
         </label>
         <label className="text-sm">
           Month
-          <select value={genMonth} onChange={(e) => setGenMonth(Number(e.target.value))} className="mt-1 block px-3 py-2 border rounded-lg">
+          <select value={genMonth} onChange={(e) => setGenMonth(Number(e.target.value))} className="h-8 mt-1 block rounded border border-gray-300 px-2 text-sm">
             {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
               <option key={m} value={m}>
                 {monthName(m)}
@@ -948,17 +949,16 @@ function ComplianceTab() {
             type="number"
             value={genYear}
             onChange={(e) => setGenYear(Number(e.target.value))}
-            className="mt-1 block w-28 px-3 py-2 border rounded-lg"
+            className="h-8 mt-1 block w-28 rounded border border-gray-300 px-2 text-sm"
           />
         </label>
-        <button
+        <Button
           onClick={generate}
           disabled={generating}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
         >
           {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Shield className="h-4 w-4" />}
           Prepare return
-        </button>
+        </Button>
       </div>
       <p className="text-xs text-gray-500">Returns are prepared from the month&apos;s approved payroll runs.</p>
 
@@ -980,7 +980,7 @@ function ComplianceTab() {
                     {KIND_LABEL[kind]} · {r.period}
                   </h4>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-xs font-medium ${
+                    className={`px-1.5 py-0.5 rounded text-xs font-medium ${
                       r.status === 'filed' ? 'bg-green-100 text-green-700' : overdue ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700'
                     }`}
                   >
@@ -997,7 +997,7 @@ function ComplianceTab() {
                 </p>
               </div>
               <div className="flex flex-col items-end gap-2">
-                <p className="text-lg font-bold text-gray-900">{inr(r.amount)}</p>
+                <p className="text-base font-semibold text-gray-900">{inr(r.amount)}</p>
                 <div className="flex gap-2">
                   {d.lines && (d.lines ?? []).length > 0 && (
                     <ActionButton
@@ -1067,16 +1067,15 @@ function FileReturnModal({ ret, onClose, onFiled }: { ret: StatutoryReturn; onCl
       description={`Amount ${inr(ret.amount)}`}
       footer={
         <div className="flex justify-end gap-2">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={submit}
             disabled={saving}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
           >
             {saving ? 'Filing…' : 'Record filing'}
-          </button>
+          </Button>
         </div>
       }
     >
@@ -1084,15 +1083,15 @@ function FileReturnModal({ ret, onClose, onFiled }: { ret: StatutoryReturn; onCl
         {error && <ErrorBox text={error} />}
         <label className="block text-sm">
           Challan number
-          <input value={challanNumber} onChange={(e) => setChallanNumber(e.target.value)} className="mt-1 w-full px-3 py-2 border rounded-lg" />
+          <input value={challanNumber} onChange={(e) => setChallanNumber(e.target.value)} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
         </label>
         <label className="block text-sm">
           Paid on
-          <input type="date" value={paidOn} onChange={(e) => setPaidOn(e.target.value)} className="mt-1 w-full px-3 py-2 border rounded-lg" />
+          <input type="date" value={paidOn} onChange={(e) => setPaidOn(e.target.value)} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
         </label>
         <label className="block text-sm">
           Acknowledgement number (optional)
-          <input value={ack} onChange={(e) => setAck(e.target.value)} className="mt-1 w-full px-3 py-2 border rounded-lg" />
+          <input value={ack} onChange={(e) => setAck(e.target.value)} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
         </label>
       </div>
     </ModalWrapper>
@@ -1158,10 +1157,10 @@ function ReportsTab({
     : [];
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       {picker}
       {state ?? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           {runReports.map((r) => (
             <div key={r.title} className="border border-gray-200 rounded-lg p-3 flex items-center justify-between gap-3">
               <div>

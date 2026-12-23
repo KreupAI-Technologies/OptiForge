@@ -1,35 +1,15 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react'
 import {
   X,
-  Plus,
   Target,
   BarChart3,
-  TrendingUp,
-  Users,
-  Calendar,
-  DollarSign,
-  Package,
-  FileText,
-  CheckCircle,
-  AlertTriangle,
   Save,
-  Eye,
-  Edit,
-  Trash2,
-  Clock,
-  Filter,
   Award,
-  Shield,
-  Zap,
   Activity,
-  Search,
-  Download,
-  Upload,
-  Star,
-  Settings
-} from 'lucide-react'
+} from 'lucide-react';
 
 // ========================
 // Type Definitions
@@ -88,27 +68,26 @@ export function CreateSourcingProjectModal({ isOpen, onClose, onSubmit }: Create
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl  w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-3 rounded-t-xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 p-3 rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <Target className="w-6 h-6" />
+              <Target className="w-4 h-4" />
               <div>
-                <h2 className="text-2xl font-bold">Create Sourcing Project</h2>
-                <p className="text-blue-100 text-sm mt-1">Define strategic sourcing initiative</p>
+                <h2 className="text-base font-semibold">Create Sourcing Project</h2>
+                <p className="text-gray-600 text-sm mt-1">Define strategic sourcing initiative</p>
               </div>
             </div>
-            <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition">
-              <X className="w-6 h-6" />
+            <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition">
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           <div className="bg-gray-50 p-3 rounded-lg space-y-2">
             <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-              <FileText className="w-5 h-5 text-blue-600" />
               Project Details
             </h3>
 
@@ -118,7 +97,7 @@ export function CreateSourcingProjectModal({ isOpen, onClose, onSubmit }: Create
                 type="text"
                 value={projectTitle}
                 onChange={(e) => setProjectTitle(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="e.g., Electronics Category Optimization"
                 required
               />
@@ -130,7 +109,7 @@ export function CreateSourcingProjectModal({ isOpen, onClose, onSubmit }: Create
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 >
                   <option value="">Select category</option>
@@ -149,7 +128,7 @@ export function CreateSourcingProjectModal({ isOpen, onClose, onSubmit }: Create
                   type="number"
                   value={targetSavings}
                   onChange={(e) => setTargetSavings(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="$50,000"
                 />
               </div>
@@ -160,7 +139,7 @@ export function CreateSourcingProjectModal({ isOpen, onClose, onSubmit }: Create
               <textarea
                 value={objective}
                 onChange={(e) => setObjective(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 rows={3}
                 placeholder="Describe the strategic sourcing objective..."
                 required
@@ -173,7 +152,7 @@ export function CreateSourcingProjectModal({ isOpen, onClose, onSubmit }: Create
                 <select
                   value={timeline}
                   onChange={(e) => setTimeline(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="3-months">3 Months</option>
                   <option value="6-months">6 Months</option>
@@ -188,7 +167,7 @@ export function CreateSourcingProjectModal({ isOpen, onClose, onSubmit }: Create
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -198,27 +177,26 @@ export function CreateSourcingProjectModal({ isOpen, onClose, onSubmit }: Create
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
           </div>
 
-          <div className="flex justify-between items-center pt-4 border-t">
-            <button
+          <div className="flex justify-between items-center pt-3 border-t">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition flex items-center gap-2"
             >
-              <Save className="w-4 h-4" />
+              <Save />
               Create Project
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -259,27 +237,26 @@ export function AnalyzeSpendModal({ isOpen, onClose, onSubmit }: AnalyzeSpendMod
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-purple-600 to-pink-600 text-white p-3 rounded-t-xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 p-3 rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <BarChart3 className="w-6 h-6" />
+              <BarChart3 className="w-4 h-4" />
               <div>
-                <h2 className="text-2xl font-bold">Analyze Spend</h2>
-                <p className="text-purple-100 text-sm mt-1">Comprehensive spend analysis and insights</p>
+                <h2 className="text-base font-semibold">Analyze Spend</h2>
+                <p className="text-gray-600 text-sm mt-1">Spend analysis</p>
               </div>
             </div>
-            <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition">
-              <X className="w-6 h-6" />
+            <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition">
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           <div className="bg-gray-50 p-3 rounded-lg space-y-2">
             <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-              <Settings className="w-5 h-5 text-purple-600" />
               Analysis Configuration
             </h3>
 
@@ -289,7 +266,7 @@ export function AnalyzeSpendModal({ isOpen, onClose, onSubmit }: AnalyzeSpendMod
                 <select
                   value={analysisType}
                   onChange={(e) => setAnalysisType(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="category">Category Analysis</option>
                   <option value="supplier">Supplier Analysis</option>
@@ -304,7 +281,7 @@ export function AnalyzeSpendModal({ isOpen, onClose, onSubmit }: AnalyzeSpendMod
                 <select
                   value={timeRange}
                   onChange={(e) => setTimeRange(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="ytd">Year to Date</option>
                   <option value="quarter">This Quarter</option>
@@ -345,21 +322,20 @@ export function AnalyzeSpendModal({ isOpen, onClose, onSubmit }: AnalyzeSpendMod
             </div>
           </div>
 
-          <div className="flex justify-between items-center pt-4 border-t">
-            <button
+          <div className="flex justify-between items-center pt-3 border-t">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition flex items-center gap-2"
             >
-              <BarChart3 className="w-4 h-4" />
+              <BarChart3 />
               Run Analysis
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -407,24 +383,24 @@ export function DevelopStrategyModal({ isOpen, onClose, category, onSubmit }: De
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl  w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-green-600 to-teal-600 text-white p-3 rounded-t-xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 p-3 rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <Award className="w-6 h-6" />
+              <Award className="w-4 h-4" />
               <div>
-                <h2 className="text-2xl font-bold">Develop Sourcing Strategy</h2>
-                <p className="text-green-100 text-sm mt-1">Create comprehensive category strategy</p>
+                <h2 className="text-base font-semibold">Develop Sourcing Strategy</h2>
+                <p className="text-gray-600 text-sm mt-1">Create category strategy</p>
               </div>
             </div>
-            <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition">
-              <X className="w-6 h-6" />
+            <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition">
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           <div className="bg-gray-50 p-3 rounded-lg space-y-2">
             <h3 className="font-semibold text-gray-900">Strategy Overview</h3>
 
@@ -434,7 +410,7 @@ export function DevelopStrategyModal({ isOpen, onClose, category, onSubmit }: De
                 type="text"
                 value={strategyName}
                 onChange={(e) => setStrategyName(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 required
               />
             </div>
@@ -445,7 +421,7 @@ export function DevelopStrategyModal({ isOpen, onClose, category, onSubmit }: De
                 <select
                   value={selectedCategory}
                   onChange={(e) => setSelectedCategory(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 >
                   <option value="">Select category</option>
@@ -460,7 +436,7 @@ export function DevelopStrategyModal({ isOpen, onClose, category, onSubmit }: De
                 <select
                   value={strategyType}
                   onChange={(e) => setStrategyType(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="consolidation">Supplier Consolidation</option>
                   <option value="competitive-bidding">Competitive Bidding</option>
@@ -476,28 +452,27 @@ export function DevelopStrategyModal({ isOpen, onClose, category, onSubmit }: De
               <textarea
                 value={objectives}
                 onChange={(e) => setObjectives(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 rows={3}
                 required
               />
             </div>
           </div>
 
-          <div className="flex justify-between items-center pt-4 border-t">
-            <button
+          <div className="flex justify-between items-center pt-3 border-t">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition flex items-center gap-2"
             >
-              <Save className="w-4 h-4" />
+              <Save />
               Save Strategy
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -540,24 +515,24 @@ export function TrackImplementationModal({ isOpen, onClose, project, onSubmit }:
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl  w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-3 rounded-t-xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 p-3 rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <Activity className="w-6 h-6" />
+              <Activity className="w-4 h-4" />
               <div>
-                <h2 className="text-2xl font-bold">Track Implementation</h2>
-                <p className="text-indigo-100 text-sm mt-1">Monitor progress and performance</p>
+                <h2 className="text-base font-semibold">Track Implementation</h2>
+                <p className="text-gray-600 text-sm mt-1">Monitor progress and performance</p>
               </div>
             </div>
-            <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition">
-              <X className="w-6 h-6" />
+            <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition">
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           <div className="bg-gray-50 p-3 rounded-lg space-y-2">
             <h3 className="font-semibold text-gray-900">Implementation Status</h3>
 
@@ -566,7 +541,7 @@ export function TrackImplementationModal({ isOpen, onClose, project, onSubmit }:
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="on-track">On Track</option>
                 <option value="at-risk">At Risk</option>
@@ -580,27 +555,26 @@ export function TrackImplementationModal({ isOpen, onClose, project, onSubmit }:
               <textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 rows={4}
               />
             </div>
           </div>
 
-          <div className="flex justify-between items-center pt-4 border-t">
-            <button
+          <div className="flex justify-between items-center pt-3 border-t">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition flex items-center gap-2"
             >
-              <Save className="w-4 h-4" />
+              <Save />
               Update Progress
-            </button>
+            </Button>
           </div>
         </form>
       </div>

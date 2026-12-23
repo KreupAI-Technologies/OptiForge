@@ -1,7 +1,8 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useRef, useState } from 'react';
-import { X, ClipboardCheck, CheckCircle, XCircle, AlertTriangle, FileText, Upload, Camera, Edit, Users, TrendingUp, Calendar, Shield, Eye, Download } from 'lucide-react';
+import { X, Camera } from 'lucide-react';
 import { ProjectOptions } from '@/components/ui/MasterOptions';
 
 // ============================================================================
@@ -37,24 +38,21 @@ export function ScheduleInspectionModal({ isOpen, onClose, onSchedule }: Schedul
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-hidden">
-        <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-3 py-2 flex justify-between items-center">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-hidden">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <div className="bg-white/20 p-2 rounded-lg">
-              <Calendar className="h-6 w-6 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Schedule Quality Inspection</h2>
-              <p className="text-blue-100 text-sm">Plan and schedule inspection activities</p>
+              <h2 className="text-base font-semibold text-gray-900">Schedule Quality Inspection</h2>
+              <p className="text-gray-600 text-sm">Plan and schedule inspection activities</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-180px)]">
+        <div className="p-3 overflow-y-auto max-h-[calc(90vh-180px)]">
           <div className="space-y-3">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div>
@@ -64,7 +62,7 @@ export function ScheduleInspectionModal({ isOpen, onClose, onSchedule }: Schedul
                 <select
                   value={formData.projectId}
                   onChange={(e) => setFormData({ ...formData, projectId: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select Project</option>
                   <ProjectOptions />
@@ -75,7 +73,7 @@ export function ScheduleInspectionModal({ isOpen, onClose, onSchedule }: Schedul
                 <select
                   value={formData.inspectionType}
                   onChange={(e) => setFormData({ ...formData, inspectionType: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="Pre-Installation">Pre-Installation</option>
                   <option value="During Installation">During Installation</option>
@@ -91,7 +89,7 @@ export function ScheduleInspectionModal({ isOpen, onClose, onSchedule }: Schedul
                   value={formData.phase}
                   onChange={(e) => setFormData({ ...formData, phase: e.target.value })}
                   placeholder="e.g., Equipment Installation"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -101,7 +99,7 @@ export function ScheduleInspectionModal({ isOpen, onClose, onSchedule }: Schedul
                   value={formData.workPackage}
                   onChange={(e) => setFormData({ ...formData, workPackage: e.target.value })}
                   placeholder="e.g., WP-001 - Cooking Equipment"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -112,7 +110,7 @@ export function ScheduleInspectionModal({ isOpen, onClose, onSchedule }: Schedul
                   type="date"
                   value={formData.inspectionDate}
                   onChange={(e) => setFormData({ ...formData, inspectionDate: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -120,7 +118,7 @@ export function ScheduleInspectionModal({ isOpen, onClose, onSchedule }: Schedul
                 <select
                   value={formData.checklistTemplate}
                   onChange={(e) => setFormData({ ...formData, checklistTemplate: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select Template</option>
                   <option value="KITCHEN">Commercial Kitchen Standard</option>
@@ -138,7 +136,7 @@ export function ScheduleInspectionModal({ isOpen, onClose, onSchedule }: Schedul
                   value={formData.inspectorName}
                   onChange={(e) => setFormData({ ...formData, inspectorName: e.target.value })}
                   placeholder="Quality inspector name"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -148,7 +146,7 @@ export function ScheduleInspectionModal({ isOpen, onClose, onSchedule }: Schedul
                   value={formData.inspectorId}
                   onChange={(e) => setFormData({ ...formData, inspectorId: e.target.value })}
                   placeholder="EMP-QC-XXX"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -156,16 +154,15 @@ export function ScheduleInspectionModal({ isOpen, onClose, onSchedule }: Schedul
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t border-gray-200">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 font-medium">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
             disabled={!isFormValid}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Schedule Inspection
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -199,30 +196,27 @@ export function EditInspectionModal({ isOpen, onClose, onEdit, inspection }: Edi
   if (!isOpen || !inspection) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-hidden">
-        <div className="bg-gradient-to-r from-green-600 to-green-700 px-3 py-2 flex justify-between items-center">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-hidden">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <div className="bg-white/20 p-2 rounded-lg">
-              <Edit className="h-6 w-6 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Edit Inspection</h2>
-              <p className="text-green-100 text-sm">{inspection.inspectionNumber}</p>
+              <h2 className="text-base font-semibold text-gray-900">Edit Inspection</h2>
+              <p className="text-gray-600 text-sm">{inspection.inspectionNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-180px)] space-y-2">
+        <div className="p-3 overflow-y-auto max-h-[calc(90vh-180px)] space-y-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Inspection Type</label>
             <select
               value={formData.inspectionType}
               onChange={(e) => setFormData({ ...formData, inspectionType: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="Pre-Installation">Pre-Installation</option>
               <option value="During Installation">During Installation</option>
@@ -237,7 +231,7 @@ export function EditInspectionModal({ isOpen, onClose, onEdit, inspection }: Edi
               type="text"
               value={formData.phase}
               onChange={(e) => setFormData({ ...formData, phase: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <div>
@@ -246,7 +240,7 @@ export function EditInspectionModal({ isOpen, onClose, onEdit, inspection }: Edi
               type="text"
               value={formData.workPackage}
               onChange={(e) => setFormData({ ...formData, workPackage: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <div>
@@ -255,7 +249,7 @@ export function EditInspectionModal({ isOpen, onClose, onEdit, inspection }: Edi
               type="date"
               value={formData.inspectionDate}
               onChange={(e) => setFormData({ ...formData, inspectionDate: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <div>
@@ -264,18 +258,18 @@ export function EditInspectionModal({ isOpen, onClose, onEdit, inspection }: Edi
               value={formData.remarks}
               onChange={(e) => setFormData({ ...formData, remarks: e.target.value })}
               rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t border-gray-200">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 font-medium">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button onClick={handleSubmit} className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium">
+          </Button>
+          <Button onClick={handleSubmit}>
             Save Changes
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -315,24 +309,21 @@ export function UpdateChecklistModal({ isOpen, onClose, onUpdate, inspection }: 
   if (!isOpen || !inspection) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden">
-        <div className="bg-gradient-to-r from-purple-600 to-purple-700 px-3 py-2 flex justify-between items-center">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <div className="bg-white/20 p-2 rounded-lg">
-              <ClipboardCheck className="h-6 w-6 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Update Inspection Checklist</h2>
-              <p className="text-purple-100 text-sm">{inspection.inspectionNumber}</p>
+              <h2 className="text-base font-semibold text-gray-900">Update Inspection Checklist</h2>
+              <p className="text-gray-600 text-sm">{inspection.inspectionNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-180px)]">
+        <div className="p-3 overflow-y-auto max-h-[calc(90vh-180px)]">
           <div className="space-y-2">
             {checklist.map((item: any, index: number) => (
               <div key={item.id} className="border border-gray-200 rounded-lg p-3">
@@ -346,7 +337,7 @@ export function UpdateChecklistModal({ isOpen, onClose, onUpdate, inspection }: 
                     <select
                       value={item.result}
                       onChange={(e) => handleResultChange(index, e.target.value)}
-                      className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-purple-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="Pending">Pending</option>
                       <option value="Pass">Pass</option>
@@ -361,7 +352,7 @@ export function UpdateChecklistModal({ isOpen, onClose, onUpdate, inspection }: 
                       value={item.remarks}
                       onChange={(e) => handleRemarksChange(index, e.target.value)}
                       placeholder="Add remarks..."
-                      className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-purple-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
@@ -371,12 +362,12 @@ export function UpdateChecklistModal({ isOpen, onClose, onUpdate, inspection }: 
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t border-gray-200">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 font-medium">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button onClick={handleSubmit} className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium">
+          </Button>
+          <Button onClick={handleSubmit}>
             Save Checklist
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -417,31 +408,28 @@ export function AddDefectModal({ isOpen, onClose, onAdd, inspection }: AddDefect
   if (!isOpen || !inspection) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-hidden">
-        <div className="bg-gradient-to-r from-red-600 to-red-700 px-3 py-2 flex justify-between items-center">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-hidden">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <div className="bg-white/20 p-2 rounded-lg">
-              <XCircle className="h-6 w-6 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Report Defect</h2>
-              <p className="text-red-100 text-sm">Document quality defect or non-conformance</p>
+              <h2 className="text-base font-semibold text-gray-900">Report Defect</h2>
+              <p className="text-gray-600 text-sm">Document quality defect or non-conformance</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-180px)] space-y-2">
+        <div className="p-3 overflow-y-auto max-h-[calc(90vh-180px)] space-y-2">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Defect Type</label>
               <select
                 value={formData.defectType}
                 onChange={(e) => setFormData({ ...formData, defectType: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="Quality">Quality Defect</option>
                 <option value="Workmanship">Workmanship</option>
@@ -455,7 +443,7 @@ export function AddDefectModal({ isOpen, onClose, onAdd, inspection }: AddDefect
               <select
                 value={formData.severity}
                 onChange={(e) => setFormData({ ...formData, severity: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="Critical">Critical</option>
                 <option value="Major">Major</option>
@@ -468,7 +456,7 @@ export function AddDefectModal({ isOpen, onClose, onAdd, inspection }: AddDefect
               <select
                 value={formData.checkPoint}
                 onChange={(e) => setFormData({ ...formData, checkPoint: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select checkpoint</option>
                 {inspection.checklist?.map((item: any) => (
@@ -483,7 +471,7 @@ export function AddDefectModal({ isOpen, onClose, onAdd, inspection }: AddDefect
                 value={formData.location}
                 onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                 placeholder="Specific location of defect"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
@@ -496,7 +484,7 @@ export function AddDefectModal({ isOpen, onClose, onAdd, inspection }: AddDefect
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               placeholder="Detailed description of the defect..."
               rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <div>
@@ -508,7 +496,7 @@ export function AddDefectModal({ isOpen, onClose, onAdd, inspection }: AddDefect
               onChange={(e) => setFormData({ ...formData, rectificationRequired: e.target.value })}
               placeholder="Actions required to rectify this defect..."
               rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -519,7 +507,7 @@ export function AddDefectModal({ isOpen, onClose, onAdd, inspection }: AddDefect
                 value={formData.responsibleParty}
                 onChange={(e) => setFormData({ ...formData, responsibleParty: e.target.value })}
                 placeholder="Contractor/Team responsible"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -528,23 +516,23 @@ export function AddDefectModal({ isOpen, onClose, onAdd, inspection }: AddDefect
                 type="date"
                 value={formData.targetDate}
                 onChange={(e) => setFormData({ ...formData, targetDate: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t border-gray-200">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 font-medium">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="destructive"
             onClick={handleSubmit}
             disabled={!isFormValid}
-            className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium disabled:opacity-50"
           >
             Report Defect
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -585,30 +573,27 @@ export function UploadPhotosModal({ isOpen, onClose, onUpload, inspection }: Upl
   if (!isOpen || !inspection) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-hidden">
-        <div className="bg-gradient-to-r from-orange-600 to-orange-700 px-3 py-2 flex justify-between items-center">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-hidden">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <div className="bg-white/20 p-2 rounded-lg">
-              <Camera className="h-6 w-6 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Upload Inspection Photos</h2>
-              <p className="text-orange-100 text-sm">{inspection.inspectionNumber}</p>
+              <h2 className="text-base font-semibold text-gray-900">Upload Inspection Photos</h2>
+              <p className="text-gray-600 text-sm">{inspection.inspectionNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-180px)] space-y-2">
+        <div className="p-3 overflow-y-auto max-h-[calc(90vh-180px)] space-y-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Photo Category</label>
             <select
               value={photoCategory}
               onChange={(e) => setPhotoCategory(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="General">General View</option>
               <option value="Before">Before Work</option>
@@ -619,17 +604,17 @@ export function UploadPhotosModal({ isOpen, onClose, onUpload, inspection }: Upl
             </select>
           </div>
 
-          <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-orange-500 transition-colors cursor-pointer">
-            <Camera className="h-12 w-12 text-gray-400 mb-3" />
+          <div className="border-2 border-dashed border-gray-300 rounded-lg p-3 text-center hover:border-orange-500 transition-colors cursor-pointer">
+            <Camera className="h-5 w-5 text-gray-400 mb-3" />
             <p className="text-sm font-medium text-gray-900 mb-1">Click to upload photos</p>
             <p className="text-xs text-gray-500">JPG, PNG (max 10MB each)</p>
             <input ref={fileInput} type="file" accept="image/*" multiple className="hidden" onChange={handleFilesChosen} />
-            <button
+            <Button
               onClick={handleFileSelect}
-              className="mt-4 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 text-sm font-medium"
+              className="mt-3"
             >
               Select Photos
-            </button>
+            </Button>
           </div>
 
           {selectedFiles.length > 0 && (
@@ -639,7 +624,7 @@ export function UploadPhotosModal({ isOpen, onClose, onUpload, inspection }: Upl
                 {selectedFiles.map((file, index) => (
                   <div key={index} className="flex items-center justify-between bg-gray-50 p-3 rounded-lg">
                     <div className="flex items-center space-x-3">
-                      <Camera className="h-5 w-5 text-gray-400" />
+                      <Camera className="h-4 w-4 text-gray-400" />
                       <span className="text-sm text-gray-900">{file.name}</span>
                       <span className="text-xs text-gray-500">{(file.size / 1024).toFixed(0)} KB</span>
                     </div>
@@ -658,16 +643,15 @@ export function UploadPhotosModal({ isOpen, onClose, onUpload, inspection }: Upl
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t border-gray-200">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 font-medium">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
             disabled={selectedFiles.length === 0}
-            className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 font-medium disabled:opacity-50"
           >
             Upload Photos
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -685,13 +669,13 @@ export function SignOffModal({ isOpen, onClose, onSignOff, inspection }: any) {
   if (!isOpen || !inspection) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl">
-        <div className="bg-gradient-to-r from-indigo-600 to-indigo-700 px-3 py-2 flex justify-between items-center">
-          <h2 className="text-xl font-bold text-white">Sign Off Inspection</h2>
-          <button onClick={onClose} className="text-white"><X className="h-5 w-5" /></button>
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-2xl">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
+          <h2 className="text-base font-semibold text-gray-900">Sign Off Inspection</h2>
+          <button onClick={onClose} className="text-gray-900"><X className="h-4 w-4" /></button>
         </div>
-        <div className="p-6 space-y-2">
+        <div className="p-3 space-y-2">
           <div className="bg-indigo-50 p-3 rounded-lg">
             <p className="text-sm font-medium">Inspection: {inspection.inspectionNumber}</p>
             <p className="text-sm text-gray-600">Status: {inspection.overallStatus}</p>
@@ -702,26 +686,26 @@ export function SignOffModal({ isOpen, onClose, onSignOff, inspection }: any) {
             placeholder="Your name"
             value={signOffData.signOffBy}
             onChange={(e) => setSignOffData({ ...signOffData, signOffBy: e.target.value })}
-            className="w-full px-3 py-2 border rounded-lg"
+            className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
           />
           <input
             type="password"
             placeholder="Confirm with password"
             value={signOffData.password}
             onChange={(e) => setSignOffData({ ...signOffData, password: e.target.value })}
-            className="w-full px-3 py-2 border rounded-lg"
+            className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
           />
           <textarea
             placeholder="Sign-off remarks"
             value={signOffData.remarks}
             onChange={(e) => setSignOffData({ ...signOffData, remarks: e.target.value })}
             rows={3}
-            className="w-full px-3 py-2 border rounded-lg"
+            className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
           />
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t">
-          <button onClick={onClose} className="px-4 py-2 border rounded-lg">Cancel</button>
-          <button onClick={() => onSignOff(signOffData)} className="px-4 py-2 bg-indigo-600 text-white rounded-lg">Sign Off</button>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button onClick={() => onSignOff(signOffData)}>Sign Off</Button>
         </div>
       </div>
     </div>
@@ -732,14 +716,14 @@ export function UpdateStatusModal({ isOpen, onClose, onUpdate, inspection }: any
   const [status, setStatus] = useState(inspection?.overallStatus || 'Pending');
   if (!isOpen || !inspection) return null;
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-md">
-        <div className="bg-gradient-to-r from-yellow-600 to-yellow-700 px-3 py-2 flex justify-between items-center">
-          <h2 className="text-xl font-bold text-white">Update Overall Status</h2>
-          <button onClick={onClose} className="text-white"><X className="h-5 w-5" /></button>
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-md">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
+          <h2 className="text-base font-semibold text-gray-900">Update Overall Status</h2>
+          <button onClick={onClose} className="text-gray-900"><X className="h-4 w-4" /></button>
         </div>
-        <div className="p-6">
-          <select value={status} onChange={(e) => setStatus(e.target.value)} className="w-full px-3 py-2 border rounded-lg">
+        <div className="p-3">
+          <select value={status} onChange={(e) => setStatus(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
             <option value="Pending">Pending</option>
             <option value="Passed">Passed</option>
             <option value="Conditional Pass">Conditional Pass</option>
@@ -747,8 +731,8 @@ export function UpdateStatusModal({ isOpen, onClose, onUpdate, inspection }: any
           </select>
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t">
-          <button onClick={onClose} className="px-4 py-2 border rounded-lg">Cancel</button>
-          <button onClick={() => onUpdate({ status })} className="px-4 py-2 bg-yellow-600 text-white rounded-lg">Update</button>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button onClick={() => onUpdate({ status })}>Update</Button>
         </div>
       </div>
     </div>
@@ -759,19 +743,19 @@ export function AssignInspectorModal({ isOpen, onClose, onAssign, inspection }: 
   const [inspector, setInspector] = useState({ name: '', id: '' });
   if (!isOpen || !inspection) return null;
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-md">
-        <div className="bg-gradient-to-r from-teal-600 to-teal-700 px-3 py-2 flex justify-between items-center">
-          <h2 className="text-xl font-bold text-white">Assign Inspector</h2>
-          <button onClick={onClose} className="text-white"><X className="h-5 w-5" /></button>
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-md">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
+          <h2 className="text-base font-semibold text-gray-900">Assign Inspector</h2>
+          <button onClick={onClose} className="text-gray-900"><X className="h-4 w-4" /></button>
         </div>
-        <div className="p-6 space-y-2">
-          <input type="text" placeholder="Inspector name" value={inspector.name} onChange={(e) => setInspector({ ...inspector, name: e.target.value })} className="w-full px-3 py-2 border rounded-lg" />
-          <input type="text" placeholder="Inspector ID" value={inspector.id} onChange={(e) => setInspector({ ...inspector, id: e.target.value })} className="w-full px-3 py-2 border rounded-lg" />
+        <div className="p-3 space-y-2">
+          <input type="text" placeholder="Inspector name" value={inspector.name} onChange={(e) => setInspector({ ...inspector, name: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
+          <input type="text" placeholder="Inspector ID" value={inspector.id} onChange={(e) => setInspector({ ...inspector, id: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t">
-          <button onClick={onClose} className="px-4 py-2 border rounded-lg">Cancel</button>
-          <button onClick={() => onAssign(inspector)} className="px-4 py-2 bg-teal-600 text-white rounded-lg">Assign</button>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button onClick={() => onAssign(inspector)}>Assign</Button>
         </div>
       </div>
     </div>
@@ -782,20 +766,20 @@ export function AddChecklistItemModal({ isOpen, onClose, onAdd, inspection }: an
   const [item, setItem] = useState({ checkPoint: '', criteria: '', result: 'Pending', remarks: '' });
   if (!isOpen || !inspection) return null;
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl">
-        <div className="bg-gradient-to-r from-cyan-600 to-cyan-700 px-3 py-2 flex justify-between items-center">
-          <h2 className="text-xl font-bold text-white">Add Checklist Item</h2>
-          <button onClick={onClose} className="text-white"><X className="h-5 w-5" /></button>
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-2xl">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
+          <h2 className="text-base font-semibold text-gray-900">Add Checklist Item</h2>
+          <button onClick={onClose} className="text-gray-900"><X className="h-4 w-4" /></button>
         </div>
-        <div className="p-6 space-y-2">
-          <input type="text" placeholder="Checkpoint description" value={item.checkPoint} onChange={(e) => setItem({ ...item, checkPoint: e.target.value })} className="w-full px-3 py-2 border rounded-lg" />
-          <input type="text" placeholder="Acceptance criteria" value={item.criteria} onChange={(e) => setItem({ ...item, criteria: e.target.value })} className="w-full px-3 py-2 border rounded-lg" />
-          <textarea placeholder="Remarks" value={item.remarks} onChange={(e) => setItem({ ...item, remarks: e.target.value })} rows={2} className="w-full px-3 py-2 border rounded-lg" />
+        <div className="p-3 space-y-2">
+          <input type="text" placeholder="Checkpoint description" value={item.checkPoint} onChange={(e) => setItem({ ...item, checkPoint: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
+          <input type="text" placeholder="Acceptance criteria" value={item.criteria} onChange={(e) => setItem({ ...item, criteria: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
+          <textarea placeholder="Remarks" value={item.remarks} onChange={(e) => setItem({ ...item, remarks: e.target.value })} rows={2} className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" />
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t">
-          <button onClick={onClose} className="px-4 py-2 border rounded-lg">Cancel</button>
-          <button onClick={() => onAdd(item)} className="px-4 py-2 bg-cyan-600 text-white rounded-lg">Add Item</button>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button onClick={() => onAdd(item)}>Add Item</Button>
         </div>
       </div>
     </div>
@@ -806,13 +790,13 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate, inspection }:
   const [options, setOptions] = useState({ includePhotos: true, includeChecklist: true, format: 'pdf' });
   if (!isOpen) return null;
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-md">
-        <div className="bg-gradient-to-r from-emerald-600 to-emerald-700 px-3 py-2 flex justify-between items-center">
-          <h2 className="text-xl font-bold text-white">Generate Report</h2>
-          <button onClick={onClose} className="text-white"><X className="h-5 w-5" /></button>
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-md">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
+          <h2 className="text-base font-semibold text-gray-900">Generate Report</h2>
+          <button onClick={onClose} className="text-gray-900"><X className="h-4 w-4" /></button>
         </div>
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-3">
           <div className="flex items-center space-x-2">
             <input type="checkbox" checked={options.includePhotos} onChange={(e) => setOptions({ ...options, includePhotos: e.target.checked })} className="h-4 w-4" />
             <label className="text-sm">Include Photos</label>
@@ -821,14 +805,14 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate, inspection }:
             <input type="checkbox" checked={options.includeChecklist} onChange={(e) => setOptions({ ...options, includeChecklist: e.target.checked })} className="h-4 w-4" />
             <label className="text-sm">Include Detailed Checklist</label>
           </div>
-          <select value={options.format} onChange={(e) => setOptions({ ...options, format: e.target.value })} className="w-full px-3 py-2 border rounded-lg">
+          <select value={options.format} onChange={(e) => setOptions({ ...options, format: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
             <option value="pdf">PDF Document</option>
             <option value="excel">Excel Spreadsheet</option>
           </select>
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t">
-          <button onClick={onClose} className="px-4 py-2 border rounded-lg">Cancel</button>
-          <button onClick={() => onGenerate(options)} className="px-4 py-2 bg-emerald-600 text-white rounded-lg">Generate</button>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button onClick={() => onGenerate(options)}>Generate</Button>
         </div>
       </div>
     </div>
@@ -839,22 +823,22 @@ export function ExportDataModal({ isOpen, onClose, onExport }: any) {
   const [format, setFormat] = useState('excel');
   if (!isOpen) return null;
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-md">
-        <div className="bg-gradient-to-r from-amber-600 to-amber-700 px-3 py-2 flex justify-between items-center">
-          <h2 className="text-xl font-bold text-white">Export Inspection Data</h2>
-          <button onClick={onClose} className="text-white"><X className="h-5 w-5" /></button>
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-md">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
+          <h2 className="text-base font-semibold text-gray-900">Export Inspection Data</h2>
+          <button onClick={onClose} className="text-gray-900"><X className="h-4 w-4" /></button>
         </div>
-        <div className="p-6">
-          <select value={format} onChange={(e) => setFormat(e.target.value)} className="w-full px-3 py-2 border rounded-lg">
+        <div className="p-3">
+          <select value={format} onChange={(e) => setFormat(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
             <option value="excel">Excel (.xlsx)</option>
             <option value="csv">CSV (.csv)</option>
             <option value="pdf">PDF Report</option>
           </select>
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t">
-          <button onClick={onClose} className="px-4 py-2 border rounded-lg">Cancel</button>
-          <button onClick={() => onExport({ format })} className="px-4 py-2 bg-amber-600 text-white rounded-lg">Export</button>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button onClick={() => onExport({ format })}>Export</Button>
         </div>
       </div>
     </div>
@@ -865,22 +849,22 @@ export function ScheduleReInspectionModal({ isOpen, onClose, onSchedule, inspect
   const [date, setDate] = useState('');
   if (!isOpen || !inspection) return null;
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-md">
-        <div className="bg-gradient-to-r from-pink-600 to-pink-700 px-3 py-2 flex justify-between items-center">
-          <h2 className="text-xl font-bold text-white">Schedule Re-Inspection</h2>
-          <button onClick={onClose} className="text-white"><X className="h-5 w-5" /></button>
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-md">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
+          <h2 className="text-base font-semibold text-gray-900">Schedule Re-Inspection</h2>
+          <button onClick={onClose} className="text-gray-900"><X className="h-4 w-4" /></button>
         </div>
-        <div className="p-6 space-y-2">
+        <div className="p-3 space-y-2">
           <div className="bg-pink-50 p-3 rounded-lg">
             <p className="text-sm">Original: {inspection.inspectionNumber}</p>
             <p className="text-sm text-gray-600">Defects to verify: {inspection.defects}</p>
           </div>
-          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-full px-3 py-2 border rounded-lg" />
+          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t">
-          <button onClick={onClose} className="px-4 py-2 border rounded-lg">Cancel</button>
-          <button onClick={() => onSchedule({ date })} className="px-4 py-2 bg-pink-600 text-white rounded-lg">Schedule</button>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button onClick={() => onSchedule({ date })}>Schedule</Button>
         </div>
       </div>
     </div>
@@ -890,18 +874,18 @@ export function ScheduleReInspectionModal({ isOpen, onClose, onSchedule, inspect
 export function ViewFullDetailsModal({ isOpen, onClose, inspection }: any) {
   if (!isOpen || !inspection) return null;
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden">
-        <div className="bg-gradient-to-r from-slate-700 to-slate-800 px-3 py-2 flex justify-between items-center">
-          <h2 className="text-xl font-bold text-white">{inspection.inspectionNumber}</h2>
-          <button onClick={onClose} className="text-white"><X className="h-5 w-5" /></button>
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden">
+        <div className="bg-gray-600 px-3 py-2 flex justify-between items-center">
+          <h2 className="text-base font-semibold text-white">{inspection.inspectionNumber}</h2>
+          <button onClick={onClose} className="text-white"><X className="h-4 w-4" /></button>
         </div>
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-120px)] space-y-3">
+        <div className="p-3 overflow-y-auto max-h-[calc(90vh-120px)] space-y-2">
           <div className="grid grid-cols-4 gap-2">
-            <div className="bg-green-50 p-3 rounded"><p className="text-xs text-gray-600">Passed</p><p className="text-2xl font-bold text-green-600">{inspection.passed}</p></div>
-            <div className="bg-red-50 p-3 rounded"><p className="text-xs text-gray-600">Failed</p><p className="text-2xl font-bold text-red-600">{inspection.failed}</p></div>
-            <div className="bg-blue-50 p-3 rounded"><p className="text-xs text-gray-600">Pending</p><p className="text-2xl font-bold text-blue-600">{inspection.pending}</p></div>
-            <div className="bg-gray-50 p-3 rounded"><p className="text-xs text-gray-600">N/A</p><p className="text-2xl font-bold text-gray-600">{inspection.notApplicable}</p></div>
+            <div className="rounded px-3 py-2 bg-white border border-gray-200"><p className="text-xs text-gray-600">Passed</p><p className="text-xl font-semibold text-gray-900">{inspection.passed}</p></div>
+            <div className="rounded px-3 py-2 bg-white border border-gray-200"><p className="text-xs text-gray-600">Failed</p><p className="text-xl font-semibold text-gray-900">{inspection.failed}</p></div>
+            <div className="rounded px-3 py-2 bg-white border border-gray-200"><p className="text-xs text-gray-600">Pending</p><p className="text-xl font-semibold text-gray-900">{inspection.pending}</p></div>
+            <div className="bg-gray-50 p-3 rounded"><p className="text-xs text-gray-600">N/A</p><p className="text-xl font-semibold text-gray-600">{inspection.notApplicable}</p></div>
           </div>
           <div className="bg-gray-50 p-3 rounded-lg">
             <h3 className="font-semibold mb-2">Checklist Details</h3>
@@ -914,7 +898,7 @@ export function ViewFullDetailsModal({ isOpen, onClose, inspection }: any) {
           </div>
         </div>
         <div className="bg-gray-50 px-3 py-2 border-t flex justify-end">
-          <button onClick={onClose} className="px-4 py-2 bg-slate-600 text-white rounded-lg">Close</button>
+          <Button variant="outline" onClick={onClose}>Close</Button>
         </div>
       </div>
     </div>
@@ -925,20 +909,20 @@ export function AddCorrectiveActionModal({ isOpen, onClose, onAdd, inspection }:
   const [action, setAction] = useState({ description: '', responsibleParty: '', targetDate: '' });
   if (!isOpen || !inspection) return null;
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl">
-        <div className="bg-gradient-to-r from-violet-600 to-violet-700 px-3 py-2 flex justify-between items-center">
-          <h2 className="text-xl font-bold text-white">Add Corrective Action</h2>
-          <button onClick={onClose} className="text-white"><X className="h-5 w-5" /></button>
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-2xl">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
+          <h2 className="text-base font-semibold text-gray-900">Add Corrective Action</h2>
+          <button onClick={onClose} className="text-gray-900"><X className="h-4 w-4" /></button>
         </div>
-        <div className="p-6 space-y-2">
-          <textarea placeholder="Corrective action description" value={action.description} onChange={(e) => setAction({ ...action, description: e.target.value })} rows={3} className="w-full px-3 py-2 border rounded-lg" />
-          <input type="text" placeholder="Responsible party" value={action.responsibleParty} onChange={(e) => setAction({ ...action, responsibleParty: e.target.value })} className="w-full px-3 py-2 border rounded-lg" />
-          <input type="date" value={action.targetDate} onChange={(e) => setAction({ ...action, targetDate: e.target.value })} className="w-full px-3 py-2 border rounded-lg" />
+        <div className="p-3 space-y-2">
+          <textarea placeholder="Corrective action description" value={action.description} onChange={(e) => setAction({ ...action, description: e.target.value })} rows={3} className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" />
+          <input type="text" placeholder="Responsible party" value={action.responsibleParty} onChange={(e) => setAction({ ...action, responsibleParty: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
+          <input type="date" value={action.targetDate} onChange={(e) => setAction({ ...action, targetDate: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t">
-          <button onClick={onClose} className="px-4 py-2 border rounded-lg">Cancel</button>
-          <button onClick={() => onAdd(action)} className="px-4 py-2 bg-violet-600 text-white rounded-lg">Add Action</button>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button onClick={() => onAdd(action)}>Add Action</Button>
         </div>
       </div>
     </div>
@@ -949,19 +933,19 @@ export function ScheduleNextInspectionModal({ isOpen, onClose, onSchedule, inspe
   const [nextDate, setNextDate] = useState('');
   if (!isOpen || !inspection) return null;
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-md">
-        <div className="bg-gradient-to-r from-rose-600 to-rose-700 px-3 py-2 flex justify-between items-center">
-          <h2 className="text-xl font-bold text-white">Schedule Next Inspection</h2>
-          <button onClick={onClose} className="text-white"><X className="h-5 w-5" /></button>
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-md">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
+          <h2 className="text-base font-semibold text-gray-900">Schedule Next Inspection</h2>
+          <button onClick={onClose} className="text-gray-900"><X className="h-4 w-4" /></button>
         </div>
-        <div className="p-6 space-y-2">
+        <div className="p-3 space-y-2">
           <p className="text-sm text-gray-600">Current inspection: {inspection.inspectionNumber}</p>
-          <input type="date" value={nextDate} onChange={(e) => setNextDate(e.target.value)} className="w-full px-3 py-2 border rounded-lg" />
+          <input type="date" value={nextDate} onChange={(e) => setNextDate(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t">
-          <button onClick={onClose} className="px-4 py-2 border rounded-lg">Cancel</button>
-          <button onClick={() => onSchedule({ nextDate })} className="px-4 py-2 bg-rose-600 text-white rounded-lg">Schedule</button>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button variant="destructive" onClick={() => onSchedule({ nextDate })}>Schedule</Button>
         </div>
       </div>
     </div>

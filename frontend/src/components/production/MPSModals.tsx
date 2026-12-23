@@ -1,7 +1,8 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useState } from 'react'
-import { X, Save, Download, RefreshCw, Edit, Settings, BarChart3, AlertTriangle, Package, Calendar, FileText, CheckCircle } from 'lucide-react'
+import { X, Save, Download, RefreshCw, Edit, AlertTriangle, CheckCircle } from 'lucide-react';
 
 interface RunMRPModalProps {
   isOpen: boolean
@@ -50,24 +51,24 @@ export function RunMRPModal({ isOpen, onClose, onRun }: RunMRPModalProps) {
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3" onClick={onClose}>
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3" onClick={onClose}>
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-3 py-2 flex items-center justify-between sticky top-0 z-10">
+        <div className="px-3 py-2 flex items-center justify-between sticky top-0 z-10 bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <RefreshCw className="h-6 w-6" />
-            <h2 className="text-xl font-semibold">Run MRP Cascade</h2>
+            <RefreshCw className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Run MRP Cascade</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-blue-800 p-1 rounded">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-blue-800 p-1 rounded">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           {/* Info Banner */}
-          <div className="mb-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
+          <div className="mb-2 bg-blue-50 border border-blue-200 rounded-lg p-3">
             <div className="flex items-start gap-3">
-              <AlertTriangle className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
+              <AlertTriangle className="h-4 w-4 text-blue-600 flex-shrink-0 mt-0.5" />
               <div>
                 <h3 className="text-sm font-semibold text-blue-900">About MRP Cascade</h3>
                 <p className="text-sm text-blue-800 mt-1">
@@ -80,8 +81,7 @@ export function RunMRPModal({ isOpen, onClose, onRun }: RunMRPModalProps) {
 
           {/* MRP Processing Options */}
           <div className="mb-3">
-            <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-              <Settings className="h-4 w-4" />
+            <h3 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
               Processing Options
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -90,7 +90,7 @@ export function RunMRPModal({ isOpen, onClose, onRun }: RunMRPModalProps) {
                 <select
                   value={regenerative ? 'regenerative' : 'net-change'}
                   onChange={(e) => setRegenerative(e.target.value === 'regenerative')}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="regenerative">Regenerative MRP</option>
                   <option value="net-change">Net Change MRP</option>
@@ -104,7 +104,7 @@ export function RunMRPModal({ isOpen, onClose, onRun }: RunMRPModalProps) {
                 <select
                   value={nettingMode}
                   onChange={(e) => setNettingMode(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="full">Full Netting</option>
                   <option value="period">Period Netting</option>
@@ -118,7 +118,7 @@ export function RunMRPModal({ isOpen, onClose, onRun }: RunMRPModalProps) {
                   type="number"
                   value={horizonWeeks}
                   onChange={(e) => setHorizonWeeks(Number(e.target.value))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   min="4"
                   max="52"
                 />
@@ -129,8 +129,7 @@ export function RunMRPModal({ isOpen, onClose, onRun }: RunMRPModalProps) {
 
           {/* Scope Options */}
           <div className="mb-3">
-            <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-              <Package className="h-4 w-4" />
+            <h3 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
               Scope & Inclusions
             </h3>
             <div className="space-y-3">
@@ -139,7 +138,7 @@ export function RunMRPModal({ isOpen, onClose, onRun }: RunMRPModalProps) {
                   type="checkbox"
                   checked={includeAllProducts}
                   onChange={(e) => setIncludeAllProducts(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                  className="mt-0.5 w-4 h-4 text-blue-600 rounded"
                 />
                 <div>
                   <p className="text-sm font-medium text-gray-900">Include All Products</p>
@@ -151,7 +150,7 @@ export function RunMRPModal({ isOpen, onClose, onRun }: RunMRPModalProps) {
                   type="checkbox"
                   checked={includeLowLevelCodes}
                   onChange={(e) => setIncludeLowLevelCodes(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                  className="mt-0.5 w-4 h-4 text-blue-600 rounded"
                 />
                 <div>
                   <p className="text-sm font-medium text-gray-900">Process Low-Level Codes</p>
@@ -163,7 +162,7 @@ export function RunMRPModal({ isOpen, onClose, onRun }: RunMRPModalProps) {
                   type="checkbox"
                   checked={includePhantomItems}
                   onChange={(e) => setIncludePhantomItems(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                  className="mt-0.5 w-4 h-4 text-blue-600 rounded"
                 />
                 <div>
                   <p className="text-sm font-medium text-gray-900">Include Phantom Items</p>
@@ -175,7 +174,7 @@ export function RunMRPModal({ isOpen, onClose, onRun }: RunMRPModalProps) {
                   type="checkbox"
                   checked={considerLeadTime}
                   onChange={(e) => setConsiderLeadTime(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                  className="mt-0.5 w-4 h-4 text-blue-600 rounded"
                 />
                 <div>
                   <p className="text-sm font-medium text-gray-900">Consider Lead Times</p>
@@ -187,7 +186,7 @@ export function RunMRPModal({ isOpen, onClose, onRun }: RunMRPModalProps) {
                   type="checkbox"
                   checked={considerSafetyStock}
                   onChange={(e) => setConsiderSafetyStock(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                  className="mt-0.5 w-4 h-4 text-blue-600 rounded"
                 />
                 <div>
                   <p className="text-sm font-medium text-gray-900">Consider Safety Stock</p>
@@ -198,7 +197,7 @@ export function RunMRPModal({ isOpen, onClose, onRun }: RunMRPModalProps) {
           </div>
 
           {/* Expected Output */}
-          <div className="mb-3 bg-green-50 border border-green-200 rounded-lg p-3">
+          <div className="mb-2 bg-green-50 border border-green-200 rounded-lg p-3">
             <h4 className="text-sm font-semibold text-green-900 mb-2 flex items-center gap-2">
               <CheckCircle className="h-4 w-4" />
               Expected Output
@@ -213,21 +212,20 @@ export function RunMRPModal({ isOpen, onClose, onRun }: RunMRPModalProps) {
           </div>
 
           {/* Actions */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t">
-            <button
+          <div className="flex items-center justify-end gap-3 pt-3 border-t">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-6 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleRun}
-              className="px-6 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2"
             >
-              <RefreshCw className="h-4 w-4" />
+              <RefreshCw />
               Run MRP Cascade
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -268,28 +266,28 @@ export function ExportMPSModal({ isOpen, onClose, onExport }: ExportMPSModalProp
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3" onClick={onClose}>
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3" onClick={onClose}>
+      <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
-        <div className="bg-gradient-to-r from-gray-600 to-gray-700 text-white px-3 py-2 flex items-center justify-between sticky top-0 z-10">
+        <div className="px-3 py-2 flex items-center justify-between sticky top-0 z-10 border-b border-gray-200 bg-white">
           <div className="flex items-center gap-3">
-            <Download className="h-6 w-6" />
-            <h2 className="text-xl font-semibold">Export Master Production Schedule</h2>
+            <Download className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Export Master Production Schedule</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-gray-800 p-1 rounded">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-600 hover:bg-gray-100 p-1 rounded">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           {/* Export Format */}
-          <div className="mb-3">
+          <div className="mb-2">
             <label className="block text-sm font-medium text-gray-700 mb-3">Export Format</label>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => setExportFormat('excel')}
-                className={`p-4 border-2 rounded-lg text-center transition-all ${
+                className={`p-4 border-2 rounded-lg text-center ${
                   exportFormat === 'excel'
                     ? 'border-gray-600 bg-gray-50 text-gray-700'
                     : 'border-gray-200 hover:border-gray-300'
@@ -301,7 +299,7 @@ export function ExportMPSModal({ isOpen, onClose, onExport }: ExportMPSModalProp
               <button
                 type="button"
                 onClick={() => setExportFormat('csv')}
-                className={`p-4 border-2 rounded-lg text-center transition-all ${
+                className={`p-4 border-2 rounded-lg text-center ${
                   exportFormat === 'csv'
                     ? 'border-gray-600 bg-gray-50 text-gray-700'
                     : 'border-gray-200 hover:border-gray-300'
@@ -313,7 +311,7 @@ export function ExportMPSModal({ isOpen, onClose, onExport }: ExportMPSModalProp
               <button
                 type="button"
                 onClick={() => setExportFormat('pdf')}
-                className={`p-4 border-2 rounded-lg text-center transition-all ${
+                className={`p-4 border-2 rounded-lg text-center ${
                   exportFormat === 'pdf'
                     ? 'border-gray-600 bg-gray-50 text-gray-700'
                     : 'border-gray-200 hover:border-gray-300'
@@ -327,8 +325,7 @@ export function ExportMPSModal({ isOpen, onClose, onExport }: ExportMPSModalProp
 
           {/* Period Selection */}
           <div className="mb-3">
-            <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-              <Calendar className="h-4 w-4" />
+            <h3 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
               Planning Horizon
             </h3>
             <div className="space-y-3">
@@ -354,7 +351,7 @@ export function ExportMPSModal({ isOpen, onClose, onExport }: ExportMPSModalProp
                   value={periodCount}
                   onChange={(e) => setPeriodCount(Number(e.target.value))}
                   disabled={includeAllPeriods}
-                  className="w-20 px-2 py-1 border border-gray-300 rounded text-sm disabled:bg-gray-100"
+                  className="h-8 w-20 disabled:bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                   min="1"
                   max="52"
                 />
@@ -365,8 +362,7 @@ export function ExportMPSModal({ isOpen, onClose, onExport }: ExportMPSModalProp
 
           {/* MPS Data Sections */}
           <div className="mb-3">
-            <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-              <FileText className="h-4 w-4" />
+            <h3 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
               Include MPS Data
             </h3>
             <div className="space-y-2">
@@ -420,7 +416,7 @@ export function ExportMPSModal({ isOpen, onClose, onExport }: ExportMPSModalProp
 
           {/* Additional Data */}
           <div className="mb-3">
-            <h3 className="text-sm font-semibold text-gray-700 mb-3">Additional Data</h3>
+            <h3 className="text-sm font-semibold text-gray-700 mb-2">Additional Data</h3>
             <div className="space-y-2">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
@@ -456,21 +452,21 @@ export function ExportMPSModal({ isOpen, onClose, onExport }: ExportMPSModalProp
           </div>
 
           {/* Actions */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t">
-            <button
+          <div className="flex items-center justify-end gap-3 pt-3 border-t">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-6 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={handleExport}
-              className="px-6 py-2 text-white bg-gray-600 rounded-lg hover:bg-gray-700 flex items-center gap-2"
             >
-              <Download className="h-4 w-4" />
+              <Download />
               Export MPS
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -501,30 +497,30 @@ export function AdjustPlanModal({ isOpen, onClose, product, onSave }: AdjustPlan
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3" onClick={onClose}>
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3" onClick={onClose}>
+      <div className="bg-white rounded-lg w-full max-w-xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
-        <div className="bg-gradient-to-r from-purple-600 to-purple-700 text-white px-3 py-2 flex items-center justify-between sticky top-0 z-10">
+        <div className="px-3 py-2 flex items-center justify-between sticky top-0 z-10 bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Edit className="h-6 w-6" />
-            <h2 className="text-xl font-semibold">Adjust Production Plan</h2>
+            <Edit className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Adjust Production Plan</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-purple-800 p-1 rounded">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-purple-800 p-1 rounded">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6">
+        <form onSubmit={handleSubmit} className="p-3">
           {/* Product Info */}
-          <div className="mb-3 bg-purple-50 border border-purple-200 rounded-lg p-3">
+          <div className="mb-2 bg-purple-50 border border-purple-200 rounded-lg p-3">
             <p className="text-sm font-medium text-purple-900">{product.productName}</p>
             <p className="text-xs text-purple-700 mt-1">Product Code: {product.productCode}</p>
           </div>
 
           {/* Adjustment Type */}
-          <div className="mb-3">
+          <div className="mb-2">
             <label className="block text-sm font-medium text-gray-700 mb-3">Adjustment Type</label>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => setAdjustmentType('adjust')}
@@ -558,7 +554,7 @@ export function AdjustPlanModal({ isOpen, onClose, product, onSave }: AdjustPlan
             <select
               value={selectedPeriod}
               onChange={(e) => setSelectedPeriod(Number(e.target.value))}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               {product.periods?.map((period: any, idx: number) => (
                 <option key={idx} value={period.periodNumber}>
@@ -577,7 +573,7 @@ export function AdjustPlanModal({ isOpen, onClose, product, onSave }: AdjustPlan
                   type="number"
                   value={adjustmentValue}
                   onChange={(e) => setAdjustmentValue(Number(e.target.value))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="0"
                 />
               </div>
@@ -587,7 +583,7 @@ export function AdjustPlanModal({ isOpen, onClose, product, onSave }: AdjustPlan
                   type="number"
                   value={adjustmentPercent}
                   onChange={(e) => setAdjustmentPercent(Number(e.target.value))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="0"
                 />
               </div>
@@ -599,7 +595,7 @@ export function AdjustPlanModal({ isOpen, onClose, product, onSave }: AdjustPlan
                 type="number"
                 value={adjustmentValue}
                 onChange={(e) => setAdjustmentValue(Number(e.target.value))}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 min="0"
                 required
               />
@@ -612,7 +608,7 @@ export function AdjustPlanModal({ isOpen, onClose, product, onSave }: AdjustPlan
             <textarea
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               rows={3}
               placeholder="Explain why this adjustment is needed..."
               required
@@ -620,7 +616,7 @@ export function AdjustPlanModal({ isOpen, onClose, product, onSave }: AdjustPlan
           </div>
 
           {/* Warning */}
-          <div className="mb-3 bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+          <div className="mb-2 bg-yellow-50 border border-yellow-200 rounded-lg p-3">
             <div className="flex items-start gap-2">
               <AlertTriangle className="h-4 w-4 text-yellow-600 flex-shrink-0 mt-0.5" />
               <p className="text-xs text-yellow-800">
@@ -631,21 +627,20 @@ export function AdjustPlanModal({ isOpen, onClose, product, onSave }: AdjustPlan
           </div>
 
           {/* Actions */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t">
-            <button
+          <div className="flex items-center justify-end gap-3 pt-3 border-t">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-6 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-6 py-2 text-white bg-purple-600 rounded-lg hover:bg-purple-700 flex items-center gap-2"
             >
-              <Save className="h-4 w-4" />
+              <Save />
               Apply Adjustment
-            </button>
+            </Button>
           </div>
         </form>
       </div>

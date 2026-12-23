@@ -1,27 +1,16 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import {
-  GitBranch,
-  Search,
-  Filter,
-  Download,
-  Plus,
-  Edit,
-  ToggleLeft,
-  ToggleRight,
-  AlertCircle,
-  CheckCircle,
-  Loader2
-} from 'lucide-react'
+import { GitBranch, Search, Filter, Plus, Edit, ToggleLeft, ToggleRight, AlertCircle, CheckCircle, Loader2 } from 'lucide-react';
 import { cpqConfigRuleService } from '@/services/cpq/cpq-orphans.service'
 import {
   RuleModal,
   ViewRuleModal,
   FilterModal
 } from '@/components/cpq/RuleModals'
-import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface ConfigurationRule {
   id: string
@@ -145,34 +134,6 @@ export default function CPQProductsRulesPage() {
     }
   }
 
-  const handleExport = () => {
-    if (filteredRules.length === 0) return
-    const data = filteredRules.map(r => ({
-      ID: r.id,
-      Name: r.name,
-      Type: r.type,
-      Condition: r.condition,
-      Action: r.action,
-      Priority: r.priority,
-      'Affected Products': r.affectedProducts,
-      Status: r.status
-    }))
-
-    const csv = [
-      Object.keys(data[0]).join(','),
-      ...data.map(row => Object.values(row).map(v =>
-        typeof v === 'string' && v.includes(',') ? `"${v}"` : v
-      ).join(','))
-    ].join('\n')
-
-    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv' })
-    const url = window.URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `configuration-rules-${new Date().toISOString().split('T')[0]}.csv`
-    a.click()
-    window.URL.revokeObjectURL(url)
-  }
 
   const handleApplyFilters = (filters: any) => {
     setAppliedFilters(filters)
@@ -247,94 +208,90 @@ export default function CPQProductsRulesPage() {
   }
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {/* Action Buttons */}
-      <div className="mb-3 flex justify-end">
+      <div className="mb-2 flex justify-end">
         <div className="flex items-center gap-3">
-          <button onClick={() => setIsFilterModalOpen(true)} className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
-            <Filter className="h-4 w-4" />
+          <Button variant="outline" onClick={() => setIsFilterModalOpen(true)}>
+            <Filter />
             Filter
-          </button>
-          <button onClick={handleExport} className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
-            <Download className="h-4 w-4" />
-            Export
-          </button>
-          <button onClick={handleAddRule} className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2">
-            <Plus className="h-4 w-4" />
+          </Button>
+          <Button onClick={handleAddRule}>
+            <Plus />
             Add Rule
-          </button>
+          </Button>
         </div>
       </div>
 
       {loading && (
-        <div className="mb-3 flex items-center gap-2 text-sm text-gray-600">
+        <div className="mb-2 flex items-center gap-2 text-sm text-gray-600">
           <Loader2 className="h-4 w-4 animate-spin" /> Loading configuration rules...
         </div>
       )}
       {actionError && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{actionError}</div>
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>
       )}
       {error && !loading && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {error}
         </div>
       )}
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total Rules</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{filteredRules.length}</p>
-              <p className="text-xs text-blue-700 mt-1">Configuration rules</p>
+              <p className="text-sm font-medium text-gray-600">Total Rules</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{filteredRules.length}</p>
+              <p className="text-xs text-gray-600 mt-1">Configuration rules</p>
             </div>
-            <GitBranch className="h-10 w-10 text-blue-600" />
+            <GitBranch className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-5 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Active Rules</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">
+              <p className="text-sm font-medium text-gray-600">Active Rules</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 {rules.filter(r => r.status === 'active').length}
               </p>
-              <p className="text-xs text-green-700 mt-1">Currently enforced</p>
+              <p className="text-xs text-gray-600 mt-1">Currently enforced</p>
             </div>
-            <CheckCircle className="h-10 w-10 text-green-600" />
+            <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-5 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">High Priority</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">
+              <p className="text-sm font-medium text-gray-600">High Priority</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 {rules.filter(r => r.priority === 1).length}
               </p>
-              <p className="text-xs text-purple-700 mt-1">Critical rules</p>
+              <p className="text-xs text-gray-600 mt-1">Critical rules</p>
             </div>
-            <AlertCircle className="h-10 w-10 text-purple-600" />
+            <AlertCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-5 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Avg Products</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">
+              <p className="text-sm font-medium text-gray-600">Avg Products</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 {rules.length > 0 ? Math.round(rules.reduce((sum, r) => sum + (Number(r.affectedProducts) || 0), 0) / (rules.length || 1)) : 0}
               </p>
-              <p className="text-xs text-orange-700 mt-1">Per rule</p>
+              <p className="text-xs text-gray-600 mt-1">Per rule</p>
             </div>
-            <GitBranch className="h-10 w-10 text-orange-600" />
+            <GitBranch className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Rule Type Filter */}
-      <div className="mb-3 flex gap-3">
+      <div className="mb-2 flex gap-3">
         <button onClick={() => handleTypeFilter(null)} className={`px-4 py-2 rounded-lg text-sm font-medium ${!selectedTypeFilter ? 'bg-blue-100 text-blue-700 border border-blue-200 hover:bg-blue-200' : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'}`}>
           All Rules ({rules.length})
         </button>
@@ -355,102 +312,91 @@ export default function CPQProductsRulesPage() {
       {/* Search Bar */}
       <div className="mb-3">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search configuration rules..."
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
       </div>
 
       {/* Rules Table */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Rule Name</th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Type</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Condition</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Action</th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Priority</th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Affected</th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Status</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
+                <th>Rule Name</th>
+                <th className="text-center">Type</th>
+                <th>Condition</th>
+                <th>Action</th>
+                <th className="text-center">Priority</th>
+                <th className="text-center">Affected</th>
+                <th className="text-center">Status</th>
+                <th className="text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody>
               {filteredRules.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-12 text-center">
-                    <GitBranch className="h-12 w-12 text-gray-400 mb-3" />
-                    <p className="text-gray-600 text-lg">No rules found</p>
-                    <p className="text-gray-500 text-sm mt-2">
+                  <td colSpan={8} className="text-center">
+                    <GitBranch className="h-5 w-5 text-gray-400 mb-3" />
+                    <p className="text-gray-600 text-base">No rules found</p>
+                    <p className="text-gray-500 mt-2">
                       {searchQuery || appliedFilters ? 'Try adjusting your search or filters' : 'Create your first configuration rule to get started'}
                     </p>
                   </td>
                 </tr>
               ) : (
                 filteredRules.map((rule) => (
-                  <tr key={rule.id} onClick={() => handleViewRule(rule)} className="hover:bg-gray-50 transition-colors cursor-pointer">
-                    <td className="px-4 py-4">
-                      <div className="text-sm font-medium text-gray-900">{rule.name}</div>
+                  <tr key={rule.id} onClick={() => handleViewRule(rule)} className="cursor-pointer">
+                    <td>
+                      <div className="font-medium text-gray-900">{rule.name}</div>
                       <div className="text-xs text-gray-500">{rule.id}</div>
                     </td>
-                    <td className="px-4 py-4 whitespace-nowrap text-center">
-                      <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border ${getTypeColor(rule.type)}`}>
+                    <td className="text-center">
+                      <span className={`px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded border ${getTypeColor(rule.type)}`}>
                         {rule.type}
                       </span>
                     </td>
-                    <td className="px-4 py-4">
+                    <td>
                       <div className="text-xs text-gray-700 max-w-xs">{rule.condition}</div>
                     </td>
-                    <td className="px-4 py-4">
+                    <td>
                       <div className="text-xs text-gray-700 max-w-xs">{rule.action}</div>
                     </td>
-                    <td className="px-4 py-4 whitespace-nowrap text-center">
-                      <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border ${getPriorityColor(rule.priority)}`}>
+                    <td className="text-center">
+                      <span className={`px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded border ${getPriorityColor(rule.priority)}`}>
                         P{rule.priority}
                       </span>
                     </td>
-                    <td className="px-4 py-4 whitespace-nowrap text-center">
-                      <span className="text-sm text-gray-700">{rule.affectedProducts} products</span>
+                    <td className="text-center">
+                      <span className="text-gray-700">{rule.affectedProducts} products</span>
                     </td>
-                    <td className="px-4 py-4 whitespace-nowrap text-center">
-                      <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border ${getStatusColor(rule.status)}`}>
+                    <td className="text-center">
+                      <span className={`px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded border ${getStatusColor(rule.status)}`}>
                         {rule.status}
                       </span>
                     </td>
-                    <td className="px-4 py-4 whitespace-nowrap text-right">
+                    <td className="text-right">
                       <div className="flex items-center justify-end gap-2">
-                        <button onClick={(e) => { e.stopPropagation(); handleEditRule(rule); }} className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" aria-label="Edit">
-                          <Edit className="h-4 w-4" />
-                        </button>
-                        <button onClick={(e) => { e.stopPropagation(); handleToggleStatus(rule); }} className="p-1.5 text-gray-600 hover:bg-gray-50 rounded-lg transition-colors" title={rule.status === 'active' ? 'Deactivate' : 'Activate'}>
+                        <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); handleEditRule(rule); }} className="h-7 w-7" aria-label="Edit">
+                          <Edit />
+                        </Button>
+                        <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); handleToggleStatus(rule); }} title={rule.status === 'active' ? 'Deactivate' : 'Activate'}>
                           {rule.status === 'active' ? <ToggleRight className="h-4 w-4 text-green-600" /> : <ToggleLeft className="h-4 w-4 text-gray-400" />}
-                        </button>
+                        </Button>
                       </div>
                     </td>
                   </tr>
                 ))
               )}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
-      </div>
-
-      {/* Rule Examples Info Box */}
-      <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-blue-900 mb-2">Rule Types:</h3>
-        <ul className="text-xs text-blue-700 space-y-1">
-          <li><strong>Compatibility:</strong> Defines which options can or cannot be selected together</li>
-          <li><strong>Dependency:</strong> Specifies that selecting one option requires another option</li>
-          <li><strong>Constraint:</strong> Sets limits on configuration values (min/max, ranges)</li>
-          <li><strong>Pricing:</strong> Applies dynamic pricing based on selections (discounts, upcharges)</li>
-        </ul>
       </div>
 
       {/* Modals */}

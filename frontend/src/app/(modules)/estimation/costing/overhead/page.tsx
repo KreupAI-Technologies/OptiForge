@@ -1,24 +1,11 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import {
-  Building,
-  Zap,
-  Wrench,
-  TrendingUp,
-  DollarSign,
-  ArrowLeft,
-  Search,
-  Filter,
-  Download,
-  PieChart,
-  Factory,
-  Truck,
-  AlertCircle
-} from 'lucide-react'
+import { Building, Zap, Wrench, TrendingUp, DollarSign, ArrowLeft, Search, Filter, PieChart, Factory, Truck, AlertCircle } from 'lucide-react';
 import { estimationOverheadCostService } from '@/services/estimation-overhead-cost.service'
-import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface OverheadCost {
   id: string
@@ -108,30 +95,6 @@ export default function OverheadCostingPage() {
     )
   })
 
-  const handleExport = () => {
-    const headers = ['Cost Name', 'Category', 'Subcategory', 'Allocation Basis', 'Budgeted', 'Actual', 'Variance', 'Allocation Rate', 'Status']
-    const rows = filteredOverheadCosts.map((c) => [
-      c.costName,
-      c.category,
-      c.subcategory,
-      c.allocationBasis,
-      c.budgetedAmount,
-      c.actualAmount,
-      c.variance,
-      c.allocationRate,
-      c.status,
-    ])
-    const csv = [headers, ...rows]
-      .map((r) => r.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
-      .join('\n')
-    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = 'overhead-costs.csv'
-    link.click()
-    URL.revokeObjectURL(url)
-  }
 
   // Aggregate category totals from the fetched overhead costs.
   const categoryTotals: CategoryTotal[] = (() => {
@@ -172,15 +135,15 @@ export default function OverheadCostingPage() {
   const getCategoryIcon = (category: string) => {
     switch (category) {
       case 'Utilities':
-        return <Zap className="h-5 w-5 text-yellow-600" />
+        return <Zap className="h-4 w-4 text-yellow-600" />
       case 'Facility':
-        return <Building className="h-5 w-5 text-blue-600" />
+        return <Building className="h-4 w-4 text-blue-600" />
       case 'Maintenance':
-        return <Wrench className="h-5 w-5 text-orange-600" />
+        return <Wrench className="h-4 w-4 text-orange-600" />
       case 'Warehousing':
-        return <Truck className="h-5 w-5 text-purple-600" />
+        return <Truck className="h-4 w-4 text-purple-600" />
       default:
-        return <Factory className="h-5 w-5 text-gray-600" />
+        return <Factory className="h-4 w-4 text-gray-600" />
     }
   }
 
@@ -193,111 +156,105 @@ export default function OverheadCostingPage() {
   const withinBudgetCount = overheadCosts.filter(c => c.status === 'within-budget').length
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-2 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="h-5 w-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Overhead Costing</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Overhead Costing</h1>
             <p className="text-sm text-gray-600 mt-1">Track and allocate manufacturing overhead costs</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={() => document.getElementById('overhead-search')?.focus()}
-            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
           >
-            <Filter className="h-4 w-4" />
+            <Filter />
             Filter
-          </button>
-          <button
-            onClick={handleExport}
-            className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2"
-          >
-            <Download className="h-4 w-4" />
-            Export
-          </button>
+          </Button>
         </div>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading overhead costs…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Budgeted Overhead</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">₹{(totalBudgeted / 10000000).toFixed(2)}Cr</p>
-              <p className="text-xs text-blue-700 mt-1">Annual budget</p>
+              <p className="text-sm font-medium text-gray-600">Budgeted Overhead</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">₹{(totalBudgeted / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xs text-gray-600 mt-1">Annual budget</p>
             </div>
-            <PieChart className="h-10 w-10 text-blue-600" />
+            <PieChart className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-5 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Actual Overhead</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">₹{(totalActual / 10000000).toFixed(2)}Cr</p>
-              <p className="text-xs text-green-700 mt-1">Current period</p>
+              <p className="text-sm font-medium text-gray-600">Actual Overhead</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">₹{(totalActual / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xs text-gray-600 mt-1">Current period</p>
             </div>
-            <DollarSign className="h-10 w-10 text-green-600" />
+            <DollarSign className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-5 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Variance</p>
-              <p className={`text-2xl font-bold mt-1 ${getVarianceColor(totalVariance)}`}>
+              <p className="text-sm font-medium text-gray-600">Variance</p>
+              <p className={`text-xl font-semibold mt-1 ${getVarianceColor(totalVariance)}`}>
                 {totalVariance > 0 ? '+' : ''}₹{(Math.abs(totalVariance) / 100000).toFixed(1)}L
               </p>
-              <p className="text-xs text-orange-700 mt-1">{totalVariancePercent > 0 ? '+' : ''}{totalVariancePercent.toFixed(1)}%</p>
+              <p className="text-xs text-gray-600 mt-1">{totalVariancePercent > 0 ? '+' : ''}{totalVariancePercent.toFixed(1)}%</p>
             </div>
-            <TrendingUp className="h-10 w-10 text-orange-600" />
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-5 border border-red-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-red-600">Over Budget Items</p>
-              <p className="text-2xl font-bold text-red-900 mt-1">{overBudgetCount}</p>
-              <p className="text-xs text-red-700 mt-1">{withinBudgetCount} within budget</p>
+              <p className="text-sm font-medium text-gray-600">Over Budget Items</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{overBudgetCount}</p>
+              <p className="text-xs text-gray-600 mt-1">{withinBudgetCount} within budget</p>
             </div>
-            <Building className="h-10 w-10 text-red-600" />
+            <Building className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Category Totals */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 mb-3">
-        <div className="p-6 border-b border-gray-200">
-          <h2 className="text-lg font-semibold text-gray-900">Overhead by Category</h2>
+      <div className="bg-white rounded-lg border border-gray-200 mb-2">
+        <div className="p-3 border-b border-gray-200">
+          <h2 className="text-base font-semibold text-gray-900">Overhead by Category</h2>
         </div>
-        <div className="p-6">
+        <div className="p-3">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
             {categoryTotals.map((cat) => (
-              <div key={cat.category} className="p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow">
-                <div className="flex items-start justify-between mb-3">
+              <div key={cat.category} className="p-3 rounded-lg border border-gray-200">
+                <div className="flex items-start justify-between mb-2">
                   <div className="flex items-center gap-2 flex-1">
                     {getCategoryIcon(cat.category)}
                     <div>
@@ -329,61 +286,61 @@ export default function OverheadCostingPage() {
       </div>
 
       {/* Overhead Details Table */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-        <div className="p-6 border-b border-gray-200">
+      <div className="bg-white rounded-lg border border-gray-200">
+        <div className="p-3 border-b border-gray-200">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-gray-900">Overhead Cost Details</h2>
+            <h2 className="text-base font-semibold text-gray-900">Overhead Cost Details</h2>
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
                 id="overhead-search"
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search overhead costs..."
-                className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Cost Item</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Category</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Allocation Basis</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Budgeted</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Actual</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Variance</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Rate</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                <th>Cost Item</th>
+                <th>Category</th>
+                <th>Allocation Basis</th>
+                <th>Budgeted</th>
+                <th>Actual</th>
+                <th>Variance</th>
+                <th>Rate</th>
+                <th>Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody>
               {filteredOverheadCosts.map((cost) => (
-                <tr key={cost.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+                <tr key={cost.id}>
+                  <td>
                     <div>
-                      <p className="font-medium text-gray-900 text-sm">{cost.costName}</p>
+                      <p className="font-medium text-gray-900">{cost.costName}</p>
                       <p className="text-xs text-gray-600 mt-1">{cost.costCode} - {cost.subcategory}</p>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm text-gray-900">{cost.category}</p>
+                  <td>
+                    <p className="text-gray-900">{cost.category}</p>
                   </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm text-gray-900">{cost.allocationBasis}</p>
+                  <td>
+                    <p className="text-gray-900">{cost.allocationBasis}</p>
                   </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm font-medium text-gray-900">₹{((Number(cost.budgetedAmount) || 0) / 1000).toFixed(0)}K</p>
+                  <td>
+                    <p className="font-medium text-gray-900">₹{((Number(cost.budgetedAmount) || 0) / 1000).toFixed(0)}K</p>
                   </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm font-medium text-gray-900">₹{((Number(cost.actualAmount) || 0) / 1000).toFixed(0)}K</p>
+                  <td>
+                    <p className="font-medium text-gray-900">₹{((Number(cost.actualAmount) || 0) / 1000).toFixed(0)}K</p>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div>
-                      <p className={`text-sm font-semibold ${getVarianceColor(cost.variance)}`}>
+                      <p className={`font-semibold ${getVarianceColor(cost.variance)}`}>
                         {cost.variance > 0 ? '+' : ''}₹{(Math.abs(cost.variance) / 1000).toFixed(0)}K
                       </p>
                       <p className={`text-xs ${getVarianceColor(cost.variance)}`}>
@@ -391,19 +348,19 @@ export default function OverheadCostingPage() {
                       </p>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm font-medium text-gray-900">₹{cost.allocationRate}</p>
+                  <td>
+                    <p className="font-medium text-gray-900">₹{cost.allocationRate}</p>
                     <p className="text-xs text-gray-600">per unit</p>
                   </td>
-                  <td className="px-3 py-2">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(cost.status)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(cost.status)}`}>
                       {(cost.status ?? '').toUpperCase().replace('-', ' ')}
                     </span>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
     </div>

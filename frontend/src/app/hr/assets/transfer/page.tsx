@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { ArrowLeftRight, User, Calendar, CheckCircle, Clock, XCircle, X } from 'lucide-react';
@@ -218,52 +219,52 @@ export default function Page() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900">Asset Transfers</h1>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Asset Transfers</h1>
         <p className="text-sm text-gray-600 mt-1">Manage asset transfers between employees</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading transfers…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-          <p className="text-sm font-medium text-blue-600">Total Transfers</p>
-          <p className="text-2xl font-bold text-blue-900 mt-1">{stats.total}</p>
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Total Transfers</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
         </div>
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
-          <p className="text-sm font-medium text-yellow-600">Pending</p>
-          <p className="text-2xl font-bold text-yellow-900 mt-1">{stats.pending}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Pending</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.pending}</p>
         </div>
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-          <p className="text-sm font-medium text-blue-600">Approved</p>
-          <p className="text-2xl font-bold text-blue-900 mt-1">{stats.approved}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Approved</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.approved}</p>
         </div>
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
-          <p className="text-sm font-medium text-purple-600">In Transit</p>
-          <p className="text-2xl font-bold text-purple-900 mt-1">{stats.inTransit}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">In Transit</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.inTransit}</p>
         </div>
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
-          <p className="text-sm font-medium text-green-600">Completed</p>
-          <p className="text-2xl font-bold text-green-900 mt-1">{stats.completed}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Completed</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.completed}</p>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-            <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Status</option>
               <option value="pending">Pending</option>
               <option value="approved">Approved</option>
@@ -274,7 +275,7 @@ export default function Page() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>
-            <select value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Departments</option>
               <option value="Sales">Sales</option>
               <option value="IT">IT</option>
@@ -285,29 +286,29 @@ export default function Page() {
             </select>
           </div>
           <div className="flex items-end">
-            <button onClick={() => setShowForm(true)} className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
+            <Button onClick={() => setShowForm(true)} className="w-full">
               Initiate Transfer
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       <div className="space-y-2">
         {filteredTransfers.map(transfer => (
-          <div key={transfer.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div key={transfer.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
-                  <div className="h-12 w-12 bg-purple-50 rounded-lg flex items-center justify-center">
-                    <ArrowLeftRight className="h-6 w-6 text-purple-600" />
+                  <div className="flex-shrink-0 text-gray-400">
+                    <ArrowLeftRight className="h-4 w-4" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-gray-900">{transfer.assetType}</h3>
+                    <h3 className="text-sm font-semibold text-gray-900">{transfer.assetType}</h3>
                     <p className="text-sm text-gray-600">{transfer.assetTag} • {transfer.transferId}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[transfer.status]}`}>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[transfer.status]}`}>
                     {(transfer.status ?? '').split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
                   </span>
                   <span className="px-2 py-1 text-xs font-semibold rounded bg-gray-100 text-gray-700">
@@ -320,15 +321,15 @@ export default function Page() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-2 py-4 border-y border-gray-200">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2 py-3 border-y border-gray-200">
               <div className="bg-red-50 rounded-lg p-3 border border-red-200">
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="h-8 w-8 bg-red-100 rounded-lg flex items-center justify-center">
-                    <User className="h-5 w-5 text-red-600" />
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="flex-shrink-0 text-gray-400">
+                    <User className="h-4 w-4" />
                   </div>
-                  <p className="text-xs text-red-600 uppercase font-medium">From</p>
+                  <p className="text-xs text-red-600 font-medium">From</p>
                 </div>
-                <p className="text-sm font-bold text-gray-900 mb-1">{transfer.fromEmployee}</p>
+                <p className="text-sm font-semibold text-gray-900 mb-1">{transfer.fromEmployee}</p>
                 <p className="text-xs text-gray-600 mb-2">{transfer.fromEmployeeCode} • {transfer.fromDepartment}</p>
                 <p className="text-xs text-gray-600 flex items-center gap-1">
                   <svg className="h-3 w-3" fill="currentColor" viewBox="0 0 20 20">
@@ -339,13 +340,13 @@ export default function Page() {
               </div>
 
               <div className="bg-green-50 rounded-lg p-3 border border-green-200">
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="h-8 w-8 bg-green-100 rounded-lg flex items-center justify-center">
-                    <User className="h-5 w-5 text-green-600" />
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="flex-shrink-0 text-gray-400">
+                    <User className="h-4 w-4" />
                   </div>
-                  <p className="text-xs text-green-600 uppercase font-medium">To</p>
+                  <p className="text-xs text-green-600 font-medium">To</p>
                 </div>
-                <p className="text-sm font-bold text-gray-900 mb-1">{transfer.toEmployee}</p>
+                <p className="text-sm font-semibold text-gray-900 mb-1">{transfer.toEmployee}</p>
                 <p className="text-xs text-gray-600 mb-2">{transfer.toEmployeeCode} • {transfer.toDepartment}</p>
                 <p className="text-xs text-gray-600 flex items-center gap-1">
                   <svg className="h-3 w-3" fill="currentColor" viewBox="0 0 20 20">
@@ -358,11 +359,11 @@ export default function Page() {
 
             <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mb-2">
               <div className="bg-gray-50 rounded-lg p-3">
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Initiated By</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Initiated By</p>
                 <p className="text-sm font-semibold text-gray-900">{transfer.initiatedBy}</p>
               </div>
               <div className="bg-gray-50 rounded-lg p-3">
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1 flex items-center gap-1">
+                <p className="text-xs text-gray-500 font-medium mb-1 flex items-center gap-1 capitalize">
                   <Calendar className="h-3 w-3" />
                   Initiated Date
                 </p>
@@ -372,7 +373,7 @@ export default function Page() {
               </div>
               {transfer.completionDate && (
                 <div className="bg-gray-50 rounded-lg p-3">
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Completion Date</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Completion Date</p>
                   <p className="text-sm font-semibold text-gray-900">
                     {dateText(transfer.completionDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </p>
@@ -384,7 +385,7 @@ export default function Page() {
               <div className="bg-blue-50 rounded-lg p-3 mb-2 border border-blue-200">
                 <div className="flex items-center gap-2 mb-1">
                   <CheckCircle className="h-4 w-4 text-blue-600" />
-                  <p className="text-xs text-blue-700 uppercase font-medium">Approved</p>
+                  <p className="text-xs text-blue-700 font-medium">Approved</p>
                 </div>
                 <p className="text-sm text-blue-900">
                   Approved by {transfer.approvedBy} on {dateText(transfer.approvalDate!, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
@@ -396,7 +397,7 @@ export default function Page() {
               <div className="bg-purple-50 rounded-lg p-3 mb-2 border border-purple-200">
                 <div className="flex items-center gap-2 mb-1">
                   <Clock className="h-4 w-4 text-purple-600" />
-                  <p className="text-xs text-purple-700 uppercase font-medium">In Transit</p>
+                  <p className="text-xs text-purple-700 font-medium">In Transit</p>
                 </div>
                 <p className="text-sm text-purple-900">
                   Asset is currently being transferred from {transfer.fromLocation} to {transfer.toLocation}.
@@ -408,7 +409,7 @@ export default function Page() {
               <div className="bg-green-50 rounded-lg p-3 mb-2 border border-green-200">
                 <div className="flex items-center gap-2 mb-1">
                   <CheckCircle className="h-4 w-4 text-green-600" />
-                  <p className="text-xs text-green-700 uppercase font-medium">Transfer Completed</p>
+                  <p className="text-xs text-green-700 font-medium">Transfer Completed</p>
                 </div>
                 <p className="text-sm text-green-900 mb-2">{transfer.handoverNotes}</p>
                 {transfer.completionDate && (
@@ -423,7 +424,7 @@ export default function Page() {
               <div className="bg-gray-50 rounded-lg p-3 mb-2 border border-gray-200">
                 <div className="flex items-center gap-2 mb-1">
                   <XCircle className="h-4 w-4 text-gray-600" />
-                  <p className="text-xs text-gray-700 uppercase font-medium">Transfer Cancelled</p>
+                  <p className="text-xs text-gray-700 font-medium">Transfer Cancelled</p>
                 </div>
                 <p className="text-sm text-gray-900">This transfer request has been cancelled.</p>
               </div>
@@ -433,35 +434,35 @@ export default function Page() {
               <div className="bg-yellow-50 rounded-lg p-3 mb-2 border border-yellow-200">
                 <div className="flex items-center gap-2 mb-1">
                   <Clock className="h-4 w-4 text-yellow-600" />
-                  <p className="text-xs text-yellow-700 uppercase font-medium">Awaiting Approval</p>
+                  <p className="text-xs text-yellow-700 font-medium">Awaiting Approval</p>
                 </div>
                 <p className="text-sm text-yellow-900">This transfer is pending approval from IT department.</p>
               </div>
             )}
 
             <div className="flex gap-2">
-              <button onClick={() => setDetailTransfer(transfer)} className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">
+              <Button variant="outline" onClick={() => setDetailTransfer(transfer)}>
                 View Details
-              </button>
+              </Button>
               {transfer.status === 'pending' && (
                 <>
-                  <button onClick={() => applyTransition(transfer, { status: 'approved', approvalDate: new Date().toISOString().slice(0, 10) })} disabled={transitioningId === transfer.id} className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium text-sm disabled:opacity-50">
+                  <Button onClick={() => applyTransition(transfer, { status: 'approved', approvalDate: new Date().toISOString().slice(0, 10) })} disabled={transitioningId === transfer.id}>
                     Approve Transfer
-                  </button>
-                  <button onClick={() => applyTransition(transfer, { status: 'cancelled' })} disabled={transitioningId === transfer.id} className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium text-sm disabled:opacity-50">
+                  </Button>
+                  <Button variant="destructive" onClick={() => applyTransition(transfer, { status: 'cancelled' })} disabled={transitioningId === transfer.id}>
                     Cancel
-                  </button>
+                  </Button>
                 </>
               )}
               {transfer.status === 'approved' && (
-                <button onClick={() => applyTransition(transfer, { status: 'in_transit' })} disabled={transitioningId === transfer.id} className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium text-sm disabled:opacity-50">
+                <Button onClick={() => applyTransition(transfer, { status: 'in_transit' })} disabled={transitioningId === transfer.id}>
                   Mark In Transit
-                </button>
+                </Button>
               )}
               {transfer.status === 'in_transit' && (
-                <button onClick={() => applyTransition(transfer, { status: 'completed', completionDate: new Date().toISOString().slice(0, 10) })} disabled={transitioningId === transfer.id} className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium text-sm disabled:opacity-50">
+                <Button onClick={() => applyTransition(transfer, { status: 'completed', completionDate: new Date().toISOString().slice(0, 10) })} disabled={transitioningId === transfer.id}>
                   Complete Transfer
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -469,114 +470,114 @@ export default function Page() {
       </div>
 
       {detailTransfer && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between px-5 py-4 bg-gradient-to-r from-purple-600 to-purple-700 rounded-t-xl">
-              <h2 className="text-lg font-bold text-white">Transfer Details</h2>
-              <button onClick={() => setDetailTransfer(null)} className="text-white hover:text-purple-100">
-                <X className="h-5 w-5" />
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between px-3 py-3 rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
+              <h2 className="text-base font-semibold text-gray-900">Transfer Details</h2>
+              <button onClick={() => setDetailTransfer(null)} className="text-gray-900 hover:text-gray-600">
+                <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="p-5">
-              <div className="grid grid-cols-2 gap-3 text-sm">
+            <div className="p-3">
+              <div className="grid grid-cols-2 gap-2 text-sm">
                 <div>
-                  <p className="text-xs text-gray-500 uppercase">Asset Type</p>
+                  <p className="text-xs text-gray-500">Asset Type</p>
                   <p className="font-medium text-gray-900">{detailTransfer.assetType}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase">Asset Tag</p>
+                  <p className="text-xs text-gray-500">Asset Tag</p>
                   <p className="font-medium text-gray-900">{detailTransfer.assetTag}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase">Transfer ID</p>
+                  <p className="text-xs text-gray-500">Transfer ID</p>
                   <p className="font-medium text-gray-900">{detailTransfer.transferId}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase">Status</p>
+                  <p className="text-xs text-gray-500">Status</p>
                   <p className="font-medium text-gray-900">
                     {(detailTransfer.status ?? '').split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase">From Employee</p>
+                  <p className="text-xs text-gray-500">From Employee</p>
                   <p className="font-medium text-gray-900">{detailTransfer.fromEmployee}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase">To Employee</p>
+                  <p className="text-xs text-gray-500">To Employee</p>
                   <p className="font-medium text-gray-900">{detailTransfer.toEmployee}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase">From Department</p>
+                  <p className="text-xs text-gray-500">From Department</p>
                   <p className="font-medium text-gray-900">{detailTransfer.fromDepartment}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase">To Department</p>
+                  <p className="text-xs text-gray-500">To Department</p>
                   <p className="font-medium text-gray-900">{detailTransfer.toDepartment}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase">From Location</p>
+                  <p className="text-xs text-gray-500">From Location</p>
                   <p className="font-medium text-gray-900">{detailTransfer.fromLocation}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase">To Location</p>
+                  <p className="text-xs text-gray-500">To Location</p>
                   <p className="font-medium text-gray-900">{detailTransfer.toLocation}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase">Transfer Reason</p>
+                  <p className="text-xs text-gray-500">Transfer Reason</p>
                   <p className="font-medium text-gray-900">{reasonLabels[detailTransfer.transferReason]}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase">Initiated By</p>
+                  <p className="text-xs text-gray-500">Initiated By</p>
                   <p className="font-medium text-gray-900">{detailTransfer.initiatedBy}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase">Condition</p>
+                  <p className="text-xs text-gray-500">Condition</p>
                   <p className="font-medium text-gray-900">
                     {(detailTransfer.condition ?? '').charAt(0).toUpperCase() + (detailTransfer.condition ?? '').slice(1)}
                   </p>
                 </div>
                 {detailTransfer.handoverNotes && (
                   <div className="col-span-2">
-                    <p className="text-xs text-gray-500 uppercase">Handover Notes</p>
+                    <p className="text-xs text-gray-500">Handover Notes</p>
                     <p className="font-medium text-gray-900">{detailTransfer.handoverNotes}</p>
                   </div>
                 )}
               </div>
-              <button onClick={() => setDetailTransfer(null)} className="w-full mt-5 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 font-medium text-sm">
+              <Button variant="outline" onClick={() => setDetailTransfer(null)} className="w-full mt-3">
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         </div>
       )}
 
       {showForm && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between px-5 py-4 bg-gradient-to-r from-blue-600 to-blue-700 rounded-t-xl">
-              <h2 className="text-lg font-bold text-white">Initiate Asset Transfer</h2>
-              <button onClick={() => setShowForm(false)} className="text-white hover:text-blue-100">
-                <X className="h-5 w-5" />
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between px-3 py-3 rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
+              <h2 className="text-base font-semibold text-gray-900">Initiate Asset Transfer</h2>
+              <button onClick={() => setShowForm(false)} className="text-gray-900 hover:text-gray-600">
+                <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="p-5">
+            <div className="p-3">
               {submitError && (
-                <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                   {submitError}
                 </div>
               )}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Asset Tag</label>
-                  <input value={form.assetTag} onChange={(e) => setForm({ ...form, assetTag: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input value={form.assetTag} onChange={(e) => setForm({ ...form, assetTag: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Asset Type</label>
-                  <input value={form.assetType} onChange={(e) => setForm({ ...form, assetType: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input value={form.assetType} onChange={(e) => setForm({ ...form, assetType: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Asset Category</label>
-                  <select value={form.assetCategory} onChange={(e) => setForm({ ...form, assetCategory: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <select value={form.assetCategory} onChange={(e) => setForm({ ...form, assetCategory: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                     <option value="laptop">Laptop</option>
                     <option value="desktop">Desktop</option>
                     <option value="mobile">Mobile</option>
@@ -589,7 +590,7 @@ export default function Page() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Transfer Reason</label>
-                  <select value={form.transferReason} onChange={(e) => setForm({ ...form, transferReason: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <select value={form.transferReason} onChange={(e) => setForm({ ...form, transferReason: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                     <option value="department_transfer">Department Transfer</option>
                     <option value="replacement">Replacement</option>
                     <option value="location_change">Location Change</option>
@@ -600,56 +601,56 @@ export default function Page() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">From Employee</label>
-                  <input value={form.fromEmployee} onChange={(e) => setForm({ ...form, fromEmployee: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input value={form.fromEmployee} onChange={(e) => setForm({ ...form, fromEmployee: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">From Employee Code</label>
-                  <input value={form.fromEmployeeCode} onChange={(e) => setForm({ ...form, fromEmployeeCode: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input value={form.fromEmployeeCode} onChange={(e) => setForm({ ...form, fromEmployeeCode: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">From Department</label>
-                  <input value={form.fromDepartment} onChange={(e) => setForm({ ...form, fromDepartment: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input value={form.fromDepartment} onChange={(e) => setForm({ ...form, fromDepartment: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">From Location</label>
-                  <input value={form.fromLocation} onChange={(e) => setForm({ ...form, fromLocation: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input value={form.fromLocation} onChange={(e) => setForm({ ...form, fromLocation: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">To Employee</label>
-                  <input value={form.toEmployee} onChange={(e) => setForm({ ...form, toEmployee: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input value={form.toEmployee} onChange={(e) => setForm({ ...form, toEmployee: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">To Employee Code</label>
-                  <input value={form.toEmployeeCode} onChange={(e) => setForm({ ...form, toEmployeeCode: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input value={form.toEmployeeCode} onChange={(e) => setForm({ ...form, toEmployeeCode: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">To Department</label>
-                  <input value={form.toDepartment} onChange={(e) => setForm({ ...form, toDepartment: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input value={form.toDepartment} onChange={(e) => setForm({ ...form, toDepartment: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">To Location</label>
-                  <input value={form.toLocation} onChange={(e) => setForm({ ...form, toLocation: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input value={form.toLocation} onChange={(e) => setForm({ ...form, toLocation: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Initiated By</label>
-                  <input value={form.initiatedBy} onChange={(e) => setForm({ ...form, initiatedBy: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <input value={form.initiatedBy} onChange={(e) => setForm({ ...form, initiatedBy: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Condition</label>
-                  <select value={form.condition} onChange={(e) => setForm({ ...form, condition: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <select value={form.condition} onChange={(e) => setForm({ ...form, condition: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                     <option value="excellent">Excellent</option>
                     <option value="good">Good</option>
                     <option value="fair">Fair</option>
                   </select>
                 </div>
               </div>
-              <div className="flex gap-2 mt-5">
-                <button onClick={handleSubmit} disabled={isSubmitting} className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm disabled:opacity-60">
+              <div className="flex gap-2 mt-3">
+                <Button onClick={handleSubmit} disabled={isSubmitting} className="flex-1">
                   {isSubmitting ? 'Creating…' : 'Create Transfer'}
-                </button>
-                <button onClick={() => setShowForm(false)} className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 font-medium text-sm">
+                </Button>
+                <Button variant="outline" onClick={() => setShowForm(false)}>
                   Cancel
-                </button>
+                </Button>
               </div>
             </div>
           </div>

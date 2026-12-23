@@ -138,14 +138,14 @@ export default function ProjectNotifyPanel({
 
     if (loading) {
         return (
-            <div className="flex items-center gap-2 text-gray-500 py-8">
+            <div className="flex items-center gap-2 text-gray-500 py-6">
                 <Loader2 className="h-4 w-4 animate-spin" /> Loading recipients and shipments…
             </div>
         );
     }
 
     return (
-        <div className="space-y-4">
+        <div className="space-y-3">
             {loadError && <p className="text-sm text-red-600">{loadError}</p>}
 
             <Card>
@@ -218,14 +218,14 @@ export default function ProjectNotifyPanel({
                             value={extraName}
                             onChange={(e) => setExtraName(e.target.value)}
                             placeholder="Name"
-                            className="px-3 py-2 border rounded-lg text-sm flex-1 min-w-[8rem]"
+                            className="h-8 flex-1 min-w-[8rem] rounded border border-gray-300 px-2 text-sm"
                         />
                         <input
                             value={extraEmail}
                             onChange={(e) => setExtraEmail(e.target.value)}
                             placeholder="Email"
                             type="email"
-                            className="px-3 py-2 border rounded-lg text-sm flex-1 min-w-[12rem]"
+                            className="h-8 flex-1 min-w-[12rem] rounded border border-gray-300 px-2 text-sm"
                         />
                         <Button type="button" variant="outline" onClick={addRecipient} disabled={!EMAIL.test(extraEmail.trim())}>
                             <Plus className="h-4 w-4 mr-1" /> Add
@@ -242,13 +242,13 @@ export default function ProjectNotifyPanel({
                     <input
                         value={subject}
                         onChange={(e) => setSubject(e.target.value)}
-                        className="w-full px-3 py-2 border rounded-lg text-sm font-medium"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                     <textarea
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}
                         rows={12}
-                        className="w-full px-3 py-2 border rounded-lg text-sm font-mono"
+                        className="py-1.5 w-full font-mono rounded border border-gray-300 px-2 text-sm"
                     />
                 </CardContent>
             </Card>
@@ -256,7 +256,7 @@ export default function ProjectNotifyPanel({
             {sendError && <p className="text-sm text-red-600">{sendError}</p>}
             {results && (
                 <Card className={results.status === 'sent' ? 'border-green-300' : 'border-yellow-300'}>
-                    <CardContent className="pt-4 space-y-1 text-sm">
+                    <CardContent className="pt-3 space-y-1 text-sm">
                         {(results.list ?? []).map((r, i) => (
                             <div key={i} className="flex items-center gap-2">
                                 {r.delivered ? <CheckCircle2 className="h-4 w-4 text-green-600" /> : <XCircle className="h-4 w-4 text-red-600" />}

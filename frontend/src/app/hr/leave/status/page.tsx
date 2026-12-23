@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText, timeText } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
 import { Clock, Search, Filter, X, Calendar, CheckCircle, XCircle, AlertCircle, FileText, Download, Trash2 } from 'lucide-react';
@@ -115,8 +116,7 @@ export default function LeaveStatusPage() {
     return transactions.filter(transaction => {
       const matchesSearch =
         (transaction.leaveTypeName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (transaction.reason ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (transaction.id ?? '').toLowerCase().includes(searchTerm.toLowerCase());
+        (transaction.reason ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesStatus = filterStatus === 'all' || transaction.status === filterStatus;
       const matchesLeaveType = filterLeaveType === 'all' || transaction.leaveTypeCode === filterLeaveType;
@@ -135,22 +135,12 @@ export default function LeaveStatusPage() {
   // Table columns
   const columns: Column<LeaveTransaction>[] = [
     {
-      id: 'applicationId',
-      header: 'Application ID',
-      accessor: 'id',
-      sortable: true,
-      render: (value) => (
-        <span className="font-mono text-xs font-semibold text-blue-600">{value}</span>
-      )
-    },
-    {
       id: 'leaveType',
       header: 'Leave Type',
       accessor: 'leaveTypeName',
       sortable: true,
       render: (value, row) => (
         <div className="flex items-center gap-2">
-          <span className="text-xl">{row.leaveTypeIcon}</span>
           <div>
             <div className="font-medium text-gray-900">{value}</div>
             <div className="text-xs text-gray-500 font-mono">{row.leaveTypeCode}</div>
@@ -304,16 +294,15 @@ export default function LeaveStatusPage() {
       await LeaveService.withdrawLeave(id);
       await reload();
     } catch {
-      setActionError(`Failed to withdraw application ${id}. Please try again.`);
+      setActionError(`The application was not withdrawn. Try again.`);
     } finally {
       setWithdrawingId(null);
     }
   };
 
   const handleDownloadReport = () => {
-    const header = ['Application ID', 'Leave Type', 'From', 'To', 'Days', 'Status', 'Applied On'];
+    const header = ['Leave Type', 'From', 'To', 'Days', 'Status', 'Applied On'];
     const rows = filteredData.map((t) => [
-      t.id,
       t.leaveTypeName,
       t.fromDate,
       t.toDate,
@@ -334,40 +323,39 @@ export default function LeaveStatusPage() {
   };
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Clock className="w-7 h-7 text-purple-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             Leave Application Status
           </h1>
           <p className="text-gray-600 mt-1">Track and manage your leave application status</p>
         </div>
         <div className="flex items-center gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={handleDownloadReport}
-            className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
           >
-            <Download className="w-4 h-4" />
+            <Download />
             <span>Download Report</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Loading / Error Banners */}
       {isLoading && (
-        <div className="bg-blue-50 border border-blue-200 text-blue-800 rounded-lg px-4 py-2 text-sm">
+        <div className="bg-blue-50 border border-blue-200 text-blue-800 rounded-lg px-3 py-2 text-sm">
           Loading leave applications…
         </div>
       )}
       {loadError && (
-        <div className="bg-red-50 border border-red-200 text-red-800 rounded-lg px-4 py-2 text-sm">
+        <div className="bg-red-50 border border-red-200 text-red-800 rounded-lg px-3 py-2 text-sm">
           {loadError}
         </div>
       )}
       {actionError && (
-        <div className="bg-red-50 border border-red-200 text-red-800 rounded-lg px-4 py-2 text-sm">
+        <div className="bg-red-50 border border-red-200 text-red-800 rounded-lg px-3 py-2 text-sm">
           {actionError}
         </div>
       )}
@@ -377,45 +365,45 @@ export default function LeaveStatusPage() {
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <div className="text-sm text-gray-600">Total Applications</div>
-            <FileText className="w-5 h-5 text-gray-400" />
+            <FileText className="w-4 h-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-gray-900">{totalApplications}</div>
+          <div className="text-xl font-semibold text-gray-900">{totalApplications}</div>
           <div className="text-xs text-gray-500 mt-1">all time</div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg border border-yellow-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <div className="text-sm text-yellow-700 font-medium">Pending</div>
-            <Clock className="w-5 h-5 text-yellow-600" />
+            <div className="text-sm text-gray-600 font-medium">Pending</div>
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-yellow-900">{pendingCount}</div>
-          <div className="text-xs text-yellow-600 mt-1">awaiting approval</div>
+          <div className="text-xl font-semibold text-gray-900">{pendingCount}</div>
+          <div className="text-xs text-gray-600 mt-1">awaiting approval</div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg border border-green-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <div className="text-sm text-green-700 font-medium">Approved</div>
-            <CheckCircle className="w-5 h-5 text-green-600" />
+            <div className="text-sm text-gray-600 font-medium">Approved</div>
+            <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-green-900">{approvedCount}</div>
-          <div className="text-xs text-green-600 mt-1">confirmed</div>
+          <div className="text-xl font-semibold text-gray-900">{approvedCount}</div>
+          <div className="text-xs text-gray-600 mt-1">confirmed</div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg border border-red-200 p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <div className="text-sm text-red-700 font-medium">Rejected</div>
-            <XCircle className="w-5 h-5 text-red-600" />
+            <div className="text-sm text-gray-600 font-medium">Rejected</div>
+            <XCircle className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-red-900">{rejectedCount}</div>
-          <div className="text-xs text-red-600 mt-1">declined</div>
+          <div className="text-xl font-semibold text-gray-900">{rejectedCount}</div>
+          <div className="text-xs text-gray-600 mt-1">declined</div>
         </div>
 
-        <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <div className="text-sm text-gray-700 font-medium">Withdrawn</div>
-            <Trash2 className="w-5 h-5 text-gray-600" />
+            <Trash2 className="w-4 h-4 text-gray-600" />
           </div>
-          <div className="text-2xl font-bold text-gray-900">{withdrawnCount}</div>
+          <div className="text-xl font-semibold text-gray-900">{withdrawnCount}</div>
           <div className="text-xs text-gray-600 mt-1">cancelled</div>
         </div>
       </div>
@@ -424,13 +412,13 @@ export default function LeaveStatusPage() {
       <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="flex items-center gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search by application ID, leave type, or reason..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <button
@@ -442,7 +430,7 @@ export default function LeaveStatusPage() {
             <Filter className="w-4 h-4" />
             <span>Filters</span>
             {activeFilterCount > 0 && (
-              <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-blue-600 rounded-full">
+              <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-semibold text-white bg-blue-600 rounded-full">
                 {activeFilterCount}
               </span>
             )}
@@ -460,7 +448,7 @@ export default function LeaveStatusPage() {
 
         {/* Filter Panel */}
         {showFilters && (
-          <div className="mt-4 pt-4 border-t border-gray-200 grid grid-cols-1 md:grid-cols-2 gap-2">
+          <div className="mt-3 pt-3 border-t border-gray-200 grid grid-cols-1 md:grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Status
@@ -468,7 +456,7 @@ export default function LeaveStatusPage() {
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Status</option>
                 <option value="pending">Pending</option>
@@ -484,7 +472,7 @@ export default function LeaveStatusPage() {
               <select
                 value={filterLeaveType}
                 onChange={(e) => setFilterLeaveType(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Leave Types</option>
                 {leaveTypes.map(type => (
@@ -516,30 +504,25 @@ export default function LeaveStatusPage() {
 
       {/* Details Modal */}
       {showDetailsModal && selectedTransaction && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
           <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="p-6 border-b border-gray-200 flex items-center justify-between">
-              <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-                <FileText className="w-6 h-6 text-purple-600" />
+            <div className="p-3 border-b border-gray-200 flex items-center justify-between">
+              <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
                 Leave Application Details
               </h2>
               <button
                 onClick={() => setShowDetailsModal(false)}
                 className="text-gray-400 hover:text-gray-600"
               >
-                <X className="w-6 h-6" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-6 space-y-3">
+            <div className="p-3 space-y-2">
               {/* Application Info */}
               <div>
-                <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-3">Application Information</h3>
+                <h3 className="text-sm font-semibold text-gray-700 mb-2">Application Information</h3>
                 <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <div className="text-xs text-gray-500 mb-1">Application ID</div>
-                    <div className="font-mono text-sm font-semibold text-blue-600">{selectedTransaction.id}</div>
-                  </div>
                   <div>
                     <div className="text-xs text-gray-500 mb-1">Status</div>
                     <StatusBadge status={selectedTransaction.status} />
@@ -547,7 +530,6 @@ export default function LeaveStatusPage() {
                   <div>
                     <div className="text-xs text-gray-500 mb-1">Leave Type</div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xl">{selectedTransaction.leaveTypeIcon}</span>
                       <span className="text-sm font-medium">{selectedTransaction.leaveTypeName}</span>
                     </div>
                   </div>
@@ -560,7 +542,7 @@ export default function LeaveStatusPage() {
 
               {/* Leave Period */}
               <div>
-                <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-3">Leave Period</h3>
+                <h3 className="text-sm font-semibold text-gray-700 mb-2">Leave Period</h3>
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
                   <div className="flex items-center justify-between">
                     <div>
@@ -571,7 +553,7 @@ export default function LeaveStatusPage() {
                         })}
                       </div>
                     </div>
-                    <Calendar className="w-5 h-5 text-blue-600" />
+                    <Calendar className="w-4 h-4 text-blue-600" />
                     <div>
                       <div className="text-xs text-blue-600 mb-1">To</div>
                       <div className="text-sm font-semibold text-blue-900">
@@ -591,7 +573,7 @@ export default function LeaveStatusPage() {
 
               {/* Reason */}
               <div>
-                <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-3">Reason</h3>
+                <h3 className="text-sm font-semibold text-gray-700 mb-2">Reason</h3>
                 <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
                   <p className="text-sm text-gray-700">{selectedTransaction.reason}</p>
                 </div>
@@ -600,15 +582,15 @@ export default function LeaveStatusPage() {
               {/* Emergency Contact */}
               {selectedTransaction.emergencyContact && (
                 <div>
-                  <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-3">Emergency Contact</h3>
+                  <h3 className="text-sm font-semibold text-gray-700 mb-2">Emergency Contact</h3>
                   <div className="text-sm text-gray-900 font-mono">{selectedTransaction.emergencyContact}</div>
                 </div>
               )}
 
               {/* Timeline */}
               <div>
-                <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-3">Timeline</h3>
-                <div className="space-y-3">
+                <h3 className="text-sm font-semibold text-gray-700 mb-2">Timeline</h3>
+                <div className="space-y-2">
                   <div className="flex items-start gap-3">
                     <div className="w-2 h-2 rounded-full bg-blue-600 mt-1.5"></div>
                     <div className="flex-1">
@@ -673,34 +655,34 @@ export default function LeaveStatusPage() {
               {/* Attachment */}
               {selectedTransaction.hasAttachment && (
                 <div>
-                  <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-3">Attachments</h3>
+                  <h3 className="text-sm font-semibold text-gray-700 mb-2">Attachments</h3>
                   <div className="flex items-center gap-3 p-3 bg-gray-50 border border-gray-200 rounded-lg">
-                    <FileText className="w-5 h-5 text-gray-600" />
+                    <FileText className="w-4 h-4 text-gray-600" />
                     <div className="flex-1 text-sm text-gray-700">A supporting document is attached; open the application to view it.</div>
                   </div>
                 </div>
               )}
             </div>
 
-            <div className="p-6 border-t border-gray-200 flex items-center justify-end gap-3">
+            <div className="p-3 border-t border-gray-200 flex items-center justify-end gap-3">
               {selectedTransaction.status === 'pending' && (
-                <button
+                <Button
+                  variant="destructive"
                   disabled={withdrawingId === selectedTransaction.id}
                   onClick={async () => {
                     await handleWithdraw(selectedTransaction.id);
                     setShowDetailsModal(false);
                   }}
-                  className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50"
                 >
                   {withdrawingId === selectedTransaction.id ? 'Withdrawing…' : 'Withdraw Application'}
-                </button>
+                </Button>
               )}
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setShowDetailsModal(false)}
-                className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
               >
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -709,7 +691,7 @@ export default function LeaveStatusPage() {
       {/* Information Panel */}
       <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
         <h3 className="font-semibold text-purple-900 mb-2 flex items-center gap-2">
-          <AlertCircle className="w-5 h-5" />
+          <AlertCircle className="w-4 h-4" />
           Application Status Information
         </h3>
         <ul className="text-sm text-purple-800 space-y-1 ml-7">

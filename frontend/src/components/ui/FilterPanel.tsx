@@ -1,5 +1,6 @@
-import React, { ReactNode, useState } from 'react';
-import { Filter, X, ChevronDown, ChevronUp } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import React, { useState } from 'react';
+import { Filter, ChevronDown, ChevronUp } from 'lucide-react';
 
 export interface FilterOption {
   label: string;
@@ -63,9 +64,10 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
     return (
       <div key={group.id} className="border-b border-gray-200 last:border-b-0">
         {/* Group Header */}
-        <button
+        <Button
+          variant="ghost"
           onClick={() => toggleGroup(group.id)}
-          className="w-full flex items-center justify-between p-3 hover:bg-gray-50 transition-colors"
+          className="w-full justify-between"
         >
           <span className="text-sm font-medium text-gray-900">{group.label}</span>
           {isGroupExpanded ? (
@@ -73,11 +75,11 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
           ) : (
             <ChevronDown className="w-4 h-4 text-gray-500" />
           )}
-        </button>
+        </Button>
 
         {/* Group Content */}
         {isGroupExpanded && (
-          <div className="px-4 pb-4">
+          <div className="px-3 pb-3">
             {group.type === 'checkbox' && group.options && (
               <div className="space-y-2">
                 {(group.options ?? []).map((option) => {
@@ -100,7 +102,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                             : currentValues.filter((v: any) => v !== option.value);
                           onFilterChange(group.id, newValues);
                         }}
-                        className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                        className="rounded border-gray-300 text-blue-600"
                       />
                       <span className="text-sm text-gray-700 group-hover:text-gray-900">
                         {option.label}
@@ -126,7 +128,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                       name={group.id}
                       checked={activeFilters[group.id] === option.value}
                       onChange={() => onFilterChange(group.id, option.value)}
-                      className="border-gray-300 text-blue-600 focus:ring-blue-500"
+                      className="border-gray-300 text-blue-600"
                     />
                     <span className="text-sm text-gray-700 group-hover:text-gray-900">
                       {option.label}
@@ -143,7 +145,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
               <select
                 value={activeFilters[group.id] || ''}
                 onChange={(e) => onFilterChange(group.id, e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">{group.placeholder || 'Select...'}</option>
                 {(group.options ?? []).map((option) => (
@@ -160,7 +162,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                 value={activeFilters[group.id] || ''}
                 onChange={(e) => onFilterChange(group.id, e.target.value)}
                 placeholder={group.placeholder || 'Search...'}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             )}
 
@@ -175,7 +177,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                       start: e.target.value
                     })
                   }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Start date"
                 />
                 <input
@@ -187,7 +189,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                       end: e.target.value
                     })
                   }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="End date"
                 />
               </div>
@@ -199,14 +201,14 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
   };
 
   return (
-    <div className={`bg-white rounded-lg shadow-sm border border-gray-200 ${className}`}>
+    <div className={`bg-white rounded-lg border border-gray-200 ${className}`}>
       {/* Header */}
       <div className="flex items-center justify-between p-3 border-b border-gray-200">
         <div className="flex items-center gap-2">
-          <Filter className="w-5 h-5 text-gray-600" />
-          <h3 className="text-base font-semibold text-gray-900">Filters</h3>
+          <Filter className="w-4 h-4 text-gray-600" />
+          <h3 className="text-sm font-semibold text-gray-900">Filters</h3>
           {activeFilterCount > 0 && (
-            <span className="px-2 py-0.5 bg-blue-100 text-blue-700 text-xs font-medium rounded-full">
+            <span className="px-1.5 py-0.5 bg-blue-100 text-blue-700 text-xs font-medium rounded">
               {activeFilterCount}
             </span>
           )}
@@ -222,16 +224,16 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
             </button>
           )}
           {collapsible && (
-            <button
+            <Button
+              variant="ghost"
               onClick={() => setIsExpanded(!isExpanded)}
-              className="p-1 hover:bg-gray-100 rounded transition-colors"
             >
               {isExpanded ? (
                 <ChevronUp className="w-4 h-4 text-gray-600" />
               ) : (
                 <ChevronDown className="w-4 h-4 text-gray-600" />
               )}
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -245,13 +247,13 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
 
           {/* Apply Button */}
           {showApplyButton && onApply && (
-            <div className="p-4 border-t border-gray-200">
-              <button
+            <div className="p-3 border-t border-gray-200">
+              <Button
                 onClick={onApply}
-                className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+                className="w-full"
               >
                 Apply Filters
-              </button>
+              </Button>
             </div>
           )}
         </>

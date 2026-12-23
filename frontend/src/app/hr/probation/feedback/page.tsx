@@ -1,7 +1,8 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
-import { MessageSquare, Star, ThumbsUp, AlertCircle, TrendingUp, Users, Plus, X, Send } from 'lucide-react';
+import { MessageSquare, Star, ThumbsUp, AlertCircle, Plus, X, Send } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { HrProbationService, type FeedbackCategories, type Probationer, type ProbationFeedbackRow, type ProbationRecommendation } from '@/services/hr-probation.service';
 
@@ -117,76 +118,75 @@ export default function Page() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3 flex items-center justify-between">
+    <div className="p-3">
+      <div className="mb-2 flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Probation Feedback</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Probation Feedback</h1>
           <p className="text-sm text-gray-600 mt-1">Review feedback collected during probation period</p>
         </div>
-        <button
+        <Button
           onClick={handleRequestFeedback}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium inline-flex items-center gap-2"
         >
-          <Plus className="h-4 w-4" />
+          <Plus />
           Request Feedback
-        </button>
+        </Button>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total Feedback</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{stats.total}</p>
+              <p className="text-sm font-medium text-gray-600">Total Feedback</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
             </div>
-            <MessageSquare className="h-8 w-8 text-blue-600" />
+            <MessageSquare className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Avg Rating</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{stats.avgRating === '—' ? '—' : `${stats.avgRating} / 5`}</p>
+              <p className="text-sm font-medium text-gray-600">Avg Rating</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.avgRating === '—' ? '—' : `${stats.avgRating} / 5`}</p>
             </div>
-            <Star className="h-8 w-8 text-purple-600" />
+            <Star className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Confirm</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{stats.confirmRecommendations}</p>
+              <p className="text-sm font-medium text-gray-600">Confirm</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.confirmRecommendations}</p>
             </div>
-            <ThumbsUp className="h-8 w-8 text-green-600" />
+            <ThumbsUp className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Extend</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">{stats.extendRecommendations}</p>
+              <p className="text-sm font-medium text-gray-600">Extend</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.extendRecommendations}</p>
             </div>
-            <AlertCircle className="h-8 w-8 text-orange-600" />
+            <AlertCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex gap-2">
           {['all', 'manager', 'peer', 'self'].map(type => (
             <button
@@ -204,17 +204,17 @@ export default function Page() {
         </div>
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-2">
         {filteredFeedback.map(feedback => (
-          <div key={feedback.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div key={feedback.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-start justify-between mb-2">
               <div>
-                <h3 className="text-lg font-bold text-gray-900">{feedback.employeeName}</h3>
+                <h3 className="text-sm font-semibold text-gray-900">{feedback.employeeName}</h3>
                 <p className="text-sm text-gray-600">{feedback.designation} • {feedback.department}</p>
                 <p className="text-xs text-gray-500 mt-1">Feedback by: {feedback.feedbackFrom} ({feedback.feedbackType})</p>
               </div>
               <div className="text-right">
-                <div className={`text-3xl font-bold ${feedback.status === 'submitted' ? getRatingColor(feedback.overallRating) : 'text-gray-300'}`}>
+                <div className={`text-xl font-semibold ${feedback.status === 'submitted' ? getRatingColor(feedback.overallRating) : 'text-gray-300'}`}>
                   {feedback.status === 'submitted' ? feedback.overallRating : '—'}
                 </div>
                 <div className="flex items-center gap-1 mt-1">
@@ -237,23 +237,22 @@ export default function Page() {
                 <p className="text-sm text-yellow-800">
                   Waiting for feedback{feedback.dueDate ? `, due ${feedback.dueDate}` : ''}.{feedback.message ? ` "${feedback.message}"` : ''}
                 </p>
-                <button
+                <Button
                   type="button"
                   onClick={() => {
                     setGiving(feedback);
                     setGiveForm({ categories: { technicalSkills: 3, communication: 3, teamwork: 3, initiative: 3, attendance: 3 }, strengths: '', improvements: '', recommendation: '' });
                   }}
-                  className="rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700"
                 >
                   Give feedback
-                </button>
+                </Button>
               </div>
             ) : (
             <>
             <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mb-2">
               {Object.entries(feedback.categories ?? {}).map(([category, rating]) => (
                 <div key={category} className="text-center">
-                  <p className="text-xs text-gray-500 uppercase mb-1">
+                  <p className="text-xs text-gray-500 mb-1 capitalize">
                     {category.replace(/([A-Z])/g, ' $1').trim()}
                   </p>
                   <div className="flex items-center justify-center gap-1">
@@ -281,7 +280,7 @@ export default function Page() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between pt-4 border-t border-gray-200">
+            <div className="flex items-center justify-between pt-3 border-t border-gray-200">
               <span className={`px-3 py-1 text-sm font-semibold rounded ${
                 feedback.recommendation === 'confirm' ? 'bg-green-100 text-green-700' :
                 feedback.recommendation === 'extend' ? 'bg-orange-100 text-orange-700' :
@@ -299,7 +298,7 @@ export default function Page() {
 
       {/* Give Feedback Modal */}
       {giving && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
           <form
             onSubmit={async (e) => {
               e.preventDefault();
@@ -321,14 +320,14 @@ export default function Page() {
                 setIsSubmitting(false);
               }
             }}
-            className="bg-white rounded-lg shadow-xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-3"
+            className="bg-white rounded-lg max-w-xl w-full max-h-[90vh] overflow-y-auto p-3 space-y-3"
           >
             <div className="flex items-start justify-between">
               <div>
-                <h2 className="text-xl font-bold text-gray-900">Give feedback</h2>
+                <h2 className="text-base font-semibold text-gray-900">Give feedback</h2>
                 <p className="text-sm text-gray-600">{giving.employeeName} · {giving.feedbackType} feedback requested from {giving.feedbackFrom}</p>
               </div>
-              <button type="button" onClick={() => setGiving(null)} className="text-gray-400 hover:text-gray-600"><X className="h-6 w-6" /></button>
+              <button type="button" onClick={() => setGiving(null)} className="text-gray-400 hover:text-gray-600"><X className="h-4 w-4" /></button>
             </div>
             {CATEGORY_KEYS.map((k) => (
               <label key={k} className="flex items-center justify-between gap-3 text-sm text-gray-800">
@@ -336,7 +335,7 @@ export default function Page() {
                 <select
                   value={giveForm.categories[k]}
                   onChange={(e) => setGiveForm({ ...giveForm, categories: { ...giveForm.categories, [k]: Number(e.target.value) } })}
-                  className="rounded-lg border border-gray-300 px-3 py-1"
+                  className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}
                 </select>
@@ -344,15 +343,15 @@ export default function Page() {
             ))}
             <label className="block text-sm font-semibold text-gray-900">
               Strengths
-              <textarea value={giveForm.strengths} onChange={(e) => setGiveForm({ ...giveForm, strengths: e.target.value })} rows={2} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 font-normal" />
+              <textarea value={giveForm.strengths} onChange={(e) => setGiveForm({ ...giveForm, strengths: e.target.value })} rows={2} className="py-1.5 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
             </label>
             <label className="block text-sm font-semibold text-gray-900">
               Areas for improvement
-              <textarea value={giveForm.improvements} onChange={(e) => setGiveForm({ ...giveForm, improvements: e.target.value })} rows={2} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 font-normal" />
+              <textarea value={giveForm.improvements} onChange={(e) => setGiveForm({ ...giveForm, improvements: e.target.value })} rows={2} className="py-1.5 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
             </label>
             <label className="block text-sm font-semibold text-gray-900">
               Recommendation <span className="text-red-500">*</span>
-              <select required value={giveForm.recommendation} onChange={(e) => setGiveForm({ ...giveForm, recommendation: e.target.value as ProbationRecommendation })} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 font-normal">
+              <select required value={giveForm.recommendation} onChange={(e) => setGiveForm({ ...giveForm, recommendation: e.target.value as ProbationRecommendation })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm">
                 <option value="">Select…</option>
                 <option value="confirm">Confirm</option>
                 <option value="extend">Extend probation</option>
@@ -360,8 +359,8 @@ export default function Page() {
               </select>
             </label>
             <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setGiving(null)} className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700">Cancel</button>
-              <button type="submit" disabled={isSubmitting} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-60">{isSubmitting ? 'Saving…' : 'Submit feedback'}</button>
+              <Button variant="outline" type="button" onClick={() => setGiving(null)}>Cancel</Button>
+              <Button type="submit" disabled={isSubmitting}>{isSubmitting ? 'Saving…' : 'Submit feedback'}</Button>
             </div>
           </form>
         </div>
@@ -369,22 +368,22 @@ export default function Page() {
 
       {/* Request Feedback Modal */}
       {showRequestModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
             <div className="sticky top-0 bg-white border-b border-gray-200 px-3 py-2 flex items-center justify-between">
               <div>
-                <h2 className="text-xl font-bold text-gray-900">Request Probation Feedback</h2>
+                <h2 className="text-base font-semibold text-gray-900">Request Probation Feedback</h2>
                 <p className="text-sm text-gray-600 mt-1">Request feedback for an employee on probation</p>
               </div>
               <button
                 onClick={() => setShowRequestModal(false)}
                 className="text-gray-400 hover:text-gray-600"
               >
-                <X className="h-6 w-6" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmitRequest} className="p-6 space-y-3">
+            <form onSubmit={handleSubmitRequest} className="p-3 space-y-3">
               {/* Employee */}
               <div>
                 <label className="block text-sm font-semibold text-gray-900 mb-2">
@@ -393,7 +392,7 @@ export default function Page() {
                 <select
                   value={requestFormData.employeeId}
                   onChange={(e) => setRequestFormData({...requestFormData, employeeId: e.target.value})}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 >
                   <option value="">{probationers.length ? 'Select…' : 'Nobody is on probation'}</option>
@@ -413,7 +412,7 @@ export default function Page() {
                     type="text"
                     value={requestFormData.feedbackFrom}
                     onChange={(e) => setRequestFormData({...requestFormData, feedbackFrom: e.target.value})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="Reviewer name"
                     required
                   />
@@ -425,7 +424,7 @@ export default function Page() {
                   <select
                     value={requestFormData.feedbackType}
                     onChange={(e) => setRequestFormData({...requestFormData, feedbackType: e.target.value})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   >
                     <option value="">Select type</option>
@@ -445,7 +444,7 @@ export default function Page() {
                   type="date"
                   value={requestFormData.dueDate}
                   onChange={(e) => setRequestFormData({...requestFormData, dueDate: e.target.value})}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 />
               </div>
@@ -458,45 +457,30 @@ export default function Page() {
                 <textarea
                   value={requestFormData.message}
                   onChange={(e) => setRequestFormData({...requestFormData, message: e.target.value})}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   rows={4}
                   placeholder="Add any additional instructions or context for the feedback request..."
                 />
               </div>
 
-              {/* Info Box */}
-              <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
-                <div className="flex gap-3">
-                  <AlertCircle className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-sm font-semibold text-blue-900">Feedback Request Guidelines</p>
-                    <ul className="text-xs text-blue-800 mt-2 space-y-1 list-disc list-inside">
-                      <li>The reviewer will receive an email notification with the feedback form</li>
-                      <li>They will be asked to rate the employee on multiple criteria</li>
-                      <li>Feedback should be constructive and specific</li>
-                      <li>All feedback is confidential and used for probation assessment only</li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-
               {/* Action Buttons */}
-              <div className="flex gap-3 pt-4 border-t border-gray-200">
-                <button
+              <div className="flex gap-3 pt-3 border-t border-gray-200">
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={() => setShowRequestModal(false)}
-                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 font-medium"
+                  className="flex-1"
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium inline-flex items-center justify-center gap-2 disabled:opacity-60"
+                  className="flex-1"
                 >
-                  <Send className="h-4 w-4" />
+                  <Send />
                   {isSubmitting ? 'Sending…' : 'Send Request'}
-                </button>
+                </Button>
               </div>
             </form>
           </div>

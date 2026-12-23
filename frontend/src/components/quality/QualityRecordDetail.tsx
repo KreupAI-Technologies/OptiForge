@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Loader2 } from 'lucide-react';
@@ -33,18 +34,18 @@ export const fmtDate = (v: unknown) => {
 export function QualityRecordDetail({ title, subtitle, status, loading, error, fields, sections, actions, children }: Props) {
   const router = useRouter();
   return (
-    <div className="w-full p-3 space-y-3">
+    <div className="w-full p-3 space-y-2">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg" aria-label="Back">
-            <ArrowLeft className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={() => router.back()} aria-label="Back">
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
+            <h1 className="text-xl font-semibold text-gray-900">{title}</h1>
             {subtitle && <p className="text-sm text-gray-600">{subtitle}</p>}
           </div>
           {status && (
-            <span className="ml-2 px-3 py-1 text-xs font-medium rounded-full border bg-gray-50 capitalize">
+            <span className="ml-2 px-1.5 py-0.5 text-xs font-medium rounded border bg-gray-50 capitalize">
               {status.replace(/_/g, ' ')}
             </span>
           )}
@@ -52,11 +53,11 @@ export function QualityRecordDetail({ title, subtitle, status, loading, error, f
         <div className="flex flex-wrap gap-2">{actions}</div>
       </div>
       {loading ? (
-        <div className="flex items-center gap-2 text-gray-500 p-6">
+        <div className="flex items-center gap-2 text-gray-500 p-3">
           <Loader2 className="h-4 w-4 animate-spin" /> Loading…
         </div>
       ) : error ? (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
+        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
       ) : (
         <>
           <Card>
@@ -64,7 +65,7 @@ export function QualityRecordDetail({ title, subtitle, status, loading, error, f
               <CardTitle className="text-base">Details</CardTitle>
             </CardHeader>
             <CardContent>
-              <dl className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+              <dl className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
                 {fields.map((f) => (
                   <div key={f.label}>
                     <dt className="text-xs text-gray-500">{f.label}</dt>

@@ -1,26 +1,11 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import RecordAttachments from '@/components/procurement/RecordAttachments';
 import { purchaseRequisitionService, apiErrorMessage, PRPriority } from '@/services/purchase-requisition.service';
-import {
-  ArrowLeft,
-  Save,
-  X,
-  Plus,
-  Trash2,
-  User,
-  Building2,
-  Calendar,
-  FileText,
-  AlertCircle,
-  Package,
-  DollarSign,
-  Search,
-  Upload,
-  MessageSquare,
-} from 'lucide-react';
+import { ArrowLeft, Save, X, Plus, Trash2, AlertCircle, DollarSign, Search } from 'lucide-react';
 
 // TypeScript Interfaces
 interface RequisitionItem {
@@ -282,55 +267,53 @@ export default function EditRequisitionPage() {
   };
 
   return (
-    <div className="w-full min-h-screen bg-gray-50 px-3 py-2">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <button
           onClick={handleCancel}
           className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 mb-2"
         >
-          <ArrowLeft className="h-5 w-5" />
+          <ArrowLeft className="h-4 w-4" />
           <span className="font-medium">Back to Requisition</span>
         </button>
 
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-start justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">Edit Purchase Requisition</h1>
+              <h1 className="text-xl font-semibold text-gray-900 mb-2">Edit Purchase Requisition</h1>
               <p className="text-sm text-gray-600">{formData.prNumber}</p>
             </div>
             <div className="flex items-center space-x-2">
-              <button
+              <Button
+                variant="outline"
                 onClick={handleCancel}
-                className="flex items-center space-x-2 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
               >
-                <X className="h-4 w-4" />
+                <X />
                 <span>Cancel</span>
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSubmit}
                 disabled={saving || loading}
-                className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
               >
-                <Save className="h-4 w-4" />
+                <Save />
                 <span>{saving ? 'Saving...' : 'Save Changes'}</span>
-              </button>
+              </Button>
             </div>
           </div>
         </div>
       </div>
       {loading && (
-        <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading requisition...</div>
+        <div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading requisition...</div>
       )}
       {error && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-3">
+      <form onSubmit={handleSubmit} className="space-y-2">
         {/* Requester Information */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center">
-            <User className="h-6 w-6 mr-2 text-blue-600" />
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
             Requester Information
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -342,7 +325,7 @@ export default function EditRequisitionPage() {
                 type="text"
                 value={formData.requestedBy}
                 onChange={(e) => updateFormData('requestedBy', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-100"
+                className="h-8 w-full bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                 required
                 disabled
               />
@@ -357,7 +340,7 @@ export default function EditRequisitionPage() {
                 type="email"
                 value={formData.requesterEmail}
                 onChange={(e) => updateFormData('requesterEmail', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-100"
+                className="h-8 w-full bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                 required
                 disabled
               />
@@ -370,7 +353,7 @@ export default function EditRequisitionPage() {
               <select
                 value={formData.requesterDepartment}
                 onChange={(e) => updateFormData('requesterDepartment', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 required
               >
                 <option value="">Select Department</option>
@@ -388,7 +371,7 @@ export default function EditRequisitionPage() {
                 type="date"
                 value={formData.requestDate}
                 onChange={(e) => updateFormData('requestDate', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 required
               />
             </div>
@@ -401,7 +384,7 @@ export default function EditRequisitionPage() {
                 type="date"
                 value={formData.requiredByDate}
                 onChange={(e) => updateFormData('requiredByDate', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 required
                 min={formData.requestDate}
               />
@@ -416,7 +399,7 @@ export default function EditRequisitionPage() {
                 type="text"
                 value={formData.budgetCode}
                 onChange={(e) => updateFormData('budgetCode', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="e.g., PROD-2025-Q4"
               />
             </div>
@@ -429,7 +412,7 @@ export default function EditRequisitionPage() {
                 type="text"
                 value={formData.costCenter}
                 onChange={(e) => updateFormData('costCenter', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="e.g., PROD-001"
               />
             </div>
@@ -438,8 +421,8 @@ export default function EditRequisitionPage() {
 
         {/* Priority Selection */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center">
-            <AlertCircle className="h-6 w-6 mr-2 text-blue-600" />
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
+            <AlertCircle className="h-4 w-4 mr-2 text-blue-600" />
             Priority Level <span className="text-red-500 ml-1">*</span>
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
@@ -447,7 +430,7 @@ export default function EditRequisitionPage() {
               <div
                 key={priority.value}
                 onClick={() => updateFormData('priority', priority.value)}
-                className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                className={`p-3 border-2 rounded-lg cursor-pointer ${
                   formData.priority === priority.value
                     ? `border-${priority.color}-500 bg-${priority.color}-50`
                     : 'border-gray-200 hover:border-gray-300'
@@ -470,8 +453,7 @@ export default function EditRequisitionPage() {
 
         {/* Purpose & Justification */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center">
-            <FileText className="h-6 w-6 mr-2 text-blue-600" />
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
             Purpose & Justification
           </h2>
           <div className="space-y-2">
@@ -483,7 +465,7 @@ export default function EditRequisitionPage() {
                 value={formData.purpose}
                 onChange={(e) => updateFormData('purpose', e.target.value)}
                 rows={3}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="Describe the purpose of this requisition..."
                 required
                 minLength={20}
@@ -499,7 +481,7 @@ export default function EditRequisitionPage() {
                 value={formData.justification}
                 onChange={(e) => updateFormData('justification', e.target.value)}
                 rows={4}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="Provide detailed justification for approval (minimum 50 characters)..."
                 required
                 minLength={50}
@@ -513,8 +495,7 @@ export default function EditRequisitionPage() {
 
         {/* Line Items */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center">
-            <Package className="h-6 w-6 mr-2 text-blue-600" />
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
             Line Items ({(formData.items ?? []).length})
           </h2>
 
@@ -523,13 +504,13 @@ export default function EditRequisitionPage() {
             {(formData.items ?? []).map((item, index) => (
               <div key={item.id} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
                 <div className="flex items-start justify-between mb-2">
-                  <h4 className="text-sm font-bold text-gray-900">Item {index + 1}</h4>
+                  <h4 className="text-sm font-semibold text-gray-900">Item {index + 1}</h4>
                   <button
                     type="button"
                     onClick={() => removeItem(index)}
                     className="text-red-600 hover:text-red-800"
                   >
-                    <Trash2 className="h-5 w-5" />
+                    <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
 
@@ -543,10 +524,10 @@ export default function EditRequisitionPage() {
                         type="text"
                         value={item.itemCode}
                         onChange={(e) => updateItem(index, 'itemCode', e.target.value)}
-                        className="w-full px-3 py-2 pr-8 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full pr-8 rounded border border-gray-300 px-2 text-sm"
                         required
                       />
-                      <Search className="absolute right-2 top-2.5 h-5 w-5 text-gray-400" />
+                      <Search className="absolute right-2 top-2.5 h-4 w-4 text-gray-400" />
                     </div>
                   </div>
 
@@ -558,7 +539,7 @@ export default function EditRequisitionPage() {
                       type="text"
                       value={item.description}
                       onChange={(e) => updateItem(index, 'description', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       required
                     />
                   </div>
@@ -570,7 +551,7 @@ export default function EditRequisitionPage() {
                     <select
                       value={item.category}
                       onChange={(e) => updateItem(index, 'category', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       required
                     >
                       <option value="">Select</option>
@@ -591,7 +572,7 @@ export default function EditRequisitionPage() {
                         type="number"
                         value={item.quantity}
                         onChange={(e) => updateItem(index, 'quantity', parseFloat(e.target.value) || 0)}
-                        className="w-2/3 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-2/3 rounded border border-gray-300 px-2 text-sm"
                         required
                         min="0"
                         step="0.01"
@@ -599,7 +580,7 @@ export default function EditRequisitionPage() {
                       <select
                         value={item.unit}
                         onChange={(e) => updateItem(index, 'unit', e.target.value)}
-                        className="w-1/3 px-2 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-1/3 rounded border border-gray-300 px-2 text-sm"
                       >
                         {units.map((u) => (
                           <option key={u} value={u}>{u}</option>
@@ -616,7 +597,7 @@ export default function EditRequisitionPage() {
                       type="text"
                       value={item.specifications}
                       onChange={(e) => updateItem(index, 'specifications', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="Technical specifications..."
                     />
                   </div>
@@ -629,7 +610,7 @@ export default function EditRequisitionPage() {
                       type="number"
                       value={item.estimatedUnitPrice}
                       onChange={(e) => updateItem(index, 'estimatedUnitPrice', parseFloat(e.target.value) || 0)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       min="0"
                       step="0.01"
                     />
@@ -642,7 +623,7 @@ export default function EditRequisitionPage() {
                     <input
                       type="text"
                       value={formatCurrency(item.estimatedTotal)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 font-semibold text-green-600"
+                      className="h-8 w-full bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                       disabled
                     />
                   </div>
@@ -655,7 +636,7 @@ export default function EditRequisitionPage() {
                       type="text"
                       value={item.preferredVendor}
                       onChange={(e) => updateItem(index, 'preferredVendor', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       placeholder="Optional - Suggest a vendor..."
                     />
                   </div>
@@ -666,7 +647,7 @@ export default function EditRequisitionPage() {
 
           {/* Add New Item */}
           <div className="border-2 border-dashed border-blue-300 rounded-lg p-3 bg-blue-50">
-            <h4 className="text-sm font-bold text-gray-900 mb-2">Add New Item</h4>
+            <h4 className="text-sm font-semibold text-gray-900 mb-2">Add New Item</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
               <div>
                 <label className="block text-xs font-medium text-gray-700 mb-1">Item Code</label>
@@ -675,10 +656,10 @@ export default function EditRequisitionPage() {
                     type="text"
                     value={newItem.itemCode}
                     onChange={(e) => setNewItem({ ...newItem, itemCode: e.target.value })}
-                    className="w-full px-3 py-2 pr-8 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full pr-8 rounded border border-gray-300 px-2 text-sm"
                     placeholder="Search or enter code"
                   />
-                  <Search className="absolute right-2 top-2.5 h-5 w-5 text-gray-400" />
+                  <Search className="absolute right-2 top-2.5 h-4 w-4 text-gray-400" />
                 </div>
               </div>
 
@@ -688,7 +669,7 @@ export default function EditRequisitionPage() {
                   type="text"
                   value={newItem.description}
                   onChange={(e) => setNewItem({ ...newItem, description: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Item description"
                 />
               </div>
@@ -698,7 +679,7 @@ export default function EditRequisitionPage() {
                 <select
                   value={newItem.category}
                   onChange={(e) => setNewItem({ ...newItem, category: e.target.value as any })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select</option>
                   {categories.map((cat) => (
@@ -716,14 +697,14 @@ export default function EditRequisitionPage() {
                     type="number"
                     value={newItem.quantity}
                     onChange={(e) => setNewItem({ ...newItem, quantity: parseFloat(e.target.value) || 0 })}
-                    className="w-2/3 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-2/3 rounded border border-gray-300 px-2 text-sm"
                     min="0"
                     step="0.01"
                   />
                   <select
                     value={newItem.unit}
                     onChange={(e) => setNewItem({ ...newItem, unit: e.target.value })}
-                    className="w-1/3 px-2 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-1/3 rounded border border-gray-300 px-2 text-sm"
                   >
                     {units.map((u) => (
                       <option key={u} value={u}>{u}</option>
@@ -738,7 +719,7 @@ export default function EditRequisitionPage() {
                   type="text"
                   value={newItem.specifications}
                   onChange={(e) => setNewItem({ ...newItem, specifications: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Technical specifications..."
                 />
               </div>
@@ -749,7 +730,7 @@ export default function EditRequisitionPage() {
                   type="number"
                   value={newItem.estimatedUnitPrice}
                   onChange={(e) => setNewItem({ ...newItem, estimatedUnitPrice: parseFloat(e.target.value) || 0 })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   min="0"
                   step="0.01"
                 />
@@ -761,55 +742,52 @@ export default function EditRequisitionPage() {
                   type="text"
                   value={newItem.preferredVendor}
                   onChange={(e) => setNewItem({ ...newItem, preferredVendor: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Optional"
                 />
               </div>
             </div>
 
-            <div className="mt-4">
-              <button
+            <div className="mt-3">
+              <Button
                 type="button"
                 onClick={addItem}
-                className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
               >
-                <Plus className="h-5 w-5" />
+                <Plus />
                 <span>Add Item</span>
-              </button>
+              </Button>
             </div>
           </div>
 
           {/* Total */}
-          <div className="mt-6 bg-green-50 border border-green-200 rounded-lg p-3">
+          <div className="mt-3 rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-2">
-                <DollarSign className="h-6 w-6 text-green-600" />
-                <span className="text-lg font-bold text-gray-900">Estimated Total Value:</span>
+                <DollarSign className="h-4 w-4 text-gray-400" />
+                <span className="text-base font-semibold text-gray-900">Estimated Total Value:</span>
               </div>
-              <span className="text-2xl font-bold text-green-600">{formatCurrency(calculateTotal())}</span>
+              <span className="text-xl font-semibold text-gray-900">{formatCurrency(calculateTotal())}</span>
             </div>
           </div>
         </div>
 
         {/* Notes */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center">
-            <MessageSquare className="h-6 w-6 mr-2 text-blue-600" />
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
             Additional Notes
           </h2>
           <textarea
             value={formData.notes}
             onChange={(e) => updateFormData('notes', e.target.value)}
             rows={4}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             placeholder="Any additional notes or special instructions..."
           />
         </div>
 
         {/* Attachments */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center">
-            <Upload className="h-6 w-6 mr-2 text-blue-600" />
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
             Attachments
           </h2>
           <RecordAttachments entityType="purchase-requisition" entityId={requisitionId} />
@@ -823,20 +801,19 @@ export default function EditRequisitionPage() {
               All fields marked with <span className="text-red-500">*</span> are required
             </div>
             <div className="flex items-center space-x-3">
-              <button
+              <Button
+                variant="outline"
                 type="button"
                 onClick={handleCancel}
-                className="px-3 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors font-semibold"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 type="submit"
-                className="flex items-center space-x-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold"
               >
-                <Save className="h-5 w-5" />
+                <Save />
                 <span>Save Changes</span>
-              </button>
+              </Button>
             </div>
           </div>
         </div>

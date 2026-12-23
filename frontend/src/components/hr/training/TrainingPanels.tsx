@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Award, BookOpen, CheckCircle, Clock, Play, Plus, Search, Users, Video, X, XCircle } from 'lucide-react';
 import apiClient from '@/lib/api-client';
@@ -24,8 +26,8 @@ import {
 // Shared bits
 // ---------------------------------------------------------------------------
 
-const input = 'w-full bg-gray-700 text-white rounded-lg px-3 py-2 border border-gray-600 text-sm';
-const label = 'block text-sm text-gray-400 mb-1';
+const input = 'w-full bg-gray-100 text-gray-900 rounded-lg px-3 py-2 border border-gray-300 text-sm';
+const label = 'block text-sm text-gray-600 mb-1';
 const todayIso = () => new Date().toISOString().slice(0, 10);
 const errText = (e: unknown, fallback: string) => (e instanceof Error ? e.message : fallback);
 
@@ -49,34 +51,34 @@ export function DarkDialog({
   children: React.ReactNode;
 }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" role="dialog" aria-modal="true">
       <form
         onSubmit={(e) => {
           e.preventDefault();
           onSubmit?.();
         }}
-        className="bg-gray-800 rounded-lg border border-gray-700 shadow-xl max-w-lg w-full max-h-[85vh] flex flex-col"
+        className="bg-white rounded-lg border border-gray-200 max-w-lg w-full max-h-[85vh] flex flex-col"
       >
-        <div className="flex items-start justify-between px-5 pt-4">
+        <div className="flex items-start justify-between px-3 pt-3">
           <div>
-            <h2 className="text-lg font-semibold text-white">{title}</h2>
-            {subtitle && <p className="text-sm text-gray-400">{subtitle}</p>}
+            <h2 className="text-base font-semibold text-gray-900">{title}</h2>
+            {subtitle && <p className="text-sm text-gray-600">{subtitle}</p>}
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="text-gray-400 hover:text-white">
-            <X className="h-5 w-5" />
+          <button type="button" onClick={onClose} aria-label="Close" className="text-gray-600 hover:text-gray-900">
+            <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="px-5 py-3 space-y-3 overflow-y-auto">{children}</div>
-        <div className="px-5 pb-4 space-y-2">
-          {error && <div className="rounded-lg border border-red-900 bg-red-900/30 px-4 py-2 text-sm text-red-300">{error}</div>}
+        <div className="px-3 py-2 space-y-2 overflow-y-auto">{children}</div>
+        <div className="px-3 pb-3 space-y-2">
+          {error && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={onClose} className="px-4 py-2 border border-gray-600 text-gray-300 rounded-lg hover:bg-gray-700 text-sm">
+            <Button variant="outline" type="button" onClick={onClose}>
               Close
-            </button>
+            </Button>
             {onSubmit && (
-              <button type="submit" disabled={busy} className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm disabled:opacity-50">
+              <Button type="submit" disabled={busy}>
                 {busy ? 'Saving…' : submitLabel}
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -188,22 +190,22 @@ const statusTone = (s?: string | null) => {
     case 'active':
     case 'approved':
     case 'completed':
-      return 'bg-green-900 text-green-300';
+      return 'bg-green-50 text-green-700';
     case 'in_progress':
     case 'pending':
     case 'expiring':
     case 'notified':
-      return 'bg-yellow-900 text-yellow-300';
+      return 'bg-yellow-50 text-yellow-700';
     case 'scheduled':
     case 'waiting':
-      return 'bg-blue-900 text-blue-300';
+      return 'bg-blue-50 text-blue-700';
     case 'rejected':
     case 'failed':
     case 'expired':
     case 'cancelled':
-      return 'bg-red-900 text-red-300';
+      return 'bg-red-50 text-red-700';
     default:
-      return 'bg-gray-700 text-gray-300';
+      return 'bg-gray-100 text-gray-700';
   }
 };
 
@@ -212,7 +214,7 @@ export function Pill({ status, text }: { status?: string | null; text?: string }
 }
 
 function Empty({ text }: { text: string }) {
-  return <div className="bg-gray-800 rounded-lg p-8 border border-gray-700 text-center text-gray-400 text-sm">{text}</div>;
+  return <div className="bg-white rounded-lg p-3 border border-gray-200 text-center text-gray-600 text-sm">{text}</div>;
 }
 
 // ---------------------------------------------------------------------------
@@ -246,71 +248,71 @@ export function ProgramCatalog({
   );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-lg font-semibold text-white">Program Catalog</h3>
+        <h3 className="text-sm font-semibold text-gray-900">Program Catalog</h3>
         <div className="flex flex-wrap gap-2">
           <div className="relative">
-            <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search programs…" className="pl-9 pr-3 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 text-sm" />
+            <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-600" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search programs…" className="h-8 pl-9 rounded border border-gray-300 px-2 text-sm" />
           </div>
-          <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Category" className="bg-gray-700 text-gray-200 rounded-lg px-3 py-2 border border-gray-600 text-sm">
+          <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Category" className="h-8 text-gray-700 rounded border border-gray-300 px-2 text-sm">
             <option value="">All categories</option>
             {categories.map((c) => (
               <option key={c} value={c}>{c}</option>
             ))}
           </select>
-          <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status" className="bg-gray-700 text-gray-200 rounded-lg px-3 py-2 border border-gray-600 text-sm">
+          <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status" className="h-8 text-gray-700 rounded border border-gray-300 px-2 text-sm">
             <option value="">Any status</option>
             <option value="draft">Draft</option>
             <option value="active">Active</option>
             <option value="completed">Closed</option>
           </select>
-          <button onClick={onAdd} className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">
-            <Plus className="h-4 w-4" />
+          <Button onClick={onAdd}>
+            <Plus />
             Add Program
-          </button>
+          </Button>
         </div>
       </div>
-      {act.error && <div className="rounded-lg border border-red-900 bg-red-900/30 px-4 py-2 text-sm text-red-300">{act.error}</div>}
+      {act.error && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{act.error}</div>}
       {shown.length === 0 ? (
         <Empty text={programs.length ? 'No program matches the filters.' : 'No training programs yet. Add the first one.'} />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
           {shown.map((p) => {
             const full = num(p.capacity) > 0 && num(p.enrolled) >= num(p.capacity);
             return (
-              <div key={p.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700 flex flex-col">
+              <div key={p.id} className="bg-white rounded-lg p-3 border border-gray-200 flex flex-col">
                 <div className="flex items-start justify-between mb-2">
-                  <span className="px-2 py-0.5 rounded text-xs bg-blue-900 text-blue-300">{p.category || 'General'}</span>
+                  <span className="px-2 py-0.5 rounded text-xs bg-blue-50 text-blue-700">{p.category || 'General'}</span>
                   <Pill status={p.status} text={p.status === 'completed' ? 'closed' : p.status} />
                 </div>
-                <h4 className="text-white font-medium">{p.title}</h4>
+                <h4 className="text-gray-900 font-medium">{p.title}</h4>
                 <p className="text-xs text-gray-500 mb-1">{p.code}</p>
-                <p className="text-sm text-gray-400 mb-3 line-clamp-2">{p.description}</p>
-                <div className="flex flex-wrap items-center gap-4 text-xs text-gray-400 mb-3">
+                <p className="text-sm text-gray-600 mb-2 line-clamp-2">{p.description}</p>
+                <div className="flex flex-wrap items-center gap-3 text-xs text-gray-600 mb-2">
                   <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{num(p.duration)}h</span>
                   <span className="flex items-center gap-1"><Users className="h-3 w-3" />{num(p.enrolled)}{num(p.capacity) > 0 ? `/${num(p.capacity)}` : ''} seats taken</span>
-                  {p.certification && <span className="flex items-center gap-1 text-green-400"><Award className="h-3 w-3" />Certificate</span>}
+                  {p.certification && <span className="flex items-center gap-1 text-green-700"><Award className="h-3 w-3" />Certificate</span>}
                 </div>
                 <div className="mt-auto flex flex-wrap gap-2">
                   {p.status === 'active' && (
-                    <button onClick={() => onEnrol(p)} className="flex-1 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">
+                    <Button onClick={() => onEnrol(p)} className="flex-1">
                       {full ? 'Join waitlist' : 'Enroll'}
-                    </button>
+                    </Button>
                   )}
                   {p.status === 'draft' && (
-                    <button disabled={act.busy} onClick={() => act.run(() => HrTrainingService.publishProgram(p.id)).then((ok) => ok && onChanged())} className="flex-1 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm disabled:opacity-50">
+                    <Button disabled={act.busy} onClick={() => act.run(() => HrTrainingService.publishProgram(p.id)).then((ok) => ok && onChanged())} className="flex-1">
                       Publish
-                    </button>
+                    </Button>
                   )}
-                  <button onClick={() => setDetails(p)} className="px-3 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 text-sm">
+                  <Button variant="ghost" onClick={() => setDetails(p)}>
                     Details
-                  </button>
+                  </Button>
                   {p.status === 'active' && (
-                    <button disabled={act.busy} onClick={() => act.run(() => HrTrainingService.closeProgram(p.id)).then((ok) => ok && onChanged())} className="px-3 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 text-sm disabled:opacity-50">
+                    <Button variant="ghost" disabled={act.busy} onClick={() => act.run(() => HrTrainingService.closeProgram(p.id)).then((ok) => ok && onChanged())}>
                       Close
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>
@@ -320,7 +322,7 @@ export function ProgramCatalog({
       )}
       {details && (
         <DarkDialog title={details.title ?? 'Program'} subtitle={details.code ?? undefined} onClose={() => setDetails(null)}>
-          <p className="text-sm text-gray-300 whitespace-pre-line">{details.description || 'No description.'}</p>
+          <p className="text-sm text-gray-700 whitespace-pre-line">{details.description || 'No description.'}</p>
           <dl className="grid grid-cols-2 gap-2 text-sm">
             {[
               ['Category', details.category],
@@ -334,16 +336,16 @@ export function ProgramCatalog({
             ].map(([k, v]) => (
               <div key={k as string}>
                 <dt className="text-xs text-gray-500">{k}</dt>
-                <dd className="text-white">{v || '-'}</dd>
+                <dd className="text-gray-900">{v || '-'}</dd>
               </div>
             ))}
           </dl>
           <div>
             <p className="text-xs text-gray-500 mb-1">Batches</p>
             {batches.filter((b) => b.programId === details.id).length === 0 ? (
-              <p className="text-sm text-gray-400">No batch scheduled.</p>
+              <p className="text-sm text-gray-600">No batch scheduled.</p>
             ) : (
-              <ul className="text-sm text-gray-300 space-y-1">
+              <ul className="text-sm text-gray-700 space-y-1">
                 {batches.filter((b) => b.programId === details.id).map((b) => (
                   <li key={b.id}>
                     {b.title} · {b.startDate ?? '?'} – {b.endDate ?? '?'} · {num(b.enrolled)}/{num(b.capacity) || '∞'} · {b.status}
@@ -393,10 +395,10 @@ export function ProgramForm({ onSaved }: { onSaved: () => void }) {
       });
 
   return (
-    <div className="bg-gray-800 rounded-lg p-6 border border-gray-700">
-      <h3 className="text-lg font-semibold text-white mb-4">Create Training Program</h3>
-      {done && <div className="mb-3 rounded-lg border border-green-900 bg-green-900/30 px-4 py-2 text-sm text-green-300">{done}</div>}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div className="bg-white rounded-lg p-3 border border-gray-200">
+      <h3 className="text-sm font-semibold text-gray-900 mb-2">Create Training Program</h3>
+      {done && <div className="mb-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{done}</div>}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div>
           <label className={label}>Program Name</label>
           <input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} className={input} placeholder="Enter program name" />
@@ -445,15 +447,15 @@ export function ProgramForm({ onSaved }: { onSaved: () => void }) {
           <label className={label}>Description and objectives</label>
           <textarea value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} className={`${input} h-24`} placeholder="What participants will learn" />
         </div>
-        <label className="flex items-center gap-2 text-sm text-gray-300">
+        <label className="flex items-center gap-2 text-sm text-gray-700">
           <input type="checkbox" checked={f.certification} onChange={(e) => setF({ ...f, certification: e.target.checked })} className="rounded" />
           Certificate on passing (score {PASS_MARK}+ and {MIN_ATTENDANCE}% attendance)
         </label>
       </div>
-      {act.error && <div className="mt-3 rounded-lg border border-red-900 bg-red-900/30 px-4 py-2 text-sm text-red-300">{act.error}</div>}
-      <div className="flex gap-2 mt-4">
-        <button disabled={act.busy} onClick={() => save(false)} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">Save as Draft</button>
-        <button disabled={act.busy} onClick={() => save(true)} className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50">Publish</button>
+      {act.error && <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{act.error}</div>}
+      <div className="flex gap-2 mt-3">
+        <Button disabled={act.busy} onClick={() => save(false)}>Save as Draft</Button>
+        <Button disabled={act.busy} onClick={() => save(true)}>Publish</Button>
       </div>
     </div>
   );
@@ -522,36 +524,36 @@ export function BatchList({
       });
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-white">Training Schedule</h3>
-        <button onClick={() => open('new')} className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">
-          <Plus className="h-4 w-4" />
+        <h3 className="text-sm font-semibold text-gray-900">Training Schedule</h3>
+        <Button onClick={() => open('new')}>
+          <Plus />
           Create Schedule
-        </button>
+        </Button>
       </div>
       {batches.length === 0 ? (
         <Empty text="No batch scheduled yet." />
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {batches.map((b) => (
-            <div key={b.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-              <div className="flex items-start justify-between mb-3">
+            <div key={b.id} className="bg-white rounded-lg p-3 border border-gray-200">
+              <div className="flex items-start justify-between mb-2">
                 <div>
-                  <h4 className="text-white font-medium">{b.title}</h4>
-                  <p className="text-sm text-gray-400">{programName(b.programId)}</p>
+                  <h4 className="text-gray-900 font-medium">{b.title}</h4>
+                  <p className="text-sm text-gray-600">{programName(b.programId)}</p>
                 </div>
                 <Pill status={b.status} text={b.status ?? 'scheduled'} />
               </div>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-                <div><p className="text-xs text-gray-400">Dates</p><p className="text-white">{b.startDate ?? '?'} – {b.endDate ?? '?'}</p></div>
-                <div><p className="text-xs text-gray-400">Location</p><p className="text-white">{b.location || 'TBD'}</p></div>
-                <div><p className="text-xs text-gray-400">Trainer</p><p className="text-white">{b.trainer || 'TBD'}</p></div>
-                <div><p className="text-xs text-gray-400">Seats</p><p className="text-white">{num(b.enrolled)}/{num(b.capacity) || '∞'}</p></div>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
+                <div><p className="text-xs text-gray-600">Dates</p><p className="text-gray-900">{b.startDate ?? '?'} – {b.endDate ?? '?'}</p></div>
+                <div><p className="text-xs text-gray-600">Location</p><p className="text-gray-900">{b.location || 'TBD'}</p></div>
+                <div><p className="text-xs text-gray-600">Trainer</p><p className="text-gray-900">{b.trainer || 'TBD'}</p></div>
+                <div><p className="text-xs text-gray-600">Seats</p><p className="text-gray-900">{num(b.enrolled)}/{num(b.capacity) || '∞'}</p></div>
               </div>
-              <div className="flex justify-end gap-3 mt-3 pt-3 border-t border-gray-700">
-                <button onClick={() => setViewing(b)} className="text-blue-400 hover:text-blue-300 text-sm">View</button>
-                <button onClick={() => open(b)} className="text-green-400 hover:text-green-300 text-sm">Manage</button>
+              <div className="flex justify-end gap-3 mt-3 pt-3 border-t border-gray-200">
+                <button onClick={() => setViewing(b)} className="text-blue-700 hover:text-blue-700 text-sm">View</button>
+                <button onClick={() => open(b)} className="text-green-700 hover:text-green-700 text-sm">Manage</button>
               </div>
             </div>
           ))}
@@ -595,20 +597,20 @@ export function BatchList({
       {viewing && (
         <DarkDialog title={viewing.title ?? 'Batch'} subtitle={programName(viewing.programId)} onClose={() => setViewing(null)}>
           {enrollments.filter((e) => e.scheduleId === viewing.id).length === 0 ? (
-            <p className="text-sm text-gray-400">Nobody is enrolled in this batch yet.</p>
+            <p className="text-sm text-gray-600">Nobody is enrolled in this batch yet.</p>
           ) : (
-            <table className="w-full text-sm">
-              <thead><tr className="text-left text-xs text-gray-500"><th className="py-1">Participant</th><th>Status</th><th>Attendance</th></tr></thead>
+            <DataGrid search={false} emptyText={null}>
+              <thead><tr className="text-gray-500"><th>Participant</th><th>Status</th><th>Attendance</th></tr></thead>
               <tbody>
                 {enrollments.filter((e) => e.scheduleId === viewing.id).map((e) => (
-                  <tr key={e.id} className="border-t border-gray-700">
-                    <td className="py-1 text-white">{e.employeeName}</td>
+                  <tr key={e.id} className="border-t">
+                    <td className="text-gray-900">{e.employeeName}</td>
                     <td><Pill status={e.status} /></td>
-                    <td className="text-gray-300">{e.attendance ?? 0}%</td>
+                    <td className="text-gray-700">{e.attendance ?? 0}%</td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           )}
         </DarkDialog>
       )}
@@ -683,9 +685,9 @@ export function EnrolForm({ programs, batches, onDone }: { programs: TrainingPro
   const [message, setMessage] = useState<string | null>(null);
   const program = active.find((p) => p.id === programId);
   return (
-    <div className="bg-gray-800 rounded-lg p-6 border border-gray-700 space-y-4">
-      <h3 className="text-lg font-semibold text-white">Enroll in Training</h3>
-      {message && <div className="rounded-lg border border-green-900 bg-green-900/30 px-4 py-2 text-sm text-green-300">{message}</div>}
+    <div className="bg-white rounded-lg p-3 border border-gray-200 space-y-3">
+      <h3 className="text-sm font-semibold text-gray-900">Enroll in Training</h3>
+      {message && <div className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{message}</div>}
       <div>
         <label className={label}>Select Training Program</label>
         <select value={programId} onChange={(e) => setProgramId(e.target.value)} className={input}>
@@ -764,12 +766,12 @@ export function EnrolmentTable({
   const one = (fn: () => Promise<unknown>) => quick.run(fn).then((ok) => ok && onChanged());
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-lg font-semibold text-white">{title}</h3>
+        <h3 className="text-sm font-semibold text-gray-900">{title}</h3>
         <div className="flex gap-2">
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search participant or program…" className="px-3 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 text-sm" />
-          <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status" className="bg-gray-700 text-gray-200 rounded-lg px-3 py-2 border border-gray-600 text-sm">
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search participant or program…" className="h-8 rounded border border-gray-300 px-2 text-sm" />
+          <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status" className="h-8 text-gray-700 rounded border border-gray-300 px-2 text-sm">
             <option value="">All statuses</option>
             {Object.entries(ENROLLMENT_STATUS_LABEL).map(([k, v]) => (
               <option key={k} value={k}>{v}</option>
@@ -777,53 +779,53 @@ export function EnrolmentTable({
           </select>
         </div>
       </div>
-      {quick.error && <div className="rounded-lg border border-red-900 bg-red-900/30 px-4 py-2 text-sm text-red-300">{quick.error}</div>}
+      {quick.error && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{quick.error}</div>}
       {shown.length === 0 ? (
         <Empty text="No enrolments." />
       ) : (
-        <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-900">
+        <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
+          <DataGrid search={false} emptyText={null}>
+            <thead>
               <tr>
                 {['Participant', 'Program', 'Dates', 'Status', 'Attendance', 'Score', 'Certificate', 'Actions'].map((h) => (
-                  <th key={h} className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">{h}</th>
+                  <th key={h}>{h}</th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-700">
+            <tbody>
               {shown.map((e) => (
                 <tr key={e.id}>
-                  <td className="px-4 py-3"><p className="text-white">{e.employeeName}</p><p className="text-xs text-gray-500">{e.employeeCode ?? ''} {e.department ?? ''}</p></td>
-                  <td className="px-4 py-3 text-gray-300">{e.programTitle}</td>
-                  <td className="px-4 py-3 text-gray-300 text-sm">{e.startDate ? `${e.startDate} – ${e.endDate ?? ''}` : '-'}</td>
-                  <td className="px-4 py-3"><Pill status={e.status} /></td>
-                  <td className="px-4 py-3 text-gray-300">{e.attendance ?? 0}%</td>
-                  <td className="px-4 py-3 text-white">{e.score != null ? num(e.score) : '-'}</td>
-                  <td className="px-4 py-3">{e.certificateId ? <span className="text-green-400 flex items-center gap-1"><Award className="h-4 w-4" />Issued</span> : <span className="text-gray-500">-</span>}</td>
-                  <td className="px-4 py-3">
-                    <div className="flex flex-wrap gap-2 text-sm">
+                  <td><p className="text-gray-900">{e.employeeName}</p><p className="text-xs text-gray-500">{e.employeeCode ?? ''} {e.department ?? ''}</p></td>
+                  <td className="text-gray-700">{e.programTitle}</td>
+                  <td className="text-gray-700">{e.startDate ? `${e.startDate} – ${e.endDate ?? ''}` : '-'}</td>
+                  <td><Pill status={e.status} /></td>
+                  <td className="text-gray-700">{e.attendance ?? 0}%</td>
+                  <td className="text-gray-900">{e.score != null ? num(e.score) : '-'}</td>
+                  <td>{e.certificateId ? <span className="text-green-700 flex items-center gap-1"><Award className="h-4 w-4" />Issued</span> : <span className="text-gray-500">-</span>}</td>
+                  <td>
+                    <div className="flex flex-wrap gap-2">
                       {e.status === 'pending' && (
                         <>
-                          <button disabled={quick.busy} onClick={() => one(() => HrTrainingService.approve(e.id))} className="text-green-400 hover:text-green-300 flex items-center gap-1"><CheckCircle className="h-4 w-4" />Approve</button>
-                          <button onClick={() => show('reject', e)} className="text-red-400 hover:text-red-300 flex items-center gap-1"><XCircle className="h-4 w-4" />Reject</button>
+                          <button disabled={quick.busy} onClick={() => one(() => HrTrainingService.approve(e.id))} className="text-green-700 hover:text-green-700 flex items-center gap-1"><CheckCircle className="h-4 w-4" />Approve</button>
+                          <button onClick={() => show('reject', e)} className="text-red-700 hover:text-red-700 flex items-center gap-1"><XCircle className="h-4 w-4" />Reject</button>
                         </>
                       )}
                       {['approved', 'in_progress'].includes(e.status) && (
                         <>
-                          <button onClick={() => show('attendance', e)} className="text-blue-400 hover:text-blue-300">Attendance</button>
-                          <button onClick={() => show('complete', e)} className="text-green-400 hover:text-green-300">Complete</button>
+                          <button onClick={() => show('attendance', e)} className="text-blue-700 hover:text-blue-700">Attendance</button>
+                          <button onClick={() => show('complete', e)} className="text-green-700 hover:text-green-700">Complete</button>
                         </>
                       )}
                       {['pending', 'approved'].includes(e.status) && (
-                        <button disabled={quick.busy} onClick={() => one(() => HrTrainingService.cancel(e.id))} className="text-gray-400 hover:text-gray-300">Cancel</button>
+                        <button disabled={quick.busy} onClick={() => one(() => HrTrainingService.cancel(e.id))} className="text-gray-600 hover:text-gray-700">Cancel</button>
                       )}
-                      <button onClick={() => show('view', e)} className="text-blue-400 hover:text-blue-300">View</button>
+                      <button onClick={() => show('view', e)} className="text-blue-700 hover:text-blue-700">View</button>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       )}
       {open?.kind === 'reject' && (
@@ -846,12 +848,12 @@ export function EnrolmentTable({
             </div>
           </div>
           <div><label className={label}>Note</label><input value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} className={input} /></div>
-          {marks.length > 0 && <p className="text-xs text-gray-400">Recorded: {marks.map((m) => `${m.date} ${m.status}`).join(', ')}</p>}
+          {marks.length > 0 && <p className="text-xs text-gray-600">Recorded: {marks.map((m) => `${m.date} ${m.status}`).join(', ')}</p>}
         </DarkDialog>
       )}
       {open?.kind === 'complete' && (
         <DarkDialog title="Complete training" subtitle={`${open.e.employeeName} · ${open.e.programTitle}`} onClose={() => setOpen(null)} onSubmit={submit} submitLabel="Record result" busy={act.busy} error={act.error}>
-          <p className="text-xs text-gray-400">Passing needs a score of {PASS_MARK}+ and {MIN_ATTENDANCE}% attendance (now {open.e.attendance ?? 0}%). A pass on a certifying program issues a certificate.</p>
+          <p className="text-xs text-gray-600">Passing needs a score of {PASS_MARK}+ and {MIN_ATTENDANCE}% attendance (now {open.e.attendance ?? 0}%). A pass on a certifying program issues a certificate.</p>
           <div className="grid grid-cols-2 gap-2">
             <div><label className={label}>Final score (0–100)</label><input type="number" min={0} max={100} value={form.score} onChange={(e) => setForm({ ...form, score: e.target.value })} className={input} required /></div>
             <div><label className={label}>Certificate valid until (optional)</label><input type="date" min={todayIso()} value={form.expiry} onChange={(e) => setForm({ ...form, expiry: e.target.value })} className={input} /></div>
@@ -872,13 +874,13 @@ export function EnrolmentTable({
               ['Score', open.e.score != null ? String(num(open.e.score)) : '-'],
               ['Completed', open.e.completedAt?.slice(0, 10)],
             ].map(([k, v]) => (
-              <div key={k as string}><dt className="text-xs text-gray-500">{k}</dt><dd className="text-white">{v || '-'}</dd></div>
+              <div key={k as string}><dt className="text-xs text-gray-500">{k}</dt><dd className="text-gray-900">{v || '-'}</dd></div>
             ))}
           </dl>
           <div>
             <p className="text-xs text-gray-500 mb-1">Attendance record</p>
-            {marks.length === 0 ? <p className="text-sm text-gray-400">No session recorded.</p> : (
-              <ul className="text-sm text-gray-300">{marks.map((m) => <li key={m.id}>{m.date}: {m.status}{m.note ? ` (${m.note})` : ''}</li>)}</ul>
+            {marks.length === 0 ? <p className="text-sm text-gray-600">No session recorded.</p> : (
+              <ul className="text-sm text-gray-700">{marks.map((m) => <li key={m.id}>{m.date}: {m.status}{m.note ? ` (${m.note})` : ''}</li>)}</ul>
             )}
           </div>
         </DarkDialog>
@@ -891,21 +893,21 @@ export function WaitlistTable({ entries, programs }: { entries: WaitlistEntry[];
   const name = (id?: string | null) => programs.find((p) => p.id === id)?.title ?? '-';
   if (!entries.length) return <Empty text="Nobody is waiting for a seat." />;
   return (
-    <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead className="bg-gray-900"><tr>{['#', 'Employee', 'Program', 'Status', 'Notified'].map((h) => <th key={h} className="px-4 py-3 text-left text-xs text-gray-400 uppercase">{h}</th>)}</tr></thead>
-        <tbody className="divide-y divide-gray-700">
+    <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
+      <DataGrid search={false} emptyText={null}>
+        <thead><tr>{['#', 'Employee', 'Program', 'Status', 'Notified'].map((h) => <th key={h}>{h}</th>)}</tr></thead>
+        <tbody>
           {entries.map((w) => (
             <tr key={w.id}>
-              <td className="px-4 py-3 text-gray-300">{w.position}</td>
-              <td className="px-4 py-3 text-white">{w.employeeName}</td>
-              <td className="px-4 py-3 text-gray-300">{name(w.programId)}</td>
-              <td className="px-4 py-3"><Pill status={w.status} text={w.status === 'notified' ? 'seat free, notified' : w.status} /></td>
-              <td className="px-4 py-3 text-gray-400">{w.notifiedAt ? String(w.notifiedAt).slice(0, 10) : '-'}</td>
+              <td className="text-gray-700">{w.position}</td>
+              <td className="text-gray-900">{w.employeeName}</td>
+              <td className="text-gray-700">{name(w.programId)}</td>
+              <td><Pill status={w.status} text={w.status === 'notified' ? 'seat free, notified' : w.status} /></td>
+              <td className="text-gray-600">{w.notifiedAt ? String(w.notifiedAt).slice(0, 10) : '-'}</td>
             </tr>
           ))}
         </tbody>
-      </table>
+      </DataGrid>
     </div>
   );
 }
@@ -967,52 +969,51 @@ export function CertificationsPanel({ certifications, onChanged }: { certificati
       });
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-white">Certification Tracking</h3>
-        <button
+        <h3 className="text-sm font-semibold text-gray-900">Certification Tracking</h3>
+        <Button
           onClick={() => {
             act.setError(null);
             setF({ name: '', issuer: '', issueDate: todayIso(), expiryDate: '', newExpiry: '', cost: '', remarks: '' });
             setWho({ employeeName: '', employeeCode: '', department: '' });
             setAdding(true);
           }}
-          className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
         >
-          <Plus className="h-4 w-4" />
+          <Plus />
           Add Certification
-        </button>
+        </Button>
       </div>
       {certifications.length === 0 ? (
         <Empty text="No certification recorded. Passing a certifying program adds one automatically." />
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {certifications.map((c) => {
             const state = certState(c);
             return (
-              <div key={c.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-                <div className="flex items-start justify-between mb-3">
+              <div key={c.id} className="bg-white rounded-lg p-3 border border-gray-200">
+                <div className="flex items-start justify-between mb-2">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-blue-900 rounded-full flex items-center justify-center"><Award className="h-5 w-5 text-blue-300" /></div>
-                    <div><h4 className="text-white font-medium">{c.name}</h4><p className="text-sm text-gray-400">{c.issuer}</p></div>
+                    <div className="flex-shrink-0 text-gray-600"><Award className="h-4 w-4" /></div>
+                    <div><h4 className="text-gray-900 font-medium">{c.name}</h4><p className="text-sm text-gray-600">{c.issuer}</p></div>
                   </div>
                   <Pill status={state} text={state === 'expiring' ? 'renewal due' : state} />
                 </div>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-                  <div><p className="text-xs text-gray-400">Employee</p><p className="text-white">{c.employeeName}</p></div>
-                  <div><p className="text-xs text-gray-400">Code</p><p className="text-white">{c.employeeCode || '-'}</p></div>
-                  <div><p className="text-xs text-gray-400">Issued</p><p className="text-white">{c.issueDate || '-'}</p></div>
-                  <div><p className="text-xs text-gray-400">Expires</p><p className={state === 'active' ? 'text-white' : 'text-yellow-400'}>{c.expiryDate || 'No expiry'}</p></div>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
+                  <div><p className="text-xs text-gray-600">Employee</p><p className="text-gray-900">{c.employeeName}</p></div>
+                  <div><p className="text-xs text-gray-600">Code</p><p className="text-gray-900">{c.employeeCode || '-'}</p></div>
+                  <div><p className="text-xs text-gray-600">Issued</p><p className="text-gray-900">{c.issueDate || '-'}</p></div>
+                  <div><p className="text-xs text-gray-600">Expires</p><p className={state === 'active' ? 'text-gray-900' : 'text-yellow-700'}>{c.expiryDate || 'No expiry'}</p></div>
                 </div>
                 {c.expiryDate && (
-                  <div className="mt-3 pt-3 border-t border-gray-700">
+                  <div className="mt-3 pt-3 border-t border-gray-200">
                     <button
                       onClick={() => {
                         act.setError(null);
                         setF((x) => ({ ...x, newExpiry: '', cost: '', remarks: '' }));
                         setRenewing(c);
                       }}
-                      className="text-blue-400 hover:text-blue-300 text-sm"
+                      className="text-blue-700 hover:text-blue-700 text-sm"
                     >
                       Renew Certification
                     </button>
@@ -1074,37 +1075,37 @@ export function CoursesPanel({
     return progress.length === 0 ? (
       <Empty text="Nobody has started a course yet." />
     ) : (
-      <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-900"><tr>{['Learner', 'Course', 'Started', 'Lessons', 'Progress', 'Status'].map((h) => <th key={h} className="px-4 py-3 text-left text-xs text-gray-400 uppercase">{h}</th>)}</tr></thead>
-          <tbody className="divide-y divide-gray-700">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
+        <DataGrid search={false} emptyText={null}>
+          <thead><tr>{['Learner', 'Course', 'Started', 'Lessons', 'Progress', 'Status'].map((h) => <th key={h}>{h}</th>)}</tr></thead>
+          <tbody>
             {progress.map((p) => (
               <tr key={p.id}>
-                <td className="px-4 py-3 text-white">{p.employeeName ?? '-'}</td>
-                <td className="px-4 py-3 text-gray-300">{title(p.courseId)}</td>
-                <td className="px-4 py-3 text-gray-400">{p.enrollmentDate ?? '-'}</td>
-                <td className="px-4 py-3 text-gray-300">{p.completedLessons ?? 0}/{p.totalLessons ?? 0}</td>
-                <td className="px-4 py-3 text-gray-300">{Math.round(num(p.progressPct))}%</td>
-                <td className="px-4 py-3"><Pill status={p.status} text={String(p.status ?? '').replace('_', ' ')} /></td>
+                <td className="text-gray-900">{p.employeeName ?? '-'}</td>
+                <td className="text-gray-700">{title(p.courseId)}</td>
+                <td className="text-gray-600">{p.enrollmentDate ?? '-'}</td>
+                <td className="text-gray-700">{p.completedLessons ?? 0}/{p.totalLessons ?? 0}</td>
+                <td className="text-gray-700">{Math.round(num(p.progressPct))}%</td>
+                <td><Pill status={p.status} text={String(p.status ?? '').replace('_', ' ')} /></td>
               </tr>
             ))}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
     );
   }
 
   const shown = courses.filter((c) => (!category || c.category === category) && (!q || `${c.title} ${c.description}`.toLowerCase().includes(q.toLowerCase())));
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-lg font-semibold text-white">Course Library</h3>
+        <h3 className="text-sm font-semibold text-gray-900">Course Library</h3>
         <div className="flex gap-2">
           <div className="relative">
-            <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search courses..." className="pl-9 pr-4 py-2 bg-gray-700 text-white rounded-lg border border-gray-600 text-sm" />
+            <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-600" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search courses..." className="h-8 pl-9 rounded border border-gray-300 px-2 text-sm" />
           </div>
-          <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Category" className="bg-gray-700 text-gray-200 rounded-lg px-3 py-2 border border-gray-600 text-sm">
+          <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Category" className="h-8 text-gray-700 rounded border border-gray-300 px-2 text-sm">
             <option value="">All categories</option>
             {categories.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
@@ -1113,29 +1114,29 @@ export function CoursesPanel({
       {shown.length === 0 ? (
         <Empty text={courses.length ? 'No course matches.' : 'The course library is empty.'} />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
           {shown.map((c) => (
-            <div key={c.id} className="bg-gray-800 rounded-lg overflow-hidden border border-gray-700">
-              <div className="h-24 bg-gradient-to-br from-blue-900 to-purple-900 flex items-center justify-center"><Video className="h-10 w-10 text-white opacity-50" /></div>
-              <div className="p-4">
-                <span className="px-2 py-0.5 rounded text-xs bg-blue-900 text-blue-300">{c.category || 'General'}</span>
-                <h4 className="text-white font-medium mt-2 mb-1">{c.title}</h4>
-                <p className="text-sm text-gray-400 line-clamp-2 mb-3">{c.description}</p>
-                <div className="flex items-center gap-4 text-xs text-gray-400 mb-3">
+            <div key={c.id} className="bg-white rounded-lg overflow-hidden border border-gray-200">
+              <div className="h-24 bg-primary-50 flex items-center justify-center"><Video className="h-4 w-4 text-gray-900 opacity-50" /></div>
+              <div className="p-3">
+                <span className="px-2 py-0.5 rounded text-xs bg-blue-50 text-blue-700">{c.category || 'General'}</span>
+                <h4 className="text-gray-900 font-medium mt-2 mb-1">{c.title}</h4>
+                <p className="text-sm text-gray-600 line-clamp-2 mb-2">{c.description}</p>
+                <div className="flex items-center gap-3 text-xs text-gray-600 mb-2">
                   <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{num(c.duration)}h</span>
                   <span className="flex items-center gap-1"><BookOpen className="h-3 w-3" />{c.modules ?? 0} modules</span>
                   <span className="flex items-center gap-1"><Users className="h-3 w-3" />{c.enrolled ?? 0}</span>
                 </div>
-                <button
+                <Button
                   onClick={() => {
                     act.setError(null);
                     setStarting(c);
                   }}
-                  className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
+                  className="w-full"
                 >
-                  <Play className="h-4 w-4" />
+                  <Play />
                   Start Course
-                </button>
+                </Button>
               </div>
             </div>
           ))}
@@ -1209,37 +1210,37 @@ export function BudgetPanel({ budgets, onChanged }: { budgets: TrainingBudget[];
       });
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-white">Budget Allocation</h3>
-        <button onClick={() => { act.setError(null); setAdding(true); }} className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">
-          <Plus className="h-4 w-4" />
+        <h3 className="text-sm font-semibold text-gray-900">Budget Allocation</h3>
+        <Button onClick={() => { act.setError(null); setAdding(true); }}>
+          <Plus />
           Create Budget
-        </button>
+        </Button>
       </div>
       {budgets.length === 0 ? (
         <Empty text="No training budget allocated." />
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-2">
           {budgets.map((b) => {
             const alloc = num(b.allocatedAmount);
             const used = num(b.utilizedAmount);
             const pct = alloc ? Math.min(100, (used / alloc) * 100) : 0;
             return (
-              <div key={b.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-                <div className="flex items-start justify-between mb-3">
+              <div key={b.id} className="bg-white rounded-lg p-3 border border-gray-200">
+                <div className="flex items-start justify-between mb-2">
                   <div>
-                    <h4 className="text-white font-medium">{b.departmentName || (b.budgetType === 'company' ? 'Company-wide' : b.budgetType)}</h4>
-                    <p className="text-sm text-gray-400">{b.budgetCode} | FY {b.fiscalYear}</p>
+                    <h4 className="text-gray-900 font-medium">{b.departmentName || (b.budgetType === 'company' ? 'Company-wide' : b.budgetType)}</h4>
+                    <p className="text-sm text-gray-600">{b.budgetCode} | FY {b.fiscalYear}</p>
                   </div>
                   <Pill status={b.status} text={b.status} />
                 </div>
-                <div className="grid grid-cols-3 gap-4 mb-3">
-                  <div><p className="text-xs text-gray-400">Allocated</p><p className="text-lg text-blue-400 font-semibold">₹{alloc.toLocaleString('en-IN')}</p></div>
-                  <div><p className="text-xs text-gray-400">Used</p><p className="text-lg text-yellow-400 font-semibold">₹{used.toLocaleString('en-IN')}</p></div>
-                  <div><p className="text-xs text-gray-400">Remaining</p><p className="text-lg text-green-400 font-semibold">₹{num(b.remainingAmount).toLocaleString('en-IN')}</p></div>
+                <div className="grid grid-cols-3 gap-2 mb-2">
+                  <div><p className="text-xs text-gray-600">Allocated</p><p className="text-base text-blue-700 font-semibold">₹{alloc.toLocaleString('en-IN')}</p></div>
+                  <div><p className="text-xs text-gray-600">Used</p><p className="text-base text-yellow-700 font-semibold">₹{used.toLocaleString('en-IN')}</p></div>
+                  <div><p className="text-xs text-gray-600">Remaining</p><p className="text-base text-green-700 font-semibold">₹{num(b.remainingAmount).toLocaleString('en-IN')}</p></div>
                 </div>
-                <div className="h-2 bg-gray-700 rounded-full overflow-hidden"><div className="h-full bg-blue-500" style={{ width: `${pct}%` }} /></div>
+                <div className="h-2 bg-gray-100 rounded-full overflow-hidden"><div className="h-full bg-blue-500" style={{ width: `${pct}%` }} /></div>
               </div>
             );
           })}

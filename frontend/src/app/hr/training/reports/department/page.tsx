@@ -1,18 +1,10 @@
 'use client';
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { exportToCsv } from '@/lib/export';
 
 import React, { useState, useEffect } from 'react';
-import {
-  Building,
-  Search,
-  Filter,
-  Download,
-  Users,
-  Target,
-  Award,
-  TrendingUp,
-  AlertCircle
-} from 'lucide-react';
+import { Download, AlertCircle } from 'lucide-react';
 import { HrPagesService } from '@/services/hr-pages.service';
 import {
   BarChart,
@@ -24,11 +16,10 @@ import {
   ResponsiveContainer,
   Legend,
   ComposedChart,
-  Line,
-  Cell
+  Cell,
 } from 'recharts';
 
-const DEPT_COLORS = ['#8b5cf6', '#f59e0b', '#ec4899', '#3b82f6', '#10b981'];
+const DEPT_COLORS = ['var(--chart-3)', 'var(--chart-2)', 'var(--chart-6)', 'var(--chart-1)', 'var(--chart-4)'];
 
 interface DepartmentRecord {
   name: string;
@@ -84,41 +75,40 @@ export default function DepartmentReportsPage() {
   };
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Building className="h-8 w-8 text-purple-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             Department Training Reports
           </h1>
           <p className="text-gray-500 mt-1">Comparative analysis across departments</p>
         </div>
         <div className="flex gap-3">
-          <button type="button" onClick={() => exportToCsv('training-by-department', departmentData)} className="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 shadow-sm transition-colors">
-            <Download className="w-4 h-4 mr-2" />
+          <Button variant="outline" type="button" onClick={() => exportToCsv('training-by-department', departmentData)}>
+            <Download />
             Export Report
-          </button>
+          </Button>
         </div>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading department data…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         {/* Completion Rate Comparison */}
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-3">
-          <h3 className="text-lg font-bold text-gray-900 mb-3">Training Completion Rate (%)</h3>
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h3 className="text-sm font-semibold text-gray-900 mb-2">Training Completion Rate (%)</h3>
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={departmentData} layout="vertical" margin={{ top: 0, right: 30, left: 40, bottom: 0 }}>
@@ -137,8 +127,8 @@ export default function DepartmentReportsPage() {
         </div>
 
         {/* Budget Utilization Comparison */}
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-3">
-          <h3 className="text-lg font-bold text-gray-900 mb-3">Budget Utilization</h3>
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h3 className="text-sm font-semibold text-gray-900 mb-2">Budget Utilization</h3>
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={departmentData} margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
@@ -148,7 +138,7 @@ export default function DepartmentReportsPage() {
                 <Tooltip formatter={(value: number) => formatCurrency(value)} />
                 <Legend />
                 <Bar dataKey="budget" barSize={20} fill="#e5e7eb" name="Allocated Budget" />
-                <Bar dataKey="spend" barSize={20} fill="#8b5cf6" name="Actual Spend" />
+                <Bar dataKey="spend" barSize={20} fill="var(--chart-3)" name="Actual Spend" />
               </ComposedChart>
             </ResponsiveContainer>
           </div>
@@ -156,51 +146,51 @@ export default function DepartmentReportsPage() {
       </div>
 
       {/* Department Breakdown Table */}
-      <div className="bg-white rounded-xl border border-gray-200 shadow-sm">
-        <div className="p-6 border-b border-gray-200">
-          <h3 className="text-lg font-bold text-gray-900">Department Performance Details</h3>
+      <div className="bg-white rounded-lg border border-gray-200">
+        <div className="p-3 border-b border-gray-200">
+          <h3 className="text-sm font-semibold text-gray-900">Department Performance Details</h3>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm text-gray-600">
-            <thead className="bg-gray-50 text-xs uppercase font-semibold text-gray-500">
+          <DataGrid>
+            <thead className="font-semibold text-gray-500">
               <tr>
-                <th className="px-3 py-2">Department</th>
-                <th className="px-3 py-2 text-center">Employees Trained</th>
-                <th className="px-3 py-2 text-center">Avg. Assessment Score</th>
-                <th className="px-3 py-2 text-center">Completion Rate</th>
-                <th className="px-3 py-2 text-right">Total Spend</th>
+                <th>Department</th>
+                <th className="text-center">Employees Trained</th>
+                <th className="text-center">Avg. Assessment Score</th>
+                <th className="text-center">Completion Rate</th>
+                <th className="text-right">Total Spend</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody>
               {departmentData.map((dept, index) => (
-                <tr key={index} className="hover:bg-gray-50 transition-colors">
-                  <td className="px-3 py-2 font-medium text-gray-900 flex items-center gap-2">
+                <tr key={index}>
+                  <td className="font-medium text-gray-900 flex items-center gap-2">
                     <div className="w-3 h-3 rounded-full" style={{ backgroundColor: dept.fill }}></div>
                     {dept.name}
                   </td>
-                  <td className="px-3 py-2 text-center">
+                  <td className="text-center">
                     <span className="font-medium text-gray-900">{dept.trained}</span>
                     <span className="text-gray-400"> / {dept.employees}</span>
                   </td>
-                  <td className="px-3 py-2 text-center">
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${dept.avgScore >= 85 ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
+                  <td className="text-center">
+                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${dept.avgScore >= 85 ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
                       }`}>
                       {dept.avgScore}%
                     </span>
                   </td>
-                  <td className="px-3 py-2 text-center">
+                  <td className="text-center">
                     <div className="flex items-center justify-center gap-2">
-                      <span className="text-sm font-medium">{dept.completionRate}%</span>
+                      <span className="font-medium">{dept.completionRate}%</span>
                       <div className="w-16 bg-gray-200 rounded-full h-1.5">
                         <div className="bg-purple-600 h-1.5 rounded-full" style={{ width: `${dept.completionRate}%` }}></div>
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2 text-right font-medium text-gray-900">{formatCurrency(dept.spend)}</td>
+                  <td className="text-right font-medium text-gray-900">{formatCurrency(dept.spend)}</td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
     </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -72,14 +73,14 @@ export default function AttendanceReport() {
     }, []);
 
     return (
-        <div className="w-full p-3">
+        <div className="p-3">
             <div className="flex justify-between items-center mb-3">
                 <div>
-                    <h1 className="text-3xl font-bold mb-2">Attendance Report</h1>
+                    <h1 className="text-xl font-semibold mb-2">Attendance Report</h1>
                     <p className="text-gray-600">Employee attendance tracking and analysis</p>
                 </div>
                 <div className="flex gap-2">
-                    <select value={period} onChange={(e) => setPeriod(e.target.value)} className="px-4 py-2 border rounded-lg">
+                    <select value={period} onChange={(e) => setPeriod(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
                         <option value="today">Today</option>
                         <option value="this-week">This Week</option>
                         <option value="this-month">This Month</option>
@@ -91,7 +92,7 @@ export default function AttendanceReport() {
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
             {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
-            <div className="grid grid-cols-1 md:grid-cols-5 gap-3 mb-3">
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
                 <ClickableKPICard
                     title="Avg Attendance"
                     value={`${data.avgAttendance}%`}
@@ -126,7 +127,7 @@ export default function AttendanceReport() {
                 />
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mb-2">
                 <Card>
                     <CardHeader><CardTitle>Attendance by Department</CardTitle></CardHeader>
                     <CardContent>
@@ -152,13 +153,13 @@ export default function AttendanceReport() {
                 <Card>
                     <CardHeader><CardTitle>Weekly Attendance Trend</CardTitle></CardHeader>
                     <CardContent>
-                        <div className="space-y-3">
+                        <div className="space-y-2">
                             {(data.weeklyTrend ?? []).map((day, idx) => (
                                 <div key={idx} className="flex items-center justify-between">
                                     <span className="font-medium w-12">{day.day}</span>
-                                    <div className="flex-1 mx-4">
+                                    <div className="flex-1 mx-3">
                                         <div className="w-full bg-gray-200 rounded-full h-6">
-                                            <div className="bg-green-600 h-6 rounded-full flex items-center px-2" style={{ width: `${(day.present / data.totalEmployees) * 100}%` }}>
+                                            <div className="bg-green-600 h-6 rounded-full flex items-center px-2" style={{ width: `${(day.present / (data.totalEmployees || 1)) * 100}%` }}>
                                                 <span className="text-xs text-white font-medium">{day.present}</span>
                                             </div>
                                         </div>
@@ -174,17 +175,17 @@ export default function AttendanceReport() {
             <Card>
                 <CardHeader><CardTitle>Department Details</CardTitle></CardHeader>
                 <CardContent className="p-0">
-                    <table className="w-full">
-                        <thead className="bg-gray-50">
+                    <DataGrid>
+                        <thead>
                             <tr>
-                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Department</th>
-                                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500">Employees</th>
-                                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500">Attendance %</th>
-                                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500">Late</th>
-                                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500">Absent</th>
+                                <th>Department</th>
+                                <th className="text-center">Employees</th>
+                                <th className="text-center">Attendance %</th>
+                                <th className="text-center">Late</th>
+                                <th className="text-center">Absent</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y">
+                        <tbody>
                             {(data.byDepartment ?? []).map((dept, idx) => (
                                 <ClickableTableRow
                                     key={idx}
@@ -192,19 +193,19 @@ export default function AttendanceReport() {
                                     basePath="/reports/hr/attendance/department"
                                     queryParam="department"
                                 >
-                                    <td className="px-4 py-3 text-sm font-medium">{dept.dept}</td>
-                                    <td className="px-4 py-3 text-center text-sm">{dept.employees}</td>
-                                    <td className="px-4 py-3 text-center">
+                                    <td className="font-medium">{dept.dept}</td>
+                                    <td className="text-center">{dept.employees}</td>
+                                    <td className="text-center">
                                         <span className={`font-semibold ${dept.attendance >= 97 ? 'text-green-600' : dept.attendance >= 95 ? 'text-blue-600' : 'text-orange-600'}`}>
                                             {dept.attendance}%
                                         </span>
                                     </td>
-                                    <td className="px-4 py-3 text-center text-orange-600">{dept.late}</td>
-                                    <td className="px-4 py-3 text-center text-red-600">{dept.absent}</td>
+                                    <td className="text-center text-orange-600">{dept.late}</td>
+                                    <td className="text-center text-red-600">{dept.absent}</td>
                                 </ClickableTableRow>
                             ))}
                         </tbody>
-                    </table>
+                    </DataGrid>
                 </CardContent>
             </Card>
         </div>

@@ -1,7 +1,9 @@
 "use client"
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react'
-import { X, Plus, Trash2, AlertTriangle, TrendingUp, TrendingDown, CheckCircle, FileText, Upload, Download } from 'lucide-react'
+import { X, Plus, Trash2, TrendingUp, CheckCircle, FileText, Upload, Download } from 'lucide-react'
 import { ItemPicker } from '@/components/inventory/StockPickers'
 import { AttachmentsService } from '@/services/attachments.service'
 import { neutralizeCsvFormulas } from '@/lib/csv';
@@ -188,20 +190,20 @@ export const CreateAdjustmentModal: React.FC<CreateAdjustmentModalProps> = ({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-yellow-500 to-orange-500 text-white px-3 py-2 flex justify-between items-center">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <TrendingUp className="w-6 h-6" />
+            <TrendingUp className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Create Stock Adjustment</h2>
+              <h2 className="text-base font-semibold">Create Stock Adjustment</h2>
               <p className="text-sm opacity-90">{formData.adjustmentNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
@@ -215,7 +217,7 @@ export const CreateAdjustmentModal: React.FC<CreateAdjustmentModalProps> = ({
               <select
                 value={formData.adjustmentType}
                 onChange={(e) => setFormData({ ...formData, adjustmentType: e.target.value as any })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="increase">Increase</option>
                 <option value="decrease">Decrease</option>
@@ -233,7 +235,7 @@ export const CreateAdjustmentModal: React.FC<CreateAdjustmentModalProps> = ({
                 type="date"
                 value={formData.adjustmentDate}
                 onChange={(e) => setFormData({ ...formData, adjustmentDate: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
@@ -247,7 +249,7 @@ export const CreateAdjustmentModal: React.FC<CreateAdjustmentModalProps> = ({
                   setFormData({ ...formData, warehouse: e.target.value })
                   setCurrentItem({ ...currentItem, warehouse: e.target.value })
                 }}
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent ${
+                className={`w-full px-3 py-2 border rounded-lg ${
                   errors.warehouse ? 'border-red-500' : 'border-gray-300'
                 }`}
               >
@@ -267,7 +269,7 @@ export const CreateAdjustmentModal: React.FC<CreateAdjustmentModalProps> = ({
               value={formData.reason}
               onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
               rows={2}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent ${
+              className={`w-full px-3 py-2 border rounded-lg ${
                 errors.reason ? 'border-red-500' : 'border-gray-300'
               }`}
               placeholder="Explain the reason for this adjustment..."
@@ -278,7 +280,6 @@ export const CreateAdjustmentModal: React.FC<CreateAdjustmentModalProps> = ({
           {/* Add Item Section */}
           <div className="border-2 border-dashed border-gray-300 rounded-lg p-3 mb-3">
             <h3 className="font-semibold text-gray-700 mb-2 flex items-center gap-2">
-              <Plus className="w-5 h-5" />
               Add Item to Adjustment
             </h3>
 
@@ -309,7 +310,7 @@ export const CreateAdjustmentModal: React.FC<CreateAdjustmentModalProps> = ({
                   type="number"
                   value={currentItem.currentQuantity}
                   onChange={(e) => setCurrentItem({ ...currentItem, currentQuantity: parseFloat(e.target.value) || 0 })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -319,7 +320,7 @@ export const CreateAdjustmentModal: React.FC<CreateAdjustmentModalProps> = ({
                   type="number"
                   value={currentItem.adjustedQuantity}
                   onChange={(e) => setCurrentItem({ ...currentItem, adjustedQuantity: parseFloat(e.target.value) || 0 })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -331,7 +332,7 @@ export const CreateAdjustmentModal: React.FC<CreateAdjustmentModalProps> = ({
                   type="text"
                   value={currentItem.zone}
                   onChange={(e) => setCurrentItem({ ...currentItem, zone: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Zone"
                 />
               </div>
@@ -342,7 +343,7 @@ export const CreateAdjustmentModal: React.FC<CreateAdjustmentModalProps> = ({
                   type="text"
                   value={currentItem.bin}
                   onChange={(e) => setCurrentItem({ ...currentItem, bin: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Bin"
                 />
               </div>
@@ -354,7 +355,7 @@ export const CreateAdjustmentModal: React.FC<CreateAdjustmentModalProps> = ({
                   min="0"
                   value={currentItem.valuationRate ?? ''}
                   onChange={(e) => setCurrentItem({ ...currentItem, valuationRate: e.target.value === '' ? undefined : Number(e.target.value) })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Current stock cost"
                   step="0.01"
                 />
@@ -366,60 +367,59 @@ export const CreateAdjustmentModal: React.FC<CreateAdjustmentModalProps> = ({
                   type="text"
                   value={currentItem.reason}
                   onChange={(e) => setCurrentItem({ ...currentItem, reason: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Reason"
                 />
               </div>
             </div>
 
-            <button
+            <Button
               type="button"
               onClick={addItem}
-              className="bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600 transition-colors flex items-center gap-2"
             >
-              <Plus className="w-4 h-4" />
+              <Plus />
               Add Item
-            </button>
+            </Button>
             {errors.item && <p className="text-red-500 text-sm mt-2">{errors.item}</p>}
           </div>
 
           {/* Items List */}
           {(formData.items ?? []).length > 0 && (
-            <div className="mb-3">
-              <h3 className="font-semibold text-gray-700 mb-3">Adjustment Items ({(formData.items ?? []).length})</h3>
+            <div className="mb-2">
+              <h3 className="font-semibold text-gray-700 mb-2">Adjustment Items ({(formData.items ?? []).length})</h3>
               <div className="overflow-x-auto">
-                <table className="w-full border-collapse border border-gray-300">
-                  <thead className="bg-gray-50">
+                <DataGrid emptyText={null}>
+                  <thead>
                     <tr>
-                      <th className="border border-gray-300 px-3 py-2 text-left text-sm font-semibold">Item Code</th>
-                      <th className="border border-gray-300 px-3 py-2 text-left text-sm font-semibold">Item Name</th>
-                      <th className="border border-gray-300 px-3 py-2 text-right text-sm font-semibold">Current</th>
-                      <th className="border border-gray-300 px-3 py-2 text-right text-sm font-semibold">Adjusted</th>
-                      <th className="border border-gray-300 px-3 py-2 text-right text-sm font-semibold">Difference</th>
-                      <th className="border border-gray-300 px-3 py-2 text-left text-sm font-semibold">Location</th>
-                      <th className="border border-gray-300 px-3 py-2 text-right text-sm font-semibold">Cost Impact</th>
-                      <th className="border border-gray-300 px-3 py-2 text-center text-sm font-semibold">Action</th>
+                      <th className="border border-gray-300">Item Code</th>
+                      <th className="border border-gray-300">Item Name</th>
+                      <th className="border border-gray-300 text-right">Current</th>
+                      <th className="border border-gray-300 text-right">Adjusted</th>
+                      <th className="border border-gray-300 text-right">Difference</th>
+                      <th className="border border-gray-300">Location</th>
+                      <th className="border border-gray-300 text-right">Cost Impact</th>
+                      <th className="border border-gray-300 text-center">Action</th>
                     </tr>
                   </thead>
                   <tbody>
                     {(formData.items ?? []).map((item, index) => (
-                      <tr key={index} className="hover:bg-gray-50">
-                        <td className="border border-gray-300 px-3 py-2 text-sm">{item.itemCode}</td>
-                        <td className="border border-gray-300 px-3 py-2 text-sm">{item.itemName}</td>
-                        <td className="border border-gray-300 px-3 py-2 text-sm text-right">{item.currentQuantity}</td>
-                        <td className="border border-gray-300 px-3 py-2 text-sm text-right">{item.adjustedQuantity}</td>
-                        <td className={`border border-gray-300 px-3 py-2 text-sm text-right font-semibold ${
+                      <tr key={index}>
+                        <td className="border border-gray-300">{item.itemCode}</td>
+                        <td className="border border-gray-300">{item.itemName}</td>
+                        <td className="border border-gray-300 text-right">{item.currentQuantity}</td>
+                        <td className="border border-gray-300 text-right">{item.adjustedQuantity}</td>
+                        <td className={`border border-gray-300 px-3 py-2 text-right font-semibold ${
                           item.difference > 0 ? 'text-green-600' : item.difference < 0 ? 'text-red-600' : 'text-gray-600'
                         }`}>
                           {item.difference > 0 ? '+' : ''}{item.difference}
                         </td>
-                        <td className="border border-gray-300 px-3 py-2 text-sm">{item.zone}-{item.bin}</td>
-                        <td className={`border border-gray-300 px-3 py-2 text-sm text-right ${
+                        <td className="border border-gray-300">{item.zone}-{item.bin}</td>
+                        <td className={`border border-gray-300 px-3 py-2 text-right ${
                           item.costImpact > 0 ? 'text-green-600' : item.costImpact < 0 ? 'text-red-600' : 'text-gray-600'
                         }`}>
                           {item.valuationRate === undefined ? 'At stock cost' : item.costImpact.toFixed(2)}
                         </td>
-                        <td className="border border-gray-300 px-3 py-2 text-center">
+                        <td className="border border-gray-300 text-center">
                           <button
                             type="button"
                             onClick={() => removeItem(index)}
@@ -433,7 +433,7 @@ export const CreateAdjustmentModal: React.FC<CreateAdjustmentModalProps> = ({
                   </tbody>
                   <tfoot className="bg-gray-100 font-semibold">
                     <tr>
-                      <td colSpan={6} className="border border-gray-300 px-3 py-2 text-right">Total Cost Impact:</td>
+                      <td colSpan={6} className="border border-gray-300 text-right">Total Cost Impact:</td>
                       <td className={`border border-gray-300 px-3 py-2 text-right ${
                         formData.totalCostImpact > 0 ? 'text-green-600' : formData.totalCostImpact < 0 ? 'text-red-600' : 'text-gray-600'
                       }`}>
@@ -442,7 +442,7 @@ export const CreateAdjustmentModal: React.FC<CreateAdjustmentModalProps> = ({
                       <td className="border border-gray-300"></td>
                     </tr>
                   </tfoot>
-                </table>
+                </DataGrid>
               </div>
               {errors.items && <p className="text-red-500 text-sm mt-2">{errors.items}</p>}
             </div>
@@ -457,7 +457,7 @@ export const CreateAdjustmentModal: React.FC<CreateAdjustmentModalProps> = ({
               value={formData.notes}
               onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
               rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="Any additional information..."
             />
           </div>
@@ -465,19 +465,18 @@ export const CreateAdjustmentModal: React.FC<CreateAdjustmentModalProps> = ({
 
         {/* Footer */}
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-end gap-3">
-          <button
+          <Button
+            variant="outline"
             type="button"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="bg-gradient-to-r from-yellow-500 to-orange-500 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all"
           >
             Create Adjustment
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -601,24 +600,24 @@ export const BulkAdjustmentModal: React.FC<BulkAdjustmentModalProps> = ({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-purple-500 to-indigo-500 text-white px-3 py-2 flex justify-between items-center">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Upload className="w-6 h-6" />
+            <Upload className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Bulk Stock Adjustment</h2>
+              <h2 className="text-base font-semibold">Bulk Stock Adjustment</h2>
               <p className="text-sm opacity-90">Upload CSV/Excel to adjust multiple items</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Step Indicator */}
-        <div className="flex items-center justify-center gap-2 py-4 bg-gray-50 border-b">
+        <div className="flex items-center justify-center gap-2 py-3 bg-gray-50 border-b">
           <div className={`flex items-center gap-2 ${step >= 1 ? 'text-purple-600' : 'text-gray-400'}`}>
             <div className={`w-8 h-8 rounded-full flex items-center justify-center ${step >= 1 ? 'bg-purple-600 text-white' : 'bg-gray-300'}`}>1</div>
             <span className="font-medium">Upload File</span>
@@ -643,7 +642,7 @@ export const BulkAdjustmentModal: React.FC<BulkAdjustmentModalProps> = ({
                   <select
                     value={formData.warehouse}
                     onChange={(e) => setFormData({ ...formData, warehouse: e.target.value })}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent ${
+                    className={`w-full px-3 py-2 border rounded-lg ${
                       errors.warehouse ? 'border-red-500' : 'border-gray-300'
                     }`}
                   >
@@ -660,7 +659,7 @@ export const BulkAdjustmentModal: React.FC<BulkAdjustmentModalProps> = ({
                   <select
                     value={formData.adjustmentType}
                     onChange={(e) => setFormData({ ...formData, adjustmentType: e.target.value as any })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="increase">Increase</option>
                     <option value="decrease">Decrease</option>
@@ -676,7 +675,7 @@ export const BulkAdjustmentModal: React.FC<BulkAdjustmentModalProps> = ({
                   value={formData.reason}
                   onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
                   rows={2}
-                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent ${
+                  className={`w-full px-3 py-2 border rounded-lg ${
                     errors.reason ? 'border-red-500' : 'border-gray-300'
                   }`}
                   placeholder="Explain the reason for bulk adjustment..."
@@ -685,8 +684,8 @@ export const BulkAdjustmentModal: React.FC<BulkAdjustmentModalProps> = ({
               </div>
 
               {/* File Upload */}
-              <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
-                <Upload className="w-12 h-12 text-gray-400 mb-2" />
+              <div className="border-2 border-dashed border-gray-300 rounded-lg p-3 text-center">
+                <Upload className="w-5 h-5 text-gray-400 mb-2" />
                 <p className="text-gray-700 font-medium mb-2">Upload Adjustment File</p>
                 <p className="text-sm text-gray-500 mb-2">CSV or Excel file with item codes and adjusted quantities</p>
                 <input
@@ -732,20 +731,20 @@ export const BulkAdjustmentModal: React.FC<BulkAdjustmentModalProps> = ({
               <h3 className="font-semibold text-gray-700 mb-2">Review Adjustments ({(formData.items ?? []).length} items)</h3>
 
               {/* Summary Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-3">
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                  <p className="text-sm text-blue-600 font-medium">Total Items</p>
-                  <p className="text-2xl font-bold text-blue-700">{(formData.items ?? []).length}</p>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <p className="text-sm text-gray-600 font-medium">Total Items</p>
+                  <p className="text-xl font-semibold text-gray-900">{(formData.items ?? []).length}</p>
                 </div>
-                <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-                  <p className="text-sm text-green-600 font-medium">Increases</p>
-                  <p className="text-2xl font-bold text-green-700">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <p className="text-sm text-gray-600 font-medium">Increases</p>
+                  <p className="text-xl font-semibold text-gray-900">
                     {(formData.items ?? []).filter(i => i.difference > 0).length}
                   </p>
                 </div>
-                <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-                  <p className="text-sm text-red-600 font-medium">Decreases</p>
-                  <p className="text-2xl font-bold text-red-700">
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <p className="text-sm text-gray-600 font-medium">Decreases</p>
+                  <p className="text-xl font-semibold text-gray-900">
                     {(formData.items ?? []).filter(i => i.difference < 0).length}
                   </p>
                 </div>
@@ -753,30 +752,30 @@ export const BulkAdjustmentModal: React.FC<BulkAdjustmentModalProps> = ({
 
               {/* Items Table */}
               <div className="overflow-x-auto">
-                <table className="w-full border-collapse border border-gray-300">
-                  <thead className="bg-gray-50">
+                <DataGrid emptyText={null}>
+                  <thead>
                     <tr>
-                      <th className="border border-gray-300 px-3 py-2 text-left text-sm font-semibold">Item Code</th>
-                      <th className="border border-gray-300 px-3 py-2 text-left text-sm font-semibold">Item Name</th>
-                      <th className="border border-gray-300 px-3 py-2 text-right text-sm font-semibold">Current</th>
-                      <th className="border border-gray-300 px-3 py-2 text-right text-sm font-semibold">Adjusted</th>
-                      <th className="border border-gray-300 px-3 py-2 text-right text-sm font-semibold">Difference</th>
-                      <th className="border border-gray-300 px-3 py-2 text-right text-sm font-semibold">Cost Impact</th>
+                      <th className="border border-gray-300">Item Code</th>
+                      <th className="border border-gray-300">Item Name</th>
+                      <th className="border border-gray-300 text-right">Current</th>
+                      <th className="border border-gray-300 text-right">Adjusted</th>
+                      <th className="border border-gray-300 text-right">Difference</th>
+                      <th className="border border-gray-300 text-right">Cost Impact</th>
                     </tr>
                   </thead>
                   <tbody>
                     {(formData.items ?? []).map((item, index) => (
-                      <tr key={index} className="hover:bg-gray-50">
-                        <td className="border border-gray-300 px-3 py-2 text-sm">{item.itemCode}</td>
-                        <td className="border border-gray-300 px-3 py-2 text-sm">{item.itemName}</td>
-                        <td className="border border-gray-300 px-3 py-2 text-sm text-right">{item.currentQuantity}</td>
-                        <td className="border border-gray-300 px-3 py-2 text-sm text-right">{item.adjustedQuantity}</td>
-                        <td className={`border border-gray-300 px-3 py-2 text-sm text-right font-semibold ${
+                      <tr key={index}>
+                        <td className="border border-gray-300">{item.itemCode}</td>
+                        <td className="border border-gray-300">{item.itemName}</td>
+                        <td className="border border-gray-300 text-right">{item.currentQuantity}</td>
+                        <td className="border border-gray-300 text-right">{item.adjustedQuantity}</td>
+                        <td className={`border border-gray-300 px-3 py-2 text-right font-semibold ${
                           item.difference > 0 ? 'text-green-600' : 'text-red-600'
                         }`}>
                           {item.difference > 0 ? '+' : ''}{item.difference}
                         </td>
-                        <td className={`border border-gray-300 px-3 py-2 text-sm text-right ${
+                        <td className={`border border-gray-300 px-3 py-2 text-right ${
                           item.costImpact > 0 ? 'text-green-600' : 'text-red-600'
                         }`}>
                           ${Number(item.costImpact ?? 0).toFixed(2)}
@@ -784,7 +783,7 @@ export const BulkAdjustmentModal: React.FC<BulkAdjustmentModalProps> = ({
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
             </div>
           )}
@@ -792,29 +791,28 @@ export const BulkAdjustmentModal: React.FC<BulkAdjustmentModalProps> = ({
 
         {/* Footer */}
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-between">
-          <button
+          <Button
+            variant="outline"
             type="button"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
           >
             Cancel
-          </button>
+          </Button>
           <div className="flex gap-3">
             {step === 2 && (
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setStep(1)}
-                className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
               >
                 Back
-              </button>
+              </Button>
             )}
             {step === 2 && (
-              <button
+              <Button
                 onClick={handleSubmit}
-                className="bg-gradient-to-r from-purple-500 to-indigo-500 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all"
               >
                 Submit Adjustments
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -854,48 +852,48 @@ export const ViewAdjustmentDetailsModal: React.FC<ViewAdjustmentDetailsModalProp
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white px-3 py-2 flex justify-between items-center">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <FileText className="w-6 h-6" />
+            <FileText className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Adjustment Details</h2>
+              <h2 className="text-base font-semibold">Adjustment Details</h2>
               <p className="text-sm opacity-90">{adjustment.adjustmentNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-3">
           {/* Summary Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
               <p className="text-sm text-gray-600 mb-1">Adjustment Type</p>
-              <span className={`inline-block px-3 py-1 rounded-full text-sm font-semibold ${getTypeColor(adjustment.adjustmentType)}`}>
+              <span className={`inline-block px-1.5 py-0.5 rounded text-xs font-semibold ${getTypeColor(adjustment.adjustmentType)}`}>
                 {(adjustment.adjustmentType ?? '').toUpperCase()}
               </span>
             </div>
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
               <p className="text-sm text-gray-600 mb-1">Date</p>
-              <p className="text-lg font-bold text-gray-800">{adjustment.adjustmentDate}</p>
+              <p className="text-base font-semibold text-gray-800">{adjustment.adjustmentDate}</p>
             </div>
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
               <p className="text-sm text-gray-600 mb-1">Warehouse</p>
-              <p className="text-lg font-bold text-gray-800">{adjustment.warehouse}</p>
+              <p className="text-base font-semibold text-gray-800">{adjustment.warehouse}</p>
             </div>
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
               <p className="text-sm text-gray-600 mb-1">Total Items</p>
-              <p className="text-lg font-bold text-gray-800">{(adjustment.items ?? []).length}</p>
+              <p className="text-base font-semibold text-gray-800">{(adjustment.items ?? []).length}</p>
             </div>
           </div>
 
           {/* Reason */}
-          <div className="mb-3">
+          <div className="mb-2">
             <label className="block text-sm font-medium text-gray-700 mb-2">Adjustment Reason</label>
             <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
               <p className="text-gray-700">{adjustment.reason}</p>
@@ -903,47 +901,47 @@ export const ViewAdjustmentDetailsModal: React.FC<ViewAdjustmentDetailsModalProp
           </div>
 
           {/* Items Table */}
-          <div className="mb-3">
-            <h3 className="font-semibold text-gray-700 mb-3">Adjusted Items</h3>
+          <div className="mb-2">
+            <h3 className="font-semibold text-gray-700 mb-2">Adjusted Items</h3>
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse border border-gray-300">
-                <thead className="bg-gray-50">
+              <DataGrid emptyText={null}>
+                <thead>
                   <tr>
-                    <th className="border border-gray-300 px-3 py-2 text-left text-sm font-semibold">Item Code</th>
-                    <th className="border border-gray-300 px-3 py-2 text-left text-sm font-semibold">Item Name</th>
-                    <th className="border border-gray-300 px-3 py-2 text-right text-sm font-semibold">Current</th>
-                    <th className="border border-gray-300 px-3 py-2 text-right text-sm font-semibold">Adjusted</th>
-                    <th className="border border-gray-300 px-3 py-2 text-right text-sm font-semibold">Difference</th>
-                    <th className="border border-gray-300 px-3 py-2 text-left text-sm font-semibold">Location</th>
-                    <th className="border border-gray-300 px-3 py-2 text-right text-sm font-semibold">Cost Impact</th>
-                    <th className="border border-gray-300 px-3 py-2 text-left text-sm font-semibold">Reason</th>
+                    <th className="border border-gray-300">Item Code</th>
+                    <th className="border border-gray-300">Item Name</th>
+                    <th className="border border-gray-300 text-right">Current</th>
+                    <th className="border border-gray-300 text-right">Adjusted</th>
+                    <th className="border border-gray-300 text-right">Difference</th>
+                    <th className="border border-gray-300">Location</th>
+                    <th className="border border-gray-300 text-right">Cost Impact</th>
+                    <th className="border border-gray-300">Reason</th>
                   </tr>
                 </thead>
                 <tbody>
                   {(adjustment.items ?? []).map((item, index) => (
-                    <tr key={index} className="hover:bg-gray-50">
-                      <td className="border border-gray-300 px-3 py-2 text-sm">{item.itemCode}</td>
-                      <td className="border border-gray-300 px-3 py-2 text-sm">{item.itemName}</td>
-                      <td className="border border-gray-300 px-3 py-2 text-sm text-right">{item.currentQuantity}</td>
-                      <td className="border border-gray-300 px-3 py-2 text-sm text-right">{item.adjustedQuantity}</td>
-                      <td className={`border border-gray-300 px-3 py-2 text-sm text-right font-semibold ${
+                    <tr key={index}>
+                      <td className="border border-gray-300">{item.itemCode}</td>
+                      <td className="border border-gray-300">{item.itemName}</td>
+                      <td className="border border-gray-300 text-right">{item.currentQuantity}</td>
+                      <td className="border border-gray-300 text-right">{item.adjustedQuantity}</td>
+                      <td className={`border border-gray-300 px-3 py-2 text-right font-semibold ${
                         item.difference > 0 ? 'text-green-600' : item.difference < 0 ? 'text-red-600' : 'text-gray-600'
                       }`}>
                         {item.difference > 0 ? '+' : ''}{item.difference}
                       </td>
-                      <td className="border border-gray-300 px-3 py-2 text-sm">{item.zone}-{item.bin}</td>
-                      <td className={`border border-gray-300 px-3 py-2 text-sm text-right ${
+                      <td className="border border-gray-300">{item.zone}-{item.bin}</td>
+                      <td className={`border border-gray-300 px-3 py-2 text-right ${
                         item.costImpact > 0 ? 'text-green-600' : item.costImpact < 0 ? 'text-red-600' : 'text-gray-600'
                       }`}>
                         ${Number(item.costImpact ?? 0).toFixed(2)}
                       </td>
-                      <td className="border border-gray-300 px-3 py-2 text-sm">{item.reason}</td>
+                      <td className="border border-gray-300">{item.reason}</td>
                     </tr>
                   ))}
                 </tbody>
                 <tfoot className="bg-gray-100 font-semibold">
                   <tr>
-                    <td colSpan={6} className="border border-gray-300 px-3 py-2 text-right">Total Cost Impact:</td>
+                    <td colSpan={6} className="border border-gray-300 text-right">Total Cost Impact:</td>
                     <td className={`border border-gray-300 px-3 py-2 text-right ${
                       adjustment.totalCostImpact > 0 ? 'text-green-600' : adjustment.totalCostImpact < 0 ? 'text-red-600' : 'text-gray-600'
                     }`}>
@@ -952,13 +950,13 @@ export const ViewAdjustmentDetailsModal: React.FC<ViewAdjustmentDetailsModalProp
                     <td className="border border-gray-300"></td>
                   </tr>
                 </tfoot>
-              </table>
+              </DataGrid>
             </div>
           </div>
 
           {/* Notes */}
           {adjustment.notes && (
-            <div className="mb-3">
+            <div className="mb-2">
               <label className="block text-sm font-medium text-gray-700 mb-2">Additional Notes</label>
               <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
                 <p className="text-gray-700">{adjustment.notes}</p>
@@ -969,29 +967,28 @@ export const ViewAdjustmentDetailsModal: React.FC<ViewAdjustmentDetailsModalProp
 
         {/* Footer */}
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-between">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
           >
             Close
-          </button>
+          </Button>
           {(onApprove || onReject) && (
             <div className="flex gap-3">
               {onReject && (
-                <button
+                <Button
+                  variant="destructive"
                   onClick={onReject}
-                  className="px-6 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors"
                 >
                   Reject
-                </button>
+                </Button>
               )}
               {onApprove && (
-                <button
+                <Button
                   onClick={onApprove}
-                  className="px-6 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors"
                 >
                   Approve
-                </button>
+                </Button>
               )}
             </div>
           )}
@@ -1095,20 +1092,20 @@ export const ReconciliationModal: React.FC<ReconciliationModalProps> = ({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-500 to-cyan-500 text-white px-3 py-2 flex justify-between items-center">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <CheckCircle className="w-6 h-6" />
+            <CheckCircle className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Stock Reconciliation</h2>
+              <h2 className="text-base font-semibold">Stock Reconciliation</h2>
               <p className="text-sm opacity-90">{formData.reconciliationNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
@@ -1122,7 +1119,7 @@ export const ReconciliationModal: React.FC<ReconciliationModalProps> = ({
               <select
                 value={formData.warehouse}
                 onChange={(e) => setFormData({ ...formData, warehouse: e.target.value })}
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                className={`w-full px-3 py-2 border rounded-lg ${
                   errors.warehouse ? 'border-red-500' : 'border-gray-300'
                 }`}
               >
@@ -1140,7 +1137,7 @@ export const ReconciliationModal: React.FC<ReconciliationModalProps> = ({
                 type="text"
                 value={formData.performedBy}
                 onChange={(e) => setFormData({ ...formData, performedBy: e.target.value })}
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                className={`w-full px-3 py-2 border rounded-lg ${
                   errors.performedBy ? 'border-red-500' : 'border-gray-300'
                 }`}
                 placeholder="Name"
@@ -1156,7 +1153,7 @@ export const ReconciliationModal: React.FC<ReconciliationModalProps> = ({
                 type="text"
                 value={formData.verifiedBy}
                 onChange={(e) => setFormData({ ...formData, verifiedBy: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="Name"
               />
             </div>
@@ -1164,14 +1161,14 @@ export const ReconciliationModal: React.FC<ReconciliationModalProps> = ({
 
           {/* Variance Summary */}
           {(formData.items ?? []).length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                <p className="text-sm text-blue-600 font-medium">System Total</p>
-                <p className="text-2xl font-bold text-blue-700">{formData.systemTotal}</p>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-sm text-gray-600 font-medium">System Total</p>
+                <p className="text-xl font-semibold text-gray-900">{formData.systemTotal}</p>
               </div>
-              <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-                <p className="text-sm text-green-600 font-medium">Physical Total</p>
-                <p className="text-2xl font-bold text-green-700">{formData.physicalTotal}</p>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-sm text-gray-600 font-medium">Physical Total</p>
+                <p className="text-xl font-semibold text-gray-900">{formData.physicalTotal}</p>
               </div>
               <div className={`border rounded-lg p-3 ${
                 formData.variance > 0 ? 'bg-yellow-50 border-yellow-200' :
@@ -1181,84 +1178,83 @@ export const ReconciliationModal: React.FC<ReconciliationModalProps> = ({
                   formData.variance > 0 ? 'text-yellow-600' :
                   formData.variance < 0 ? 'text-red-600' : 'text-gray-600'
                 }`}>Variance</p>
-                <p className={`text-2xl font-bold ${
+                <p className={`text-xl font-semibold ${
                   formData.variance > 0 ? 'text-yellow-700' :
                   formData.variance < 0 ? 'text-red-700' : 'text-gray-700'
                 }`}>
                   {formData.variance > 0 ? '+' : ''}{formData.variance}
                 </p>
               </div>
-              <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
-                <p className="text-sm text-purple-600 font-medium">Variance %</p>
-                <p className="text-2xl font-bold text-purple-700">{Number(formData.variancePercentage ?? 0).toFixed(2)}%</p>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-sm text-gray-600 font-medium">Variance %</p>
+                <p className="text-xl font-semibold text-gray-900">{Number(formData.variancePercentage ?? 0).toFixed(2)}%</p>
               </div>
             </div>
           )}
 
           {/* Items */}
           <div className="mb-3">
-            <div className="flex justify-between items-center mb-3">
+            <div className="flex justify-between items-center mb-2">
               <h3 className="font-semibold text-gray-700">Reconciliation Items</h3>
-              <button
+              <Button
                 type="button"
                 onClick={addItem}
-                className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors flex items-center gap-2"
               >
-                <Plus className="w-4 h-4" />
+                <Plus />
                 Add Item
-              </button>
+              </Button>
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse border border-gray-300">
-                <thead className="bg-gray-50">
+              <table className="of-table">
+                <thead>
                   <tr>
-                    <th className="border border-gray-300 px-3 py-2 text-left text-sm font-semibold">Item Code</th>
-                    <th className="border border-gray-300 px-3 py-2 text-left text-sm font-semibold">Item Name</th>
-                    <th className="border border-gray-300 px-3 py-2 text-right text-sm font-semibold">System Qty</th>
-                    <th className="border border-gray-300 px-3 py-2 text-right text-sm font-semibold">Physical Qty</th>
-                    <th className="border border-gray-300 px-3 py-2 text-right text-sm font-semibold">Variance</th>
-                    <th className="border border-gray-300 px-3 py-2 text-left text-sm font-semibold">Reason</th>
-                    <th className="border border-gray-300 px-3 py-2 text-center text-sm font-semibold">Action</th>
+                    <th className="border border-gray-300">Item Code</th>
+                    <th className="border border-gray-300">Item Name</th>
+                    <th className="border border-gray-300 text-right">System Qty</th>
+                    <th className="border border-gray-300 text-right">Physical Qty</th>
+                    <th className="border border-gray-300 text-right">Variance</th>
+                    <th className="border border-gray-300">Reason</th>
+                    <th className="border border-gray-300 text-center">Action</th>
                   </tr>
                 </thead>
                 <tbody>
                   {(formData.items ?? []).map((item, index) => (
                     <tr key={index}>
-                      <td className="border border-gray-300 px-2 py-2">
+                      <td className="border border-gray-300">
                         <input
                           type="text"
                           value={item.itemCode}
                           onChange={(e) => updateItem(index, 'itemCode', e.target.value)}
-                          className="w-full px-2 py-1 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="Code"
                         />
                       </td>
-                      <td className="border border-gray-300 px-2 py-2">
+                      <td className="border border-gray-300">
                         <input
                           type="text"
                           value={item.itemName}
                           onChange={(e) => updateItem(index, 'itemName', e.target.value)}
-                          className="w-full px-2 py-1 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="Name"
                         />
                       </td>
-                      <td className="border border-gray-300 px-2 py-2">
+                      <td className="border border-gray-300">
                         <input
                           type="number"
                           value={item.systemQty}
                           onChange={(e) => updateItem(index, 'systemQty', parseFloat(e.target.value) || 0)}
                           onBlur={calculateVariance}
-                          className="w-full px-2 py-1 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-right"
+                          className="h-8 w-full text-right rounded border border-gray-300 px-2 text-sm"
                         />
                       </td>
-                      <td className="border border-gray-300 px-2 py-2">
+                      <td className="border border-gray-300">
                         <input
                           type="number"
                           value={item.physicalQty}
                           onChange={(e) => updateItem(index, 'physicalQty', parseFloat(e.target.value) || 0)}
                           onBlur={calculateVariance}
-                          className="w-full px-2 py-1 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-right"
+                          className="h-8 w-full text-right rounded border border-gray-300 px-2 text-sm"
                         />
                       </td>
                       <td className={`border border-gray-300 px-3 py-2 text-right font-semibold ${
@@ -1266,16 +1262,16 @@ export const ReconciliationModal: React.FC<ReconciliationModalProps> = ({
                       }`}>
                         {item.variance > 0 ? '+' : ''}{item.variance}
                       </td>
-                      <td className="border border-gray-300 px-2 py-2">
+                      <td className="border border-gray-300">
                         <input
                           type="text"
                           value={item.reason}
                           onChange={(e) => updateItem(index, 'reason', e.target.value)}
-                          className="w-full px-2 py-1 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="Reason"
                         />
                       </td>
-                      <td className="border border-gray-300 px-3 py-2 text-center">
+                      <td className="border border-gray-300 text-center">
                         <button
                           type="button"
                           onClick={() => removeItem(index)}
@@ -1299,7 +1295,7 @@ export const ReconciliationModal: React.FC<ReconciliationModalProps> = ({
               value={formData.notes}
               onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
               rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="Additional notes..."
             />
           </div>
@@ -1307,19 +1303,18 @@ export const ReconciliationModal: React.FC<ReconciliationModalProps> = ({
 
         {/* Footer */}
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-end gap-3">
-          <button
+          <Button
+            variant="outline"
             type="button"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="bg-gradient-to-r from-blue-500 to-cyan-500 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all"
           >
             Submit Reconciliation
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1357,30 +1352,30 @@ export const ExportAdjustmentReportModal: React.FC<ExportAdjustmentReportModalPr
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-2xl">
         {/* Header */}
-        <div className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+        <div className="px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Download className="w-6 h-6" />
-            <h2 className="text-xl font-bold">Export Adjustment Report</h2>
+            <Download className="w-4 h-4" />
+            <h2 className="text-base font-semibold">Export Adjustment Report</h2>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
-        <div className="p-6">
+        <div className="p-3">
           {/* Format Selection */}
-          <div className="mb-3">
+          <div className="mb-2">
             <label className="block text-sm font-medium text-gray-700 mb-2">Export Format</label>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2">
               {['pdf', 'excel', 'csv'].map((fmt) => (
                 <button
                   key={fmt}
                   onClick={() => setFormat(fmt)}
-                  className={`px-4 py-3 rounded-lg border-2 transition-all ${
+                  className={`px-4 py-3 rounded-lg border-2 ${
                     format === fmt
                       ? 'border-purple-500 bg-purple-50 text-purple-700 font-semibold'
                       : 'border-gray-300 hover:border-purple-300'
@@ -1401,7 +1396,7 @@ export const ExportAdjustmentReportModal: React.FC<ExportAdjustmentReportModalPr
                   type="date"
                   value={filters.dateFrom}
                   onChange={(e) => setFilters({ ...filters, dateFrom: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -1410,7 +1405,7 @@ export const ExportAdjustmentReportModal: React.FC<ExportAdjustmentReportModalPr
                   type="date"
                   value={filters.dateTo}
                   onChange={(e) => setFilters({ ...filters, dateTo: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -1420,7 +1415,7 @@ export const ExportAdjustmentReportModal: React.FC<ExportAdjustmentReportModalPr
               <select
                 value={filters.warehouse}
                 onChange={(e) => setFilters({ ...filters, warehouse: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">All Warehouses</option>
                 <WarehouseOptions />
@@ -1432,7 +1427,7 @@ export const ExportAdjustmentReportModal: React.FC<ExportAdjustmentReportModalPr
               <select
                 value={filters.adjustmentType}
                 onChange={(e) => setFilters({ ...filters, adjustmentType: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">All Types</option>
                 <option value="increase">Increase</option>
@@ -1450,7 +1445,7 @@ export const ExportAdjustmentReportModal: React.FC<ExportAdjustmentReportModalPr
                   type="checkbox"
                   checked={filters.includeDetails}
                   onChange={(e) => setFilters({ ...filters, includeDetails: e.target.checked })}
-                  className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                  className="w-4 h-4 text-purple-600 border-gray-300 rounded"
                 />
                 <span className="text-sm text-gray-700">Include item details</span>
               </label>
@@ -1459,7 +1454,7 @@ export const ExportAdjustmentReportModal: React.FC<ExportAdjustmentReportModalPr
                   type="checkbox"
                   checked={filters.includeCostImpact}
                   onChange={(e) => setFilters({ ...filters, includeCostImpact: e.target.checked })}
-                  className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                  className="w-4 h-4 text-purple-600 border-gray-300 rounded"
                 />
                 <span className="text-sm text-gray-700">Include cost impact analysis</span>
               </label>
@@ -1469,19 +1464,18 @@ export const ExportAdjustmentReportModal: React.FC<ExportAdjustmentReportModalPr
 
         {/* Footer */}
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-end gap-3 rounded-b-lg">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleExport}
-            className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all flex items-center gap-2"
           >
-            <Download className="w-4 h-4" />
+            <Download />
             Export Report
-          </button>
+          </Button>
         </div>
       </div>
     </div>

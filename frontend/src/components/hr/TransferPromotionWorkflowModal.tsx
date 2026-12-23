@@ -66,11 +66,11 @@ export function TransferPromotionWorkflowModal({ request, onClose, onSaved }: Pr
   const button = 'px-4 py-2 rounded-lg text-sm font-medium text-white disabled:opacity-50';
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-3 z-50">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center p-3 z-50">
       <div className="bg-white rounded-lg w-full max-w-xl max-h-[90vh] overflow-y-auto" role="dialog" aria-label="Request status">
-        <div className="flex justify-between items-start border-b border-gray-200 p-4">
+        <div className="flex justify-between items-start border-b border-gray-200 p-3">
           <div>
-            <h2 className="text-xl font-bold text-gray-900">
+            <h2 className="text-base font-semibold text-gray-900">
               {request.name} ({request.employeeCode})
             </h2>
             <p className="text-sm text-gray-600">
@@ -81,19 +81,19 @@ export function TransferPromotionWorkflowModal({ request, onClose, onSaved }: Pr
             {request.reason && <p className="mt-1 text-sm text-gray-500">{request.reason}</p>}
           </div>
           <button onClick={onClose} aria-label="Close" className="rounded-full p-2 text-gray-500 hover:bg-gray-100">
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <ol className="space-y-3 p-4">
+        <ol className="space-y-2 p-3">
           {steps.map((step) => (
             <li key={step.name} className="flex gap-3">
               {step.state === 'done' ? (
-                <CheckCircle className="w-5 h-5 text-green-600" />
+                <CheckCircle className="w-4 h-4 text-green-600" />
               ) : step.state === 'rejected' ? (
-                <XCircle className="w-5 h-5 text-red-600" />
+                <XCircle className="w-4 h-4 text-red-600" />
               ) : (
-                <Clock className="w-5 h-5 text-gray-400" />
+                <Clock className="w-4 h-4 text-gray-400" />
               )}
               <div className="text-sm">
                 <p className="font-semibold text-gray-900">
@@ -119,10 +119,10 @@ export function TransferPromotionWorkflowModal({ request, onClose, onSaved }: Pr
           ))}
         </ol>
 
-        {error && <p className="mx-4 mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+        {error && <p className="mx-3 mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
 
         {(request.status === 'pending' || request.status === 'approved') && (
-          <div className="flex justify-end gap-2 border-t border-gray-200 p-4">
+          <div className="flex justify-end gap-2 border-t border-gray-200 p-3">
             {request.status === 'pending' ? (
               <>
                 <button disabled={saving} onClick={() => decide('rejected')} className={`${button} bg-red-600 hover:bg-red-700`}>

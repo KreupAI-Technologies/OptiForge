@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { Search, Plus, Send, Check, CheckCheck } from 'lucide-react';
 import apiClient from '@/lib/api-client';
@@ -125,32 +126,32 @@ export default function MessagingPage() {
         <div className="flex h-screen bg-white overflow-hidden">
             {/* Sidebar */}
             <div className="w-80 border-r border-gray-200 flex flex-col">
-                <div className="p-4 border-b border-gray-200">
+                <div className="p-3 border-b border-gray-200">
                     <div className="flex justify-between items-center mb-2">
-                        <h1 className="text-xl font-bold text-gray-900">Messages</h1>
-                        <button onClick={createChannel} title="New channel" className="p-2 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100">
-                            <Plus className="w-5 h-5" />
-                        </button>
+                        <h1 className="text-xl font-semibold text-gray-900">Messages</h1>
+                        <Button variant="ghost" size="icon" onClick={createChannel} title="New channel">
+                            <Plus />
+                        </Button>
                     </div>
                     <div className="relative">
-                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                         <input
                             type="text"
                             placeholder="Search conversations..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className="h-8 w-full pl-8 bg-gray-50 rounded border border-gray-300 px-2 text-sm"
                         />
                     </div>
                 </div>
 
                 <div className="flex-1 overflow-y-auto">
                     {isLoading ? (
-                        <div className="p-4 text-sm text-gray-500">Loading channels…</div>
+                        <div className="p-3 text-sm text-gray-500">Loading channels…</div>
                     ) : loadError ? (
-                        <div className="p-4 text-sm text-red-600">{loadError}</div>
+                        <div className="p-3 text-sm text-red-600">{loadError}</div>
                     ) : visibleChats.length === 0 ? (
-                        <div className="p-4 text-sm text-gray-500">No conversations found.</div>
+                        <div className="p-3 text-sm text-gray-500">No conversations found.</div>
                     ) : visibleChats.map((chat) => (
                         <button
                             key={chat.id}
@@ -159,7 +160,7 @@ export default function MessagingPage() {
                                 }`}
                         >
                             <div className="relative">
-                                <div className={`w-12 h-12 rounded-full flex items-center justify-center text-lg font-semibold ${chat.type === 'channel' ? 'bg-gray-200 text-gray-600' : 'bg-blue-100 text-blue-600'
+                                <div className={`w-12 h-12 rounded-full flex items-center justify-center text-base font-semibold ${chat.type === 'channel' ? 'bg-gray-200 text-gray-600' : 'bg-blue-100 text-blue-600'
                                     }`}>
                                     {chat.type === 'channel' ? '#' : (chat.name ?? '').split(' ').map(n => n[0]).join('')}
                                 </div>
@@ -175,7 +176,7 @@ export default function MessagingPage() {
                                 <p className="text-sm text-gray-600 truncate">{chat.lastMessage}</p>
                             </div>
                             {chat.unread > 0 && (
-                                <div className="w-5 h-5 bg-blue-600 text-white rounded-full flex items-center justify-center text-xs font-bold">
+                                <div className="w-5 h-5 bg-blue-600 text-white rounded-full flex items-center justify-center text-xs font-semibold">
                                     {chat.unread}
                                 </div>
                             )}
@@ -187,33 +188,33 @@ export default function MessagingPage() {
             {/* Chat Area */}
             <div className="flex-1 flex flex-col">
                 {/* Chat Header */}
-                <div className="p-4 border-b border-gray-200 flex justify-between items-center bg-white">
+                <div className="p-3 border-b border-gray-200 flex justify-between items-center bg-white">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center text-lg font-semibold text-gray-600">
+                        <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center text-base font-semibold text-gray-600">
                             {activeChat?.type === 'channel' ? '#' : (activeChat?.name?.split(' ').map(n => n[0]).join('') || '#')}
                         </div>
                         <div>
-                            <h2 className="font-bold text-gray-900">{activeChat?.name ?? 'No conversation'}</h2>
+                            <h2 className="font-semibold text-gray-900">{activeChat?.name ?? 'No conversation'}</h2>
                             <p className="text-xs text-gray-500">{activeChat?.type === 'channel' ? `${activeChat?.unread ?? 0} unread` : (activeChat?.status ?? '')}</p>
                         </div>
                     </div>
                 </div>
 
                 {/* Messages List */}
-                <div className="flex-1 overflow-y-auto p-3 space-y-3 bg-gray-50">
+                <div className="flex-1 overflow-y-auto p-3 space-y-2 bg-gray-50">
                     {messages.length === 0 && (
-                        <div className="text-center text-sm text-gray-400 py-8">No messages yet.</div>
+                        <div className="text-center text-sm text-gray-400 py-6">No messages yet.</div>
                     )}
                     {messages.map((msg) => (
                         <div key={msg.id} className={`flex ${msg.isMe ? 'justify-end' : 'justify-start'}`}>
                             <div className={`max-w-[70%] ${msg.isMe ? 'order-2' : 'order-1'}`}>
                                 <div className={`flex items-end gap-2 ${msg.isMe ? 'flex-row-reverse' : 'flex-row'}`}>
                                     {!msg.isMe && (
-                                        <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-xs font-bold text-blue-600 mb-1">
+                                        <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-xs font-semibold text-blue-600 mb-1">
                                             {(msg.sender ?? '').split(' ').map(n => n[0]).join('')}
                                         </div>
                                     )}
-                                    <div className={`p-4 rounded-2xl shadow-sm ${msg.isMe
+                                    <div className={`p-3 rounded-lg ${msg.isMe
                                             ? 'bg-blue-600 text-white rounded-tr-none'
                                             : 'bg-white text-gray-900 rounded-tl-none'
                                         }`}>
@@ -234,9 +235,9 @@ export default function MessagingPage() {
                 </div>
 
                 {/* Message Input */}
-                <div className="p-4 bg-white border-t border-gray-200">
+                <div className="p-3 bg-white border-t border-gray-200">
                     {actionError && <div className="mb-2 text-sm text-red-600">{actionError}</div>}
-                    <div className="flex items-center gap-2 bg-gray-50 p-2 rounded-xl border border-gray-200">
+                    <div className="flex items-center gap-2 bg-gray-50 p-2 rounded-lg border border-gray-200">
                         <input
                             type="text"
                             value={messageInput}
@@ -244,7 +245,7 @@ export default function MessagingPage() {
                             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); send(); } }}
                             disabled={!selectedChat}
                             placeholder={selectedChat ? 'Type a message...' : 'Select or create a channel first'}
-                            className="flex-1 bg-transparent border-none focus:ring-0 text-gray-900 placeholder-gray-500"
+                            className="flex-1 bg-transparent border-none text-gray-900 placeholder-gray-500"
                         />
                         <button
                             onClick={send}
@@ -254,7 +255,7 @@ export default function MessagingPage() {
                                     : 'bg-gray-200 text-gray-400 cursor-not-allowed'
                                 }`}
                         >
-                            <Send className="w-5 h-5" />
+                            <Send className="w-4 h-4" />
                         </button>
                     </div>
                 </div>

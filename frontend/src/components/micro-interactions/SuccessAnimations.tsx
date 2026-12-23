@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, ReactNode } from 'react';
-import { TRANSITION_DURATIONS, TRANSITION_EASINGS } from './TransitionSystem';
+import { TRANSITION_EASINGS } from './TransitionSystem';
 
 // ============================================================================
 // Success Animation Types
@@ -32,7 +32,7 @@ export interface AnimatedCheckmarkProps {
 export function AnimatedCheckmark({
   show,
   size = 48,
-  color = '#22C55E',
+  color = 'var(--chart-4)',
   strokeWidth = 3,
   duration = 600,
   onComplete,
@@ -117,7 +117,7 @@ export function CheckmarkCircle({
   show,
   size = 64,
   color = '#FFFFFF',
-  circleColor = '#22C55E',
+  circleColor = 'var(--chart-4)',
   strokeWidth = 3,
   duration = 800,
   filled = true,
@@ -271,7 +271,7 @@ export function SuccessBurst({
   show,
   size = 100,
   particleCount = 12,
-  colors = ['#22C55E', '#10B981', '#059669', '#34D399'],
+  colors = ['var(--chart-4)', 'var(--chart-4)', 'var(--chart-4)', 'var(--chart-4)'],
   duration = 800,
   onComplete,
   className = '',
@@ -292,7 +292,7 @@ export function SuccessBurst({
   if (!animating) return null;
 
   const particles = Array.from({ length: particleCount }).map((_, i) => {
-    const angle = (i / particleCount) * 360;
+    const angle = (i / (particleCount || 1)) * 360;
     const color = colors[i % colors.length];
     const delay = Math.random() * 100;
     const distance = size * 0.4 + Math.random() * size * 0.2;
@@ -376,7 +376,7 @@ export interface ConfettiProps {
 export function Confetti({
   show,
   count = 50,
-  colors = ['#22C55E', '#3B82F6', '#EAB308', '#EF4444', '#8B5CF6'],
+  colors = ['var(--chart-4)', 'var(--chart-1)', 'var(--chart-2)', 'var(--chart-6)', 'var(--chart-3)'],
   duration = 2000,
   width = 300,
   height = 200,
@@ -570,7 +570,7 @@ export function SuccessFeedback({
   show,
   variant = 'checkmark-circle',
   size = 64,
-  color = '#22C55E',
+  color = 'var(--chart-4)',
   showConfetti = false,
   message,
   duration = 1500,
@@ -675,7 +675,7 @@ export function SuccessFeedback({
       </div>
       {message && (
         <p
-          className="text-lg font-medium animate-fadeIn"
+          className="text-base font-medium animate-fadeIn"
           style={{ color, animationDelay: `${duration * 0.4}ms` }}
         >
           {message}

@@ -1,7 +1,9 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useEffect, useState } from 'react';
-import { Mail, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { InvoiceService, PartyStatement } from '@/services/invoice.service';
 import { exportToCsv } from '@/lib/export';
 
@@ -119,23 +121,20 @@ export function StatementModal({ isOpen, onClose, partyId, partyName, side = 'Cu
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3" role="dialog" aria-modal="true">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-violet-600 to-purple-600 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3" role="dialog" aria-modal="true">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-white/20 rounded-lg">
-              <Mail className="w-5 h-5" />
-            </div>
             <div>
-              <h2 className="text-lg font-bold">Statement of Account</h2>
-              <p className="text-violet-100 text-sm">{partyName || statement?.partyName || partyId}</p>
+              <h2 className="text-base font-semibold">Statement of Account</h2>
+              <p className="text-gray-600 text-sm">{partyName || statement?.partyName || partyId}</p>
             </div>
           </div>
-          <button onClick={onClose} aria-label="Close" className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} aria-label="Close" className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
+            <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="p-4 space-y-3">
+        <div className="p-3 space-y-3">
           <div className="flex flex-wrap items-end gap-2 text-sm">
             <label>
               <span className="block font-medium text-gray-700 mb-1">Period</span>
@@ -145,7 +144,7 @@ export function StatementModal({ isOpen, onClose, partyId, partyName, side = 'Cu
                   setPeriodKey(e.target.value);
                   if (e.target.value !== 'custom') setRange(period(e.target.value));
                 }}
-                className="px-3 py-2 border border-gray-300 rounded-lg"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="current_month">This month</option>
                 <option value="last_month">Last month</option>
@@ -159,84 +158,84 @@ export function StatementModal({ isOpen, onClose, partyId, partyName, side = 'Cu
               <>
                 <label>
                   <span className="block font-medium text-gray-700 mb-1">From</span>
-                  <input type="date" value={range.from} onChange={(e) => setRange((r) => ({ ...r, from: e.target.value }))} className="px-3 py-2 border border-gray-300 rounded-lg" />
+                  <input type="date" value={range.from} onChange={(e) => setRange((r) => ({ ...r, from: e.target.value }))} className="h-8 rounded border border-gray-300 px-2 text-sm" />
                 </label>
                 <label>
                   <span className="block font-medium text-gray-700 mb-1">To</span>
-                  <input type="date" value={range.to} onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))} className="px-3 py-2 border border-gray-300 rounded-lg" />
+                  <input type="date" value={range.to} onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))} className="h-8 rounded border border-gray-300 px-2 text-sm" />
                 </label>
               </>
             )}
-            <button onClick={download} disabled={!statement} className="ml-auto px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50">
+            <Button variant="outline" onClick={download} disabled={!statement} className="ml-auto">
               Download CSV
-            </button>
+            </Button>
           </div>
 
           <div className="border border-gray-200 rounded-lg overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-gray-600">
+            <DataGrid>
+              <thead className="text-gray-600">
                 <tr>
-                  <th className="px-2 py-1 text-left">Date</th>
-                  <th className="px-2 py-1 text-left">Reference</th>
-                  <th className="px-2 py-1 text-left">Type</th>
-                  <th className="px-2 py-1 text-right">Debit</th>
-                  <th className="px-2 py-1 text-right">Credit</th>
-                  <th className="px-2 py-1 text-right">Balance</th>
+                  <th>Date</th>
+                  <th>Reference</th>
+                  <th>Type</th>
+                  <th className="text-right">Debit</th>
+                  <th className="text-right">Credit</th>
+                  <th className="text-right">Balance</th>
                 </tr>
               </thead>
               <tbody>
                 {loading && (
                   <tr>
-                    <td colSpan={6} className="px-2 py-3 text-center text-gray-500">Loading…</td>
+                    <td colSpan={6} className="text-center text-gray-500">Loading…</td>
                   </tr>
                 )}
                 {statement && !loading && (
                   <>
                     <tr className="bg-gray-50/50">
-                      <td className="px-2 py-1">{statement.from}</td>
-                      <td className="px-2 py-1" colSpan={4}>Opening balance</td>
-                      <td className="px-2 py-1 text-right font-medium">{money(statement.openingBalance)}</td>
+                      <td>{statement.from}</td>
+                      <td colSpan={4}>Opening balance</td>
+                      <td className="text-right font-medium">{money(statement.openingBalance)}</td>
                     </tr>
                     {(statement.lines ?? []).map((l, i) => (
-                      <tr key={i} className="border-t border-gray-100">
-                        <td className="px-2 py-1">{l.date}</td>
-                        <td className="px-2 py-1 font-mono">{l.reference}</td>
-                        <td className="px-2 py-1">{l.type}</td>
-                        <td className="px-2 py-1 text-right">{l.debit ? money(l.debit) : ''}</td>
-                        <td className="px-2 py-1 text-right">{l.credit ? money(l.credit) : ''}</td>
-                        <td className="px-2 py-1 text-right">{money(l.balance)}</td>
+                      <tr key={i} className="border-t">
+                        <td>{l.date}</td>
+                        <td className="font-mono">{l.reference}</td>
+                        <td>{l.type}</td>
+                        <td className="text-right">{l.debit ? money(l.debit) : ''}</td>
+                        <td className="text-right">{l.credit ? money(l.credit) : ''}</td>
+                        <td className="text-right">{money(l.balance)}</td>
                       </tr>
                     ))}
-                    <tr className="border-t border-gray-200 bg-gray-50 font-semibold">
-                      <td className="px-2 py-1">{statement.to}</td>
-                      <td className="px-2 py-1" colSpan={4}>Closing balance</td>
-                      <td className="px-2 py-1 text-right">{money(statement.closingBalance)}</td>
+                    <tr className="border-t bg-gray-50 font-semibold">
+                      <td>{statement.to}</td>
+                      <td colSpan={4}>Closing balance</td>
+                      <td className="text-right">{money(statement.closingBalance)}</td>
                     </tr>
                   </>
                 )}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
             <label>
               <span className="block font-medium text-gray-700 mb-1">Email to</span>
-              <input value={to} onChange={(e) => setTo(e.target.value)} placeholder="accounts@customer.com" className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+              <input value={to} onChange={(e) => setTo(e.target.value)} placeholder="accounts@customer.com" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </label>
             <label>
               <span className="block font-medium text-gray-700 mb-1">Covering note</span>
-              <input value={message} onChange={(e) => setMessage(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+              <input value={message} onChange={(e) => setMessage(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </label>
           </div>
           {error && <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded p-2">{error}</p>}
           {notice && <p className="text-sm text-green-800 bg-green-50 border border-green-200 rounded p-2">{notice}</p>}
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
+            <Button variant="outline" type="button" onClick={onClose}>
               Close
-            </button>
-            <button onClick={send} disabled={sending || !statement} className="px-4 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700 disabled:opacity-50">
+            </Button>
+            <Button onClick={send} disabled={sending || !statement}>
               {sending ? 'Sending…' : 'Email statement'}
-            </button>
+            </Button>
           </div>
         </div>
       </div>

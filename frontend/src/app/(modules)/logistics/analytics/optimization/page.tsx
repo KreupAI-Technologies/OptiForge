@@ -1,22 +1,18 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useState, useEffect } from 'react';
 import {
-  Zap,
   TrendingUp,
   MapPin,
   Truck,
   Package,
-  Clock,
   DollarSign,
-  Target,
   Download,
   Play,
   RefreshCw,
   CheckCircle,
-  AlertTriangle,
   AlertCircle,
-  BarChart3
 } from 'lucide-react';
 import { LogisticsService } from '@/services/logistics.service';
 import { routeService } from '@/services/route.service';
@@ -479,15 +475,14 @@ export default function OptimizationAnalyticsPage() {
   const totalSavings = totalRouteSavings + totalLoadSavings + totalDriverRevenue;
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
-            <Zap className="w-8 h-8 text-purple-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
             <span>Logistics Optimization</span>
           </h1>
-          <p className="text-gray-600 mt-1">AI-powered optimization recommendations for cost and efficiency</p>
+          <p className="text-gray-600 mt-1">Optimization recommendations for cost and efficiency</p>
         </div>
         <div className="flex items-center space-x-3">
           <button 
@@ -510,67 +505,67 @@ export default function OptimizationAnalyticsPage() {
       </div>
 
       {isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading routes…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Potential Savings Summary */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <DollarSign className="w-8 h-8 text-green-600" />
-            <TrendingUp className="w-5 h-5 text-green-600" />
+            <DollarSign className="h-4 w-4 text-gray-400" />
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-3xl font-bold text-green-900">₹{(totalSavings / 100000).toFixed(1)}L</div>
-          <div className="text-sm font-medium text-green-700">Total Potential Savings</div>
-          <div className="text-xs text-green-600 mt-1">Per month</div>
+          <div className="text-xl font-semibold text-gray-900">₹{(totalSavings / 100000).toFixed(1)}L</div>
+          <div className="text-sm font-medium text-gray-600">Total Potential Savings</div>
+          <div className="text-xs text-gray-600 mt-1">Per month</div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <MapPin className="w-8 h-8 text-blue-600" />
-            <span className="text-2xl font-bold text-blue-900">₹{(totalRouteSavings / 1000).toFixed(0)}K</span>
+            <MapPin className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">₹{(totalRouteSavings / 1000).toFixed(0)}K</span>
           </div>
-          <div className="text-sm font-medium text-blue-700">Route Optimization</div>
-          <div className="text-xs text-blue-600 mt-1">{routeOptimizations.length} routes analyzed</div>
+          <div className="text-sm font-medium text-gray-600">Route Optimization</div>
+          <div className="text-xs text-gray-600 mt-1">{routeOptimizations.length} routes analyzed</div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Package className="w-8 h-8 text-purple-600" />
-            <span className="text-2xl font-bold text-purple-900">₹{(totalLoadSavings / 1000).toFixed(0)}K</span>
+            <Package className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">₹{(totalLoadSavings / 1000).toFixed(0)}K</span>
           </div>
-          <div className="text-sm font-medium text-purple-700">Load Optimization</div>
-          <div className="text-xs text-purple-600 mt-1">{loadOptimizations.reduce((sum, l) => sum + (Number(l.tripReduction) || 0), 0)} trips saved</div>
+          <div className="text-sm font-medium text-gray-600">Load Optimization</div>
+          <div className="text-xs text-gray-600 mt-1">{loadOptimizations.reduce((sum, l) => sum + (Number(l.tripReduction) || 0), 0)} trips saved</div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Truck className="w-8 h-8 text-orange-600" />
-            <span className="text-2xl font-bold text-orange-900">₹{(totalDriverRevenue / 1000).toFixed(0)}K</span>
+            <Truck className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">₹{(totalDriverRevenue / 1000).toFixed(0)}K</span>
           </div>
-          <div className="text-sm font-medium text-orange-700">Driver Optimization</div>
-          <div className="text-xs text-orange-600 mt-1">Additional revenue potential</div>
+          <div className="text-sm font-medium text-gray-600">Driver Optimization</div>
+          <div className="text-xs text-gray-600 mt-1">Additional revenue potential</div>
         </div>
       </div>
 
       {/* Optimization Metrics */}
-      <div className="bg-white rounded-lg shadow p-3">
-        <h2 className="text-lg font-semibold text-gray-900 mb-3">Optimization Metrics</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className="bg-white rounded-lg p-3">
+        <h2 className="text-base font-semibold text-gray-900 mb-2">Optimization Metrics</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
           {metrics.map((metric, index) => (
             <div key={index} className="border border-gray-200 rounded-lg p-3">
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center justify-between mb-2">
                 <h3 className="font-medium text-gray-900">{metric.name}</h3>
-                <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(metric.status)}`}>
+                <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(metric.status)}`}>
                   {(metric.status ?? '').replace('-', ' ').toUpperCase()}
                 </span>
               </div>
@@ -592,7 +587,7 @@ export default function OptimizationAnalyticsPage() {
                     <span className="text-sm text-gray-600">Improvement:</span>
                     <div className="flex items-center space-x-1">
                       <TrendingUp className="w-4 h-4 text-green-600" />
-                      <span className="font-bold text-green-600">{Number(metric.improvement ?? 0).toFixed(1)}%</span>
+                      <span className="font-semibold text-green-600">{Number(metric.improvement ?? 0).toFixed(1)}%</span>
                     </div>
                   </div>
                 </div>
@@ -603,86 +598,86 @@ export default function OptimizationAnalyticsPage() {
       </div>
 
       {/* Route Optimization */}
-      <div className="bg-white rounded-lg shadow overflow-hidden">
-        <div className="p-6 border-b border-gray-200">
-          <h2 className="text-lg font-semibold text-gray-900">Route Optimization Recommendations</h2>
+      <div className="bg-white rounded-lg overflow-hidden">
+        <div className="p-3 border-b border-gray-200">
+          <h2 className="text-base font-semibold text-gray-900">Route Optimization Recommendations</h2>
           <p className="text-sm text-gray-600 mt-1">Optimize routes for distance, time, and cost savings</p>
         </div>
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Route</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Distance Saving</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Time Saving</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Cost Saving</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Recommendation</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                <th>Route</th>
+                <th>Distance Saving</th>
+                <th>Time Saving</th>
+                <th>Cost Saving</th>
+                <th>Recommendation</th>
+                <th>Status</th>
+                <th>Action</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {routeOptimizations.map((route) => (
-                <tr key={route.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+                <tr key={route.id}>
+                  <td>
                     <div className="font-medium text-gray-900">{route.routeName}</div>
-                    <div className="text-sm text-gray-600">{route.origin} → {route.destination}</div>
+                    <div className="text-gray-600">{route.origin} → {route.destination}</div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="text-sm font-semibold text-green-600">{route.distanceSaving} km</div>
+                  <td>
+                    <div className="font-semibold text-green-600">{route.distanceSaving} km</div>
                     <div className="text-xs text-gray-500">{route.currentDistance} → {route.optimizedDistance} km</div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="text-sm font-semibold text-blue-600">{Number(route.timeSaving ?? 0).toFixed(1)}h</div>
+                  <td>
+                    <div className="font-semibold text-blue-600">{Number(route.timeSaving ?? 0).toFixed(1)}h</div>
                     <div className="text-xs text-gray-500">{route.currentTime} → {route.optimizedTime}h</div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <div className="text-sm font-bold text-green-600">₹{(route.costSaving ?? 0).toLocaleString()}</div>
+                  <td>
+                    <div className="font-semibold text-green-600">₹{(route.costSaving ?? 0).toLocaleString()}</div>
                     <div className="text-xs text-gray-500">{route.savingPercentage}% saving</div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm text-gray-700 max-w-xs">{route.recommendation}</div>
+                  <td>
+                    <div className="text-gray-700 max-w-xs">{route.recommendation}</div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(route.status)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(route.status)}`}>
                       {(route.status ?? '').toUpperCase()}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     {route.status === 'pending' && (
                       <button
                         onClick={() => handleImplementOptimization(route)}
                         disabled={implementingId === route.id}
-                        className="text-purple-600 hover:text-purple-800 text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="text-purple-600 hover:text-purple-800 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         {implementingId === route.id ? 'Implementing...' : 'Implement'}
                       </button>
                     )}
                     {route.status === 'implemented' && (
-                      <CheckCircle className="w-5 h-5 text-green-600" />
+                      <CheckCircle className="w-4 h-4 text-green-600" />
                     )}
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* Load & Driver Optimization */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         {/* Load Optimization */}
-        <div className="bg-white rounded-lg shadow overflow-hidden">
-          <div className="p-6 border-b border-gray-200">
-            <h2 className="text-lg font-semibold text-gray-900">Load Optimization</h2>
+        <div className="bg-white rounded-lg overflow-hidden">
+          <div className="p-3 border-b border-gray-200">
+            <h2 className="text-base font-semibold text-gray-900">Load Optimization</h2>
             <p className="text-sm text-gray-600 mt-1">Improve vehicle load utilization</p>
           </div>
-          <div className="p-6 space-y-2">
+          <div className="p-3 space-y-2">
             {loadOptimizations.map((load) => (
               <div key={load.id} className="border border-gray-200 rounded-lg p-3">
-                <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center justify-between mb-2">
                   <h3 className="font-medium text-gray-900">{load.vehicleType}</h3>
-                  <span className="text-sm font-bold text-green-600">
+                  <span className="text-sm font-semibold text-green-600">
                     +{Number(load.improvement ?? 0).toFixed(1)}%
                   </span>
                 </div>
@@ -699,7 +694,7 @@ export default function OptimizationAnalyticsPage() {
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-gray-600">Cost Saving:</span>
-                    <span className="font-bold text-green-600">₹{(load.costSaving ?? 0).toLocaleString()}</span>
+                    <span className="font-semibold text-green-600">₹{(load.costSaving ?? 0).toLocaleString()}</span>
                   </div>
                   <div className="pt-2 border-t border-gray-200">
                     <p className="text-xs text-gray-600">{load.recommendation}</p>
@@ -711,17 +706,17 @@ export default function OptimizationAnalyticsPage() {
         </div>
 
         {/* Driver Optimization */}
-        <div className="bg-white rounded-lg shadow overflow-hidden">
-          <div className="p-6 border-b border-gray-200">
-            <h2 className="text-lg font-semibold text-gray-900">Driver Utilization</h2>
+        <div className="bg-white rounded-lg overflow-hidden">
+          <div className="p-3 border-b border-gray-200">
+            <h2 className="text-base font-semibold text-gray-900">Driver Utilization</h2>
             <p className="text-sm text-gray-600 mt-1">Maximize driver productivity</p>
           </div>
-          <div className="p-6 space-y-2">
+          <div className="p-3 space-y-2">
             {driverOptimizations.map((driver) => (
               <div key={driver.id} className="border border-gray-200 rounded-lg p-3">
-                <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center justify-between mb-2">
                   <h3 className="font-medium text-gray-900">{driver.driverName}</h3>
-                  <span className="text-sm font-bold text-purple-600">
+                  <span className="text-sm font-semibold text-purple-600">
                     +{Number(driver.improvement ?? 0).toFixed(1)}%
                   </span>
                 </div>
@@ -740,7 +735,7 @@ export default function OptimizationAnalyticsPage() {
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-gray-600">Additional Revenue:</span>
-                    <span className="font-bold text-purple-600">₹{(driver.potentialRevenue ?? 0).toLocaleString()}</span>
+                    <span className="font-semibold text-purple-600">₹{(driver.potentialRevenue ?? 0).toLocaleString()}</span>
                   </div>
                   <div className="pt-2 border-t border-gray-200">
                     <p className="text-xs text-gray-600">{driver.recommendation}</p>
@@ -748,63 +743,6 @@ export default function OptimizationAnalyticsPage() {
                 </div>
               </div>
             ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Info Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <div className="bg-white rounded-lg shadow p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-purple-100 rounded-lg">
-              <Zap className="w-6 h-6 text-purple-600" />
-            </div>
-            <h3 className="font-semibold text-gray-900">AI-Powered Optimization</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-3">
-            Machine learning algorithms analyze patterns and recommend optimal routes, loads, and resource allocation.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Real-time data analysis</div>
-            <div>• Pattern recognition</div>
-            <div>• Predictive optimization</div>
-            <div>• Continuous learning</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg shadow p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-green-100 rounded-lg">
-              <Target className="w-6 h-6 text-green-600" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Cost Reduction</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-3">
-            Identify and implement cost-saving opportunities across routes, loads, and resource utilization.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Route optimization savings</div>
-            <div>• Load consolidation benefits</div>
-            <div>• Resource utilization gains</div>
-            <div>• Fuel efficiency improvements</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg shadow p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="p-2 bg-blue-100 rounded-lg">
-              <BarChart3 className="w-6 h-6 text-blue-600" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Performance Tracking</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-3">
-            Monitor implementation status and measure actual savings against projected improvements.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Implementation tracking</div>
-            <div>• Savings verification</div>
-            <div>• ROI measurement</div>
-            <div>• Continuous improvement</div>
           </div>
         </div>
       </div>

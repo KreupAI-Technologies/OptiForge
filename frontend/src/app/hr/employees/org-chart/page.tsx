@@ -1,7 +1,19 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
+import { loadNames } from '@/lib/names';
 import React, { useState, useEffect } from 'react';
-import { Network, ZoomIn, ZoomOut, Download, Maximize2, ChevronDown, ChevronRight, Users, Mail, Phone, Building } from 'lucide-react';
+import {
+  ZoomIn,
+  ZoomOut,
+  Download,
+  ChevronDown,
+  ChevronRight,
+  Users,
+  Mail,
+  Phone,
+  Building,
+} from 'lucide-react';
 import { HrPagesService } from '@/services/hr-pages.service';
 
 interface OrgNode {
@@ -22,7 +34,7 @@ function OrgNodeCard({ node, expanded, onToggle }: { node: OrgNode; expanded: bo
 
   return (
     <div className="relative">
-      <div className={`bg-white border-2 rounded-lg p-3 shadow-sm hover:shadow-md transition-shadow ${
+      <div className={`bg-white border-2 rounded-lg p-3 ${
         node.level === 0 ? 'border-purple-500' :
         node.level === 1 ? 'border-blue-500' :
         node.level === 2 ? 'border-green-500' :
@@ -66,16 +78,16 @@ function OrgNodeCard({ node, expanded, onToggle }: { node: OrgNode; expanded: bo
           </div>
 
           {hasChildren && (
-            <button
+            <Button
+              variant="ghost"
               onClick={onToggle}
-              className="p-1 hover:bg-gray-100 rounded"
             >
               {expanded ? (
-                <ChevronDown className="w-5 h-5 text-gray-600" />
+                <ChevronDown className="w-4 h-4 text-gray-600" />
               ) : (
-                <ChevronRight className="w-5 h-5 text-gray-600" />
+                <ChevronRight className="w-4 h-4 text-gray-600" />
               )}
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -92,11 +104,11 @@ function OrgTree({ node, level = 0 }: { node: OrgNode; level?: number }) {
       <OrgNodeCard node={node} expanded={expanded} onToggle={() => setExpanded(!expanded)} />
 
       {hasChildren && expanded && (
-        <div className="relative mt-8">
+        <div className="relative mt-3">
           {/* Vertical connector */}
           <div className="absolute left-1/2 -top-8 w-0.5 h-8 bg-gray-300"></div>
 
-          <div className="flex gap-8 relative">
+          <div className="flex gap-3 relative">
             {/* Horizontal connector */}
             {node.children!.length > 1 && (
               <div
@@ -153,6 +165,7 @@ export default function OrgChartPage() {
         const raw = await HrPagesService.employees<any[]>();
         const list = raw ?? [];
         // Build a lookup of OrgNode by id and track children.
+        const nameOf = await loadNames();
         const nodeMap = new Map<string, OrgNode>();
         list.forEach((e) => {
           const id = String(e.id ?? '');
@@ -160,8 +173,8 @@ export default function OrgChartPage() {
           nodeMap.set(id, {
             id,
             name: fullName || (e.employeeCode ?? id),
-            designation: e.designationId ? String(e.designationId) : '',
-            department: e.departmentId ? String(e.departmentId) : '',
+            designation: nameOf(e.designationId),
+            department: nameOf(e.departmentId),
             email: e.companyEmail ?? e.personalEmail ?? '',
             phone: e.mobileNumber ?? '',
             level: 0,
@@ -263,11 +276,10 @@ export default function OrgChartPage() {
   };
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Network className="w-7 h-7 text-blue-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             Organization Chart
           </h1>
           <p className="text-gray-600 mt-1">Visual hierarchy of company structure</p>
@@ -275,13 +287,13 @@ export default function OrgChartPage() {
       </div>
 
       {isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
           Loading organization chart…
         </div>
       )}
       {loadError && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
@@ -289,57 +301,57 @@ export default function OrgChartPage() {
       <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Total Employees</div>
-          <div className="text-2xl font-bold text-gray-900">{stats.total}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.total}</div>
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Executive Level</div>
-          <div className="text-2xl font-bold text-purple-600">{stats.executive}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.executive}</div>
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Management</div>
-          <div className="text-2xl font-bold text-blue-600">{stats.management}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.management}</div>
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Supervisory</div>
-          <div className="text-2xl font-bold text-green-600">{stats.supervisory}</div>
+          <div className="text-xl font-semibold text-green-600">{stats.supervisory}</div>
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Org Levels</div>
-          <div className="text-2xl font-bold text-orange-600">{stats.levels}</div>
+          <div className="text-xl font-semibold text-orange-600">{stats.levels}</div>
         </div>
       </div>
 
       <div className="bg-white rounded-lg border p-3">
         <div className="flex items-center justify-between">
           <div className="flex gap-2">
-            <button
+            <Button
+              variant="outline"
               onClick={handleZoomOut}
-              className="flex items-center gap-2 px-4 py-2 bg-gray-100 rounded-lg hover:bg-gray-200"
               disabled={zoom <= 50}
             >
-              <ZoomOut className="h-4 w-4" />
+              <ZoomOut />
               Zoom Out
-            </button>
-            <div className="flex items-center px-4 py-2 bg-gray-50 rounded-lg">
+            </Button>
+            <div className="flex items-center px-3 py-2 bg-gray-50 rounded-lg">
               <span className="font-medium">{zoom}%</span>
             </div>
-            <button
+            <Button
+              variant="outline"
               onClick={handleZoomIn}
-              className="flex items-center gap-2 px-4 py-2 bg-gray-100 rounded-lg hover:bg-gray-200"
               disabled={zoom >= 150}
             >
-              <ZoomIn className="h-4 w-4" />
+              <ZoomIn />
               Zoom In
-            </button>
+            </Button>
           </div>
-          <button onClick={() => window.print()} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-            <Download className="h-4 w-4" />
+          <Button onClick={() => window.print()}>
+            <Download />
             Export Chart
-          </button>
+          </Button>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg border overflow-auto p-8">
+      <div className="bg-white rounded-lg border overflow-auto p-3">
         <div
           style={{
             transform: `scale(${zoom / 100})`,
@@ -349,21 +361,6 @@ export default function OrgChartPage() {
         >
           <OrgTree key={orgData.id} node={orgData} />
         </div>
-      </div>
-
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="font-semibold text-blue-900 mb-2">
-          <Network className="w-5 h-5 inline mr-2" />
-          Organization Chart Features
-        </h3>
-        <ul className="text-sm text-blue-800 space-y-1 ml-7">
-          <li>✓ Interactive hierarchical visualization with expandable/collapsible nodes</li>
-          <li>✓ Color-coded levels: Purple (Executive), Blue (C-Level), Green (Management), Gray (Supervisory)</li>
-          <li>✓ Complete employee information: name, designation, department, contact details</li>
-          <li>✓ Direct reports count for each position</li>
-          <li>✓ Zoom controls (50%-150%) for detailed viewing</li>
-          <li>✓ Export functionality for offline viewing and presentations</li>
-        </ul>
       </div>
     </div>
   );

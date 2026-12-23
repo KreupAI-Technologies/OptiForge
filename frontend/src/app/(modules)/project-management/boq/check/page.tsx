@@ -4,7 +4,7 @@ export const dynamic = 'force-dynamic';
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, CheckSquare, FileSpreadsheet, AlertCircle, Save } from 'lucide-react';
+import { ArrowLeft, CheckSquare, FileSpreadsheet, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -164,26 +164,26 @@ export default function BOQCheckPage() {
 
   if (!projectId) {
     return (
-      <div className="w-full py-2 space-y-6">
-        <div className="flex items-center gap-2 mb-3">
+      <div className="w-full py-2 space-y-2">
+        <div className="flex items-center gap-2 mb-2">
           <Button variant="ghost" onClick={() => router.back()} className="p-0 hover:bg-transparent">
-            <ArrowLeft className="w-6 h-6 text-gray-600" />
+            <ArrowLeft className="w-4 h-4 text-gray-600" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Select Project for BOQ Check</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Select Project for BOQ Check</h1>
             <p className="text-sm text-gray-500">Choose a project to verify BOQ quantities match drawing specifications</p>
           </div>
         </div>
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-20">
+          <div className="flex flex-col items-center justify-center py-6">
             <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
-            <p className="mt-4 text-gray-500">Loading projects...</p>
+            <p className="mt-3 text-gray-500">Loading projects...</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
             {projects.map((project) => (
-              <Card key={project.id} className="hover:shadow-md transition-shadow">
+              <Card key={project.id}>
                 <CardHeader className="pb-3">
                   <div className="flex justify-between items-start">
                     <Badge variant="outline" className="mb-2">{project.projectCode}</Badge>
@@ -223,14 +223,14 @@ export default function BOQCheckPage() {
   }
 
   return (
-    <div className="w-full py-2 space-y-3">
-      <div className="flex items-center justify-between mb-3">
+    <div className="p-3 space-y-3">
+      <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
           <Button variant="ghost" onClick={() => router.push('/project-management/boq/check')} className="p-0 hover:bg-transparent">
-            <ArrowLeft className="w-6 h-6 text-gray-600" />
+            <ArrowLeft className="w-4 h-4 text-gray-600" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">BOQ Cross-Check</h1>
+            <h1 className="text-xl font-semibold text-gray-900">BOQ Cross-Check</h1>
             <p className="text-sm text-gray-500">
               {selectedProject?.name} • Step 2.2: Verify BOQ quantities match drawings
             </p>
@@ -249,25 +249,25 @@ export default function BOQCheckPage() {
           </CardHeader>
           <CardContent>
             {loading ? (
-              <p className="text-center py-8 text-gray-500">Loading items...</p>
+              <p className="text-center py-6 text-gray-500">Loading items...</p>
             ) : (
               <div className="border rounded-lg overflow-hidden">
-                <table className="w-full text-sm text-left">
-                  <thead className="bg-gray-50 border-b">
+                <table className="of-table">
+                  <thead>
                     <tr>
-                      <th className="px-4 py-3 font-medium text-gray-700">Item Description</th>
-                      <th className="px-4 py-3 font-medium text-gray-700 w-24">BOQ Qty</th>
-                      <th className="px-4 py-3 font-medium text-gray-700 w-32">Drawing Qty</th>
-                      <th className="px-4 py-3 font-medium text-gray-700 w-24">Status</th>
-                      <th className="px-4 py-3 font-medium text-gray-700">Notes</th>
+                      <th>Item Description</th>
+                      <th className="w-24">BOQ Qty</th>
+                      <th className="w-32">Drawing Qty</th>
+                      <th className="w-24">Status</th>
+                      <th>Notes</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y">
+                  <tbody>
                     {items.map((item) => (
-                      <tr key={item.id} className="hover:bg-gray-50">
-                        <td className="px-4 py-3 text-gray-900 font-medium">{item.description}</td>
-                        <td className="px-4 py-3 text-gray-600">{item.boqQty}</td>
-                        <td className="px-4 py-3">
+                      <tr key={item.id}>
+                        <td className="text-gray-900 font-medium">{item.description}</td>
+                        <td className="text-gray-600">{item.boqQty}</td>
+                        <td>
                           <Input
                             type="number"
                             value={item.drawingQty}
@@ -275,12 +275,12 @@ export default function BOQCheckPage() {
                             className="w-20 h-8"
                           />
                         </td>
-                        <td className="px-4 py-3">
+                        <td>
                           <Badge variant={item.status === 'Match' ? 'default' : 'destructive'} className={item.status === 'Match' ? 'bg-green-100 text-green-700 hover:bg-green-200' : ''}>
                             {item.status}
                           </Badge>
                         </td>
-                        <td className="px-4 py-3">
+                        <td>
                           {item.status === 'Mismatch' && (
                             <Input
                               placeholder="Reason for mismatch..."
@@ -299,7 +299,7 @@ export default function BOQCheckPage() {
           </CardContent>
         </Card>
 
-        <div className="space-y-3">
+        <div className="space-y-2">
           <Card>
             <CardHeader>
               <CardTitle>Summary</CardTitle>
@@ -307,16 +307,16 @@ export default function BOQCheckPage() {
             </CardHeader>
             <CardContent className="space-y-2">
               {mismatchCount > 0 ? (
-                <div className="p-4 bg-red-50 border border-red-100 rounded-lg flex items-start gap-3">
-                  <AlertCircle className="w-5 h-5 text-red-600 mt-0.5" />
+                <div className="p-3 bg-red-50 border border-red-100 rounded-lg flex items-start gap-3">
+                  <AlertCircle className="w-4 h-4 text-red-600 mt-0.5" />
                   <div>
                     <h4 className="text-sm font-semibold text-red-900">Discrepancies Detected</h4>
                     <p className="text-xs text-red-700 mt-1">{mismatchCount} item(s) have quantity mismatches. Please review and add notes.</p>
                   </div>
                 </div>
               ) : (
-                <div className="p-4 bg-green-50 border border-green-100 rounded-lg flex items-start gap-3">
-                  <CheckSquare className="w-5 h-5 text-green-600 mt-0.5" />
+                <div className="p-3 bg-green-50 border border-green-100 rounded-lg flex items-start gap-3">
+                  <CheckSquare className="w-4 h-4 text-green-600 mt-0.5" />
                   <div>
                     <h4 className="text-sm font-semibold text-green-900">All Items Match</h4>
                     <p className="text-xs text-green-700 mt-1">BOQ quantities align with drawing specifications.</p>
@@ -324,7 +324,7 @@ export default function BOQCheckPage() {
                 </div>
               )}
 
-              <div className="pt-4 space-y-3">
+              <div className="pt-3 space-y-2">
                 <Button className="w-full" onClick={handleSave} disabled={loading || saving}>
                   {saving ? 'Saving...' : 'Save Verification'}
                 </Button>

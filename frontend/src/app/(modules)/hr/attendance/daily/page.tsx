@@ -1,19 +1,18 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
-    Calendar as CalendarIcon,
-    Clock,
-    UserCheck,
-    UserX,
-    AlertCircle,
-    Search,
-    Filter,
-    Download,
-    Save,
-    ChevronLeft,
-    ChevronRight
+  Calendar as CalendarIcon,
+  UserCheck,
+  UserX,
+  Search,
+  Filter,
+  Download,
+  Save,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { AttendanceService, AttendanceStatus } from '@/services/attendance.service';
 import { exportToCsv } from '@/lib/export';
@@ -140,14 +139,14 @@ export default function DailyAttendancePage() {
 
     const getStatusBadge = (status: string) => {
         const styles = {
-            Present: 'bg-green-500/20 text-green-400',
-            Absent: 'bg-red-500/20 text-red-400',
-            Late: 'bg-orange-500/20 text-orange-400',
-            'Half Day': 'bg-yellow-500/20 text-yellow-400',
-            'On Leave': 'bg-blue-500/20 text-blue-400'
+            Present: 'bg-green-50 text-green-700',
+            Absent: 'bg-red-50 text-red-700',
+            Late: 'bg-orange-50 text-orange-700',
+            'Half Day': 'bg-yellow-50 text-yellow-700',
+            'On Leave': 'bg-blue-50 text-blue-700'
         };
         return (
-            <span className={`px-2 py-1 rounded-full text-xs font-medium ${styles[status as keyof typeof styles]}`}>
+            <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${styles[status as keyof typeof styles]}`}>
                 {status}
             </span>
         );
@@ -160,116 +159,114 @@ export default function DailyAttendancePage() {
     const leaveCount = attendanceData.filter(r => r.status === 'On Leave').length;
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 p-3">
-            <div className="w-full space-y-3">
+        <div className="p-3 bg-white">
+            <div className="w-full space-y-2">
 
-                {isLoading && (<div className="rounded-lg border border-blue-500/30 bg-blue-500/10 px-4 py-3 text-sm text-blue-300">Loading…</div>)}
-                {loadError && !isLoading && (<div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{loadError}</div>)}
-                {saveError && (<div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{saveError}</div>)}
-                {saveOk && (<div className="rounded-lg border border-green-500/30 bg-green-500/10 px-4 py-3 text-sm text-green-300">{saveOk}</div>)}
+                {isLoading && (<div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading…</div>)}
+                {loadError && !isLoading && (<div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
+                {saveError && (<div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{saveError}</div>)}
+                {saveOk && (<div className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{saveOk}</div>)}
 
                 {/* Header */}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
                     <div>
-                        <h1 className="text-3xl font-bold text-white flex items-center gap-3">
-                            <Clock className="w-8 h-8 text-green-500" />
+                        <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
                             Daily Attendance
                         </h1>
-                        <p className="text-gray-400 mt-1">Track employee attendance, check-ins, and work hours.</p>
+                        <p className="text-gray-600 mt-1">Track employee attendance, check-ins, and work hours.</p>
                     </div>
                     <div className="flex items-center gap-3">
-                        <div className="flex items-center bg-gray-800 rounded-lg border border-gray-700 p-1">
-                            <button onClick={() => shiftDate(-1)} aria-label="Previous day" className="p-2 hover:bg-gray-700 rounded-md text-gray-400 hover:text-white">
-                                <ChevronLeft className="w-4 h-4" />
-                            </button>
+                        <div className="flex items-center bg-white rounded-lg border border-gray-200 p-1">
+                            <Button variant="ghost" size="icon" onClick={() => shiftDate(-1)} aria-label="Previous day">
+                                <ChevronLeft />
+                            </Button>
                             <input
                                 type="date"
                                 value={selectedDate}
                                 onChange={(e) => setSelectedDate(e.target.value)}
-                                className="bg-transparent border-none text-white focus:ring-0 text-sm px-2"
+                                className="bg-transparent border-none text-gray-900 text-sm px-2"
                             />
-                            <button onClick={() => shiftDate(1)} aria-label="Next day" className="p-2 hover:bg-gray-700 rounded-md text-gray-400 hover:text-white">
-                                <ChevronRight className="w-4 h-4" />
-                            </button>
+                            <Button variant="ghost" size="icon" onClick={() => shiftDate(1)} aria-label="Next day">
+                                <ChevronRight />
+                            </Button>
                         </div>
-                        <button
+                        <Button
                             onClick={handleSaveChanges}
                             disabled={saving}
-                            className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white rounded-lg transition-colors shadow-lg shadow-green-900/20"
                         >
-                            <Save className="w-4 h-4" />
+                            <Save />
                             {saving ? 'Saving…' : 'Save Changes'}
-                        </button>
+                        </Button>
                     </div>
                 </div>
 
                 {/* Stats Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-                    <div className="bg-gray-800 rounded-xl p-3 border border-gray-700">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+                    <div className="bg-white rounded-lg p-3 border border-gray-200">
                         <div className="flex justify-between items-start">
                             <div>
-                                <p className="text-gray-400 text-sm">Total Employees</p>
-                                <h3 className="text-2xl font-bold text-white mt-1">{totalEmployees}</h3>
+                                <p className="text-gray-600 text-sm">Total Employees</p>
+                                <h3 className="text-sm font-semibold text-gray-900 mt-1">{totalEmployees}</h3>
                             </div>
-                            <div className="p-2 bg-blue-500/20 rounded-lg">
-                                <UserCheck className="w-5 h-5 text-blue-400" />
+                            <div className="flex-shrink-0 text-gray-600">
+                                <UserCheck className="h-4 w-4" />
                             </div>
                         </div>
                     </div>
-                    <div className="bg-gray-800 rounded-xl p-3 border border-gray-700">
+                    <div className="bg-white rounded-lg p-3 border border-gray-200">
                         <div className="flex justify-between items-start">
                             <div>
-                                <p className="text-gray-400 text-sm">Present Today</p>
-                                <h3 className="text-2xl font-bold text-green-400 mt-1">{presentCount}</h3>
+                                <p className="text-gray-600 text-sm">Present Today</p>
+                                <h3 className="text-sm font-semibold text-green-700 mt-1">{presentCount}</h3>
                                 <p className="text-xs text-gray-500 mt-1">{percentText(presentCount, totalEmployees, 0)}% Attendance</p>
                             </div>
-                            <div className="p-2 bg-green-500/20 rounded-lg">
-                                <UserCheck className="w-5 h-5 text-green-400" />
+                            <div className="flex-shrink-0 text-gray-600">
+                                <UserCheck className="h-4 w-4" />
                             </div>
                         </div>
                     </div>
-                    <div className="bg-gray-800 rounded-xl p-3 border border-gray-700">
+                    <div className="bg-white rounded-lg p-3 border border-gray-200">
                         <div className="flex justify-between items-start">
                             <div>
-                                <p className="text-gray-400 text-sm">On Leave</p>
-                                <h3 className="text-2xl font-bold text-yellow-400 mt-1">{leaveCount}</h3>
+                                <p className="text-gray-600 text-sm">On Leave</p>
+                                <h3 className="text-sm font-semibold text-yellow-700 mt-1">{leaveCount}</h3>
                             </div>
-                            <div className="p-2 bg-yellow-500/20 rounded-lg">
-                                <CalendarIcon className="w-5 h-5 text-yellow-400" />
+                            <div className="flex-shrink-0 text-gray-600">
+                                <CalendarIcon className="h-4 w-4" />
                             </div>
                         </div>
                     </div>
-                    <div className="bg-gray-800 rounded-xl p-3 border border-gray-700">
+                    <div className="bg-white rounded-lg p-3 border border-gray-200">
                         <div className="flex justify-between items-start">
                             <div>
-                                <p className="text-gray-400 text-sm">Absent</p>
-                                <h3 className="text-2xl font-bold text-red-400 mt-1">{absentCount}</h3>
+                                <p className="text-gray-600 text-sm">Absent</p>
+                                <h3 className="text-sm font-semibold text-red-700 mt-1">{absentCount}</h3>
                             </div>
-                            <div className="p-2 bg-red-500/20 rounded-lg">
-                                <UserX className="w-5 h-5 text-red-400" />
+                            <div className="flex-shrink-0 text-gray-600">
+                                <UserX className="h-4 w-4" />
                             </div>
                         </div>
                     </div>
                 </div>
 
                 {/* Filters */}
-                <div className="bg-gray-800/50 backdrop-blur-sm rounded-xl p-3 border border-gray-700 flex flex-wrap gap-2 items-center">
+                <div className="bg-white rounded-lg p-3 border border-gray-200 flex flex-wrap gap-2 items-center">
                     <div className="flex-1 min-w-[300px] relative">
-                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 w-4 h-4" />
                         <input
                             type="text"
                             placeholder="Search employee..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500"
+                            className="h-8 w-full pl-8 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
                         />
                     </div>
                     <div className="flex items-center gap-2">
-                        <Filter className="w-5 h-5 text-gray-400" />
+                        <Filter className="w-4 h-4 text-gray-600" />
                         <select
                             value={departmentFilter}
                             onChange={(e) => setDepartmentFilter(e.target.value)}
-                            className="px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                            className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
                             <option value="all">All Departments</option>
                             <option value="Human Resources">Human Resources</option>
@@ -280,7 +277,7 @@ export default function DailyAttendancePage() {
                         <select
                             value={statusFilter}
                             onChange={(e) => setStatusFilter(e.target.value)}
-                            className="px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                            className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
                             <option value="all">All Status</option>
                             <option value="Present">Present</option>
@@ -288,55 +285,55 @@ export default function DailyAttendancePage() {
                             <option value="Late">Late</option>
                             <option value="On Leave">On Leave</option>
                         </select>
-                        <button onClick={() => exportToCsv(`attendance-${selectedDate}`, filteredData)} aria-label="Export attendance" className="p-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-gray-300 transition-colors">
-                            <Download className="w-5 h-5" />
-                        </button>
+                        <Button variant="ghost" size="icon" onClick={() => exportToCsv(`attendance-${selectedDate}`, filteredData)} aria-label="Export attendance">
+                            <Download />
+                        </Button>
                     </div>
                 </div>
 
                 {/* Attendance Table */}
-                <div className="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
+                <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
                     <div className="overflow-x-auto">
-                        <table className="w-full">
-                            <thead className="bg-gray-900/50">
+                        <table className="of-table">
+                            <thead>
                                 <tr>
-                                    <th className="px-3 py-2 text-left text-sm font-semibold text-gray-300">Employee</th>
-                                    <th className="px-3 py-2 text-left text-sm font-semibold text-gray-300">Shift</th>
-                                    <th className="px-3 py-2 text-center text-sm font-semibold text-gray-300">Check In</th>
-                                    <th className="px-3 py-2 text-center text-sm font-semibold text-gray-300">Check Out</th>
-                                    <th className="px-3 py-2 text-center text-sm font-semibold text-gray-300">Work Hours</th>
-                                    <th className="px-3 py-2 text-center text-sm font-semibold text-gray-300">Status</th>
-                                    <th className="px-3 py-2 text-center text-sm font-semibold text-gray-300">Actions</th>
+                                    <th>Employee</th>
+                                    <th>Shift</th>
+                                    <th className="text-center">Check In</th>
+                                    <th className="text-center">Check Out</th>
+                                    <th className="text-center">Work Hours</th>
+                                    <th className="text-center">Status</th>
+                                    <th className="text-center">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-gray-700">
+                            <tbody>
                                 {filteredData.map((record) => (
-                                    <tr key={record.id} className="hover:bg-gray-700/50 transition-colors">
-                                        <td className="px-3 py-2">
-                                            <div className="font-medium text-white">{record.employeeName}</div>
-                                            <div className="text-xs text-gray-400 font-mono">{record.employeeId} • {record.department}</div>
+                                    <tr key={record.id}>
+                                        <td>
+                                            <div className="font-medium text-gray-900">{record.employeeName}</div>
+                                            <div className="text-xs text-gray-600 font-mono">{record.employeeId} • {record.department}</div>
                                         </td>
-                                        <td className="px-3 py-2 text-sm text-gray-300">
+                                        <td className="text-gray-700">
                                             {record.shift}
                                         </td>
-                                        <td className="px-3 py-2 text-center">
-                                            <span className="font-mono text-white">{record.checkIn || '--:--'}</span>
+                                        <td className="text-center">
+                                            <span className="font-mono text-gray-900">{record.checkIn || '--:--'}</span>
                                         </td>
-                                        <td className="px-3 py-2 text-center">
-                                            <span className="font-mono text-white">{record.checkOut || '--:--'}</span>
+                                        <td className="text-center">
+                                            <span className="font-mono text-gray-900">{record.checkOut || '--:--'}</span>
                                         </td>
-                                        <td className="px-3 py-2 text-center">
-                                            <div className="font-mono text-white">{record.workHours}</div>
+                                        <td className="text-center">
+                                            <div className="font-mono text-gray-900">{record.workHours}</div>
                                             {record.overtime !== '00:00' && (
-                                                <div className="text-xs text-green-400">OT: {record.overtime}</div>
+                                                <div className="text-xs text-green-700">OT: {record.overtime}</div>
                                             )}
                                         </td>
-                                        <td className="px-3 py-2 text-center">
+                                        <td className="text-center">
                                             {editingId === record.id ? (
                                                 <select
                                                     value={statusEdits[record.id] ?? record.status}
                                                     onChange={(e) => setStatusEdits((prev) => ({ ...prev, [record.id]: e.target.value as AttendanceRecord['status'] }))}
-                                                    className="px-2 py-1 bg-gray-700 border border-gray-600 rounded text-white text-xs focus:outline-none focus:ring-2 focus:ring-green-500"
+                                                    className="h-8 rounded border border-gray-300 px-2 text-sm"
                                                 >
                                                     <option value="Present">Present</option>
                                                     <option value="Absent">Absent</option>
@@ -348,10 +345,10 @@ export default function DailyAttendancePage() {
                                                 getStatusBadge(statusEdits[record.id] ?? record.status)
                                             )}
                                         </td>
-                                        <td className="px-3 py-2 text-center">
+                                        <td className="text-center">
                                             <button
                                                 onClick={() => setEditingId(editingId === record.id ? null : record.id)}
-                                                className="text-blue-400 hover:text-blue-300 text-sm font-medium"
+                                                className="text-blue-700 hover:text-blue-700 font-medium"
                                             >
                                                 {editingId === record.id ? 'Done' : 'Edit'}
                                             </button>

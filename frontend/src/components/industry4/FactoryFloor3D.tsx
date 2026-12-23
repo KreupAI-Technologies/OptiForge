@@ -1,18 +1,16 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useRef, useCallback } from 'react';
 import {
-  Box,
   RotateCcw,
   ZoomIn,
   ZoomOut,
-  Maximize2,
   Eye,
   EyeOff,
   Layers,
   Grid3X3,
   Move,
-  Settings,
   Info,
   AlertTriangle,
   CheckCircle,
@@ -67,12 +65,12 @@ export interface FactoryFloor3DProps {
 // ============================================================================
 
 const statusColors: Record<MachineStatus, { fill: string; stroke: string; glow: string }> = {
-  running: { fill: '#22c55e', stroke: '#16a34a', glow: '#4ade80' },
-  idle: { fill: '#eab308', stroke: '#ca8a04', glow: '#facc15' },
-  warning: { fill: '#f97316', stroke: '#ea580c', glow: '#fb923c' },
-  error: { fill: '#ef4444', stroke: '#dc2626', glow: '#f87171' },
-  maintenance: { fill: '#3b82f6', stroke: '#2563eb', glow: '#60a5fa' },
-  offline: { fill: '#6b7280', stroke: '#4b5563', glow: '#9ca3af' },
+  running: { fill: 'var(--chart-4)', stroke: 'var(--chart-4)', glow: 'var(--chart-4)' },
+  idle: { fill: 'var(--chart-2)', stroke: 'var(--chart-2)', glow: '#facc15' },
+  warning: { fill: 'var(--chart-2)', stroke: 'var(--chart-2)', glow: '#fb923c' },
+  error: { fill: 'var(--chart-6)', stroke: 'var(--chart-6)', glow: 'var(--chart-6)' },
+  maintenance: { fill: 'var(--chart-1)', stroke: 'var(--chart-1)', glow: 'var(--chart-1)' },
+  offline: { fill: 'var(--chart-5)', stroke: '#4b5563', glow: 'var(--chart-5)' },
 };
 
 const statusIcons: Record<MachineStatus, React.ElementType> = {
@@ -114,7 +112,7 @@ function Machine3D({
   return (
     <g
       onClick={onClick}
-      className="cursor-pointer transition-all duration-300"
+      className="cursor-pointer"
       style={{ transform: `rotate(${machine.rotation}deg)`, transformOrigin: `${x + w/2}% ${y + h/2}%` }}
     >
       {/* Machine shadow */}
@@ -345,17 +343,14 @@ export function FactoryFloor3D({
   }, {} as Record<MachineStatus, number>);
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+    <div className="bg-white  rounded-lg border border-gray-200  overflow-hidden">
       {/* Header */}
-      <div className="px-3 py-2 bg-gradient-to-r from-slate-700 to-slate-900 text-white">
+      <div className="px-3 py-2 bg-gray-200 text-gray-900">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Box className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-lg font-semibold">3D Factory Floor View</h2>
-              <p className="text-sm text-slate-300">{floorId} | {machines.length} work centres</p>
+              <h2 className="text-base font-semibold">3D Factory Floor View</h2>
+              <p className="text-sm text-gray-500">{floorId} | {machines.length} work centres</p>
             </div>
           </div>
 
@@ -375,50 +370,53 @@ export function FactoryFloor3D({
       </div>
 
       {/* Toolbar */}
-      <div className="px-4 py-2 bg-gray-50 dark:bg-gray-700/50 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+      <div className="px-3 py-2 bg-gray-50  border-b border-gray-200  flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => handleZoom(0.1)}
-            className="p-2 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg transition-colors"
             title="Zoom In"
           >
-            <ZoomIn className="w-5 h-5 text-gray-600 dark:text-gray-300" />
-          </button>
-          <button
+            <ZoomIn className="" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => handleZoom(-0.1)}
-            className="p-2 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg transition-colors"
             title="Zoom Out"
           >
-            <ZoomOut className="w-5 h-5 text-gray-600 dark:text-gray-300" />
-          </button>
-          <button
+            <ZoomOut className="" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={resetView}
-            className="p-2 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg transition-colors"
             title="Reset View"
           >
-            <RotateCcw className="w-5 h-5 text-gray-600 dark:text-gray-300" />
-          </button>
-          <div className="w-px h-6 bg-gray-300 dark:bg-gray-600 mx-2" />
+            <RotateCcw className="" />
+          </Button>
+          <div className="w-px h-6 bg-gray-300  mx-2" />
           <button
             onClick={() => setShowLabels(!showLabels)}
-            className={`p-2 rounded-lg transition-colors ${showLabels ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-300'}`}
+            className={`p-2 rounded-lg transition-colors ${showLabels ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-200  text-gray-600 '}`}
             title="Toggle Labels"
           >
-            <Info className="w-5 h-5" />
+            <Info className="w-4 h-4" />
           </button>
           <button
             onClick={() => setShowZones(!showZones)}
-            className={`p-2 rounded-lg transition-colors ${showZones ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-300'}`}
+            className={`p-2 rounded-lg transition-colors ${showZones ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-200  text-gray-600 '}`}
             title="Toggle Zones"
           >
-            <Layers className="w-5 h-5" />
+            <Layers className="w-4 h-4" />
           </button>
           <button
             onClick={() => setViewMode(viewMode === '2d' ? '3d' : '2d')}
-            className={`p-2 rounded-lg transition-colors ${viewMode === '3d' ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-300'}`}
+            className={`p-2 rounded-lg transition-colors ${viewMode === '3d' ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-200  text-gray-600 '}`}
             title="Toggle 3D View"
           >
-            <Grid3X3 className="w-5 h-5" />
+            <Grid3X3 className="w-4 h-4" />
           </button>
         </div>
 
@@ -432,7 +430,7 @@ export function FactoryFloor3D({
       {/* Floor View */}
       <div
         ref={containerRef}
-        className="relative h-[600px] overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-900 dark:to-gray-800"
+        className="relative h-[600px] overflow-hidden bg-white border border-gray-200"
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
@@ -484,7 +482,7 @@ export function FactoryFloor3D({
 
         {/* Selected Machine Info Panel */}
         {selectedMachine && (
-          <div className="absolute top-4 right-4 w-72 bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+          <div className="absolute top-4 right-4 w-72 bg-white  rounded-lg shadow-xl border border-gray-200  overflow-hidden">
             {(() => {
               const machine = machines.find(m => m.id === selectedMachine);
               if (!machine) return null;
@@ -493,14 +491,14 @@ export function FactoryFloor3D({
 
               return (
                 <>
-                  <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700" style={{ backgroundColor: colors.fill }}>
+                  <div className="px-3 py-2 border-b border-gray-200 " style={{ backgroundColor: colors.fill }}>
                     <div className="flex items-center justify-between">
-                      <h3 className="font-semibold text-white">{machine.name}</h3>
-                      <StatusIcon className="w-5 h-5 text-white" />
+                      <h3 className="font-semibold text-gray-900">{machine.name}</h3>
+                      <StatusIcon className="w-4 h-4 text-gray-900" />
                     </div>
                     <p className="text-sm text-white/80">{machine.type}</p>
                   </div>
-                  <div className="p-4 space-y-3">
+                  <div className="p-3 space-y-2">
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-500">Status</span>
                       <span className="font-medium capitalize" style={{ color: colors.fill }}>{machine.status}</span>
@@ -521,12 +519,12 @@ export function FactoryFloor3D({
                         <span className="font-medium">{machine.operator}</span>
                       </div>
                     )}
-                    <button
-                      className="w-full mt-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
+                    <Button
+                      className="w-full mt-2"
                       onClick={() => onMachineClick?.(machine)}
                     >
                       View Details
-                    </button>
+                    </Button>
                   </div>
                 </>
               );
@@ -536,7 +534,7 @@ export function FactoryFloor3D({
       </div>
 
       {/* Legend */}
-      <div className="px-3 py-2 bg-gray-50 dark:bg-gray-700/50 border-t border-gray-200 dark:border-gray-700">
+      <div className="px-3 py-2 bg-gray-50  border-t border-gray-200 ">
         <div className="flex flex-wrap items-center justify-center gap-3 text-sm">
           {(Object.entries(statusColors) as [MachineStatus, typeof statusColors.running][]).map(([status, colors]) => (
             <div key={status} className="flex items-center gap-2">
@@ -544,7 +542,7 @@ export function FactoryFloor3D({
                 className="w-4 h-4 rounded"
                 style={{ backgroundColor: colors.fill }}
               />
-              <span className="text-gray-600 dark:text-gray-400 capitalize">{status}</span>
+              <span className="text-gray-600  capitalize">{status}</span>
             </div>
           ))}
         </div>

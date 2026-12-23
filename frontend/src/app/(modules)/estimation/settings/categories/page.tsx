@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -16,10 +17,9 @@ import {
   Package,
   IndianRupee,
   Calendar,
-  Users,
   CheckCircle2,
   XCircle,
-  AlertCircle
+  AlertCircle,
 } from 'lucide-react';
 import { estimationCategoryService } from '@/services/estimation-category.service';
 
@@ -217,101 +217,100 @@ export default function EstimationCategoriesPage() {
   const totalValue = categories.reduce((sum, c) => sum + (Number(c.totalValue) || 0), 0);
 
   return (
-    <div className="w-full px-3 py-2">
+    <div className="p-3">
       {/* Inline Header */}
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-2 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <button
             onClick={() => router.back()}
             className="flex items-center gap-2 text-gray-600 hover:text-gray-900"
           >
-            <ArrowLeft className="h-5 w-5" />
+            <ArrowLeft className="h-4 w-4" />
             <span>Back</span>
           </button>
           <div className="h-6 w-px bg-gray-300" />
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Estimation Categories</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Estimation Categories</h1>
             <p className="text-sm text-gray-600">Configure product categories and estimation rules</p>
           </div>
         </div>
-        <button
+        <Button
           onClick={handleAdd}
-          className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
         >
-          <Plus className="h-4 w-4" />
+          <Plus />
           New Category
-        </button>
+        </Button>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading categories…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-blue-900">Total Categories</span>
-            <Package className="h-5 w-5 text-blue-600" />
+            <span className="text-sm font-medium text-gray-600">Total Categories</span>
+            <Package className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-blue-900">{totalCategories}</div>
-          <div className="text-xs text-blue-700 mt-1">{activeCategories} active</div>
+          <div className="text-xl font-semibold text-gray-900">{totalCategories}</div>
+          <div className="text-xs text-gray-600 mt-1">{activeCategories} active</div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-green-900">Total Estimates</span>
-            <TrendingUp className="h-5 w-5 text-green-600" />
+            <span className="text-sm font-medium text-gray-600">Total Estimates</span>
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-green-900">{totalEstimates.toLocaleString()}</div>
-          <div className="text-xs text-green-700 mt-1">All categories</div>
+          <div className="text-xl font-semibold text-gray-900">{totalEstimates.toLocaleString()}</div>
+          <div className="text-xs text-gray-600 mt-1">All categories</div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-purple-900">Total Value</span>
-            <IndianRupee className="h-5 w-5 text-purple-600" />
+            <span className="text-sm font-medium text-gray-600">Total Value</span>
+            <IndianRupee className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-purple-900">₹{(totalValue / 10000000).toFixed(1)}Cr</div>
-          <div className="text-xs text-purple-700 mt-1">Cumulative</div>
+          <div className="text-xl font-semibold text-gray-900">₹{(totalValue / 10000000).toFixed(1)}Cr</div>
+          <div className="text-xs text-gray-600 mt-1">Cumulative</div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-orange-900">Avg Estimate</span>
-            <Calendar className="h-5 w-5 text-orange-600" />
+            <span className="text-sm font-medium text-gray-600">Avg Estimate</span>
+            <Calendar className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-orange-900">₹{(totalEstimates > 0 ? totalValue / totalEstimates / 1000 : 0).toFixed(0)}K</div>
-          <div className="text-xs text-orange-700 mt-1">Per estimate</div>
+          <div className="text-xl font-semibold text-gray-900">₹{(totalEstimates > 0 ? totalValue / totalEstimates / 1000 : 0).toFixed(0)}K</div>
+          <div className="text-xs text-gray-600 mt-1">Per estimate</div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col sm:flex-row gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search categories..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value as any)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="active">Active</option>
@@ -321,47 +320,47 @@ export default function EstimationCategoriesPage() {
       </div>
 
       {/* Categories Table */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <table className="of-table">
+            <thead>
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Category
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Parent
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Markup
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Min Order
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Lead Time
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Cost Method
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Approval
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Usage
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Status
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredCategories.map((category) => (
-                <tr key={category.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-4">
+                <tr key={category.id}>
+                  <td>
                     <div className="flex items-center gap-2">
                       <div className={category.level === 1 ? 'text-gray-700' : 'text-gray-500 ml-6'}>
                         {getLevelIcon(category.level)}
@@ -372,33 +371,33 @@ export default function EstimationCategoriesPage() {
                             type="text"
                             value={editValue}
                             onChange={(e) => setEditValue(e.target.value)}
-                            className="w-40 px-2 py-1 border border-blue-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className="h-8 w-40 rounded border border-gray-300 px-2 text-sm"
                           />
                         ) : (
-                          <div className="text-sm font-medium text-gray-900">{category.categoryName}</div>
+                          <div className="font-medium text-gray-900">{category.categoryName}</div>
                         )}
                         <div className="text-xs text-gray-500">{category.categoryCode}</div>
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-4">
-                    <span className="text-sm text-gray-900">{category.parentCategory}</span>
+                  <td>
+                    <span className="text-gray-900">{category.parentCategory}</span>
                   </td>
-                  <td className="px-4 py-4">
-                    <div className="text-sm font-medium text-gray-900">{Number(category.defaultMarkup ?? 0).toFixed(1)}%</div>
+                  <td>
+                    <div className="font-medium text-gray-900">{Number(category.defaultMarkup ?? 0).toFixed(1)}%</div>
                   </td>
-                  <td className="px-4 py-4">
-                    <div className="text-sm text-gray-900">₹{(category.minimumOrderValue ?? 0).toLocaleString()}</div>
+                  <td>
+                    <div className="text-gray-900">₹{(category.minimumOrderValue ?? 0).toLocaleString()}</div>
                   </td>
-                  <td className="px-4 py-4">
-                    <div className="text-sm text-gray-900">{category.standardLeadTime} days</div>
+                  <td>
+                    <div className="text-gray-900">{category.standardLeadTime} days</div>
                   </td>
-                  <td className="px-4 py-4">
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getCostAllocationBadge(category.costAllocationMethod)}`}>
+                  <td>
+                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getCostAllocationBadge(category.costAllocationMethod)}`}>
                       {category.costAllocationMethod}
                     </span>
                   </td>
-                  <td className="px-4 py-4">
+                  <td>
                     {category.requiresApproval ? (
                       <div>
                         <div className="flex items-center gap-1 text-xs text-orange-700">
@@ -414,14 +413,14 @@ export default function EstimationCategoriesPage() {
                       </div>
                     )}
                   </td>
-                  <td className="px-4 py-4">
+                  <td>
                     <div>
-                      <div className="text-sm font-medium text-gray-900">{category.estimateCount}</div>
+                      <div className="font-medium text-gray-900">{category.estimateCount}</div>
                       <div className="text-xs text-gray-500">₹{((Number(category.totalValue) || 0) / 100000).toFixed(1)}L</div>
                     </div>
                   </td>
-                  <td className="px-4 py-4">
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                  <td>
+                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${
                       category.status === 'active'
                         ? 'bg-green-100 text-green-800'
                         : 'bg-gray-100 text-gray-800'
@@ -429,24 +428,26 @@ export default function EstimationCategoriesPage() {
                       {category.status}
                     </span>
                   </td>
-                  <td className="px-4 py-4">
+                  <td>
                     {editingId === category.id ? (
                       <div className="flex items-center gap-2">
-                        <button
+                        <Button
+                          variant="outline"
+                          size="sm"
                           onClick={() => handleSave(category.id)}
                           disabled={savingId === category.id}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 border border-green-300 rounded-lg hover:bg-green-50 text-sm disabled:opacity-50"
                         >
-                          <Save className="h-4 w-4 text-green-600" />
+                          <Save />
                           <span className="text-green-600">Save</span>
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
                           onClick={handleCancel}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                         >
-                          <X className="h-4 w-4 text-gray-600" />
+                          <X />
                           <span className="text-gray-700">Cancel</span>
-                        </button>
+                        </Button>
                       </div>
                     ) : (
                       <div className="flex items-center gap-3">
@@ -473,7 +474,7 @@ export default function EstimationCategoriesPage() {
       </div>
 
       {/* Footer Info */}
-      <div className="mt-4 text-sm text-gray-600">
+      <div className="mt-3 text-sm text-gray-600">
         Showing {filteredCategories.length} of {totalCategories} categories
       </div>
     </div>

@@ -1,8 +1,9 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
-import { FileSignature, Plus, Eye, Edit, CheckCircle, Clock, AlertCircle } from 'lucide-react';
+import { FileSignature, Plus, Edit, CheckCircle, Clock, AlertCircle } from 'lucide-react';
 import apiClient from '@/lib/api-client';
 import { AttachmentsService } from '@/services/attachments.service';
 import { HrComplianceDocsService } from '@/services/hr-compliance-docs.service';
@@ -173,92 +174,91 @@ export default function DeclarationsPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="flex items-center justify-between mb-3">
+    <div className="p-3">
+      <div className="flex items-center justify-between mb-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Tax Declarations</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Tax Declarations</h1>
           <p className="text-sm text-gray-600 mt-1">Manage your tax saving investment declarations</p>
         </div>
-        <button
+        <Button
           onClick={() => setShowAddForm(true)}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2"
         >
-          <Plus className="h-4 w-4" />
+          <Plus />
           New Declaration
-        </button>
+        </Button>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading declarations…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total Declarations</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{stats.total}</p>
+              <p className="text-sm font-medium text-gray-600">Total Declarations</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
             </div>
-            <FileSignature className="h-8 w-8 text-blue-600" />
+            <FileSignature className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Approved</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{stats.approved}</p>
+              <p className="text-sm font-medium text-gray-600">Approved</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.approved}</p>
             </div>
-            <CheckCircle className="h-8 w-8 text-green-600" />
+            <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-yellow-600">Pending</p>
-              <p className="text-2xl font-bold text-yellow-900 mt-1">{stats.submitted}</p>
+              <p className="text-sm font-medium text-gray-600">Pending</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.submitted}</p>
             </div>
-            <Clock className="h-8 w-8 text-yellow-600" />
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg p-3 border border-gray-200">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Draft</p>
-              <p className="text-2xl font-bold text-gray-900 mt-1">{stats.draft}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.draft}</p>
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Tax Saved</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">₹{(stats.totalAmount * 0.3 / 1000).toFixed(0)}K</p>
+              <p className="text-sm font-medium text-gray-600">Tax Saved</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">₹{(stats.totalAmount * 0.3 / 1000).toFixed(0)}K</p>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2">
           <div className="flex-1">
             <label className="block text-sm font-medium text-gray-700 mb-1">Financial Year</label>
             <select
               value={selectedFY}
               onChange={(e) => setSelectedFY(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="2025-26">FY 2025-26</option>
               <option value="2024-25">FY 2024-25</option>
@@ -270,7 +270,7 @@ export default function DeclarationsPage() {
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Status</option>
               <option value="draft">Draft</option>
@@ -284,16 +284,16 @@ export default function DeclarationsPage() {
 
       <div className="grid grid-cols-1 gap-2">
         {filteredDeclarations.map(dec => (
-          <div key={dec.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div key={dec.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
-                  <h3 className="text-lg font-bold text-gray-900">{dec.declarationType}</h3>
-                  <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[dec.status]}`}>
+                  <h3 className="text-sm font-semibold text-gray-900">{dec.declarationType}</h3>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[dec.status]}`}>
                     {(dec.status ?? '').charAt(0).toUpperCase() + (dec.status ?? '').slice(1).replace('_', ' ')}
                   </span>
                   {dec.proofStatus && (
-                    <span className={`px-3 py-1 text-xs font-semibold rounded-full ${proofStatusColors[dec.proofStatus]}`}>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${proofStatusColors[dec.proofStatus]}`}>
                       Proof: {(dec.proofStatus ?? '').charAt(0).toUpperCase() + (dec.proofStatus ?? '').slice(1)}
                     </span>
                   )}
@@ -304,18 +304,18 @@ export default function DeclarationsPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Declared Amount</p>
-                <p className="text-lg font-bold text-blue-600">₹{dec.amount?.toLocaleString('en-IN')}</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Declared Amount</p>
+                <p className="text-base font-semibold text-blue-600">₹{dec.amount?.toLocaleString('en-IN')}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Submitted On</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Submitted On</p>
                 <p className="text-sm font-semibold text-gray-900">
                   {dateText(dec.submittedOn, 'en-IN')}
                 </p>
               </div>
               {dec.approvedBy && (
                 <div>
-                  <p className="text-xs text-gray-500 uppercase font-medium mb-1">Approved By</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Approved By</p>
                   <p className="text-sm font-semibold text-gray-900">{dec.approvedBy}</p>
                   <p className="text-xs text-gray-500">{dateText(dec.approvedOn!, 'en-IN')}</p>
                 </div>
@@ -324,20 +324,20 @@ export default function DeclarationsPage() {
 
             {dec.remarks && (
               <div className="bg-gray-50 border border-gray-200 rounded p-3 mb-2">
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Remarks</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Remarks</p>
                 <p className="text-sm text-gray-700">{dec.remarks}</p>
               </div>
             )}
 
-            <div className="flex gap-2 pt-4 border-t border-gray-200">
+            <div className="flex gap-2 pt-3 border-t border-gray-200">
               {dec.status === 'draft' && (
-                <button
+                <Button
+                  variant="ghost"
                   onClick={() => openEdit(dec)}
-                  className="flex items-center gap-2 px-4 py-2 text-blue-600 hover:bg-blue-50 rounded-lg font-medium text-sm"
                 >
-                  <Edit className="h-4 w-4" />
+                  <Edit />
                   Edit & Submit
-                </button>
+                </Button>
               )}
               {dec.status !== 'draft' && dec.status !== 'rejected' && dec.proofStatus !== 'verified' && (
                 <label className="flex cursor-pointer items-center gap-2 px-4 py-2 text-green-600 hover:bg-green-50 rounded-lg font-medium text-sm">
@@ -361,16 +361,16 @@ export default function DeclarationsPage() {
       </div>
 
       {filteredDeclarations.length === 0 && (
-        <div className="text-center py-12 bg-white rounded-lg shadow-sm border border-gray-200">
-          <FileSignature className="h-12 w-12 text-gray-400 mb-2" />
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">No declarations found</h3>
+        <div className="text-center py-6 bg-white rounded-lg border border-gray-200">
+          <FileSignature className="h-5 w-5 text-gray-400 mb-2" />
+          <h3 className="text-sm font-semibold text-gray-900 mb-2">No declarations found</h3>
           <p className="text-gray-600">No declarations match the selected filters</p>
         </div>
       )}
 
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-6">
+      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-3">
         <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-          <AlertCircle className="h-5 w-5" />
+          <AlertCircle className="h-4 w-4" />
           Tax Declaration Guidelines
         </h3>
         <ul className="text-sm text-blue-800 space-y-1 ml-7">
@@ -386,9 +386,9 @@ export default function DeclarationsPage() {
       </div>
 
       {editing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-lg bg-white p-4 shadow-xl">
-            <h2 className="mb-3 text-lg font-semibold text-gray-900">Edit Declaration</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="w-full max-w-md rounded-lg bg-white p-3">
+            <h2 className="mb-2 text-base font-semibold text-gray-900">Edit Declaration</h2>
             <div className="space-y-3">
               <div>
                 <label className="mb-1 block text-sm font-medium text-gray-700">Declaration Type</label>
@@ -396,7 +396,7 @@ export default function DeclarationsPage() {
                   type="text"
                   value={editForm.declarationType}
                   onChange={(e) => setEditForm(f => ({ ...f, declarationType: e.target.value }))}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -405,7 +405,7 @@ export default function DeclarationsPage() {
                   type="text"
                   value={editForm.financialYear}
                   onChange={(e) => setEditForm(f => ({ ...f, financialYear: e.target.value }))}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -414,42 +414,41 @@ export default function DeclarationsPage() {
                   type="number"
                   value={editForm.amount}
                   onChange={(e) => setEditForm(f => ({ ...f, amount: Number(e.target.value) }))}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
-            <div className="mt-4 flex justify-end gap-2">
-              <button
+            <div className="mt-3 flex justify-end gap-2">
+              <Button
+                variant="outline"
                 onClick={() => setEditing(null)}
                 disabled={isSaving}
-                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium hover:bg-gray-50 disabled:opacity-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={saveEdit}
                 disabled={isSaving}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
               >
                 {isSaving ? 'Saving…' : 'Save'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
       )}
 
       {showAddForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-lg bg-white p-4 shadow-xl">
-            <h2 className="mb-3 text-lg font-semibold text-gray-900">New Declaration</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="w-full max-w-md rounded-lg bg-white p-3">
+            <h2 className="mb-2 text-base font-semibold text-gray-900">New Declaration</h2>
             <div className="space-y-3">
               <div>
                 <label className="mb-1 block text-sm font-medium text-gray-700">Declaration Type</label>
-                <input type="text" value={addForm.declarationType} onChange={(e) => setAddForm(f => ({ ...f, declarationType: e.target.value }))} placeholder="e.g., Section 80C" className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <input type="text" value={addForm.declarationType} onChange={(e) => setAddForm(f => ({ ...f, declarationType: e.target.value }))} placeholder="e.g., Section 80C" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="mb-1 block text-sm font-medium text-gray-700">Financial Year</label>
-                <select value={addForm.financialYear} onChange={(e) => setAddForm(f => ({ ...f, financialYear: e.target.value }))} className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <select value={addForm.financialYear} onChange={(e) => setAddForm(f => ({ ...f, financialYear: e.target.value }))} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                   <option value="2025-26">FY 2025-26</option>
                   <option value="2024-25">FY 2024-25</option>
                   <option value="2023-24">FY 2023-24</option>
@@ -457,12 +456,12 @@ export default function DeclarationsPage() {
               </div>
               <div>
                 <label className="mb-1 block text-sm font-medium text-gray-700">Declared Amount</label>
-                <input type="number" value={addForm.amount} onChange={(e) => setAddForm(f => ({ ...f, amount: e.target.value }))} className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <input type="number" value={addForm.amount} onChange={(e) => setAddForm(f => ({ ...f, amount: e.target.value }))} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
             </div>
-            <div className="mt-4 flex justify-end gap-2">
-              <button onClick={() => { setAddForm({ ...emptyAddForm }); setShowAddForm(false); }} disabled={isCreating} className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium hover:bg-gray-50 disabled:opacity-50">Cancel</button>
-              <button onClick={handleCreate} disabled={isCreating || !addForm.declarationType.trim()} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">{isCreating ? 'Saving…' : 'Save'}</button>
+            <div className="mt-3 flex justify-end gap-2">
+              <Button variant="outline" onClick={() => { setAddForm({ ...emptyAddForm }); setShowAddForm(false); }} disabled={isCreating}>Cancel</Button>
+              <Button onClick={handleCreate} disabled={isCreating || !addForm.declarationType.trim()}>{isCreating ? 'Saving…' : 'Save'}</Button>
             </div>
           </div>
         </div>

@@ -1,8 +1,21 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
-import { Plus, Search, Download, Filter, X, DollarSign, RefreshCw, Clock, AlertTriangle, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
+import {
+  Plus,
+  Search,
+  Download,
+  Filter,
+  X,
+  RefreshCw,
+  Clock,
+  AlertTriangle,
+  CheckCircle,
+  XCircle,
+  AlertCircle,
+} from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { commonMastersService } from '@/services/common-masters.service';
@@ -483,31 +496,31 @@ export default function ExchangeRateMasterPage() {
   const stats = useMemo(() => getExchangeRateStats(exchangeRates), [exchangeRates]);
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-gradient-to-br from-gray-50 via-emerald-50 to-teal-50">
+    <div className="h-screen flex flex-col overflow-hidden bg-white border border-gray-200">
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed top-4 right-4 z-50 flex items-center gap-2 bg-white px-4 py-3 rounded-lg shadow-lg border-l-4 animate-slide-in"
+        <div className="fixed top-4 right-4 z-50 flex items-center gap-2 bg-white px-3 py-2 rounded-lg shadow-xl border animate-slide-in"
           style={{
-            borderLeftColor: toast.type === 'success' ? '#10b981' : toast.type === 'error' ? '#ef4444' : '#3b82f6',
+            borderLeftColor: toast.type === 'success' ? 'var(--chart-4)' : toast.type === 'error' ? 'var(--chart-6)' : 'var(--chart-1)',
             minWidth: '300px'
           }}>
-          {toast.type === 'success' && <CheckCircle className="w-5 h-5 text-green-500" />}
-          {toast.type === 'error' && <XCircle className="w-5 h-5 text-red-500" />}
-          {toast.type === 'info' && <AlertCircle className="w-5 h-5 text-blue-500" />}
+          {toast.type === 'success' && <CheckCircle className="w-4 h-4 text-green-500" />}
+          {toast.type === 'error' && <XCircle className="w-4 h-4 text-red-500" />}
+          {toast.type === 'info' && <AlertCircle className="w-4 h-4 text-blue-500" />}
           <span className="text-sm text-gray-700">{toast.message}</span>
         </div>
       )}
 
       {/* Add / Edit Rate Modal */}
       {editingRate && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-md">
-            <div className="px-4 py-3 border-b border-gray-200">
-              <h2 className="text-lg font-semibold text-gray-900">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg w-full max-w-md">
+            <div className="px-3 py-2 border-b border-gray-200">
+              <h2 className="text-base font-semibold text-gray-900">
                 {editingRate.id ? 'Edit Exchange Rate' : 'Add Exchange Rate'}
               </h2>
             </div>
-            <div className="px-4 py-3 space-y-3">
+            <div className="px-3 py-2 space-y-3">
               {editingRate.id ? (
                 <div className="text-sm text-gray-600">
                   <span className="font-mono font-semibold text-blue-600">{editingRate.fromCurrencyCode}</span>
@@ -522,7 +535,7 @@ export default function ExchangeRateMasterPage() {
                       type="text"
                       value={editingRate.fromCurrencyCode}
                       onChange={(e) => setEditingRate({ ...editingRate, fromCurrencyCode: e.target.value.toUpperCase() })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent uppercase"
+                      className="h-8 w-full uppercase rounded border border-gray-300 px-2 text-sm"
                       placeholder="USD"
                     />
                   </div>
@@ -532,7 +545,7 @@ export default function ExchangeRateMasterPage() {
                       type="text"
                       value={editingRate.toCurrencyCode}
                       onChange={(e) => setEditingRate({ ...editingRate, toCurrencyCode: e.target.value.toUpperCase() })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent uppercase"
+                      className="h-8 w-full uppercase rounded border border-gray-300 px-2 text-sm"
                       placeholder="INR"
                     />
                   </div>
@@ -545,99 +558,96 @@ export default function ExchangeRateMasterPage() {
                   step="0.0001"
                   value={rateValue}
                   onChange={(e) => setRateValue(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="0.0000"
                 />
               </div>
             </div>
-            <div className="px-4 py-3 border-t border-gray-200 flex justify-end gap-2">
-              <button
+            <div className="px-3 py-2 border-t border-gray-200 flex justify-end gap-2">
+              <Button
+                variant="outline"
                 onClick={() => setEditingRate(null)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
                 disabled={savingRate}
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSaveRate}
-                className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 disabled:opacity-50"
                 disabled={savingRate}
               >
                 {savingRate ? 'Saving...' : editingRate.id ? 'Update Rate' : 'Create Rate'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
       )}
 
-      <div className="flex-none p-3 pb-4 space-y-2">
+      <div className="flex-none p-3 pb-3 space-y-2">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-              <DollarSign className="w-7 h-7 text-emerald-600" />
+            <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
               Exchange Rate Master
             </h1>
             <p className="text-gray-600 mt-1">Manage currency exchange rates and conversions</p>
           </div>
           <div className="flex items-center gap-3">
-            <button
+            <Button
+              variant="outline"
               onClick={handleRefreshAll}
-              className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
-              <RefreshCw className="w-4 h-4" />
+              <RefreshCw />
               <span>Refresh All</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={handleExport}
-              className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
-              <Download className="w-4 h-4" />
+              <Download />
               <span>Export</span>
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleAddRate}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors"
             >
-              <Plus className="w-4 h-4" />
+              <Plus />
               <span>Add Rate</span>
-            </button>
+            </Button>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1">Total Rates</div>
-            <div className="text-2xl font-bold text-gray-900">{stats.total}</div>
+            <div className="text-xl font-semibold text-gray-900">{stats.total}</div>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1">Active Rates</div>
-            <div className="text-2xl font-bold text-green-600">{stats.active}</div>
+            <div className="text-xl font-semibold text-green-600">{stats.active}</div>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1">Currency Pairs</div>
-            <div className="text-2xl font-bold text-blue-600">{stats.currencyPairs}</div>
+            <div className="text-xl font-semibold text-gray-900">{stats.currencyPairs}</div>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
               <RefreshCw className="w-3 h-3" /> Auto Update
             </div>
-            <div className="text-2xl font-bold text-purple-600">{stats.autoUpdate}</div>
+            <div className="text-xl font-semibold text-gray-900">{stats.autoUpdate}</div>
           </div>
         </div>
       </div>
 
-      <div className="flex-1 overflow-hidden px-6">
+      <div className="flex-1 overflow-hidden px-3">
         <div className="h-full flex flex-col bg-white rounded-lg border border-gray-200 overflow-hidden">
           <div className="flex-none p-3 border-b border-gray-200">
             <div className="flex items-center gap-2">
               <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
                   type="text"
                   placeholder="Search by currency name or code..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <button
@@ -648,7 +658,7 @@ export default function ExchangeRateMasterPage() {
                 <Filter className="w-4 h-4" />
                 <span>Filters</span>
                 {activeFilterCount > 0 && (
-                  <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-emerald-600 rounded-full">
+                  <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-semibold text-white bg-emerald-600 rounded-full">
                     {activeFilterCount}
                   </span>
                 )}
@@ -664,7 +674,7 @@ export default function ExchangeRateMasterPage() {
               )}
             </div>
             {showFilters && (
-              <div className="mt-4 pt-4 border-t border-gray-200 grid grid-cols-1 md:grid-cols-2 gap-2">
+              <div className="mt-3 pt-3 border-t border-gray-200 grid grid-cols-1 md:grid-cols-2 gap-2">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Source
@@ -672,7 +682,7 @@ export default function ExchangeRateMasterPage() {
                   <select
                     value={filterSource}
                     onChange={(e) => setFilterSource(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Sources</option>
                     <option value="rbi">RBI</option>
@@ -689,7 +699,7 @@ export default function ExchangeRateMasterPage() {
                   <select
                     value={filterCurrency}
                     onChange={(e) => setFilterCurrency(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Currencies</option>
                     <option value="USD">USD - US Dollar</option>

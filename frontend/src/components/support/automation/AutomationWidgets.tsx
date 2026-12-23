@@ -1,5 +1,7 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { CheckCircle, Plus, Trash2, XCircle, Loader2, X } from 'lucide-react'
@@ -27,9 +29,9 @@ export function ConditionEditor({ value, onChange }: { value: RuleCondition[]; o
             {CONDITION_OPERATORS.map(o => <option key={o}>{o}</option>)}
           </select>
           <input className={`${input} flex-1`} value={c.value} onChange={e => set(i, { value: e.target.value })} placeholder="value (comma separated for “in”)" />
-          <button type="button" onClick={() => onChange(value.filter((_, j) => j !== i))} className="p-2 text-red-600 hover:bg-red-50 rounded" title="Remove">
-            <Trash2 className="h-4 w-4" />
-          </button>
+          <Button variant="ghost" size="icon" type="button" onClick={() => onChange(value.filter((_, j) => j !== i))} className="text-red-700" title="Remove">
+            <Trash2 />
+          </Button>
         </div>
       ))}
       <button
@@ -67,25 +69,25 @@ export function TicketPicker({ value, onChange }: { value: string; onChange: (id
 /** Result of testing or running a rule against a ticket. */
 export function RuleTestResultView({ result }: { result: RuleTestResult }) {
   return (
-    <div className="space-y-3 text-sm">
+    <div className="space-y-2 text-sm">
       <div className={`flex items-center gap-2 rounded-lg px-3 py-2 ${result.matched ? 'bg-green-50 text-green-800' : 'bg-gray-100 text-gray-700'}`}>
         {result.matched ? <CheckCircle className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}
         {result.ticketNumber}: {result.matched ? 'conditions met' : 'conditions not met'}
         {result.applied && ' — actions applied'}
       </div>
       {(result.conditions ?? []).length > 0 && (
-        <table className="w-full text-left">
-          <thead><tr className="text-xs text-gray-500"><th>Condition</th><th>Ticket value</th><th /></tr></thead>
+        <DataGrid emptyText={null}>
+          <thead><tr className="text-gray-500"><th>Condition</th><th>Ticket value</th><th /></tr></thead>
           <tbody>
             {(result.conditions ?? []).map((c, i) => (
               <tr key={i} className="border-t">
-                <td className="py-1">{c.field} {c.operator} <strong>{c.value}</strong></td>
-                <td className="py-1 text-gray-600">{c.actual || '—'}</td>
-                <td className="py-1">{c.passed ? <CheckCircle className="h-4 w-4 text-green-600" /> : <XCircle className="h-4 w-4 text-red-500" />}</td>
+                <td>{c.field} {c.operator} <strong>{c.value}</strong></td>
+                <td className="text-gray-600">{c.actual || '—'}</td>
+                <td>{c.passed ? <CheckCircle className="h-4 w-4 text-green-600" /> : <XCircle className="h-4 w-4 text-red-500" />}</td>
               </tr>
             ))}
           </tbody>
-        </table>
+        </DataGrid>
       )}
       {result.actions && (result.actions ?? []).length > 0 && (
         <ul className="space-y-1">
@@ -115,16 +117,16 @@ export function AutomationModal({ title, onClose, children, footer, wide }: {
   wide?: boolean
 }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">
-      <div className={`flex max-h-[90vh] w-full flex-col rounded-lg bg-white shadow-xl ${wide ? 'max-w-3xl' : 'max-w-xl'}`}>
-        <div className="flex items-center justify-between border-b px-5 py-3">
-          <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
-          <button type="button" onClick={onClose} className="rounded p-1 hover:bg-gray-100" aria-label="Close">
-            <X className="h-5 w-5 text-gray-500" />
-          </button>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" role="dialog" aria-modal="true">
+      <div className={`flex max-h-[90vh] w-full flex-col rounded-lg bg-white ${wide ? 'max-w-3xl' : 'max-w-xl'}`}>
+        <div className="flex items-center justify-between border-b px-3 py-2">
+          <h2 className="text-base font-semibold text-gray-900">{title}</h2>
+          <Button variant="ghost" size="icon" type="button" onClick={onClose} aria-label="Close">
+            <X />
+          </Button>
         </div>
-        <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
-        {footer && <div className="flex justify-end gap-2 border-t px-5 py-3">{footer}</div>}
+        <div className="flex-1 overflow-y-auto px-3 py-3">{children}</div>
+        {footer && <div className="flex justify-end gap-2 border-t px-3 py-2">{footer}</div>}
       </div>
     </div>
   )

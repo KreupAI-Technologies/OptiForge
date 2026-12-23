@@ -1,9 +1,9 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-  ShoppingCart,
   Building2,
   Package,
   Truck,
@@ -11,12 +11,10 @@ import {
   CheckCircle,
   ArrowLeft,
   ArrowRight,
-  Save,
   Send,
   X,
   Plus,
   Trash2,
-  Search,
   Download,
   Printer,
 } from 'lucide-react';
@@ -449,8 +447,8 @@ export default function POCreationEnhancedPage() {
         return (
           <div className="space-y-3">
             <div className="flex items-center gap-2 mb-2">
-              <Building2 className="w-5 h-5 text-blue-600" />
-              <h2 className="text-xl font-semibold text-gray-900">PO Details & Vendor</h2>
+              <Building2 className="w-4 h-4 text-blue-600" />
+              <h2 className="text-base font-semibold text-gray-900">PO Details & Vendor</h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
@@ -492,7 +490,7 @@ export default function POCreationEnhancedPage() {
             </div>
 
             {formData.vendor && (
-              <div className="bg-blue-50 rounded-lg p-3 border border-blue-200 mt-4">
+              <div className="bg-blue-50 rounded-lg p-3 border border-blue-200 mt-3">
                 <h3 className="font-semibold text-blue-800 mb-2">Selected Vendor Details</h3>
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
@@ -518,64 +516,63 @@ export default function POCreationEnhancedPage() {
           <div className="space-y-3">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
-                <Package className="w-5 h-5 text-blue-600" />
-                <h2 className="text-xl font-semibold text-gray-900">Line Items</h2>
+                <Package className="w-4 h-4 text-blue-600" />
+                <h2 className="text-base font-semibold text-gray-900">Line Items</h2>
               </div>
-              <button
+              <Button
                 type="button"
                 onClick={addItem}
-                className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
               >
-                <Plus className="w-4 h-4" />
+                <Plus />
                 Add Item
-              </button>
+              </Button>
             </div>
 
             <div className="border rounded-lg overflow-hidden">
-              <table className="w-full">
-                <thead className="bg-gray-50">
+              <table className="of-table">
+                <thead>
                   <tr>
-                    <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600">Item</th>
-                    <th className="px-3 py-2 text-left text-xs font-semibold text-gray-600">HSN</th>
-                    <th className="px-3 py-2 text-center text-xs font-semibold text-gray-600">Qty</th>
-                    <th className="px-3 py-2 text-center text-xs font-semibold text-gray-600">Unit</th>
-                    <th className="px-3 py-2 text-right text-xs font-semibold text-gray-600">Rate</th>
-                    <th className="px-3 py-2 text-center text-xs font-semibold text-gray-600">Disc %</th>
-                    <th className="px-3 py-2 text-center text-xs font-semibold text-gray-600">Tax %</th>
-                    <th className="px-3 py-2 text-right text-xs font-semibold text-gray-600">Amount</th>
-                    <th className="px-3 py-2 text-center text-xs font-semibold text-gray-600"></th>
+                    <th>Item</th>
+                    <th>HSN</th>
+                    <th className="text-center">Qty</th>
+                    <th className="text-center">Unit</th>
+                    <th className="text-right">Rate</th>
+                    <th className="text-center">Disc %</th>
+                    <th className="text-center">Tax %</th>
+                    <th className="text-right">Amount</th>
+                    <th className="text-center"></th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody>
                   {(formData.items ?? []).map((item) => (
                     <tr key={item.id}>
-                      <td className="px-3 py-2">
+                      <td>
                         <input
                           type="text"
                           value={item.description}
                           onChange={(e) => updateItem(item.id, 'description', e.target.value)}
-                          className="w-full px-2 py-1 border border-gray-300 rounded text-sm"
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           placeholder="Item description"
                         />
                       </td>
-                      <td className="px-3 py-2">
+                      <td>
                         <input
                           type="text"
                           value={item.hsnCode}
                           onChange={(e) => updateItem(item.id, 'hsnCode', e.target.value)}
-                          className="w-16 px-2 py-1 border border-gray-300 rounded text-sm text-center"
+                          className="h-8 w-16 text-center rounded border border-gray-300 px-2 text-sm"
                         />
                       </td>
-                      <td className="px-3 py-2">
+                      <td>
                         <input
                           type="number"
                           value={item.quantity}
                           onChange={(e) => updateItem(item.id, 'quantity', parseInt(e.target.value) || 0)}
-                          className="w-16 px-2 py-1 border border-gray-300 rounded text-sm text-center"
+                          className="h-8 w-16 text-center rounded border border-gray-300 px-2 text-sm"
                           min="1"
                         />
                       </td>
-                      <td className="px-3 py-2 min-w-[100px]">
+                      <td className="min-w-[100px]">
                         <SearchableSelect
                           options={UNITS}
                           value={item.unit}
@@ -583,26 +580,26 @@ export default function POCreationEnhancedPage() {
                           placeholder="Unit"
                         />
                       </td>
-                      <td className="px-3 py-2">
+                      <td>
                         <input
                           type="number"
                           value={item.unitPrice}
                           onChange={(e) => updateItem(item.id, 'unitPrice', parseFloat(e.target.value) || 0)}
-                          className="w-20 px-2 py-1 border border-gray-300 rounded text-sm text-right"
+                          className="h-8 w-20 text-right rounded border border-gray-300 px-2 text-sm"
                           min="0"
                         />
                       </td>
-                      <td className="px-3 py-2">
+                      <td>
                         <input
                           type="number"
                           value={item.discount}
                           onChange={(e) => updateItem(item.id, 'discount', parseFloat(e.target.value) || 0)}
-                          className="w-14 px-2 py-1 border border-gray-300 rounded text-sm text-center"
+                          className="h-8 w-14 text-center rounded border border-gray-300 px-2 text-sm"
                           min="0"
                           max="100"
                         />
                       </td>
-                      <td className="px-3 py-2 min-w-[100px]">
+                      <td className="min-w-[100px]">
                         <SearchableSelect
                           options={TAX_RATES}
                           value={item.taxRate.toString()}
@@ -610,17 +607,19 @@ export default function POCreationEnhancedPage() {
                           placeholder="Tax"
                         />
                       </td>
-                      <td className="px-3 py-2 text-right font-semibold text-gray-900">
+                      <td className="text-right font-semibold text-gray-900">
                         {formatCurrency(item.amount)}
                       </td>
-                      <td className="px-3 py-2 text-center">
-                        <button
+                      <td className="text-center">
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           type="button"
                           onClick={() => removeItem(item.id)}
-                          className="p-1 text-red-600 hover:bg-red-50 rounded"
+                          className="text-red-700 h-7 w-7"
                         >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                          <Trash2 />
+                        </Button>
                       </td>
                     </tr>
                   ))}
@@ -645,7 +644,7 @@ export default function POCreationEnhancedPage() {
                     <span className="text-gray-500">GST:</span>
                     <span className="text-gray-900">{formatCurrency(totals.tax)}</span>
                   </div>
-                  <div className="flex justify-between pt-2 border-t font-bold text-lg">
+                  <div className="flex justify-between pt-2 border-t font-semibold text-base">
                     <span>Grand Total:</span>
                     <span className="text-blue-600">{formatCurrency(totals.grandTotal)}</span>
                   </div>
@@ -659,8 +658,8 @@ export default function POCreationEnhancedPage() {
         return (
           <div className="space-y-3">
             <div className="flex items-center gap-2 mb-2">
-              <Truck className="w-5 h-5 text-blue-600" />
-              <h2 className="text-xl font-semibold text-gray-900">Delivery Details</h2>
+              <Truck className="w-4 h-4 text-blue-600" />
+              <h2 className="text-base font-semibold text-gray-900">Delivery Details</h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -714,8 +713,8 @@ export default function POCreationEnhancedPage() {
         return (
           <div className="space-y-3">
             <div className="flex items-center gap-2 mb-2">
-              <FileText className="w-5 h-5 text-blue-600" />
-              <h2 className="text-xl font-semibold text-gray-900">Terms & Conditions</h2>
+              <FileText className="w-4 h-4 text-blue-600" />
+              <h2 className="text-base font-semibold text-gray-900">Terms & Conditions</h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -751,7 +750,7 @@ export default function POCreationEnhancedPage() {
                   value={formData.notes}
                   onChange={(e) => updateFormData('notes', e.target.value)}
                   rows={2}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Special instructions for the vendor..."
                 />
               </div>
@@ -762,7 +761,7 @@ export default function POCreationEnhancedPage() {
                   value={formData.termsAndConditions}
                   onChange={(e) => updateFormData('termsAndConditions', e.target.value)}
                   rows={4}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -771,16 +770,16 @@ export default function POCreationEnhancedPage() {
 
       case 4:
         return (
-          <div className="space-y-3">
+          <div className="space-y-2">
             <div className="flex items-center gap-2 mb-2">
-              <CheckCircle className="w-6 h-6 text-green-600" />
-              <h2 className="text-xl font-semibold text-gray-900">Review Purchase Order</h2>
+              <CheckCircle className="w-4 h-4 text-green-600" />
+              <h2 className="text-base font-semibold text-gray-900">Review Purchase Order</h2>
             </div>
 
-            <div className="bg-gray-50 rounded-lg p-3 space-y-3">
+            <div className="bg-gray-50 rounded-lg p-3 space-y-2">
               {/* Vendor Info */}
               <div>
-                <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3">Vendor Information</h3>
+                <h3 className="text-sm font-semibold text-gray-500 mb-2">Vendor Information</h3>
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
                     <span className="text-gray-500">Vendor:</span>
@@ -794,31 +793,31 @@ export default function POCreationEnhancedPage() {
               </div>
 
               {/* Order Summary */}
-              <div className="border-t pt-4">
-                <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3">Order Summary</h3>
+              <div className="border-t pt-3">
+                <h3 className="text-sm font-semibold text-gray-500 mb-2">Order Summary</h3>
                 <div className="grid grid-cols-4 gap-2">
                   <div className="bg-white rounded-lg p-3 border">
-                    <p className="text-2xl font-bold text-gray-900">{totals.itemCount}</p>
+                    <p className="text-xl font-semibold text-gray-900">{totals.itemCount}</p>
                     <p className="text-sm text-gray-500">Items</p>
                   </div>
                   <div className="bg-white rounded-lg p-3 border">
-                    <p className="text-lg font-bold text-gray-900">{formatCurrency(totals.subtotal)}</p>
+                    <p className="text-base font-semibold text-gray-900">{formatCurrency(totals.subtotal)}</p>
                     <p className="text-sm text-gray-500">Subtotal</p>
                   </div>
                   <div className="bg-white rounded-lg p-3 border">
-                    <p className="text-lg font-bold text-gray-900">{formatCurrency(totals.tax)}</p>
+                    <p className="text-base font-semibold text-gray-900">{formatCurrency(totals.tax)}</p>
                     <p className="text-sm text-gray-500">Tax</p>
                   </div>
                   <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
-                    <p className="text-lg font-bold text-blue-600">{formatCurrency(totals.grandTotal)}</p>
+                    <p className="text-base font-semibold text-blue-600">{formatCurrency(totals.grandTotal)}</p>
                     <p className="text-sm text-blue-700">Grand Total</p>
                   </div>
                 </div>
               </div>
 
               {/* Delivery */}
-              <div className="border-t pt-4">
-                <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3">Delivery Details</h3>
+              <div className="border-t pt-3">
+                <h3 className="text-sm font-semibold text-gray-500 mb-2">Delivery Details</h3>
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
                     <span className="text-gray-500">Expected Date:</span>
@@ -836,8 +835,8 @@ export default function POCreationEnhancedPage() {
               </div>
 
               {/* Payment */}
-              <div className="border-t pt-4">
-                <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3">Payment</h3>
+              <div className="border-t pt-3">
+                <h3 className="text-sm font-semibold text-gray-500 mb-2">Payment</h3>
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
                     <span className="text-gray-500">Payment Terms:</span>
@@ -853,17 +852,17 @@ export default function POCreationEnhancedPage() {
 
             <div className="flex gap-3">
               {submitError && <p className="text-sm text-red-600 self-center">{submitError}</p>}
-              <button onClick={handleDownloadDraft} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-700">
-                <Download className="w-4 h-4" />
+              <Button variant="outline" onClick={handleDownloadDraft}>
+                <Download />
                 Download Draft
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
                 onClick={() => setShowPrintPreview(true)}
-                className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-700"
               >
-                <Printer className="w-4 h-4" />
+                <Printer />
                 Print Preview
-              </button>
+              </Button>
             </div>
           </div>
         );
@@ -874,16 +873,16 @@ export default function POCreationEnhancedPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       <div className="w-full px-3 py-2">
         {/* Header */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
           <div className="flex items-center gap-2 mb-2">
-            <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg">
-              <ArrowLeft className="w-5 h-5 text-gray-600" />
-            </button>
+            <Button variant="ghost" size="icon" onClick={() => router.back()}>
+              <ArrowLeft />
+            </Button>
             <div className="flex-1">
-              <h1 className="text-2xl font-bold text-gray-900">Create Purchase Order</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Create Purchase Order</h1>
               <p className="text-sm text-gray-600 mt-1">Phase 4: Procurement - Step 4.5</p>
             </div>
             <div className="flex items-center gap-2">
@@ -898,26 +897,26 @@ export default function POCreationEnhancedPage() {
         </div>
 
         {/* Step Indicator */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
           <StepIndicator steps={STEPS} currentStep={currentStep} onStepClick={setCurrentStep} variant="default" />
         </div>
 
         {/* Form Content */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
           {renderStepContent()}
         </div>
 
         {/* Navigation */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between">
-            <button
+            <Button
+              variant="ghost"
               type="button"
               onClick={() => router.push('/project-management')}
-              className="flex items-center gap-2 px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg"
             >
-              <X className="w-5 h-5" />
+              <X />
               Cancel
-            </button>
+            </Button>
 
             <div className="flex items-center gap-3">
               <button
@@ -927,25 +926,23 @@ export default function POCreationEnhancedPage() {
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg ${currentStep === 0 ? 'text-gray-400 cursor-not-allowed' : 'text-gray-700 hover:bg-gray-100'
                   }`}
               >
-                <ArrowLeft className="w-5 h-5" />
+                <ArrowLeft className="w-4 h-4" />
                 Previous
               </button>
 
               {currentStep < STEPS.length - 1 ? (
-                <button
+                <Button
                   type="button"
                   onClick={goToNextStep}
-                  className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                 >
                   Next
-                  <ArrowRight className="w-5 h-5" />
-                </button>
+                  <ArrowRight />
+                </Button>
               ) : (
-                <button
+                <Button
                   type="button"
                   onClick={handleSubmit}
                   disabled={isSubmitting}
-                  className="flex items-center gap-2 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
                 >
                   {isSubmitting ? (
                     <>
@@ -954,11 +951,11 @@ export default function POCreationEnhancedPage() {
                     </>
                   ) : (
                     <>
-                      <Send className="w-5 h-5" />
+                      <Send className="w-4 h-4" />
                       Send to Procurement
                     </>
                   )}
-                </button>
+                </Button>
               )}
             </div>
           </div>

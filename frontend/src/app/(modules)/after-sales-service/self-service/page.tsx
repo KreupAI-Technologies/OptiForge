@@ -1,25 +1,25 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText, percentOf } from '@/lib/date-text';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import {
-    Search,
-    Plus,
-    Clock,
-    CheckCircle,
-    AlertCircle,
-    Package,
-    Wrench,
-    ShieldCheck,
-    BookOpen,
-    PhoneCall,
-    ChevronRight,
-    Monitor,
-    Calendar,
-    CreditCard,
-    FileText,
-    LifeBuoy,
+  Search,
+  Plus,
+  Clock,
+  CheckCircle,
+  AlertCircle,
+  Package,
+  Wrench,
+  ShieldCheck,
+  PhoneCall,
+  ChevronRight,
+  Monitor,
+  Calendar,
+  CreditCard,
+  FileText,
+  LifeBuoy,
 } from 'lucide-react';
 import { ModalWrapper } from '@/components/ui/ModalWrapper';
 import { useToast } from '@/hooks/use-toast';
@@ -222,18 +222,18 @@ export default function CustomerSelfServicePortal() {
     ];
 
     return (
-        <div className="min-h-screen bg-slate-50 py-8 px-3">
-            <div className="w-full mb-10">
-                <div className="bg-gradient-to-r from-blue-700 to-indigo-800 rounded-2xl p-8 text-white shadow-xl relative overflow-hidden">
-                    <div className="relative z-10 max-w-2xl space-y-4">
-                        <h1 className="text-4xl font-extrabold tracking-tight">How can we help you today?</h1>
-                        <p className="text-blue-100 text-lg">
+        <div className="p-3 bg-slate-50">
+            <div className="w-full mb-3">
+                <div className="rounded-lg p-3 relative overflow-hidden bg-white border border-gray-200 text-gray-900">
+                    <div className="relative z-10 max-w-2xl space-y-3">
+                        <h1 className="text-xl font-semibold">How can we help you today?</h1>
+                        <p className="text-gray-600 text-base">
                             Search the knowledge base for instant answers or manage a customer&apos;s service requests.
                         </p>
                         <select
                             value={customerId}
                             onChange={(e) => setCustomerId(e.target.value)}
-                            className="w-full px-4 py-3 rounded-xl text-gray-900 outline-none shadow-lg"
+                            className="w-full px-4 py-3 rounded-lg text-gray-900 outline-none"
                             aria-label="Customer"
                         >
                             <option value="">Choose the customer…</option>
@@ -244,24 +244,24 @@ export default function CustomerSelfServicePortal() {
                             ))}
                         </select>
                         <div className="relative">
-                            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
                             <input
                                 type="text"
                                 placeholder="Search troubleshooting guides, articles and FAQs..."
-                                className="w-full pl-12 pr-4 py-4 rounded-xl text-gray-900 focus:ring-4 focus:ring-blue-500/30 outline-none shadow-lg text-lg"
+                                className="w-full pl-12 pr-4 py-4 rounded-lg text-gray-900 outline-none text-lg"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                             />
                         </div>
                     </div>
                     <div className="absolute right-0 bottom-0 top-0 w-1/3 hidden lg:block opacity-20 pointer-events-none">
-                        <LifeBuoy className="w-full h-full p-12 text-white" />
+                        <LifeBuoy className="w-full h-full p-3 text-gray-900" />
                     </div>
                 </div>
             </div>
 
             {loadError && (
-                <div className="mb-4 flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                <div className="mb-2 flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                     <span className="flex items-center gap-2">
                         <AlertCircle className="h-4 w-4" />
                         {loadError}
@@ -272,16 +272,16 @@ export default function CustomerSelfServicePortal() {
                 </div>
             )}
 
-            <div className="w-full grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <div className="lg:col-span-2 space-y-8">
+            <div className="w-full grid grid-cols-1 lg:grid-cols-3 gap-2">
+                <div className="lg:col-span-2 space-y-2">
                     <section>
-                        <h2 className="text-xl font-bold text-gray-900 mb-2 px-1">Quick Actions</h2>
+                        <h2 className="text-base font-semibold text-gray-900 mb-2 px-1">Quick Actions</h2>
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                             {quickActions.map((action) => {
                                 const body = (
                                     <>
-                                        <div className={`w-12 h-12 ${action.color} rounded-xl flex items-center justify-center text-white mb-3 group-hover:scale-110 transition-transform`}>
-                                            <action.icon className="h-6 w-6" />
+                                        <div className="flex-shrink-0 text-gray-400">
+                                            <action.icon className="h-4 w-4" />
                                         </div>
                                         <span className="text-sm font-semibold text-gray-700">{action.title}</span>
                                     </>
@@ -301,24 +301,24 @@ export default function CustomerSelfServicePortal() {
                         </div>
                     </section>
 
-                    <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                        <div className="p-6 border-b border-gray-100 flex items-center justify-between">
-                            <h2 className="text-xl font-bold text-gray-900">Active Service Requests</h2>
+                    <section className="bg-white rounded-lg border border-gray-100 overflow-hidden">
+                        <div className="p-3 border-b border-gray-100 flex items-center justify-between">
+                            <h2 className="text-base font-semibold text-gray-900">Active Service Requests</h2>
                             <Link href={`${BASE}/service-requests`} className="text-blue-600 hover:underline text-sm font-medium">
                                 View all history
                             </Link>
                         </div>
                         <div className="divide-y divide-gray-50">
-                            {!customerId && <p className="p-6 text-sm text-gray-500">Choose the customer to see their requests.</p>}
-                            {customerId && isLoading && <p className="p-6 text-sm text-gray-500">Loading…</p>}
+                            {!customerId && <p className="p-3 text-sm text-gray-500">Choose the customer to see their requests.</p>}
+                            {customerId && isLoading && <p className="p-3 text-sm text-gray-500">Loading…</p>}
                             {customerId && !isLoading && activeRequests.length === 0 && (
-                                <p className="p-6 text-sm text-gray-500">No open service requests for {customer?.customerName ?? 'this customer'}.</p>
+                                <p className="p-3 text-sm text-gray-500">No open service requests for {customer?.customerName ?? 'this customer'}.</p>
                             )}
                             {activeRequests.map((sr) => (
                                 <Link
                                     key={sr.id}
                                     href={`${BASE}/service-requests/view/${sr.id}`}
-                                    className="block p-6 hover:bg-slate-50 transition-colors group"
+                                    className="block p-3 hover:bg-slate-50 transition-colors group"
                                 >
                                     <div className="flex items-start justify-between">
                                         <div className="flex gap-2">
@@ -327,13 +327,13 @@ export default function CustomerSelfServicePortal() {
                                             </div>
                                             <div>
                                                 <div className="flex items-center gap-2 mb-1">
-                                                    <span className="text-xs font-bold text-gray-400 tracking-wider">#{sr.requestNumber}</span>
+                                                    <span className="text-xs font-semibold text-gray-400">#{sr.requestNumber}</span>
                                                     <span className="text-gray-300">•</span>
                                                     <span className="text-xs font-medium text-gray-500 capitalize">{humanise(sr.serviceType)}</span>
                                                 </div>
-                                                <h3 className="text-base font-bold text-gray-900 mb-2 group-hover:text-blue-600 transition-colors">{sr.subject}</h3>
+                                                <h3 className="text-sm font-semibold text-gray-900 mb-2 group-hover:text-blue-600 transition-colors">{sr.subject}</h3>
                                                 <div className="flex items-center gap-2">
-                                                    <span className={`px-3 py-1 rounded-full text-xs font-bold ${SR_STATUS_TONE[sr.status]}`}>{SR_STATUS_LABEL[sr.status]}</span>
+                                                    <span className={`px-1.5 py-0.5 rounded text-xs font-semibold ${SR_STATUS_TONE[sr.status]}`}>{SR_STATUS_LABEL[sr.status]}</span>
                                                     <span className="flex items-center gap-1.5 text-xs text-gray-500 font-medium whitespace-nowrap">
                                                         <Clock className="h-3.5 w-3.5" />
                                                         Updated {dateText(sr.updatedAt, 'en-IN')}
@@ -341,13 +341,13 @@ export default function CustomerSelfServicePortal() {
                                                 </div>
                                             </div>
                                         </div>
-                                        <ChevronRight className="h-5 w-5 text-gray-300 group-hover:text-blue-500 transition-colors" />
+                                        <ChevronRight className="h-4 w-4 text-gray-300 group-hover:text-blue-500 transition-colors" />
                                     </div>
                                 </Link>
                             ))}
                         </div>
                         <div className="bg-gray-50 p-3 text-center">
-                            <button onClick={() => openForm('incident')} className="text-sm font-bold text-blue-600 hover:text-blue-700">
+                            <button onClick={() => openForm('incident')} className="text-sm font-semibold text-blue-600 hover:text-blue-700">
                                 Submit a new incident request
                             </button>
                         </div>
@@ -355,7 +355,7 @@ export default function CustomerSelfServicePortal() {
 
                     <section>
                         <div className="flex items-center justify-between mb-2 px-1">
-                            <h2 className="text-xl font-bold text-gray-900">Registered Equipment</h2>
+                            <h2 className="text-base font-semibold text-gray-900">Registered Equipment</h2>
                             <Link href={`${BASE}/warranties/add`} className="text-blue-600 hover:underline text-sm font-medium">
                                 Add more
                             </Link>
@@ -367,33 +367,33 @@ export default function CustomerSelfServicePortal() {
                             {warranties.map((w) => {
                                 const covered = w.state === 'active' || w.state === 'expiring';
                                 return (
-                                    <div key={w.id} className="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-2 hover:shadow-md transition-shadow">
-                                        <div className="w-16 h-16 rounded-xl bg-gray-100 flex items-center justify-center">
-                                            <Package className="h-8 w-8 text-gray-400" />
+                                    <div key={w.id} className="bg-white p-3 rounded-lg border border-gray-100 flex items-center gap-2">
+                                        <div className="flex-shrink-0 text-gray-400">
+                                            <Package className="h-4 w-4" />
                                         </div>
                                         <div className="flex-1 min-w-0">
-                                            <h3 className="font-bold text-gray-900 truncate">{w.productName}</h3>
+                                            <h3 className="font-semibold text-gray-900 truncate">{w.productName}</h3>
                                             <p className="text-sm text-gray-500 mb-2">
                                                 {w.productCode ?? w.warrantyNumber} • {w.serialNumber}
                                             </p>
                                             <div className="flex items-center gap-2">
                                                 <span
-                                                    className={`flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${
+                                                    className={`flex items-center gap-1 text-xs font-semibold uppercase px-2 py-0.5 rounded ${
                                                         covered ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
                                                     }`}
                                                 >
                                                     {covered ? <ShieldCheck className="h-3 w-3" /> : <AlertCircle className="h-3 w-3" />}
                                                     {w.state}
                                                 </span>
-                                                <span className="text-[10px] text-gray-400 font-medium">Cover ends {String(w.coverEnd).slice(0, 10)}</span>
+                                                <span className="text-xs text-gray-400 font-medium">Cover ends {String(w.coverEnd).slice(0, 10)}</span>
                                             </div>
                                         </div>
                                         <Link
                                             href={`${BASE}/warranties/view/${w.id}`}
-                                            className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-full transition-all"
+                                            className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-full"
                                             aria-label="Open warranty"
                                         >
-                                            <Monitor className="h-5 w-5" />
+                                            <Monitor className="h-4 w-4" />
                                         </Link>
                                     </div>
                                 );
@@ -402,16 +402,16 @@ export default function CustomerSelfServicePortal() {
                     </section>
                 </div>
 
-                <div className="space-y-8">
-                    <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
-                        <h3 className="text-lg font-bold text-gray-900 mb-3 flex items-center gap-2">
-                            <CheckCircle className="h-5 w-5 text-green-600" />
+                <div className="space-y-2">
+                    <div className="bg-white p-3 rounded-lg border border-gray-100">
+                        <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                            <CheckCircle className="h-4 w-4 text-green-600" />
                             Protection Status
                         </h3>
-                        <div className="space-y-3">
+                        <div className="space-y-2">
                             <div>
-                                <div className="flex justify-between text-sm font-bold mb-2">
-                                    <span className="text-gray-600 uppercase tracking-widest text-[10px]">Warranty Coverage</span>
+                                <div className="flex justify-between text-sm font-semibold mb-2">
+                                    <span className="text-gray-600 text-xs">Warranty Coverage</span>
                                     <span className="text-green-600">
                                         {customerId ? `${coveredCount} of ${warranties.length} covered` : '—'}
                                     </span>
@@ -421,18 +421,18 @@ export default function CustomerSelfServicePortal() {
                                 </div>
                             </div>
                             <div className="grid grid-cols-2 gap-2">
-                                <div className="p-4 bg-slate-50 rounded-xl">
-                                    <p className="text-xs font-bold text-gray-400 uppercase mb-1">Active AMCs</p>
-                                    <p className="text-2xl font-black text-gray-800">{customerId ? activeContracts : '—'}</p>
+                                <div className="p-3 bg-slate-50 rounded-lg">
+                                    <p className="text-xs font-semibold text-gray-400 mb-1">Active AMCs</p>
+                                    <p className="text-xl font-semibold text-gray-800">{customerId ? activeContracts : '—'}</p>
                                 </div>
-                                <div className="p-4 bg-slate-50 rounded-xl">
-                                    <p className="text-xs font-bold text-gray-400 uppercase mb-1">Open Requests</p>
-                                    <p className="text-2xl font-black text-gray-800">{customerId ? activeRequests.length : '—'}</p>
+                                <div className="p-3 bg-slate-50 rounded-lg">
+                                    <p className="text-xs font-semibold text-gray-400 mb-1">Open Requests</p>
+                                    <p className="text-xl font-semibold text-gray-800">{customerId ? activeRequests.length : '—'}</p>
                                 </div>
                             </div>
                             <Link
                                 href={`${BASE}/service-contracts/add`}
-                                className="w-full py-3 bg-slate-900 text-white rounded-xl font-bold hover:bg-black transition-colors flex items-center justify-center gap-2"
+                                className="w-full py-3 bg-slate-900 text-white rounded-lg font-semibold hover:bg-black transition-colors flex items-center justify-center gap-2"
                             >
                                 Upgrade Protection
                                 <CreditCard className="h-4 w-4" />
@@ -440,73 +440,73 @@ export default function CustomerSelfServicePortal() {
                         </div>
                     </div>
 
-                    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                        <div className="p-6 border-b border-gray-100">
-                            <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                                <BookOpen className="h-5 w-5 text-blue-600" />
+                    <div className="bg-white rounded-lg border border-gray-100 overflow-hidden">
+                        <div className="p-3 border-b border-gray-100">
+                            <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
                                 {searchQuery.trim() ? 'Search results' : 'Featured help'}
                             </h3>
                         </div>
-                        <div className="p-6 space-y-2">
+                        <div className="p-3 space-y-2">
                             {helpShown.length === 0 && <p className="text-sm text-gray-500">No matching help articles.</p>}
                             {helpShown.map((item) => (
                                 <Link key={`${item.kind}-${item.id}`} href={item.href} className="flex items-center justify-between group">
                                     <span className="text-sm font-medium text-gray-600 group-hover:text-blue-600 transition-colors truncate pr-4">
                                         {item.title}
-                                        <span className="ml-2 text-[10px] uppercase text-gray-400">{item.kind}</span>
+                                        <span className="ml-2 text-xs text-gray-400 capitalize">{item.kind}</span>
                                     </span>
                                     <ChevronRight className="h-4 w-4 text-gray-300 group-hover:text-blue-500" />
                                 </Link>
                             ))}
                         </div>
-                        <div className="p-6 pt-0">
+                        <div className="p-3 pt-0">
                             <Link
                                 href={`${BASE}/knowledge`}
-                                className="block text-center w-full py-3 border-2 border-slate-100 text-slate-600 rounded-xl font-bold hover:bg-slate-50 transition-colors"
+                                className="block text-center w-full py-3 border-2 border-slate-100 text-slate-600 rounded-lg font-semibold hover:bg-slate-50 transition-colors"
                             >
                                 Go to Knowledge Base
                             </Link>
                         </div>
                     </div>
 
-                    <div className="bg-indigo-900 text-white p-8 rounded-2xl shadow-lg relative overflow-hidden group">
+                    <div className="p-3 rounded-lg relative overflow-hidden group bg-white border border-gray-200 text-gray-900">
                         <div className="relative z-10">
-                            <h3 className="text-xl font-bold mb-2">Need direct help?</h3>
-                            <p className="text-indigo-100 text-sm mb-3">Ask for a call back and a service engineer will phone the customer.</p>
-                            <button
+                            <h3 className="text-sm font-semibold mb-2">Need direct help?</h3>
+                            <p className="text-gray-600 text-sm mb-2">Ask for a call back and a service engineer will phone the customer.</p>
+                            <Button
+                                variant="ghost"
                                 onClick={() => openForm('callback')}
-                                className="flex items-center gap-2 bg-white text-indigo-900 px-3 py-2 rounded-xl font-black shadow-lg hover:bg-indigo-50 transition-colors w-full justify-center"
+                                className="w-full"
                             >
-                                <PhoneCall className="h-5 w-5" />
+                                <PhoneCall />
                                 Request a Callback
-                            </button>
+                            </Button>
                         </div>
-                        <Wrench className="absolute -right-8 -bottom-8 h-32 w-32 text-indigo-800 opacity-50 group-hover:rotate-12 transition-transform duration-500" />
+                        <Wrench className="absolute -right-8 -bottom-8 h-5 w-5 text-indigo-800 opacity-50" />
                     </div>
                 </div>
             </div>
 
-            <div className="w-full mt-20 mb-10 text-center">
-                <div className="inline-flex items-center gap-2 p-2 bg-blue-50 rounded-full px-4 mb-3">
+            <div className="w-full mt-3 mb-2 text-center">
+                <div className="inline-flex items-center gap-2 p-2 bg-blue-50 rounded-full px-3 mb-2">
                     <ShieldCheck className="h-4 w-4 text-blue-600" />
-                    <span className="text-xs font-bold text-blue-700 tracking-wide uppercase">Unified Forms Center</span>
+                    <span className="text-xs font-semibold text-blue-700">Unified Forms Center</span>
                 </div>
-                <h2 className="text-3xl font-extrabold text-gray-900 mb-12">Submit documents effortlessly</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <h2 className="text-base font-semibold text-gray-900 mb-2">Submit documents online</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                     {forms.map((f) => {
                         const Icon = f.icon;
                         const launch = (
-                            <span className="mt-auto text-sm font-bold text-blue-600 flex items-center gap-1 hover:gap-2 transition-all">
+                            <span className="mt-auto text-sm font-semibold text-blue-600 flex items-center gap-1 hover:gap-2">
                                 Launch Form <ChevronRight className="h-4 w-4" />
                             </span>
                         );
                         return (
-                            <div key={f.title} className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 flex flex-col items-center text-center hover:shadow-xl hover:-translate-y-1 transition-all">
-                                <div className="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center text-slate-800 mb-3">
-                                    <Icon className="h-8 w-8" />
+                            <div key={f.title} className="bg-white p-3 rounded-lg border border-gray-100 flex flex-col items-center text-center">
+                                <div className="flex-shrink-0 text-gray-400">
+                                    <Icon className="h-4 w-4" />
                                 </div>
-                                <h3 className="text-lg font-bold text-gray-900 mb-2">{f.title}</h3>
-                                <p className="text-sm text-gray-500 mb-3 leading-relaxed">{f.desc}</p>
+                                <h3 className="text-sm font-semibold text-gray-900 mb-2">{f.title}</h3>
+                                <p className="text-sm text-gray-500 mb-2 leading-relaxed">{f.desc}</p>
                                 {f.href ? (
                                     <Link href={f.href}>{launch}</Link>
                                 ) : (
@@ -532,7 +532,7 @@ export default function CustomerSelfServicePortal() {
                             value={form.subject}
                             onChange={(e) => setForm({ ...form, subject: e.target.value })}
                             maxLength={200}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         />
                     </div>
                     <div>
@@ -541,7 +541,7 @@ export default function CustomerSelfServicePortal() {
                             value={form.description}
                             onChange={(e) => setForm({ ...form, description: e.target.value })}
                             rows={4}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                            className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                         />
                     </div>
                     {warranties.length > 0 && (
@@ -554,7 +554,7 @@ export default function CustomerSelfServicePortal() {
                                     if (w) pickEquipment(w);
                                     else setForm({ ...form, productName: '', serialNumber: '' });
                                 }}
-                                className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white"
+                                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                             >
                                 <option value="">Not equipment-specific</option>
                                 {warranties.map((w) => (
@@ -571,7 +571,7 @@ export default function CustomerSelfServicePortal() {
                             <select
                                 value={form.priority}
                                 onChange={(e) => setForm({ ...form, priority: e.target.value as SrPriority })}
-                                className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white"
+                                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                             >
                                 <option value="low">Low</option>
                                 <option value="medium">Medium</option>
@@ -585,7 +585,7 @@ export default function CustomerSelfServicePortal() {
                                 type="date"
                                 value={form.preferredServiceDate}
                                 onChange={(e) => setForm({ ...form, preferredServiceDate: e.target.value })}
-                                className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                             />
                         </div>
                         <div>
@@ -595,27 +595,26 @@ export default function CustomerSelfServicePortal() {
                                 onChange={(e) => setForm({ ...form, contactPhone: e.target.value })}
                                 maxLength={40}
                                 placeholder="From the customer if blank"
-                                className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                             />
                         </div>
                     </div>
                     {formError && <p className="text-sm text-red-600">{formError}</p>}
                     <div className="flex justify-end gap-2 pt-2">
-                        <button
+                        <Button
+                            variant="outline"
                             type="button"
                             onClick={() => setFormKind(null)}
                             disabled={saving}
-                            className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
                         >
                             Cancel
-                        </button>
-                        <button
+                        </Button>
+                        <Button
                             type="submit"
                             disabled={saving}
-                            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60"
                         >
                             {saving ? 'Submitting…' : 'Submit Request'}
-                        </button>
+                        </Button>
                     </div>
                 </form>
             </ModalWrapper>

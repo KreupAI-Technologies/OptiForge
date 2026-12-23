@@ -1,24 +1,10 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useState, useEffect } from 'react';
 import { WarehouseOptions } from '@/components/ui/MasterOptions';
-import {
-  PackageMinus,
-  Factory,
-  Calendar,
-  User,
-  Package,
-  MapPin,
-  Search,
-  Filter,
-  Download,
-  Eye,
-  CheckCircle,
-  Clock,
-  AlertCircle
-} from 'lucide-react';
+import { PackageMinus, Factory, Calendar, Package, MapPin, Search, Eye, CheckCircle, Clock, AlertCircle } from 'lucide-react';
 import { stockEntryService, StockEntryType } from '@/services/stock-entry.service';
-import { exportToCsv } from '@/lib/export';
 import { useRouter } from 'next/navigation';
 import { isToday } from '@/lib/local-day';
 
@@ -171,94 +157,87 @@ export default function InventoryIssuePage() {
   });
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
-            <PackageMinus className="w-8 h-8 text-orange-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
             <span>Inventory Issues</span>
           </h1>
           <p className="text-gray-600 mt-1">Track and manage outgoing stock issues</p>
         </div>
-        <div className="flex items-center space-x-3">
-          <button onClick={() => exportToCsv('material-issues', filteredIssues)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
-            <Download className="w-4 h-4" />
-            <span>Export</span>
-          </button>
-        </div>
       </div>
 
       {isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading issues…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <PackageMinus className="w-8 h-8 text-orange-600" />
-            <span className="text-2xl font-bold text-orange-900">{totalIssues}</span>
+            <PackageMinus className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{totalIssues}</span>
           </div>
-          <div className="text-sm font-medium text-orange-700">Total Issues</div>
-          <div className="text-xs text-orange-600 mt-1">This Month</div>
+          <div className="text-sm font-medium text-gray-600">Total Issues</div>
+          <div className="text-xs text-gray-600 mt-1">This Month</div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Clock className="w-8 h-8 text-blue-600" />
-            <span className="text-2xl font-bold text-blue-900">{pendingIssues}</span>
+            <Clock className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{pendingIssues}</span>
           </div>
-          <div className="text-sm font-medium text-blue-700">Pending Issue</div>
-          <div className="text-xs text-blue-600 mt-1">Awaiting Processing</div>
+          <div className="text-sm font-medium text-gray-600">Pending Issue</div>
+          <div className="text-xs text-gray-600 mt-1">Awaiting Processing</div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <CheckCircle className="w-8 h-8 text-green-600" />
-            <span className="text-2xl font-bold text-green-900">{completedToday}</span>
+            <CheckCircle className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{completedToday}</span>
           </div>
-          <div className="text-sm font-medium text-green-700">Completed Today</div>
-          <div className="text-xs text-green-600 mt-1">Issues Processed</div>
+          <div className="text-sm font-medium text-gray-600">Completed Today</div>
+          <div className="text-xs text-gray-600 mt-1">Issues Processed</div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <AlertCircle className="w-8 h-8 text-red-600" />
-            <span className="text-2xl font-bold text-red-900">{urgentIssues}</span>
+            <AlertCircle className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{urgentIssues}</span>
           </div>
-          <div className="text-sm font-medium text-red-700">Urgent</div>
-          <div className="text-xs text-red-600 mt-1">High Priority</div>
+          <div className="text-sm font-medium text-gray-600">Urgent</div>
+          <div className="text-xs text-gray-600 mt-1">High Priority</div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow p-3">
+      <div className="bg-white rounded-lg p-3">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
           <div className="relative">
-            <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search issues..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
           <select
             value={selectedType}
             onChange={(e) => setSelectedType(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Types</option>
             <option value="production">Production</option>
@@ -271,7 +250,7 @@ export default function InventoryIssuePage() {
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="pending">Pending</option>
@@ -283,7 +262,7 @@ export default function InventoryIssuePage() {
           <select
             value={selectedWarehouse}
             onChange={(e) => setSelectedWarehouse(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Warehouses</option>
             <WarehouseOptions valueKey="name" />
@@ -292,56 +271,56 @@ export default function InventoryIssuePage() {
       </div>
 
       {/* Issues Table */}
-      <div className="bg-white rounded-lg shadow overflow-hidden">
+      <div className="bg-white rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid search={false} emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Issue #</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Destination Doc</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Warehouse</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Issued To</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Items/Quantity</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Priority</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                <th>Issue #</th>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Destination Doc</th>
+                <th>Warehouse</th>
+                <th>Issued To</th>
+                <th>Items/Quantity</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredIssues.map((issue) => (
-                <tr key={issue.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                <tr key={issue.id}>
+                  <td className="font-medium text-gray-900">
                     {issue.issueNumber}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">
+                  <td className="text-gray-600">
                     <div className="flex items-center space-x-1">
                       <Calendar className="w-4 h-4 text-gray-400" />
                       <span>{issue.issueDate}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getTypeColor(issue.issueType)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getTypeColor(issue.issueType)}`}>
                       {(issue.issueType ?? '').toUpperCase()}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900 font-medium">
+                  <td className="text-gray-900 font-medium">
                     {issue.destinationDocument}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                  <td className="text-gray-900">
                     <div className="flex items-center space-x-1">
                       <MapPin className="w-4 h-4 text-gray-400" />
                       <span>{issue.warehouse}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 text-sm text-gray-900">
+                  <td className="text-gray-900">
                     <div className="flex items-center space-x-1">
                       <Factory className="w-4 h-4 text-gray-400" />
                       <span>{issue.issuedTo}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                  <td className="text-gray-900">
                     <div className="flex items-center space-x-1">
                       <Package className="w-4 h-4 text-gray-400" />
                       <div>
@@ -350,18 +329,18 @@ export default function InventoryIssuePage() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium border flex items-center space-x-1 w-fit ${getPriorityColor(issue.priority)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border flex items-center space-x-1 w-fit ${getPriorityColor(issue.priority)}`}>
                       {issue.priority === 'urgent' && <AlertCircle className="w-3 h-3" />}
-                      <span className="uppercase">{issue.priority}</span>
+                      <span className="capitalize">{issue.priority}</span>
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(issue.status)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(issue.status)}`}>
                       {(issue.status ?? '').replace('-', ' ').toUpperCase()}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm">
+                  <td>
                     <button onClick={() => router.push(`/inventory/movements/view/${issue.id}`)} className="text-blue-600 hover:text-blue-800 flex items-center space-x-1">
                       <Eye className="w-4 h-4" />
                       <span>View</span>
@@ -370,12 +349,12 @@ export default function InventoryIssuePage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         {filteredIssues.length === 0 && (
-          <div className="text-center py-12">
-            <PackageMinus className="w-12 h-12 text-gray-400 mb-2" />
+          <div className="text-center py-6">
+            <PackageMinus className="w-5 h-5 text-gray-400 mb-2" />
             <p className="text-gray-500">No issues found matching your filters</p>
           </div>
         )}

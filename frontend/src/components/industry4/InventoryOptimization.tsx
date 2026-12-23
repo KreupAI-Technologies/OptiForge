@@ -3,23 +3,16 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Package,
-  TrendingUp,
-  TrendingDown,
   AlertTriangle,
-  CheckCircle,
   DollarSign,
   ShoppingCart,
-  Zap,
   Brain,
   RefreshCw,
-  Filter,
   Download,
   ChevronRight,
   ArrowUpRight,
   ArrowDownRight,
-  Clock,
   Boxes,
-  BarChart3,
   Target,
   Sparkles,
 } from 'lucide-react';
@@ -147,13 +140,13 @@ const getStatusColor = (status: InventoryStatus) => {
 
 function MetricsDashboard({ metrics }: { metrics: InventoryMetrics }) {
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-6 gap-2 mb-3">
+    <div className="grid grid-cols-2 lg:grid-cols-6 gap-2 mb-2">
       <Card>
-        <CardContent className="pt-4">
+        <CardContent className="pt-3">
           <div className="flex items-center gap-3">
-            <DollarSign className="w-8 h-8 text-green-500" />
+            <DollarSign className="w-5 h-5 text-green-500" />
             <div>
-              <p className="text-xl font-bold">${((Number(metrics.totalValue) || 0) / 1000000).toFixed(1)}M</p>
+              <p className="text-xl font-semibold">${((Number(metrics.totalValue) || 0) / 1000000).toFixed(1)}M</p>
               <p className="text-xs text-gray-500">Total Value</p>
             </div>
           </div>
@@ -161,11 +154,11 @@ function MetricsDashboard({ metrics }: { metrics: InventoryMetrics }) {
       </Card>
 
       <Card>
-        <CardContent className="pt-4">
+        <CardContent className="pt-3">
           <div className="flex items-center gap-3">
-            <RefreshCw className="w-8 h-8 text-blue-500" />
+            <RefreshCw className="w-5 h-5 text-blue-500" />
             <div>
-              <p className="text-xl font-bold">{metrics.turnoverRate}x</p>
+              <p className="text-xl font-semibold">{metrics.turnoverRate}x</p>
               <p className="text-xs text-gray-500">Turnover Rate</p>
             </div>
           </div>
@@ -173,11 +166,11 @@ function MetricsDashboard({ metrics }: { metrics: InventoryMetrics }) {
       </Card>
 
       <Card>
-        <CardContent className="pt-4">
+        <CardContent className="pt-3">
           <div className="flex items-center gap-3">
-            <Target className="w-8 h-8 text-indigo-500" />
+            <Target className="w-5 h-5 text-indigo-500" />
             <div>
-              <p className="text-xl font-bold text-green-600">{metrics.fillRate}%</p>
+              <p className="text-xl font-semibold text-green-600">{metrics.fillRate}%</p>
               <p className="text-xs text-gray-500">Fill Rate</p>
             </div>
           </div>
@@ -185,11 +178,11 @@ function MetricsDashboard({ metrics }: { metrics: InventoryMetrics }) {
       </Card>
 
       <Card>
-        <CardContent className="pt-4">
+        <CardContent className="pt-3">
           <div className="flex items-center gap-3">
-            <AlertTriangle className="w-8 h-8 text-red-500" />
+            <AlertTriangle className="w-5 h-5 text-red-500" />
             <div>
-              <p className="text-xl font-bold text-red-600">{metrics.stockoutRate}%</p>
+              <p className="text-xl font-semibold text-red-600">{metrics.stockoutRate}%</p>
               <p className="text-xs text-gray-500">Stockout Rate</p>
             </div>
           </div>
@@ -197,11 +190,11 @@ function MetricsDashboard({ metrics }: { metrics: InventoryMetrics }) {
       </Card>
 
       <Card>
-        <CardContent className="pt-4">
+        <CardContent className="pt-3">
           <div className="flex items-center gap-3">
-            <Boxes className="w-8 h-8 text-purple-500" />
+            <Boxes className="w-5 h-5 text-purple-500" />
             <div>
-              <p className="text-xl font-bold text-purple-600">${((Number(metrics.excessValue) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-xl font-semibold text-gray-900">${((Number(metrics.excessValue) || 0) / 1000).toFixed(0)}K</p>
               <p className="text-xs text-gray-500">Excess Value</p>
             </div>
           </div>
@@ -209,11 +202,11 @@ function MetricsDashboard({ metrics }: { metrics: InventoryMetrics }) {
       </Card>
 
       <Card>
-        <CardContent className="pt-4">
+        <CardContent className="pt-3">
           <div className="flex items-center gap-3">
-            <Sparkles className="w-8 h-8 text-amber-500" />
+            <Sparkles className="w-5 h-5 text-amber-500" />
             <div>
-              <p className="text-xl font-bold text-green-600">${((Number(metrics.potentialSavings) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-xl font-semibold text-green-600">${((Number(metrics.potentialSavings) || 0) / 1000).toFixed(0)}K</p>
               <p className="text-xs text-gray-500">Potential Savings</p>
             </div>
           </div>
@@ -314,7 +307,7 @@ function InventoryLevelBar({ suggestion }: { suggestion: ReorderSuggestion }) {
 
       {/* Current stock bar */}
       <div
-        className={`absolute h-full rounded-full transition-all ${
+        className={`absolute h-full rounded-full ${
           suggestion.status === 'stockout' ? 'bg-red-500' :
           suggestion.status === 'critical' ? 'bg-red-400' :
           suggestion.status === 'low' ? 'bg-orange-400' :
@@ -331,7 +324,7 @@ function InventoryLevelBar({ suggestion }: { suggestion: ReorderSuggestion }) {
 
       {/* Labels */}
       <div className="absolute inset-0 flex items-center justify-between px-2 text-xs font-medium">
-        <span className="text-white drop-shadow">{suggestion.currentStock}</span>
+        <span className="text-white">{suggestion.currentStock}</span>
         <span className="text-gray-600 dark:text-gray-300">ROP: {suggestion.reorderPoint}</span>
       </div>
     </div>
@@ -357,17 +350,17 @@ function SuggestionCard({
 
   return (
     <Card className={`border ${getUrgencyBgColor(suggestion.urgency)}`}>
-      <CardContent className="p-4">
+      <CardContent className="p-3">
         {/* Header */}
         <div className="flex items-start justify-between">
           <div className="flex items-start gap-2">
             <div className={`p-2 rounded-lg ${getUrgencyColor(suggestion.urgency)}`}>
               {suggestion.status === 'stockout' ? (
-                <AlertTriangle className="w-6 h-6 text-white" />
+                <AlertTriangle className="w-4 h-4 text-white" />
               ) : suggestion.status === 'excess' ? (
-                <Boxes className="w-6 h-6 text-white" />
+                <Boxes className="w-4 h-4 text-white" />
               ) : (
-                <Package className="w-6 h-6 text-white" />
+                <Package className="w-4 h-4 text-white" />
               )}
             </div>
             <div>
@@ -392,7 +385,7 @@ function SuggestionCard({
           <div className="text-right">
             {suggestion.suggestedQuantity > 0 ? (
               <>
-                <p className="text-2xl font-bold text-blue-600">{suggestion.suggestedQuantity}</p>
+                <p className="text-xl font-semibold text-gray-900">{suggestion.suggestedQuantity}</p>
                 <p className="text-xs text-gray-500">Suggested Qty</p>
                 <p className="text-sm font-medium mt-1">
                   ${(suggestion.suggestedQuantity * suggestion.unitCost).toLocaleString()}
@@ -408,7 +401,7 @@ function SuggestionCard({
         </div>
 
         {/* Inventory Level Bar */}
-        <div className="mt-4">
+        <div className="mt-3">
           <div className="flex justify-between text-xs text-gray-500 mb-1">
             <span>Current Stock</span>
             <span className={getStatusColor(suggestion.status)}>
@@ -419,7 +412,7 @@ function SuggestionCard({
         </div>
 
         {/* Quick Stats */}
-        <div className="grid grid-cols-4 gap-2 mt-4 text-sm">
+        <div className="grid grid-cols-4 gap-2 mt-3 text-sm">
           <div>
             <p className="text-gray-500 text-xs">Lead Time</p>
             <p className="font-semibold">{suggestion.leadTimeDays} days</p>
@@ -446,7 +439,7 @@ function SuggestionCard({
         </div>
 
         {/* AI Rationale */}
-        <div className="mt-4 p-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+        <div className="mt-3 p-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
           <div className="flex items-start gap-2">
             <Brain className="w-4 h-4 text-indigo-500 mt-0.5 flex-shrink-0" />
             <div>
@@ -466,7 +459,7 @@ function SuggestionCard({
 
         {/* Expanded Details */}
         {isExpanded && (
-          <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+          <div className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
               {/* Demand Forecast */}
               <div>
@@ -505,7 +498,7 @@ function SuggestionCard({
 
             {/* Alternative Vendors */}
             {(suggestion.alternativeVendors ?? []).length > 0 && (
-              <div className="mt-4">
+              <div className="mt-3">
                 <h5 className="text-sm font-medium mb-2">Alternative Vendors</h5>
                 <div className="flex flex-wrap gap-2">
                   {(suggestion.alternativeVendors ?? []).map(vendor => (
@@ -520,14 +513,14 @@ function SuggestionCard({
         )}
 
         {/* Actions */}
-        <div className="flex items-center justify-between mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+        <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
           <Button
             variant="ghost"
             size="sm"
             onClick={() => setIsExpanded(!isExpanded)}
           >
             {isExpanded ? 'Show Less' : 'Show More'}
-            <ChevronRight className={`w-4 h-4 ml-1 transition-transform ${isExpanded ? 'rotate-90' : ''}`} />
+            <ChevronRight className={`w-4 h-4 ml-1 ${isExpanded ? 'rotate-90' : ''}`} />
           </Button>
 
           {suggestion.suggestedQuantity > 0 && (
@@ -605,7 +598,7 @@ export function InventoryOptimization({
     return (
       <Card>
         <CardContent className="h-[400px] flex items-center justify-center">
-          <RefreshCw className="w-8 h-8 animate-spin text-gray-400" />
+          <RefreshCw className="w-5 h-5 animate-spin text-gray-400" />
         </CardContent>
       </Card>
     );
@@ -617,7 +610,7 @@ export function InventoryOptimization({
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <CardTitle className="flex items-center gap-2">
-              <Brain className="w-5 h-5 text-indigo-600" />
+              <Brain className="w-4 h-4 text-indigo-600" />
               AI-Driven Inventory Optimization
             </CardTitle>
 
@@ -625,7 +618,7 @@ export function InventoryOptimization({
               <select
                 value={filterUrgency}
                 onChange={e => setFilterUrgency(e.target.value as ReorderUrgency | 'all')}
-                className="px-3 py-1.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-sm"
+                className="h-8 dark:bg-gray-800 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Urgencies</option>
                 <option value="critical">Critical</option>
@@ -638,7 +631,7 @@ export function InventoryOptimization({
               <select
                 value={filterCategory}
                 onChange={e => setFilterCategory(e.target.value)}
-                className="px-3 py-1.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-sm"
+                className="h-8 dark:bg-gray-800 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Categories</option>
                 {categories.map(cat => (
@@ -684,16 +677,16 @@ export function InventoryOptimization({
           return (
             <Card
               key={urgency}
-              className={`cursor-pointer transition-all hover:shadow-lg ${
+              className={`cursor-pointer ${
                 filterUrgency === urgency ? 'ring-2 ring-indigo-500' : ''
               }`}
               onClick={() => setFilterUrgency(filterUrgency === urgency ? 'all' : urgency)}
             >
-              <CardContent className="pt-4">
+              <CardContent className="pt-3">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-gray-500 capitalize">{urgency} Priority</p>
-                    <p className="text-2xl font-bold">{count}</p>
+                    <p className="text-xl font-semibold">{count}</p>
                     <p className="text-sm text-gray-500">${(totalValue / 1000).toFixed(0)}K value</p>
                   </div>
                   <div className={`w-4 h-4 rounded-full ${getUrgencyColor(urgency)}`} />

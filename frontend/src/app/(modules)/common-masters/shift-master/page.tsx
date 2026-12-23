@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
 import { Plus, Search, Download, Filter, X, Clock, Sun, Moon, CalendarDays, DollarSign, AlertCircle, CheckCircle, XCircle } from 'lucide-react';
@@ -77,7 +78,7 @@ export default function ShiftMasterPage() {
             minimumHours: 0,
             halfDayThreshold: 0,
           },
-          color: '#6b7280',
+          color: 'var(--chart-5)',
           isActive: s.isActive ?? true,
           effectiveFrom: '',
           notes: undefined,
@@ -228,7 +229,7 @@ export default function ShiftMasterPage() {
         const Icon = getShiftTypeIcon(value);
         return (
           <div style={{ color: shifts.find(s => s.shiftType === value)?.color }}>
-            <Icon className="w-5 h-5" />
+            <Icon className="w-4 h-4" />
           </div>
         );
       }
@@ -295,7 +296,7 @@ export default function ShiftMasterPage() {
       accessor: 'applicableFor',
       sortable: true,
       render: (value) => (
-        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 capitalize">
+        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800 capitalize">
           {value}
         </span>
       )
@@ -395,25 +396,25 @@ export default function ShiftMasterPage() {
       activeShifts: shifts.filter(s => s.isActive).length,
       productionShifts: shifts.filter(s => s.shiftType === 'production' || s.shiftType === 'night').length,
       flexibleShifts: shifts.filter(s => s.shiftType === 'flexible').length,
-      avgAllowance: Math.round(totalAllowances / shifts.length),
+      avgAllowance: Math.round(totalAllowances / (shifts.length || 1)),
       nightShifts: shifts.filter(s => s.shiftType === 'night').length
     };
   }, [shifts]);
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-gradient-to-br from-gray-50 via-cyan-50 to-sky-50">
+    <div className="h-screen flex flex-col overflow-hidden bg-white border border-gray-200">
       <div className="flex-1 overflow-y-auto overflow-x-hidden">
-        <div className="px-3 py-2 space-y-3">
+        <div className="px-3 py-2 space-y-2">
           {toast && (
             <div className="fixed top-4 right-4 z-50 animate-in slide-in-from-top-5">
-              <div className={`rounded-lg px-4 py-3 shadow-lg flex items-center gap-3 ${
+              <div className={`rounded-lg px-3 py-2 flex items-center gap-3 ${
                 toast.type === 'success' ? 'bg-green-50 text-green-800 border border-green-200' :
                 toast.type === 'error' ? 'bg-red-50 text-red-800 border border-red-200' :
                 'bg-blue-50 text-blue-800 border border-blue-200'
               }`}>
-                {toast.type === 'success' && <CheckCircle className="w-5 h-5" />}
-                {toast.type === 'error' && <XCircle className="w-5 h-5" />}
-                {toast.type === 'info' && <AlertCircle className="w-5 h-5" />}
+                {toast.type === 'success' && <CheckCircle className="w-4 h-4" />}
+                {toast.type === 'error' && <XCircle className="w-4 h-4" />}
+                {toast.type === 'info' && <AlertCircle className="w-4 h-4" />}
                 <span className="font-medium">{toast.message}</span>
               </div>
             </div>
@@ -422,27 +423,25 @@ export default function ShiftMasterPage() {
           {/* Header */}
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-                <Clock className="w-7 h-7 text-blue-600" />
+              <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
                 Shift Master
               </h1>
               <p className="text-gray-600 mt-1">Manage work shifts, timings, and attendance rules for manufacturing operations</p>
             </div>
             <div className="flex items-center gap-3">
-              <button
+              <Button
+                variant="outline"
                 onClick={handleExport}
-                className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
               >
-            <Download className="w-4 h-4" />
+            <Download />
             <span>Export</span>
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleAddShift}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
           >
-            <Plus className="w-4 h-4" />
+            <Plus />
             <span>Add Shift</span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -452,35 +451,35 @@ export default function ShiftMasterPage() {
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
             <Clock className="w-4 h-4" /> Total Shifts
           </div>
-          <div className="text-2xl font-bold text-gray-900">{stats.totalShifts}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.totalShifts}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Active Shifts</div>
-          <div className="text-2xl font-bold text-green-600">{stats.activeShifts}</div>
+          <div className="text-xl font-semibold text-green-600">{stats.activeShifts}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
             <Sun className="w-4 h-4" /> Production
           </div>
-          <div className="text-2xl font-bold text-blue-600">{stats.productionShifts}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.productionShifts}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
             <Moon className="w-4 h-4" /> Night Shifts
           </div>
-          <div className="text-2xl font-bold text-indigo-600">{stats.nightShifts}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.nightShifts}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
             <AlertCircle className="w-4 h-4" /> Flexible
           </div>
-          <div className="text-2xl font-bold text-purple-600">{stats.flexibleShifts}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.flexibleShifts}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
             <DollarSign className="w-4 h-4" /> Avg Allow.
           </div>
-          <div className="text-2xl font-bold text-orange-600">₹{stats.avgAllowance}</div>
+          <div className="text-xl font-semibold text-orange-600">₹{stats.avgAllowance}</div>
         </div>
       </div>
 
@@ -488,13 +487,13 @@ export default function ShiftMasterPage() {
       <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="flex items-center gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search shifts by name or code..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <button
@@ -506,7 +505,7 @@ export default function ShiftMasterPage() {
             <Filter className="w-4 h-4" />
             <span>Filters</span>
             {activeFilterCount > 0 && (
-              <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-blue-600 rounded-full">
+              <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-semibold text-white bg-blue-600 rounded-full">
                 {activeFilterCount}
               </span>
             )}
@@ -524,7 +523,7 @@ export default function ShiftMasterPage() {
 
         {/* Filter Panel */}
         {showFilters && (
-          <div className="mt-4 pt-4 border-t border-gray-200 grid grid-cols-1 md:grid-cols-2 gap-2">
+          <div className="mt-3 pt-3 border-t border-gray-200 grid grid-cols-1 md:grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Shift Type
@@ -532,7 +531,7 @@ export default function ShiftMasterPage() {
               <select
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Types</option>
                 <option value="general">General</option>
@@ -549,7 +548,7 @@ export default function ShiftMasterPage() {
               <select
                 value={filterApplicable}
                 onChange={(e) => setFilterApplicable(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Departments</option>
                 <option value="office">Office</option>
@@ -563,19 +562,19 @@ export default function ShiftMasterPage() {
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading shifts…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {!isLoading && !loadError && shifts.length === 0 && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No shifts found.
         </div>
       )}
@@ -583,6 +582,7 @@ export default function ShiftMasterPage() {
       {/* Data Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <DataTable
+          importer="shifts"
           data={filteredData}
           columns={columns}
           pagination={{
@@ -597,44 +597,28 @@ export default function ShiftMasterPage() {
           emptyDescription="Try adjusting your search or filters to find what you're looking for."
         />
       </div>
-
-      {/* Information Panel */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-          <CalendarDays className="w-5 h-5" />
-          Shift Configuration for Kitchen Manufacturing
-        </h3>
-        <ul className="text-sm text-blue-800 space-y-1 ml-7">
-          <li>✓ 3-shift production system (A, B, C) for 24x7 manufacturing operations</li>
-          <li>✓ Night shift allowances as per Factories Act 1948 requirements</li>
-          <li>✓ Flexible timing options for office staff to improve work-life balance</li>
-          <li>✓ Showroom shifts covering 7 days with rotational weekly offs</li>
-          <li>✓ Grace periods and half-day rules for attendance management</li>
-          <li>✓ Overtime multipliers (2x-3x) as per labor law compliance</li>
-        </ul>
-      </div>
         </div>
       </div>
 
       {/* Add/Edit Shift Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-lg mx-4">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg w-full max-w-lg mx-3">
             {/* Modal Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
-              <h2 className="text-lg font-semibold text-gray-900">
+            <div className="flex items-center justify-between px-3 py-3 border-b border-gray-200">
+              <h2 className="text-base font-semibold text-gray-900">
                 {editingId ? 'Edit Shift' : 'Add Shift'}
               </h2>
               <button
                 onClick={() => setIsModalOpen(false)}
                 className="text-gray-400 hover:text-gray-600"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Modal Body */}
-            <div className="px-6 py-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="px-3 py-3 grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Shift Code
@@ -643,7 +627,7 @@ export default function ShiftMasterPage() {
                   type="text"
                   value={form.code}
                   onChange={(e) => setForm({ ...form, code: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -654,7 +638,7 @@ export default function ShiftMasterPage() {
                   type="text"
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -665,7 +649,7 @@ export default function ShiftMasterPage() {
                   type="time"
                   value={form.startTime}
                   onChange={(e) => setForm({ ...form, startTime: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -676,26 +660,25 @@ export default function ShiftMasterPage() {
                   type="time"
                   value={form.endTime}
                   onChange={(e) => setForm({ ...form, endTime: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
 
             {/* Modal Footer */}
-            <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200">
-              <button
+            <div className="flex items-center justify-end gap-3 px-3 py-3 border-t border-gray-200">
+              <Button
+                variant="outline"
                 onClick={() => setIsModalOpen(false)}
-                className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSaveShift}
                 disabled={isSaving}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSaving ? 'Saving...' : 'Save'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

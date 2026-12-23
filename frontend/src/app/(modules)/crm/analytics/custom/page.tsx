@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText, dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -198,38 +199,37 @@ export default function CustomReportsPage() {
   );
 
   const stats = [
-    { label: 'Total Reports', value: reports.length, icon: FileText, color: 'from-blue-500 to-blue-600' },
-    { label: 'Active Reports', value: reports.filter((r) => statusOf(r) === 'active').length, icon: Activity, color: 'from-green-500 to-green-600' },
-    { label: 'Scheduled Reports', value: reports.filter((r) => r.schedule).length, icon: Clock, color: 'from-purple-500 to-purple-600' },
-    { label: 'Team Reports', value: reports.filter((r) => r.isShared).length, icon: Share2, color: 'from-orange-500 to-orange-600' },
+    { label: 'Total Reports', value: reports.length, icon: FileText, color: 'bg-primary-600' },
+    { label: 'Active Reports', value: reports.filter((r) => statusOf(r) === 'active').length, icon: Activity, color: 'bg-green-600' },
+    { label: 'Scheduled Reports', value: reports.filter((r) => r.schedule).length, icon: Clock, color: 'bg-primary-600' },
+    { label: 'Team Reports', value: reports.filter((r) => r.isShared).length, icon: Share2, color: 'bg-orange-600' },
   ];
 
   const quickCls = (on: boolean) =>
     `flex-1 px-3 py-2 border rounded-lg text-sm ${on ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-300 hover:bg-gray-50'}`;
 
   return (
-    <div className="w-full h-full px-3 py-2  space-y-3">
+    <div className="p-3 space-y-2">
       <div className="flex items-center justify-end">
-        <button
+        <Button
           onClick={() => setBuilder({ report: null })}
-          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg hover:from-blue-700 hover:to-blue-800 transition-all"
         >
-          <Plus className="w-5 h-5" />
+          <Plus />
           Create Report
-        </button>
+        </Button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
         {stats.map((stat) => {
           const Icon = stat.icon;
           return (
-            <div key={stat.label} className={`bg-gradient-to-br ${stat.color} rounded-xl p-3 text-white`}>
+            <div key={stat.label} className={` ${stat.color} rounded-lg p-3 text-white`}>
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-white/80 text-sm">{stat.label}</p>
-                  <p className="text-3xl font-bold mt-1">{stat.value}</p>
+                  <p className="text-xl font-semibold mt-1">{stat.value}</p>
                 </div>
-                <Icon className="w-12 h-12 text-white/30" />
+                <Icon className="w-5 h-5 text-white/30" />
               </div>
             </div>
           );
@@ -245,7 +245,7 @@ export default function CustomReportsPage() {
               placeholder="Search by name or description..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <div>
@@ -253,7 +253,7 @@ export default function CustomReportsPage() {
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Categories</option>
               <option value="sales">Sales</option>
@@ -269,7 +269,7 @@ export default function CustomReportsPage() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Status</option>
               <option value="active">Active</option>
@@ -294,24 +294,24 @@ export default function CustomReportsPage() {
       </div>
 
       {isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading reports…
         </div>
       )}
       {(loadError || actionError) && !isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError || actionError}
         </div>
       )}
       {!isLoading && !loadError && filteredReports.length === 0 && (
-        <div className="rounded-lg border border-dashed border-gray-300 p-6 text-center text-sm text-gray-500">
+        <div className="rounded-lg border border-dashed border-gray-300 p-3 text-center text-sm text-gray-500">
           {reports.length === 0 ? 'No reports yet. Create one to analyse your CRM data.' : 'No reports match these filters.'}
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         {filteredReports.map((report) => {
           const category = report.category ?? 'custom';
           const CategoryIcon = getCategoryIcon(category);
@@ -321,11 +321,11 @@ export default function CustomReportsPage() {
           const sourceLabel = REPORT_SOURCES.find((s) => s.value === sourceOf(report))?.label ?? sourceOf(report);
 
           return (
-            <div key={report.id} className={`bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg transition-shadow ${busy ? 'opacity-60' : ''}`}>
+            <div key={report.id} className={`bg-white rounded-lg border border-gray-200 p-3 ${busy ? 'opacity-60' : ''}`}>
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-start gap-3 flex-1">
-                  <div className="p-2 bg-blue-50 rounded-lg">
-                    <TypeIcon className="w-6 h-6 text-blue-600" />
+                  <div className="flex-shrink-0 text-gray-400">
+                    <TypeIcon className="h-4 w-4" />
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
@@ -335,18 +335,19 @@ export default function CustomReportsPage() {
                     <p className="text-sm text-gray-600 mt-1">{report.description}</p>
                   </div>
                 </div>
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon"
                   type="button"
                   onClick={() => toggle(report, 'isFavorite')}
                   disabled={busy}
                   aria-label={report.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-                  className="p-1 rounded hover:bg-yellow-50"
                 >
                   <Star className={`w-5 h-5 ${report.isFavorite ? 'text-yellow-500 fill-yellow-500' : 'text-gray-300'}`} />
-                </button>
+                </Button>
               </div>
 
-              <div className="space-y-3 mb-2">
+              <div className="space-y-2 mb-2">
                 <div>
                   <p className="text-xs font-medium text-gray-500 mb-1">METRICS</p>
                   <div className="flex flex-wrap gap-1">
@@ -370,7 +371,7 @@ export default function CustomReportsPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 mb-2 pb-4 border-b border-gray-200">
+              <div className="grid grid-cols-2 gap-2 mb-2 pb-3 border-b border-gray-200">
                 <div>
                   <p className="text-xs text-gray-500">Category</p>
                   <div className="flex items-center gap-1 mt-1">
@@ -399,10 +400,10 @@ export default function CustomReportsPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-4 gap-3 mb-2">
+              <div className="grid grid-cols-4 gap-2 mb-2">
                 <div className="text-center">
                   <p className="text-xs text-gray-500">Runs</p>
-                  <p className="text-lg font-semibold text-gray-900">{report.runCount ?? 0}</p>
+                  <p className="text-base font-semibold text-gray-900">{report.runCount ?? 0}</p>
                 </div>
                 <div className="text-center">
                   <p className="text-xs text-gray-500">Schedule</p>
@@ -421,43 +422,44 @@ export default function CustomReportsPage() {
               </div>
               {report.lastError && <p className="text-xs text-red-600 mb-2">Last scheduled run failed: {report.lastError}</p>}
 
-              <div className="flex items-center justify-between pt-4 border-t border-gray-200">
+              <div className="flex items-center justify-between pt-3 border-t border-gray-200">
                 <div className="flex items-center gap-2 text-xs text-gray-500">
                   <Users className="w-4 h-4" />
                   <span>{report.createdBy || '—'}</span>
                 </div>
                 <div className="flex items-center gap-1">
-                  <button type="button" title="Run" aria-label="Run report" disabled={busy} onClick={() => runReport(report)} className="p-2 hover:bg-blue-50 rounded-lg">
-                    <Play className="w-4 h-4 text-blue-600" />
-                  </button>
-                  <button type="button" title="Details" aria-label="Report details" onClick={() => setDetails(report)} className="p-2 hover:bg-purple-50 rounded-lg">
-                    <Eye className="w-4 h-4 text-purple-600" />
-                  </button>
-                  <button type="button" title="Download CSV" aria-label="Download CSV" disabled={busy} onClick={() => downloadReport(report)} className="p-2 hover:bg-green-50 rounded-lg">
-                    <Download className="w-4 h-4 text-green-600" />
-                  </button>
-                  <button type="button" title="Edit" aria-label="Edit report" onClick={() => setBuilder({ report })} className="p-2 hover:bg-orange-50 rounded-lg">
-                    <Edit className="w-4 h-4 text-orange-600" />
-                  </button>
-                  <button type="button" title="Duplicate" aria-label="Duplicate report" disabled={busy} onClick={() => copyReport(report)} className="p-2 hover:bg-gray-50 rounded-lg">
-                    <Copy className="w-4 h-4 text-gray-600" />
-                  </button>
-                  <button
+                  <Button variant="ghost" size="icon" type="button" title="Run" aria-label="Run report" disabled={busy} onClick={() => runReport(report)}>
+                    <Play />
+                  </Button>
+                  <Button variant="ghost" size="icon" type="button" title="Details" aria-label="Report details" onClick={() => setDetails(report)}>
+                    <Eye />
+                  </Button>
+                  <Button variant="ghost" size="icon" type="button" title="Download CSV" aria-label="Download CSV" disabled={busy} onClick={() => downloadReport(report)}>
+                    <Download />
+                  </Button>
+                  <Button variant="ghost" size="icon" type="button" title="Edit" aria-label="Edit report" onClick={() => setBuilder({ report })}>
+                    <Edit />
+                  </Button>
+                  <Button variant="ghost" size="icon" type="button" title="Duplicate" aria-label="Duplicate report" disabled={busy} onClick={() => copyReport(report)}>
+                    <Copy />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     type="button"
                     title={report.isShared ? 'Remove from team reports' : 'Mark as team report'}
                     aria-label={report.isShared ? 'Remove from team reports' : 'Mark as team report'}
                     disabled={busy}
                     onClick={() => toggle(report, 'isShared')}
-                    className="p-2 hover:bg-blue-50 rounded-lg"
                   >
                     <Share2 className={`w-4 h-4 ${report.isShared ? 'text-blue-600' : 'text-gray-400'}`} />
-                  </button>
-                  <button type="button" title="Schedule & delivery" aria-label="Schedule and delivery" onClick={() => setScheduling(report)} className="p-2 hover:bg-gray-50 rounded-lg">
-                    <Settings className="w-4 h-4 text-gray-600" />
-                  </button>
-                  <button type="button" title="Delete" aria-label="Delete report" disabled={busy} onClick={() => deleteReport(report)} className="p-2 hover:bg-red-50 rounded-lg">
-                    <Trash2 className="w-4 h-4 text-red-600" />
-                  </button>
+                  </Button>
+                  <Button variant="ghost" size="icon" type="button" title="Schedule & delivery" aria-label="Schedule and delivery" onClick={() => setScheduling(report)}>
+                    <Settings />
+                  </Button>
+                  <Button variant="ghost" size="icon" type="button" title="Delete" aria-label="Delete report" disabled={busy} onClick={() => deleteReport(report)}>
+                    <Trash2 />
+                  </Button>
                 </div>
               </div>
             </div>
@@ -490,15 +492,15 @@ export default function CustomReportsPage() {
       )}
 
       {run && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3" role="dialog" aria-modal="true">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] flex flex-col">
-            <div className="flex justify-between items-center px-4 py-3 border-b">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3" role="dialog" aria-modal="true">
+          <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] flex flex-col">
+            <div className="flex justify-between items-center px-3 py-2 border-b">
               <h2 className="font-semibold text-gray-900">{run.report.name}</h2>
-              <button type="button" onClick={() => setRun(null)} aria-label="Close" className="p-1 rounded hover:bg-gray-100">
-                <X className="h-5 w-5" />
-              </button>
+              <Button variant="ghost" size="icon" type="button" onClick={() => setRun(null)} aria-label="Close">
+                <X />
+              </Button>
             </div>
-            <div className="p-4 overflow-y-auto">
+            <div className="p-3 overflow-y-auto">
               <ReportResultTable result={run.result} />
             </div>
           </div>
@@ -506,15 +508,15 @@ export default function CustomReportsPage() {
       )}
 
       {details && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3" role="dialog" aria-modal="true">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-lg max-h-[90vh] flex flex-col">
-            <div className="flex justify-between items-center px-4 py-3 border-b">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3" role="dialog" aria-modal="true">
+          <div className="bg-white rounded-lg w-full max-w-lg max-h-[90vh] flex flex-col">
+            <div className="flex justify-between items-center px-3 py-2 border-b">
               <h2 className="font-semibold text-gray-900">{details.name}</h2>
-              <button type="button" onClick={() => setDetails(null)} aria-label="Close" className="p-1 rounded hover:bg-gray-100">
-                <X className="h-5 w-5" />
-              </button>
+              <Button variant="ghost" size="icon" type="button" onClick={() => setDetails(null)} aria-label="Close">
+                <X />
+              </Button>
             </div>
-            <dl className="p-4 grid grid-cols-3 gap-2 text-sm overflow-y-auto">
+            <dl className="p-3 grid grid-cols-3 gap-2 text-sm overflow-y-auto">
               <dt className="text-gray-500">Data source</dt>
               <dd className="col-span-2">{REPORT_SOURCES.find((s) => s.value === sourceOf(details))?.label ?? sourceOf(details)}</dd>
               <dt className="text-gray-500">Metrics</dt>

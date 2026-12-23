@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { ProductionOrphanService } from "@/services/production/production-orphan.service";
@@ -10,34 +11,15 @@ import {
   X,
   AlertTriangle,
   CheckCircle,
-  Users,
-  Settings,
   Package,
   Plus,
-  Minus,
-  Search,
-  Filter,
   GripVertical,
-  Play,
-  Pause,
-  RotateCw,
-  ChevronDown,
-  ChevronUp,
   Zap,
-  Target,
-  Database,
   Wrench,
-  ArrowRight,
   RefreshCw,
   Send,
-  Layers,
-  Activity,
-  Timer,
-  TrendingUp,
   AlertCircle,
-  Box,
-  GitBranch,
-} from "lucide-react";
+} from 'lucide-react';
 
 // TypeScript Interfaces
 interface WorkOrder {
@@ -371,7 +353,7 @@ const ProductionSchedulingEditPage = () => {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="flex flex-col items-center gap-2">
-          <RefreshCw className="w-12 h-12 text-blue-600 animate-spin" />
+          <RefreshCw className="w-5 h-5 text-blue-600 animate-spin" />
           <p className="text-gray-600">Loading schedule...</p>
         </div>
       </div>
@@ -382,14 +364,14 @@ const ProductionSchedulingEditPage = () => {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="flex flex-col items-center text-center">
-          <AlertTriangle className="w-16 h-16 text-red-500 mb-2" />
+          <AlertTriangle className="w-5 h-5 text-red-500 mb-2" />
           <p className="text-xl text-gray-800">{loadError || "Schedule not found"}</p>
-          <button
+          <Button
             onClick={() => router.push("/production/scheduling")}
-            className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+            className="mt-3"
           >
             Back to Schedules
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -398,10 +380,10 @@ const ProductionSchedulingEditPage = () => {
   return (
     <div className="min-h-screen bg-gray-50 p-3">
       {/* Header */}
-      <div className="bg-white rounded-lg shadow-md p-3 mb-3">
+      <div className="bg-white rounded-lg p-3 mb-2">
         <div className="flex justify-between items-start mb-2">
           <div>
-            <h1 className="text-3xl font-bold text-gray-800 mb-2">
+            <h1 className="text-xl font-semibold text-gray-800 mb-2">
               Edit Schedule - {scheduleData.scheduleId}
             </h1>
             <div className="flex items-center gap-3 text-gray-600">
@@ -418,17 +400,16 @@ const ProductionSchedulingEditPage = () => {
             </div>
           </div>
           <div className="flex gap-2">
-            <button
+            <Button
+              variant="outline"
               onClick={() => router.back()}
-              className="flex items-center gap-2 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
             >
-              <X className="w-4 h-4" />
+              <X />
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleSave}
               disabled={saving}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:bg-blue-400"
             >
               {saving ? (
                 <RefreshCw className="w-4 h-4 animate-spin" />
@@ -436,21 +417,20 @@ const ProductionSchedulingEditPage = () => {
                 <Save className="w-4 h-4" />
               )}
               Save
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handlePublish}
               disabled={saving || conflictDetected}
-              className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:bg-green-400"
             >
-              <Send className="w-4 h-4" />
+              <Send />
               Publish
-            </button>
+            </Button>
           </div>
         </div>
 
         {formMessage && (
           <div
-            className={`mt-4 rounded-lg border px-4 py-3 text-sm ${
+            className={`mt-3 rounded-lg border px-3 py-2 text-sm ${
               formMessage.type === "success"
                 ? "border-green-200 bg-green-50 text-green-700"
                 : "border-red-200 bg-red-50 text-red-700"
@@ -462,9 +442,9 @@ const ProductionSchedulingEditPage = () => {
 
         {/* Conflict Alert */}
         {conflictDetected && (
-          <div className="bg-red-50 border border-red-200 rounded-lg p-3 mt-4">
+          <div className="bg-red-50 border border-red-200 rounded-lg p-3 mt-3">
             <div className="flex items-start gap-3">
-              <AlertTriangle className="w-5 h-5 text-red-600 mt-0.5" />
+              <AlertTriangle className="w-4 h-4 text-red-600 mt-0.5" />
               <div className="flex-1">
                 <h3 className="font-semibold text-red-900 mb-2">
                   {conflicts.length} Conflict(s) Detected
@@ -482,13 +462,12 @@ const ProductionSchedulingEditPage = () => {
         )}
       </div>
 
-      <div className="grid grid-cols-12 gap-3">
+      <div className="grid grid-cols-12 gap-2">
         {/* Left Panel - Scheduling Controls */}
         <div className="col-span-3 space-y-3">
           {/* Date Range */}
-          <div className="bg-white rounded-lg shadow-md p-3">
-            <h3 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
-              <Calendar className="w-4 h-4" />
+          <div className="bg-white rounded-lg p-3">
+            <h3 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
               Date Range
             </h3>
             <div className="space-y-3">
@@ -505,7 +484,7 @@ const ProductionSchedulingEditPage = () => {
                       startDate: e.target.value,
                     })
                   }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -521,16 +500,15 @@ const ProductionSchedulingEditPage = () => {
                       endDate: e.target.value,
                     })
                   }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
           </div>
 
           {/* Scheduling Algorithm */}
-          <div className="bg-white rounded-lg shadow-md p-3">
-            <h3 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
-              <Target className="w-4 h-4" />
+          <div className="bg-white rounded-lg p-3">
+            <h3 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
               Scheduling Method
             </h3>
             <div className="space-y-3">
@@ -541,7 +519,7 @@ const ProductionSchedulingEditPage = () => {
                 <select
                   value={schedulingAlgorithm}
                   onChange={(e) => setSchedulingAlgorithm(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="forward">Forward Scheduling</option>
                   <option value="backward">Backward Scheduling</option>
@@ -558,16 +536,16 @@ const ProductionSchedulingEditPage = () => {
                 <select
                   value={capacityType}
                   onChange={(e) => setCapacityType(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="finite">Finite Capacity</option>
                   <option value="infinite">Infinite Capacity</option>
                 </select>
               </div>
-              <button
+              <Button
                 onClick={handleAutoSchedule}
                 disabled={autoScheduling}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:bg-purple-400"
+                className="w-full"
               >
                 {autoScheduling ? (
                   <>
@@ -580,13 +558,13 @@ const ProductionSchedulingEditPage = () => {
                     Auto-Schedule
                   </>
                 )}
-              </button>
+              </Button>
             </div>
           </div>
 
           {/* Constraints */}
-          <div className="bg-white rounded-lg shadow-md p-3">
-            <h3 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
+          <div className="bg-white rounded-lg p-3">
+            <h3 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
               <AlertCircle className="w-4 h-4" />
               Constraints
             </h3>
@@ -616,12 +594,11 @@ const ProductionSchedulingEditPage = () => {
           </div>
 
           {/* Work Center Capacity */}
-          <div className="bg-white rounded-lg shadow-md p-3">
-            <h3 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
-              <Settings className="w-4 h-4" />
+          <div className="bg-white rounded-lg p-3">
+            <h3 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
               Work Center Capacity
             </h3>
-            <div className="space-y-3">
+            <div className="space-y-2">
               {(scheduleData.workCenters ?? []).map((wc) => (
                 <div key={wc.id}>
                   <div className="flex justify-between items-center mb-1">
@@ -655,27 +632,26 @@ const ProductionSchedulingEditPage = () => {
         </div>
 
         {/* Middle Panel - Work Orders */}
-        <div className="col-span-6 space-y-3">
+        <div className="col-span-6 space-y-2">
           {/* Add Work Orders */}
-          <div className="bg-white rounded-lg shadow-md p-3">
+          <div className="bg-white rounded-lg p-3">
             <div className="flex justify-between items-center mb-2">
               <h3 className="font-semibold text-gray-800 flex items-center gap-2">
-                <Package className="w-4 h-4" />
                 Scheduled Work Orders ({(scheduleData.workOrders ?? []).length})
               </h3>
-              <button
+              <Button
+                size="sm"
                 onClick={() => setShowWOSelector(!showWOSelector)}
-                className="flex items-center gap-2 px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
               >
-                <Plus className="w-4 h-4" />
+                <Plus />
                 Add Work Orders
-              </button>
+              </Button>
             </div>
 
             {/* Available Work Orders Selector */}
             {showWOSelector && (
               <div className="mb-2 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                <h4 className="font-medium text-blue-900 mb-3">
+                <h4 className="font-medium text-blue-900 mb-2">
                   Available Work Orders
                 </h4>
                 <div className="space-y-2 max-h-60 overflow-y-auto">
@@ -693,16 +669,16 @@ const ProductionSchedulingEditPage = () => {
                           {wo.priority}
                         </div>
                       </div>
-                      <button
+                      <Button
+                        size="sm"
                         onClick={() => handleAddWO(wo.id)}
-                        className="px-3 py-1 bg-blue-600 text-white rounded text-sm hover:bg-blue-700 transition-colors"
                       >
                         Add
-                      </button>
+                      </Button>
                     </div>
                   ))}
                   {availableWOs.length === 0 && (
-                    <p className="text-sm text-gray-600 text-center py-4">
+                    <p className="text-sm text-gray-600 text-center py-3">
                       No available work orders
                     </p>
                   )}
@@ -717,11 +693,11 @@ const ProductionSchedulingEditPage = () => {
                   key={wo.id}
                   draggable
                   onDragStart={() => handleDragStart(wo.id)}
-                  className="border border-gray-300 rounded-lg p-3 bg-white hover:shadow-md transition-shadow cursor-move"
+                  className="border border-gray-300 rounded-lg p-3 bg-white cursor-move"
                 >
-                  <div className="flex items-start justify-between mb-3">
+                  <div className="flex items-start justify-between mb-2">
                     <div className="flex items-start gap-3">
-                      <GripVertical className="w-5 h-5 text-gray-400 mt-1" />
+                      <GripVertical className="w-4 h-4 text-gray-400 mt-1" />
                       <div>
                         <div className="flex items-center gap-2 mb-1">
                           <h4 className="font-semibold text-gray-900">
@@ -758,7 +734,7 @@ const ProductionSchedulingEditPage = () => {
                       onClick={() => handleRemoveWO(wo.id)}
                       className="text-red-600 hover:text-red-800"
                     >
-                      <X className="w-5 h-5" />
+                      <X className="w-4 h-4" />
                     </button>
                   </div>
 
@@ -772,7 +748,7 @@ const ProductionSchedulingEditPage = () => {
                         onChange={(e) =>
                           handleWOUpdate(wo.id, "workCenter", e.target.value)
                         }
-                        className="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="">Select...</option>
                         {(scheduleData.workCenters ?? []).map((wc) => (
@@ -791,7 +767,7 @@ const ProductionSchedulingEditPage = () => {
                         onChange={(e) =>
                           handleWOUpdate(wo.id, "shift", e.target.value)
                         }
-                        className="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="">Select...</option>
                         <option value="Morning">Morning</option>
@@ -813,7 +789,7 @@ const ProductionSchedulingEditPage = () => {
                             parseInt(e.target.value)
                           )
                         }
-                        className="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         min="1"
                       />
                     </div>
@@ -830,7 +806,7 @@ const ProductionSchedulingEditPage = () => {
                         onChange={(e) =>
                           handleWOUpdate(wo.id, "startDate", e.target.value)
                         }
-                        className="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -843,7 +819,7 @@ const ProductionSchedulingEditPage = () => {
                         onChange={(e) =>
                           handleWOUpdate(wo.id, "endDate", e.target.value)
                         }
-                        className="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -862,8 +838,8 @@ const ProductionSchedulingEditPage = () => {
               ))}
 
               {(scheduleData.workOrders ?? []).length === 0 && (
-                <div className="text-center py-12 text-gray-500">
-                  <Package className="w-12 h-12 mb-3 opacity-50" />
+                <div className="text-center py-6 text-gray-500">
+                  <Package className="w-5 h-5 mb-3 opacity-50" />
                   <p>No work orders scheduled</p>
                   <p className="text-sm">Click "Add Work Orders" to begin</p>
                 </div>
@@ -873,11 +849,10 @@ const ProductionSchedulingEditPage = () => {
         </div>
 
         {/* Right Panel - Visual Schedule & Material Check */}
-        <div className="col-span-3 space-y-3">
+        <div className="col-span-3 space-y-2">
           {/* Visual Timeline */}
-          <div className="bg-white rounded-lg shadow-md p-3">
-            <h3 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
-              <Activity className="w-4 h-4" />
+          <div className="bg-white rounded-lg p-3">
+            <h3 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
               Schedule Timeline
             </h3>
             <div className="space-y-2">
@@ -912,9 +887,8 @@ const ProductionSchedulingEditPage = () => {
           </div>
 
           {/* Material Availability */}
-          <div className="bg-white rounded-lg shadow-md p-3">
-            <h3 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
-              <Box className="w-4 h-4" />
+          <div className="bg-white rounded-lg p-3">
+            <h3 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
               Material Availability
             </h3>
             <div className="space-y-2">
@@ -952,12 +926,11 @@ const ProductionSchedulingEditPage = () => {
           </div>
 
           {/* Statistics */}
-          <div className="bg-white rounded-lg shadow-md p-3">
-            <h3 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
-              <TrendingUp className="w-4 h-4" />
+          <div className="bg-white rounded-lg p-3">
+            <h3 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
               Schedule Statistics
             </h3>
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-700">Total WOs:</span>
                 <span className="font-semibold text-gray-900">
@@ -981,7 +954,7 @@ const ProductionSchedulingEditPage = () => {
                     (scheduleData.workCenters ?? []).reduce(
                       (sum, wc) => sum + wc.utilization,
                       0
-                    ) / (scheduleData.workCenters ?? []).length
+                    ) / ((scheduleData.workCenters ?? []).length || 1)
                   )}
                   %
                 </span>

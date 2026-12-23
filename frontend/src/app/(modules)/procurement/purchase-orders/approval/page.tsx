@@ -105,7 +105,7 @@ export default function POApprovalWorkflowPage() {
   const selected = pending.find((p) => p.id === selectedId);
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen dark:bg-gray-900">
       {/* Header */}
       <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-3 py-2">
         <div className="flex items-center gap-2">
@@ -113,23 +113,23 @@ export default function POApprovalWorkflowPage() {
             onClick={() => router.back()}
             className="flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
           >
-            <ArrowLeft className="h-5 w-5" />
+            <ArrowLeft className="h-4 w-4" />
             <span>Back</span>
           </button>
           <div className="h-6 w-px bg-gray-300 dark:bg-gray-600" />
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">PO Approval Workflow</h1>
+            <h1 className="text-xl font-semibold text-gray-900 dark:text-white">PO Approval Workflow</h1>
             <p className="text-sm text-gray-600 dark:text-gray-400">Purchase orders waiting for your approval</p>
           </div>
         </div>
       </div>
 
-      <div className="p-6">
+      <div className="p-3">
         {actionError && (
-          <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{actionError}</div>
+          <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>
         )}
         {actionMessage && (
-          <div className="mb-3 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">{actionMessage}</div>
+          <div className="mb-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{actionMessage}</div>
         )}
 
         {loading ? (
@@ -137,14 +137,14 @@ export default function POApprovalWorkflowPage() {
             <Loader2 className="h-4 w-4 animate-spin" /> Loading…
           </div>
         ) : pending.length === 0 ? (
-          <div className="rounded-lg border border-gray-200 bg-white p-6 text-center text-gray-600">
+          <div className="rounded-lg border border-gray-200 bg-white p-3 text-center text-gray-600">
             No purchase orders are waiting for approval.{' '}
             <Link href="/procurement/purchase-orders" className="text-blue-600 hover:underline">
               All purchase orders
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-3 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-2 lg:grid-cols-4">
             <div className="space-y-2 lg:col-span-1">
               {pending.map((po) => (
                 <button

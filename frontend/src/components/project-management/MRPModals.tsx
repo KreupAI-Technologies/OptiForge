@@ -1,7 +1,8 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState } from 'react';
-import { X, Package, Plus, Edit, Eye, ShoppingCart, Truck, Calendar, AlertTriangle, Download, Upload, FileText, TrendingUp } from 'lucide-react';
+import { X, Upload } from 'lucide-react';
 
 // ==================== 1. Add Material Modal ====================
 interface AddMaterialModalProps {
@@ -28,20 +29,17 @@ export function AddMaterialModal({ isOpen, onClose, onAdd }: AddMaterialModalPro
   const isValid = formData.itemCode && formData.itemName && formData.requiredQuantity && formData.requiredDate;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="bg-gradient-to-r from-blue-500 to-blue-600 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Plus className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Add Material Requirement</h2>
-              <p className="text-blue-100 text-sm">Add new material to MRP</p>
+              <h2 className="text-base font-semibold text-gray-900">Add Material Requirement</h2>
+              <p className="text-gray-600 text-sm">Add new material to MRP</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
@@ -55,7 +53,7 @@ export function AddMaterialModal({ isOpen, onClose, onAdd }: AddMaterialModalPro
                   value={formData.itemCode}
                   onChange={(e) => setFormData({ ...formData, itemCode: e.target.value })}
                   placeholder="e.g., STOVE-COM-001"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -64,7 +62,7 @@ export function AddMaterialModal({ isOpen, onClose, onAdd }: AddMaterialModalPro
                 <select
                   value={formData.category}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option>Cooking Equipment</option>
                   <option>Refrigeration</option>
@@ -84,7 +82,7 @@ export function AddMaterialModal({ isOpen, onClose, onAdd }: AddMaterialModalPro
                 value={formData.itemName}
                 onChange={(e) => setFormData({ ...formData, itemName: e.target.value })}
                 placeholder="e.g., Commercial Gas Range - 6 Burner"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
@@ -96,7 +94,7 @@ export function AddMaterialModal({ isOpen, onClose, onAdd }: AddMaterialModalPro
                   value={formData.requiredQuantity}
                   onChange={(e) => setFormData({ ...formData, requiredQuantity: e.target.value })}
                   placeholder="0"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -105,7 +103,7 @@ export function AddMaterialModal({ isOpen, onClose, onAdd }: AddMaterialModalPro
                 <select
                   value={formData.unit}
                   onChange={(e) => setFormData({ ...formData, unit: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option>Units</option>
                   <option>Sq Ft</option>
@@ -123,7 +121,7 @@ export function AddMaterialModal({ isOpen, onClose, onAdd }: AddMaterialModalPro
                   value={formData.unitCost}
                   onChange={(e) => setFormData({ ...formData, unitCost: e.target.value })}
                   placeholder="₹0"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -135,7 +133,7 @@ export function AddMaterialModal({ isOpen, onClose, onAdd }: AddMaterialModalPro
                   type="date"
                   value={formData.requiredDate}
                   onChange={(e) => setFormData({ ...formData, requiredDate: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -146,7 +144,7 @@ export function AddMaterialModal({ isOpen, onClose, onAdd }: AddMaterialModalPro
                   value={formData.projectPhase}
                   onChange={(e) => setFormData({ ...formData, projectPhase: e.target.value })}
                   placeholder="e.g., Equipment Installation"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -158,27 +156,26 @@ export function AddMaterialModal({ isOpen, onClose, onAdd }: AddMaterialModalPro
                 value={formData.supplier}
                 onChange={(e) => setFormData({ ...formData, supplier: e.target.value })}
                 placeholder="Supplier name"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => {
               if (isValid) {
                 onAdd(formData);
               }
             }}
             disabled={!isValid}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-300"
           >
             Add Material
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -197,37 +194,33 @@ export function EditMaterialModal({ isOpen, onClose, onSave, material }: EditMat
   if (!isOpen || !material) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full">
-        <div className="bg-gradient-to-r from-green-500 to-green-600 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Edit className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Edit Material</h2>
-              <p className="text-green-100 text-sm">{material.itemName}</p>
+              <h2 className="text-base font-semibold text-gray-900">Edit Material</h2>
+              <p className="text-gray-600 text-sm">{material.itemName}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           <p className="text-gray-600">Edit material requirements, quantity, and supplier details.</p>
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => onSave({})}
-            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
           >
             Save Changes
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -249,27 +242,24 @@ export function ViewMaterialDetailsModal({ isOpen, onClose, material }: ViewMate
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="bg-gradient-to-r from-purple-500 to-purple-600 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Eye className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Material Details</h2>
-              <p className="text-purple-100 text-sm">{material.itemCode}</p>
+              <h2 className="text-base font-semibold text-gray-900">Material Details</h2>
+              <p className="text-gray-600 text-sm">{material.itemCode}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-3">
-          <div className="space-y-3">
+          <div className="space-y-2">
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-3">{material.itemName}</h3>
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">{material.itemName}</h3>
               <div className="grid grid-cols-2 gap-2">
                 <div className="bg-gray-50 rounded-lg p-3">
                   <p className="text-xs text-gray-600 mb-1">Category</p>
@@ -283,20 +273,20 @@ export function ViewMaterialDetailsModal({ isOpen, onClose, material }: ViewMate
             </div>
 
             <div className="grid grid-cols-4 gap-2">
-              <div className="bg-blue-50 rounded-lg p-3 text-center">
-                <p className="text-xl font-bold text-blue-600">{material.requiredQuantity}</p>
+              <div className="rounded-lg text-center px-3 py-2 bg-white border border-gray-200">
+                <p className="text-xl font-semibold text-gray-900">{material.requiredQuantity}</p>
                 <p className="text-xs text-gray-600">Required</p>
               </div>
-              <div className="bg-green-50 rounded-lg p-3 text-center">
-                <p className="text-xl font-bold text-green-600">{material.availableStock}</p>
+              <div className="rounded-lg text-center px-3 py-2 bg-white border border-gray-200">
+                <p className="text-xl font-semibold text-gray-900">{material.availableStock}</p>
                 <p className="text-xs text-gray-600">Available</p>
               </div>
-              <div className="bg-orange-50 rounded-lg p-3 text-center">
-                <p className="text-xl font-bold text-orange-600">{material.leadTime}d</p>
+              <div className="rounded-lg text-center px-3 py-2 bg-white border border-gray-200">
+                <p className="text-xl font-semibold text-gray-900">{material.leadTime}d</p>
                 <p className="text-xs text-gray-600">Lead Time</p>
               </div>
               <div className="bg-purple-50 rounded-lg p-3 text-center">
-                <p className="text-lg font-bold text-purple-600">{formatCurrency(material.totalCost)}</p>
+                <p className="text-base font-semibold text-purple-600">{formatCurrency(material.totalCost)}</p>
                 <p className="text-xs text-gray-600">Total Cost</p>
               </div>
             </div>
@@ -312,9 +302,9 @@ export function ViewMaterialDetailsModal({ isOpen, onClose, material }: ViewMate
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+          <Button variant="outline" onClick={onClose}>
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -333,24 +323,21 @@ export function CreatePurchaseOrderModal({ isOpen, onClose, onCreate, material }
   if (!isOpen || !material) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full">
-        <div className="bg-gradient-to-r from-orange-500 to-orange-600 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <ShoppingCart className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Create Purchase Order</h2>
-              <p className="text-orange-100 text-sm">{material.itemName}</p>
+              <h2 className="text-base font-semibold text-gray-900">Create Purchase Order</h2>
+              <p className="text-gray-600 text-sm">{material.itemName}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           <p className="text-gray-600 mb-2">Create a purchase order for this material requirement.</p>
           <div className="bg-gray-50 rounded-lg p-3">
             <div className="space-y-2">
@@ -371,15 +358,14 @@ export function CreatePurchaseOrderModal({ isOpen, onClose, onCreate, material }
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => onCreate({})}
-            className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700"
           >
             Create PO
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -400,23 +386,20 @@ export function UpdateStockModal({ isOpen, onClose, onUpdate, material }: Update
   if (!isOpen || !material) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-md w-full">
-        <div className="bg-gradient-to-r from-indigo-500 to-indigo-600 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-md w-full">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Package className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Update Stock</h2>
+              <h2 className="text-base font-semibold text-gray-900">Update Stock</h2>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           <p className="text-gray-600 mb-2">Update available stock for {material.itemName}</p>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">New Stock Quantity</label>
@@ -425,22 +408,21 @@ export function UpdateStockModal({ isOpen, onClose, onUpdate, material }: Update
               value={quantity}
               onChange={(e) => setQuantity(e.target.value)}
               placeholder={`Current: ${material.availableStock} ${material.unit}`}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => onUpdate({ quantity })}
             disabled={!quantity}
-            className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:bg-gray-300"
           >
             Update Stock
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -458,26 +440,23 @@ export function TrackDeliveryModal({ isOpen, onClose, material }: TrackDeliveryM
   if (!isOpen || !material) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full">
-        <div className="bg-gradient-to-r from-teal-500 to-teal-600 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-2xl w-full">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Truck className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Track Delivery</h2>
-              <p className="text-teal-100 text-sm">{material.itemName}</p>
+              <h2 className="text-base font-semibold text-gray-900">Track Delivery</h2>
+              <p className="text-gray-600 text-sm">{material.itemName}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           <p className="text-gray-600 mb-2">Delivery tracking for purchase order</p>
-          <div className="space-y-3">
+          <div className="space-y-2">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
                 <div className="w-3 h-3 bg-green-600 rounded-full"></div>
@@ -500,9 +479,9 @@ export function TrackDeliveryModal({ isOpen, onClose, material }: TrackDeliveryM
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+          <Button variant="outline" onClick={onClose}>
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -523,23 +502,20 @@ export function ScheduleDeliveryModal({ isOpen, onClose, onSchedule, material }:
   if (!isOpen || !material) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-md w-full">
-        <div className="bg-gradient-to-r from-yellow-500 to-yellow-600 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-md w-full">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Calendar className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Schedule Delivery</h2>
+              <h2 className="text-base font-semibold text-gray-900">Schedule Delivery</h2>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           <p className="text-gray-600 mb-2">Schedule delivery date for {material.itemName}</p>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Delivery Date</label>
@@ -547,22 +523,21 @@ export function ScheduleDeliveryModal({ isOpen, onClose, onSchedule, material }:
               type="date"
               value={deliveryDate}
               onChange={(e) => setDeliveryDate(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => onSchedule({ deliveryDate })}
             disabled={!deliveryDate}
-            className="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 disabled:bg-gray-300"
           >
             Schedule
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -583,23 +558,20 @@ export function MarkShortageModal({ isOpen, onClose, onMark, material }: MarkSho
   if (!isOpen || !material) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-md w-full">
-        <div className="bg-gradient-to-r from-red-500 to-red-600 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-md w-full">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <AlertTriangle className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Mark as Shortage</h2>
+              <h2 className="text-base font-semibold text-gray-900">Mark as Shortage</h2>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           <p className="text-gray-600 mb-2">Report shortage for {material.itemName}</p>
           <div className="bg-red-50 border border-red-200 rounded-lg p-3 mb-2">
             <p className="text-sm text-red-800">
@@ -613,21 +585,21 @@ export function MarkShortageModal({ isOpen, onClose, onMark, material }: MarkSho
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Add notes about the shortage..."
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="destructive"
             onClick={() => onMark({ notes })}
-            className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
           >
             Mark Shortage
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -647,30 +619,27 @@ export function ExportMRPModal({ isOpen, onClose, onExport }: ExportMRPModalProp
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-md w-full">
-        <div className="bg-gradient-to-r from-pink-500 to-pink-600 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-md w-full">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Download className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Export MRP</h2>
+              <h2 className="text-base font-semibold text-gray-900">Export MRP</h2>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           <p className="text-gray-600 mb-2">Export material requirements planning data</p>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Export Format</label>
             <select
               value={format}
               onChange={(e) => setFormat(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option>Excel</option>
               <option>PDF</option>
@@ -681,15 +650,14 @@ export function ExportMRPModal({ isOpen, onClose, onExport }: ExportMRPModalProp
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => onExport({ format })}
-            className="px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700"
           >
             Export
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -709,26 +677,23 @@ export function ImportMaterialsModal({ isOpen, onClose, onImport }: ImportMateri
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-md w-full">
-        <div className="bg-gradient-to-r from-cyan-500 to-cyan-600 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-md w-full">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Upload className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Import Materials</h2>
+              <h2 className="text-base font-semibold text-gray-900">Import Materials</h2>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           <p className="text-gray-600 mb-2">Import materials from file</p>
-          <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
-            <Upload className="w-12 h-12 text-gray-400 mb-2" />
+          <div className="border-2 border-dashed border-gray-300 rounded-lg p-3 text-center">
+            <Upload className="w-5 h-5 text-gray-400 mb-2" />
             <p className="text-sm text-gray-600 mb-2">Drop your file here or click to browse</p>
             <input
               type="file"
@@ -741,16 +706,15 @@ export function ImportMaterialsModal({ isOpen, onClose, onImport }: ImportMateri
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => onImport({ file })}
             disabled={!file}
-            className="px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 disabled:bg-gray-300"
           >
             Import
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -770,30 +734,27 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate }: GenerateRep
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-md w-full">
-        <div className="bg-gradient-to-r from-violet-500 to-violet-600 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-md w-full">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <FileText className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Generate Report</h2>
+              <h2 className="text-base font-semibold text-gray-900">Generate Report</h2>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           <p className="text-gray-600 mb-2">Generate MRP analysis report</p>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Report Type</label>
             <select
               value={reportType}
               onChange={(e) => setReportType(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option>Summary</option>
               <option>Shortage Analysis</option>
@@ -805,15 +766,14 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate }: GenerateRep
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => onGenerate({ reportType })}
-            className="px-4 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700"
           >
             Generate
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -833,30 +793,27 @@ export function ForecastDemandModal({ isOpen, onClose, onForecast }: ForecastDem
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-md w-full">
-        <div className="bg-gradient-to-r from-emerald-500 to-emerald-600 px-3 py-2 flex items-center justify-between">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-md w-full">
+        <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <TrendingUp className="w-5 h-5 text-white" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Forecast Demand</h2>
+              <h2 className="text-base font-semibold text-gray-900">Forecast Demand</h2>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           <p className="text-gray-600 mb-2">Generate demand forecast based on historical data</p>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Forecast Period (Months)</label>
             <select
               value={period}
               onChange={(e) => setPeriod(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="1">1 Month</option>
               <option value="3">3 Months</option>
@@ -867,15 +824,14 @@ export function ForecastDemandModal({ isOpen, onClose, onForecast }: ForecastDem
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+          <Button variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => onForecast({ period })}
-            className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700"
           >
             Generate Forecast
-          </button>
+          </Button>
         </div>
       </div>
     </div>

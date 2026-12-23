@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -190,83 +192,83 @@ export default function MaintenanceHistoryPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2">
+    <div className="p-3">
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading maintenance history…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {!isLoading && !loadError && maintenanceHistory.length === 0 && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No maintenance history found.
         </div>
       )}
       {/* Header */}
-      <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div className="mb-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Maintenance History</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Maintenance History</h1>
             <p className="text-sm text-gray-500 mt-1">View past maintenance records and analytics</p>
           </div>
         </div>
-        <button
+        <Button
           onClick={handleExport}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
         >
-          <Download className="w-4 h-4" />
+          <Download />
           Export History
-        </button>
+        </Button>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
         <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Records</p>
-              <p className="text-2xl font-bold text-gray-900">{totalRecords}</p>
+              <p className="text-xl font-semibold text-gray-900">{totalRecords}</p>
             </div>
-            <Calendar className="w-8 h-8 text-blue-600" />
+            <Calendar className="w-5 h-5 text-blue-600" />
           </div>
         </div>
         <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Cost</p>
-              <p className="text-2xl font-bold text-orange-600">₹{(totalCost / 1000).toFixed(0)}K</p>
+              <p className="text-xl font-semibold text-orange-600">₹{(totalCost / 1000).toFixed(0)}K</p>
             </div>
-            <TrendingUp className="w-8 h-8 text-orange-600" />
+            <TrendingUp className="w-5 h-5 text-orange-600" />
           </div>
         </div>
         <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Downtime</p>
-              <p className="text-2xl font-bold text-red-600">{totalDowntime.toFixed(1)}h</p>
+              <p className="text-xl font-semibold text-red-600">{totalDowntime.toFixed(1)}h</p>
             </div>
-            <TrendingDown className="w-8 h-8 text-red-600" />
+            <TrendingDown className="w-5 h-5 text-red-600" />
           </div>
         </div>
         <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Avg Duration</p>
-              <p className="text-2xl font-bold text-blue-600">{avgDuration.toFixed(1)}h</p>
+              <p className="text-xl font-semibold text-gray-900">{avgDuration.toFixed(1)}h</p>
             </div>
-            <Clock className="w-8 h-8 text-blue-600" />
+            <Clock className="w-5 h-5 text-blue-600" />
           </div>
         </div>
       </div>
@@ -275,21 +277,21 @@ export default function MaintenanceHistoryPage() {
       <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search maintenance history..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <div className="relative">
-            <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <select
               value={filterType}
               onChange={(e) => setFilterType(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none"
+              className="h-8 w-full pl-8 appearance-none rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Types</option>
               <option value="preventive">Preventive</option>
@@ -299,11 +301,11 @@ export default function MaintenanceHistoryPage() {
             </select>
           </div>
           <div className="relative">
-            <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <select
               value={filterPeriod}
               onChange={(e) => setFilterPeriod(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none"
+              className="h-8 w-full pl-8 appearance-none rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Time</option>
               <option value="week">Last Week</option>
@@ -317,89 +319,89 @@ export default function MaintenanceHistoryPage() {
       {/* History Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid search={false} emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Equipment</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Start</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Completed</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Duration</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Technician</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Cost</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Downtime</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                <th>ID</th>
+                <th>Equipment</th>
+                <th>Type</th>
+                <th>Start</th>
+                <th>Completed</th>
+                <th>Duration</th>
+                <th>Technician</th>
+                <th>Cost</th>
+                <th>Downtime</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody>
               {filteredHistory.map((record) => (
-                <tr key={record.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className="text-sm font-medium text-gray-900">{record.maintenanceId}</span>
+                <tr key={record.id}>
+                  <td>
+                    <span className="font-medium text-gray-900">{record.maintenanceId}</span>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm font-medium text-gray-900">{record.equipmentCode}</div>
-                    <div className="text-sm text-gray-500">{record.equipmentName}</div>
+                  <td>
+                    <div className="font-medium text-gray-900">{record.equipmentCode}</div>
+                    <div className="text-gray-500">{record.equipmentName}</div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-2 py-1 text-xs font-medium rounded-full ${getTypeColor(record.maintenanceType)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 text-xs font-medium rounded ${getTypeColor(record.maintenanceType)}`}>
                       {record.maintenanceType}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className="text-sm text-gray-900">{record.startDate}</span>
+                  <td>
+                    <span className="text-gray-900">{record.startDate}</span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className="text-sm text-gray-900">{record.completionDate}</span>
+                  <td>
+                    <span className="text-gray-900">{record.completionDate}</span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className="text-sm text-gray-900">{record.duration}h</span>
+                  <td>
+                    <span className="text-gray-900">{record.duration}h</span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className="text-sm text-gray-900">{record.technician}</span>
+                  <td>
+                    <span className="text-gray-900">{record.technician}</span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className="text-sm font-semibold text-gray-900">₹{((Number(record.cost) || 0) / 1000).toFixed(1)}K</span>
+                  <td>
+                    <span className="font-semibold text-gray-900">₹{((Number(record.cost) || 0) / 1000).toFixed(1)}K</span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`text-sm font-semibold ${record.downtime > 0 ? 'text-red-600' : 'text-green-600'}`}>
+                  <td>
+                    <span className={`font-semibold ${record.downtime > 0 ? 'text-red-600' : 'text-green-600'}`}>
                       {record.downtime}h
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(record.status)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 text-xs font-medium rounded ${getStatusColor(record.status)}`}>
                       {record.status}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <button
                       onClick={() => handleViewDetails(record)}
                       className="text-blue-600 hover:text-blue-900"
                       title="View Details"
                     >
-                      <Eye className="w-5 h-5" />
+                      <Eye className="w-4 h-4" />
                     </button>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* View Details Modal */}
       {selectedHistory && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
           <div className="bg-white rounded-lg p-3 w-full max-w-3xl max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-start mb-2">
-              <h2 className="text-xl font-bold text-gray-900">Maintenance Record - {selectedHistory.maintenanceId}</h2>
+              <h2 className="text-base font-semibold text-gray-900">Maintenance Record - {selectedHistory.maintenanceId}</h2>
               <button
                 onClick={() => setSelectedHistory(null)}
                 className="text-gray-400 hover:text-gray-600"
               >
-                <AlertCircle className="w-6 h-6" />
+                <AlertCircle className="w-4 h-4" />
               </button>
             </div>
             <div className="space-y-2">
@@ -414,13 +416,13 @@ export default function MaintenanceHistoryPage() {
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-700">Maintenance Type</label>
-                  <span className={`inline-block px-2 py-1 text-xs font-medium rounded-full ${getTypeColor(selectedHistory.maintenanceType)}`}>
+                  <span className={`inline-block px-1.5 py-0.5 text-xs font-medium rounded ${getTypeColor(selectedHistory.maintenanceType)}`}>
                     {selectedHistory.maintenanceType}
                   </span>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-700">Status</label>
-                  <span className={`inline-block px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(selectedHistory.status)}`}>
+                  <span className={`inline-block px-1.5 py-0.5 text-xs font-medium rounded ${getStatusColor(selectedHistory.status)}`}>
                     {selectedHistory.status}
                   </span>
                 </div>
@@ -477,13 +479,13 @@ export default function MaintenanceHistoryPage() {
                 <p className="text-gray-900 mt-1">{selectedHistory.remarks}</p>
               </div>
             </div>
-            <div className="mt-6 flex justify-end gap-2">
-              <button
+            <div className="mt-3 flex justify-end gap-2">
+              <Button
+                variant="outline"
                 onClick={() => setSelectedHistory(null)}
-                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
               >
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         </div>

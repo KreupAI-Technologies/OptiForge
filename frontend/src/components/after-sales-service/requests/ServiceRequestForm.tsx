@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { customer360Service, CustomerOption } from '@/services/customer-360.service';
@@ -85,7 +86,7 @@ export function ServiceRequestForm({ existing, presetCustomerId }: { existing?: 
   };
 
   return (
-    <form onSubmit={submit} className="bg-white border rounded-lg p-4 space-y-4 max-w-4xl">
+    <form onSubmit={submit} className="bg-white border rounded-lg p-3 space-y-3 max-w-4xl">
       <h1 className="text-xl font-semibold">{existing ? `Edit ${existing.requestNumber}` : 'New service request'}</h1>
       {!existing && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -180,26 +181,26 @@ export function ServiceRequestForm({ existing, presetCustomerId }: { existing?: 
           <input className={input} value={f.issueCategory} onChange={set('issueCategory')} />
         </label>
       </div>
-      <div className="flex flex-wrap items-center gap-6">
+      <div className="flex flex-wrap items-center gap-3">
         {!existing && (
           <label className="text-sm">
             Preferred visit
             <input type="datetime-local" className={input} value={f.preferredServiceDate} onChange={set('preferredServiceDate')} />
           </label>
         )}
-        <label className="text-sm flex items-center gap-2 mt-4">
+        <label className="text-sm flex items-center gap-2 mt-3">
           <input type="checkbox" checked={f.billable} onChange={set('billable')} /> Billable (not covered by warranty or contract)
         </label>
       </div>
       <p className="text-xs text-gray-500">Response and resolution due times are set from the SLA policy for the priority.</p>
       {error && <p className="text-sm text-red-600">{error}</p>}
       <div className="flex justify-end gap-2">
-        <button type="button" onClick={() => router.back()} className="px-4 py-2 text-sm border rounded-lg">
+        <Button variant="outline" type="button" onClick={() => router.back()}>
           Cancel
-        </button>
-        <button type="submit" disabled={busy} className="px-4 py-2 text-sm rounded-lg bg-blue-600 text-white disabled:opacity-50">
+        </Button>
+        <Button type="submit" disabled={busy}>
           {busy ? 'Saving…' : existing ? 'Save changes' : 'Create request'}
-        </button>
+        </Button>
       </div>
     </form>
   );

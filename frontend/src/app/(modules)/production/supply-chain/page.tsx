@@ -1,22 +1,9 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useMemo, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  Globe,
-  Shield,
-  Clock,
-  Brain,
-  Settings,
-  Download,
-  RefreshCw,
-  MapPin,
-  Truck,
-  Package,
-  AlertTriangle,
-  TrendingUp,
-  Link,
-} from 'lucide-react';
+import { Globe, Shield, Clock, Brain, Settings, RefreshCw, MapPin, Truck, Package, AlertTriangle, Link } from 'lucide-react';
 import { SupplyChainMap } from '@/components/industry4/SupplyChainMap';
 import { leadTimeOrders, supplyFlow, type InboundSupplier, type OutboundShipment } from '@/components/industry4/supply-chain-insights';
 import { procurementPagesService } from '@/services/procurement-pages.service';
@@ -29,7 +16,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { ProductionAdvancedService as api } from '@/services/production/production-advanced.service';
-import { exportToCsv } from '@/lib/export';
 import { NoticeBar, useActionRunner, useApiList } from '@/components/production/advanced/shared';
 import { toReorderSuggestions, toVendors } from '@/components/production/advanced/industry4-mappers';
 
@@ -59,15 +45,15 @@ function QuickStats({ risks, vendors, reorders }: { risks: any[]; vendors: Vendo
         const Icon = stat.icon;
         return (
           <Card key={index}>
-            <CardContent className="pt-4">
+            <CardContent className="pt-3">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-gray-500 dark:text-gray-400">{stat.label}</p>
-                  <p className={`text-2xl font-bold ${stat.color}`}>{stat.value}</p>
+                  <p className={`text-xl font-semibold ${stat.color}`}>{stat.value}</p>
                   <p className="text-xs text-gray-400 mt-1">{stat.trend}</p>
                 </div>
-                <div className={`p-3 rounded-lg bg-gray-100 dark:bg-gray-700`}>
-                  <Icon className={`w-6 h-6 ${stat.color}`} />
+                <div className="flex-shrink-0 text-gray-400">
+                  <Icon className="h-4 w-4" />
                 </div>
               </div>
             </CardContent>
@@ -106,9 +92,7 @@ function ViewSelector({
           <button
             key={view.id}
             onClick={() => onViewChange(view.id)}
-            className={`
-              flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-sm transition-colors
-              ${isActive
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-sm transition-colors ${isActive
                 ? 'bg-emerald-600 text-white'
                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600'
               }
@@ -271,17 +255,6 @@ export default function SupplyChainPage() {
     );
   };
 
-  const handleExport = () =>
-    exportToCsv('supply-chain-risks', risks.map((r) => ({
-      risk: r.riskName,
-      category: r.category,
-      level: r.riskLevel,
-      score: r.overallRiskScore,
-      supplier: r.supplierName,
-      sourcing: r.sourceType,
-      status: r.status,
-      reviewDate: r.reviewDate,
-    })));
 
   const renderContent = () => {
     switch (currentView) {
@@ -328,59 +301,59 @@ export default function SupplyChainPage() {
       default:
         // Overview - show all components in a compact layout
         return (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {/* Live Supply-Chain Risks (primary data list) */}
             <Card>
-              <CardContent className="pt-4">
-                <div className="flex items-center gap-2 mb-3">
-                  <Shield className="w-5 h-5 text-red-600" />
-                  <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+              <CardContent className="pt-3">
+                <div className="flex items-center gap-2 mb-2">
+                  <Shield className="w-4 h-4 text-red-600" />
+                  <h2 className="text-base font-semibold text-gray-900 dark:text-white">
                     Live Supply-Chain Risks
                   </h2>
                 </div>
 
                 {risksLoading ? (
-                  <p className="text-sm text-gray-500 dark:text-gray-400 py-4">Loading supply-chain risks…</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 py-3">Loading supply-chain risks…</p>
                 ) : risksError ? (
-                  <div className="flex items-center gap-2 text-sm text-red-600 py-4">
+                  <div className="flex items-center gap-2 text-sm text-red-600 py-3">
                     <AlertTriangle className="w-4 h-4" />
                     <span>{risksError}</span>
                   </div>
                 ) : risks.length === 0 ? (
-                  <p className="text-sm text-gray-500 dark:text-gray-400 py-4">No supply-chain risk records</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 py-3">No supply-chain risk records</p>
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-sm">
+                    <DataGrid emptyText={null}>
                       <thead>
-                        <tr className="text-left text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700">
-                          <th className="py-2 pr-4 font-medium">Name</th>
-                          <th className="py-2 pr-4 font-medium">Severity</th>
-                          <th className="py-2 pr-4 font-medium">Status</th>
-                          <th className="py-2 pr-4 font-medium">Category</th>
+                        <tr className="text-gray-500 dark:text-gray-400 dark:border-gray-700">
+                          <th className="pr-4">Name</th>
+                          <th className="pr-4">Severity</th>
+                          <th className="pr-4">Status</th>
+                          <th className="pr-4">Category</th>
                         </tr>
                       </thead>
                       <tbody>
                         {risks.map((r: any, index: number) => (
                           <tr
                             key={r.id ?? index}
-                            className="border-b border-gray-100 dark:border-gray-800 last:border-0"
+                            className="dark:border-gray-800 last:border-0"
                           >
-                            <td className="py-2 pr-4 text-gray-900 dark:text-white">
+                            <td className="pr-4 text-gray-900 dark:text-white">
                               {r.name ?? r.riskName ?? r.vendorName ?? r.id ?? '—'}
                             </td>
-                            <td className="py-2 pr-4 text-gray-700 dark:text-gray-300">
+                            <td className="pr-4 text-gray-700 dark:text-gray-300">
                               {r.severity ?? r.riskLevel ?? '—'}
                             </td>
-                            <td className="py-2 pr-4 text-gray-700 dark:text-gray-300">
+                            <td className="pr-4 text-gray-700 dark:text-gray-300">
                               {r.status ?? '—'}
                             </td>
-                            <td className="py-2 pr-4 text-gray-700 dark:text-gray-300">
+                            <td className="pr-4 text-gray-700 dark:text-gray-300">
                               {r.category ?? '—'}
                             </td>
                           </tr>
                         ))}
                       </tbody>
-                    </table>
+                    </DataGrid>
                   </div>
                 )}
               </CardContent>
@@ -395,7 +368,7 @@ export default function SupplyChainPage() {
           />
 
             {/* Vendor Risk and Lead Time side by side */}
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
               <VendorRiskHeatmap
             data={vendors}
                 onVendorClick={handleVendorClick}
@@ -423,13 +396,13 @@ export default function SupplyChainPage() {
   };
 
   return (
-    <div className="w-full py-2 space-y-3 max-w-full px-4">
+    <div className="p-3 space-y-2">
       {/* Page Header */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
-            <div className="w-10 h-10 bg-gradient-to-br from-emerald-600 to-teal-600 rounded-lg flex items-center justify-center">
-              <Link className="w-6 h-6 text-white" />
+          <h1 className="text-xl font-semibold text-gray-900 dark:text-white flex items-center gap-3">
+            <div className="flex-shrink-0 text-gray-400">
+              <Link className="h-4 w-4" />
             </div>
             Connected Supply Chain
           </h1>
@@ -439,10 +412,6 @@ export default function SupplyChainPage() {
         </div>
 
         <div className="flex items-center gap-3">
-          <Button variant="outline" size="sm" onClick={handleExport}>
-            <Download className="w-4 h-4 mr-2" />
-            Export
-          </Button>
 
           <Button variant="outline" size="sm" onClick={() => router.push('/production/resilience')} aria-label="Resilience planning">
             <Settings className="w-4 h-4" />
@@ -457,7 +426,7 @@ export default function SupplyChainPage() {
 
       {detail && (
         <Card>
-          <CardContent className="pt-4 flex items-start justify-between gap-2">
+          <CardContent className="pt-3 flex items-start justify-between gap-2">
             <div>
               <p className="font-semibold text-gray-900 dark:text-white">{detail.title}</p>
               <p className="text-sm text-gray-600 dark:text-gray-300">{detail.text}</p>

@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useRef, useState } from 'react';
 import { Upload, X } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
@@ -101,28 +102,28 @@ export function CustomerImportDialog({ onClose, onImported }: { onClose: () => v
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl p-4 space-y-3">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
+      <div className="bg-white rounded-lg w-full max-w-2xl p-3 space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-gray-900">Import Customers</h3>
+          <h3 className="text-sm font-semibold text-gray-900">Import Customers</h3>
           <button onClick={onClose} aria-label="Close" className="text-gray-400 hover:text-gray-600">
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
         <div
-          className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center"
+          className="border-2 border-dashed border-gray-300 rounded-lg p-3 text-center"
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {
             e.preventDefault();
             pick(e.dataTransfer.files?.[0]);
           }}
         >
-          <Upload className="h-10 w-10 text-gray-400 mx-auto mb-2" />
+          <Upload className="h-5 w-5 text-gray-400 mx-auto mb-2" />
           <p className="text-sm text-gray-600 mb-2">Drop a CSV file here, or</p>
           <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
-          <button onClick={() => fileRef.current?.click()} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+          <Button onClick={() => fileRef.current?.click()}>
             Choose File
-          </button>
+          </Button>
           {fileName && <p className="text-xs text-gray-500 mt-2">{fileName}: {rows.length} customer(s) ready</p>}
         </div>
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-800">
@@ -138,12 +139,12 @@ export function CustomerImportDialog({ onClose, onImported }: { onClose: () => v
         )}
         {done && <p className="text-sm text-green-700">{done}</p>}
         <div className="flex justify-end gap-2">
-          <button onClick={onClose} className="px-4 py-2 border rounded-lg text-sm">
+          <Button variant="outline" onClick={onClose}>
             Close
-          </button>
-          <button onClick={run} disabled={busy || rows.length === 0} className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm disabled:opacity-50">
+          </Button>
+          <Button onClick={run} disabled={busy || rows.length === 0}>
             {busy ? 'Importing…' : `Import ${rows.length || ''}`}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

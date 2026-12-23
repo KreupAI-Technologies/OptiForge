@@ -11,7 +11,7 @@ function Board() {
 
 export default function InformationRequestsPage() {
   return (
-    <div className="p-4">
+    <div className="p-3">
       <Suspense fallback={<p className="text-sm text-gray-500">Loading…</p>}>
         <Board />
       </Suspense>

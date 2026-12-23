@@ -1,8 +1,9 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
-import { MapPin, DollarSign, Calendar, Globe, Plus, Edit, Trash2, Copy, XCircle, CheckCircle, AlertCircle } from 'lucide-react';
+import { MapPin, DollarSign, Globe, Plus, Edit, Trash2, Copy, XCircle, CheckCircle, AlertCircle } from 'lucide-react';
 import { HrPagesService } from '@/services/hr-pages.service';
 import DataTable from '@/components/DataTable';
 import { toast } from '@/hooks/use-toast';
@@ -333,7 +334,7 @@ export default function Page() {
     },
     { key: 'locationType', label: 'Type', sortable: true,
       render: (v: string) => (
-        <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getTypeColor(v)}`}>
+        <span className={`px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded ${getTypeColor(v)}`}>
           {v.charAt(0).toUpperCase() + v.slice(1)}
         </span>
       )
@@ -353,7 +354,7 @@ export default function Page() {
     },
     { key: 'totalDailyRate', label: 'Total Daily Rate', sortable: true,
       render: (v: number, row: PerDiemRate) => (
-        <div className="text-sm font-bold text-blue-600">{row.currency} {v.toLocaleString()}</div>
+        <div className="text-sm font-semibold text-blue-600">{row.currency} {v.toLocaleString()}</div>
       )
     },
     { key: 'effectiveFrom', label: 'Effective From', sortable: true,
@@ -365,7 +366,7 @@ export default function Page() {
     },
     { key: 'status', label: 'Status', sortable: true,
       render: (v: string) => (
-        <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusColor(v)}`}>
+        <span className={`px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded ${getStatusColor(v)}`}>
           {v.charAt(0).toUpperCase() + v.slice(1)}
         </span>
       )
@@ -373,122 +374,124 @@ export default function Page() {
     { key: 'actions', label: 'Actions', sortable: false,
       render: (_: any, row: PerDiemRate) => (
         <div className="flex gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => handleEdit(row)}
-            className="p-1 hover:bg-blue-100 rounded"
             title="Edit rate"
           >
-            <Edit className="h-4 w-4 text-blue-600" />
-          </button>
-          <button
+            <Edit />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => handleDuplicate(row)}
-            className="p-1 hover:bg-green-100 rounded"
             title="Duplicate rate"
           >
-            <Copy className="h-4 w-4 text-green-600" />
-          </button>
-          <button
+            <Copy />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => handleDelete(row)}
-            className="p-1 hover:bg-red-100 rounded"
             title="Delete rate"
           >
-            <Trash2 className="h-4 w-4 text-red-600" />
-          </button>
+            <Trash2 />
+          </Button>
         </div>
       )
     }
   ];
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <MapPin className="h-8 w-8 text-blue-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Per Diem Rates
         </h1>
         <p className="text-gray-600 mt-2">Manage daily allowance rates for business travel</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading per-diem rates…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-3">
-        <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
+      <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Rates</p>
-              <p className="text-2xl font-bold text-blue-600">{stats.totalRates}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.totalRates}</p>
             </div>
-            <MapPin className="h-10 w-10 text-blue-400" />
+            <MapPin className="h-5 w-5 text-blue-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-green-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Active</p>
-              <p className="text-2xl font-bold text-green-600">{stats.activeRates}</p>
+              <p className="text-xl font-semibold text-green-600">{stats.activeRates}</p>
             </div>
-            <CheckCircle className="h-10 w-10 text-green-400" />
+            <CheckCircle className="h-5 w-5 text-green-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-indigo-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Domestic</p>
-              <p className="text-2xl font-bold text-indigo-600">{stats.domesticRates}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.domesticRates}</p>
             </div>
-            <MapPin className="h-10 w-10 text-indigo-400" />
+            <MapPin className="h-5 w-5 text-indigo-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-purple-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">International</p>
-              <p className="text-2xl font-bold text-purple-600">{stats.internationalRates}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.internationalRates}</p>
             </div>
-            <Globe className="h-10 w-10 text-purple-400" />
+            <Globe className="h-5 w-5 text-purple-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-orange-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Avg Domestic</p>
-              <p className="text-xl font-bold text-orange-600">₹{((Number(stats.avgDomesticRate) || 0) / 1000).toFixed(1)}k</p>
+              <p className="text-xl font-semibold text-orange-600">₹{((Number(stats.avgDomesticRate) || 0) / 1000).toFixed(1)}k</p>
             </div>
-            <DollarSign className="h-10 w-10 text-orange-400" />
+            <DollarSign className="h-5 w-5 text-orange-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-teal-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Currencies</p>
-              <p className="text-2xl font-bold text-teal-600">{stats.currenciesUsed}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.currenciesUsed}</p>
             </div>
-            <Globe className="h-10 w-10 text-teal-400" />
+            <Globe className="h-5 w-5 text-teal-400" />
           </div>
         </div>
       </div>
 
       {/* Filters and Add Button */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Filter by Type:</label>
             <select
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Types</option>
               <option value="domestic">Domestic</option>
@@ -500,7 +503,7 @@ export default function Page() {
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Status</option>
               <option value="active">Active</option>
@@ -508,13 +511,13 @@ export default function Page() {
             </select>
           </div>
           <div className="flex items-end">
-            <button
+            <Button
               onClick={handleAdd}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium"
+              className="w-full"
             >
-              <Plus className="h-5 w-5" />
+              <Plus />
               Add Per Diem Rate
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -522,27 +525,12 @@ export default function Page() {
       {/* Rates Table */}
       <DataTable data={filteredRates} columns={columns} />
 
-      {/* Info Box */}
-      <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-blue-900 mb-2">Per Diem Rate Guidelines</h3>
-        <ul className="text-sm text-blue-800 space-y-1">
-          <li>• Per diem rates cover daily expenses including accommodation, meals, incidentals, and local transport</li>
-          <li>• Domestic rates are categorized by city tier (Tier 1: Metro cities, Tier 2: Major cities, Tier 3: Others)</li>
-          <li>• International rates are set based on cost of living and company policy for each country</li>
-          <li>• Rates are effective from the specified date and can have an end date for temporary adjustments</li>
-          <li>• Currency should match the location (INR for domestic, local currency for international)</li>
-          <li>• Inactive rates are retained for historical reference and audit purposes</li>
-          <li>• Employees can claim actual expenses or per diem rates, whichever is lower (per policy)</li>
-        </ul>
-      </div>
-
       {/* Add/Edit Modal */}
       {(showAddModal || showEditModal) && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg shadow-xl  w-full max-h-[90vh] overflow-y-auto">
-            <div className="p-6 border-b border-gray-200 flex justify-between items-center sticky top-0 bg-white z-10">
-              <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-                <MapPin className="h-6 w-6 text-blue-600" />
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-3 border-b border-gray-200 flex justify-between items-center sticky top-0 bg-white z-10">
+              <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
                 {showEditModal ? 'Edit Per Diem Rate' : 'Add Per Diem Rate'}
               </h2>
               <button
@@ -554,15 +542,15 @@ export default function Page() {
                 }}
                 className="text-gray-400 hover:text-gray-600"
               >
-                <XCircle className="h-6 w-6" />
+                <XCircle className="h-4 w-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-6">
-              <div className="space-y-3">
+            <form onSubmit={handleSubmit} className="p-3">
+              <div className="space-y-2">
                 {/* Location Information */}
                 <div className="bg-gray-50 rounded-lg p-3">
-                  <h3 className="text-sm font-semibold text-gray-900 mb-3">Location Information</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Location Information</h3>
                   <div className="grid grid-cols-2 gap-2">
                     <div className="col-span-2">
                       <label className="block text-sm font-medium text-gray-700 mb-1">Location Name *</label>
@@ -571,7 +559,7 @@ export default function Page() {
                         required
                         value={formData.locationName}
                         onChange={(e) => setFormData({ ...formData, locationName: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="e.g., Mumbai, Maharashtra or Singapore"
                       />
                     </div>
@@ -581,7 +569,7 @@ export default function Page() {
                         required
                         value={formData.locationType}
                         onChange={(e) => setFormData({ ...formData, locationType: e.target.value as 'domestic' | 'international' })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="domestic">Domestic</option>
                         <option value="international">International</option>
@@ -594,7 +582,7 @@ export default function Page() {
                         required
                         value={formData.country}
                         onChange={(e) => setFormData({ ...formData, country: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="e.g., India, Singapore"
                       />
                     </div>
@@ -606,7 +594,7 @@ export default function Page() {
                             type="text"
                             value={formData.state}
                             onChange={(e) => setFormData({ ...formData, state: e.target.value })}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                             placeholder="e.g., Maharashtra"
                           />
                         </div>
@@ -616,7 +604,7 @@ export default function Page() {
                             type="text"
                             value={formData.city}
                             onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                             placeholder="e.g., Mumbai"
                           />
                         </div>
@@ -628,7 +616,7 @@ export default function Page() {
                         required
                         value={formData.currency}
                         onChange={(e) => setFormData({ ...formData, currency: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="INR">INR - Indian Rupee</option>
                         <option value="USD">USD - US Dollar</option>
@@ -645,7 +633,7 @@ export default function Page() {
 
                 {/* Rate Components */}
                 <div className="bg-blue-50 rounded-lg p-3">
-                  <h3 className="text-sm font-semibold text-gray-900 mb-3">Rate Components (Per Day)</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Rate Components (Per Day)</h3>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Accommodation Rate *</label>
@@ -656,7 +644,7 @@ export default function Page() {
                         step="0.01"
                         value={formData.accommodationRate}
                         onChange={(e) => setFormData({ ...formData, accommodationRate: parseFloat(e.target.value) || 0 })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="0.00"
                       />
                     </div>
@@ -669,7 +657,7 @@ export default function Page() {
                         step="0.01"
                         value={formData.mealsRate}
                         onChange={(e) => setFormData({ ...formData, mealsRate: parseFloat(e.target.value) || 0 })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="0.00"
                       />
                     </div>
@@ -682,7 +670,7 @@ export default function Page() {
                         step="0.01"
                         value={formData.incidentalsRate}
                         onChange={(e) => setFormData({ ...formData, incidentalsRate: parseFloat(e.target.value) || 0 })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="0.00"
                       />
                       <p className="text-xs text-gray-500 mt-1">Tips, laundry, phone calls, etc.</p>
@@ -696,16 +684,16 @@ export default function Page() {
                         step="0.01"
                         value={formData.transportRate}
                         onChange={(e) => setFormData({ ...formData, transportRate: parseFloat(e.target.value) || 0 })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="0.00"
                       />
                       <p className="text-xs text-gray-500 mt-1">Taxi, metro, bus, etc.</p>
                     </div>
                   </div>
-                  <div className="mt-4 p-3 bg-white rounded-lg border border-blue-300">
+                  <div className="mt-3 p-3 bg-white rounded-lg border border-gray-200">
                     <div className="flex justify-between items-center">
                       <span className="font-semibold text-gray-900">Total Daily Rate:</span>
-                      <span className="text-xl font-bold text-blue-600">
+                      <span className="text-xl font-semibold text-gray-900">
                         {formData.currency} {getTotalRate().toLocaleString()}
                       </span>
                     </div>
@@ -714,7 +702,7 @@ export default function Page() {
 
                 {/* Effective Dates */}
                 <div className="bg-yellow-50 rounded-lg p-3">
-                  <h3 className="text-sm font-semibold text-gray-900 mb-3">Effective Period</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Effective Period</h3>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Effective From *</label>
@@ -723,7 +711,7 @@ export default function Page() {
                         required
                         value={formData.effectiveFrom}
                         onChange={(e) => setFormData({ ...formData, effectiveFrom: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -732,7 +720,7 @@ export default function Page() {
                         type="date"
                         value={formData.effectiveTo}
                         onChange={(e) => setFormData({ ...formData, effectiveTo: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                       <p className="text-xs text-gray-500 mt-1">Leave empty for indefinite period</p>
                     </div>
@@ -741,7 +729,7 @@ export default function Page() {
 
                 {/* Status and Notes */}
                 <div className="bg-gray-50 rounded-lg p-3">
-                  <h3 className="text-sm font-semibold text-gray-900 mb-3">Additional Information</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Additional Information</h3>
                   <div className="space-y-2">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Status *</label>
@@ -749,7 +737,7 @@ export default function Page() {
                         required
                         value={formData.status}
                         onChange={(e) => setFormData({ ...formData, status: e.target.value as 'active' | 'inactive' })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="active">Active</option>
                         <option value="inactive">Inactive</option>
@@ -761,7 +749,7 @@ export default function Page() {
                         value={formData.notes}
                         onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                         rows={3}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Additional notes about this rate (e.g., city tier, special conditions)"
                       />
                     </div>
@@ -769,8 +757,9 @@ export default function Page() {
                 </div>
 
                 {/* Form Actions */}
-                <div className="flex gap-3 pt-4 border-t border-gray-200">
-                  <button
+                <div className="flex gap-3 pt-3 border-t border-gray-200">
+                  <Button
+                    variant="outline"
                     type="button"
                     onClick={() => {
                       setShowAddModal(false);
@@ -778,17 +767,17 @@ export default function Page() {
                       resetForm();
                       setSelectedRate(null);
                     }}
-                    className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium"
+                    className="flex-1"
                   >
                     Cancel
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="submit"
                     disabled={isSaving}
-                    className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium disabled:opacity-60"
+                    className="flex-1"
                   >
                     {isSaving ? 'Saving…' : showEditModal ? 'Update Rate' : 'Add Rate'}
-                  </button>
+                  </Button>
                 </div>
               </div>
             </form>
@@ -798,16 +787,16 @@ export default function Page() {
 
       {/* Delete Confirmation Modal */}
       {showDeleteModal && selectedRate && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg shadow-xl max-w-md w-full">
-            <div className="p-6 border-b border-gray-200">
-              <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-                <AlertCircle className="h-6 w-6 text-red-600" />
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg max-w-md w-full">
+            <div className="p-3 border-b border-gray-200">
+              <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
+                <AlertCircle className="h-4 w-4 text-red-600" />
                 Delete Per Diem Rate
               </h2>
             </div>
 
-            <div className="p-6 space-y-2">
+            <div className="p-3 space-y-2">
               <div className="bg-red-50 border border-red-200 rounded-lg p-3">
                 <p className="text-sm text-red-900">
                   Are you sure you want to delete this per diem rate?
@@ -823,20 +812,22 @@ export default function Page() {
                 This action cannot be undone. The rate will be permanently deleted from the system.
               </p>
 
-              <div className="flex gap-3 pt-4">
-                <button
+              <div className="flex gap-3 pt-3">
+                <Button
+                  variant="outline"
                   onClick={() => setShowDeleteModal(false)}
-                  className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium"
+                  className="flex-1"
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="destructive"
                   onClick={confirmDelete}
                   disabled={isSaving}
-                  className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium disabled:opacity-60"
+                  className="flex-1"
                 >
                   {isSaving ? 'Deleting…' : 'Delete Rate'}
-                </button>
+                </Button>
               </div>
             </div>
           </div>

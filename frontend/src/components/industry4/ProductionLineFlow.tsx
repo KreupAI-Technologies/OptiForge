@@ -1,18 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  Box,
-  ArrowRight,
-  CheckCircle,
-  AlertTriangle,
-  XCircle,
-  Package,
-  Truck,
-  Factory,
-  Cog,
-  ClipboardCheck,
-} from 'lucide-react';
+import { Box, ArrowRight, CheckCircle, XCircle, Package, Truck, Cog, ClipboardCheck } from 'lucide-react';
 
 // ============================================================================
 // Types
@@ -125,26 +114,26 @@ function AnimatedWorkItem({
   stationCount: number;
   containerWidth: number;
 }) {
-  const stationWidth = containerWidth / stationCount;
+  const stationWidth = containerWidth / (stationCount || 1);
   const basePosition = item.currentStation * stationWidth;
   const progressOffset = (item.progress / 100) * stationWidth;
   const position = basePosition + progressOffset - 20; // Center the item
 
   return (
     <div
-      className="absolute top-1/2 transform -translate-y-1/2 transition-all duration-300 ease-linear"
+      className="absolute top-1/2 -translate-y-1/2"
       style={{ left: `${position}px` }}
     >
       <div
-        className={`w-10 h-10 rounded-lg shadow-lg flex items-center justify-center ${
+        className={`w-10 h-10 rounded-lg flex items-center justify-center ${
           item.status === 'rejected' ? 'bg-red-500' :
           item.status === 'completed' ? 'bg-green-500' : item.color
         }`}
       >
-        <Box className="w-5 h-5 text-white" />
+        <Box className="w-4 h-4 text-white" />
       </div>
-      <div className="absolute -bottom-5 left-1/2 transform -translate-x-1/2 whitespace-nowrap">
-        <span className="text-[10px] text-gray-600 dark:text-gray-400 font-medium">
+      <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap">
+        <span className="text-xs text-gray-600 dark:text-gray-400 font-medium">
           {item.name}
         </span>
       </div>
@@ -176,11 +165,8 @@ function StationNode({
       {/* Station Node */}
       <button
         onClick={onClick}
-        className={`
-          relative w-24 h-24 rounded-xl border-2 ${status.borderColor}
-          ${typeConfig.bgColor} transition-all duration-300
-          hover:shadow-lg hover:scale-105 cursor-pointer
-        `}
+        className={`relative w-24 h-24 rounded-lg border-2 ${status.borderColor}
+          ${typeConfig.bgColor} cursor-pointer`}
       >
         {/* Status indicator */}
         <div className="absolute -top-1 -right-1">
@@ -196,7 +182,7 @@ function StationNode({
         <div className="flex flex-col items-center justify-center h-full">
           <Icon className={`w-8 h-8 ${typeConfig.color}`} />
           {station.status === 'active' && station.currentItem && (
-            <div className="absolute -bottom-0 left-1/2 transform -translate-x-1/2">
+            <div className="absolute -bottom-0 left-1/2 -translate-x-1/2">
               <Cog className="w-4 h-4 text-gray-400 animate-spin" />
             </div>
           )}
@@ -233,11 +219,11 @@ function ConnectorArrow({ isActive }: { isActive: boolean }) {
         {/* Animated flow particles */}
         {isActive && (
           <>
-            <div className="absolute top-1/2 transform -translate-y-1/2 w-2 h-2 bg-green-500 rounded-full animate-flow-1" />
-            <div className="absolute top-1/2 transform -translate-y-1/2 w-2 h-2 bg-green-500 rounded-full animate-flow-2" />
+            <div className="absolute top-1/2 -translate-y-1/2 w-2 h-2 bg-green-500 rounded-full animate-flow-1" />
+            <div className="absolute top-1/2 -translate-y-1/2 w-2 h-2 bg-green-500 rounded-full animate-flow-2" />
           </>
         )}
-        <ArrowRight className={`absolute -right-2 top-1/2 transform -translate-y-1/2 w-4 h-4 ${isActive ? 'text-green-500' : 'text-gray-400'}`} />
+        <ArrowRight className={`absolute -right-2 top-1/2 -translate-y-1/2 w-4 h-4 ${isActive ? 'text-green-500' : 'text-gray-400'}`} />
       </div>
     </div>
   );
@@ -266,27 +252,24 @@ export function ProductionLineFlow({ flow, loading = false, onStationClick }: Pr
   }, []);
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+    <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
       {/* Header */}
-      <div className="px-3 py-2 bg-gradient-to-r from-orange-600 to-red-600 text-white">
+      <div className="px-3 py-2 bg-white border-b border-gray-200 text-gray-900">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Factory className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-lg font-semibold">Production Line Flow</h2>
-              <p className="text-sm text-orange-100">{flow.line?.name ?? 'No line selected'} · open work orders by station</p>
+              <h2 className="text-base font-semibold">Production Line Flow</h2>
+              <p className="text-sm text-gray-600">{flow.line?.name ?? 'No line selected'} · open work orders by station</p>
             </div>
           </div>
 
           <div className="flex items-center gap-2 text-sm">
             <div className="flex items-center gap-1.5" title="Produced on open work orders">
-              <CheckCircle className="w-4 h-4 text-green-300" />
+              <CheckCircle className="w-4 h-4 text-gray-600" />
               <span>{(flow.produced ?? 0).toLocaleString()} / {(flow.planned ?? 0).toLocaleString()}</span>
             </div>
             <div className="flex items-center gap-1.5" title="Rejected on open work orders">
-              <XCircle className="w-4 h-4 text-red-300" />
+              <XCircle className="w-4 h-4 text-gray-600" />
               <span>{(flow.rejected ?? 0).toLocaleString()}</span>
             </div>
           </div>
@@ -294,7 +277,7 @@ export function ProductionLineFlow({ flow, loading = false, onStationClick }: Pr
       </div>
 
       {stations.length === 0 && (
-        <div className="p-6 text-sm text-gray-500 dark:text-gray-400">
+        <div className="p-3 text-sm text-gray-500 dark:text-gray-400">
           {loading
             ? 'Loading production lines…'
             : flow.line
@@ -306,11 +289,11 @@ export function ProductionLineFlow({ flow, loading = false, onStationClick }: Pr
       {stations.length > 0 && (
       <>
       {/* Production Line Visualization */}
-      <div className="p-6">
+      <div className="p-3">
         {/* Stations */}
         <div
           ref={containerRef}
-          className="relative flex items-center justify-between mb-8"
+          className="relative flex items-center justify-between mb-2"
         >
           {stations.map((station, index) => (
             <React.Fragment key={station.id}>
@@ -331,10 +314,10 @@ export function ProductionLineFlow({ flow, loading = false, onStationClick }: Pr
         <div className="relative h-16 bg-gray-100 dark:bg-gray-700 rounded-lg overflow-hidden">
           {/* Track */}
           <div className="absolute inset-0 flex items-center">
-            <div className="w-full h-2 bg-gray-200 dark:bg-gray-600 mx-4 rounded-full">
+            <div className="w-full h-2 bg-gray-200 dark:bg-gray-600 mx-3 rounded-full">
               {/* Flow animation */}
               <div className="h-full w-full overflow-hidden">
-                <div className="h-full bg-gradient-to-r from-transparent via-blue-400/30 to-transparent animate-flow-track" />
+                <div className="h-full animate-flow-track" />
               </div>
             </div>
           </div>
@@ -351,7 +334,7 @@ export function ProductionLineFlow({ flow, loading = false, onStationClick }: Pr
         </div>
 
         {/* Legend */}
-        <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+        <div className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
           <div className="flex flex-wrap items-center justify-center gap-3 text-sm">
             {(Object.keys(statusConfig) as StationStatus[]).map(status => (
               <div key={status} className="flex items-center gap-2">

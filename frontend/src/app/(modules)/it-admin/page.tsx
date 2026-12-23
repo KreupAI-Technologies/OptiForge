@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { timeText } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -149,14 +150,14 @@ export default function ITAdminDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-900">IT Administration</h1>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">IT Administration</h1>
         <p className="text-sm text-gray-500 mt-1">System overview and management dashboard</p>
       </div>
 
       {/* System Overview Stats: each figure links to the screen it comes from */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2 mb-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2 mb-2">
         <StatTile icon={Users} label="Users" value={stats.users?.total} href="/it-admin/users" onGo={router.push} />
         <StatTile icon={CheckCircle} label="Active users" value={stats.users?.active} href="/it-admin/users/active" onGo={router.push} />
         <StatTile icon={Network} label="Signed in now" value={stats.sessions?.activeSessions} href="/it-admin/security/sessions" onGo={router.push} />
@@ -179,17 +180,17 @@ export default function ITAdminDashboard() {
       </div>
 
       {/* Resource usage of this server, from its latest telemetry sample */}
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-2 mb-3">
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-2 mb-2">
         <UsageCard icon={HardDrive} label="Disk" pct={stats.current?.latest?.diskPct} />
         <UsageCard icon={Cpu} label="CPU" pct={stats.current?.latest?.cpuPct} />
         <UsageCard icon={Activity} label="Memory" pct={stats.current?.latest?.memPct} />
-        <div className="bg-white rounded-xl border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
-              <TrendingUp className="w-5 h-5 text-gray-700" />
+              <TrendingUp className="w-4 h-4 text-gray-700" />
               <h3 className="font-semibold text-gray-900">Response time (p95)</h3>
             </div>
-            <span className="text-2xl font-bold text-gray-900">
+            <span className="text-xl font-semibold text-gray-900">
               {stats.current?.latest?.p95Ms != null ? `${Math.round(stats.current.latest.p95Ms)} ms` : '—'}
             </span>
           </div>
@@ -201,19 +202,19 @@ export default function ITAdminDashboard() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 mb-3">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2 mb-2">
         {/* Quick Actions */}
-        <div className="bg-white rounded-xl border border-gray-200 p-3">
-          <h2 className="text-lg font-bold text-gray-900 mb-2">Quick Actions</h2>
-          <div className="grid grid-cols-2 gap-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Quick Actions</h2>
+          <div className="grid grid-cols-2 gap-2">
             {quickActions.map((action, idx) => (
               <button
                 key={idx}
                 onClick={() => router.push(action.link)}
-                className="flex flex-col items-center justify-center gap-2 p-3 rounded-lg border-2 border-gray-200 hover:border-blue-500 hover:bg-blue-50 transition-all"
+                className="flex flex-col items-center justify-center gap-2 p-3 rounded-lg border-2 border-gray-200 hover:border-blue-500 hover:bg-blue-50"
               >
                 <div className={`${action.color} p-3 rounded-lg`}>
-                  <action.icon className="w-6 h-6 text-white" />
+                  <action.icon className="w-4 h-4 text-white" />
                 </div>
                 <span className="text-xs font-medium text-gray-700 text-center">{action.title}</span>
               </button>
@@ -222,15 +223,15 @@ export default function ITAdminDashboard() {
         </div>
 
         {/* System Health */}
-        <div className="bg-white rounded-xl border border-gray-200 p-3">
-          <h2 className="text-lg font-bold text-gray-900 mb-2">System Health</h2>
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h2 className="text-base font-semibold text-gray-900 mb-2">System Health</h2>
           {!health && <p className="text-xs text-gray-400 mb-2">Checking...</p>}
           {health && (
             <p className="text-xs text-gray-400 mb-2">
               Checked {timeText(health.checkedAt)}
             </p>
           )}
-          <div className="space-y-3">
+          <div className="space-y-2">
             {systemHealth.map((system, idx) => (
               <div key={idx} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                 <div className="flex-1">
@@ -238,7 +239,7 @@ export default function ITAdminDashboard() {
                   <p className="text-xs text-gray-500 mt-0.5">{system.detail}</p>
                 </div>
                 <div className="text-right">
-                  <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium border ${getHealthColor(system.status)}`}>
+                  <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium border ${getHealthColor(system.status)}`}>
                     {system.status}
                   </span>
                 </div>
@@ -248,8 +249,8 @@ export default function ITAdminDashboard() {
         </div>
 
         {/* Recent Activities */}
-        <div className="bg-white rounded-xl border border-gray-200 p-3">
-          <h2 className="text-lg font-bold text-gray-900 mb-2">Recent Activities</h2>
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Recent Activities</h2>
           {isLoadingActivities && (
             <p className="text-xs text-gray-400 mb-2">Loading activities...</p>
           )}
@@ -259,7 +260,7 @@ export default function ITAdminDashboard() {
           {!isLoadingActivities && !activitiesError && recentActivities.length === 0 && (
             <p className="text-sm text-gray-500">No activity recorded yet.</p>
           )}
-          <div className="space-y-3">
+          <div className="space-y-2">
             {recentActivities.map((activity, idx) => (
               <div key={idx} className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
                 <div className="mt-0.5">
@@ -277,42 +278,41 @@ export default function ITAdminDashboard() {
       </div>
 
       {/* User Management Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <div className="bg-white rounded-xl border border-gray-200 p-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
-            <h2 className="text-lg font-bold text-gray-900">User Management</h2>
-            <button
+            <h2 className="text-base font-semibold text-gray-900">User Management</h2>
+            <Button
               onClick={() => router.push('/it-admin/users/create')}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium"
             >
               Create User
-            </button>
+            </Button>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <button
               onClick={() => router.push('/it-admin/users/active')}
-              className="p-4 border-2 border-gray-200 rounded-lg hover:border-green-500 hover:bg-green-50 transition-all text-left"
+              className="p-4 border-2 border-gray-200 rounded-lg hover:border-green-500 hover:bg-green-50 text-left"
             >
-              <p className="text-3xl font-bold text-green-600 mb-1">{show(stats.users?.active)}</p>
+              <p className="text-xl font-semibold text-green-600 mb-1">{show(stats.users?.active)}</p>
               <p className="text-sm text-gray-600">Active Users</p>
             </button>
             <button
               onClick={() => router.push('/it-admin/users/inactive')}
-              className="p-4 border-2 border-gray-200 rounded-lg hover:border-red-500 hover:bg-red-50 transition-all text-left"
+              className="p-4 border-2 border-gray-200 rounded-lg hover:border-red-500 hover:bg-red-50 text-left"
             >
-              <p className="text-3xl font-bold text-red-600 mb-1">{show(stats.users?.inactive)}</p>
+              <p className="text-xl font-semibold text-red-600 mb-1">{show(stats.users?.inactive)}</p>
               <p className="text-sm text-gray-600">Inactive Users</p>
             </button>
             <button
               onClick={() => router.push('/it-admin/users')}
-              className="p-4 border-2 border-gray-200 rounded-lg hover:border-purple-500 hover:bg-purple-50 transition-all text-left"
+              className="p-4 border-2 border-gray-200 rounded-lg hover:border-purple-500 hover:bg-purple-50 text-left"
             >
-              <p className="text-3xl font-bold text-purple-600 mb-1">{show(stats.users?.pending)}</p>
+              <p className="text-xl font-semibold text-gray-900 mb-1">{show(stats.users?.pending)}</p>
               <p className="text-sm text-gray-600">Pending activation</p>
             </button>
             <button
               onClick={() => router.push('/it-admin/users/bulk')}
-              className="p-4 border-2 border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-all text-left"
+              className="p-4 border-2 border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 text-left"
             >
               <p className="text-sm font-medium text-blue-600 mb-1">Bulk Operations</p>
               <p className="text-xs text-gray-600">Import/Export Users</p>
@@ -320,8 +320,8 @@ export default function ITAdminDashboard() {
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 p-3">
-          <h2 className="text-lg font-bold text-gray-900 mb-2">Last 24 hours</h2>
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Last 24 hours</h2>
           <div className="space-y-2">
             <SummaryRow label="New security alerts" value={stats.alerts?.last24h} icon={AlertTriangle} />
             <SummaryRow label="New errors" value={stats.errors?.new24h} icon={Activity} />
@@ -396,11 +396,11 @@ function StatTile({
   return (
     <button
       onClick={() => onGo(href)}
-      className="bg-white border border-gray-200 rounded-xl p-3 text-left hover:border-blue-400 hover:bg-blue-50 transition-all"
+      className="bg-white border border-gray-200 rounded-lg p-3 text-left hover:border-blue-400 hover:bg-blue-50"
     >
       <div className="flex items-center justify-between mb-2">
         <I className="w-6 h-6 text-gray-500" />
-        <span className="text-3xl font-bold text-gray-900">{show(value)}</span>
+        <span className="text-xl font-semibold text-gray-900">{show(value)}</span>
       </div>
       <p className="text-sm font-medium text-gray-700">{label}</p>
     </button>
@@ -410,13 +410,13 @@ function StatTile({
 function UsageCard({ icon: I, label, pct }: { icon: Icon; label: string; pct: number | null | undefined }) {
   const v = pct == null ? null : Math.max(0, Math.min(100, Math.round(pct)));
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-3">
+    <div className="bg-white rounded-lg border border-gray-200 p-3">
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
           <I className="w-5 h-5 text-gray-700" />
           <h3 className="font-semibold text-gray-900">{label}</h3>
         </div>
-        <span className="text-2xl font-bold text-gray-900">{v == null ? '—' : `${v}%`}</span>
+        <span className="text-xl font-semibold text-gray-900">{v == null ? '—' : `${v}%`}</span>
       </div>
       <div className="w-full bg-gray-200 rounded-full h-3">
         <div className="bg-blue-600 h-3 rounded-full" style={{ width: `${v ?? 0}%` }} />
@@ -431,7 +431,7 @@ function SummaryRow({ label, value, icon: I }: { label: string; value: number | 
     <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
       <div>
         <p className="text-sm text-gray-600">{label}</p>
-        <p className="text-2xl font-bold text-gray-900">{show(value)}</p>
+        <p className="text-xl font-semibold text-gray-900">{show(value)}</p>
       </div>
       <I className="w-8 h-8 text-gray-500" />
     </div>

@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
@@ -195,14 +197,14 @@ export default function GSTManagementPage() {
 
   const getTypeBadge = (type: string) => {
     const colors = {
-      Sale: 'bg-green-500/20 text-green-400',
-      Purchase: 'bg-blue-500/20 text-blue-400',
-      'Sales Return': 'bg-red-500/20 text-red-400',
-      'Purchase Return': 'bg-orange-500/20 text-orange-400'
+      Sale: 'bg-green-50 text-green-700',
+      Purchase: 'bg-blue-50 text-blue-700',
+      'Sales Return': 'bg-red-50 text-red-700',
+      'Purchase Return': 'bg-orange-50 text-orange-700'
     };
 
     return (
-      <span className={`px-2 py-1 rounded-full text-xs font-medium ${colors[type as keyof typeof colors]}`}>
+      <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${colors[type as keyof typeof colors]}`}>
         {type}
       </span>
     );
@@ -210,10 +212,10 @@ export default function GSTManagementPage() {
 
   const getStatusBadge = (status: string) => {
     const styles = {
-      Draft: 'bg-gray-500/20 text-gray-400',
-      'Ready to File': 'bg-yellow-500/20 text-yellow-400',
-      Filed: 'bg-green-500/20 text-green-400',
-      Overdue: 'bg-red-500/20 text-red-400'
+      Draft: 'bg-gray-500/20 text-gray-600',
+      'Ready to File': 'bg-yellow-50 text-yellow-700',
+      Filed: 'bg-green-50 text-green-700',
+      Overdue: 'bg-red-50 text-red-700'
     };
     const icons = {
       Draft: Clock,
@@ -224,7 +226,7 @@ export default function GSTManagementPage() {
     const Icon = lookup(icons, status);
 
     return (
-      <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${styles[status as keyof typeof styles]}`}>
+      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${styles[status as keyof typeof styles]}`}>
         <Icon className="w-3 h-3" />
         {status}
       </span>
@@ -515,23 +517,23 @@ export default function GSTManagementPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-green-900 to-gray-900 p-3">
-      <div className="w-full space-y-3">
+    <div className="p-3 bg-white">
+      <div className="w-full space-y-2">
         {isLoading && (
-          <div className="rounded-lg border border-green-500/40 bg-green-500/10 px-4 py-3 text-sm text-green-200">
+          <div className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">
             Loading GST data…
           </div>
         )}
         {loadError && !isLoading && (
-          <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+          <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             {loadError}
           </div>
         )}
         {actionMessage && (
           <div
-            className={`rounded-lg border px-4 py-3 text-sm ${actionMessage.type === 'success'
-              ? 'border-green-500/40 bg-green-500/10 text-green-200'
-              : 'border-red-500/40 bg-red-500/10 text-red-200'
+            className={`rounded-lg border px-3 py-2 text-sm ${actionMessage.type === 'success'
+              ? 'border-green-200 bg-green-50 text-green-700'
+              : 'border-red-200 bg-red-50 text-red-700'
               }`}
           >
             {actionMessage.text}
@@ -540,169 +542,169 @@ export default function GSTManagementPage() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-white mb-2">GST Management</h1>
-            <p className="text-gray-400">Manage GST transactions and returns</p>
+            <h1 className="text-xl font-semibold text-gray-900 mb-2">GST Management</h1>
+            <p className="text-gray-600">Manage GST transactions and returns</p>
           </div>
           <div className="flex gap-3">
-            <button
+            <Button
               onClick={openImportModal}
               disabled={actionBusy}
-              className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               title="Import / record a GSTR-2A dataset (paste JSON rows)"
             >
-              <Upload className="w-4 h-4" />
+              <Upload />
               {actionBusy ? 'Working…' : 'Import GSTR-2A'}
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={openCreateRate}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
             >
-              <Plus className="w-4 h-4" />
+              <Plus />
               Add GST Rate
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={handleExportGST}
               disabled={isExporting}
-              className="flex items-center gap-2 px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <Download className="w-4 h-4" />
+              <Download />
               {isExporting ? 'Exporting...' : 'Export'}
-            </button>
+            </Button>
           </div>
         </div>
 
         {/* Statistics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-          <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-xl p-3 text-white shadow-lg">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <TrendingUp className="w-8 h-8 opacity-80" />
-              <FileText className="w-5 h-5" />
+              <TrendingUp className="w-4 h-4" />
+              <FileText className="w-4 h-4" />
             </div>
-            <div className="text-2xl font-bold mb-1">{formatCurrency(totalOutputTax)}</div>
-            <div className="text-green-100 text-sm">Output Tax (Sales)</div>
-            <div className="mt-2 text-xs text-green-100">GST collected</div>
+            <div className="text-xl font-semibold mb-1">{formatCurrency(totalOutputTax)}</div>
+            <div className="text-green-700 text-sm">Output Tax (Sales)</div>
+            <div className="mt-2 text-xs text-green-700">GST collected</div>
           </div>
 
-          <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-3 text-white shadow-lg">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <TrendingDown className="w-8 h-8 opacity-80" />
-              <FileText className="w-5 h-5" />
+              <TrendingDown className="w-4 h-4" />
+              <FileText className="w-4 h-4" />
             </div>
-            <div className="text-2xl font-bold mb-1">{formatCurrency(totalInputTax)}</div>
-            <div className="text-blue-100 text-sm">Input Tax (Purchases)</div>
-            <div className="mt-2 text-xs text-blue-100">GST paid</div>
+            <div className="text-xl font-semibold mb-1">{formatCurrency(totalInputTax)}</div>
+            <div className="text-blue-700 text-sm">Input Tax (Purchases)</div>
+            <div className="mt-2 text-xs text-blue-700">GST paid</div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl p-3 text-white shadow-lg">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <FileText className="w-8 h-8 opacity-80" />
-              {netGST >= 0 ? <TrendingUp className="w-5 h-5" /> : <TrendingDown className="w-5 h-5" />}
+              <FileText className="w-4 h-4" />
+              {netGST >= 0 ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
             </div>
-            <div className="text-2xl font-bold mb-1">{formatCurrency(netGST)}</div>
-            <div className="text-purple-100 text-sm">Net GST {netGST >= 0 ? 'Payable' : 'Refund'}</div>
-            <div className="mt-2 text-xs text-purple-100">For current period</div>
+            <div className="text-xl font-semibold mb-1">{formatCurrency(netGST)}</div>
+            <div className="text-purple-700 text-sm">Net GST {netGST >= 0 ? 'Payable' : 'Refund'}</div>
+            <div className="mt-2 text-xs text-purple-700">For current period</div>
           </div>
 
-          <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl p-3 text-white shadow-lg">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <AlertCircle className="w-8 h-8 opacity-80" />
-              <Clock className="w-5 h-5" />
+              <AlertCircle className="w-4 h-4" />
+              <Clock className="w-4 h-4" />
             </div>
-            <div className="text-2xl font-bold mb-1">{pendingReturns}</div>
-            <div className="text-orange-100 text-sm">Pending Returns</div>
-            <div className="mt-2 text-xs text-orange-100">To be filed</div>
+            <div className="text-xl font-semibold mb-1">{pendingReturns}</div>
+            <div className="text-orange-700 text-sm">Pending Returns</div>
+            <div className="mt-2 text-xs text-orange-700">To be filed</div>
           </div>
         </div>
 
         {/* GST Rate Configuration (real tax-master rows) */}
-        <div className="bg-gray-800/50 backdrop-blur-sm rounded-xl border border-gray-700 overflow-hidden">
-          <div className="flex items-center justify-between px-6 py-3 border-b border-gray-700">
+        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+          <div className="flex items-center justify-between px-3 py-2 border-b border-gray-200">
             <div>
-              <h2 className="text-lg font-semibold text-white">GST Rate Configuration</h2>
-              <p className="text-xs text-gray-400">GST tax-rate masters used across the system</p>
+              <h2 className="text-base font-semibold text-gray-900">GST Rate Configuration</h2>
+              <p className="text-xs text-gray-600">GST tax-rate masters used across the system</p>
             </div>
-            <button
+            <Button
+              size="sm"
               onClick={openCreateRate}
-              className="flex items-center gap-2 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm transition-colors"
             >
-              <Plus className="w-4 h-4" />
+              <Plus />
               Add GST Rate
-            </button>
+            </Button>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-900/50">
+            <DataGrid search={false}>
+              <thead>
                 <tr>
-                  <th className="px-3 py-2 text-left text-sm font-semibold text-gray-300">Name</th>
-                  <th className="px-3 py-2 text-left text-sm font-semibold text-gray-300">Code</th>
-                  <th className="px-3 py-2 text-left text-sm font-semibold text-gray-300">Category</th>
-                  <th className="px-3 py-2 text-right text-sm font-semibold text-gray-300">Rate (%)</th>
-                  <th className="px-3 py-2 text-center text-sm font-semibold text-gray-300">Active</th>
-                  <th className="px-3 py-2 text-center text-sm font-semibold text-gray-300">Actions</th>
+                  <th>Name</th>
+                  <th>Code</th>
+                  <th>Category</th>
+                  <th className="text-right">Rate (%)</th>
+                  <th className="text-center">Active</th>
+                  <th className="text-center">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {gstRates.length === 0 && !isLoading && !loadError && (
                   <tr>
-                    <td colSpan={6} className="px-3 py-6 text-center text-sm text-gray-400">
+                    <td colSpan={6} className="text-center text-gray-600">
                       No GST rates configured yet. Click &quot;Add GST Rate&quot; to create one.
                     </td>
                   </tr>
                 )}
                 {gstRates.map((row, i) => (
-                  <tr key={row.id ?? `rate-${i}`} className="border-b border-gray-700 hover:bg-gray-800/50 transition-colors">
-                    <td className="px-3 py-2 text-white text-sm">{row.taxName ?? '-'}</td>
-                    <td className="px-3 py-2 text-gray-300 text-sm font-mono">{row.taxCode ?? '-'}</td>
-                    <td className="px-3 py-2 text-gray-300 text-sm">{row.taxCategory ?? row.taxType ?? '-'}</td>
-                    <td className="px-3 py-2 text-right text-white text-sm">{Number(row.taxRate ?? 0)}</td>
-                    <td className="px-3 py-2 text-center">
+                  <tr key={row.id ?? `rate-${i}`}>
+                    <td className="text-gray-900">{row.taxName ?? '-'}</td>
+                    <td className="text-gray-700 font-mono">{row.taxCode ?? '-'}</td>
+                    <td className="text-gray-700">{row.taxCategory ?? row.taxType ?? '-'}</td>
+                    <td className="text-right text-gray-900">{Number(row.taxRate ?? 0)}</td>
+                    <td className="text-center">
                       {row.isActive ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-1 bg-green-500/20 text-green-400 rounded-full text-xs">
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-green-50 text-green-700 rounded text-xs">
                           <CheckCircle className="w-3 h-3" /> Active
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-1 bg-gray-500/20 text-gray-400 rounded-full text-xs">
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-gray-500/20 text-gray-600 rounded text-xs">
                           Inactive
                         </span>
                       )}
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <div className="flex items-center justify-center gap-2">
-                        <button
+                        <Button
+                          variant="outline"
+                          size="sm"
                           onClick={() => openEditRate(row)}
-                          className="px-2 py-1 text-xs bg-gray-700 hover:bg-gray-600 text-white rounded transition-colors"
                           title="Edit GST rate"
                         >
                           Edit
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="destructive"
+                          size="sm"
                           onClick={() => handleDeleteRate(row)}
-                          className="px-2 py-1 text-xs bg-red-600/80 hover:bg-red-600 text-white rounded transition-colors"
                           title="Delete GST rate"
                         >
                           Delete
-                        </button>
+                        </Button>
                       </div>
                     </td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         </div>
 
         {/* Tabs */}
-        <div className="bg-gray-800/50 backdrop-blur-sm rounded-xl border border-gray-700 overflow-hidden">
-          <div className="flex border-b border-gray-700">
+        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+          <div className="flex border-b border-gray-200">
             <button
               onClick={() => setActiveTab('transactions')}
               className={`flex-1 px-3 py-2 font-medium transition-colors ${activeTab === 'transactions'
                   ? 'bg-green-600 text-white'
-                  : 'text-gray-400 hover:text-white hover:bg-gray-700/50'
+                  : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
                 }`}
             >
               <div className="flex items-center justify-center gap-2">
-                <FileText className="w-5 h-5" />
+                <FileText className="w-4 h-4" />
                 GST Transactions ({filteredTransactions.length})
               </div>
             </button>
@@ -710,11 +712,11 @@ export default function GSTManagementPage() {
               onClick={() => setActiveTab('returns')}
               className={`flex-1 px-3 py-2 font-medium transition-colors ${activeTab === 'returns'
                   ? 'bg-green-600 text-white'
-                  : 'text-gray-400 hover:text-white hover:bg-gray-700/50'
+                  : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
                 }`}
             >
               <div className="flex items-center justify-center gap-2">
-                <Calendar className="w-5 h-5" />
+                <Calendar className="w-4 h-4" />
                 GST Returns ({gstReturns.length})
               </div>
             </button>
@@ -724,27 +726,27 @@ export default function GSTManagementPage() {
           {activeTab === 'transactions' && (
             <>
               {/* Filters */}
-              <div className="p-6 border-b border-gray-700">
+              <div className="p-3 border-b border-gray-200">
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="flex-1 min-w-[300px]">
                     <div className="relative">
-                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 w-4 h-4" />
                       <input
                         type="text"
                         placeholder="Search by invoice, party name, or GSTIN..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500"
+                        className="h-8 w-full pl-8 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <Filter className="w-5 h-5 text-gray-400" />
+                    <Filter className="w-4 h-4 text-gray-600" />
                     <select
                       value={typeFilter}
                       onChange={(e) => setTypeFilter(e.target.value)}
-                      className="px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                      className="h-8 rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="all">All Types</option>
                       <option value="Sale">Sale</option>
@@ -755,11 +757,11 @@ export default function GSTManagementPage() {
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <Calendar className="w-5 h-5 text-gray-400" />
+                    <Calendar className="w-4 h-4 text-gray-600" />
                     <select
                       value={periodFilter}
                       onChange={(e) => setPeriodFilter(e.target.value)}
-                      className="px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                      className="h-8 rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="2025-01">January 2025</option>
                       <option value="2024-12">December 2024</option>
@@ -771,24 +773,24 @@ export default function GSTManagementPage() {
 
               {/* Transactions Table */}
               <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead className="bg-gray-900/50">
+                <DataGrid search={false}>
+                  <thead>
                     <tr>
-                      <th className="px-3 py-2 text-left text-sm font-semibold text-gray-300">Date</th>
-                      <th className="px-3 py-2 text-left text-sm font-semibold text-gray-300">Invoice</th>
-                      <th className="px-3 py-2 text-left text-sm font-semibold text-gray-300">Party Details</th>
-                      <th className="px-3 py-2 text-left text-sm font-semibold text-gray-300">Type</th>
-                      <th className="px-3 py-2 text-right text-sm font-semibold text-gray-300">Taxable Amount</th>
-                      <th className="px-3 py-2 text-right text-sm font-semibold text-gray-300">GST Amount</th>
-                      <th className="px-3 py-2 text-right text-sm font-semibold text-gray-300">Total Amount</th>
-                      <th className="px-3 py-2 text-center text-sm font-semibold text-gray-300">Status</th>
-                      <th className="px-3 py-2 text-center text-sm font-semibold text-gray-300">Actions</th>
+                      <th>Date</th>
+                      <th>Invoice</th>
+                      <th>Party Details</th>
+                      <th>Type</th>
+                      <th className="text-right">Taxable Amount</th>
+                      <th className="text-right">GST Amount</th>
+                      <th className="text-right">Total Amount</th>
+                      <th className="text-center">Status</th>
+                      <th className="text-center">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filteredTransactions.length === 0 && (
                       <tr>
-                        <td colSpan={9} className="px-3 py-6 text-center text-sm text-gray-400">
+                        <td colSpan={9} className="text-center text-gray-600">
                           {isLoading
                             ? 'Loading…'
                             : loadError
@@ -798,64 +800,66 @@ export default function GSTManagementPage() {
                       </tr>
                     )}
                     {filteredTransactions.map((txn) => (
-                      <tr key={txn.id} className="border-b border-gray-700 hover:bg-gray-800/50 transition-colors">
-                        <td className="px-3 py-2 text-white text-sm">
+                      <tr key={txn.id}>
+                        <td className="text-gray-900">
                           {dateText(txn.date)}
                         </td>
-                        <td className="px-3 py-2">
-                          <div className="font-medium text-white text-sm">{txn.invoiceNumber}</div>
-                          <div className="text-xs text-gray-400">HSN: {txn.hsn || 'N/A'}</div>
+                        <td>
+                          <div className="font-medium text-gray-900">{txn.invoiceNumber}</div>
+                          <div className="text-xs text-gray-600">HSN: {txn.hsn || 'N/A'}</div>
                         </td>
-                        <td className="px-3 py-2">
-                          <div className="text-white text-sm">{txn.partyName}</div>
-                          <div className="text-xs text-gray-400 font-mono">{txn.gstin}</div>
+                        <td>
+                          <div className="text-gray-900">{txn.partyName}</div>
+                          <div className="text-xs text-gray-600 font-mono">{txn.gstin}</div>
                           <div className="text-xs text-gray-500">{txn.placeOfSupply}</div>
                         </td>
-                        <td className="px-3 py-2">
+                        <td>
                           {getTypeBadge(txn.transactionType)}
                         </td>
-                        <td className="px-3 py-2 text-right text-white font-medium">
+                        <td className="text-right text-gray-900 font-medium">
                           {txn.taxableAmount < 0 && '('}{formatCurrency(txn.taxableAmount)}{txn.taxableAmount < 0 && ')'}
                         </td>
-                        <td className="px-3 py-2 text-right">
-                          <div className="text-green-400 font-medium">
+                        <td className="text-right">
+                          <div className="text-green-700 font-medium">
                             {txn.totalTax < 0 && '('}{formatCurrency(txn.totalTax)}{txn.totalTax < 0 && ')'}
                           </div>
-                          <div className="text-xs text-gray-400 mt-1">
+                          <div className="text-xs text-gray-600 mt-1">
                             {txn.gstRate}% ({txn.igst > 0 ? 'IGST' : 'CGST+SGST'})
                           </div>
                         </td>
-                        <td className="px-3 py-2 text-right text-white font-medium">
+                        <td className="text-right text-gray-900 font-medium">
                           {txn.totalAmount < 0 && '('}{formatCurrency(txn.totalAmount)}{txn.totalAmount < 0 && ')'}
                         </td>
-                        <td className="px-3 py-2 text-center">
+                        <td className="text-center">
                           {txn.filed ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-1 bg-green-500/20 text-green-400 rounded-full text-xs">
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-green-50 text-green-700 rounded text-xs">
                               <CheckCircle className="w-3 h-3" />
                               Filed
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-2 py-1 bg-yellow-500/20 text-yellow-400 rounded-full text-xs">
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-yellow-50 text-yellow-700 rounded text-xs">
                               <Clock className="w-3 h-3" />
                               Pending
                             </span>
                           )}
                         </td>
-                        <td className="px-3 py-2">
+                        <td>
                           <div className="flex items-center justify-center gap-2">
-                            <button
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={() => handleViewTransaction(txn)}
-                              className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
+                              className="h-7 w-7"
                               title="View transaction details"
                             >
-                              <Eye className="w-4 h-4 text-blue-400" />
-                            </button>
+                              <Eye />
+                            </Button>
                           </div>
                         </td>
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
             </>
           )}
@@ -863,24 +867,24 @@ export default function GSTManagementPage() {
           {/* Returns Tab */}
           {activeTab === 'returns' && (
             <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-900/50">
+              <DataGrid search={false}>
+                <thead>
                   <tr>
-                    <th className="px-3 py-2 text-left text-sm font-semibold text-gray-300">Return Type</th>
-                    <th className="px-3 py-2 text-left text-sm font-semibold text-gray-300">Period</th>
-                    <th className="px-3 py-2 text-left text-sm font-semibold text-gray-300">Due Date</th>
-                    <th className="px-3 py-2 text-right text-sm font-semibold text-gray-300">Total Sales</th>
-                    <th className="px-3 py-2 text-right text-sm font-semibold text-gray-300">Output Tax</th>
-                    <th className="px-3 py-2 text-right text-sm font-semibold text-gray-300">Input Tax</th>
-                    <th className="px-3 py-2 text-right text-sm font-semibold text-gray-300">Net Tax</th>
-                    <th className="px-3 py-2 text-center text-sm font-semibold text-gray-300">Status</th>
-                    <th className="px-3 py-2 text-center text-sm font-semibold text-gray-300">Actions</th>
+                    <th>Return Type</th>
+                    <th>Period</th>
+                    <th>Due Date</th>
+                    <th className="text-right">Total Sales</th>
+                    <th className="text-right">Output Tax</th>
+                    <th className="text-right">Input Tax</th>
+                    <th className="text-right">Net Tax</th>
+                    <th className="text-center">Status</th>
+                    <th className="text-center">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {gstReturns.length === 0 && (
                     <tr>
-                      <td colSpan={9} className="px-3 py-6 text-center text-sm text-gray-400">
+                      <td colSpan={9} className="text-center text-gray-600">
                         {isLoading
                           ? 'Loading…'
                           : loadError
@@ -890,68 +894,74 @@ export default function GSTManagementPage() {
                     </tr>
                   )}
                   {gstReturns.map((ret) => (
-                    <tr key={ret.id} className="border-b border-gray-700 hover:bg-gray-800/50 transition-colors">
-                      <td className="px-3 py-2">
-                        <div className="font-medium text-white">{ret.returnType}</div>
+                    <tr key={ret.id}>
+                      <td>
+                        <div className="font-medium text-gray-900">{ret.returnType}</div>
                         {ret.arn && (
-                          <div className="text-xs text-gray-400 font-mono mt-1">ARN: {ret.arn}</div>
+                          <div className="text-xs text-gray-600 font-mono mt-1">ARN: {ret.arn}</div>
                         )}
                       </td>
-                      <td className="px-3 py-2 text-white text-sm">{ret.period}</td>
-                      <td className="px-3 py-2">
-                        <div className="text-white text-sm">{dateText(ret.dueDate)}</div>
+                      <td className="text-gray-900">{ret.period}</td>
+                      <td>
+                        <div className="text-gray-900">{dateText(ret.dueDate)}</div>
                         {ret.filedDate && (
-                          <div className="text-xs text-green-400 mt-1">
+                          <div className="text-xs text-green-700 mt-1">
                             Filed: {dateText(ret.filedDate)}
                           </div>
                         )}
                       </td>
-                      <td className="px-3 py-2 text-right text-white font-medium">
+                      <td className="text-right text-gray-900 font-medium">
                         {formatCurrency(ret.totalSales)}
                       </td>
-                      <td className="px-3 py-2 text-right text-green-400 font-medium">
+                      <td className="text-right text-green-700 font-medium">
                         {formatCurrency(ret.outputTax)}
                       </td>
-                      <td className="px-3 py-2 text-right text-blue-400 font-medium">
+                      <td className="text-right text-blue-700 font-medium">
                         {formatCurrency(ret.inputTax)}
                       </td>
-                      <td className="px-3 py-2 text-right text-purple-400 font-medium">
+                      <td className="text-right text-purple-700 font-medium">
                         {formatCurrency(ret.netTax)}
                       </td>
-                      <td className="px-3 py-2 text-center">
+                      <td className="text-center">
                         {getStatusBadge(ret.status)}
                       </td>
-                      <td className="px-3 py-2">
+                      <td>
                         <div className="flex items-center justify-center gap-2">
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => handleViewReturn(ret)}
-                            className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
+                            className="h-7 w-7"
                             title="View return details"
                           >
-                            <Eye className="w-4 h-4 text-blue-400" />
-                          </button>
+                            <Eye />
+                          </Button>
                           {ret.status !== 'Filed' && (
-                            <button
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={() => handleFileReturn(ret)}
-                              className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
+                              className="h-7 w-7"
                               title="File return to GST portal"
                             >
-                              <Send className="w-4 h-4 text-green-400" />
-                            </button>
+                              <Send />
+                            </Button>
                           )}
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => handleDownloadReturn(ret)}
-                            className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
+                            className="h-7 w-7"
                             title="Download return in various formats"
                           >
-                            <Download className="w-4 h-4 text-purple-400" />
-                          </button>
+                            <Download />
+                          </Button>
                         </div>
                       </td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           )}
         </div>
@@ -959,64 +969,63 @@ export default function GSTManagementPage() {
 
       {/* Import GSTR-2A Modal */}
       {isImportModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-lg rounded-xl border border-gray-700 bg-gray-800 shadow-xl">
-            <div className="flex items-center justify-between border-b border-gray-700 px-5 py-3">
-              <h3 className="text-lg font-semibold text-white">Import GSTR-2A</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="w-full max-w-lg rounded-lg border border-gray-200 bg-white">
+            <div className="flex items-center justify-between border-b border-gray-200 px-3 py-2">
+              <h3 className="text-sm font-semibold text-gray-900">Import GSTR-2A</h3>
               <button
                 onClick={closeImportModal}
                 disabled={actionBusy}
-                className="text-gray-400 hover:text-white disabled:opacity-50"
+                className="text-gray-600 hover:text-gray-900 disabled:opacity-50"
               >
                 ✕
               </button>
             </div>
-            <form onSubmit={handleSubmitImport} className="space-y-3 px-5 py-4">
+            <form onSubmit={handleSubmitImport} className="space-y-3 px-3 py-2">
               {importError && (
-                <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-200">
+                <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                   {importError}
                 </div>
               )}
               <div>
-                <label className="mb-1 block text-sm text-gray-300">Return Period *</label>
+                <label className="mb-1 block text-sm text-gray-700">Return Period *</label>
                 <input
                   type="text"
                   value={importPeriod}
                   onChange={(e) => setImportPeriod(e.target.value)}
                   placeholder="e.g. 2025-01"
-                  className="w-full rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-sm text-gray-300">GSTR-2A Rows (JSON array) *</label>
+                <label className="mb-1 block text-sm text-gray-700">GSTR-2A Rows (JSON array) *</label>
                 <textarea
                   value={importRowsText}
                   onChange={(e) => setImportRowsText(e.target.value)}
                   rows={8}
                   spellCheck={false}
                   placeholder='[{"invoiceNumber":"INV-1","partyName":"ACME","gstin":"29AABCU9603R1ZM","taxableAmount":10000,"cgst":900,"sgst":900,"igst":0,"cess":0}]'
-                  className="w-full rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 font-mono text-xs text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="py-1.5 w-full bg-gray-100 font-mono placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
                 />
                 <p className="mt-1 text-xs text-gray-500">
                   Paste a JSON array of rows (invoiceNumber, partyName, gstin, taxableAmount, cgst, sgst, igst, cess).
                 </p>
               </div>
               <div className="flex justify-end gap-2 pt-2">
-                <button
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={closeImportModal}
                   disabled={actionBusy}
-                  className="rounded-lg bg-gray-700 px-4 py-2 text-white hover:bg-gray-600 disabled:opacity-50"
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
                   disabled={actionBusy}
-                  className="rounded-lg bg-green-600 px-4 py-2 text-white hover:bg-green-700 disabled:opacity-50"
                 >
                   {actionBusy ? 'Importing…' : 'Import GSTR-2A'}
-                </button>
+                </Button>
               </div>
             </form>
           </div>
@@ -1025,53 +1034,53 @@ export default function GSTManagementPage() {
 
       {/* Add / Edit GST Rate Modal */}
       {isRateModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-lg rounded-xl border border-gray-700 bg-gray-800 shadow-xl">
-            <div className="flex items-center justify-between border-b border-gray-700 px-5 py-3">
-              <h3 className="text-lg font-semibold text-white">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="w-full max-w-lg rounded-lg border border-gray-200 bg-white">
+            <div className="flex items-center justify-between border-b border-gray-200 px-3 py-2">
+              <h3 className="text-sm font-semibold text-gray-900">
                 {editingRateId ? 'Edit GST Rate' : 'Add GST Rate'}
               </h3>
               <button
                 onClick={closeRateModal}
                 disabled={isSubmitting}
-                className="text-gray-400 hover:text-white disabled:opacity-50"
+                className="text-gray-600 hover:text-gray-900 disabled:opacity-50"
               >
                 ✕
               </button>
             </div>
-            <form onSubmit={handleSubmitRate} className="space-y-3 px-5 py-4">
+            <form onSubmit={handleSubmitRate} className="space-y-3 px-3 py-2">
               {formError && (
-                <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-200">
+                <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                   {formError}
                 </div>
               )}
               <div>
-                <label className="mb-1 block text-sm text-gray-300">Tax Name *</label>
+                <label className="mb-1 block text-sm text-gray-700">Tax Name *</label>
                 <input
                   type="text"
                   value={rateForm.taxName}
                   onChange={(e) => setRateForm((f) => ({ ...f, taxName: e.target.value }))}
                   placeholder="e.g. GST 18%"
-                  className="w-full rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-sm text-gray-300">Tax Code</label>
+                  <label className="mb-1 block text-sm text-gray-700">Tax Code</label>
                   <input
                     type="text"
                     value={rateForm.taxCode}
                     onChange={(e) => setRateForm((f) => ({ ...f, taxCode: e.target.value }))}
                     placeholder="e.g. GST18"
-                    className="w-full rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500"
+                    className="h-8 w-full placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-sm text-gray-300">Category</label>
+                  <label className="mb-1 block text-sm text-gray-700">Category</label>
                   <select
                     value={rateForm.taxCategory}
                     onChange={(e) => setRateForm((f) => ({ ...f, taxCategory: e.target.value }))}
-                    className="w-full rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="GST">GST</option>
                     <option value="Output">Output</option>
@@ -1080,7 +1089,7 @@ export default function GSTManagementPage() {
                 </div>
               </div>
               <div>
-                <label className="mb-1 block text-sm text-gray-300">Rate (%) *</label>
+                <label className="mb-1 block text-sm text-gray-700">Rate (%) *</label>
                 <input
                   type="number"
                   step="0.01"
@@ -1088,44 +1097,43 @@ export default function GSTManagementPage() {
                   value={rateForm.taxRate}
                   onChange={(e) => setRateForm((f) => ({ ...f, taxRate: e.target.value }))}
                   placeholder="e.g. 18"
-                  className="w-full rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-sm text-gray-300">Description / HSN</label>
+                <label className="mb-1 block text-sm text-gray-700">Description / HSN</label>
                 <input
                   type="text"
                   value={rateForm.description}
                   onChange={(e) => setRateForm((f) => ({ ...f, description: e.target.value }))}
                   placeholder="Optional description or HSN/SAC code"
-                  className="w-full rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="h-8 w-full placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
-              <label className="flex items-center gap-2 text-sm text-gray-300">
+              <label className="flex items-center gap-2 text-sm text-gray-700">
                 <input
                   type="checkbox"
                   checked={rateForm.isActive}
                   onChange={(e) => setRateForm((f) => ({ ...f, isActive: e.target.checked }))}
-                  className="h-4 w-4 rounded border-gray-600 bg-gray-700"
+                  className="h-4 w-4 rounded border-gray-300 bg-gray-100"
                 />
                 Active
               </label>
               <div className="flex justify-end gap-2 pt-2">
-                <button
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={closeRateModal}
                   disabled={isSubmitting}
-                  className="rounded-lg bg-gray-700 px-4 py-2 text-white hover:bg-gray-600 disabled:opacity-50"
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
                 >
                   {isSubmitting ? 'Saving…' : editingRateId ? 'Update Rate' : 'Create Rate'}
-                </button>
+                </Button>
               </div>
             </form>
           </div>
@@ -1134,15 +1142,15 @@ export default function GSTManagementPage() {
 
       {/* View GST Transaction Modal */}
       {viewTxn && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl border border-gray-700 bg-gray-800 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-gray-700 px-5 py-3">
-              <h3 className="text-lg font-semibold text-white">GST Transaction — {viewTxn.invoiceNumber}</h3>
-              <button onClick={() => setViewTxn(null)} className="p-1 rounded-lg hover:bg-gray-700 text-gray-400" title="Close">
-                <X className="w-5 h-5" />
-              </button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-lg border border-gray-200 bg-white">
+            <div className="flex items-center justify-between border-b border-gray-200 px-3 py-2">
+              <h3 className="text-sm font-semibold text-gray-900">GST Transaction — {viewTxn.invoiceNumber}</h3>
+              <Button variant="ghost" size="icon" onClick={() => setViewTxn(null)} title="Close">
+                <X />
+              </Button>
             </div>
-            <div className="px-5 py-4 grid grid-cols-2 gap-3 text-sm">
+            <div className="px-3 py-2 grid grid-cols-2 gap-2 text-sm">
               {[
                 ['Date', viewTxn.date],
                 ['Party', viewTxn.partyName],
@@ -1161,13 +1169,13 @@ export default function GSTManagementPage() {
                 ['Filed', viewTxn.filed ? 'Yes' : 'No'],
               ].map(([label, value]) => (
                 <div key={label}>
-                  <div className="text-gray-400">{label}</div>
-                  <div className="font-medium text-white">{value}</div>
+                  <div className="text-gray-600">{label}</div>
+                  <div className="font-medium text-gray-900">{value}</div>
                 </div>
               ))}
             </div>
-            <div className="flex justify-end border-t border-gray-700 px-5 py-3">
-              <button onClick={() => setViewTxn(null)} className="rounded-lg bg-gray-700 px-4 py-2 text-white hover:bg-gray-600">Close</button>
+            <div className="flex justify-end border-t border-gray-200 px-3 py-2">
+              <Button variant="outline" onClick={() => setViewTxn(null)}>Close</Button>
             </div>
           </div>
         </div>
@@ -1175,15 +1183,15 @@ export default function GSTManagementPage() {
 
       {/* View GST Return Modal */}
       {viewReturn && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-xl border border-gray-700 bg-gray-800 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-gray-700 px-5 py-3">
-              <h3 className="text-lg font-semibold text-white">{viewReturn.returnType} — {viewReturn.period}</h3>
-              <button onClick={() => setViewReturn(null)} className="p-1 rounded-lg hover:bg-gray-700 text-gray-400" title="Close">
-                <X className="w-5 h-5" />
-              </button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-lg border border-gray-200 bg-white">
+            <div className="flex items-center justify-between border-b border-gray-200 px-3 py-2">
+              <h3 className="text-sm font-semibold text-gray-900">{viewReturn.returnType} — {viewReturn.period}</h3>
+              <Button variant="ghost" size="icon" onClick={() => setViewReturn(null)} title="Close">
+                <X />
+              </Button>
             </div>
-            <div className="px-5 py-4 grid grid-cols-2 gap-3 text-sm">
+            <div className="px-3 py-2 grid grid-cols-2 gap-2 text-sm">
               {[
                 ['Due Date', viewReturn.dueDate],
                 ['Status', viewReturn.status],
@@ -1196,13 +1204,13 @@ export default function GSTManagementPage() {
                 ['Net Tax', `${formatCurrency(viewReturn.netTax)} (${viewReturn.netTax >= 0 ? 'Payable' : 'Refund'})`],
               ].map(([label, value]) => (
                 <div key={label}>
-                  <div className="text-gray-400">{label}</div>
-                  <div className="font-medium text-white">{value}</div>
+                  <div className="text-gray-600">{label}</div>
+                  <div className="font-medium text-gray-900">{value}</div>
                 </div>
               ))}
             </div>
-            <div className="flex justify-end border-t border-gray-700 px-5 py-3">
-              <button onClick={() => setViewReturn(null)} className="rounded-lg bg-gray-700 px-4 py-2 text-white hover:bg-gray-600">Close</button>
+            <div className="flex justify-end border-t border-gray-200 px-3 py-2">
+              <Button variant="outline" onClick={() => setViewReturn(null)}>Close</Button>
             </div>
           </div>
         </div>

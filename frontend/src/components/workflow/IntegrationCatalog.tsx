@@ -1,5 +1,7 @@
 'use client'
 
+import { cn } from '@/lib/utils';
+import { buttonVariants } from '@/components/ui/button';
 import Link from 'next/link'
 import { useState } from 'react'
 import { Grid, Search, Star, Zap, Database, Mail, MessageSquare, Cloud, Code, Lock, Globe, Check } from 'lucide-react'
@@ -238,40 +240,39 @@ export default function IntegrationCatalog() {
 
   const getColorClass = (color: string) => {
     const colors: Record<string, string> = {
-      blue: 'from-blue-500 to-blue-600',
-      purple: 'from-purple-500 to-purple-600',
-      indigo: 'from-indigo-500 to-indigo-600',
-      green: 'from-green-500 to-green-600',
-      orange: 'from-orange-500 to-orange-600',
-      yellow: 'from-yellow-500 to-yellow-600',
-      red: 'from-red-500 to-red-600',
-      cyan: 'from-cyan-500 to-cyan-600'
+      blue: 'bg-primary-600',
+      purple: 'bg-primary-600',
+      indigo: 'bg-primary-600',
+      green: 'bg-green-600',
+      orange: 'bg-orange-600',
+      yellow: 'bg-amber-600',
+      red: 'bg-red-600',
+      cyan: 'bg-primary-600'
     };
     return colors[color] || colors.blue;
   };
 
   return (
     <div className="space-y-3">
-      <div className="bg-white shadow-lg p-3">
-        <div className="flex items-center justify-between mb-3">
+      <div className="bg-white p-3">
+        <div className="flex items-center justify-between mb-2">
           <div>
-            <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
-              <Grid className="h-8 w-8 text-blue-600" />
+            <h1 className="text-xl font-semibold text-gray-900">
               Integration Catalog
-            </h2>
+            </h1>
             <p className="text-gray-600 mt-1">{integrations.length} integrations available</p>
           </div>
         </div>
 
         {/* Search */}
         <div className="relative mb-3">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-600" />
           <input
             type="text"
             placeholder="Search integrations..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
 
@@ -299,25 +300,25 @@ export default function IntegrationCatalog() {
       </div>
 
       {/* Integrations Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
         {filteredIntegrations.map((integration) => {
           const Icon = integration.icon;
           return (
-            <div key={integration.id} className="bg-white shadow-lg border border-gray-200 rounded-lg overflow-hidden hover:shadow-xl transition-shadow">
-              <div className={`p-4 bg-gradient-to-r ${getColorClass(integration.color)}`}>
-                <div className="flex items-start justify-between mb-3">
-                  <div className="w-12 h-12 bg-white rounded-lg flex items-center justify-center">
-                    <Icon className="h-6 w-6 text-gray-900" />
+            <div key={integration.id} className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+              <div className={`p-3 ${getColorClass(integration.color)}`}>
+                <div className="flex items-start justify-between mb-2">
+                  <div className="flex-shrink-0 text-gray-600">
+                    <Icon className="h-4 w-4" />
                   </div>
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(integration.status)}`}>
+                  <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(integration.status)}`}>
                     {integration.status === 'coming-soon' ? 'Coming Soon' : (integration.status ?? '').toUpperCase()}
                   </span>
                 </div>
-                <h3 className="text-xl font-bold text-white mb-1">{integration.name}</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-1">{integration.name}</h3>
                 <p className="text-white/90 text-sm">{integration.description}</p>
               </div>
 
-              <div className="p-4 space-y-3">
+              <div className="p-3 space-y-2">
                 {/* Rating and Installations */}
                 {integration.status !== 'coming-soon' && (
                   <div className="flex items-center justify-between text-sm">
@@ -331,7 +332,7 @@ export default function IntegrationCatalog() {
 
                 {/* Features */}
                 <div>
-                  <div className="text-xs font-medium text-gray-700 uppercase mb-2">Features</div>
+                  <div className="text-xs font-medium text-gray-700 mb-2">Features</div>
                   <div className="flex flex-wrap gap-1">
                     {integration.features.slice(0, 3).map((feature, idx) => (
                       <span key={idx} className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded">
@@ -348,7 +349,7 @@ export default function IntegrationCatalog() {
 
                 {/* Actions */}
                 <div>
-                  <div className="text-xs font-medium text-gray-700 uppercase mb-2">Actions ({(integration.actions ?? []).length})</div>
+                  <div className="text-xs font-medium text-gray-700 mb-2 capitalize">Actions ({(integration.actions ?? []).length})</div>
                   <div className="space-y-1">
                     {integration.actions.slice(0, 3).map((action, idx) => (
                       <div key={idx} className="flex items-center gap-2 text-xs text-gray-600">
@@ -364,7 +365,7 @@ export default function IntegrationCatalog() {
 
                 {/* Triggers */}
                 <div>
-                  <div className="text-xs font-medium text-gray-700 uppercase mb-2">Triggers ({(integration.triggers ?? []).length})</div>
+                  <div className="text-xs font-medium text-gray-700 mb-2 capitalize">Triggers ({(integration.triggers ?? []).length})</div>
                   <div className="space-y-1">
                     {integration.triggers.slice(0, 2).map((trigger, idx) => (
                       <div key={idx} className="flex items-center gap-2 text-xs text-gray-600">
@@ -379,13 +380,13 @@ export default function IntegrationCatalog() {
                 </div>
               </div>
 
-              <div className="p-4 bg-gray-50 border-t border-gray-200 flex gap-2">
+              <div className="p-3 bg-gray-50 border-t border-gray-200 flex gap-2">
                 {integration.status === 'coming-soon' ? (
-                  <span className="flex-1 px-4 py-2 bg-gray-300 text-white rounded text-center cursor-not-allowed">Coming Soon</span>
+                  <span className="flex-1 px-4 py-2 bg-gray-300 text-gray-900 rounded text-center cursor-not-allowed">Coming Soon</span>
                 ) : (
                   <Link
                     href="/it-admin/system/integrations"
-                    className="flex-1 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 text-center"
+                    className={cn(buttonVariants(), 'flex-1')}
                   >
                     {integration.status === 'active' ? 'Configure' : 'Install'}
                   </Link>
@@ -397,8 +398,8 @@ export default function IntegrationCatalog() {
       </div>
 
       {filteredIntegrations.length === 0 && (
-        <div className="bg-white shadow-lg border border-gray-200 rounded-lg p-12 text-center">
-          <Search className="h-12 w-12 text-gray-400 mb-3" />
+        <div className="bg-white border border-gray-200 rounded-lg p-3 text-center">
+          <Search className="h-4 w-4 text-gray-600 mb-3" />
           <p className="text-gray-600">No integrations found matching your search.</p>
         </div>
       )}

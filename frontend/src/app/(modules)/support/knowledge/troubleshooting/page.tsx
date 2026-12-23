@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { SupportTroubleshootingService, type SupportTroubleshootingArticleRecord } from '@/services/support.service'
@@ -265,24 +266,23 @@ export default function Troubleshooting() {
   }
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Troubleshooting Guides</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Troubleshooting Guides</h1>
           <p className="text-gray-600 mt-1">Step-by-step solutions to common problems</p>
         </div>
-        <button
+        <Button
           onClick={() => { setActionError(null); setForm(EMPTY_FORM) }}
-          className="px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-purple-600 to-indigo-600 rounded-lg hover:from-purple-700 hover:to-indigo-700"
         >
-          <Plus className="h-4 w-4 inline mr-2" />
+          <Plus />
           Add Article
-        </button>
+        </Button>
       </div>
 
       {(loadError || actionError) && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError || actionError}
           {loadError && <button onClick={load} className="ml-auto underline">Retry</button>}
@@ -292,18 +292,18 @@ export default function Troubleshooting() {
       {/* Statistics */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-2">
         {[
-          { label: 'Total Articles', value: stats.totalArticles, icon: Wrench, tone: 'from-purple-500 to-purple-600', sub: 'text-purple-100', ic: 'text-purple-200' },
-          { label: 'Critical', value: stats.critical, icon: AlertTriangle, tone: 'from-red-500 to-red-600', sub: 'text-red-100', ic: 'text-red-200' },
-          { label: 'Avg Steps', value: stats.avgSteps, icon: Clock, tone: 'from-blue-500 to-blue-600', sub: 'text-blue-100', ic: 'text-blue-200' },
-          { label: 'Avg Helpful', value: `${stats.avgHelpful}%`, icon: ThumbsUp, tone: 'from-green-500 to-green-600', sub: 'text-green-100', ic: 'text-green-200' },
-          { label: 'Categories', value: stats.categories, icon: Tag, tone: 'from-indigo-500 to-indigo-600', sub: 'text-indigo-100', ic: 'text-indigo-200' },
-          { label: 'Updated (7d)', value: stats.updatedThisWeek, icon: CheckCircle, tone: 'from-orange-500 to-orange-600', sub: 'text-orange-100', ic: 'text-orange-200' },
+          { label: 'Total Articles', value: stats.totalArticles, icon: Wrench, tone: 'bg-primary-600', sub: 'text-purple-100', ic: 'text-purple-200' },
+          { label: 'Critical', value: stats.critical, icon: AlertTriangle, tone: 'bg-red-600', sub: 'text-red-100', ic: 'text-red-200' },
+          { label: 'Avg Steps', value: stats.avgSteps, icon: Clock, tone: 'bg-primary-600', sub: 'text-blue-100', ic: 'text-blue-200' },
+          { label: 'Avg Helpful', value: `${stats.avgHelpful}%`, icon: ThumbsUp, tone: 'bg-green-600', sub: 'text-green-100', ic: 'text-green-200' },
+          { label: 'Categories', value: stats.categories, icon: Tag, tone: 'bg-primary-600', sub: 'text-indigo-100', ic: 'text-indigo-200' },
+          { label: 'Updated (7d)', value: stats.updatedThisWeek, icon: CheckCircle, tone: 'bg-orange-600', sub: 'text-orange-100', ic: 'text-orange-200' },
         ].map(card => (
-          <div key={card.label} className={`bg-gradient-to-br ${card.tone} rounded-lg p-3 text-white shadow-lg`}>
+          <div key={card.label} className={` ${card.tone} rounded-lg p-3 text-white`}>
             <div className="flex items-center justify-between">
               <div>
                 <p className={`${card.sub} text-sm`}>{card.label}</p>
-                <p className="text-2xl font-bold mt-1">{card.value}</p>
+                <p className="text-xl font-semibold mt-1">{card.value}</p>
               </div>
               <card.icon className={`h-8 w-8 ${card.ic}`} />
             </div>
@@ -312,22 +312,22 @@ export default function Troubleshooting() {
       </div>
 
       {/* Search and Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search troubleshooting articles..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             {categories.map(cat => (
               <option key={cat} value={cat}>{cat === 'all' ? 'All Categories' : cat}</option>
@@ -336,7 +336,7 @@ export default function Troubleshooting() {
           <select
             value={severityFilter}
             onChange={(e) => setSeverityFilter(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             {severities.map(sev => (
               <option key={sev} value={sev}>{sev === 'all' ? 'All Severities' : sev.charAt(0).toUpperCase() + sev.slice(1)}</option>
@@ -346,16 +346,16 @@ export default function Troubleshooting() {
       </div>
 
       {loading && (
-        <div className="flex items-center justify-center gap-2 p-12 text-gray-500">
-          <Loader2 className="h-5 w-5 animate-spin" /> Loading articles…
+        <div className="flex items-center justify-center gap-2 p-3 text-gray-500">
+          <Loader2 className="h-4 w-4 animate-spin" /> Loading articles…
         </div>
       )}
 
       {/* Articles List */}
       <div className="space-y-2">
         {!loading && filteredArticles.map((article) => (
-          <div id={`ts-${article.id}`} key={article.id} className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-            <div className="p-5 cursor-pointer hover:bg-gray-50 transition-colors" onClick={() => toggleExpand(article.id)}>
+          <div id={`ts-${article.id}`} key={article.id} className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+            <div className="p-3 cursor-pointer hover:bg-gray-50 transition-colors" onClick={() => toggleExpand(article.id)}>
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-2">
@@ -363,15 +363,15 @@ export default function Troubleshooting() {
                     {article.articleId && (
                       <code className="text-xs font-mono text-purple-600 bg-purple-50 px-2 py-1 rounded">{article.articleId}</code>
                     )}
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getSeverityColor(article.severity)}`}>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getSeverityColor(article.severity)}`}>
                       {(article.severity ?? '').toUpperCase()}
                     </span>
                     {article.category && (
-                      <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full border border-blue-200">{article.category}</span>
+                      <span className="px-1.5 py-0.5 bg-blue-100 text-blue-800 text-xs rounded border border-blue-200">{article.category}</span>
                     )}
                   </div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                    <AlertTriangle className="h-5 w-5 text-orange-600" />
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                    <AlertTriangle className="h-4 w-4 text-orange-600" />
                     {article.title}
                   </h3>
                   {article.problem && <p className="text-sm text-gray-700 mb-2"><strong>Problem:</strong> {article.problem}</p>}
@@ -388,22 +388,22 @@ export default function Troubleshooting() {
                   </div>
                 </div>
                 <div className="ml-4">
-                  {expandedArticle === article.id ? <ChevronUp className="h-5 w-5 text-gray-400" /> : <ChevronDown className="h-5 w-5 text-gray-400" />}
+                  {expandedArticle === article.id ? <ChevronUp className="h-4 w-4 text-gray-400" /> : <ChevronDown className="h-4 w-4 text-gray-400" />}
                 </div>
               </div>
             </div>
 
             {expandedArticle === article.id && (
-              <div className="border-t border-gray-200 bg-gray-50 p-3 space-y-3">
+              <div className="border-t border-gray-200 bg-gray-50 p-3 space-y-2">
                 {(article.steps ?? []).length > 0 && (
                   <div>
-                    <div className="flex items-center gap-2 mb-3">
-                      <CheckCircle className="h-5 w-5 text-green-600" />
+                    <div className="flex items-center gap-2 mb-2">
+                      <CheckCircle className="h-4 w-4 text-green-600" />
                       <h4 className="font-semibold text-gray-900">Step-by-Step Solution</h4>
                     </div>
                     <ol className="space-y-2">
                       {(article.steps ?? []).map((step, idx) => (
-                        <li key={idx} className="flex items-start gap-3 bg-white rounded-lg p-3 border border-green-200">
+                        <li key={idx} className="flex items-start gap-3 bg-white rounded-lg p-3 border border-gray-200">
                           <span className="flex-shrink-0 w-6 h-6 bg-green-100 text-green-800 rounded-full flex items-center justify-center text-sm font-semibold">{idx + 1}</span>
                           <p className="text-sm text-gray-700 pt-0.5">{step}</p>
                         </li>
@@ -414,13 +414,13 @@ export default function Troubleshooting() {
 
                 {(article.causes ?? []).length > 0 && (
                   <div>
-                    <div className="flex items-center gap-2 mb-3">
-                      <AlertTriangle className="h-5 w-5 text-orange-600" />
+                    <div className="flex items-center gap-2 mb-2">
+                      <AlertTriangle className="h-4 w-4 text-orange-600" />
                       <h4 className="font-semibold text-gray-900">Common Causes</h4>
                     </div>
                     <ul className="space-y-2">
                       {(article.causes ?? []).map((cause, idx) => (
-                        <li key={idx} className="flex items-start gap-2 bg-white rounded-lg p-3 border border-orange-200">
+                        <li key={idx} className="flex items-start gap-2 bg-white rounded-lg p-3 border border-gray-200">
                           <span className="text-orange-600 mt-0.5">•</span>
                           <p className="text-sm text-gray-700">{cause}</p>
                         </li>
@@ -431,13 +431,13 @@ export default function Troubleshooting() {
 
                 {(article.prevention ?? []).length > 0 && (
                   <div>
-                    <div className="flex items-center gap-2 mb-3">
-                      <Shield className="h-5 w-5 text-blue-600" />
+                    <div className="flex items-center gap-2 mb-2">
+                      <Shield className="h-4 w-4 text-blue-600" />
                       <h4 className="font-semibold text-gray-900">Prevention Tips</h4>
                     </div>
                     <ul className="space-y-2">
                       {(article.prevention ?? []).map((tip, idx) => (
-                        <li key={idx} className="flex items-start gap-2 bg-white rounded-lg p-3 border border-blue-200">
+                        <li key={idx} className="flex items-start gap-2 bg-white rounded-lg p-3 border border-gray-200">
                           <CheckCircle className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
                           <p className="text-sm text-gray-700">{tip}</p>
                         </li>
@@ -452,7 +452,7 @@ export default function Troubleshooting() {
                     <div className="flex flex-wrap gap-2">
                       {(article.tags ?? []).length === 0 && <span className="text-xs text-gray-500">None</span>}
                       {(article.tags ?? []).map((tag, idx) => (
-                        <span key={idx} className="px-3 py-1 bg-purple-100 text-purple-800 text-xs rounded-full border border-purple-200">{tag}</span>
+                        <span key={idx} className="px-1.5 py-0.5 bg-purple-100 text-purple-800 text-xs rounded border border-purple-200">{tag}</span>
                       ))}
                     </div>
                   </div>
@@ -461,52 +461,55 @@ export default function Troubleshooting() {
                     <div className="flex flex-wrap gap-2">
                       {(article.relatedArticles ?? []).length === 0 && <span className="text-xs text-gray-500">None</span>}
                       {(article.relatedArticles ?? []).map((relId, idx) => (
-                        <button
+                        <Button
+                          variant="outline"
+                          size="sm"
                           key={idx}
                           onClick={() => openRelated(relId)}
-                          className="px-3 py-1 bg-blue-50 text-blue-700 text-xs rounded border border-blue-200 hover:bg-blue-100 transition-colors font-mono"
                         >
                           {relId}
-                        </button>
+                        </Button>
                       ))}
                     </div>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between pt-4 border-t border-gray-200">
+                <div className="flex items-center justify-between pt-3 border-t border-gray-200">
                   <span className="text-sm text-gray-600">
                     Was this article helpful? ({article.helpful} yes · {article.notHelpful} no)
                   </span>
                   <div className="flex items-center gap-2">
-                    <button
+                    <Button
+                      variant="outline"
                       onClick={() => sendFeedback(article, true)}
                       disabled={busyId === article.id || voted[article.id]}
-                      className="px-4 py-2 text-sm font-medium text-green-700 bg-green-50 border border-green-200 rounded-lg hover:bg-green-100 transition-colors flex items-center gap-1 disabled:opacity-50"
                     >
-                      <ThumbsUp className="h-4 w-4" />
+                      <ThumbsUp />
                       Yes
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="outline"
                       onClick={() => sendFeedback(article, false)}
                       disabled={busyId === article.id || voted[article.id]}
-                      className="px-4 py-2 text-sm font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 transition-colors flex items-center gap-1 disabled:opacity-50"
+                      className="text-red-700"
                     >
-                      <XCircle className="h-4 w-4" />
+                      <XCircle />
                       No
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="outline"
                       onClick={() => openEdit(article)}
-                      className="px-3 py-2 text-sm text-gray-700 border border-gray-300 rounded-lg hover:bg-white flex items-center gap-1"
                     >
-                      <Edit className="h-4 w-4" /> Edit
-                    </button>
-                    <button
+                      <Edit /> Edit
+                    </Button>
+                    <Button
+                      variant="outline"
                       onClick={() => remove(article)}
                       disabled={busyId === article.id}
-                      className="px-3 py-2 text-sm text-red-700 border border-red-200 rounded-lg hover:bg-red-50 flex items-center gap-1 disabled:opacity-50"
+                      className="text-red-700"
                     >
-                      <Trash2 className="h-4 w-4" /> Delete
-                    </button>
+                      <Trash2 /> Delete
+                    </Button>
                   </div>
                 </div>
               </div>
@@ -518,33 +521,33 @@ export default function Troubleshooting() {
       {/* Info Box */}
       <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
         <div className="flex items-start gap-3">
-          <BookOpen className="h-5 w-5 text-purple-600 mt-0.5 flex-shrink-0" />
+          <BookOpen className="h-4 w-4 text-purple-600 mt-0.5 flex-shrink-0" />
           <div>
             <h3 className="text-sm font-semibold text-purple-900 mb-2">Still Need Help?</h3>
-            <p className="text-sm text-purple-800 mb-3">
+            <p className="text-sm text-purple-800 mb-2">
               If you couldn&apos;t resolve your issue with these guides, try our FAQs, user guides, or contact support for personalized assistance.
             </p>
             <div className="flex items-center gap-3">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => router.push('/support/knowledge/faqs')}
-                className="px-4 py-2 text-sm font-medium text-purple-700 bg-purple-100 rounded-lg hover:bg-purple-200 transition-colors"
               >
                 Browse FAQs
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
                 onClick={() => router.push('/support/tickets/create')}
-                className="px-4 py-2 text-sm font-medium text-purple-700 bg-purple-100 rounded-lg hover:bg-purple-200 transition-colors"
               >
                 Contact Support
-              </button>
+              </Button>
             </div>
           </div>
         </div>
       </div>
 
       {!loading && !loadError && filteredArticles.length === 0 && (
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center">
-          <Wrench className="h-12 w-12 text-gray-400 mx-auto mb-2" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3 text-center">
+          <Wrench className="h-5 w-5 text-gray-400 mx-auto mb-2" />
           <p className="text-gray-600">
             {articles.length === 0 ? 'No troubleshooting articles yet. Add the first one.' : 'No troubleshooting articles found matching your filters.'}
           </p>
@@ -552,38 +555,38 @@ export default function Troubleshooting() {
       )}
 
       {form && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-auto rounded-xl bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-gray-200 p-4">
-              <h3 className="text-lg font-semibold text-gray-900">{form.id ? 'Edit Article' : 'Add Troubleshooting Article'}</h3>
-              <button onClick={() => setForm(null)} className="text-gray-500 hover:text-gray-700"><X className="h-5 w-5" /></button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="w-full max-w-2xl max-h-[90vh] overflow-auto rounded-lg bg-white">
+            <div className="flex items-center justify-between border-b border-gray-200 p-3">
+              <h3 className="text-sm font-semibold text-gray-900">{form.id ? 'Edit Article' : 'Add Troubleshooting Article'}</h3>
+              <button onClick={() => setForm(null)} className="text-gray-500 hover:text-gray-700"><X className="h-4 w-4" /></button>
             </div>
-            <div className="p-4 space-y-3">
-              <input value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="Title *" className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+            <div className="p-3 space-y-3">
+              <input value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="Title *" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               <div className="grid grid-cols-2 gap-2">
-                <select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} className="px-3 py-2 border border-gray-300 rounded-lg">
+                <select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm">
                   {CATEGORY_OPTIONS.map(c => <option key={c}>{c}</option>)}
                 </select>
-                <select value={form.severity} onChange={e => setForm({ ...form, severity: e.target.value })} className="px-3 py-2 border border-gray-300 rounded-lg">
+                <select value={form.severity} onChange={e => setForm({ ...form, severity: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm">
                   {SEVERITIES.map(c => <option key={c} value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</option>)}
                 </select>
               </div>
-              <textarea value={form.problem} onChange={e => setForm({ ...form, problem: e.target.value })} placeholder="Problem" rows={2} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
-              <textarea value={form.solution} onChange={e => setForm({ ...form, solution: e.target.value })} placeholder="Quick solution" rows={2} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
-              <textarea value={form.steps} onChange={e => setForm({ ...form, steps: e.target.value })} placeholder="Steps, one per line" rows={4} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
-              <textarea value={form.causes} onChange={e => setForm({ ...form, causes: e.target.value })} placeholder="Common causes, one per line" rows={3} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
-              <textarea value={form.prevention} onChange={e => setForm({ ...form, prevention: e.target.value })} placeholder="Prevention tips, one per line" rows={3} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+              <textarea value={form.problem} onChange={e => setForm({ ...form, problem: e.target.value })} placeholder="Problem" rows={2} className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" />
+              <textarea value={form.solution} onChange={e => setForm({ ...form, solution: e.target.value })} placeholder="Quick solution" rows={2} className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" />
+              <textarea value={form.steps} onChange={e => setForm({ ...form, steps: e.target.value })} placeholder="Steps, one per line" rows={4} className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" />
+              <textarea value={form.causes} onChange={e => setForm({ ...form, causes: e.target.value })} placeholder="Common causes, one per line" rows={3} className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" />
+              <textarea value={form.prevention} onChange={e => setForm({ ...form, prevention: e.target.value })} placeholder="Prevention tips, one per line" rows={3} className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" />
               <div className="grid grid-cols-3 gap-2">
-                <input value={form.tags} onChange={e => setForm({ ...form, tags: e.target.value })} placeholder="Tags, comma separated" className="px-3 py-2 border border-gray-300 rounded-lg" />
-                <input value={form.relatedArticles} onChange={e => setForm({ ...form, relatedArticles: e.target.value })} placeholder="Related (TS-001, …)" className="px-3 py-2 border border-gray-300 rounded-lg" />
-                <input value={form.author} onChange={e => setForm({ ...form, author: e.target.value })} placeholder="Author" className="px-3 py-2 border border-gray-300 rounded-lg" />
+                <input value={form.tags} onChange={e => setForm({ ...form, tags: e.target.value })} placeholder="Tags, comma separated" className="h-8 rounded border border-gray-300 px-2 text-sm" />
+                <input value={form.relatedArticles} onChange={e => setForm({ ...form, relatedArticles: e.target.value })} placeholder="Related (TS-001, …)" className="h-8 rounded border border-gray-300 px-2 text-sm" />
+                <input value={form.author} onChange={e => setForm({ ...form, author: e.target.value })} placeholder="Author" className="h-8 rounded border border-gray-300 px-2 text-sm" />
               </div>
             </div>
-            <div className="flex justify-end gap-2 border-t border-gray-200 p-4">
-              <button onClick={() => setForm(null)} className="px-4 py-2 text-sm border border-gray-300 rounded-lg">Cancel</button>
-              <button onClick={save} disabled={saving} className="px-4 py-2 text-sm text-white bg-purple-600 rounded-lg hover:bg-purple-700 disabled:opacity-50">
+            <div className="flex justify-end gap-2 border-t border-gray-200 p-3">
+              <Button variant="outline" onClick={() => setForm(null)}>Cancel</Button>
+              <Button onClick={save} disabled={saving}>
                 {saving ? 'Saving…' : form.id ? 'Save Changes' : 'Add Article'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

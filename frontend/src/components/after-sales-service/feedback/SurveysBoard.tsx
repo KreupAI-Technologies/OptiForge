@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
@@ -227,17 +228,17 @@ export function SurveysBoard() {
   const total = rows.reduce((s, r) => s + (Number(r.responses) || 0), 0);
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Feedback Surveys</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Feedback Surveys</h1>
           <p className="text-sm text-gray-600">Build surveys, record responses and see the results</p>
         </div>
-        <button onClick={() => setEditing('new')} className="px-3 py-2 text-sm rounded-lg bg-emerald-600 text-white flex items-center gap-1">
-          <Plus className="h-4 w-4" /> New survey
-        </button>
+        <Button onClick={() => setEditing('new')}>
+          <Plus /> New survey
+        </Button>
       </div>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
         {[
           ['Surveys', rows.length, ''],
           ['Active', rows.filter((r) => r.status === 'active').length, 'active'],
@@ -252,9 +253,9 @@ export function SurveysBoard() {
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
       {!loading && !shown.length && <p className="text-sm text-gray-500">No surveys here.</p>}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
         {shown.map((s) => (
-          <div key={s.id} className="bg-white border rounded-lg p-4 space-y-2">
+          <div key={s.id} className="bg-white border rounded-lg p-3 space-y-2">
             <div className="flex justify-between items-start gap-2">
               <div>
                 <p className="font-semibold">{s.title}</p>
@@ -264,7 +265,7 @@ export function SurveysBoard() {
                   {s.endDate ? ` to ${s.endDate.slice(0, 10)}` : ''}
                 </p>
               </div>
-              <span className={`text-xs px-2 py-0.5 rounded-full capitalize ${STATUS_TONE[s.status]}`}>{s.status}</span>
+              <span className={`text-xs px-1.5 py-0.5 rounded capitalize ${STATUS_TONE[s.status]}`}>{s.status}</span>
             </div>
             {s.description && <p className="text-sm text-gray-600">{s.description}</p>}
             <p className="text-sm">
@@ -272,28 +273,28 @@ export function SurveysBoard() {
             </p>
             <div className="flex flex-wrap gap-1">
               {s.status !== 'closed' && (
-                <button onClick={() => setEditing(s)} className="px-2 py-1 text-xs rounded border hover:bg-gray-100">
+                <Button variant="outline" size="sm" onClick={() => setEditing(s)}>
                   Edit
-                </button>
+                </Button>
               )}
               {s.status === 'draft' && (
-                <button onClick={() => act(s, 'activate')} className="px-2 py-1 text-xs rounded border hover:bg-gray-100">
+                <Button variant="outline" size="sm" onClick={() => act(s, 'activate')}>
                   Launch
-                </button>
+                </Button>
               )}
               {s.status === 'active' && (
                 <>
-                  <button onClick={() => setResponding(s)} className="px-2 py-1 text-xs rounded border hover:bg-gray-100">
+                  <Button variant="outline" size="sm" onClick={() => setResponding(s)}>
                     Record response
-                  </button>
-                  <button onClick={() => act(s, 'close')} className="px-2 py-1 text-xs rounded border hover:bg-gray-100">
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={() => act(s, 'close')}>
                     Close
-                  </button>
+                  </Button>
                 </>
               )}
-              <button onClick={() => setViewing(s.id)} className="px-2 py-1 text-xs rounded border hover:bg-gray-100">
+              <Button variant="outline" size="sm" onClick={() => setViewing(s.id)}>
                 Results
-              </button>
+              </Button>
             </div>
           </div>
         ))}

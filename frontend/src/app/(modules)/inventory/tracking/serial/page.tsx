@@ -1,11 +1,12 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Search, Filter, QrCode, Download, Plus, Edit2, Eye, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Search, QrCode, Edit2, Eye, AlertCircle } from 'lucide-react';
 import { inventoryService } from '@/services/InventoryService';
-import { exportToCsv } from '@/lib/export';
 
 const SERIAL_STATUSES = [
   'Available', 'In Store', 'Issued', 'In Transit', 'Installed', 'In Service',
@@ -158,62 +159,63 @@ export default function SerialTrackingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-3">
+    <div className="p-3">
       <div className="w-full">
         {/* Header */}
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => router.back()}
-              className="p-2 hover:bg-slate-200 rounded-lg text-slate-600"
             >
-              <ArrowLeft className="w-6 h-6" />
-            </button>
+              <ArrowLeft />
+            </Button>
             <div>
-              <h1 className="text-3xl font-bold text-slate-900">Serial Number Tracking</h1>
+              <h1 className="text-xl font-semibold text-slate-900">Serial Number Tracking</h1>
               <p className="text-slate-600 mt-1">Track products by serial number and warranty status</p>
             </div>
           </div>
-          <button onClick={() => searchRef.current?.focus()} title="Focus the search box and scan with a QR / barcode scanner" className="flex items-center gap-2 px-3 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-medium">
-            <QrCode className="w-5 h-5" />
+          <Button onClick={() => searchRef.current?.focus()} title="Focus the search box and scan with a QR / barcode scanner">
+            <QrCode />
             Scan QR
-          </button>
+          </Button>
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
           <div className="bg-white rounded-lg border border-slate-200 p-3">
             <p className="text-sm text-slate-600 mb-1">Total Products</p>
-            <p className="text-2xl font-bold text-slate-900">{products.length}</p>
+            <p className="text-xl font-semibold text-slate-900">{products.length}</p>
           </div>
           <div className="bg-white rounded-lg border border-slate-200 p-3">
             <p className="text-sm text-slate-600 mb-1">Active Warranty</p>
-            <p className="text-2xl font-bold text-green-600">{products.filter(p => p.warrantyStatus === 'Active').length}</p>
+            <p className="text-xl font-semibold text-green-600">{products.filter(p => p.warrantyStatus === 'Active').length}</p>
           </div>
           <div className="bg-white rounded-lg border border-slate-200 p-3">
             <p className="text-sm text-slate-600 mb-1">Expiring Soon</p>
-            <p className="text-2xl font-bold text-orange-600">{products.filter(p => p.warrantyStatus === 'Expiring Soon').length}</p>
+            <p className="text-xl font-semibold text-orange-600">{products.filter(p => p.warrantyStatus === 'Expiring Soon').length}</p>
           </div>
           <div className="bg-white rounded-lg border border-slate-200 p-3">
             <p className="text-sm text-slate-600 mb-1">Deployed</p>
-            <p className="text-2xl font-bold text-blue-600">{products.filter(p => p.status === 'Deployed').length}</p>
+            <p className="text-xl font-semibold text-gray-900">{products.filter(p => p.status === 'Deployed').length}</p>
           </div>
         </div>
 
         {isLoading && (
-          <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+          <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
             <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
             Loading serial numbers…
           </div>
         )}
         {loadError && !isLoading && (
-          <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             <AlertCircle className="h-4 w-4" />
             {loadError}
           </div>
         )}
         {!isLoading && !loadError && products.length === 0 && (
-          <div className="mb-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+          <div className="mb-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600">
             No serial numbers found.
           </div>
         )}
@@ -225,14 +227,14 @@ export default function SerialTrackingPage() {
             <div className="md:col-span-2">
               <label className="block text-sm font-medium text-slate-700 mb-2">Search by Serial / Product</label>
               <div className="relative">
-                <Search className="absolute left-3 top-3 w-5 h-5 text-slate-400" />
+                <Search className="absolute left-3 top-3 w-4 h-4 text-slate-400" />
                 <input
                   type="text"
                   placeholder="SN-MK-2024-001 or product name..."
                   ref={searchRef}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -243,7 +245,7 @@ export default function SerialTrackingPage() {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">All Status</option>
                 <option value="In Stock">In Stock</option>
@@ -259,7 +261,7 @@ export default function SerialTrackingPage() {
               <select
                 value={warrantyFilter}
                 onChange={(e) => setWarrantyFilter(e.target.value)}
-                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">All Warranty</option>
                 <option value="Active">Active</option>
@@ -271,8 +273,8 @@ export default function SerialTrackingPage() {
         </div>
 
         {/* Warning Banner */}
-        <div className="mb-3 p-3 bg-red-50 border border-red-200 rounded-lg flex gap-3">
-          <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+        <div className="mb-2 p-3 bg-red-50 border border-red-200 rounded-lg flex gap-3">
+          <AlertCircle className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
           <div>
             <p className="font-medium text-red-900">1 product has expired warranty</p>
             <p className="text-sm text-red-800">Consider renewing warranty or scheduling maintenance</p>
@@ -282,66 +284,66 @@ export default function SerialTrackingPage() {
         {/* Products Table */}
         <div className="bg-white rounded-lg border border-slate-200 overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <DataGrid emptyText={null}>
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50">
-                  <th className="px-3 py-2 text-left font-semibold text-slate-700">Serial Number</th>
-                  <th className="px-3 py-2 text-left font-semibold text-slate-700">Product</th>
-                  <th className="px-3 py-2 text-left font-semibold text-slate-700">Batch</th>
-                  <th className="px-3 py-2 text-left font-semibold text-slate-700">Status</th>
-                  <th className="px-3 py-2 text-left font-semibold text-slate-700">Warranty</th>
-                  <th className="px-3 py-2 text-left font-semibold text-slate-700">Expiry Date</th>
-                  <th className="px-3 py-2 text-left font-semibold text-slate-700">Location</th>
-                  <th className="px-3 py-2 text-left font-semibold text-slate-700">Actions</th>
+                <tr className="bg-slate-50">
+                  <th>Serial Number</th>
+                  <th>Product</th>
+                  <th>Batch</th>
+                  <th>Status</th>
+                  <th>Warranty</th>
+                  <th>Expiry Date</th>
+                  <th>Location</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredProducts.map((product, index) => (
-                  <tr key={index} className="border-b border-slate-200 hover:bg-slate-50">
-                    <td className="px-3 py-2 font-mono font-medium text-emerald-600">{product.serialNumber}</td>
-                    <td className="px-3 py-2">
+                  <tr key={index}>
+                    <td className="font-mono font-medium text-emerald-600">{product.serialNumber}</td>
+                    <td>
                       <div>
                         <p className="font-medium text-slate-900">{product.productName}</p>
                         <p className="text-xs text-slate-600">{product.productId}</p>
                       </div>
                     </td>
-                    <td className="px-3 py-2 text-slate-600">{product.batchNumber}</td>
-                    <td className="px-3 py-2">
-                      <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(product.status)}`}>
+                    <td className="text-slate-600">{product.batchNumber}</td>
+                    <td>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(product.status)}`}>
                         {product.status}
                       </span>
                     </td>
-                    <td className="px-3 py-2">
-                      <span className={`px-3 py-1 rounded-full text-xs font-medium ${getWarrantyColor(product.warrantyStatus)}`}>
+                    <td>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getWarrantyColor(product.warrantyStatus)}`}>
                         {product.warrantyStatus}
                       </span>
                     </td>
-                    <td className="px-3 py-2 text-slate-600">
+                    <td className="text-slate-600">
                       {dateText(product.warrantyExpiry)}
                     </td>
-                    <td className="px-3 py-2 text-slate-600 text-sm">{product.location}</td>
-                    <td className="px-3 py-2">
+                    <td className="text-slate-600">{product.location}</td>
+                    <td>
                       <div className="flex gap-2">
-                        <button onClick={() => openDialog('view', product)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                          <Eye className="w-4 h-4 text-gray-600" />
+                        <Button variant="outline" size="sm" onClick={() => openDialog('view', product)}>
+                          <Eye />
                           <span className="text-gray-700">View</span>
-                        </button>
-                        <button onClick={() => openDialog('edit', product)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                          <Edit2 className="w-4 h-4 text-gray-600" />
+                        </Button>
+                        <Button variant="outline" size="sm" onClick={() => openDialog('edit', product)}>
+                          <Edit2 />
                           <span className="text-gray-700">Edit</span>
-                        </button>
+                        </Button>
                       </div>
                     </td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
 
           {/* No Results */}
           {filteredProducts.length === 0 && (
-            <div className="p-8 text-center text-slate-600">
-              <QrCode className="w-12 h-12 mb-3 text-slate-400" />
+            <div className="p-3 text-center text-slate-600">
+              <QrCode className="w-5 h-5 mb-3 text-slate-400" />
               <p className="font-medium">No products found</p>
               <p className="text-sm">Try adjusting your search or filters</p>
             </div>
@@ -349,17 +351,11 @@ export default function SerialTrackingPage() {
         </div>
 
         {/* Export Button */}
-        <div className="mt-6 flex justify-end">
-          <button onClick={() => exportToCsv('serial-numbers', filteredProducts)} className="flex items-center gap-2 px-3 py-2 bg-slate-200 text-slate-900 rounded-lg hover:bg-slate-300 font-medium">
-            <Download className="w-5 h-5" />
-            Export Data
-          </button>
-        </div>
       </div>
       {dialog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="mx-4 w-full max-w-lg rounded-lg bg-white p-4 space-y-3">
-            <h3 className="text-lg font-semibold">Serial {dialog.product.serialNumber}</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40">
+          <div className="mx-3 w-full max-w-lg rounded-lg bg-white p-3 space-y-3">
+            <h3 className="text-sm font-semibold">Serial {dialog.product.serialNumber}</h3>
             <dl className="grid grid-cols-2 gap-2 text-sm">
               <dt className="text-gray-500">Product</dt><dd>{dialog.product.productName} ({dialog.product.productId})</dd>
               <dt className="text-gray-500">Batch</dt><dd>{dialog.product.batchNumber}</dd>
@@ -371,30 +367,30 @@ export default function SerialTrackingPage() {
             <fieldset disabled={dialog.mode === 'view'} className="grid grid-cols-2 gap-3">
               <label className="text-sm">
                 <span className="mb-1 block font-medium text-gray-700">Status</span>
-                <select className="w-full rounded-lg border px-3 py-2" value={edit.status} onChange={(e) => setEdit({ ...edit, status: e.target.value })}>
+                <select className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={edit.status} onChange={(e) => setEdit({ ...edit, status: e.target.value })}>
                   {SERIAL_STATUSES.map((st) => <option key={st} value={st}>{st}</option>)}
                 </select>
               </label>
               <label className="text-sm">
                 <span className="mb-1 block font-medium text-gray-700">Warranty Ends</span>
-                <input type="date" className="w-full rounded-lg border px-3 py-2" value={edit.warrantyEndDate} onChange={(e) => setEdit({ ...edit, warrantyEndDate: e.target.value })} />
+                <input type="date" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={edit.warrantyEndDate} onChange={(e) => setEdit({ ...edit, warrantyEndDate: e.target.value })} />
               </label>
               <label className="col-span-2 text-sm">
                 <span className="mb-1 block font-medium text-gray-700">Remarks</span>
-                <textarea className="w-full rounded-lg border px-3 py-2" rows={2} value={edit.remarks} onChange={(e) => setEdit({ ...edit, remarks: e.target.value })} />
+                <textarea className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" rows={2} value={edit.remarks} onChange={(e) => setEdit({ ...edit, remarks: e.target.value })} />
               </label>
             </fieldset>
             {saveError && <p className="text-sm text-red-600">{saveError}</p>}
             <div className="flex justify-end gap-2">
-              <button onClick={() => setDialog(null)} className="rounded-lg border px-4 py-2 hover:bg-gray-50">
+              <Button variant="outline" onClick={() => setDialog(null)}>
                 {dialog.mode === 'view' ? 'Close' : 'Cancel'}
-              </button>
+              </Button>
               {dialog.mode === 'view' ? (
-                <button onClick={() => setDialog({ ...dialog, mode: 'edit' })} className="rounded-lg bg-emerald-600 px-4 py-2 text-white">Edit</button>
+                <Button onClick={() => setDialog({ ...dialog, mode: 'edit' })}>Edit</Button>
               ) : (
-                <button onClick={saveSerial} disabled={saving} className="rounded-lg bg-emerald-600 px-4 py-2 text-white disabled:opacity-50">
+                <Button onClick={saveSerial} disabled={saving}>
                   {saving ? 'Saving...' : 'Save'}
-                </button>
+                </Button>
               )}
             </div>
           </div>

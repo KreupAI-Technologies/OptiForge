@@ -28,7 +28,7 @@ export default function CrmDataState({
   if (loading) {
     return (
       <div
-        className={`flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700 ${className}`}
+        className={`flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700 ${className}`}
       >
         <Loader2 className="h-4 w-4 animate-spin" />
         {loadingText}
@@ -39,7 +39,7 @@ export default function CrmDataState({
   if (error) {
     return (
       <div
-        className={`flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 ${className}`}
+        className={`flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 ${className}`}
       >
         <AlertCircle className="h-4 w-4" />
         {error}
@@ -50,7 +50,7 @@ export default function CrmDataState({
   if (empty) {
     return (
       <div
-        className={`flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-500 ${className}`}
+        className={`flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-500 ${className}`}
       >
         <Inbox className="h-4 w-4" />
         {emptyText}

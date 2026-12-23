@@ -1,17 +1,16 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import {
-    Clock,
-    Plus,
-    Search,
-    Trash2,
-    Calendar,
-    Sun,
-    Moon,
-    Sunrise,
-    Users,
-    CheckCircle
+  Clock,
+  Plus,
+  Search,
+  Trash2,
+  Sun,
+  Moon,
+  Sunrise,
+  Users,
 } from 'lucide-react';
 import { AttendanceService } from '@/services/attendance.service';
 
@@ -131,158 +130,158 @@ export default function WorkingHoursPage() {
 
     const getTypeIcon = (type: string) => {
         switch (type) {
-            case 'Morning': return <Sunrise className="w-5 h-5 text-orange-400" />;
-            case 'Evening': return <Sun className="w-5 h-5 text-yellow-400" />;
-            case 'Night': return <Moon className="w-5 h-5 text-purple-400" />;
-            case 'Flexible': return <Clock className="w-5 h-5 text-green-400" />;
-            default: return <Clock className="w-5 h-5 text-blue-400" />;
+            case 'Morning': return <Sunrise className="w-4 h-4 text-orange-700" />;
+            case 'Evening': return <Sun className="w-4 h-4 text-yellow-700" />;
+            case 'Night': return <Moon className="w-4 h-4 text-purple-700" />;
+            case 'Flexible': return <Clock className="w-4 h-4 text-green-700" />;
+            default: return <Clock className="w-4 h-4 text-blue-700" />;
         }
     };
 
     const getTypeColor = (type: string) => {
         switch (type) {
-            case 'Morning': return 'bg-orange-500/20 text-orange-400 border-orange-500/30';
-            case 'Evening': return 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30';
-            case 'Night': return 'bg-purple-500/20 text-purple-400 border-purple-500/30';
-            case 'Flexible': return 'bg-green-500/20 text-green-400 border-green-500/30';
-            default: return 'bg-blue-500/20 text-blue-400 border-blue-500/30';
+            case 'Morning': return 'bg-orange-50 text-orange-700 border-orange-200';
+            case 'Evening': return 'bg-yellow-50 text-yellow-700 border-yellow-200';
+            case 'Night': return 'bg-purple-50 text-purple-700 border-purple-200';
+            case 'Flexible': return 'bg-green-50 text-green-700 border-green-200';
+            default: return 'bg-blue-50 text-blue-700 border-blue-200';
         }
     };
 
     const totalEmployees = workingHours.reduce((sum, wh) => sum + (Number(wh.employeeCount) || 0), 0);
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 p-3">
-            <div className="w-full space-y-3">
-                {isLoading && (<div className="rounded-lg border border-blue-500/30 bg-blue-500/10 px-4 py-3 text-sm text-blue-300">Loading…</div>)}
-                {loadError && !isLoading && (<div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{loadError}</div>)}
-                {banner && (<div className="rounded-lg border border-green-500/30 bg-green-500/10 px-4 py-3 text-sm text-green-300">{banner}</div>)}
+        <div className="p-3 bg-white">
+            <div className="w-full space-y-2">
+                {isLoading && (<div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading…</div>)}
+                {loadError && !isLoading && (<div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
+                {banner && (<div className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{banner}</div>)}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
                     <div>
-                        <h1 className="text-3xl font-bold text-white flex items-center gap-3">
-                            <Clock className="w-8 h-8 text-blue-500" />
+                        <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
                             Working Hours
                         </h1>
-                        <p className="text-gray-400 mt-1">Configure working hour schedules</p>
+                        <p className="text-gray-600 mt-1">Configure working hour schedules</p>
                     </div>
-                    <button
+                    <Button
                         onClick={() => { setShowForm((v) => !v); setBanner(null); }}
-                        className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
                     >
-                        <Plus className="w-4 h-4" />
+                        <Plus />
                         Add Schedule
-                    </button>
+                    </Button>
                 </div>
 
                 {showForm && (
-                    <div className="bg-gray-800 rounded-xl border border-gray-700 p-4 space-y-3">
-                        <h3 className="text-lg font-semibold text-white">New Working-Hour Schedule</h3>
+                    <div className="bg-white rounded-lg border border-gray-200 p-3 space-y-3">
+                        <h3 className="text-sm font-semibold text-gray-900">New Working-Hour Schedule</h3>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                            <input type="text" placeholder="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                            <input type="text" placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                            <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className="px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <input type="text" placeholder="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="h-8 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm" />
+                            <input type="text" placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="h-8 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm" />
+                            <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm">
                                 <option value="Regular">Regular</option>
                                 <option value="Morning">Morning</option>
                                 <option value="Evening">Evening</option>
                                 <option value="Night">Night</option>
                                 <option value="Flexible">Flexible</option>
                             </select>
-                            <input type="time" value={form.startTime} onChange={(e) => setForm({ ...form, startTime: e.target.value })} className="px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                            <input type="time" value={form.endTime} onChange={(e) => setForm({ ...form, endTime: e.target.value })} className="px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                            <input type="number" placeholder="Break (minutes)" value={form.breakDuration} onChange={(e) => setForm({ ...form, breakDuration: e.target.value })} className="px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                            <input type="time" value={form.startTime} onChange={(e) => setForm({ ...form, startTime: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm" />
+                            <input type="time" value={form.endTime} onChange={(e) => setForm({ ...form, endTime: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm" />
+                            <input type="number" placeholder="Break (minutes)" value={form.breakDuration} onChange={(e) => setForm({ ...form, breakDuration: e.target.value })} className="h-8 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm" />
                         </div>
                         <div className="flex gap-2">
-                            <button onClick={handleCreate} disabled={saving || !form.name} className="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-lg">
+                            <Button onClick={handleCreate} disabled={saving || !form.name}>
                                 {saving ? 'Saving…' : 'Create'}
-                            </button>
-                            <button onClick={() => { setShowForm(false); setForm({ ...emptyForm }); }} className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg">
+                            </Button>
+                            <Button variant="outline" onClick={() => { setShowForm(false); setForm({ ...emptyForm }); }}>
                                 Cancel
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 )}
 
-                <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
-                    <div className="bg-blue-500/10 border border-blue-500/30 rounded-xl p-4">
-                        <p className="text-blue-400 text-sm">Total Schedules</p>
-                        <p className="text-3xl font-bold text-white">{workingHours.length}</p>
+                <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                        <p className="text-gray-600 text-sm">Total Schedules</p>
+                        <p className="text-xl font-semibold text-gray-900">{workingHours.length}</p>
                     </div>
-                    <div className="bg-orange-500/10 border border-orange-500/30 rounded-xl p-4">
-                        <p className="text-orange-400 text-sm">Morning Shifts</p>
-                        <p className="text-3xl font-bold text-white">{workingHours.filter(wh => wh.type === 'Morning').length}</p>
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                        <p className="text-gray-600 text-sm">Morning Shifts</p>
+                        <p className="text-xl font-semibold text-gray-900">{workingHours.filter(wh => wh.type === 'Morning').length}</p>
                     </div>
-                    <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-4">
-                        <p className="text-yellow-400 text-sm">Evening Shifts</p>
-                        <p className="text-3xl font-bold text-white">{workingHours.filter(wh => wh.type === 'Evening').length}</p>
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                        <p className="text-gray-600 text-sm">Evening Shifts</p>
+                        <p className="text-xl font-semibold text-gray-900">{workingHours.filter(wh => wh.type === 'Evening').length}</p>
                     </div>
-                    <div className="bg-purple-500/10 border border-purple-500/30 rounded-xl p-4">
-                        <p className="text-purple-400 text-sm">Night Shifts</p>
-                        <p className="text-3xl font-bold text-white">{workingHours.filter(wh => wh.type === 'Night').length}</p>
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                        <p className="text-gray-600 text-sm">Night Shifts</p>
+                        <p className="text-xl font-semibold text-gray-900">{workingHours.filter(wh => wh.type === 'Night').length}</p>
                     </div>
-                    <div className="bg-green-500/10 border border-green-500/30 rounded-xl p-4">
-                        <p className="text-green-400 text-sm">Total Employees</p>
-                        <p className="text-3xl font-bold text-white">{totalEmployees}</p>
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                        <p className="text-gray-600 text-sm">Total Employees</p>
+                        <p className="text-xl font-semibold text-gray-900">{totalEmployees}</p>
                     </div>
                 </div>
 
-                <div className="bg-gray-800/50 backdrop-blur-sm rounded-xl p-3 border border-gray-700">
+                <div className="bg-white rounded-lg p-3 border border-gray-200">
                     <div className="relative">
-                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 w-4 h-4" />
                         <input
                             type="text"
                             placeholder="Search working hours..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className="h-8 w-full pl-8 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
                         />
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
                     {filteredHours.map((wh) => (
-                        <div key={wh.id} className={`bg-gray-800 rounded-xl border p-6 hover:border-blue-500/50 transition-all ${getTypeColor(wh.type).split(' ')[2]}`}>
-                            <div className="flex justify-between items-start mb-4">
+                        <div key={wh.id} className={`bg-white rounded-lg border p-3 hover:border-blue-200 ${getTypeColor(wh.type).split(' ')[2]}`}>
+                            <div className="flex justify-between items-start mb-2">
                                 <div className="flex items-start gap-3">
                                     <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${getTypeColor(wh.type).split(' ').slice(0, 2).join(' ')}`}>
                                         {getTypeIcon(wh.type)}
                                     </div>
                                     <div>
-                                        <h3 className="text-xl font-semibold text-white">{wh.name}</h3>
-                                        <p className="text-sm text-gray-400">{wh.description}</p>
+                                        <h3 className="text-sm font-semibold text-gray-900">{wh.name}</h3>
+                                        <p className="text-sm text-gray-600">{wh.description}</p>
                                     </div>
                                 </div>
                                 <div className="flex gap-1">
-                                    <button
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
                                         onClick={() => handleDelete(wh.id)}
                                         disabled={deletingId === wh.id}
-                                        className="p-2 bg-red-500/20 hover:bg-red-500/30 disabled:opacity-50 text-red-400 rounded"
+                                        className="text-red-700"
                                         title="Delete schedule"
                                     >
-                                        <Trash2 className="w-4 h-4" />
-                                    </button>
+                                        <Trash2 />
+                                    </Button>
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-4 gap-4 mb-4 p-4 bg-gray-700/30 rounded-lg">
+                            <div className="grid grid-cols-4 gap-2 mb-2 p-3 bg-gray-100 rounded-lg">
                                 <div className="text-center">
                                     <p className="text-xs text-gray-500 mb-1">Start Time</p>
-                                    <p className="text-lg font-bold text-white">{wh.startTime}</p>
+                                    <p className="text-base font-semibold text-gray-900">{wh.startTime}</p>
                                 </div>
                                 <div className="text-center">
                                     <p className="text-xs text-gray-500 mb-1">End Time</p>
-                                    <p className="text-lg font-bold text-white">{wh.endTime}</p>
+                                    <p className="text-base font-semibold text-gray-900">{wh.endTime}</p>
                                 </div>
                                 <div className="text-center">
                                     <p className="text-xs text-gray-500 mb-1">Break</p>
-                                    <p className="text-lg font-bold text-white">{wh.breakDuration}m</p>
+                                    <p className="text-base font-semibold text-gray-900">{wh.breakDuration}m</p>
                                 </div>
                                 <div className="text-center">
                                     <p className="text-xs text-gray-500 mb-1">Total Hours</p>
-                                    <p className="text-lg font-bold text-white">{wh.totalHours}h</p>
+                                    <p className="text-base font-semibold text-gray-900">{wh.totalHours}h</p>
                                 </div>
                             </div>
 
-                            <div className="mb-4">
+                            <div className="mb-2">
                                 <p className="text-xs text-gray-500 mb-2">Applied Days</p>
                                 <div className="flex flex-wrap gap-1">
                                     {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => {
@@ -291,7 +290,7 @@ export default function WorkingHoursPage() {
                                         return (
                                             <span
                                                 key={day}
-                                                className={`px-2 py-1 rounded text-xs font-medium ${isApplied ? 'bg-blue-500/20 text-blue-400' : 'bg-gray-700 text-gray-500'}`}
+                                                className={`px-2 py-1 rounded text-xs font-medium ${isApplied ? 'bg-blue-50 text-blue-700' : 'bg-gray-100 text-gray-500'}`}
                                             >
                                                 {day}
                                             </span>
@@ -300,12 +299,12 @@ export default function WorkingHoursPage() {
                                 </div>
                             </div>
 
-                            <div className="flex items-center justify-between pt-4 border-t border-gray-700">
+                            <div className="flex items-center justify-between pt-3 border-t border-gray-200">
                                 <div className="flex items-center gap-2">
                                     <Users className="w-4 h-4 text-gray-500" />
-                                    <span className="text-sm text-gray-400">{wh.employeeCount} employees assigned</span>
+                                    <span className="text-sm text-gray-600">{wh.employeeCount} employees assigned</span>
                                 </div>
-                                <span className={`px-2 py-1 rounded text-xs font-medium ${wh.status === 'Active' ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
+                                <span className={`px-2 py-1 rounded text-xs font-medium ${wh.status === 'Active' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>
                                     {wh.status}
                                 </span>
                             </div>

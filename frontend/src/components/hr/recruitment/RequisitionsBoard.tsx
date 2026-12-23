@@ -1,10 +1,11 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Briefcase, Download, Plus, RefreshCw, Search } from 'lucide-react';
+import { Plus, RefreshCw, Search } from 'lucide-react';
 import apiClient from '@/lib/api-client';
-import { exportToCsv } from '@/lib/export';
 import {
   EMPLOYMENT_TYPES,
   RecruitmentSummary,
@@ -207,34 +208,23 @@ export default function RequisitionsBoard() {
   };
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="p-3 space-y-3">
       <div className="flex flex-wrap justify-between items-center gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2"><Briefcase className="h-6 w-6 text-blue-600" /> Recruitment</h1>
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2"> Recruitment</h1>
           <p className="text-sm text-gray-500">Openings are approved by someone other than the requester before candidates can be added.</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={() => load()} className="px-3 py-2 rounded-lg border text-sm flex items-center gap-1"><RefreshCw className="h-4 w-4" /> Refresh</button>
-          <button
-            onClick={() =>
-              exportToCsv('job-requisitions', shown.map((r) => ({
-                Number: r.requisitionNumber, Title: r.title, Department: r.departmentName ?? '', Openings: r.openings, Filled: r.filled,
-                Status: r.status, Priority: r.priority, 'Target date': day(r.targetDate), 'Requested by': r.requestedBy ?? '', 'Approved by': r.approvedBy ?? '',
-              })))
-            }
-            className="px-3 py-2 rounded-lg border text-sm flex items-center gap-1"
-          >
-            <Download className="h-4 w-4" /> Export
-          </button>
-          <button onClick={() => setDialog({ kind: 'edit' })} className="px-3 py-2 rounded-lg bg-blue-600 text-white text-sm flex items-center gap-1">
-            <Plus className="h-4 w-4" /> New requisition
-          </button>
+          <Button variant="outline" onClick={() => load()}><RefreshCw /> Refresh</Button>
+          <Button onClick={() => setDialog({ kind: 'edit' })}>
+            <Plus /> New requisition
+          </Button>
         </div>
       </div>
       <RecruitmentTabs />
 
       {summary && (
-        <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-6 gap-2">
           {[
             ['Open requisitions', summary.openRequisitions],
             ['Open positions', summary.openPositions],
@@ -245,7 +235,7 @@ export default function RequisitionsBoard() {
           ].map(([l, v]) => (
             <div key={l as string} className="bg-white border rounded-lg p-3">
               <p className="text-xs text-gray-500">{l}</p>
-              <p className="text-2xl font-semibold text-gray-900">{v}</p>
+              <p className="text-xl font-semibold text-gray-900">{v}</p>
             </div>
           ))}
         </div>
@@ -264,43 +254,43 @@ export default function RequisitionsBoard() {
       {error && <p className="text-sm text-red-600">{error}</p>}
 
       <div className="bg-white border rounded-lg overflow-x-auto">
-        <table className="min-w-full text-sm">
-          <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500">
+        <DataGrid search={false}>
+          <thead className="text-gray-500">
             <tr>
-              <th className="px-3 py-2">Requisition</th>
-              <th className="px-3 py-2">Department</th>
-              <th className="px-3 py-2">Positions</th>
-              <th className="px-3 py-2">Salary band</th>
-              <th className="px-3 py-2">Target</th>
-              <th className="px-3 py-2">Status</th>
-              <th className="px-3 py-2">Actions</th>
+              <th>Requisition</th>
+              <th>Department</th>
+              <th>Positions</th>
+              <th>Salary band</th>
+              <th>Target</th>
+              <th>Status</th>
+              <th>Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y">
+          <tbody>
             {loading && !rows.length ? (
-              <tr><td colSpan={7} className="px-3 py-6 text-center text-gray-500">Loading…</td></tr>
+              <tr><td colSpan={7} className="text-center text-gray-500">Loading…</td></tr>
             ) : !shown.length ? (
-              <tr><td colSpan={7} className="px-3 py-6 text-center text-gray-500">No requisitions yet. Raise one with “New requisition”.</td></tr>
+              <tr><td colSpan={7} className="text-center text-gray-500">No requisitions yet. Raise one with “New requisition”.</td></tr>
             ) : (
               shown.map((r) => (
                 <tr key={r.id} className="align-top">
-                  <td className="px-3 py-2">
+                  <td>
                     <p className="font-medium text-gray-900">{r.title}</p>
                     <p className="text-xs text-gray-500">{r.requisitionNumber} · {r.employmentType}{r.location ? ` · ${r.location}` : ''}</p>
                     {r.rejectionReason && r.status === 'Rejected' && <p className="text-xs text-red-600">Rejected: {r.rejectionReason}</p>}
                     {r.closeReason && <p className="text-xs text-gray-500">Closed: {r.closeReason}</p>}
                   </td>
-                  <td className="px-3 py-2">{r.departmentName ?? '—'}<p className="text-xs text-gray-500">{r.designationName ?? ''}</p></td>
-                  <td className="px-3 py-2">{r.filled} / {r.openings} filled</td>
-                  <td className="px-3 py-2">{r.minSalary || r.maxSalary ? `${money(r.minSalary)} – ${money(r.maxSalary)}` : '—'}</td>
-                  <td className="px-3 py-2">{day(r.targetDate)}<p className="text-xs text-gray-500">{r.priority}</p></td>
-                  <td className="px-3 py-2"><Badge value={r.status} />{r.approvedBy && <p className="text-xs text-gray-500 mt-1">by {r.approvedBy}</p>}</td>
-                  <td className="px-3 py-2"><div className="flex flex-wrap gap-2">{actions(r)}</div></td>
+                  <td>{r.departmentName ?? '—'}<p className="text-xs text-gray-500">{r.designationName ?? ''}</p></td>
+                  <td>{r.filled} / {r.openings} filled</td>
+                  <td>{r.minSalary || r.maxSalary ? `${money(r.minSalary)} – ${money(r.maxSalary)}` : '—'}</td>
+                  <td>{day(r.targetDate)}<p className="text-xs text-gray-500">{r.priority}</p></td>
+                  <td><Badge value={r.status} />{r.approvedBy && <p className="text-xs text-gray-500 mt-1">by {r.approvedBy}</p>}</td>
+                  <td><div className="flex flex-wrap gap-2">{actions(r)}</div></td>
                 </tr>
               ))
             )}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
 
       {dialog?.kind === 'edit' && <RequisitionDialog r={dialog.r} onClose={() => setDialog(null)} onSaved={() => load()} />}

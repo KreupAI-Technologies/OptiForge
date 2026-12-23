@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import { useState } from 'react'
 import {
@@ -10,25 +11,17 @@ import {
   AlertCircle,
   Target,
   Edit,
-  Plus,
   Download,
   Bell,
-  Calendar,
   BarChart3,
   Activity,
   CheckCircle,
   Info,
   FileText,
-  Users,
-  Building2,
   Percent,
   ArrowUpRight,
   ArrowDownRight,
-  Zap,
-  RefreshCw,
-  Eye,
-  Settings
-} from 'lucide-react'
+} from 'lucide-react';
 
 // ==================== TYPES ====================
 
@@ -79,62 +72,59 @@ export function ViewBudgetDetailsModal({ isOpen, onClose, budget }: BudgetModalP
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl w-full  max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-white/20 rounded-lg">
-              <Eye className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Budget Details</h2>
-              <p className="text-blue-100 text-sm">{budget?.category} - {budget?.period}</p>
+              <h2 className="text-base font-semibold">Budget Details</h2>
+              <p className="text-gray-600 text-sm">{budget?.category} - {budget?.period}</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-white/20 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
           {/* Summary Cards */}
           <div className="grid grid-cols-4 gap-2">
-            <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-5 border border-blue-200">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center gap-2 mb-2">
-                <Target className="w-5 h-5 text-blue-600" />
-                <span className="text-sm font-medium text-blue-900">Total Budget</span>
+                <Target className="h-4 w-4 text-gray-400" />
+                <span className="text-sm font-medium text-gray-600">Total Budget</span>
               </div>
-              <p className="text-2xl font-bold text-gray-900">${budget?.budgetAmount?.toLocaleString()}</p>
-              <p className="text-xs text-blue-700 mt-1">{budget?.period}</p>
+              <p className="text-xl font-semibold text-gray-900">${budget?.budgetAmount?.toLocaleString()}</p>
+              <p className="text-xs text-gray-600 mt-1">{budget?.period}</p>
             </div>
 
-            <div className="bg-gradient-to-br from-red-50 to-rose-50 rounded-xl p-5 border border-red-200">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center gap-2 mb-2">
-                <TrendingDown className="w-5 h-5 text-red-600" />
-                <span className="text-sm font-medium text-red-900">Spent</span>
+                <TrendingDown className="h-4 w-4 text-gray-400" />
+                <span className="text-sm font-medium text-gray-600">Spent</span>
               </div>
-              <p className="text-2xl font-bold text-gray-900">${budget?.spentAmount?.toLocaleString()}</p>
-              <p className="text-xs text-red-700 mt-1">
+              <p className="text-xl font-semibold text-gray-900">${budget?.spentAmount?.toLocaleString()}</p>
+              <p className="text-xs text-gray-600 mt-1">
                 {((budget?.spentAmount || 0) / (budget?.budgetAmount || 1) * 100).toFixed(1)}% of budget
               </p>
             </div>
 
-            <div className="bg-gradient-to-br from-orange-50 to-amber-50 rounded-xl p-5 border border-orange-200">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center gap-2 mb-2">
-                <Activity className="w-5 h-5 text-orange-600" />
-                <span className="text-sm font-medium text-orange-900">Committed</span>
+                <Activity className="h-4 w-4 text-gray-400" />
+                <span className="text-sm font-medium text-gray-600">Committed</span>
               </div>
-              <p className="text-2xl font-bold text-gray-900">${budget?.committedAmount?.toLocaleString()}</p>
-              <p className="text-xs text-orange-700 mt-1">Pending obligations</p>
+              <p className="text-xl font-semibold text-gray-900">${budget?.committedAmount?.toLocaleString()}</p>
+              <p className="text-xs text-gray-600 mt-1">Pending obligations</p>
             </div>
 
-            <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-5 border border-green-200">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center gap-2 mb-2">
-                <CheckCircle className="w-5 h-5 text-green-600" />
-                <span className="text-sm font-medium text-green-900">Available</span>
+                <CheckCircle className="h-4 w-4 text-gray-400" />
+                <span className="text-sm font-medium text-gray-600">Available</span>
               </div>
-              <p className="text-2xl font-bold text-gray-900">${budget?.availableAmount?.toLocaleString()}</p>
-              <p className="text-xs text-green-700 mt-1">
+              <p className="text-xl font-semibold text-gray-900">${budget?.availableAmount?.toLocaleString()}</p>
+              <p className="text-xs text-gray-600 mt-1">
                 {((budget?.availableAmount || 0) / (budget?.budgetAmount || 1) * 100).toFixed(1)}% remaining
               </p>
             </div>
@@ -143,8 +133,8 @@ export function ViewBudgetDetailsModal({ isOpen, onClose, budget }: BudgetModalP
           {/* Utilization Progress */}
           <div className="bg-white rounded-lg p-3 border border-gray-200">
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-lg font-semibold text-gray-900">Budget Utilization</h3>
-              <span className={`px-3 py-1 rounded-full text-sm font-medium border ${statusBadge(budget?.status)}`}>
+              <h3 className="text-sm font-semibold text-gray-900">Budget Utilization</h3>
+              <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${statusBadge(budget?.status)}`}>
                 {budget?.status?.toUpperCase()}
               </span>
             </div>
@@ -152,17 +142,17 @@ export function ViewBudgetDetailsModal({ isOpen, onClose, budget }: BudgetModalP
               <div>
                 <div className="flex items-center justify-between text-sm mb-2">
                   <span className="text-gray-600">Overall Utilization</span>
-                  <span className={`font-bold ${utilizationColor(budget?.utilizationPercent || 0)}`}>
+                  <span className={`font-semibold ${utilizationColor(budget?.utilizationPercent || 0)}`}>
                     {budget?.utilizationPercent?.toFixed(1)}%
                   </span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-4">
                   <div
-                    className={`h-4 rounded-full transition-all ${
-                      (budget?.utilizationPercent || 0) >= 95 ? 'bg-gradient-to-r from-red-600 to-red-500' :
-                      (budget?.utilizationPercent || 0) >= 85 ? 'bg-gradient-to-r from-orange-600 to-orange-500' :
-                      (budget?.utilizationPercent || 0) >= 75 ? 'bg-gradient-to-r from-yellow-600 to-yellow-500' :
-                      'bg-gradient-to-r from-green-600 to-green-500'
+                    className={`h-4 rounded-full ${
+                      (budget?.utilizationPercent || 0) >= 95 ? 'bg-red-600' :
+                      (budget?.utilizationPercent || 0) >= 85 ? 'bg-orange-600' :
+                      (budget?.utilizationPercent || 0) >= 75 ? 'bg-amber-600' :
+                      'bg-green-600'
                     }`}
                     style={{ width: `${Math.min(budget?.utilizationPercent || 0, 100)}%` }}
                   />
@@ -170,7 +160,7 @@ export function ViewBudgetDetailsModal({ isOpen, onClose, budget }: BudgetModalP
               </div>
 
               {/* Breakdown */}
-              <div className="grid grid-cols-3 gap-2 pt-4 border-t">
+              <div className="grid grid-cols-3 gap-2 pt-3 border-t">
                 <div>
                   <div className="text-xs text-gray-600 mb-1">Spent</div>
                   <div className="flex items-center gap-2">
@@ -203,13 +193,13 @@ export function ViewBudgetDetailsModal({ isOpen, onClose, budget }: BudgetModalP
           </div>
 
           {/* Budget Information */}
-          <div className="grid grid-cols-2 gap-3">
-            <div className="bg-white rounded-lg p-5 border border-gray-200">
+          <div className="grid grid-cols-2 gap-2">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <h4 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
                 <Info className="w-4 h-4" />
                 Budget Information
               </h4>
-              <div className="space-y-3 text-sm">
+              <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
                   <span className="text-gray-600">Category:</span>
                   <span className="font-medium text-gray-900">{budget?.category}</span>
@@ -233,21 +223,21 @@ export function ViewBudgetDetailsModal({ isOpen, onClose, budget }: BudgetModalP
               </div>
             </div>
 
-            <div className="bg-white rounded-lg p-5 border border-gray-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <h4 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
                 <BarChart3 className="w-4 h-4" />
                 Variance Analysis
               </h4>
-              <div className="space-y-3 text-sm">
+              <div className="space-y-2 text-sm">
                 <div className="flex justify-between items-center">
                   <span className="text-gray-600">Variance Amount:</span>
-                  <span className={`font-bold ${(budget?.variance || 0) < 0 ? 'text-green-600' : 'text-red-600'}`}>
+                  <span className={`font-semibold ${(budget?.variance || 0) < 0 ? 'text-green-600' : 'text-red-600'}`}>
                     {(budget?.variance || 0) < 0 ? '-' : '+'}${Math.abs(budget?.variance || 0).toLocaleString()}
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-gray-600">Variance %:</span>
-                  <span className={`font-bold ${(budget?.variancePercent || 0) < 0 ? 'text-green-600' : 'text-red-600'}`}>
+                  <span className={`font-semibold ${(budget?.variancePercent || 0) < 0 ? 'text-green-600' : 'text-red-600'}`}>
                     {(budget?.variancePercent || 0) < 0 ? '' : '+'}{budget?.variancePercent?.toFixed(1)}%
                   </span>
                 </div>
@@ -270,7 +260,7 @@ export function ViewBudgetDetailsModal({ isOpen, onClose, budget }: BudgetModalP
           {/* Action Required */}
           {(budget?.status === 'critical' || budget?.status === 'overspent') && (
             <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex gap-3">
-              <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+              <AlertCircle className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
               <div className="flex-1">
                 <h4 className="text-sm font-semibold text-red-900">Action Required</h4>
                 <p className="text-sm text-red-700 mt-1">
@@ -282,13 +272,12 @@ export function ViewBudgetDetailsModal({ isOpen, onClose, budget }: BudgetModalP
           )}
 
           {/* Close Button */}
-          <div className="flex justify-end pt-4 border-t">
-            <button
+          <div className="flex justify-end pt-3 border-t">
+            <Button
               onClick={onClose}
-              className="px-3 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg hover:from-blue-700 hover:to-indigo-700 font-medium transition-all shadow-lg hover:shadow-xl"
             >
               Close
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -332,31 +321,28 @@ export function AdjustBudgetModal({ isOpen, onClose, budget, onSubmit }: BudgetM
     : (budget?.budgetAmount || 0) * (1 + (adjustmentType === 'increase' ? 1 : -1) * (parseFloat(adjustmentPercent) || 0) / 100)
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-white/20 rounded-lg">
-              <Edit className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Adjust Budget</h2>
-              <p className="text-purple-100 text-sm">{budget?.category} - {budget?.period}</p>
+              <h2 className="text-base font-semibold">Adjust Budget</h2>
+              <p className="text-gray-600 text-sm">{budget?.category} - {budget?.period}</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-white/20 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-2">
           {/* Current Budget Info */}
-          <div className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-xl p-5 border border-purple-200">
-            <h3 className="text-sm font-semibold text-purple-900 mb-3">Current Budget Status</h3>
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
+            <h3 className="text-sm font-semibold text-purple-900 mb-2">Current Budget Status</h3>
             <div className="grid grid-cols-3 gap-2 text-sm">
               <div>
                 <span className="text-gray-600">Current Budget:</span>
-                <p className="font-bold text-gray-900 text-lg">${budget?.budgetAmount?.toLocaleString()}</p>
+                <p className="font-semibold text-gray-900 text-base">${budget?.budgetAmount?.toLocaleString()}</p>
               </div>
               <div>
                 <span className="text-gray-600">Spent:</span>
@@ -376,7 +362,7 @@ export function AdjustBudgetModal({ isOpen, onClose, budget, onSubmit }: BudgetM
             </label>
             <div className="grid grid-cols-2 gap-2">
               <label
-                className={`flex items-center justify-center p-3 border-2 rounded-lg cursor-pointer transition-all ${
+                className={`flex items-center justify-center p-3 border-2 rounded-lg cursor-pointer ${
                   adjustmentType === 'increase'
                     ? 'border-green-600 bg-green-50'
                     : 'border-gray-200 hover:border-green-300'
@@ -390,13 +376,13 @@ export function AdjustBudgetModal({ isOpen, onClose, budget, onSubmit }: BudgetM
                   className="sr-only"
                 />
                 <div className="text-center">
-                  <ArrowUpRight className="w-8 h-8 mb-2 text-green-600" />
+                  <ArrowUpRight className="w-5 h-5 mb-2 text-green-600" />
                   <span className="text-sm font-medium text-gray-900">Increase Budget</span>
                 </div>
               </label>
 
               <label
-                className={`flex items-center justify-center p-3 border-2 rounded-lg cursor-pointer transition-all ${
+                className={`flex items-center justify-center p-3 border-2 rounded-lg cursor-pointer ${
                   adjustmentType === 'decrease'
                     ? 'border-red-600 bg-red-50'
                     : 'border-gray-200 hover:border-red-300'
@@ -410,7 +396,7 @@ export function AdjustBudgetModal({ isOpen, onClose, budget, onSubmit }: BudgetM
                   className="sr-only"
                 />
                 <div className="text-center">
-                  <ArrowDownRight className="w-8 h-8 mb-2 text-red-600" />
+                  <ArrowDownRight className="w-5 h-5 mb-2 text-red-600" />
                   <span className="text-sm font-medium text-gray-900">Decrease Budget</span>
                 </div>
               </label>
@@ -419,7 +405,7 @@ export function AdjustBudgetModal({ isOpen, onClose, budget, onSubmit }: BudgetM
 
           {/* Adjustment Amount/Percent */}
           <div>
-            <div className="flex items-center gap-2 mb-3">
+            <div className="flex items-center gap-2 mb-2">
               <label className="text-sm font-medium text-gray-700">
                 Adjustment Value <span className="text-red-500">*</span>
               </label>
@@ -447,7 +433,7 @@ export function AdjustBudgetModal({ isOpen, onClose, budget, onSubmit }: BudgetM
 
             {useAmount ? (
               <div className="relative">
-                <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                 <input
                   type="number"
                   value={adjustmentAmount}
@@ -455,13 +441,13 @@ export function AdjustBudgetModal({ isOpen, onClose, budget, onSubmit }: BudgetM
                   required
                   min="0"
                   step="0.01"
-                  className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                   placeholder="Enter amount"
                 />
               </div>
             ) : (
               <div className="relative">
-                <Percent className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                <Percent className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                 <input
                   type="number"
                   value={adjustmentPercent}
@@ -470,7 +456,7 @@ export function AdjustBudgetModal({ isOpen, onClose, budget, onSubmit }: BudgetM
                   min="0"
                   max="100"
                   step="0.1"
-                  className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                   placeholder="Enter percentage"
                 />
               </div>
@@ -487,7 +473,7 @@ export function AdjustBudgetModal({ isOpen, onClose, budget, onSubmit }: BudgetM
               <div className="flex items-center justify-between">
                 <div>
                   <span className="text-sm text-gray-600">New Budget Amount:</span>
-                  <p className={`text-2xl font-bold ${
+                  <p className={`text-xl font-semibold ${
                     adjustmentType === 'increase' ? 'text-green-700' : 'text-red-700'
                   }`}>
                     ${calculatedNewBudget.toLocaleString()}
@@ -517,7 +503,7 @@ export function AdjustBudgetModal({ isOpen, onClose, budget, onSubmit }: BudgetM
               onChange={(e) => setEffectiveDate(e.target.value)}
               required
               min={new Date().toISOString().split('T')[0]}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
@@ -531,7 +517,7 @@ export function AdjustBudgetModal({ isOpen, onClose, budget, onSubmit }: BudgetM
               onChange={(e) => setReason(e.target.value)}
               rows={4}
               required
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent resize-none"
+              className="py-1.5 w-full resize-none rounded border border-gray-300 px-2 text-sm"
               placeholder="Explain the reason for this budget adjustment..."
             />
             <p className="text-xs text-gray-500 mt-1">Required for audit trail and approval process</p>
@@ -544,7 +530,7 @@ export function AdjustBudgetModal({ isOpen, onClose, budget, onSubmit }: BudgetM
                 type="checkbox"
                 checked={requiresApproval}
                 onChange={(e) => setRequiresApproval(e.target.checked)}
-                className="w-4 h-4 text-purple-600 rounded focus:ring-purple-500"
+                className="w-4 h-4 text-purple-600 rounded"
               />
               <div className="flex-1">
                 <span className="text-sm font-medium text-gray-900">Submit for approval</span>
@@ -556,7 +542,7 @@ export function AdjustBudgetModal({ isOpen, onClose, budget, onSubmit }: BudgetM
           {/* Warning for Decreases */}
           {adjustmentType === 'decrease' && (
             <div className="bg-orange-50 border border-orange-200 rounded-lg p-3 flex gap-3">
-              <AlertCircle className="w-5 h-5 text-orange-600 flex-shrink-0 mt-0.5" />
+              <AlertCircle className="w-4 h-4 text-orange-600 flex-shrink-0 mt-0.5" />
               <div className="flex-1">
                 <h4 className="text-sm font-semibold text-orange-900">Budget Decrease Warning</h4>
                 <p className="text-sm text-orange-700 mt-1">
@@ -568,21 +554,22 @@ export function AdjustBudgetModal({ isOpen, onClose, budget, onSubmit }: BudgetM
           )}
 
           {/* Action Buttons */}
-          <div className="flex gap-3 pt-4 border-t">
-            <button
+          <div className="flex gap-3 pt-3 border-t">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="flex-1 px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium transition-colors"
+              className="flex-1"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="flex-1 px-3 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-lg hover:from-purple-700 hover:to-indigo-700 font-medium transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
+              className="flex-1"
             >
-              <Edit className="w-4 h-4" />
+              <Edit />
               {requiresApproval ? 'Submit for Approval' : 'Adjust Budget'}
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -622,43 +609,40 @@ export function BudgetForecastModal({ isOpen, onClose, budget, onSubmit }: Budge
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl w-full  max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-cyan-600 to-blue-600 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-white/20 rounded-lg">
-              <TrendingUp className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Budget Forecast</h2>
-              <p className="text-cyan-100 text-sm">{budget?.category} - Predictive Analysis</p>
+              <h2 className="text-base font-semibold">Budget Forecast</h2>
+              <p className="text-gray-600 text-sm">{budget?.category} - Predictive Analysis</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-white/20 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           {/* Current Status */}
-          <div className="bg-gradient-to-br from-cyan-50 to-blue-50 rounded-xl p-5 border border-cyan-200">
-            <h3 className="text-sm font-semibold text-cyan-900 mb-3">Current Budget Status</h3>
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
+            <h3 className="text-sm font-semibold text-cyan-900 mb-2">Current Budget Status</h3>
             <div className="grid grid-cols-4 gap-2">
               <div>
                 <span className="text-xs text-gray-600">Total Budget</span>
-                <p className="text-lg font-bold text-gray-900">${budget?.budgetAmount?.toLocaleString()}</p>
+                <p className="text-base font-semibold text-gray-900">${budget?.budgetAmount?.toLocaleString()}</p>
               </div>
               <div>
                 <span className="text-xs text-gray-600">Spent to Date</span>
-                <p className="text-lg font-bold text-gray-900">${budget?.spentAmount?.toLocaleString()}</p>
+                <p className="text-base font-semibold text-gray-900">${budget?.spentAmount?.toLocaleString()}</p>
               </div>
               <div>
                 <span className="text-xs text-gray-600">Committed</span>
-                <p className="text-lg font-bold text-gray-900">${budget?.committedAmount?.toLocaleString()}</p>
+                <p className="text-base font-semibold text-gray-900">${budget?.committedAmount?.toLocaleString()}</p>
               </div>
               <div>
                 <span className="text-xs text-gray-600">Remaining</span>
-                <p className="text-lg font-bold text-gray-900">${budget?.availableAmount?.toLocaleString()}</p>
+                <p className="text-base font-semibold text-gray-900">${budget?.availableAmount?.toLocaleString()}</p>
               </div>
             </div>
           </div>
@@ -671,7 +655,7 @@ export function BudgetForecastModal({ isOpen, onClose, budget, onSubmit }: Budge
             <select
               value={forecastPeriod}
               onChange={(e) => setForecastPeriod(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="month">Next Month</option>
               <option value="quarter">Next Quarter</option>
@@ -688,7 +672,7 @@ export function BudgetForecastModal({ isOpen, onClose, budget, onSubmit }: Budge
               {['historical', 'linear', 'custom'].map((method) => (
                 <label
                   key={method}
-                  className={`flex flex-col items-center p-3 border-2 rounded-lg cursor-pointer transition-all ${
+                  className={`flex flex-col items-center p-3 border-2 rounded-lg cursor-pointer ${
                     forecastMethod === method
                       ? 'border-cyan-600 bg-cyan-50'
                       : 'border-gray-200 hover:border-cyan-300'
@@ -701,7 +685,7 @@ export function BudgetForecastModal({ isOpen, onClose, budget, onSubmit }: Budge
                     onChange={(e) => setForecastMethod(e.target.value)}
                     className="sr-only"
                   />
-                  <BarChart3 className="w-6 h-6 mb-2 text-cyan-600" />
+                  <BarChart3 className="w-4 h-4 mb-2 text-cyan-600" />
                   <span className="text-sm font-medium text-gray-900 capitalize">{method}</span>
                   <span className="text-xs text-gray-500 text-center mt-1">
                     {method === 'historical' && 'Based on past trends'}
@@ -723,7 +707,7 @@ export function BudgetForecastModal({ isOpen, onClose, budget, onSubmit }: Budge
                 value={growthRate}
                 onChange={(e) => setGrowthRate(e.target.value)}
                 step="0.1"
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="e.g., 5.5 for 5.5% growth"
               />
             </div>
@@ -736,7 +720,7 @@ export function BudgetForecastModal({ isOpen, onClose, budget, onSubmit }: Budge
                 type="checkbox"
                 checked={seasonalAdjustment}
                 onChange={(e) => setSeasonalAdjustment(e.target.checked)}
-                className="w-4 h-4 text-cyan-600 rounded focus:ring-cyan-500"
+                className="w-4 h-4 text-cyan-600 rounded"
               />
               <div>
                 <span className="text-sm font-medium text-gray-900">Apply seasonal adjustments</span>
@@ -749,7 +733,7 @@ export function BudgetForecastModal({ isOpen, onClose, budget, onSubmit }: Budge
                 type="checkbox"
                 checked={includeCommitments}
                 onChange={(e) => setIncludeCommitments(e.target.checked)}
-                className="w-4 h-4 text-cyan-600 rounded focus:ring-cyan-500"
+                className="w-4 h-4 text-cyan-600 rounded"
               />
               <div>
                 <span className="text-sm font-medium text-gray-900">Include committed amounts</span>
@@ -759,35 +743,34 @@ export function BudgetForecastModal({ isOpen, onClose, budget, onSubmit }: Budge
           </div>
 
           {/* Forecast Results Preview */}
-          <div className="bg-white rounded-lg p-5 border-2 border-cyan-300">
+          <div className="bg-white rounded-lg p-3 border-2 border-gray-200">
             <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Activity className="w-4 h-4 text-cyan-600" />
               Forecast Preview
             </h3>
             <div className="grid grid-cols-2 gap-2">
-              <div className="bg-blue-50 rounded-lg p-3">
-                <span className="text-xs text-blue-700">Projected Total Spend</span>
-                <p className="text-2xl font-bold text-blue-900">${(forecastData.projectedTotal ?? 0).toLocaleString()}</p>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <span className="text-xs text-gray-600">Projected Total Spend</span>
+                <p className="text-xl font-semibold text-gray-900">${(forecastData.projectedTotal ?? 0).toLocaleString()}</p>
                 <div className="mt-2 flex items-center gap-2">
-                  <div className="flex-1 bg-blue-200 rounded-full h-2">
+                  <div className="flex-1 bg-gray-100 rounded-full h-2">
                     <div className="bg-blue-600 h-2 rounded-full" style={{ width: `${(forecastData.projectedTotal / (budget?.budgetAmount || 1)) * 100}%` }}></div>
                   </div>
-                  <span className="text-xs font-medium text-blue-700">
+                  <span className="text-xs font-medium text-gray-600">
                     {percentText(forecastData.projectedTotal, budget?.budgetAmount || 1, 0)}%
                   </span>
                 </div>
               </div>
 
-              <div className="bg-green-50 rounded-lg p-3">
-                <span className="text-xs text-green-700">Budget Remaining</span>
-                <p className="text-2xl font-bold text-green-900">${(forecastData.budgetRemaining ?? 0).toLocaleString()}</p>
-                <p className="text-xs text-green-700 mt-2">
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <span className="text-xs text-gray-600">Budget Remaining</span>
+                <p className="text-xl font-semibold text-gray-900">${(forecastData.budgetRemaining ?? 0).toLocaleString()}</p>
+                <p className="text-xs text-gray-600 mt-2">
                   Confidence: {forecastData.confidence}%
                 </p>
               </div>
             </div>
 
-            <div className="mt-4 p-3 bg-cyan-50 border border-cyan-200 rounded-lg">
+            <div className="mt-3 p-3 bg-cyan-50 border border-cyan-200 rounded-lg">
               <p className="text-sm text-cyan-900">
                 <strong>Analysis:</strong> Based on current spending trends, you're projected to finish {
                   forecastData.projectedTotal <= (budget?.budgetAmount || 0)
@@ -799,21 +782,22 @@ export function BudgetForecastModal({ isOpen, onClose, budget, onSubmit }: Budge
           </div>
 
           {/* Action Buttons */}
-          <div className="flex gap-3 pt-4 border-t">
-            <button
+          <div className="flex gap-3 pt-3 border-t">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="flex-1 px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium transition-colors"
+              className="flex-1"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="flex-1 px-3 py-2 bg-gradient-to-r from-cyan-600 to-blue-600 text-white rounded-lg hover:from-cyan-700 hover:to-blue-700 font-medium transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
+              className="flex-1"
             >
-              <TrendingUp className="w-4 h-4" />
+              <TrendingUp />
               Generate Forecast Report
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -852,24 +836,21 @@ export function BudgetAlertSetupModal({ isOpen, onClose, budget, onSubmit }: Bud
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-orange-600 to-red-600 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-white/20 rounded-lg">
-              <Bell className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Budget Alert Setup</h2>
-              <p className="text-orange-100 text-sm">{budget?.category} - {budget?.period}</p>
+              <h2 className="text-base font-semibold">Budget Alert Setup</h2>
+              <p className="text-gray-600 text-sm">{budget?.category} - {budget?.period}</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-white/20 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           {/* Alert Type */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-3">
@@ -883,7 +864,7 @@ export function BudgetAlertSetupModal({ isOpen, onClose, budget, onSubmit }: Bud
               ].map((type) => (
                 <label
                   key={type.value}
-                  className={`flex items-start p-3 border-2 rounded-lg cursor-pointer transition-all ${
+                  className={`flex items-start p-3 border-2 rounded-lg cursor-pointer ${
                     alertType === type.value
                       ? 'border-orange-600 bg-orange-50'
                       : 'border-gray-200 hover:border-orange-300'
@@ -912,9 +893,9 @@ export function BudgetAlertSetupModal({ isOpen, onClose, budget, onSubmit }: Bud
             </label>
             <div className="relative">
               {alertType === 'utilization' ? (
-                <Percent className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                <Percent className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               ) : (
-                <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               )}
               <input
                 type="number"
@@ -924,7 +905,7 @@ export function BudgetAlertSetupModal({ isOpen, onClose, budget, onSubmit }: Bud
                 min="0"
                 max={alertType === 'utilization' ? '100' : undefined}
                 step={alertType === 'utilization' ? '1' : '0.01'}
-                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 placeholder={alertType === 'utilization' ? 'e.g., 85' : 'e.g., 50000'}
               />
             </div>
@@ -943,7 +924,7 @@ export function BudgetAlertSetupModal({ isOpen, onClose, budget, onSubmit }: Bud
             <select
               value={alertFrequency}
               onChange={(e) => setAlertFrequency(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="immediate">Immediate (Real-time)</option>
               <option value="daily">Daily Digest</option>
@@ -991,7 +972,7 @@ export function BudgetAlertSetupModal({ isOpen, onClose, budget, onSubmit }: Bud
                 type="checkbox"
                 checked={escalation}
                 onChange={(e) => setEscalation(e.target.checked)}
-                className="mt-1 w-4 h-4 text-orange-600 rounded focus:ring-orange-500"
+                className="mt-1 w-4 h-4 text-orange-600 rounded"
               />
               <div className="flex-1">
                 <span className="text-sm font-medium text-gray-900">Enable escalation alerts</span>
@@ -1010,7 +991,7 @@ export function BudgetAlertSetupModal({ isOpen, onClose, budget, onSubmit }: Bud
                   min={alertThreshold}
                   max="100"
                   step="1"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="e.g., 95"
                 />
                 <p className="text-xs text-gray-500 mt-1">Escalate to executives at this threshold</p>
@@ -1033,21 +1014,22 @@ export function BudgetAlertSetupModal({ isOpen, onClose, budget, onSubmit }: Bud
           </div>
 
           {/* Action Buttons */}
-          <div className="flex gap-3 pt-4 border-t">
-            <button
+          <div className="flex gap-3 pt-3 border-t">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="flex-1 px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium transition-colors"
+              className="flex-1"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="flex-1 px-3 py-2 bg-gradient-to-r from-orange-600 to-red-600 text-white rounded-lg hover:from-orange-700 hover:to-red-700 font-medium transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
+              className="flex-1"
             >
-              <Bell className="w-4 h-4" />
+              <Bell />
               Configure Alerts
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -1080,24 +1062,21 @@ export function ExportBudgetModal({ isOpen, onClose, onSubmit }: Omit<BudgetModa
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl">
-        <div className="bg-gradient-to-r from-green-600 to-emerald-600 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-2xl">
+        <div className="px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-white/20 rounded-lg">
-              <Download className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-xl font-bold">Export Budget Report</h2>
-              <p className="text-green-100 text-sm">Download budget data and analysis</p>
+              <h2 className="text-base font-semibold">Export Budget Report</h2>
+              <p className="text-gray-600 text-sm">Download budget data and analysis</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-white/20 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           {/* Export Format */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -1107,7 +1086,7 @@ export function ExportBudgetModal({ isOpen, onClose, onSubmit }: Omit<BudgetModa
               {['excel', 'pdf', 'csv'].map((format) => (
                 <label
                   key={format}
-                  className={`flex items-center justify-center p-3 border-2 rounded-lg cursor-pointer transition-all ${
+                  className={`flex items-center justify-center p-3 border-2 rounded-lg cursor-pointer ${
                     exportFormat === format
                       ? 'border-green-600 bg-green-50'
                       : 'border-gray-200 hover:border-green-300'
@@ -1121,8 +1100,8 @@ export function ExportBudgetModal({ isOpen, onClose, onSubmit }: Omit<BudgetModa
                     className="sr-only"
                   />
                   <div className="text-center">
-                    <FileText className="w-6 h-6 mb-1 text-gray-600" />
-                    <span className="text-sm font-medium text-gray-900 uppercase">{format}</span>
+                    <FileText className="w-4 h-4 mb-1 text-gray-600" />
+                    <span className="text-sm font-medium text-gray-900 capitalize">{format}</span>
                   </div>
                 </label>
               ))}
@@ -1137,7 +1116,7 @@ export function ExportBudgetModal({ isOpen, onClose, onSubmit }: Omit<BudgetModa
             <select
               value={exportScope}
               onChange={(e) => setExportScope(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="current">Current Budget Line</option>
               <option value="department">All Department Budgets</option>
@@ -1154,7 +1133,7 @@ export function ExportBudgetModal({ isOpen, onClose, onSubmit }: Omit<BudgetModa
             <select
               value={dateRange}
               onChange={(e) => setDateRange(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="ytd">Year to Date</option>
               <option value="month">Current Month</option>
@@ -1175,7 +1154,7 @@ export function ExportBudgetModal({ isOpen, onClose, onSubmit }: Omit<BudgetModa
                   type="checkbox"
                   checked={includeVariance}
                   onChange={(e) => setIncludeVariance(e.target.checked)}
-                  className="w-4 h-4 text-green-600 rounded focus:ring-green-500"
+                  className="w-4 h-4 text-green-600 rounded"
                 />
                 <span className="text-sm text-gray-900">Variance analysis and trends</span>
               </label>
@@ -1185,7 +1164,7 @@ export function ExportBudgetModal({ isOpen, onClose, onSubmit }: Omit<BudgetModa
                   type="checkbox"
                   checked={includeForecast}
                   onChange={(e) => setIncludeForecast(e.target.checked)}
-                  className="w-4 h-4 text-green-600 rounded focus:ring-green-500"
+                  className="w-4 h-4 text-green-600 rounded"
                 />
                 <span className="text-sm text-gray-900">Budget forecast projections</span>
               </label>
@@ -1196,7 +1175,7 @@ export function ExportBudgetModal({ isOpen, onClose, onSubmit }: Omit<BudgetModa
                   checked={includeCharts}
                   onChange={(e) => setIncludeCharts(e.target.checked)}
                   disabled={exportFormat === 'csv'}
-                  className="w-4 h-4 text-green-600 rounded focus:ring-green-500 disabled:opacity-50"
+                  className="w-4 h-4 text-green-600 rounded disabled:opacity-50"
                 />
                 <div className="flex-1">
                   <span className="text-sm text-gray-900">Charts and visualizations</span>
@@ -1212,7 +1191,7 @@ export function ExportBudgetModal({ isOpen, onClose, onSubmit }: Omit<BudgetModa
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
             <h4 className="text-sm font-semibold text-blue-900 mb-2">Export Preview</h4>
             <div className="text-sm text-blue-700 space-y-1">
-              <p>Format: <span className="font-medium uppercase">{exportFormat}</span></p>
+              <p>Format: <span className="font-medium capitalize">{exportFormat}</span></p>
               <p>Scope: <span className="font-medium">{exportScope.replace('_', ' ')}</span></p>
               <p>Period: <span className="font-medium">{dateRange === 'ytd' ? 'Year to Date' : dateRange}</span></p>
               <p>Estimated Size: <span className="font-medium">~1.2 MB</span></p>
@@ -1220,21 +1199,22 @@ export function ExportBudgetModal({ isOpen, onClose, onSubmit }: Omit<BudgetModa
           </div>
 
           {/* Action Buttons */}
-          <div className="flex gap-3 pt-4 border-t">
-            <button
+          <div className="flex gap-3 pt-3 border-t">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="flex-1 px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium transition-colors"
+              className="flex-1"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="flex-1 px-3 py-2 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-lg hover:from-green-700 hover:to-emerald-700 font-medium transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
+              className="flex-1"
             >
-              <Download className="w-4 h-4" />
+              <Download />
               Export Report
-            </button>
+            </Button>
           </div>
         </form>
       </div>

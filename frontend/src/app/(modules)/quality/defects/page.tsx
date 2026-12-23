@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -20,21 +20,18 @@ import {
 } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
 import {
-    AlertTriangle,
-    CheckCircle,
-    Clock,
-    Camera,
-    User,
-    Calendar,
-    ArrowLeft,
-    Package,
-    Wrench,
-    XCircle,
-    FolderKanban,
-    Search,
-    Building2,
-    Loader2,
-    Plus,
+  AlertTriangle,
+  CheckCircle,
+  Clock,
+  User,
+  Calendar,
+  ArrowLeft,
+  XCircle,
+  FolderKanban,
+  Search,
+  Building2,
+  Loader2,
+  Plus,
 } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { defectService } from '@/services/defect.service';
@@ -315,11 +312,8 @@ export default function DefectManagementPage() {
                     {/* Header */}
                     <div className="bg-white rounded-lg border p-3">
                         <div className="flex items-center gap-2">
-                            <div className="p-2 bg-blue-100 rounded-lg">
-                                <AlertTriangle className="w-6 h-6 text-blue-600" />
-                            </div>
                             <div>
-                                <h1 className="text-3xl font-bold text-gray-900">Defect Management & Rework</h1>
+                                <h1 className="text-xl font-semibold text-gray-900">Defect Management & Rework</h1>
                                 <p className="text-sm text-gray-600 mt-1">Select a project to view defects</p>
                             </div>
                         </div>
@@ -331,7 +325,7 @@ export default function DefectManagementPage() {
                         <input
                             type="text"
                             placeholder="Search projects..."
-                            className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                             value={projectSearch}
                             onChange={(e) => setProjectSearch(e.target.value)}
                         />
@@ -339,19 +333,19 @@ export default function DefectManagementPage() {
 
                     {/* Projects Grid */}
                     {projectsLoading ? (
-                        <div className="flex items-center justify-center py-12">
-                            <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+                        <div className="flex items-center justify-center py-6">
+                            <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
                             <span className="ml-2 text-gray-600">Loading projects...</span>
                         </div>
                     ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                             {filteredProjects.map((project) => (
-                                <Card key={project.id} className="hover:shadow-lg transition-shadow cursor-pointer border-2 hover:border-blue-300" onClick={() => handleProjectSelect(project)}>
+                                <Card key={project.id} className="cursor-pointer border-2 hover:border-blue-300" onClick={() => handleProjectSelect(project)}>
                                     <CardHeader className="pb-2">
                                         <div className="flex items-start justify-between">
                                             <div className="flex items-center gap-2">
-                                                <FolderKanban className="h-5 w-5 text-blue-600" />
-                                                <CardTitle className="text-lg">{project.name}</CardTitle>
+                                                <FolderKanban className="h-4 w-4 text-blue-600" />
+                                                <CardTitle className="text-base">{project.name}</CardTitle>
                                             </div>
                                             <Badge variant="outline" className="capitalize">{project.status}</Badge>
                                         </div>
@@ -378,16 +372,16 @@ export default function DefectManagementPage() {
 
     // Defects view
     return (
-        <div className="w-full h-screen overflow-y-auto bg-gray-50">
-            <div className="px-3 py-2 space-y-3">
+        <div className="w-full h-screen overflow-y-auto">
+            <div className="px-3 py-2 space-y-2">
                 {/* Header */}
                 <div className="bg-white rounded-lg border p-3">
                     <div className="flex items-center gap-2">
-                        <button onClick={() => setSelectedProject(null)} className="p-2 hover:bg-gray-100 rounded-lg">
-                            <ArrowLeft className="w-5 h-5" />
-                        </button>
+                        <Button variant="ghost" size="icon" onClick={() => setSelectedProject(null)}>
+                            <ArrowLeft />
+                        </Button>
                         <div className="flex-1">
-                            <h1 className="text-3xl font-bold text-gray-900">Defect Management & Rework</h1>
+                            <h1 className="text-xl font-semibold text-gray-900">Defect Management & Rework</h1>
                             <p className="text-sm text-gray-600 mt-1">{selectedProject.name} • {selectedProject.clientName}</p>
                         </div>
                         <div className="flex gap-2">
@@ -395,7 +389,7 @@ export default function DefectManagementPage() {
                                 <FolderKanban className="w-4 h-4 mr-2" />
                                 Change Project
                             </Button>
-                            <Button className="bg-blue-600 hover:bg-blue-700" onClick={() => setCreateOpen(true)}>
+                            <Button onClick={() => setCreateOpen(true)}>
                                 <Plus className="w-4 h-4 mr-2" />
                                 Create Defect
                             </Button>
@@ -404,8 +398,8 @@ export default function DefectManagementPage() {
                 </div>
 
                 {loading ? (
-                    <div className="flex items-center justify-center py-12">
-                        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+                    <div className="flex items-center justify-center py-6">
+                        <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
                         <span className="ml-2 text-gray-600">Loading defects...</span>
                     </div>
                 ) : (
@@ -416,36 +410,36 @@ export default function DefectManagementPage() {
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <p className="text-sm text-gray-600">Total Defects</p>
-                                        <p className="text-2xl font-bold">{stats.total}</p>
+                                        <p className="text-xl font-semibold">{stats.total}</p>
                                     </div>
-                                    <AlertTriangle className="w-8 h-8 text-gray-600" />
+                                    <AlertTriangle className="w-5 h-5 text-gray-600" />
                                 </div>
                             </div>
                             <div className="bg-white p-3 rounded-lg border">
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <p className="text-sm text-red-600">Critical</p>
-                                        <p className="text-2xl font-bold text-red-900">{stats.critical}</p>
+                                        <p className="text-xl font-semibold text-red-900">{stats.critical}</p>
                                     </div>
-                                    <XCircle className="w-8 h-8 text-red-600" />
+                                    <XCircle className="w-5 h-5 text-red-600" />
                                 </div>
                             </div>
                             <div className="bg-white p-3 rounded-lg border">
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <p className="text-sm text-green-600">Resolved</p>
-                                        <p className="text-2xl font-bold text-green-900">{stats.resolved}</p>
+                                        <p className="text-xl font-semibold text-green-900">{stats.resolved}</p>
                                     </div>
-                                    <CheckCircle className="w-8 h-8 text-green-600" />
+                                    <CheckCircle className="w-5 h-5 text-green-600" />
                                 </div>
                             </div>
                             <div className="bg-white p-3 rounded-lg border">
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <p className="text-sm text-yellow-600">Pending</p>
-                                        <p className="text-2xl font-bold text-yellow-900">{stats.pending}</p>
+                                        <p className="text-xl font-semibold text-yellow-900">{stats.pending}</p>
                                     </div>
-                                    <Clock className="w-8 h-8 text-yellow-600" />
+                                    <Clock className="w-5 h-5 text-yellow-600" />
                                 </div>
                             </div>
                         </div>
@@ -453,13 +447,13 @@ export default function DefectManagementPage() {
                         {/* Filters */}
                         <div className="bg-white rounded-lg border p-3">
                             <div className="flex gap-2">
-                                <select value={filterSeverity} onChange={(e) => setFilterSeverity(e.target.value)} className="px-4 py-2 border rounded-lg">
+                                <select value={filterSeverity} onChange={(e) => setFilterSeverity(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
                                     <option value="all">All Severity</option>
-                                    <option value="Critical">❌ Critical</option>
-                                    <option value="Major">⚠️ Major</option>
-                                    <option value="Minor">⚡ Minor</option>
+                                    <option value="Critical">Critical</option>
+                                    <option value="Major">Major</option>
+                                    <option value="Minor">Minor</option>
                                 </select>
-                                <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="px-4 py-2 border rounded-lg">
+                                <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
                                     <option value="all">All Status</option>
                                     <option value="Reported">Reported</option>
                                     <option value="Under Review">Under Review</option>
@@ -472,27 +466,27 @@ export default function DefectManagementPage() {
                         {/* Defects List */}
                         <div className="grid gap-2">
                             {filteredDefects.map((defect) => (
-                                <div key={defect.id} className="bg-white rounded-lg border p-3 hover:shadow-lg transition">
+                                <div key={defect.id} className="bg-white rounded-lg border p-3 transition">
                                     <div className="flex items-start gap-2">
                                         <div className={`w-16 h-16 rounded-lg ${defect.severity === 'Critical' ? 'bg-red-500' : defect.severity === 'Major' ? 'bg-orange-500' : 'bg-yellow-500'} flex items-center justify-center`}>
-                                            <AlertTriangle className="w-8 h-8 text-white" />
+                                            <AlertTriangle className="w-5 h-5 text-white" />
                                         </div>
                                         <div className="flex-1">
-                                            <div className="flex items-start justify-between mb-3">
+                                            <div className="flex items-start justify-between mb-2">
                                                 <div>
-                                                    <h3 className="text-xl font-bold">{defect.defectType} Defect</h3>
+                                                    <h3 className="text-sm font-semibold">{defect.defectType} Defect</h3>
                                                     <p className="text-sm text-gray-600">{defect.woNumber} - {defect.productName}</p>
                                                 </div>
                                                 <div className="flex gap-2">
-                                                    <span className={`px-3 py-1 text-xs font-medium rounded-full border ${getSeverityColor(defect.severity)}`}>
+                                                    <span className={`px-1.5 py-0.5 text-xs font-medium rounded border ${getSeverityColor(defect.severity)}`}>
                                                         {defect.severity}
                                                     </span>
-                                                    <span className={`px-3 py-1 text-xs font-medium rounded-full border ${getStatusColor(defect.status)}`}>
+                                                    <span className={`px-1.5 py-0.5 text-xs font-medium rounded border ${getStatusColor(defect.status)}`}>
                                                         {defect.status}
                                                     </span>
                                                 </div>
                                             </div>
-                                            <div className="grid grid-cols-4 gap-2 mb-3 text-sm">
+                                            <div className="grid grid-cols-4 gap-2 mb-2 text-sm">
                                                 <div>
                                                     <p className="text-xs text-gray-500">Reported By</p>
                                                     <p className="font-medium flex items-center gap-1">
@@ -531,7 +525,7 @@ export default function DefectManagementPage() {
                         </div>
 
                         {filteredDefects.length === 0 && (
-                            <div className="bg-white rounded-lg border p-12 text-center text-gray-500">
+                            <div className="bg-white rounded-lg border p-3 text-center text-gray-500">
                                 No defects found for this project.
                             </div>
                         )}
@@ -554,7 +548,7 @@ export default function DefectManagementPage() {
                         </div>
                         <div className="space-y-1.5">
                             <Label htmlFor="rw-priority">Priority</Label>
-                            <select id="rw-priority" className="w-full px-3 py-2 border rounded-md text-sm" value={reworkForm.priority}
+                            <select id="rw-priority" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={reworkForm.priority}
                                 onChange={(e) => setReworkForm({ ...reworkForm, priority: e.target.value as 'High' | 'Medium' | 'Low' })}>
                                 <option value="High">High</option>
                                 <option value="Medium">Medium</option>
@@ -569,7 +563,7 @@ export default function DefectManagementPage() {
                     </div>
                     <DialogFooter>
                         <Button variant="outline" onClick={() => setReworkTarget(null)} disabled={reworkSaving}>Cancel</Button>
-                        <Button className="bg-blue-600 hover:bg-blue-700" onClick={sendToRework} disabled={reworkSaving}>Raise Rework</Button>
+                        <Button onClick={sendToRework} disabled={reworkSaving}>Raise Rework</Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
@@ -581,7 +575,7 @@ export default function DefectManagementPage() {
                         <DialogTitle>Report a Defect</DialogTitle>
                         <DialogDescription>Log a new defect (non-conformance) for {selectedProject.name}.</DialogDescription>
                     </DialogHeader>
-                    <div className="space-y-4 py-2">
+                    <div className="space-y-3 py-2">
                         <div className="space-y-1.5">
                             <Label htmlFor="defect-title">Title *</Label>
                             <Input id="defect-title" placeholder="e.g. Surface finish out of spec"
@@ -592,10 +586,10 @@ export default function DefectManagementPage() {
                             <Textarea id="defect-description" rows={3} placeholder="Describe the defect"
                                 value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
                         </div>
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid grid-cols-2 gap-3">
                             <div className="space-y-1.5">
                                 <Label htmlFor="defect-severity">Severity</Label>
-                                <select id="defect-severity" className="w-full px-3 py-2 border rounded-md text-sm"
+                                <select id="defect-severity" className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                                     value={form.severity} onChange={(e) => setForm({ ...form, severity: e.target.value })}>
                                     <option value="Critical">Critical</option>
                                     <option value="Major">Major</option>
@@ -604,7 +598,7 @@ export default function DefectManagementPage() {
                             </div>
                             <div className="space-y-1.5">
                                 <Label htmlFor="defect-type">Type</Label>
-                                <select id="defect-type" className="w-full px-3 py-2 border rounded-md text-sm"
+                                <select id="defect-type" className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                                     value={form.ncrType} onChange={(e) => setForm({ ...form, ncrType: e.target.value })}>
                                     <option value="Product">Product</option>
                                     <option value="Process">Process</option>
@@ -626,7 +620,7 @@ export default function DefectManagementPage() {
                     </div>
                     <DialogFooter>
                         <Button variant="outline" onClick={() => setCreateOpen(false)} disabled={submitting}>Cancel</Button>
-                        <Button className="bg-blue-600 hover:bg-blue-700" onClick={handleCreate} disabled={submitting}>
+                        <Button onClick={handleCreate} disabled={submitting}>
                             {submitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                             Create Defect
                         </Button>

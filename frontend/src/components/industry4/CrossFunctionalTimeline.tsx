@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 
 // Types
@@ -93,13 +95,13 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
 
   const getMilestoneTypeIcon = (type: MilestoneType): string => {
     switch (type) {
-      case 'sales': return '💼';
-      case 'engineering': return '📐';
-      case 'procurement': return '📦';
-      case 'production': return '🏭';
+      case 'sales': return '';
+      case 'engineering': return '';
+      case 'procurement': return '';
+      case 'production': return '';
       case 'quality': return '✓';
-      case 'shipping': return '🚚';
-      case 'delivery': return '📍';
+      case 'shipping': return '';
+      case 'delivery': return '';
     }
   };
 
@@ -123,8 +125,8 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
 
   if (!project) {
     return (
-      <div className={`bg-white border border-gray-200 rounded-lg p-8 text-center ${className}`}>
-        <div className="text-4xl mb-2">📅</div>
+      <div className={`bg-white border border-gray-200 rounded-lg p-3 text-center ${className}`}>
+        <div className="text-xl mb-2"></div>
         <h3 className="font-medium text-gray-800">No project milestones</h3>
         <p className="text-sm text-gray-500">Milestones shared with customers on the portal appear here.</p>
       </div>
@@ -143,7 +145,7 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
       <div className="absolute left-8 top-0 bottom-0 w-0.5 bg-gray-200"></div>
 
       {/* Milestones */}
-      <div className="space-y-3">
+      <div className="space-y-2">
         {filteredMilestones.map((milestone, idx) => {
           const daysFromNow = getDaysFromNow(milestone.plannedDate);
           const isToday = daysFromNow === 0;
@@ -158,7 +160,7 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
               {/* Timeline Node */}
               <div className="relative z-10">
                 <div
-                  className={`w-16 h-16 rounded-full flex items-center justify-center text-2xl border-4 border-white shadow-lg ${
+                  className={`w-16 h-16 rounded-full flex items-center justify-center text-xl border-4 border-white ${
                     milestone.status === 'completed' ? 'bg-green-500' :
                     milestone.status === 'in_progress' ? 'bg-blue-500' :
                     'bg-gray-200'
@@ -194,7 +196,7 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
               </div>
 
               {/* Content */}
-              <div className="flex-1 bg-white border border-gray-200 rounded-lg p-3 hover:shadow-md transition-shadow">
+              <div className="flex-1 bg-white border border-gray-200 rounded-lg p-3">
                 <div className="flex justify-between items-start mb-2">
                   <div>
                     <div className="flex items-center gap-2">
@@ -223,7 +225,7 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-gradient-to-br from-gray-400 to-gray-600 flex items-center justify-center text-white text-xs font-medium">
+                      <div className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium bg-primary-100 text-primary-800">
                         {milestone.ownerAvatar}
                       </div>
                       <span className="text-xs text-gray-600">{milestone.owner}</span>
@@ -241,10 +243,10 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
 
                   <div className="flex items-center gap-3 text-xs text-gray-400">
                     {milestone.attachments && (
-                      <span>📎 {milestone.attachments}</span>
+                      <span>{milestone.attachments}</span>
                     )}
                     {milestone.comments && (
-                      <span>💬 {milestone.comments}</span>
+                      <span>{milestone.comments}</span>
                     )}
                     {milestone.status === 'in_progress' && (
                       <span className="font-medium text-blue-600">{milestone.progress}%</span>
@@ -254,7 +256,7 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
 
                 {milestone.notes && (
                   <div className="mt-2 p-2 bg-gray-50 rounded text-xs text-gray-600">
-                    📝 {milestone.notes}
+                    {milestone.notes}
                   </div>
                 )}
               </div>
@@ -267,31 +269,30 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
 
   const renderList = () => (
     <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-      <table className="w-full">
-        <thead className="bg-gray-50">
+      <DataGrid>
+        <thead>
           <tr>
-            <th className="text-left p-3 text-xs font-semibold text-gray-600">Milestone</th>
-            <th className="text-left p-3 text-xs font-semibold text-gray-600">Department</th>
-            <th className="text-left p-3 text-xs font-semibold text-gray-600">Owner</th>
-            <th className="text-center p-3 text-xs font-semibold text-gray-600">Planned Date</th>
-            <th className="text-center p-3 text-xs font-semibold text-gray-600">Status</th>
-            <th className="text-center p-3 text-xs font-semibold text-gray-600">Progress</th>
+            <th>Milestone</th>
+            <th>Department</th>
+            <th>Owner</th>
+            <th className="text-center">Planned Date</th>
+            <th className="text-center">Status</th>
+            <th className="text-center">Progress</th>
           </tr>
         </thead>
         <tbody>
           {filteredMilestones.map(milestone => (
             <tr
               key={milestone.id}
-              className="border-t hover:bg-gray-50 cursor-pointer"
+              className="border-t cursor-pointer"
               onClick={() => setSelectedMilestone(milestone)}
             >
-              <td className="p-3">
+              <td>
                 <div className="flex items-center gap-2">
-                  <span>{getMilestoneTypeIcon(milestone.type)}</span>
-                  <span className="font-medium text-sm">{milestone.name}</span>
+                  <span className="font-medium">{milestone.name}</span>
                 </div>
               </td>
-              <td className="p-3">
+              <td>
                 <span
                   className="px-2 py-1 rounded text-xs font-medium"
                   style={{
@@ -302,18 +303,18 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
                   {milestone.department}
                 </span>
               </td>
-              <td className="p-3">
+              <td>
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-full bg-gradient-to-br from-gray-400 to-gray-600 flex items-center justify-center text-white text-xs font-medium">
+                  <div className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium bg-primary-100 text-primary-800">
                     {milestone.ownerAvatar}
                   </div>
-                  <span className="text-sm">{milestone.owner}</span>
+                  <span>{milestone.owner}</span>
                 </div>
               </td>
-              <td className="p-3 text-center text-sm">
+              <td className="text-center">
                 {formatDate(milestone.plannedDate)}
               </td>
-              <td className="p-3 text-center">
+              <td className="text-center">
                 <span
                   className="px-2 py-1 rounded text-xs font-medium text-white"
                   style={{ backgroundColor: getStatusColor(milestone.status) }}
@@ -321,7 +322,7 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
                   {(milestone.status ?? '').replace('_', ' ')}
                 </span>
               </td>
-              <td className="p-3">
+              <td>
                 <div className="w-full max-w-[100px]">
                   <div className="flex justify-between text-xs text-gray-500 mb-1">
                     <span>{milestone.progress}%</span>
@@ -340,7 +341,7 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
             </tr>
           ))}
         </tbody>
-      </table>
+      </DataGrid>
     </div>
   );
 
@@ -374,9 +375,9 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
               {/* Today marker */}
               <div
                 className="absolute top-0 bottom-0 w-0.5 bg-red-500 z-10"
-                style={{ left: `${(todayPosition / totalDays) * 100}%` }}
+                style={{ left: `${(todayPosition / (totalDays || 1)) * 100}%` }}
               >
-                <div className="absolute -top-1 left-1/2 -translate-x-1/2 text-[10px] text-red-500 font-medium bg-white px-1">
+                <div className="absolute -top-1 left-1/2 -translate-x-1/2 text-xs text-red-500 font-medium bg-white px-1">
                   Today
                 </div>
               </div>
@@ -386,15 +387,14 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
           {/* Milestones */}
           {filteredMilestones.map(milestone => {
             const milestoneDay = Math.ceil((milestone.plannedDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
-            const position = (milestoneDay / totalDays) * 100;
+            const position = (milestoneDay / (totalDays || 1)) * 100;
 
             return (
               <div key={milestone.id} className="flex border-b hover:bg-gray-50">
                 <div className="w-48 flex-shrink-0 p-3 flex items-center gap-2">
-                  <span>{getMilestoneTypeIcon(milestone.type)}</span>
                   <span className="text-sm truncate">{milestone.name}</span>
                 </div>
-                <div className="flex-1 relative py-3">
+                <div className="flex-1 relative py-2">
                   <div
                     className="absolute h-6 rounded-full flex items-center justify-center text-white text-xs font-medium cursor-pointer hover:opacity-80 transition-opacity"
                     style={{
@@ -421,7 +421,7 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
       {/* Header */}
       <div className="flex justify-between items-start mb-3">
         <div>
-          <h2 className="text-xl font-bold text-gray-800">Cross-Functional Timeline</h2>
+          <h2 className="text-base font-semibold text-gray-800">Cross-Functional Timeline</h2>
           <p className="text-sm text-gray-600">Unified view of sales, production, and delivery milestones</p>
         </div>
         <div className="flex gap-2">
@@ -429,7 +429,7 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
             <select
               value={project.id}
               onChange={(e) => setSelectedProjectId(e.target.value)}
-              className="px-2 py-1.5 border border-gray-300 rounded text-sm bg-white"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               {projects.map(p => (
                 <option key={p.id} value={p.id}>{p.name} — {p.customer}</option>
@@ -446,16 +446,16 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
                   : 'bg-white text-gray-700 hover:bg-gray-100'
               }`}
             >
-              {mode === 'timeline' && '📅 Timeline'}
-              {mode === 'list' && '📋 List'}
-              {mode === 'gantt' && '📊 Gantt'}
+              {mode === 'timeline' && 'Timeline'}
+              {mode === 'list' && 'List'}
+              {mode === 'gantt' && 'Gantt'}
             </button>
           ))}
         </div>
       </div>
 
       {/* Project Summary */}
-      <div className="bg-white border border-gray-200 rounded-lg p-3 mb-3">
+      <div className="bg-white border border-gray-200 rounded-lg p-3 mb-2">
         <div className="flex justify-between items-center">
           <div>
             <h3 className="font-semibold text-gray-800">{project.name}</h3>
@@ -463,14 +463,14 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
           </div>
           <div className="flex items-center gap-3">
             <div className="text-center">
-              <div className="text-2xl font-bold text-blue-600">{project.overallProgress}%</div>
+              <div className="text-xl font-semibold text-gray-900">{project.overallProgress}%</div>
               <div className="text-xs text-gray-500">Overall Progress</div>
             </div>
             <div className="text-center">
               <div className="text-sm font-medium">{formatDate(project.startDate)} - {formatDate(project.endDate)}</div>
               <div className="text-xs text-gray-500">Project Duration</div>
             </div>
-            <span className={`px-3 py-1 rounded-full text-sm font-medium ${
+            <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${
               project.status === 'on_track' ? 'bg-green-100 text-green-700' :
               project.status === 'at_risk' ? 'bg-amber-100 text-amber-700' :
               'bg-red-100 text-red-700'
@@ -481,7 +481,7 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
         </div>
 
         {/* Progress bar */}
-        <div className="mt-4">
+        <div className="mt-3">
           <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
             <div
               className="h-full bg-blue-600 rounded-full"
@@ -516,7 +516,7 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
               backgroundColor: filterType === type ? getMilestoneTypeColor(type) : undefined
             }}
           >
-            {getMilestoneTypeIcon(type)} {type.charAt(0).toUpperCase() + type.slice(1)}
+            {type.charAt(0).toUpperCase() + type.slice(1)}
           </button>
         ))}
       </div>
@@ -528,15 +528,15 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
 
       {/* Milestone Detail Modal */}
       {selectedMilestone && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onClick={() => setSelectedMilestone(null)}>
-          <div className="bg-white rounded-lg p-3 max-w-lg w-full mx-4" onClick={e => e.stopPropagation()}>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50" onClick={() => setSelectedMilestone(null)}>
+          <div className="bg-white rounded-lg p-3 max-w-lg w-full mx-3" onClick={e => e.stopPropagation()}>
             <div className="flex justify-between items-start mb-2">
               <div className="flex items-center gap-3">
                 <div
                   className="w-12 h-12 rounded-full flex items-center justify-center text-xl"
                   style={{ backgroundColor: `${getMilestoneTypeColor(selectedMilestone.type)}20` }}
                 >
-                  {getMilestoneTypeIcon(selectedMilestone.type)}
+                  
                 </div>
                 <div>
                   <h3 className="font-semibold text-gray-800">{selectedMilestone.name}</h3>
@@ -591,19 +591,18 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
                 <select
                   value={statusDraft}
                   onChange={(e) => setStatusDraft(e.target.value as MilestoneStatus)}
-                  className="px-2 py-2 border border-gray-300 rounded-lg text-sm"
+                  className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   {UPDATABLE_STATUSES.map(st => (
                     <option key={st} value={st}>{st.replace('_', ' ')}</option>
                   ))}
                 </select>
-                <button
+                <Button
                   onClick={saveStatus}
                   disabled={saving || statusDraft === selectedMilestone.status}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
                 >
                   {saving ? 'Saving…' : 'Update Status'}
-                </button>
+                </Button>
               </div>
             )}
           </div>

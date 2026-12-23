@@ -9,17 +9,16 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/componen
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import {
-    ArrowLeft,
-    ArrowRight,
-    Truck,
-    Ship,
-    Plane,
-    MapPin,
-    IndianRupee,
-    Search,
-    FolderKanban,
-    Building2,
-    Loader2,
+  ArrowRight,
+  Truck,
+  Ship,
+  Plane,
+  MapPin,
+  IndianRupee,
+  Search,
+  FolderKanban,
+  Building2,
+  Loader2,
 } from 'lucide-react';
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
 import { LogisticsService, DeliveryCoordinationDto } from '@/services/logistics.service';
@@ -167,10 +166,10 @@ export default function TransportSelectionPage() {
 
     const getModeIcon = (mode: TransportOption['mode']) => {
         switch (mode) {
-            case 'Road': return <Truck className="h-5 w-5" />;
-            case 'Rail': return <Truck className="h-5 w-5" />;
-            case 'Air': return <Plane className="h-5 w-5" />;
-            case 'Sea': return <Ship className="h-5 w-5" />;
+            case 'Road': return <Truck className="h-4 w-4" />;
+            case 'Rail': return <Truck className="h-4 w-4" />;
+            case 'Air': return <Plane className="h-4 w-4" />;
+            case 'Sea': return <Ship className="h-4 w-4" />;
         }
     };
 
@@ -187,14 +186,11 @@ export default function TransportSelectionPage() {
     if (!selectedProject) {
         return (
             <div className="w-full h-screen overflow-y-auto bg-gray-50">
-                <div className="px-4 py-4 space-y-4">
-                    <div className="bg-white rounded-lg border p-4">
+                <div className="px-3 py-3 space-y-3">
+                    <div className="bg-white rounded-lg border p-3">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                                <Truck className="h-5 w-5 text-orange-600" />
-                            </div>
                             <div>
-                                <h1 className="text-2xl font-bold text-gray-900">Transport Selection</h1>
+                                <h1 className="text-xl font-semibold text-gray-900">Transport Selection</h1>
                                 <p className="text-sm text-gray-600">Select a project to choose transport method</p>
                             </div>
                         </div>
@@ -207,33 +203,33 @@ export default function TransportSelectionPage() {
                             placeholder="Search projects..."
                             value={projectSearch}
                             onChange={(e) => setProjectSearch(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                         />
                     </div>
 
                     {error ? (
-                        <div className="rounded-lg border border-red-200 bg-red-50 p-6 text-center">
+                        <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-center">
                             <p className="text-red-700 font-medium">Failed to load projects</p>
                             <p className="text-sm text-red-600 mt-1">{error}</p>
-                            <Button className="mt-4" variant="outline" onClick={loadProjects}>Retry</Button>
+                            <Button className="mt-3" variant="outline" onClick={loadProjects}>Retry</Button>
                         </div>
                     ) : isLoadingProjects ? (
-                        <div className="flex items-center justify-center py-12">
-                            <Loader2 className="h-8 w-8 animate-spin text-orange-600" />
+                        <div className="flex items-center justify-center py-6">
+                            <Loader2 className="h-5 w-5 animate-spin text-orange-600" />
                             <span className="ml-2 text-gray-600">Loading projects...</span>
                         </div>
                     ) : filteredProjects.length === 0 ? (
-                        <div className="rounded-lg border bg-white p-12 text-center text-gray-500">
+                        <div className="rounded-lg border bg-white p-3 text-center text-gray-500">
                             No projects found.
                         </div>
                     ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                             {filteredProjects.map((project) => (
-                                <Card key={project.id} className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => handleProjectSelect(project)}>
+                                <Card key={project.id} className="cursor-pointer" onClick={() => handleProjectSelect(project)}>
                                     <CardHeader className="pb-2">
                                         <div className="flex items-start justify-between">
                                             <div className="flex items-center gap-2">
-                                                <FolderKanban className="h-5 w-5 text-orange-600" />
+                                                <FolderKanban className="h-4 w-4 text-orange-600" />
                                                 <CardTitle className="text-base">{project.name}</CardTitle>
                                             </div>
                                             <Badge variant="outline" className="capitalize">{project.status}</Badge>
@@ -246,7 +242,7 @@ export default function TransportSelectionPage() {
                                         </div>
                                     </CardContent>
                                     <CardFooter>
-                                        <Button className="w-full bg-orange-600 hover:bg-orange-700" onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }}>Select Project</Button>
+                                        <Button className="w-full" onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }}>Select Project</Button>
                                     </CardFooter>
                                 </Card>
                             ))}
@@ -259,11 +255,10 @@ export default function TransportSelectionPage() {
 
     // Main Content View
     return (
-        <div className="w-full py-2 space-y-4">
+        <div className="p-3 space-y-2">
             <div className="flex justify-between items-center">
                 <div className="space-y-1">
-                    <h1 className="text-3xl font-bold flex items-center gap-2">
-                        <Truck className="h-8 w-8 text-orange-600" />
+                    <h1 className="text-xl font-semibold flex items-center gap-2">
                         Transport Selection
                     </h1>
                     <p className="text-muted-foreground">
@@ -283,10 +278,10 @@ export default function TransportSelectionPage() {
                 </div>
             </div>
 
-            <Card className="border-l-4 border-l-blue-500 bg-blue-50">
-                <CardContent className="pt-6">
+            <Card className="border border-blue-200 bg-blue-50">
+                <CardContent className="pt-3">
                     <div className="flex items-center gap-2">
-                        <MapPin className="h-6 w-6 text-blue-600" />
+                        <MapPin className="h-4 w-4 text-blue-600" />
                         <div>
                             <div className="font-medium">Delivery Destination</div>
                             <div className="text-blue-600 text-sm">{destination} • {distance} from factory</div>
@@ -295,11 +290,11 @@ export default function TransportSelectionPage() {
                 </CardContent>
             </Card>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
                 {transportOptions.map((option) => (
                     <Card
                         key={option.id}
-                        className={`cursor-pointer transition-all hover:shadow-lg ${selectedTransport === option.id ? 'border-2 border-orange-600' : ''
+                        className={`cursor-pointer ${selectedTransport === option.id ? 'border-2 border-orange-600' : ''
                             }`}
                         onClick={() => handleSelectTransport(option.id, option.provider)}
                     >
@@ -326,18 +321,18 @@ export default function TransportSelectionPage() {
                             <div className="grid grid-cols-3 gap-2">
                                 <div>
                                     <div className="text-sm text-muted-foreground">Estimated Time</div>
-                                    <div className="font-bold text-lg">{option.estimatedDays} days</div>
+                                    <div className="font-semibold text-base">{option.estimatedDays} days</div>
                                 </div>
                                 <div>
                                     <div className="text-sm text-muted-foreground">Cost</div>
-                                    <div className="font-bold text-lg flex items-center">
+                                    <div className="font-semibold text-base flex items-center">
                                         <IndianRupee className="h-4 w-4" />
                                         {(option.cost ?? 0).toLocaleString()}
                                     </div>
                                 </div>
                                 <div>
                                     <div className="text-sm text-muted-foreground">Capacity</div>
-                                    <div className="font-bold text-lg">{option.capacity}</div>
+                                    <div className="font-semibold text-base">{option.capacity}</div>
                                 </div>
                             </div>
                         </CardContent>
@@ -346,8 +341,8 @@ export default function TransportSelectionPage() {
             </div>
 
             {selectedTransport && (
-                <Card className="border-l-4 border-l-green-500 bg-green-50">
-                    <CardContent className="pt-6">
+                <Card className="border border-green-200 bg-green-50">
+                    <CardContent className="pt-3">
                         <div className="text-sm text-green-600">
                             ✓ Transport method selected. Click "Next" to proceed with site location details.
                         </div>

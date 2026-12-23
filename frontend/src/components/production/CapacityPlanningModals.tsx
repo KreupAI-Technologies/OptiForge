@@ -1,7 +1,20 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useState } from 'react'
-import { X, Save, Download, Send, Settings, BarChart3, AlertTriangle, TrendingUp, Users, Clock, Factory, FileText, Package } from 'lucide-react'
+import {
+  X,
+  Save,
+  Download,
+  Send,
+  Settings,
+  BarChart3,
+  AlertTriangle,
+  TrendingUp,
+  Users,
+  Clock,
+  FileText,
+} from 'lucide-react';
 
 interface ExportReportModalProps {
   isOpen: boolean
@@ -64,28 +77,28 @@ export function ExportReportModal({ isOpen, onClose, onExport }: ExportReportMod
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3" onClick={onClose}>
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3" onClick={onClose}>
+      <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-3 py-2 flex items-center justify-between sticky top-0 z-10">
+        <div className="px-3 py-2 flex items-center justify-between sticky top-0 z-10 bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Download className="h-6 w-6" />
-            <h2 className="text-xl font-semibold">Export Capacity Planning Report</h2>
+            <Download className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Export Capacity Planning Report</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-blue-800 p-1 rounded">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-blue-800 p-1 rounded">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-3">
           {/* Export Format */}
-          <div className="mb-3">
+          <div className="mb-2">
             <label className="block text-sm font-medium text-gray-700 mb-3">Export Format</label>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => setExportFormat('excel')}
-                className={`p-4 border-2 rounded-lg text-center transition-all ${
+                className={`p-4 border-2 rounded-lg text-center ${
                   exportFormat === 'excel'
                     ? 'border-blue-600 bg-blue-50 text-blue-700'
                     : 'border-gray-200 hover:border-gray-300'
@@ -97,7 +110,7 @@ export function ExportReportModal({ isOpen, onClose, onExport }: ExportReportMod
               <button
                 type="button"
                 onClick={() => setExportFormat('csv')}
-                className={`p-4 border-2 rounded-lg text-center transition-all ${
+                className={`p-4 border-2 rounded-lg text-center ${
                   exportFormat === 'csv'
                     ? 'border-blue-600 bg-blue-50 text-blue-700'
                     : 'border-gray-200 hover:border-gray-300'
@@ -109,7 +122,7 @@ export function ExportReportModal({ isOpen, onClose, onExport }: ExportReportMod
               <button
                 type="button"
                 onClick={() => setExportFormat('pdf')}
-                className={`p-4 border-2 rounded-lg text-center transition-all ${
+                className={`p-4 border-2 rounded-lg text-center ${
                   exportFormat === 'pdf'
                     ? 'border-blue-600 bg-blue-50 text-blue-700'
                     : 'border-gray-200 hover:border-gray-300'
@@ -130,7 +143,7 @@ export function ExportReportModal({ isOpen, onClose, onExport }: ExportReportMod
                   type="checkbox"
                   checked={includeCapacityLoad}
                   onChange={(e) => setIncludeCapacityLoad(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                  className="mt-0.5 w-4 h-4 text-blue-600 rounded"
                 />
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
@@ -146,7 +159,7 @@ export function ExportReportModal({ isOpen, onClose, onExport }: ExportReportMod
                   type="checkbox"
                   checked={includeBottlenecks}
                   onChange={(e) => setIncludeBottlenecks(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                  className="mt-0.5 w-4 h-4 text-blue-600 rounded"
                 />
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
@@ -162,7 +175,7 @@ export function ExportReportModal({ isOpen, onClose, onExport }: ExportReportMod
                   type="checkbox"
                   checked={includeResourceLeveling}
                   onChange={(e) => setIncludeResourceLeveling(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                  className="mt-0.5 w-4 h-4 text-blue-600 rounded"
                 />
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
@@ -178,7 +191,7 @@ export function ExportReportModal({ isOpen, onClose, onExport }: ExportReportMod
                   type="checkbox"
                   checked={includeOvertimePlan}
                   onChange={(e) => setIncludeOvertimePlan(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                  className="mt-0.5 w-4 h-4 text-blue-600 rounded"
                 />
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
@@ -194,7 +207,7 @@ export function ExportReportModal({ isOpen, onClose, onExport }: ExportReportMod
                   type="checkbox"
                   checked={includeScenarios}
                   onChange={(e) => setIncludeScenarios(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                  className="mt-0.5 w-4 h-4 text-blue-600 rounded"
                 />
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
@@ -210,7 +223,7 @@ export function ExportReportModal({ isOpen, onClose, onExport }: ExportReportMod
                   type="checkbox"
                   checked={includeMachineLabor}
                   onChange={(e) => setIncludeMachineLabor(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                  className="mt-0.5 w-4 h-4 text-blue-600 rounded"
                 />
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
@@ -226,7 +239,7 @@ export function ExportReportModal({ isOpen, onClose, onExport }: ExportReportMod
                   type="checkbox"
                   checked={includeCharts}
                   onChange={(e) => setIncludeCharts(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                  className="mt-0.5 w-4 h-4 text-blue-600 rounded"
                   disabled={exportFormat === 'csv'}
                 />
                 <div className="flex-1">
@@ -243,21 +256,20 @@ export function ExportReportModal({ isOpen, onClose, onExport }: ExportReportMod
           </div>
 
           {/* Actions */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t">
-            <button
+          <div className="flex items-center justify-end gap-3 pt-3 border-t">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-6 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleExport}
-              className="px-6 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2"
             >
-              <Download className="h-4 w-4" />
+              <Download />
               Export Report
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -286,24 +298,23 @@ export function RequestResourcesModal({ isOpen, workCenters, onClose, onSubmit }
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3" onClick={onClose}>
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3" onClick={onClose}>
+      <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
-        <div className="bg-gradient-to-r from-green-600 to-green-700 text-white px-3 py-2 flex items-center justify-between sticky top-0 z-10">
+        <div className="px-3 py-2 flex items-center justify-between sticky top-0 z-10 bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Send className="h-6 w-6" />
-            <h2 className="text-xl font-semibold">Request Additional Resources</h2>
+            <Send className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Request Additional Resources</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-green-800 p-1 rounded">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-green-800 p-1 rounded">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="p-6">
+        <form onSubmit={handleSubmit} className="p-3">
           <div className="mb-3">
-            <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-              <Package className="h-4 w-4" />
+            <h3 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
               Resource Details
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -312,7 +323,7 @@ export function RequestResourcesModal({ isOpen, workCenters, onClose, onSubmit }
                 <select
                   value={formData.resourceType}
                   onChange={(e) => setFormData({ ...formData, resourceType: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 >
                   <option value="machine">Machine / Equipment</option>
@@ -327,7 +338,7 @@ export function RequestResourcesModal({ isOpen, workCenters, onClose, onSubmit }
                 <select
                   value={formData.workCenter}
                   onChange={(e) => setFormData({ ...formData, workCenter: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 >
                   <option value="">Select Work Center</option>
@@ -344,7 +355,7 @@ export function RequestResourcesModal({ isOpen, workCenters, onClose, onSubmit }
                   type="number"
                   value={formData.quantity}
                   onChange={(e) => setFormData({ ...formData, quantity: Number(e.target.value) })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   min="1"
                   required
                 />
@@ -355,7 +366,7 @@ export function RequestResourcesModal({ isOpen, workCenters, onClose, onSubmit }
                   type="date"
                   value={formData.requiredBy}
                   onChange={(e) => setFormData({ ...formData, requiredBy: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 />
               </div>
@@ -364,7 +375,7 @@ export function RequestResourcesModal({ isOpen, workCenters, onClose, onSubmit }
                 <select
                   value={formData.duration}
                   onChange={(e) => setFormData({ ...formData, duration: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 >
                   <option value="permanent">Permanent Addition</option>
@@ -378,7 +389,7 @@ export function RequestResourcesModal({ isOpen, workCenters, onClose, onSubmit }
                 <select
                   value={formData.priority}
                   onChange={(e) => setFormData({ ...formData, priority: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="low">Low</option>
                   <option value="normal">Normal</option>
@@ -392,7 +403,7 @@ export function RequestResourcesModal({ isOpen, workCenters, onClose, onSubmit }
                   type="text"
                   value={formData.estimatedCost}
                   onChange={(e) => setFormData({ ...formData, estimatedCost: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="₹ 5,00,000"
                 />
               </div>
@@ -401,7 +412,7 @@ export function RequestResourcesModal({ isOpen, workCenters, onClose, onSubmit }
                 <textarea
                   value={formData.justification}
                   onChange={(e) => setFormData({ ...formData, justification: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   rows={4}
                   placeholder="Explain the need for additional resources, expected benefits, and impact on capacity..."
                   required
@@ -411,7 +422,7 @@ export function RequestResourcesModal({ isOpen, workCenters, onClose, onSubmit }
           </div>
 
           {/* Info Box */}
-          <div className="mb-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
+          <div className="mb-2 bg-blue-50 border border-blue-200 rounded-lg p-3">
             <h4 className="text-sm font-semibold text-blue-900 mb-2 flex items-center gap-2">
               <AlertTriangle className="h-4 w-4" />
               Request Process
@@ -425,21 +436,20 @@ export function RequestResourcesModal({ isOpen, workCenters, onClose, onSubmit }
           </div>
 
           {/* Actions */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t">
-            <button
+          <div className="flex items-center justify-end gap-3 pt-3 border-t">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-6 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-6 py-2 text-white bg-green-600 rounded-lg hover:bg-green-700 flex items-center gap-2"
             >
-              <Send className="h-4 w-4" />
+              <Send />
               Submit Request
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -469,19 +479,19 @@ export function WorkCenterConfigModal({ isOpen, onClose, workCenter, onSave }: W
                               formData.workingDaysPerWeek * 4 * (formData.efficiencyFactor / 100)
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3" onClick={onClose}>
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-        <div className="bg-gradient-to-r from-purple-600 to-purple-700 text-white px-3 py-2 flex items-center justify-between sticky top-0 z-10">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3" onClick={onClose}>
+      <div className="bg-white rounded-lg w-full max-w-xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+        <div className="px-3 py-2 flex items-center justify-between sticky top-0 z-10 bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Settings className="h-6 w-6" />
-            <h2 className="text-xl font-semibold">Configure Work Center</h2>
+            <Settings className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Configure Work Center</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-purple-800 p-1 rounded">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-purple-800 p-1 rounded">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6">
+        <form onSubmit={handleSubmit} className="p-3">
           <div className="space-y-2 mb-3">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Work Center Name</label>
@@ -489,7 +499,7 @@ export function WorkCenterConfigModal({ isOpen, onClose, workCenter, onSave }: W
                 type="text"
                 value={formData.workCenterName}
                 onChange={(e) => setFormData({ ...formData, workCenterName: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 disabled
               />
             </div>
@@ -500,7 +510,7 @@ export function WorkCenterConfigModal({ isOpen, onClose, workCenter, onSave }: W
                   type="number"
                   value={formData.numberOfMachines}
                   onChange={(e) => setFormData({ ...formData, numberOfMachines: Number(e.target.value) })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   min="1"
                   required
                 />
@@ -510,7 +520,7 @@ export function WorkCenterConfigModal({ isOpen, onClose, workCenter, onSave }: W
                 <select
                   value={formData.shiftsPerDay}
                   onChange={(e) => setFormData({ ...formData, shiftsPerDay: Number(e.target.value) as 1 | 2 | 3 })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value={1}>1 Shift</option>
                   <option value={2}>2 Shifts</option>
@@ -523,7 +533,7 @@ export function WorkCenterConfigModal({ isOpen, onClose, workCenter, onSave }: W
                   type="number"
                   value={formData.hoursPerShift}
                   onChange={(e) => setFormData({ ...formData, hoursPerShift: Number(e.target.value) })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   min="1"
                   max="12"
                   required
@@ -535,7 +545,7 @@ export function WorkCenterConfigModal({ isOpen, onClose, workCenter, onSave }: W
                   type="number"
                   value={formData.workingDaysPerWeek}
                   onChange={(e) => setFormData({ ...formData, workingDaysPerWeek: Number(e.target.value) })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   min="1"
                   max="7"
                   required
@@ -548,7 +558,7 @@ export function WorkCenterConfigModal({ isOpen, onClose, workCenter, onSave }: W
                 type="number"
                 value={formData.efficiencyFactor}
                 onChange={(e) => setFormData({ ...formData, efficiencyFactor: Number(e.target.value) })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 min="1"
                 max="100"
                 required
@@ -557,27 +567,26 @@ export function WorkCenterConfigModal({ isOpen, onClose, workCenter, onSave }: W
             </div>
           </div>
 
-          <div className="mb-3 bg-gradient-to-br from-purple-50 to-purple-100 border border-purple-200 rounded-lg p-3">
-            <h4 className="text-sm font-semibold text-purple-900 mb-2">Calculated Monthly Capacity</h4>
-            <p className="text-3xl font-bold text-purple-900">{Math.round(calculatedCapacity).toLocaleString()} hours</p>
-            <p className="text-xs text-purple-700 mt-1">Based on current configuration</p>
+          <div className="mb-2 rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <h4 className="text-sm font-semibold text-gray-600 mb-2">Calculated Monthly Capacity</h4>
+            <p className="text-xl font-semibold text-gray-900">{Math.round(calculatedCapacity).toLocaleString()} hours</p>
+            <p className="text-xs text-gray-600 mt-1">Based on current configuration</p>
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t">
-            <button
+          <div className="flex items-center justify-end gap-3 pt-3 border-t">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-6 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-6 py-2 text-white bg-purple-600 rounded-lg hover:bg-purple-700 flex items-center gap-2"
             >
-              <Save className="h-4 w-4" />
+              <Save />
               Save Configuration
-            </button>
+            </Button>
           </div>
         </form>
       </div>

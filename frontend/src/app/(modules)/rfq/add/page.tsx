@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { MasterDataService, mdLabel, MDVendor } from '@/services/master-data.service';
@@ -11,24 +12,13 @@ import {
   Send,
   Plus,
   Trash2,
-  Building2,
-  Package,
-  DollarSign,
-  FileText,
   Search,
   Upload,
-  Users,
-  Calendar,
   AlertCircle,
   CheckCircle,
-  Info,
-  X,
   Mail,
   Phone,
   Star,
-  TrendingUp,
-  FileSignature,
-  Filter,
 } from 'lucide-react';
 
 // TypeScript Interfaces
@@ -448,58 +438,56 @@ export default function AddRFQPage() {
   const evaluationTotal = Object.values(formData.evaluationCriteria).reduce((sum, val) => sum + val, 0);
 
   return (
-    <div className="w-full min-h-screen bg-gray-50 px-3 py-2">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3">
+      <div className="mb-2">
         <button
           onClick={handleCancel}
           className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 mb-2"
         >
-          <ArrowLeft className="h-5 w-5" />
+          <ArrowLeft className="h-4 w-4" />
           <span className="font-medium">Back to RFQs</span>
         </button>
 
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-start justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">New Request for Quotation</h1>
+              <h1 className="text-xl font-semibold text-gray-900 mb-2">New Request for Quotation</h1>
               <p className="text-sm text-gray-600">RFQ Number: <span className="font-semibold text-blue-600">{formData.rfqNumber || 'assigned on save'}</span></p>
             </div>
             <div className="flex items-center space-x-2">
-              <button
+              <Button
+                variant="outline"
                 type="button"
                 onClick={handleSaveDraft}
                 disabled={isSubmitting}
-                className="flex items-center space-x-2 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors disabled:opacity-50"
               >
-                <Save className="h-4 w-4" />
+                <Save />
                 <span>{isSubmitting ? 'Saving…' : 'Save as Draft'}</span>
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 onClick={handleIssueRFQ}
                 disabled={isSubmitting}
-                className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
               >
-                <Send className="h-4 w-4" />
+                <Send />
                 <span>{isSubmitting ? 'Issuing…' : 'Issue RFQ'}</span>
-              </button>
+              </Button>
             </div>
           </div>
         </div>
         {submitError && (
-          <div className="mt-3 flex items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mt-3 flex items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             <span>{submitError}</span>
             <button onClick={() => setSubmitError(null)} className="text-red-500 hover:text-red-700">×</button>
           </div>
         )}
       </div>
 
-      <form onSubmit={handleIssueRFQ} className="space-y-3">
+      <form onSubmit={handleIssueRFQ} className="space-y-2">
         {/* RFQ Details */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center">
-            <FileText className="h-6 w-6 mr-2 text-blue-600" />
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
             RFQ Details
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -511,7 +499,7 @@ export default function AddRFQPage() {
                 type="text"
                 value={formData.title}
                 onChange={(e) => updateFormData('title', e.target.value)}
-                className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                className={`w-full px-3 py-2 border rounded-lg ${
                   errors.title ? 'border-red-500' : 'border-gray-300'
                 }`}
                 placeholder="Enter descriptive title for this RFQ (minimum 10 characters)"
@@ -530,7 +518,7 @@ export default function AddRFQPage() {
               <select
                 value={formData.category}
                 onChange={(e) => updateFormData('category', e.target.value)}
-                className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                className={`w-full px-3 py-2 border rounded-lg ${
                   errors.category ? 'border-red-500' : 'border-gray-300'
                 }`}
                 required
@@ -555,7 +543,7 @@ export default function AddRFQPage() {
                 <select
                   value={formData.linkedPR}
                   onChange={(e) => loadFromPR(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   disabled={isLoadingPRs}
                 >
                   <option value="">
@@ -584,7 +572,7 @@ export default function AddRFQPage() {
               <input
                 type="date"
                 value={formData.issueDate}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100"
+                className="h-8 w-full bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                 disabled
               />
               <p className="text-xs text-gray-500 mt-1">Defaults to today</p>
@@ -598,7 +586,7 @@ export default function AddRFQPage() {
                 type="date"
                 value={formData.closingDate}
                 onChange={(e) => updateFormData('closingDate', e.target.value)}
-                className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                className={`w-full px-3 py-2 border rounded-lg ${
                   errors.closingDate ? 'border-red-500' : 'border-gray-300'
                 }`}
                 required
@@ -623,7 +611,7 @@ export default function AddRFQPage() {
                 type="number"
                 value={formData.validityPeriod}
                 onChange={(e) => updateFormData('validityPeriod', parseInt(e.target.value))}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 required
                 min="1"
                 max="90"
@@ -635,8 +623,7 @@ export default function AddRFQPage() {
 
         {/* Line Items */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center">
-            <Package className="h-6 w-6 mr-2 text-blue-600" />
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
             Line Items with Full Specifications <span className="text-red-500 ml-1">*</span>
             <span className="ml-3 text-sm font-normal text-gray-600">({(formData.items ?? []).length} items)</span>
           </h2>
@@ -649,12 +636,12 @@ export default function AddRFQPage() {
 
           {/* Existing Items */}
           {(formData.items ?? []).length > 0 && (
-            <div className="space-y-2 mb-3">
+            <div className="space-y-2 mb-2">
               {(formData.items ?? []).map((item, index) => (
                 <div key={item.id} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
-                  <div className="flex items-start justify-between mb-3">
+                  <div className="flex items-start justify-between mb-2">
                     <div>
-                      <h4 className="text-sm font-bold text-gray-900">Item {index + 1}</h4>
+                      <h4 className="text-sm font-semibold text-gray-900">Item {index + 1}</h4>
                       <p className="text-xs text-gray-600 mt-1">{item.itemCode} - {item.description}</p>
                     </div>
                     <button
@@ -662,11 +649,11 @@ export default function AddRFQPage() {
                       onClick={() => removeItem(index)}
                       className="text-red-600 hover:text-red-800"
                     >
-                      <Trash2 className="h-5 w-5" />
+                      <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
                     <div>
                       <p className="text-xs font-medium text-gray-500">Quantity</p>
                       <p className="font-semibold text-gray-900">{item.quantity} {item.unit}</p>
@@ -687,8 +674,8 @@ export default function AddRFQPage() {
 
           {/* Add New Item */}
           <div className="border-2 border-dashed border-blue-300 rounded-lg p-3 bg-blue-50">
-            <h4 className="text-sm font-bold text-gray-900 mb-2 flex items-center">
-              <Plus className="h-5 w-5 mr-2 text-blue-600" />
+            <h4 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
+              <Plus className="h-4 w-4 mr-2 text-blue-600" />
               Add New Item
             </h4>
 
@@ -700,7 +687,7 @@ export default function AddRFQPage() {
                     type="text"
                     value={newItem.itemCode}
                     onChange={(e) => setNewItem({ ...newItem, itemCode: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="Item code"
                   />
                 </div>
@@ -711,7 +698,7 @@ export default function AddRFQPage() {
                     type="text"
                     value={newItem.description}
                     onChange={(e) => setNewItem({ ...newItem, description: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="Item description"
                   />
                 </div>
@@ -723,14 +710,14 @@ export default function AddRFQPage() {
                       type="number"
                       value={newItem.quantity}
                       onChange={(e) => setNewItem({ ...newItem, quantity: parseFloat(e.target.value) || 0 })}
-                      className="w-2/3 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-2/3 rounded border border-gray-300 px-2 text-sm"
                       min="0"
                       step="0.01"
                     />
                     <select
                       value={newItem.unit}
                       onChange={(e) => setNewItem({ ...newItem, unit: e.target.value })}
-                      className="w-1/3 px-2 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-1/3 rounded border border-gray-300 px-2 text-sm"
                     >
                       {units.map((u) => (
                         <option key={u} value={u}>{u}</option>
@@ -745,7 +732,7 @@ export default function AddRFQPage() {
                     type="number"
                     value={newItem.targetPrice}
                     onChange={(e) => setNewItem({ ...newItem, targetPrice: parseFloat(e.target.value) || 0 })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     min="0"
                     step="0.01"
                     placeholder="Optional"
@@ -758,22 +745,21 @@ export default function AddRFQPage() {
                     value={newItem.specifications}
                     onChange={(e) => setNewItem({ ...newItem, specifications: e.target.value })}
                     rows={2}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="Detailed technical specifications, brand preferences, quality requirements..."
                   />
                 </div>
               </div>
 
               <div className="flex items-center justify-end">
-                <button
+                <Button
                   type="button"
                   onClick={addItem}
-                  className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
                   disabled={!newItem.itemCode || !newItem.description || !newItem.quantity}
                 >
-                  <Plus className="h-5 w-5" />
+                  <Plus />
                   <span>Add Item</span>
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -781,9 +767,8 @@ export default function AddRFQPage() {
 
         {/* Vendor Selection Wizard */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-xl font-bold text-gray-900 flex items-center">
-              <Users className="h-6 w-6 mr-2 text-blue-600" />
+          <div className="flex items-center justify-between mb-2">
+            <h2 className="text-base font-semibold text-gray-900 flex items-center">
               Vendor Selection Wizard <span className="text-red-500 ml-1">*</span>
               <span className="ml-3 text-sm font-normal text-gray-600">
                 ({(formData.selectedVendors ?? []).length} selected - Min: 3, Max: 10)
@@ -812,17 +797,17 @@ export default function AddRFQPage() {
                 type="text"
                 value={vendorFilter}
                 onChange={(e) => setVendorFilter(e.target.value)}
-                className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full pr-10 rounded border border-gray-300 px-2 text-sm"
                 placeholder="Search by vendor name..."
               />
-              <Search className="absolute right-3 top-2.5 h-5 w-5 text-gray-400" />
+              <Search className="absolute right-3 top-2.5 h-4 w-4 text-gray-400" />
             </div>
 
             <div>
               <select
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Filter by category...</option>
                 <option value="spare">Spare Parts</option>
@@ -833,7 +818,7 @@ export default function AddRFQPage() {
             </div>
 
             <div className="flex items-center space-x-2">
-              <Star className="h-5 w-5 text-yellow-500" />
+              <Star className="h-4 w-4 text-yellow-500" />
               <input
                 type="range"
                 min="0"
@@ -853,10 +838,10 @@ export default function AddRFQPage() {
               <div
                 key={vendor.id}
                 onClick={() => toggleVendor(vendor.id)}
-                className={`border-2 rounded-lg p-3 cursor-pointer transition-all ${
+                className={`border-2 rounded-lg p-3 cursor-pointer ${
                   formData.selectedVendors.includes(vendor.id)
-                    ? 'border-blue-500 bg-blue-50 shadow-md'
-                    : 'border-gray-200 hover:border-gray-300 hover:shadow-sm'
+                    ? 'border-blue-500 bg-blue-50'
+                    : 'border-gray-200 hover:border-gray-300'
                 }`}
               >
                 <div className="flex items-start justify-between mb-2">
@@ -867,7 +852,7 @@ export default function AddRFQPage() {
                       onChange={() => toggleVendor(vendor.id)}
                       className="h-4 w-4 text-blue-600 rounded"
                     />
-                    <label className="ml-2 font-bold text-gray-900 text-sm">{vendor.vendorName}</label>
+                    <label className="ml-2 font-semibold text-gray-900 text-sm">{vendor.vendorName}</label>
                   </div>
                   <div className="flex items-center space-x-1">
                     <Star className="h-4 w-4 text-yellow-500 fill-current" />
@@ -901,8 +886,7 @@ export default function AddRFQPage() {
 
         {/* Commercial Terms */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center">
-            <DollarSign className="h-6 w-6 mr-2 text-blue-600" />
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
             Commercial Terms
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -911,7 +895,7 @@ export default function AddRFQPage() {
               <select
                 value={formData.commercialTerms.paymentTerms}
                 onChange={(e) => updateCommercialTerms('paymentTerms', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 {paymentTermsOptions.map((term) => (
                   <option key={term} value={term}>{term}</option>
@@ -924,7 +908,7 @@ export default function AddRFQPage() {
               <select
                 value={formData.commercialTerms.deliveryTerms}
                 onChange={(e) => updateCommercialTerms('deliveryTerms', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 {deliveryTermsOptions.map((term) => (
                   <option key={term} value={term}>{term}</option>
@@ -937,7 +921,7 @@ export default function AddRFQPage() {
               <select
                 value={formData.commercialTerms.incoterms}
                 onChange={(e) => updateCommercialTerms('incoterms', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 {incotermsOptions.map((term) => (
                   <option key={term} value={term}>{term}</option>
@@ -951,7 +935,7 @@ export default function AddRFQPage() {
                 type="text"
                 value={formData.commercialTerms.inspectionRequirements}
                 onChange={(e) => updateCommercialTerms('inspectionRequirements', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
@@ -959,8 +943,7 @@ export default function AddRFQPage() {
 
         {/* Evaluation Criteria Configuration */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center">
-            <TrendingUp className="h-6 w-6 mr-2 text-blue-600" />
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
             Evaluation Criteria Configuration (Weighted Scoring)
           </h2>
           <div className="space-y-2">
@@ -970,7 +953,7 @@ export default function AddRFQPage() {
                   <label className="text-sm font-medium text-gray-700 capitalize">
                     {key.replace(/([A-Z])/g, ' $1').trim()}
                   </label>
-                  <span className="text-sm font-bold text-blue-600">{value}%</span>
+                  <span className="text-sm font-semibold text-blue-600">{value}%</span>
                 </div>
                 <input
                   type="range"
@@ -982,15 +965,15 @@ export default function AddRFQPage() {
                 />
               </div>
             ))}
-            <div className={`mt-4 p-3 rounded-lg ${evaluationTotal === 100 ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
+            <div className={`mt-3 p-3 rounded-lg ${evaluationTotal === 100 ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
               <div className="flex items-center justify-between">
                 <p className={`text-sm font-semibold ${evaluationTotal === 100 ? 'text-green-700' : 'text-red-700'}`}>
                   Total: {evaluationTotal}%
                 </p>
                 {evaluationTotal === 100 ? (
-                  <CheckCircle className="h-5 w-5 text-green-600" />
+                  <CheckCircle className="h-4 w-4 text-green-600" />
                 ) : (
-                  <AlertCircle className="h-5 w-5 text-red-600" />
+                  <AlertCircle className="h-4 w-4 text-red-600" />
                 )}
               </div>
               {evaluationTotal !== 100 && (
@@ -1002,58 +985,53 @@ export default function AddRFQPage() {
 
         {/* Terms & Conditions Templates */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center">
-            <FileSignature className="h-6 w-6 mr-2 text-blue-600" />
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
             Terms & Conditions
           </h2>
           <textarea
             value={formData.termsAndConditions}
             onChange={(e) => updateFormData('termsAndConditions', e.target.value)}
             rows={12}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-sm"
+            className="py-1.5 w-full font-mono rounded border border-gray-300 px-2 text-sm"
           />
           <p className="text-xs text-gray-500 mt-2">Standard terms template loaded. Modify as needed.</p>
         </div>
 
         {/* Notes to Vendors */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center">
-            <Info className="h-6 w-6 mr-2 text-blue-600" />
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
             Notes to Vendors
           </h2>
           <textarea
             value={formData.notesToVendors}
             onChange={(e) => updateFormData('notesToVendors', e.target.value)}
             rows={3}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             placeholder="Special instructions, priorities, or additional requirements for vendors..."
           />
         </div>
 
         {/* Technical Specifications Upload */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-3 flex items-center">
-            <Upload className="h-6 w-6 mr-2 text-blue-600" />
+          <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
             Technical Drawings/Specifications Upload
           </h2>
-          <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
-            <Upload className="h-12 w-12 text-gray-400 mb-3" />
+          <div className="border-2 border-dashed border-gray-300 rounded-lg p-3 text-center">
+            <Upload className="h-5 w-5 text-gray-400 mb-3" />
             <p className="text-sm text-gray-600 mb-2">Upload technical drawings, specifications, CAD files, or reference documents</p>
-            <button
+            <Button
               type="button"
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
             >
               Browse Files
-            </button>
+            </Button>
             <p className="text-xs text-gray-500 mt-2">Supported: PDF, DWG, DXF, JPG, PNG, DOC, XLS (Max 25MB each)</p>
           </div>
         </div>
 
         {/* Email Template Preview */}
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-xl font-bold text-gray-900 flex items-center">
-              <Mail className="h-6 w-6 mr-2 text-blue-600" />
+          <div className="flex items-center justify-between mb-2">
+            <h2 className="text-base font-semibold text-gray-900 flex items-center">
               Email Template Preview
             </h2>
             <button
@@ -1095,30 +1073,29 @@ export default function AddRFQPage() {
               Review all fields before issuing RFQ. Email will be sent to {(formData.selectedVendors ?? []).length} vendors.
             </div>
             <div className="flex items-center space-x-3">
-              <button
+              <Button
+                variant="outline"
                 type="button"
                 onClick={handleCancel}
-                className="px-3 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors font-semibold"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
                 type="button"
                 onClick={handleSaveDraft}
                 disabled={isSubmitting}
-                className="flex items-center space-x-2 px-3 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors font-semibold disabled:opacity-50"
               >
-                <Save className="h-5 w-5" />
+                <Save />
                 <span>{isSubmitting ? 'Saving…' : 'Save as Draft'}</span>
-              </button>
-              <button
+              </Button>
+              <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex items-center space-x-2 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-semibold disabled:opacity-50"
               >
-                <Send className="h-5 w-5" />
+                <Send />
                 <span>{isSubmitting ? 'Issuing…' : 'Issue RFQ'}</span>
-              </button>
+              </Button>
             </div>
           </div>
         </div>

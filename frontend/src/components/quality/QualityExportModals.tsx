@@ -1,7 +1,8 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
-import { X, Download, FileSpreadsheet, FileText, File, Calendar, Filter, CheckSquare, Camera, AlertTriangle, FileCheck, TrendingUp, BarChart3, PieChart } from 'lucide-react';
+import { X, Download, FileSpreadsheet, FileText, File, Calendar, CheckSquare, Camera, AlertTriangle, FileCheck, TrendingUp, BarChart3, PieChart } from 'lucide-react';
 
 // Export Inspection Report Modal
 interface ExportInspectionReportModalProps {
@@ -45,58 +46,58 @@ export const ExportInspectionReportModal: React.FC<ExportInspectionReportModalPr
   ];
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-cyan-600 text-white px-3 py-2 flex items-center justify-between">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Download className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Export Inspection Report</h2>
+            <Download className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Export Inspection Report</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 rounded p-1">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 rounded p-1">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           {/* Format Selection */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-3">Export Format *</label>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => setFormData({ ...formData, format: 'excel' })}
-                className={`p-4 rounded-lg border-2 transition-all flex flex-col items-center space-y-2 ${
+                className={`p-4 rounded-lg border-2 flex flex-col items-center space-y-2 ${
                   formData.format === 'excel'
                     ? 'border-blue-500 bg-blue-50'
                     : 'border-gray-300 hover:border-gray-400'
                 }`}
               >
-                <FileSpreadsheet className="h-6 w-6 text-green-600" />
+                <FileSpreadsheet className="h-4 w-4 text-green-600" />
                 <span className="text-sm font-medium">Excel</span>
               </button>
               <button
                 type="button"
                 onClick={() => setFormData({ ...formData, format: 'csv' })}
-                className={`p-4 rounded-lg border-2 transition-all flex flex-col items-center space-y-2 ${
+                className={`p-4 rounded-lg border-2 flex flex-col items-center space-y-2 ${
                   formData.format === 'csv'
                     ? 'border-blue-500 bg-blue-50'
                     : 'border-gray-300 hover:border-gray-400'
                 }`}
               >
-                <FileText className="h-6 w-6 text-blue-600" />
+                <FileText className="h-4 w-4 text-blue-600" />
                 <span className="text-sm font-medium">CSV</span>
               </button>
               <button
                 type="button"
                 onClick={() => setFormData({ ...formData, format: 'pdf' })}
-                className={`p-4 rounded-lg border-2 transition-all flex flex-col items-center space-y-2 ${
+                className={`p-4 rounded-lg border-2 flex flex-col items-center space-y-2 ${
                   formData.format === 'pdf'
                     ? 'border-blue-500 bg-blue-50'
                     : 'border-gray-300 hover:border-gray-400'
                 }`}
               >
-                <File className="h-6 w-6 text-red-600" />
+                <File className="h-4 w-4 text-red-600" />
                 <span className="text-sm font-medium">PDF</span>
               </button>
             </div>
@@ -112,7 +113,7 @@ export const ExportInspectionReportModal: React.FC<ExportInspectionReportModalPr
                   type="date"
                   value={formData.dateFrom}
                   onChange={(e) => setFormData({ ...formData, dateFrom: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 />
               </div>
@@ -122,7 +123,7 @@ export const ExportInspectionReportModal: React.FC<ExportInspectionReportModalPr
                   type="date"
                   value={formData.dateTo}
                   onChange={(e) => setFormData({ ...formData, dateTo: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 />
               </div>
@@ -145,7 +146,7 @@ export const ExportInspectionReportModal: React.FC<ExportInspectionReportModalPr
                         setFormData({ ...formData, status: (formData.status ?? []).filter(s => s !== status) });
                       }
                     }}
-                    className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                    className="rounded border-gray-300 text-blue-600"
                   />
                   <span className="text-sm text-gray-700 capitalize">{status}</span>
                 </label>
@@ -169,7 +170,7 @@ export const ExportInspectionReportModal: React.FC<ExportInspectionReportModalPr
                         setFormData({ ...formData, inspectionTypes: (formData.inspectionTypes ?? []).filter(t => t !== type) });
                       }
                     }}
-                    className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                    className="rounded border-gray-300 text-blue-600"
                   />
                   <span className="text-sm text-gray-700">{type}</span>
                 </label>
@@ -186,7 +187,7 @@ export const ExportInspectionReportModal: React.FC<ExportInspectionReportModalPr
                   type="checkbox"
                   checked={formData.includePhotos}
                   onChange={(e) => setFormData({ ...formData, includePhotos: e.target.checked })}
-                  className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                  className="rounded border-gray-300 text-blue-600"
                 />
                 <Camera className="h-4 w-4 text-gray-500" />
                 <span className="text-sm text-gray-700">Include Photos</span>
@@ -196,7 +197,7 @@ export const ExportInspectionReportModal: React.FC<ExportInspectionReportModalPr
                   type="checkbox"
                   checked={formData.includeRemarks}
                   onChange={(e) => setFormData({ ...formData, includeRemarks: e.target.checked })}
-                  className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                  className="rounded border-gray-300 text-blue-600"
                 />
                 <FileText className="h-4 w-4 text-gray-500" />
                 <span className="text-sm text-gray-700">Include Remarks</span>
@@ -206,7 +207,7 @@ export const ExportInspectionReportModal: React.FC<ExportInspectionReportModalPr
                   type="checkbox"
                   checked={formData.includeDefects}
                   onChange={(e) => setFormData({ ...formData, includeDefects: e.target.checked })}
-                  className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                  className="rounded border-gray-300 text-blue-600"
                 />
                 <AlertTriangle className="h-4 w-4 text-gray-500" />
                 <span className="text-sm text-gray-700">Include Defect Details</span>
@@ -215,21 +216,20 @@ export const ExportInspectionReportModal: React.FC<ExportInspectionReportModalPr
           </div>
 
           {/* Footer */}
-          <div className="flex items-center justify-end space-x-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex items-center justify-end space-x-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
             >
-              <Download className="h-4 w-4" />
+              <Download />
               <span>Export Report</span>
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -283,58 +283,58 @@ export const ExportNCRModal: React.FC<ExportNCRModalProps> = ({ isOpen, onClose,
   ];
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-purple-600 to-pink-600 text-white px-3 py-2 flex items-center justify-between">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Download className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Export NCR Data</h2>
+            <Download className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Export NCR Data</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 rounded p-1">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 rounded p-1">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-2">
           {/* Format Selection */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-3">Export Format *</label>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => setFormData({ ...formData, format: 'excel' })}
-                className={`p-4 rounded-lg border-2 transition-all flex flex-col items-center space-y-2 ${
+                className={`p-4 rounded-lg border-2 flex flex-col items-center space-y-2 ${
                   formData.format === 'excel'
                     ? 'border-purple-500 bg-purple-50'
                     : 'border-gray-300 hover:border-gray-400'
                 }`}
               >
-                <FileSpreadsheet className="h-6 w-6 text-green-600" />
+                <FileSpreadsheet className="h-4 w-4 text-green-600" />
                 <span className="text-sm font-medium">Excel</span>
               </button>
               <button
                 type="button"
                 onClick={() => setFormData({ ...formData, format: 'csv' })}
-                className={`p-4 rounded-lg border-2 transition-all flex flex-col items-center space-y-2 ${
+                className={`p-4 rounded-lg border-2 flex flex-col items-center space-y-2 ${
                   formData.format === 'csv'
                     ? 'border-purple-500 bg-purple-50'
                     : 'border-gray-300 hover:border-gray-400'
                 }`}
               >
-                <FileText className="h-6 w-6 text-blue-600" />
+                <FileText className="h-4 w-4 text-blue-600" />
                 <span className="text-sm font-medium">CSV</span>
               </button>
               <button
                 type="button"
                 onClick={() => setFormData({ ...formData, format: 'pdf' })}
-                className={`p-4 rounded-lg border-2 transition-all flex flex-col items-center space-y-2 ${
+                className={`p-4 rounded-lg border-2 flex flex-col items-center space-y-2 ${
                   formData.format === 'pdf'
                     ? 'border-purple-500 bg-purple-50'
                     : 'border-gray-300 hover:border-gray-400'
                 }`}
               >
-                <File className="h-6 w-6 text-red-600" />
+                <File className="h-4 w-4 text-red-600" />
                 <span className="text-sm font-medium">PDF</span>
               </button>
             </div>
@@ -350,7 +350,7 @@ export const ExportNCRModal: React.FC<ExportNCRModalProps> = ({ isOpen, onClose,
                   type="date"
                   value={formData.dateFrom}
                   onChange={(e) => setFormData({ ...formData, dateFrom: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 />
               </div>
@@ -360,7 +360,7 @@ export const ExportNCRModal: React.FC<ExportNCRModalProps> = ({ isOpen, onClose,
                   type="date"
                   value={formData.dateTo}
                   onChange={(e) => setFormData({ ...formData, dateTo: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 />
               </div>
@@ -383,7 +383,7 @@ export const ExportNCRModal: React.FC<ExportNCRModalProps> = ({ isOpen, onClose,
                         setFormData({ ...formData, severity: (formData.severity ?? []).filter(s => s !== severity) });
                       }
                     }}
-                    className="rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+                    className="rounded border-gray-300 text-purple-600"
                   />
                   <span className="text-sm text-gray-700 capitalize">{severity}</span>
                 </label>
@@ -407,7 +407,7 @@ export const ExportNCRModal: React.FC<ExportNCRModalProps> = ({ isOpen, onClose,
                         setFormData({ ...formData, status: (formData.status ?? []).filter(s => s !== status) });
                       }
                     }}
-                    className="rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+                    className="rounded border-gray-300 text-purple-600"
                   />
                   <span className="text-sm text-gray-700 capitalize">{status.replace('-', ' ')}</span>
                 </label>
@@ -431,7 +431,7 @@ export const ExportNCRModal: React.FC<ExportNCRModalProps> = ({ isOpen, onClose,
                         setFormData({ ...formData, type: (formData.type ?? []).filter(t => t !== type) });
                       }
                     }}
-                    className="rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+                    className="rounded border-gray-300 text-purple-600"
                   />
                   <span className="text-sm text-gray-700">{type}</span>
                 </label>
@@ -448,7 +448,7 @@ export const ExportNCRModal: React.FC<ExportNCRModalProps> = ({ isOpen, onClose,
                   type="checkbox"
                   checked={formData.includeClosedNCRs}
                   onChange={(e) => setFormData({ ...formData, includeClosedNCRs: e.target.checked })}
-                  className="rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+                  className="rounded border-gray-300 text-purple-600"
                 />
                 <CheckSquare className="h-4 w-4 text-gray-500" />
                 <span className="text-sm text-gray-700">Include Closed NCRs</span>
@@ -458,7 +458,7 @@ export const ExportNCRModal: React.FC<ExportNCRModalProps> = ({ isOpen, onClose,
                   type="checkbox"
                   checked={formData.includeAttachments}
                   onChange={(e) => setFormData({ ...formData, includeAttachments: e.target.checked })}
-                  className="rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+                  className="rounded border-gray-300 text-purple-600"
                 />
                 <File className="h-4 w-4 text-gray-500" />
                 <span className="text-sm text-gray-700">Include Attachments</span>
@@ -468,7 +468,7 @@ export const ExportNCRModal: React.FC<ExportNCRModalProps> = ({ isOpen, onClose,
                   type="checkbox"
                   checked={formData.includeRootCause}
                   onChange={(e) => setFormData({ ...formData, includeRootCause: e.target.checked })}
-                  className="rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+                  className="rounded border-gray-300 text-purple-600"
                 />
                 <AlertTriangle className="h-4 w-4 text-gray-500" />
                 <span className="text-sm text-gray-700">Include Root Cause Analysis</span>
@@ -477,21 +477,20 @@ export const ExportNCRModal: React.FC<ExportNCRModalProps> = ({ isOpen, onClose,
           </div>
 
           {/* Footer */}
-          <div className="flex items-center justify-end space-x-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex items-center justify-end space-x-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors flex items-center space-x-2"
             >
-              <Download className="h-4 w-4" />
+              <Download />
               <span>Export NCR Data</span>
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -538,46 +537,46 @@ export const ExportQualityPlansModal: React.FC<ExportQualityPlansModalProps> = (
   const statusOptions = ['active', 'draft', 'archived', 'under-review'];
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-green-600 to-emerald-600 text-white px-3 py-2 flex items-center justify-between">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Download className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Export Quality Plans</h2>
+            <Download className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Export Quality Plans</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 rounded p-1">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 rounded p-1">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           {/* Format Selection */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-3">Export Format *</label>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => setFormData({ ...formData, format: 'excel' })}
-                className={`p-4 rounded-lg border-2 transition-all flex flex-col items-center space-y-2 ${
+                className={`p-4 rounded-lg border-2 flex flex-col items-center space-y-2 ${
                   formData.format === 'excel'
                     ? 'border-green-500 bg-green-50'
                     : 'border-gray-300 hover:border-gray-400'
                 }`}
               >
-                <FileSpreadsheet className="h-6 w-6 text-green-600" />
+                <FileSpreadsheet className="h-4 w-4 text-green-600" />
                 <span className="text-sm font-medium">Excel</span>
               </button>
               <button
                 type="button"
                 onClick={() => setFormData({ ...formData, format: 'pdf' })}
-                className={`p-4 rounded-lg border-2 transition-all flex flex-col items-center space-y-2 ${
+                className={`p-4 rounded-lg border-2 flex flex-col items-center space-y-2 ${
                   formData.format === 'pdf'
                     ? 'border-green-500 bg-green-50'
                     : 'border-gray-300 hover:border-gray-400'
                 }`}
               >
-                <File className="h-6 w-6 text-red-600" />
+                <File className="h-4 w-4 text-red-600" />
                 <span className="text-sm font-medium">PDF</span>
               </button>
             </div>
@@ -599,7 +598,7 @@ export const ExportQualityPlansModal: React.FC<ExportQualityPlansModalProps> = (
                         setFormData({ ...formData, categories: (formData.categories ?? []).filter(c => c !== category) });
                       }
                     }}
-                    className="rounded border-gray-300 text-green-600 focus:ring-green-500"
+                    className="rounded border-gray-300 text-green-600"
                   />
                   <span className="text-sm text-gray-700">{category}</span>
                 </label>
@@ -623,7 +622,7 @@ export const ExportQualityPlansModal: React.FC<ExportQualityPlansModalProps> = (
                         setFormData({ ...formData, status: (formData.status ?? []).filter(s => s !== status) });
                       }
                     }}
-                    className="rounded border-gray-300 text-green-600 focus:ring-green-500"
+                    className="rounded border-gray-300 text-green-600"
                   />
                   <span className="text-sm text-gray-700 capitalize">{status.replace('-', ' ')}</span>
                 </label>
@@ -640,7 +639,7 @@ export const ExportQualityPlansModal: React.FC<ExportQualityPlansModalProps> = (
                   type="checkbox"
                   checked={formData.includeInspectionPoints}
                   onChange={(e) => setFormData({ ...formData, includeInspectionPoints: e.target.checked })}
-                  className="rounded border-gray-300 text-green-600 focus:ring-green-500"
+                  className="rounded border-gray-300 text-green-600"
                 />
                 <CheckSquare className="h-4 w-4 text-gray-500" />
                 <span className="text-sm text-gray-700">Include Inspection Points Details</span>
@@ -650,7 +649,7 @@ export const ExportQualityPlansModal: React.FC<ExportQualityPlansModalProps> = (
                   type="checkbox"
                   checked={formData.includeAcceptanceCriteria}
                   onChange={(e) => setFormData({ ...formData, includeAcceptanceCriteria: e.target.checked })}
-                  className="rounded border-gray-300 text-green-600 focus:ring-green-500"
+                  className="rounded border-gray-300 text-green-600"
                 />
                 <FileCheck className="h-4 w-4 text-gray-500" />
                 <span className="text-sm text-gray-700">Include Acceptance Criteria</span>
@@ -660,7 +659,7 @@ export const ExportQualityPlansModal: React.FC<ExportQualityPlansModalProps> = (
                   type="checkbox"
                   checked={formData.includeVersionHistory}
                   onChange={(e) => setFormData({ ...formData, includeVersionHistory: e.target.checked })}
-                  className="rounded border-gray-300 text-green-600 focus:ring-green-500"
+                  className="rounded border-gray-300 text-green-600"
                 />
                 <Calendar className="h-4 w-4 text-gray-500" />
                 <span className="text-sm text-gray-700">Include Version History</span>
@@ -669,21 +668,20 @@ export const ExportQualityPlansModal: React.FC<ExportQualityPlansModalProps> = (
           </div>
 
           {/* Footer */}
-          <div className="flex items-center justify-end space-x-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex items-center justify-end space-x-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center space-x-2"
             >
-              <Download className="h-4 w-4" />
+              <Download />
               <span>Export Quality Plans</span>
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -751,58 +749,58 @@ export const ExportQualityReportModal: React.FC<ExportQualityReportModalProps> =
   ];
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-indigo-600 to-blue-600 text-white px-3 py-2 flex items-center justify-between">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Download className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Export Quality Analytics</h2>
+            <Download className="h-4 w-4" />
+            <h2 className="text-base font-semibold">Export Quality Analytics</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 rounded p-1">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 rounded p-1">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           {/* Format Selection */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-3">Export Format *</label>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => setFormData({ ...formData, format: 'excel' })}
-                className={`p-4 rounded-lg border-2 transition-all flex flex-col items-center space-y-2 ${
+                className={`p-4 rounded-lg border-2 flex flex-col items-center space-y-2 ${
                   formData.format === 'excel'
                     ? 'border-indigo-500 bg-indigo-50'
                     : 'border-gray-300 hover:border-gray-400'
                 }`}
               >
-                <FileSpreadsheet className="h-6 w-6 text-green-600" />
+                <FileSpreadsheet className="h-4 w-4 text-green-600" />
                 <span className="text-sm font-medium">Excel</span>
               </button>
               <button
                 type="button"
                 onClick={() => setFormData({ ...formData, format: 'pdf' })}
-                className={`p-4 rounded-lg border-2 transition-all flex flex-col items-center space-y-2 ${
+                className={`p-4 rounded-lg border-2 flex flex-col items-center space-y-2 ${
                   formData.format === 'pdf'
                     ? 'border-indigo-500 bg-indigo-50'
                     : 'border-gray-300 hover:border-gray-400'
                 }`}
               >
-                <File className="h-6 w-6 text-red-600" />
+                <File className="h-4 w-4 text-red-600" />
                 <span className="text-sm font-medium">PDF</span>
               </button>
               <button
                 type="button"
                 onClick={() => setFormData({ ...formData, format: 'powerpoint' })}
-                className={`p-4 rounded-lg border-2 transition-all flex flex-col items-center space-y-2 ${
+                className={`p-4 rounded-lg border-2 flex flex-col items-center space-y-2 ${
                   formData.format === 'powerpoint'
                     ? 'border-indigo-500 bg-indigo-50'
                     : 'border-gray-300 hover:border-gray-400'
                 }`}
               >
-                <PieChart className="h-6 w-6 text-orange-600" />
+                <PieChart className="h-4 w-4 text-orange-600" />
                 <span className="text-sm font-medium">PowerPoint</span>
               </button>
             </div>
@@ -814,7 +812,7 @@ export const ExportQualityReportModal: React.FC<ExportQualityReportModalProps> =
             <select
               value={formData.reportType}
               onChange={(e) => setFormData({ ...formData, reportType: e.target.value })}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               required
             >
               {reportTypes.map((type) => (
@@ -829,7 +827,7 @@ export const ExportQualityReportModal: React.FC<ExportQualityReportModalProps> =
             <select
               value={formData.dateRange}
               onChange={(e) => setFormData({ ...formData, dateRange: e.target.value })}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 mb-3"
+              className="h-8 w-full mb-3 rounded border border-gray-300 px-2 text-sm"
               required
             >
               {dateRangePresets.map((preset) => (
@@ -846,7 +844,7 @@ export const ExportQualityReportModal: React.FC<ExportQualityReportModalProps> =
                     type="date"
                     value={formData.customDateFrom}
                     onChange={(e) => setFormData({ ...formData, customDateFrom: e.target.value })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   />
                 </div>
@@ -856,7 +854,7 @@ export const ExportQualityReportModal: React.FC<ExportQualityReportModalProps> =
                     type="date"
                     value={formData.customDateTo}
                     onChange={(e) => setFormData({ ...formData, customDateTo: e.target.value })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   />
                 </div>
@@ -880,7 +878,7 @@ export const ExportQualityReportModal: React.FC<ExportQualityReportModalProps> =
                         setFormData({ ...formData, categories: (formData.categories ?? []).filter(c => c !== category) });
                       }
                     }}
-                    className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                    className="rounded border-gray-300 text-indigo-600"
                   />
                   <span className="text-sm text-gray-700">{category}</span>
                 </label>
@@ -897,7 +895,7 @@ export const ExportQualityReportModal: React.FC<ExportQualityReportModalProps> =
                   type="checkbox"
                   checked={formData.includeCharts}
                   onChange={(e) => setFormData({ ...formData, includeCharts: e.target.checked })}
-                  className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                  className="rounded border-gray-300 text-indigo-600"
                 />
                 <BarChart3 className="h-4 w-4 text-gray-500" />
                 <span className="text-sm text-gray-700">Include Charts & Graphs</span>
@@ -907,7 +905,7 @@ export const ExportQualityReportModal: React.FC<ExportQualityReportModalProps> =
                   type="checkbox"
                   checked={formData.includeRecommendations}
                   onChange={(e) => setFormData({ ...formData, includeRecommendations: e.target.checked })}
-                  className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                  className="rounded border-gray-300 text-indigo-600"
                 />
                 <TrendingUp className="h-4 w-4 text-gray-500" />
                 <span className="text-sm text-gray-700">Include Recommendations</span>
@@ -917,7 +915,7 @@ export const ExportQualityReportModal: React.FC<ExportQualityReportModalProps> =
                   type="checkbox"
                   checked={formData.includeExecutiveSummary}
                   onChange={(e) => setFormData({ ...formData, includeExecutiveSummary: e.target.checked })}
-                  className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                  className="rounded border-gray-300 text-indigo-600"
                 />
                 <FileText className="h-4 w-4 text-gray-500" />
                 <span className="text-sm text-gray-700">Include Executive Summary</span>
@@ -926,21 +924,20 @@ export const ExportQualityReportModal: React.FC<ExportQualityReportModalProps> =
           </div>
 
           {/* Footer */}
-          <div className="flex items-center justify-end space-x-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex items-center justify-end space-x-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors flex items-center space-x-2"
             >
-              <Download className="h-4 w-4" />
+              <Download />
               <span>Export Report</span>
-            </button>
+            </Button>
           </div>
         </form>
       </div>

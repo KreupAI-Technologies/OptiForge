@@ -1,9 +1,10 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { AlertTriangle, User, Calendar, Plus, Trash2 } from 'lucide-react';
+import { User, Calendar, Plus, Trash2 } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { PerformanceManagementService } from '@/services/performance-management.service';
 
@@ -79,19 +80,18 @@ export default function CreatePIPPage() {
   };
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-3">
       <div className="flex justify-between items-start">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <AlertTriangle className="h-8 w-8 text-purple-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             Create PIP
           </h1>
           <p className="text-gray-500 mt-1">Initiate a formal Performance Improvement Plan.</p>
         </div>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+      <div className="bg-white rounded-lg border border-gray-200">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           {/* Employee & Duration */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div>
@@ -102,7 +102,7 @@ export default function CreatePIPPage() {
                   type="text"
                   required
                   placeholder="Select employee..."
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                   value={formData.employeeName}
                   onChange={e => setFormData({ ...formData, employeeName: e.target.value })}
                 />
@@ -115,7 +115,7 @@ export default function CreatePIPPage() {
                 <input
                   type="date"
                   required
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                   value={formData.startDate}
                   onChange={e => setFormData({ ...formData, startDate: e.target.value })}
                 />
@@ -128,7 +128,7 @@ export default function CreatePIPPage() {
                 <input
                   type="date"
                   required
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                   value={formData.endDate}
                   onChange={e => setFormData({ ...formData, endDate: e.target.value })}
                 />
@@ -144,7 +144,7 @@ export default function CreatePIPPage() {
                 rows={3}
                 required
                 placeholder="Describe the performance issues..."
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 value={formData.reason}
                 onChange={e => setFormData({ ...formData, reason: e.target.value })}
               />
@@ -155,7 +155,7 @@ export default function CreatePIPPage() {
                 rows={3}
                 required
                 placeholder="What does success look like?"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 value={formData.goals}
                 onChange={e => setFormData({ ...formData, goals: e.target.value })}
               />
@@ -170,28 +170,27 @@ export default function CreatePIPPage() {
                 <input
                   type="text"
                   placeholder="Action item description..."
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
+                  className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                   value={newItem.description}
                   onChange={e => setNewItem({ ...newItem, description: e.target.value })}
                 />
                 <input
                   type="date"
-                  className="w-40 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
+                  className="h-8 w-40 rounded border border-gray-300 px-2 text-sm"
                   value={newItem.dueDate}
                   onChange={e => setNewItem({ ...newItem, dueDate: e.target.value })}
                 />
-                <button
+                <Button
                   type="button"
                   onClick={handleAddActionItem}
-                  className="px-4 py-2 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700 transition-colors flex items-center gap-2"
                 >
-                  <Plus className="h-4 w-4" />
+                  <Plus />
                   Add
-                </button>
+                </Button>
               </div>
 
               {(formData.actionItems ?? []).length > 0 && (
-                <div className="mt-4 space-y-2">
+                <div className="mt-3 space-y-2">
                   {(formData.actionItems ?? []).map(item => (
                     <div key={item.id} className="flex items-center justify-between bg-white p-3 rounded-lg border border-gray-200">
                       <div className="flex-1">
@@ -212,21 +211,20 @@ export default function CreatePIPPage() {
             </div>
           </div>
 
-          <div className="pt-4 border-t border-gray-200 flex justify-end gap-3">
-            <button
+          <div className="pt-3 border-t border-gray-200 flex justify-end gap-3">
+            <Button
+              variant="ghost"
               type="button"
               onClick={() => router.back()}
-              className="px-6 py-2 text-gray-700 font-medium hover:bg-gray-50 rounded-lg transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               disabled={isSubmitting}
-              className="px-6 py-2 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-60"
             >
               {isSubmitting ? 'Creating…' : 'Create PIP'}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

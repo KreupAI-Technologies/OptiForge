@@ -1,5 +1,7 @@
 'use client';
 
+import { cn } from '@/lib/utils';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
@@ -180,7 +182,7 @@ export default function InstallationPage() {
         {[1, 2, 3, 4, 5].map((star) => (
           <span
             key={star}
-            className={`text-lg ${star <= rating ? 'text-yellow-400' : 'text-gray-300'}`}
+            className={`text-base ${star <= rating ? 'text-yellow-400' : 'text-gray-300'}`}
           >
             ★
           </span>
@@ -190,30 +192,32 @@ export default function InstallationPage() {
   };
 
   return (
-    <div className="w-full min-h-screen bg-gradient-to-br from-slate-50 via-purple-50 to-pink-50 px-3 py-2">
-      <div className="space-y-3">
+    <div className="p-3">
+      <div className="space-y-2">
         {isLoading && (
-          <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+          <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
             <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
             Loading installations…
           </div>
         )}
         {loadError && !isLoading && (
-          <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             <AlertCircle className="h-4 w-4" />
             {loadError}
           </div>
         )}
         {/* Inline Header */}
         <div className="flex items-center justify-between gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => window.history.back()}
-            className="p-2 hover:bg-white/50 rounded-lg transition-colors"
           >
-            <ArrowLeft className="w-5 h-5 text-gray-700" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div className="flex items-center gap-3 ml-auto">
-            <button
+            <Button
+              variant="outline"
               onClick={() =>
                 exportToCsv(
                   `installation-schedule-${new Date().toISOString().slice(0, 10)}`,
@@ -221,13 +225,12 @@ export default function InstallationPage() {
                 )
               }
               disabled={!filteredInstallations.length}
-              className="px-4 py-2 text-gray-700 bg-white hover:bg-gray-50 border border-gray-200 rounded-lg transition-colors disabled:opacity-50"
             >
               Export Schedule
-            </button>
+            </Button>
             <Link
               href="/after-sales-service/installations/add"
-              className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg hover:from-purple-700 hover:to-pink-700 transition-colors"
+              className={buttonVariants()}
             >
               Schedule Installation
             </Link>
@@ -235,77 +238,77 @@ export default function InstallationPage() {
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-          <div className="bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl p-3 text-white shadow-lg">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-purple-100 text-sm font-medium">Total Installations</p>
-                <p className="text-3xl font-bold mt-2">{totalInstallations}</p>
-                <p className="text-purple-100 text-xs mt-1">Scheduled & completed</p>
+                <p className="text-gray-600 text-sm font-medium">Total Installations</p>
+                <p className="text-xl font-semibold mt-2">{totalInstallations}</p>
+                <p className="text-gray-600 text-xs mt-1">Scheduled & completed</p>
               </div>
-              <div className="bg-white/20 p-3 rounded-lg">
-                <Wrench className="w-8 h-8" />
+              <div className="flex-shrink-0 text-gray-400">
+                <Wrench className="h-4 w-4" />
               </div>
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-yellow-500 to-orange-600 rounded-xl p-3 text-white shadow-lg">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-yellow-100 text-sm font-medium">In Progress</p>
-                <p className="text-3xl font-bold mt-2">{inProgress}</p>
-                <p className="text-yellow-100 text-xs mt-1">Currently installing</p>
+                <p className="text-gray-600 text-sm font-medium">In Progress</p>
+                <p className="text-xl font-semibold mt-2">{inProgress}</p>
+                <p className="text-gray-600 text-xs mt-1">Currently installing</p>
               </div>
-              <div className="bg-white/20 p-3 rounded-lg">
-                <Clock className="w-8 h-8" />
+              <div className="flex-shrink-0 text-gray-400">
+                <Clock className="h-4 w-4" />
               </div>
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl p-3 text-white shadow-lg">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-green-100 text-sm font-medium">Completed</p>
-                <p className="text-3xl font-bold mt-2">{completed}</p>
-                <p className="text-green-100 text-xs mt-1">Successfully finished</p>
+                <p className="text-gray-600 text-sm font-medium">Completed</p>
+                <p className="text-xl font-semibold mt-2">{completed}</p>
+                <p className="text-gray-600 text-xs mt-1">Successfully finished</p>
               </div>
-              <div className="bg-white/20 p-3 rounded-lg">
-                <CheckCircle className="w-8 h-8" />
+              <div className="flex-shrink-0 text-gray-400">
+                <CheckCircle className="h-4 w-4" />
               </div>
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-blue-500 to-cyan-600 rounded-xl p-3 text-white shadow-lg">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-blue-100 text-sm font-medium">Avg Rating</p>
-                <p className="text-3xl font-bold mt-2">{avgRating.toFixed(1)}</p>
-                <p className="text-blue-100 text-xs mt-1">Customer satisfaction</p>
+                <p className="text-gray-600 text-sm font-medium">Avg Rating</p>
+                <p className="text-xl font-semibold mt-2">{avgRating.toFixed(1)}</p>
+                <p className="text-gray-600 text-xs mt-1">Customer satisfaction</p>
               </div>
-              <div className="bg-white/20 p-3 rounded-lg">
-                <CheckCircle className="w-8 h-8" />
+              <div className="flex-shrink-0 text-gray-400">
+                <CheckCircle className="h-4 w-4" />
               </div>
             </div>
           </div>
         </div>
 
         {/* Search and Filter */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
               <input
                 type="text"
                 placeholder="Search by installation, order, or customer..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Status</option>
               <option value="scheduled">Scheduled</option>
@@ -318,16 +321,16 @@ export default function InstallationPage() {
         </div>
 
         {/* Installations Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
           {filteredInstallations.map((installation) => (
-            <div key={installation.id} className="bg-white rounded-xl shadow-sm border border-gray-200 p-3 hover:shadow-md transition-shadow">
+            <div key={installation.id} className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="space-y-2">
                 {/* Header */}
                 <div className="flex items-start justify-between">
                   <div>
                     <div className="flex items-center gap-2">
-                      <h3 className="text-lg font-semibold text-gray-900">{installation.installationNumber}</h3>
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium flex items-center gap-1 ${getStatusColor(installation.status)}`}>
+                      <h3 className="text-sm font-semibold text-gray-900">{installation.installationNumber}</h3>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium flex items-center gap-1 ${getStatusColor(installation.status)}`}>
                         {getStatusIcon(installation.status)}
                         {(installation.status ?? '').replace('_', ' ').toUpperCase()}
                       </span>
@@ -340,10 +343,10 @@ export default function InstallationPage() {
                 {/* Schedule */}
                 <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
                   <div className="flex items-center gap-2 mb-2">
-                    <Calendar className="w-5 h-5 text-purple-600" />
+                    <Calendar className="w-4 h-4 text-purple-600" />
                     <span className="font-medium text-purple-900">Installation Schedule</span>
                   </div>
-                  <div className="grid grid-cols-2 gap-3 text-sm">
+                  <div className="grid grid-cols-2 gap-2 text-sm">
                     <div>
                       <p className="text-purple-700">Date</p>
                       <p className="font-medium text-purple-900">{dateText(installation.scheduledDate, 'en-IN')}</p>
@@ -361,7 +364,7 @@ export default function InstallationPage() {
 
                 {/* Site Address */}
                 <div className="flex items-start gap-3">
-                  <MapPin className="w-5 h-5 text-gray-400 flex-shrink-0 mt-0.5" />
+                  <MapPin className="w-4 h-4 text-gray-400 flex-shrink-0 mt-0.5" />
                   <div className="text-sm text-gray-600">
                     <p>{installation.siteAddress.street}</p>
                     <p>{installation.siteAddress.city}, {installation.siteAddress.state}</p>
@@ -372,7 +375,7 @@ export default function InstallationPage() {
                 {/* Technician */}
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
                   <div className="flex items-center gap-2 mb-2">
-                    <User className="w-5 h-5 text-blue-600" />
+                    <User className="w-4 h-4 text-blue-600" />
                     <span className="font-medium text-blue-900">Technician</span>
                   </div>
                   <div className="space-y-1 text-sm">
@@ -394,7 +397,7 @@ export default function InstallationPage() {
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-2">
                       <div
-                        className={`h-2 rounded-full transition-all ${installation.completionPercentage === 100 ? 'bg-green-500' : 'bg-purple-500'}`}
+                        className={`h-2 rounded-full ${installation.completionPercentage === 100 ? 'bg-green-500' : 'bg-purple-500'}`}
                         style={{ width: `${installation.completionPercentage}%` }}
                       />
                     </div>
@@ -404,7 +407,7 @@ export default function InstallationPage() {
                 {/* Checklist */}
                 {installation.status === 'completed' && (
                   <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-                    <h4 className="text-sm font-semibold text-green-900 mb-3 flex items-center gap-2">
+                    <h4 className="text-sm font-semibold text-green-900 mb-2 flex items-center gap-2">
                       <ClipboardCheck className="w-4 h-4" />
                       Completion Checklist
                     </h4>
@@ -457,7 +460,7 @@ export default function InstallationPage() {
                 {/* Items */}
                 <div className="flex items-center justify-between bg-gray-50 rounded-lg p-3">
                   <div className="flex items-center gap-2">
-                    <Package className="w-5 h-5 text-gray-600" />
+                    <Package className="w-4 h-4 text-gray-600" />
                     <span className="text-sm font-medium text-gray-900">{installation.itemsCount} items</span>
                   </div>
                 </div>
@@ -466,17 +469,17 @@ export default function InstallationPage() {
                 <div className="flex items-center gap-2 pt-2 border-t border-gray-200">
                   <Link
                     href={`/after-sales-service/installations/view/${installation.id}`}
-                    className="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors flex items-center justify-center gap-2"
+                    className={cn(buttonVariants(), 'flex-1')}
                   >
-                    <FileText className="w-4 h-4" />
+                    <FileText />
                     View Details
                   </Link>
                   {installation.photosAvailable && (
                     <Link
                       href={`/after-sales-service/installations/view/${installation.id}`}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors text-sm"
+                      className={buttonVariants({ variant: 'outline' })}
                     >
-                      <Camera className="w-4 h-4" />
+                      <Camera />
                       <span>Photos</span>
                     </Link>
                   )}
@@ -487,9 +490,9 @@ export default function InstallationPage() {
         </div>
 
         {filteredInstallations.length === 0 && (
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-12 text-center">
-            <Wrench className="w-16 h-16 text-gray-400 mb-2" />
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">No Installations</h3>
+          <div className="bg-white rounded-lg border border-gray-200 p-3 text-center">
+            <Wrench className="w-5 h-5 text-gray-400 mb-2" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">No Installations</h3>
             <p className="text-gray-600">No installations match your search.</p>
           </div>
         )}

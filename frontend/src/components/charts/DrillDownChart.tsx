@@ -1,16 +1,15 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import React, { useState, useCallback, useMemo } from 'react';
 import {
   ChevronRight,
-  ChevronLeft,
   Home,
   ArrowLeft,
   Table,
   X,
-  Download,
-  Filter,
 } from 'lucide-react';
 
 // Types
@@ -138,18 +137,19 @@ export function DrillDownChart({
   }, []);
 
   return (
-    <div className={`bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden ${className}`}>
+    <div className={`bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden ${className}`}>
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
+      <div className="flex items-center justify-between px-3 py-2 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
         <div className="flex items-center gap-3">
           {drillPath.length > 0 && (
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={handleBack}
-              className="p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 rounded"
               title="Go back"
             >
-              <ArrowLeft className="w-4 h-4" />
-            </button>
+              <ArrowLeft />
+            </Button>
           )}
 
           <div>
@@ -179,14 +179,15 @@ export function DrillDownChart({
 
       {/* Breadcrumb */}
       {showBreadcrumb && drillPath.length > 0 && (
-        <div className="flex items-center gap-1 px-4 py-2 bg-gray-50 dark:bg-gray-800/50 border-b border-gray-200 dark:border-gray-700 overflow-x-auto">
-          <button
+        <div className="flex items-center gap-1 px-3 py-2 bg-gray-50 dark:bg-gray-800/50 border-b border-gray-200 dark:border-gray-700 overflow-x-auto">
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={handleReset}
-            className="flex items-center gap-1 px-2 py-1 text-sm text-gray-600 dark:text-gray-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded transition-colors"
           >
-            <Home className="w-3 h-3" />
+            <Home />
             All
-          </button>
+          </Button>
 
           {drillPath.map((pathItem, index) => (
             <React.Fragment key={index}>
@@ -207,7 +208,7 @@ export function DrillDownChart({
       )}
 
       {/* Chart / Table View */}
-      <div className="p-4">
+      <div className="p-3">
         {showTable ? (
           <DataTable data={currentData} onRowClick={handlePointClick} canDrill={canDrillDown} />
         ) : (
@@ -216,7 +217,7 @@ export function DrillDownChart({
 
             {/* Drill hint */}
             {canDrillDown && (
-              <div className="absolute bottom-2 right-2 text-xs text-gray-400 bg-white dark:bg-gray-900 px-2 py-1 rounded shadow">
+              <div className="absolute bottom-2 right-2 text-xs text-gray-400 bg-white dark:bg-gray-900 px-2 py-1 rounded">
                 Click to drill down
               </div>
             )}
@@ -226,8 +227,8 @@ export function DrillDownChart({
 
       {/* Detail Modal */}
       {selectedPoint && renderDetailView && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/50">
-          <div className="w-full max-w-2xl max-h-[80vh] bg-white dark:bg-gray-900 rounded-xl shadow-2xl overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-gray-950/40">
+          <div className="w-full max-w-2xl max-h-[80vh] bg-white dark:bg-gray-900 rounded-lg overflow-hidden">
             <div className="flex items-center justify-between px-3 py-2 border-b border-gray-200 dark:border-gray-700">
               <div>
                 <h3 className="font-semibold text-gray-900 dark:text-white">
@@ -237,14 +238,15 @@ export function DrillDownChart({
                   Value: {(selectedPoint.value ?? 0).toLocaleString()}
                 </p>
               </div>
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={handleCloseDetail}
-                className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg"
               >
-                <X className="w-5 h-5" />
-              </button>
+                <X />
+              </Button>
             </div>
-            <div className="p-6 overflow-y-auto max-h-[60vh]">
+            <div className="p-3 overflow-y-auto max-h-[60vh]">
               {renderDetailView(selectedPoint, drillPath)}
             </div>
           </div>
@@ -266,14 +268,14 @@ function DataTable({ data, onRowClick, canDrill }: DataTableProps) {
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-sm">
+      <DataGrid emptyText={null}>
         <thead>
-          <tr className="border-b border-gray-200 dark:border-gray-700">
-            <th className="text-left py-3 px-4 font-medium text-gray-600 dark:text-gray-400">Name</th>
-            <th className="text-right py-3 px-4 font-medium text-gray-600 dark:text-gray-400">Value</th>
-            <th className="text-right py-3 px-4 font-medium text-gray-600 dark:text-gray-400">%</th>
+          <tr className="dark:border-gray-700">
+            <th className="dark:text-gray-400">Name</th>
+            <th className="text-right dark:text-gray-400">Value</th>
+            <th className="text-right dark:text-gray-400">%</th>
             {canDrill && (
-              <th className="text-center py-3 px-4 font-medium text-gray-600 dark:text-gray-400 w-20"></th>
+              <th className="text-center dark:text-gray-400 w-20"></th>
             )}
           </tr>
         </thead>
@@ -286,7 +288,7 @@ function DataTable({ data, onRowClick, canDrill }: DataTableProps) {
                 canDrill ? 'cursor-pointer' : ''
               }`}
             >
-              <td className="py-3 px-4">
+              <td>
                 <div className="flex items-center gap-3">
                   {point.color && (
                     <div
@@ -297,14 +299,14 @@ function DataTable({ data, onRowClick, canDrill }: DataTableProps) {
                   <span className="font-medium text-gray-900 dark:text-white">{point.label}</span>
                 </div>
               </td>
-              <td className="py-3 px-4 text-right text-gray-700 dark:text-gray-300">
+              <td className="text-right text-gray-700 dark:text-gray-300">
                 {(point.value ?? 0).toLocaleString()}
               </td>
-              <td className="py-3 px-4 text-right text-gray-500">
+              <td className="text-right text-gray-500">
                 {total > 0 ? percentText(point.value, total, 1) : 0}%
               </td>
               {canDrill && (
-                <td className="py-3 px-4 text-center">
+                <td className="text-center">
                   {point.children && (point.children ?? []).length > 0 && (
                     <ChevronRight className="w-4 h-4 text-gray-400 inline" />
                   )}
@@ -315,15 +317,15 @@ function DataTable({ data, onRowClick, canDrill }: DataTableProps) {
         </tbody>
         <tfoot>
           <tr className="bg-gray-50 dark:bg-gray-800">
-            <td className="py-3 px-4 font-semibold text-gray-900 dark:text-white">Total</td>
-            <td className="py-3 px-4 text-right font-semibold text-gray-900 dark:text-white">
+            <td className="font-semibold text-gray-900 dark:text-white">Total</td>
+            <td className="text-right font-semibold text-gray-900 dark:text-white">
               {total.toLocaleString()}
             </td>
-            <td className="py-3 px-4 text-right font-semibold text-gray-500">100%</td>
+            <td className="text-right font-semibold text-gray-500">100%</td>
             {canDrill && <td></td>}
           </tr>
         </tfoot>
-      </table>
+      </DataGrid>
     </div>
   );
 }

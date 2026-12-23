@@ -132,7 +132,7 @@ export function ApprovalWorkflowDialog({
             <option value="custom">Custom</option>
           </select>
         </label>
-        <label className="text-sm flex items-center gap-2 pt-5">
+        <label className="text-sm flex items-center gap-2 pt-3">
           <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />
           Active
         </label>

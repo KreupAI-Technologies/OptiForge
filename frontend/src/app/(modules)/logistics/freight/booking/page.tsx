@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Package, Plus, Search } from 'lucide-react';
@@ -114,46 +115,46 @@ export default function FreightBookingPage() {
   const filterClass = 'px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500';
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2">
-      <div className="mb-3 flex items-center justify-between">
+    <div className="p-3">
+      <div className="mb-2 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
             aria-label="Back"
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Freight Booking</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Freight Booking</h1>
             <p className="text-sm text-gray-500 mt-1">Manage freight bookings and shipments</p>
           </div>
         </div>
-        <button
+        <Button
           onClick={() => router.push('/logistics/shipping/add')}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2"
         >
-          <Plus className="w-4 h-4" />
+          <Plus />
           New Booking
-        </button>
+        </Button>
       </div>
 
       {loadError && (
-        <div role="alert" className="mb-3 bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded-lg text-sm">
+        <div role="alert" className="mb-2 bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-lg text-sm">
           {loadError}
         </div>
       )}
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 mb-2">
         {stats.map((s) => (
-          <div key={s.label} className="bg-white border border-gray-200 rounded-xl p-3">
-            <p className="text-2xl font-bold text-gray-900">{s.value}</p>
+          <div key={s.label} className="bg-white border border-gray-200 rounded-lg p-3">
+            <p className="text-xl font-semibold text-gray-900">{s.value}</p>
             <p className="text-xs font-medium text-gray-600">{s.label}</p>
           </div>
         ))}
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3 flex flex-wrap items-center gap-2">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3 flex flex-wrap items-center gap-2">
         <div className="relative flex-1 min-w-[220px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <input
@@ -193,13 +194,13 @@ export default function FreightBookingPage() {
 
       <div className="grid grid-cols-1 gap-2">
         {filtered.map((b) => (
-          <div key={b.id} className="bg-white rounded-xl border border-gray-200 p-3 hover:shadow-md transition-shadow">
+          <div key={b.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-start justify-between mb-2">
               <div>
                 <div className="flex items-center gap-3 mb-1">
-                  <h3 className="text-lg font-bold text-gray-900">{b.shipmentNumber}</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">{b.shipmentNumber}</h3>
                   <span
-                    className={`px-3 py-1 rounded-full text-xs font-medium border ${STATUS_COLORS[b.status] ?? NEUTRAL}`}
+                    className={`px-1.5 py-0.5 rounded text-xs font-medium border ${STATUS_COLORS[b.status] ?? NEUTRAL}`}
                   >
                     {b.status}
                   </span>
@@ -209,13 +210,13 @@ export default function FreightBookingPage() {
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-500 mb-0.5">Freight charges</p>
-                <p className="text-xl font-bold text-indigo-600">
+                <p className="text-xl font-semibold text-gray-900">
                   {b.currency} {b.freight.toLocaleString()}
                 </p>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-2">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-2">
               <Detail label="Route" lines={[b.origin, `to ${b.destination}`]} />
               <Detail label="Cargo" lines={[`${b.packages.toLocaleString()} packages`, `${b.weight.toLocaleString()} ${b.weightUnit}`]} />
               <Detail label="Transport" lines={[b.mode, b.carrier]} />
@@ -226,18 +227,17 @@ export default function FreightBookingPage() {
             <div className="flex items-center justify-between pt-3 border-t border-gray-200">
               <p className="text-xs text-gray-500">Booked on {dateText(b.createdAt)}</p>
               <div className="flex gap-2">
-                <button
+                <Button
                   onClick={() => router.push(`/logistics/shipping/view/${b.id}`)}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm"
                 >
                   View Details
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
                   onClick={() => router.push(`/logistics/tracking/view/${b.id}`)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 font-medium text-sm"
                 >
                   Track Shipment
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -245,9 +245,9 @@ export default function FreightBookingPage() {
       </div>
 
       {!loadError && filtered.length === 0 && (
-        <div className="bg-white rounded-xl border border-gray-200 p-12 text-center">
-          <Package className="w-12 h-12 text-gray-400 mx-auto mb-2" />
-          <p className="text-gray-500 text-lg">{loading ? 'Loading bookings...' : 'No bookings found'}</p>
+        <div className="bg-white rounded-lg border border-gray-200 p-3 text-center">
+          <Package className="w-5 h-5 text-gray-400 mx-auto mb-2" />
+          <p className="text-gray-500 text-base">{loading ? 'Loading bookings...' : 'No bookings found'}</p>
         </div>
       )}
     </div>

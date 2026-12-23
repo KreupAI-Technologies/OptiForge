@@ -1,7 +1,9 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
-import { Shield, User, Clock, FileText, Search, Filter, Download } from 'lucide-react'
+import { User, Search, Download } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { rowMatches } from '@/lib/row-search';
@@ -96,85 +98,85 @@ export default function AuditTrailPage() {
   }
 
   return (
-    <div className="w-full min-h-screen bg-gradient-to-br from-slate-50 via-gray-50 to-slate-50 px-3 py-2">
+    <div className="p-3">
       <div className="w-full space-y-3">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Audit Trail</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Audit Trail</h1>
             <p className="text-gray-600 mt-1">Complete transaction and change history</p>
           </div>
-          <button
+          <Button
+            variant="outline"
             onClick={handleExport}
             disabled={shown.length === 0}
-            className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
           >
-            <Download className="h-4 w-4" />
+            <Download />
             Export Logs
-          </button>
+          </Button>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex gap-2">
             <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
                 type="text"
                 placeholder="Search audit logs..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
-            <select value={action} onChange={(e) => setAction(e.target.value)} className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select value={action} onChange={(e) => setAction(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
               <option value="">All Actions</option>
               {[...new Set(logs.map((l) => l.action))].sort().map((a) => <option key={a}>{a}</option>)}
             </select>
-            <select value={module} onChange={(e) => setModule(e.target.value)} className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select value={module} onChange={(e) => setModule(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
               <option value="">All Modules</option>
               {[...new Set(logs.map((l) => l.module))].sort().map((m) => <option key={m}>{m}</option>)}
             </select>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b-2 border-gray-200">
+        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-sm font-semibold text-gray-700">Timestamp</th>
-                <th className="px-3 py-2 text-left text-sm font-semibold text-gray-700">User</th>
-                <th className="px-3 py-2 text-left text-sm font-semibold text-gray-700">Action</th>
-                <th className="px-3 py-2 text-left text-sm font-semibold text-gray-700">Module</th>
-                <th className="px-3 py-2 text-left text-sm font-semibold text-gray-700">Record</th>
-                <th className="px-3 py-2 text-left text-sm font-semibold text-gray-700">Changes</th>
+                <th>Timestamp</th>
+                <th>User</th>
+                <th>Action</th>
+                <th>Module</th>
+                <th>Record</th>
+                <th>Changes</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody>
               {loading && (
-                <tr><td colSpan={6} className="px-3 py-4 text-sm text-gray-500 text-center">Loading audit logs…</td></tr>
+                <tr><td colSpan={6} className="text-gray-500 text-center">Loading audit logs…</td></tr>
               )}
               {error && (
-                <tr><td colSpan={6} className="px-3 py-4 text-sm text-red-600 text-center">{error}</td></tr>
+                <tr><td colSpan={6} className="text-red-600 text-center">{error}</td></tr>
               )}
               {!loading && !error && shown.length === 0 && (
-                <tr><td colSpan={6} className="px-3 py-4 text-sm text-gray-500 text-center">No audit logs found.</td></tr>
+                <tr><td colSpan={6} className="text-gray-500 text-center">No audit logs found.</td></tr>
               )}
               {shown.map((log) => (
-                <tr key={log.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2 text-sm text-gray-900">{log.timestamp}</td>
-                  <td className="px-3 py-2">
+                <tr key={log.id}>
+                  <td className="text-gray-900">{log.timestamp}</td>
+                  <td>
                     <div className="flex items-center gap-2">
                       <User className="h-4 w-4 text-gray-400" />
-                      <span className="text-sm text-gray-900">{log.user}</span>
+                      <span className="text-gray-900">{log.user}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${getActionColor(log.action)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getActionColor(log.action)}`}>
                       {log.action}
                     </span>
                   </td>
-                  <td className="px-3 py-2 text-sm text-gray-900">{log.module}</td>
-                  <td className="px-3 py-2 text-sm font-mono text-gray-900">{log.record}</td>
-                  <td className="px-3 py-2">
+                  <td className="text-gray-900">{log.module}</td>
+                  <td className="font-mono text-gray-900">{log.record}</td>
+                  <td>
                     <div className="text-xs">
                       {log.oldValue !== '-' && (
                         <div className="text-red-600">Old: {log.oldValue}</div>
@@ -187,7 +189,7 @@ export default function AuditTrailPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
     </div>

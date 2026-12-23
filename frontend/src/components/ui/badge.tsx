@@ -6,15 +6,15 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLDivElement> {
 
 function Badge({ className, variant = 'default', ...props }: BadgeProps) {
     const variants = {
-        default: "bg-blue-600 text-white hover:bg-blue-700",
-        secondary: "bg-gray-100 text-gray-900 hover:bg-gray-200",
-        outline: "text-gray-950 border border-gray-300",
-        destructive: "bg-red-600 text-white hover:bg-red-700",
+        default: "bg-primary-100 text-primary-800",
+        secondary: "bg-gray-100 text-gray-700",
+        outline: "border border-gray-300 text-gray-700",
+        destructive: "bg-red-100 text-red-800",
     }
 
     return (
         <div
-            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-gray-950 focus:ring-offset-2 ${variants[variant]} ${className || ''}`}
+            className={`inline-flex items-center gap-1 whitespace-nowrap rounded px-1.5 py-0.5 text-xs font-medium ${/\bbg-/.test(className ?? '') ? '' : variants[variant]} ${className || ''}`}
             {...props}
         />
     )

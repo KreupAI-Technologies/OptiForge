@@ -4,7 +4,7 @@ import { SupportSlaDashboard } from '@/components/support/tickets/SupportSlaDash
 
 export default function SlaPage() {
   return (
-    <div className="p-4 bg-gray-50 min-h-screen">
+    <div className="p-3">
       <SupportSlaDashboard view="overview" />
     </div>
   );

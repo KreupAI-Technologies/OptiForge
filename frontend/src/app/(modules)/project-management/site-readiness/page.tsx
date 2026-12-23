@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { ArrowLeft, CheckCircle, XCircle, AlertTriangle, Package, ClipboardCheck } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, AlertTriangle, ClipboardCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -117,26 +117,26 @@ export default function SiteReadinessPage() {
 
   if (!projectId) {
     return (
-      <div className="w-full py-2 space-y-6">
-        <div className="flex items-center gap-2 mb-3 px-3">
+      <div className="w-full py-2 space-y-2">
+        <div className="flex items-center gap-2 mb-2 px-3">
           <Button variant="ghost" onClick={() => router.back()} className="p-0 hover:bg-transparent">
-            <ArrowLeft className="w-6 h-6 text-gray-600" />
+            <ArrowLeft className="w-4 h-4 text-gray-600" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Select Project for Site Readiness Check</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Select Project for Site Readiness Check</h1>
             <p className="text-sm text-gray-500">Decision Point: Verify site conditions before proceeding to production</p>
           </div>
         </div>
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-20">
+          <div className="flex flex-col items-center justify-center py-6">
             <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
-            <p className="mt-4 text-gray-500">Loading projects...</p>
+            <p className="mt-3 text-gray-500">Loading projects...</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 px-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 px-3">
             {projects.map((project) => (
-              <Card key={project.id} className="hover:shadow-md transition-shadow">
+              <Card key={project.id}>
                 <CardHeader className="pb-3">
                   <div className="flex justify-between items-start">
                     <Badge variant="outline" className="mb-2">{project.projectCode}</Badge>
@@ -176,14 +176,14 @@ export default function SiteReadinessPage() {
   }
 
   return (
-    <div className="w-full py-2 space-y-4">
-      <div className="flex items-center justify-between mb-3 px-3">
+    <div className="p-3 space-y-3">
+      <div className="flex items-center justify-between mb-2 px-3">
         <div className="flex items-center gap-2">
           <Button variant="ghost" onClick={() => router.push('/project-management/site-readiness')} className="p-0 hover:bg-transparent">
-            <ArrowLeft className="w-6 h-6 text-gray-600" />
+            <ArrowLeft className="w-4 h-4 text-gray-600" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Site Readiness Check</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Site Readiness Check</h1>
             <p className="text-sm text-gray-500">{selectedProject?.name} • Decision Point</p>
           </div>
         </div>
@@ -193,13 +193,13 @@ export default function SiteReadinessPage() {
       </div>
 
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-20">
+        <div className="flex flex-col items-center justify-center py-6">
           <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
-          <p className="mt-4 text-gray-500">Loading details...</p>
+          <p className="mt-3 text-gray-500">Loading details...</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 px-3">
-          <div className="lg:col-span-3 space-y-4">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-3 px-3">
+          <div className="lg:col-span-3 space-y-3">
             <Card>
               <CardHeader>
                 <CardTitle>Readiness Checks</CardTitle>
@@ -244,7 +244,7 @@ export default function SiteReadinessPage() {
                     onChange={(e) => setNewItem(e.target.value)}
                     placeholder="Add a check (e.g. Ceiling work complete)"
                     maxLength={200}
-                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                    className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                   />
                   <Button size="sm" variant="outline" disabled={busyId === 'new' || newItem.trim().length < 2} onClick={addCheck}>
                     Add Check
@@ -261,7 +261,7 @@ export default function SiteReadinessPage() {
                   </div>
                 )}
                 <Button
-                  className="w-full bg-green-600 hover:bg-green-700"
+                  className="w-full"
                   disabled={overall !== 'ready'}
                   onClick={() => router.push('/project-management/production')}
                 >
@@ -271,17 +271,17 @@ export default function SiteReadinessPage() {
             </Card>
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-2">
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <ClipboardCheck className="w-5 h-5 text-blue-600" />
+                <CardTitle className="text-base flex items-center gap-2">
+                  <ClipboardCheck className="w-4 h-4 text-blue-600" />
                   Status Summary
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-2">
                 <div className="p-3 rounded-lg border bg-gray-50 flex flex-col items-center justify-center text-center">
-                  <p className="text-xs text-gray-500 uppercase tracking-wider mb-1">Current State</p>
+                  <p className="text-xs text-gray-500 mb-1">Current State</p>
                   {overall === 'waiting' ? (
                     <Badge variant="outline" className="bg-yellow-50 text-yellow-700 border-yellow-200">Pending Check</Badge>
                   ) : overall === 'ready' ? (
@@ -304,8 +304,8 @@ export default function SiteReadinessPage() {
               </CardContent>
             </Card>
 
-            <div className="p-4 bg-blue-100 rounded-lg border border-blue-200">
-              <h4 className="text-sm font-bold text-blue-900 flex items-center gap-2 mb-2">
+            <div className="p-3 bg-blue-100 rounded-lg border border-blue-200">
+              <h4 className="text-sm font-semibold text-blue-900 flex items-center gap-2 mb-2">
                 <AlertTriangle className="w-4 h-4" />
                 Important
               </h4>

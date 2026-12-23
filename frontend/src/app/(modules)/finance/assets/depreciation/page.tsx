@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateText, percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
@@ -327,7 +329,7 @@ export default function DepreciationPage() {
     };
 
     return (
-      <span className={`px-2 py-1 rounded-full text-xs font-medium ${styles[status as keyof typeof styles]}`}>
+      <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${styles[status as keyof typeof styles]}`}>
         {status}
       </span>
     );
@@ -338,32 +340,32 @@ export default function DepreciationPage() {
   };
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-gradient-to-br from-gray-50 via-orange-50 to-red-50">
+    <div className="h-screen flex flex-col overflow-hidden bg-white border border-gray-200">
       <div className="flex-1 overflow-y-auto overflow-x-hidden">
         <div className="w-full p-3">
-          <div className="w-full space-y-3">
+          <div className="w-full space-y-2">
             {/* Toast Notification */}
             {toast && (
-              <div className={`fixed top-4 right-4 z-50 px-3 py-2 rounded-lg shadow-lg border-l-4 animate-slide-in ${toast.type === 'success' ? 'bg-green-50 border-green-500 text-green-800' :
+              <div className={`fixed top-4 right-4 z-50 px-3 py-2 rounded-lg shadow-xl border-l-4 animate-slide-in ${toast.type === 'success' ? 'bg-green-50 border-green-500 text-green-800' :
                   toast.type === 'error' ? 'bg-red-50 border-red-500 text-red-800' :
                     'bg-blue-50 border-blue-500 text-blue-800'
                 }`}>
                 <div className="flex items-center gap-3">
-                  {toast.type === 'success' && <CheckCircle className="w-5 h-5 text-green-600" />}
-                  {toast.type === 'error' && <AlertTriangle className="w-5 h-5 text-red-600" />}
-                  {toast.type === 'info' && <Play className="w-5 h-5 text-blue-600" />}
+                  {toast.type === 'success' && <CheckCircle className="w-4 h-4 text-green-600" />}
+                  {toast.type === 'error' && <AlertTriangle className="w-4 h-4 text-red-600" />}
+                  {toast.type === 'info' && <Play className="w-4 h-4 text-blue-600" />}
                   <span className="font-medium">{toast.message}</span>
                 </div>
               </div>
             )}
 
             {isLoading && (
-              <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+              <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
                 Loading depreciation data…
               </div>
             )}
             {loadError && !isLoading && (
-              <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                 {loadError}
               </div>
             )}
@@ -371,96 +373,94 @@ export default function DepreciationPage() {
             {/* Header */}
             <div className="flex items-center justify-between">
               <div>
-                <h1 className="text-3xl font-bold text-gray-900 mb-2">Depreciation Management</h1>
+                <h1 className="text-xl font-semibold text-gray-900 mb-2">Depreciation Management</h1>
                 <p className="text-gray-600">Track and process asset depreciation</p>
               </div>
               <div className="flex gap-3">
-                <button
-                  onClick={handleRunDepreciation}
-                  className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 text-white rounded-lg transition-colors shadow-md">
-                  <Play className="w-4 h-4" />
+                <Button
+                  onClick={handleRunDepreciation}>
+                  <Play />
                   Run Depreciation
-                </button>
-                <button
-                  onClick={handleManualEntry}
-                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors">
-                  <Plus className="w-4 h-4" />
+                </Button>
+                <Button
+                  onClick={handleManualEntry}>
+                  <Plus />
                   Manual Entry
-                </button>
-                <button
-                  onClick={handleExport}
-                  className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 rounded-lg transition-colors">
-                  <Download className="w-4 h-4" />
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={handleExport}>
+                  <Download />
                   Export
-                </button>
+                </Button>
               </div>
             </div>
 
             {/* Statistics Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-              <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl p-3 text-white shadow-lg">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <TrendingDown className="w-8 h-8 opacity-80" />
-                  <Calendar className="w-5 h-5" />
-                </div>
-                <div className="text-2xl font-bold mb-1">{formatCurrency(totalMonthlyDepreciation)}</div>
-                <div className="text-orange-100 text-sm">Monthly Depreciation</div>
-                <div className="mt-2 text-xs text-orange-100">Current month charge</div>
-              </div>
-
-              <div className="bg-gradient-to-br from-red-500 to-red-600 rounded-xl p-3 text-white shadow-lg">
-                <div className="flex items-center justify-between mb-2">
-                  <BarChart3 className="w-8 h-8 opacity-80" />
                   <TrendingDown className="w-5 h-5" />
+                  <Calendar className="w-4 h-4" />
                 </div>
-                <div className="text-2xl font-bold mb-1">{formatCurrency(totalAnnualDepreciation)}</div>
-                <div className="text-red-100 text-sm">Annual Depreciation</div>
-                <div className="mt-2 text-xs text-red-100">Projected for current year</div>
+                <div className="text-xl font-semibold mb-1">{formatCurrency(totalMonthlyDepreciation)}</div>
+                <div className="text-gray-600 text-sm">Monthly Depreciation</div>
+                <div className="mt-2 text-xs text-gray-600">Current month charge</div>
               </div>
 
-              <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl p-3 text-white shadow-lg">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <DollarSign className="w-8 h-8 opacity-80" />
-                  <TrendingDown className="w-5 h-5" />
+                  <BarChart3 className="w-5 h-5" />
+                  <TrendingDown className="w-4 h-4" />
                 </div>
-                <div className="text-2xl font-bold mb-1">{formatCurrency(totalAccumulatedDepreciation)}</div>
-                <div className="text-purple-100 text-sm">Total Accumulated</div>
-                <div className="mt-2 text-xs text-purple-100">All assets to date</div>
+                <div className="text-xl font-semibold mb-1">{formatCurrency(totalAnnualDepreciation)}</div>
+                <div className="text-gray-600 text-sm">Annual Depreciation</div>
+                <div className="mt-2 text-xs text-gray-600">Projected for current year</div>
               </div>
 
-              <div className="bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-xl p-3 text-white shadow-lg">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <AlertTriangle className="w-8 h-8 opacity-80" />
-                  <CheckCircle className="w-5 h-5" />
+                  <DollarSign className="w-5 h-5" />
+                  <TrendingDown className="w-4 h-4" />
                 </div>
-                <div className="text-2xl font-bold mb-1">{pendingPostings}</div>
-                <div className="text-yellow-100 text-sm">Pending Postings</div>
-                <div className="mt-2 text-xs text-yellow-100">Awaiting journal entry</div>
+                <div className="text-xl font-semibold mb-1">{formatCurrency(totalAccumulatedDepreciation)}</div>
+                <div className="text-gray-600 text-sm">Total Accumulated</div>
+                <div className="mt-2 text-xs text-gray-600">All assets to date</div>
+              </div>
+
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
+                <div className="flex items-center justify-between mb-2">
+                  <AlertTriangle className="w-5 h-5" />
+                  <CheckCircle className="w-4 h-4" />
+                </div>
+                <div className="text-xl font-semibold mb-1">{pendingPostings}</div>
+                <div className="text-gray-600 text-sm">Pending Postings</div>
+                <div className="mt-2 text-xs text-gray-600">Awaiting journal entry</div>
               </div>
             </div>
 
             {/* Filters */}
-            <div className="bg-white rounded-xl p-3 border border-gray-200 shadow-sm">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <div className="flex flex-wrap items-center gap-2">
                 <div className="flex-1 min-w-[300px]">
                   <div className="relative">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                     <input
                       type="text"
                       placeholder="Search by asset name or code..."
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      className="w-full pl-10 pr-4 py-2 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                      className="h-8 w-full pl-8 text-gray-900 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <Filter className="w-5 h-5 text-gray-400" />
+                  <Filter className="w-4 h-4 text-gray-400" />
                   <select
                     value={methodFilter}
                     onChange={(e) => setMethodFilter(e.target.value)}
-                    className="px-4 py-2 bg-white border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    className="h-8 text-gray-900 rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Methods</option>
                     <option value="Straight Line">Straight Line</option>
@@ -471,11 +471,11 @@ export default function DepreciationPage() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <Filter className="w-5 h-5 text-gray-400" />
+                  <Filter className="w-4 h-4 text-gray-400" />
                   <select
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value)}
-                    className="px-4 py-2 bg-white border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    className="h-8 text-gray-900 rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Status</option>
                     <option value="Active">Active</option>
@@ -487,7 +487,7 @@ export default function DepreciationPage() {
             </div>
 
             {/* Tabs */}
-            <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+            <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
               <div className="flex border-b border-gray-200">
                 <button
                   onClick={() => setActiveTab('schedule')}
@@ -497,7 +497,7 @@ export default function DepreciationPage() {
                     }`}
                 >
                   <div className="flex items-center justify-center gap-2">
-                    <Calendar className="w-5 h-5" />
+                    <Calendar className="w-4 h-4" />
                     Depreciation Schedules ({filteredSchedules.length})
                   </div>
                 </button>
@@ -509,7 +509,7 @@ export default function DepreciationPage() {
                     }`}
                 >
                   <div className="flex items-center justify-center gap-2">
-                    <TrendingDown className="w-5 h-5" />
+                    <TrendingDown className="w-4 h-4" />
                     Depreciation Entries ({filteredEntries.length})
                   </div>
                 </button>
@@ -518,113 +518,118 @@ export default function DepreciationPage() {
               {/* Schedules Tab */}
               {activeTab === 'schedule' && (
                 <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead className="bg-gray-50 border-b border-gray-200">
+                  <DataGrid search={false}>
+                    <thead>
                       <tr>
-                        <th className="px-3 py-2 text-left text-sm font-semibold text-gray-700">Asset Details</th>
-                        <th className="px-3 py-2 text-left text-sm font-semibold text-gray-700">Method</th>
-                        <th className="px-3 py-2 text-right text-sm font-semibold text-gray-700">Purchase Value</th>
-                        <th className="px-3 py-2 text-right text-sm font-semibold text-gray-700">Monthly Depreciation</th>
-                        <th className="px-3 py-2 text-right text-sm font-semibold text-gray-700">Accumulated</th>
-                        <th className="px-3 py-2 text-right text-sm font-semibold text-gray-700">Net Book Value</th>
-                        <th className="px-3 py-2 text-center text-sm font-semibold text-gray-700">Remaining Life</th>
-                        <th className="px-3 py-2 text-center text-sm font-semibold text-gray-700">Status</th>
-                        <th className="px-3 py-2 text-center text-sm font-semibold text-gray-700">Actions</th>
+                        <th>Asset Details</th>
+                        <th>Method</th>
+                        <th className="text-right">Purchase Value</th>
+                        <th className="text-right">Monthly Depreciation</th>
+                        <th className="text-right">Accumulated</th>
+                        <th className="text-right">Net Book Value</th>
+                        <th className="text-center">Remaining Life</th>
+                        <th className="text-center">Status</th>
+                        <th className="text-center">Actions</th>
                       </tr>
                     </thead>
                     <tbody>
                       {filteredSchedules.map((schedule) => (
                         <React.Fragment key={schedule.id}>
-                          <tr className="border-b border-gray-200 hover:bg-gray-50 transition-colors">
-                            <td className="px-3 py-2">
+                          <tr>
+                            <td>
                               <div className="flex items-center gap-2">
-                                <button
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
                                   onClick={() => toggleAssetExpansion(schedule.assetId)}
-                                  className="p-1 hover:bg-gray-100 rounded transition-colors"
                                 >
                                   {expandedAsset === schedule.assetId ? (
                                     <ChevronDown className="w-4 h-4 text-gray-600" />
                                   ) : (
                                     <ChevronRight className="w-4 h-4 text-gray-600" />
                                   )}
-                                </button>
+                                </Button>
                                 <div>
                                   <div className="font-medium text-gray-900">{schedule.assetName}</div>
-                                  <div className="text-sm text-gray-600 font-mono">{schedule.assetCode}</div>
+                                  <div className="text-gray-600 font-mono">{schedule.assetCode}</div>
                                   <div className="text-xs text-gray-500">{schedule.category}</div>
                                 </div>
                               </div>
                             </td>
-                            <td className="px-3 py-2">
-                              <div className="text-gray-900 text-sm">{schedule.depreciationMethod}</div>
+                            <td>
+                              <div className="text-gray-900">{schedule.depreciationMethod}</div>
                               <div className="text-xs text-gray-600">{schedule.usefulLife} years</div>
                             </td>
-                            <td className="px-3 py-2 text-right text-gray-900 font-medium">
+                            <td className="text-right text-gray-900 font-medium">
                               {formatCurrency(schedule.purchaseValue)}
                             </td>
-                            <td className="px-3 py-2 text-right text-orange-600 font-medium">
+                            <td className="text-right text-orange-600 font-medium">
                               {formatCurrency(schedule.monthlyDepreciation)}
                             </td>
-                            <td className="px-3 py-2 text-right text-red-600 font-medium">
+                            <td className="text-right text-red-600 font-medium">
                               {formatCurrency(schedule.accumulatedDepreciation)}
                             </td>
-                            <td className="px-3 py-2 text-right text-green-600 font-medium">
+                            <td className="text-right text-green-600 font-medium">
                               {formatCurrency(schedule.netBookValue)}
                             </td>
-                            <td className="px-3 py-2 text-center text-gray-900">
+                            <td className="text-center text-gray-900">
                               {Number(schedule.remainingLife ?? 0).toFixed(1)} years
                             </td>
-                            <td className="px-3 py-2 text-center">
+                            <td className="text-center">
                               {getStatusBadge(schedule.status)}
                             </td>
-                            <td className="px-3 py-2">
+                            <td>
                               <div className="flex items-center justify-center gap-2">
-                                <button
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
                                   onClick={() => handleViewSchedule(schedule)}
-                                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                                  className="h-7 w-7"
                                   title="View Schedule">
-                                  <Eye className="w-4 h-4 text-blue-600" />
-                                </button>
-                                <button
+                                  <Eye />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
                                   onClick={() => handlePauseSchedule(schedule)}
                                   disabled={pausingId === schedule.assetId || schedule.status !== 'Active'}
-                                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                                  className="h-7 w-7"
                                   title="Pause Depreciation">
-                                  <Pause className="w-4 h-4 text-orange-600" />
-                                </button>
+                                  <Pause />
+                                </Button>
                               </div>
                             </td>
                           </tr>
                           {expandedAsset === schedule.assetId && (
-                            <tr className="bg-gray-50 border-b border-gray-200">
-                              <td colSpan={9} className="px-3 py-2">
+                            <tr className="bg-gray-50">
+                              <td colSpan={9}>
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                                   <div className="space-y-2">
-                                    <div className="text-sm font-semibold text-gray-700">Schedule Details</div>
-                                    <div className="flex justify-between text-sm">
+                                    <div className="font-semibold text-gray-700">Schedule Details</div>
+                                    <div className="flex justify-between">
                                       <span className="text-gray-600">Start Date:</span>
                                       <span className="text-gray-900">{dateText(schedule.startDate)}</span>
                                     </div>
-                                    <div className="flex justify-between text-sm">
+                                    <div className="flex justify-between">
                                       <span className="text-gray-600">End Date:</span>
                                       <span className="text-gray-900">{dateText(schedule.endDate)}</span>
                                     </div>
-                                    <div className="flex justify-between text-sm">
+                                    <div className="flex justify-between">
                                       <span className="text-gray-600">Salvage Value:</span>
                                       <span className="text-gray-900">{formatCurrency(schedule.salvageValue)}</span>
                                     </div>
                                   </div>
                                   <div className="space-y-2">
-                                    <div className="text-sm font-semibold text-gray-700">Depreciation Rates</div>
-                                    <div className="flex justify-between text-sm">
+                                    <div className="font-semibold text-gray-700">Depreciation Rates</div>
+                                    <div className="flex justify-between">
                                       <span className="text-gray-600">Annual:</span>
                                       <span className="text-gray-900">{formatCurrency(schedule.annualDepreciation)}</span>
                                     </div>
-                                    <div className="flex justify-between text-sm">
+                                    <div className="flex justify-between">
                                       <span className="text-gray-600">Monthly:</span>
                                       <span className="text-gray-900">{formatCurrency(schedule.monthlyDepreciation)}</span>
                                     </div>
-                                    <div className="flex justify-between text-sm">
+                                    <div className="flex justify-between">
                                       <span className="text-gray-600">Rate:</span>
                                       <span className="text-gray-900">
                                         {percentText(schedule.annualDepreciation, schedule.purchaseValue, 2)}%
@@ -632,14 +637,14 @@ export default function DepreciationPage() {
                                     </div>
                                   </div>
                                   <div className="space-y-2">
-                                    <div className="text-sm font-semibold text-gray-700">Current Status</div>
-                                    <div className="flex justify-between text-sm">
+                                    <div className="font-semibold text-gray-700">Current Status</div>
+                                    <div className="flex justify-between">
                                       <span className="text-gray-600">Depreciated:</span>
                                       <span className="text-gray-900">
                                         {percentText(schedule.accumulatedDepreciation, schedule.purchaseValue, 1)}%
                                       </span>
                                     </div>
-                                    <div className="flex justify-between text-sm">
+                                    <div className="flex justify-between">
                                       <span className="text-gray-600">Remaining:</span>
                                       <span className="text-gray-900">
                                         {percentText(schedule.purchaseValue - schedule.accumulatedDepreciation, schedule.purchaseValue, 1)}%
@@ -661,54 +666,54 @@ export default function DepreciationPage() {
                         </React.Fragment>
                       ))}
                     </tbody>
-                  </table>
+                  </DataGrid>
                 </div>
               )}
 
               {/* Entries Tab */}
               {activeTab === 'entries' && (
                 <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead className="bg-gray-50 border-b border-gray-200">
+                  <DataGrid search={false} emptyText={null}>
+                    <thead>
                       <tr>
-                        <th className="px-3 py-2 text-left text-sm font-semibold text-gray-700">Date</th>
-                        <th className="px-3 py-2 text-left text-sm font-semibold text-gray-700">Asset Name</th>
-                        <th className="px-3 py-2 text-left text-sm font-semibold text-gray-700">Period</th>
-                        <th className="px-3 py-2 text-right text-sm font-semibold text-gray-700">Depreciation Amount</th>
-                        <th className="px-3 py-2 text-right text-sm font-semibold text-gray-700">Accumulated</th>
-                        <th className="px-3 py-2 text-right text-sm font-semibold text-gray-700">Net Book Value</th>
-                        <th className="px-3 py-2 text-center text-sm font-semibold text-gray-700">Journal Entry</th>
-                        <th className="px-3 py-2 text-center text-sm font-semibold text-gray-700">Status</th>
+                        <th>Date</th>
+                        <th>Asset Name</th>
+                        <th>Period</th>
+                        <th className="text-right">Depreciation Amount</th>
+                        <th className="text-right">Accumulated</th>
+                        <th className="text-right">Net Book Value</th>
+                        <th className="text-center">Journal Entry</th>
+                        <th className="text-center">Status</th>
                       </tr>
                     </thead>
                     <tbody>
                       {filteredEntries.map((entry) => (
-                        <tr key={entry.id} className="border-b border-gray-200 hover:bg-gray-50 transition-colors">
-                          <td className="px-3 py-2 text-gray-900 text-sm">
+                        <tr key={entry.id}>
+                          <td className="text-gray-900">
                             {dateText(entry.date)}
                           </td>
-                          <td className="px-3 py-2 text-gray-700 text-sm">{entry.assetName}</td>
-                          <td className="px-3 py-2 text-gray-600 text-sm">{entry.period}</td>
-                          <td className="px-3 py-2 text-right text-orange-600 font-medium">
+                          <td className="text-gray-700">{entry.assetName}</td>
+                          <td className="text-gray-600">{entry.period}</td>
+                          <td className="text-right text-orange-600 font-medium">
                             {formatCurrency(entry.depreciationAmount)}
                           </td>
-                          <td className="px-3 py-2 text-right text-red-600 font-medium">
+                          <td className="text-right text-red-600 font-medium">
                             {formatCurrency(entry.accumulatedDepreciation)}
                           </td>
-                          <td className="px-3 py-2 text-right text-green-600 font-medium">
+                          <td className="text-right text-green-600 font-medium">
                             {formatCurrency(entry.netBookValue)}
                           </td>
-                          <td className="px-3 py-2 text-center text-gray-600 text-sm font-mono">
+                          <td className="text-center text-gray-600 font-mono">
                             {entry.journalEntryId || '-'}
                           </td>
-                          <td className="px-3 py-2 text-center">
+                          <td className="text-center">
                             {entry.posted ? (
-                              <span className="inline-flex items-center gap-1 px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs">
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-green-100 text-green-700 rounded text-xs">
                                 <CheckCircle className="w-3 h-3" />
                                 Posted
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs">
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-yellow-100 text-yellow-700 rounded text-xs">
                                 <AlertTriangle className="w-3 h-3" />
                                 Pending
                               </span>
@@ -717,7 +722,7 @@ export default function DepreciationPage() {
                         </tr>
                       ))}
                     </tbody>
-                  </table>
+                  </DataGrid>
                 </div>
               )}
             </div>
@@ -727,22 +732,22 @@ export default function DepreciationPage() {
 
       {/* Manual Depreciation Entry Modal */}
       {manualEntryOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-md">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200">
-              <h2 className="text-lg font-bold text-gray-900">Manual Depreciation Entry</h2>
-              <button onClick={() => setManualEntryOpen(false)} className="p-2 hover:bg-gray-100 rounded-lg">
-                <X className="w-5 h-5 text-gray-600" />
-              </button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="bg-white rounded-lg w-full max-w-md">
+            <div className="flex items-center justify-between px-3 py-2 border-b border-gray-200">
+              <h2 className="text-base font-semibold text-gray-900">Manual Depreciation Entry</h2>
+              <Button variant="ghost" size="icon" onClick={() => setManualEntryOpen(false)}>
+                <X />
+              </Button>
             </div>
-            <div className="p-4 space-y-3">
+            <div className="p-3 space-y-3">
               <label className="block text-sm">
                 <span className="text-gray-700">Asset Code *</span>
                 <input
                   value={manualForm.assetCode}
                   onChange={(e) => setManualForm({ ...manualForm, assetCode: e.target.value })}
                   placeholder="e.g. FA-0012"
-                  className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500" />
+                  className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
               <label className="block text-sm">
                 <span className="text-gray-700">Depreciation Amount (₹) *</span>
@@ -751,18 +756,16 @@ export default function DepreciationPage() {
                   value={manualForm.amount}
                   onChange={(e) => setManualForm({ ...manualForm, amount: e.target.value })}
                   placeholder="0"
-                  className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500" />
+                  className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
             </div>
-            <div className="flex justify-end gap-2 px-4 py-3 border-t border-gray-200">
-              <button onClick={() => setManualEntryOpen(false)}
-                className="px-4 py-2 bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 rounded-lg">
+            <div className="flex justify-end gap-2 px-3 py-2 border-t border-gray-200">
+              <Button variant="outline" onClick={() => setManualEntryOpen(false)}>
                 Cancel
-              </button>
-              <button onClick={submitManualEntry} disabled={manualSaving}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg disabled:opacity-50">
+              </Button>
+              <Button onClick={submitManualEntry} disabled={manualSaving}>
                 {manualSaving ? 'Recording…' : 'Record Entry'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -770,22 +773,23 @@ export default function DepreciationPage() {
 
       {/* View Schedule Modal — month-by-month breakdown derived from fetched asset data */}
       {scheduleModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="bg-white rounded-lg w-full max-w-3xl max-h-[85vh] flex flex-col">
+            <div className="flex items-center justify-between px-3 py-2 border-b border-gray-200">
               <div>
-                <h2 className="text-lg font-bold text-gray-900">
+                <h2 className="text-base font-semibold text-gray-900">
                   Depreciation Schedule — {scheduleModal.assetName}
                 </h2>
                 <p className="text-sm text-gray-600 font-mono">{scheduleModal.assetCode}</p>
               </div>
-              <button
-                onClick={() => setScheduleModal(null)}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-                <X className="w-5 h-5 text-gray-600" />
-              </button>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setScheduleModal(null)}>
+                <X />
+              </Button>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 px-4 py-3 border-b border-gray-200 text-sm">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 px-3 py-2 border-b border-gray-200 text-sm">
               <div>
                 <div className="text-gray-500">Method</div>
                 <div className="font-medium text-gray-900">{scheduleModal.depreciationMethod}</div>
@@ -804,51 +808,51 @@ export default function DepreciationPage() {
               </div>
             </div>
             <div className="flex-1 overflow-y-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50 border-b border-gray-200 sticky top-0">
+              <DataGrid search={false}>
+                <thead className="sticky top-0">
                   <tr>
-                    <th className="px-4 py-2 text-left text-sm font-semibold text-gray-700">Period</th>
-                    <th className="px-4 py-2 text-right text-sm font-semibold text-gray-700">Depreciation</th>
-                    <th className="px-4 py-2 text-right text-sm font-semibold text-gray-700">Accumulated</th>
-                    <th className="px-4 py-2 text-right text-sm font-semibold text-gray-700">Net Book Value</th>
+                    <th>Period</th>
+                    <th className="text-right">Depreciation</th>
+                    <th className="text-right">Accumulated</th>
+                    <th className="text-right">Net Book Value</th>
                   </tr>
                 </thead>
                 <tbody>
                   {buildMonthlyBreakdown(scheduleModal).map((row, idx) => (
-                    <tr key={idx} className="border-b border-gray-100 hover:bg-gray-50">
-                      <td className="px-4 py-2 text-sm text-gray-900">{row.period}</td>
-                      <td className="px-4 py-2 text-right text-sm text-orange-600">{formatCurrency(row.depreciation)}</td>
-                      <td className="px-4 py-2 text-right text-sm text-red-600">{formatCurrency(row.accumulated)}</td>
-                      <td className="px-4 py-2 text-right text-sm text-green-600">{formatCurrency(row.netBookValue)}</td>
+                    <tr key={idx}>
+                      <td className="text-gray-900">{row.period}</td>
+                      <td className="text-right text-orange-600">{formatCurrency(row.depreciation)}</td>
+                      <td className="text-right text-red-600">{formatCurrency(row.accumulated)}</td>
+                      <td className="text-right text-green-600">{formatCurrency(row.netBookValue)}</td>
                     </tr>
                   ))}
                   {buildMonthlyBreakdown(scheduleModal).length === 0 && (
                     <tr>
-                      <td colSpan={4} className="px-4 py-6 text-center text-sm text-gray-500">
+                      <td colSpan={4} className="text-center text-gray-500">
                         No depreciation schedule can be derived (missing monthly rate or life).
                       </td>
                     </tr>
                   )}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
-            <div className="flex justify-end gap-2 px-4 py-3 border-t border-gray-200">
-              <button
+            <div className="flex justify-end gap-2 px-3 py-2 border-t border-gray-200">
+              <Button
+                variant="outline"
                 onClick={() =>
                   exportToCsv(
                     `depreciation-schedule-${scheduleModal.assetCode}`,
                     buildMonthlyBreakdown(scheduleModal) as unknown as Record<string, unknown>[],
                   )
-                }
-                className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 rounded-lg transition-colors">
-                <Download className="w-4 h-4" />
+                }>
+                <Download />
                 Export
-              </button>
-              <button
-                onClick={() => setScheduleModal(null)}
-                className="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg transition-colors">
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => setScheduleModal(null)}>
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         </div>

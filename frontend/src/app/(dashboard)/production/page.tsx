@@ -1,29 +1,27 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { percentOf, percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
-  Factory,
   TrendingUp,
   TrendingDown,
   AlertTriangle,
   CheckCircle,
   Clock,
-  Users,
   Package,
   Activity,
   BarChart3,
-  Calendar,
   Settings,
   PlayCircle,
   PauseCircle,
   StopCircle,
-  Wrench,
   Target,
   Zap,
-  Loader2
+  Loader2,
 } from 'lucide-react';
 import { workOrderService, WorkOrder } from '@/services/work-order.service';
 import { workCenterService, WorkCenter } from '@/services/work-center.service';
@@ -162,7 +160,6 @@ export default function ProductionPage() {
     fetchData();
   }, []);
 
-
   // Quality Metrics Data
   const qualityMetrics: QualityMetric[] = [
     { shift: 'Shift A (6AM-2PM)', produced: 1250, passed: 1180, rejected: 45, reworked: 25, defectRate: 3.6 },
@@ -241,7 +238,7 @@ export default function ProductionPage() {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <Loader2 className="w-12 h-12 text-blue-600 animate-spin mb-2" />
+          <Loader2 className="w-5 h-5 text-blue-600 animate-spin mb-2" />
           <p className="text-gray-600">Loading production data...</p>
         </div>
       </div>
@@ -253,23 +250,23 @@ export default function ProductionPage() {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <AlertTriangle className="w-12 h-12 text-red-600 mb-2" />
+          <AlertTriangle className="w-5 h-5 text-red-600 mb-2" />
           <p className="text-gray-900 font-semibold mb-2">Error Loading Data</p>
           <p className="text-gray-600">{error}</p>
-          <button
+          <Button
             onClick={() => window.location.reload()}
-            className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+            className="mt-3"
           >
             Retry
-          </button>
+          </Button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="px-3 py-8">
+    <div className="min-h-screen">
+      <div className="px-3 py-6">
         {/* Header */}
         <div className="mb-3">
           <Link href="/" className="inline-flex items-center text-sm text-blue-600 hover:text-blue-800 mb-2">
@@ -279,11 +276,8 @@ export default function ProductionPage() {
 
           <div className="flex items-center justify-between">
             <div className="flex items-center">
-              <div className="h-12 w-12 bg-red-500 rounded-lg flex items-center justify-center mr-4">
-                <Factory className="h-6 w-6 text-white" />
-              </div>
               <div>
-                <h1 className="text-3xl font-bold text-gray-900">Production Dashboard</h1>
+                <h1 className="text-xl font-semibold text-gray-900">Production Dashboard</h1>
                 <p className="text-gray-600">Real-time production monitoring & control</p>
               </div>
             </div>
@@ -292,14 +286,14 @@ export default function ProductionPage() {
               <select
                 value={timeFilter}
                 onChange={(e) => setTimeFilter(e.target.value as any)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="today">Today</option>
                 <option value="week">This Week</option>
                 <option value="month">This Month</option>
               </select>
-              <Link href="/production/settings" className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-                <Settings className="w-4 h-4" />
+              <Link href="/production/settings" className={buttonVariants()}>
+                <Settings />
                 Settings
               </Link>
             </div>
@@ -307,7 +301,7 @@ export default function ProductionPage() {
         </div>
 
         {/* View Tabs */}
-        <div className="mb-3 border-b border-gray-200">
+        <div className="mb-2 border-b border-gray-200">
           <div className="flex gap-2">
             <button
               onClick={() => setSelectedView('overview')}
@@ -346,15 +340,15 @@ export default function ProductionPage() {
         {selectedView === 'overview' && (
           <>
             {/* KPI Cards - Row 1: Production Metrics */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
-              <div className="bg-white rounded-lg p-3 border border-gray-200 shadow-sm">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-sm font-medium text-gray-600">Total Orders</h3>
-                  <Package className="w-5 h-5 text-blue-600" />
+                  <Package className="w-4 h-4 text-blue-600" />
                 </div>
                 <div className="flex items-end justify-between">
                   <div>
-                    <p className="text-3xl font-bold text-gray-900">{totalOrders}</p>
+                    <p className="text-xl font-semibold text-gray-900">{totalOrders}</p>
                     <p className="text-sm text-gray-500 mt-1">
                       {inProgressOrders} in progress
                     </p>
@@ -366,14 +360,14 @@ export default function ProductionPage() {
                 </div>
               </div>
 
-              <div className="bg-white rounded-lg p-3 border border-gray-200 shadow-sm">
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-sm font-medium text-gray-600">Production Output</h3>
-                  <Target className="w-5 h-5 text-green-600" />
+                  <Target className="w-4 h-4 text-green-600" />
                 </div>
                 <div className="flex items-end justify-between">
                   <div>
-                    <p className="text-3xl font-bold text-gray-900">{totalProduced}</p>
+                    <p className="text-xl font-semibold text-gray-900">{totalProduced}</p>
                     <p className="text-sm text-gray-500 mt-1">
                       of {totalPlanned} units planned
                     </p>
@@ -385,14 +379,14 @@ export default function ProductionPage() {
                 </div>
               </div>
 
-              <div className="bg-white rounded-lg p-3 border border-gray-200 shadow-sm">
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-sm font-medium text-gray-600">Production Efficiency</h3>
-                  <Activity className="w-5 h-5 text-purple-600" />
+                  <Activity className="w-4 h-4 text-purple-600" />
                 </div>
                 <div className="flex items-end justify-between">
                   <div>
-                    <p className="text-3xl font-bold text-gray-900">{productionEfficiency}%</p>
+                    <p className="text-xl font-semibold text-gray-900">{productionEfficiency}%</p>
                     <p className="text-sm text-gray-500 mt-1">
                       Target: 85%
                     </p>
@@ -404,14 +398,14 @@ export default function ProductionPage() {
                 </div>
               </div>
 
-              <div className="bg-white rounded-lg p-3 border border-gray-200 shadow-sm">
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-sm font-medium text-gray-600">Delayed Orders</h3>
-                  <AlertTriangle className="w-5 h-5 text-red-600" />
+                  <AlertTriangle className="w-4 h-4 text-red-600" />
                 </div>
                 <div className="flex items-end justify-between">
                   <div>
-                    <p className="text-3xl font-bold text-red-600">{delayedOrders}</p>
+                    <p className="text-xl font-semibold text-red-600">{delayedOrders}</p>
                     <p className="text-sm text-gray-500 mt-1">
                       Requires attention
                     </p>
@@ -425,15 +419,15 @@ export default function ProductionPage() {
             </div>
 
             {/* KPI Cards - Row 2: Machine & Quality Metrics */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
-              <div className="bg-white rounded-lg p-3 border border-gray-200 shadow-sm">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-sm font-medium text-gray-600">Machine Status</h3>
-                  <Zap className="w-5 h-5 text-green-600" />
+                  <Zap className="w-4 h-4 text-green-600" />
                 </div>
                 <div className="flex items-end justify-between">
                   <div>
-                    <p className="text-3xl font-bold text-gray-900">{runningMachines}/{totalMachines}</p>
+                    <p className="text-xl font-semibold text-gray-900">{runningMachines}/{totalMachines}</p>
                     <p className="text-sm text-gray-500 mt-1">
                       Machines running
                     </p>
@@ -444,14 +438,14 @@ export default function ProductionPage() {
                 </div>
               </div>
 
-              <div className="bg-white rounded-lg p-3 border border-gray-200 shadow-sm">
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-sm font-medium text-gray-600">Average OEE</h3>
-                  <BarChart3 className="w-5 h-5 text-blue-600" />
+                  <BarChart3 className="w-4 h-4 text-blue-600" />
                 </div>
                 <div className="flex items-end justify-between">
                   <div>
-                    <p className="text-3xl font-bold text-gray-900">{avgOEE}%</p>
+                    <p className="text-xl font-semibold text-gray-900">{avgOEE}%</p>
                     <p className="text-sm text-gray-500 mt-1">
                       World-class: 85%
                     </p>
@@ -463,14 +457,14 @@ export default function ProductionPage() {
                 </div>
               </div>
 
-              <div className="bg-white rounded-lg p-3 border border-gray-200 shadow-sm">
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-sm font-medium text-gray-600">First Pass Yield</h3>
-                  <CheckCircle className="w-5 h-5 text-green-600" />
+                  <CheckCircle className="w-4 h-4 text-green-600" />
                 </div>
                 <div className="flex items-end justify-between">
                   <div>
-                    <p className="text-3xl font-bold text-gray-900">{firstPassYield}%</p>
+                    <p className="text-xl font-semibold text-gray-900">{firstPassYield}%</p>
                     <p className="text-sm text-gray-500 mt-1">
                       {totalQualityPassed} of {totalQualityProduced}
                     </p>
@@ -482,14 +476,14 @@ export default function ProductionPage() {
                 </div>
               </div>
 
-              <div className="bg-white rounded-lg p-3 border border-gray-200 shadow-sm">
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-sm font-medium text-gray-600">Defect Rate</h3>
-                  <AlertTriangle className="w-5 h-5 text-orange-600" />
+                  <AlertTriangle className="w-4 h-4 text-orange-600" />
                 </div>
                 <div className="flex items-end justify-between">
                   <div>
-                    <p className="text-3xl font-bold text-gray-900">{overallDefectRate}%</p>
+                    <p className="text-xl font-semibold text-gray-900">{overallDefectRate}%</p>
                     <p className="text-sm text-gray-500 mt-1">
                       {totalQualityRejected} rejected
                     </p>
@@ -503,14 +497,14 @@ export default function ProductionPage() {
             </div>
 
             {/* Production Orders Summary & Quality by Shift */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mb-2">
               {/* Active Production Orders */}
-              <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
-                <div className="p-6 border-b border-gray-200">
-                  <h3 className="text-lg font-semibold text-gray-900">Active Production Orders</h3>
+              <div className="bg-white rounded-lg border border-gray-200">
+                <div className="p-3 border-b border-gray-200">
+                  <h3 className="text-sm font-semibold text-gray-900">Active Production Orders</h3>
                   <p className="text-sm text-gray-500">Current orders in progress</p>
                 </div>
-                <div className="p-6">
+                <div className="p-3">
                   <div className="space-y-2">
                     {productionOrders
                       .filter(o => o.status === 'in-progress' || o.status === 'delayed' || o.status === 'paused')
@@ -520,10 +514,10 @@ export default function ProductionPage() {
                           <div className="flex-1">
                             <div className="flex items-center gap-2 mb-1">
                               <span className="font-semibold text-gray-900">{order.orderNumber}</span>
-                              <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${getStatusColor(order.status)}`}>
+                              <span className={`px-1.5 py-0.5 text-xs font-medium rounded ${getStatusColor(order.status)}`}>
                                 {order.status}
                               </span>
-                              <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${getPriorityColor(order.priority)}`}>
+                              <span className={`px-1.5 py-0.5 text-xs font-medium rounded ${getPriorityColor(order.priority)}`}>
                                 {order.priority}
                               </span>
                             </div>
@@ -534,7 +528,7 @@ export default function ProductionPage() {
                             </div>
                           </div>
                           <div className="text-right ml-4">
-                            <div className="text-lg font-bold text-gray-900">
+                            <div className="text-base font-semibold text-gray-900">
                               {order.producedQty}/{order.quantity}
                             </div>
                             <div className="text-sm text-gray-500">
@@ -558,16 +552,16 @@ export default function ProductionPage() {
               </div>
 
               {/* Quality Metrics by Shift */}
-              <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
-                <div className="p-6 border-b border-gray-200">
-                  <h3 className="text-lg font-semibold text-gray-900">Quality Metrics by Shift</h3>
+              <div className="bg-white rounded-lg border border-gray-200">
+                <div className="p-3 border-b border-gray-200">
+                  <h3 className="text-sm font-semibold text-gray-900">Quality Metrics by Shift</h3>
                   <p className="text-sm text-gray-500">Today's production quality</p>
                 </div>
-                <div className="p-6">
+                <div className="p-3">
                   <div className="space-y-2">
                     {qualityMetrics.map((metric, idx) => (
-                      <div key={idx} className="p-4 bg-gray-50 rounded-lg">
-                        <div className="flex items-center justify-between mb-3">
+                      <div key={idx} className="p-3 bg-gray-50 rounded-lg">
+                        <div className="flex items-center justify-between mb-2">
                           <span className="font-semibold text-gray-900">{metric.shift}</span>
                           <span className={`text-sm font-semibold ${
                             metric.defectRate < 3 ? 'text-green-600' :
@@ -577,7 +571,7 @@ export default function ProductionPage() {
                             {metric.defectRate}% defect rate
                           </span>
                         </div>
-                        <div className="grid grid-cols-4 gap-3 text-center text-sm">
+                        <div className="grid grid-cols-4 gap-2 text-center text-sm">
                           <div>
                             <p className="text-gray-500">Produced</p>
                             <p className="font-semibold text-gray-900">{metric.produced}</p>
@@ -603,27 +597,27 @@ export default function ProductionPage() {
             </div>
 
             {/* Work Centers Status Overview */}
-            <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
-              <div className="p-6 border-b border-gray-200">
-                <h3 className="text-lg font-semibold text-gray-900">Work Centers Status</h3>
+            <div className="bg-white rounded-lg border border-gray-200">
+              <div className="p-3 border-b border-gray-200">
+                <h3 className="text-sm font-semibold text-gray-900">Work Centers Status</h3>
                 <p className="text-sm text-gray-500">Real-time machine monitoring</p>
               </div>
-              <div className="p-6">
+              <div className="p-3">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                   {workCenters.map((wc) => (
-                    <div key={wc.id} className="p-4 border border-gray-200 rounded-lg hover:border-blue-300 transition-colors">
-                      <div className="flex items-start justify-between mb-3">
+                    <div key={wc.id} className="p-3 border border-gray-200 rounded-lg hover:border-blue-300 transition-colors">
+                      <div className="flex items-start justify-between mb-2">
                         <div>
                           <h4 className="font-semibold text-gray-900">{wc.code}</h4>
                           <p className="text-sm text-gray-600">{wc.name}</p>
                         </div>
-                        <span className={`flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(wc.status)}`}>
+                        <span className={`flex items-center gap-1 px-1.5 py-0.5 text-xs font-medium rounded ${getStatusColor(wc.status)}`}>
                           {getStatusIcon(wc.status)}
                           {wc.status}
                         </span>
                       </div>
 
-                      <div className="mb-3">
+                      <div className="mb-2">
                         <p className="text-xs text-gray-500 mb-1">Current Job</p>
                         <p className="text-sm font-medium text-gray-900">{wc.currentJob}</p>
                       </div>
@@ -675,47 +669,47 @@ export default function ProductionPage() {
 
         {/* Production Orders Tab */}
         {selectedView === 'orders' && (
-          <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
-            <div className="p-6 border-b border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900">All Production Orders</h3>
+          <div className="bg-white rounded-lg border border-gray-200">
+            <div className="p-3 border-b border-gray-200">
+              <h3 className="text-sm font-semibold text-gray-900">All Production Orders</h3>
               <p className="text-sm text-gray-500">Detailed view of all production orders</p>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50 border-b border-gray-200">
+              <DataGrid>
+                <thead>
                   <tr>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Order #</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Product</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Work Center</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Operator</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Quantity</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Progress</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Efficiency</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Due Date</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Priority</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                    <th>Order #</th>
+                    <th>Product</th>
+                    <th>Work Center</th>
+                    <th>Operator</th>
+                    <th>Quantity</th>
+                    <th>Progress</th>
+                    <th>Efficiency</th>
+                    <th>Due Date</th>
+                    <th>Priority</th>
+                    <th>Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody>
                   {productionOrders.map((order) => (
-                    <tr key={order.id} className="hover:bg-gray-50">
-                      <td className="px-3 py-2 whitespace-nowrap">
-                        <span className="text-sm font-medium text-gray-900">{order.orderNumber}</span>
+                    <tr key={order.id}>
+                      <td>
+                        <span className="font-medium text-gray-900">{order.orderNumber}</span>
                       </td>
-                      <td className="px-3 py-2">
-                        <div className="text-sm font-medium text-gray-900">{order.productName}</div>
-                        <div className="text-sm text-gray-500">{order.productCode}</div>
+                      <td>
+                        <div className="font-medium text-gray-900">{order.productName}</div>
+                        <div className="text-gray-500">{order.productCode}</div>
                       </td>
-                      <td className="px-3 py-2 whitespace-nowrap">
-                        <span className="text-sm text-gray-900">{order.workCenter}</span>
+                      <td>
+                        <span className="text-gray-900">{order.workCenter}</span>
                       </td>
-                      <td className="px-3 py-2 whitespace-nowrap">
-                        <span className="text-sm text-gray-900">{order.operator}</span>
+                      <td>
+                        <span className="text-gray-900">{order.operator}</span>
                       </td>
-                      <td className="px-3 py-2 whitespace-nowrap">
-                        <div className="text-sm font-semibold text-gray-900">{order.producedQty}/{order.quantity}</div>
+                      <td>
+                        <div className="font-semibold text-gray-900">{order.producedQty}/{order.quantity}</div>
                       </td>
-                      <td className="px-3 py-2 whitespace-nowrap">
+                      <td>
                         <div className="flex items-center gap-2">
                           <div className="w-24 bg-gray-200 rounded-full h-2">
                             <div
@@ -731,8 +725,8 @@ export default function ProductionPage() {
                           <span className="text-xs text-gray-600">{percentOf(order.producedQty, order.quantity)}%</span>
                         </div>
                       </td>
-                      <td className="px-3 py-2 whitespace-nowrap">
-                        <span className={`text-sm font-semibold ${
+                      <td>
+                        <span className={`font-semibold ${
                           order.efficiency >= 85 ? 'text-green-600' :
                           order.efficiency >= 70 ? 'text-yellow-600' :
                           order.efficiency > 0 ? 'text-red-600' :
@@ -741,16 +735,16 @@ export default function ProductionPage() {
                           {order.efficiency > 0 ? `${order.efficiency}%` : '-'}
                         </span>
                       </td>
-                      <td className="px-3 py-2 whitespace-nowrap">
-                        <span className="text-sm text-gray-900">{order.dueDate}</span>
+                      <td>
+                        <span className="text-gray-900">{order.dueDate}</span>
                       </td>
-                      <td className="px-3 py-2 whitespace-nowrap">
-                        <span className={`px-2 py-1 text-xs font-medium rounded-full ${getPriorityColor(order.priority)}`}>
+                      <td>
+                        <span className={`px-1.5 py-0.5 text-xs font-medium rounded ${getPriorityColor(order.priority)}`}>
                           {order.priority}
                         </span>
                       </td>
-                      <td className="px-3 py-2 whitespace-nowrap">
-                        <span className={`flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(order.status)} w-fit`}>
+                      <td>
+                        <span className={`flex items-center gap-1 px-1.5 py-0.5 text-xs font-medium rounded ${getStatusColor(order.status)} w-fit`}>
                           {getStatusIcon(order.status)}
                           {order.status}
                         </span>
@@ -758,52 +752,52 @@ export default function ProductionPage() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           </div>
         )}
 
         {/* Work Centers Tab */}
         {selectedView === 'machines' && (
-          <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
-            <div className="p-6 border-b border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900">Work Centers Performance</h3>
+          <div className="bg-white rounded-lg border border-gray-200">
+            <div className="p-3 border-b border-gray-200">
+              <h3 className="text-sm font-semibold text-gray-900">Work Centers Performance</h3>
               <p className="text-sm text-gray-500">Detailed OEE metrics and machine status</p>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50 border-b border-gray-200">
+              <DataGrid>
+                <thead>
                   <tr>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Code</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Work Center Name</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Current Job</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Utilization</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">OEE</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Availability</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Performance</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Quality</th>
+                    <th>Code</th>
+                    <th>Work Center Name</th>
+                    <th>Current Job</th>
+                    <th>Status</th>
+                    <th>Utilization</th>
+                    <th>OEE</th>
+                    <th>Availability</th>
+                    <th>Performance</th>
+                    <th>Quality</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody>
                   {workCenters.map((wc) => (
-                    <tr key={wc.id} className="hover:bg-gray-50">
-                      <td className="px-3 py-2 whitespace-nowrap">
-                        <span className="text-sm font-medium text-gray-900">{wc.code}</span>
+                    <tr key={wc.id}>
+                      <td>
+                        <span className="font-medium text-gray-900">{wc.code}</span>
                       </td>
-                      <td className="px-3 py-2">
-                        <span className="text-sm text-gray-900">{wc.name}</span>
+                      <td>
+                        <span className="text-gray-900">{wc.name}</span>
                       </td>
-                      <td className="px-3 py-2">
-                        <span className="text-sm text-gray-900">{wc.currentJob}</span>
+                      <td>
+                        <span className="text-gray-900">{wc.currentJob}</span>
                       </td>
-                      <td className="px-3 py-2 whitespace-nowrap">
-                        <span className={`flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(wc.status)} w-fit`}>
+                      <td>
+                        <span className={`flex items-center gap-1 px-1.5 py-0.5 text-xs font-medium rounded ${getStatusColor(wc.status)} w-fit`}>
                           {getStatusIcon(wc.status)}
                           {wc.status}
                         </span>
                       </td>
-                      <td className="px-3 py-2 whitespace-nowrap">
+                      <td>
                         <div className="flex items-center gap-2">
                           <div className="w-20 bg-gray-200 rounded-full h-2">
                             <div
@@ -811,11 +805,11 @@ export default function ProductionPage() {
                               style={{ width: `${wc.utilizationRate}%` }}
                             />
                           </div>
-                          <span className="text-sm font-semibold text-gray-900">{wc.utilizationRate}%</span>
+                          <span className="font-semibold text-gray-900">{wc.utilizationRate}%</span>
                         </div>
                       </td>
-                      <td className="px-3 py-2 whitespace-nowrap">
-                        <span className={`text-sm font-semibold ${
+                      <td>
+                        <span className={`font-semibold ${
                           wc.oee >= 75 ? 'text-green-600' :
                           wc.oee >= 60 ? 'text-yellow-600' :
                           'text-red-600'
@@ -823,19 +817,19 @@ export default function ProductionPage() {
                           {wc.oee}%
                         </span>
                       </td>
-                      <td className="px-3 py-2 whitespace-nowrap">
-                        <span className="text-sm text-gray-900">{wc.availability}%</span>
+                      <td>
+                        <span className="text-gray-900">{wc.availability}%</span>
                       </td>
-                      <td className="px-3 py-2 whitespace-nowrap">
-                        <span className="text-sm text-gray-900">{wc.performance}%</span>
+                      <td>
+                        <span className="text-gray-900">{wc.performance}%</span>
                       </td>
-                      <td className="px-3 py-2 whitespace-nowrap">
-                        <span className="text-sm text-gray-900">{wc.quality}%</span>
+                      <td>
+                        <span className="text-gray-900">{wc.quality}%</span>
                       </td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           </div>
         )}

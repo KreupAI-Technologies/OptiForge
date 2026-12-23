@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { MapPin, RefreshCw, Truck, Warehouse } from 'lucide-react';
@@ -147,24 +148,24 @@ export default function MultiWarehouseOptimization() {
   };
 
   return (
-    <div className="w-full h-full bg-gradient-to-br from-gray-50 via-indigo-50 to-purple-50 p-3">
-      <div className="mb-3 flex items-start justify-between">
+    <div className="w-full h-full bg-white border border-gray-200 p-3">
+      <div className="mb-2 flex items-start justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Multi-Warehouse Optimization</h1>
+          <h1 className="text-xl font-semibold text-gray-900 mb-2">Multi-Warehouse Optimization</h1>
           <p className="text-gray-600">Stock by warehouse and rebalancing transfers to cover shortfalls</p>
         </div>
-        <button onClick={load} disabled={loading} className="flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm hover:bg-gray-50">
+        <Button variant="outline" onClick={load} disabled={loading}>
           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
-        </button>
+        </Button>
       </div>
-      {error && <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
+      {error && <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
         {perWarehouse.map((wh) => (
-          <div key={wh.id} className="bg-white rounded-xl shadow p-3 border border-gray-200">
+          <div key={wh.id} className="bg-white rounded-lg p-3 border border-gray-200">
             <div className="flex items-center gap-3 mb-2">
-              <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-indigo-500 rounded-lg flex items-center justify-center">
-                <Warehouse className="w-6 h-6 text-white" />
+              <div className="flex-shrink-0 text-gray-400">
+                <Warehouse className="h-4 w-4" />
               </div>
               <div>
                 <h3 className="font-semibold text-gray-900">{wh.warehouseName}</h3>
@@ -192,20 +193,20 @@ export default function MultiWarehouseOptimization() {
         ))}
       </div>
 
-      <div className="bg-white rounded-xl shadow border border-gray-200 p-3">
-        <h2 className="text-2xl font-bold text-gray-900 mb-3">Transfer Recommendations</h2>
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
+        <h2 className="text-base font-semibold text-gray-900 mb-2">Transfer Recommendations</h2>
         {!loading && recommendations.length === 0 && (
           <p className="text-sm text-gray-600">No warehouse is short of an item another warehouse has to spare.</p>
         )}
         <div className="space-y-2">
           {recommendations.map((rec) => (
-            <div key={rec.key} className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-lg p-3 border border-purple-200">
+            <div key={rec.key} className="bg-white rounded-lg p-3 border border-gray-200">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 flex-1">
-                  <MapPin className="w-5 h-5 text-purple-600" />
+                  <MapPin className="w-4 h-4 text-purple-600" />
                   <span className="font-semibold text-gray-900">{name(rec.from)}</span>
-                  <Truck className="w-5 h-5 text-gray-400" />
-                  <MapPin className="w-5 h-5 text-indigo-600" />
+                  <Truck className="w-4 h-4 text-gray-400" />
+                  <MapPin className="w-4 h-4 text-indigo-600" />
                   <span className="font-semibold text-gray-900">{name(rec.to)}</span>
                 </div>
                 {created[rec.key] ? (
@@ -213,13 +214,12 @@ export default function MultiWarehouseOptimization() {
                     Transfer {created[rec.key]} created
                   </Link>
                 ) : (
-                  <button
+                  <Button
                     onClick={() => handleCreateTransfer(rec)}
                     disabled={busy === rec.key}
-                    className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-sm disabled:opacity-50"
                   >
                     Create Transfer
-                  </button>
+                  </Button>
                 )}
               </div>
               <div className="mt-3 text-sm">

@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
 import { X, Search, Trash2, Loader2, AlertTriangle } from 'lucide-react';
 import {
@@ -25,16 +27,16 @@ const firstOfNextMonth = () => {
 
 function Shell({ title, onClose, children, footer, wide = false }: { title: string; onClose: () => void; children: React.ReactNode; footer?: React.ReactNode; wide?: boolean }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3">
-      <div className={`flex max-h-[90vh] w-full flex-col overflow-hidden rounded-lg bg-white shadow-xl ${wide ? 'max-w-5xl' : 'max-w-2xl'}`}>
-        <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
-          <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
-          <button onClick={onClose} className="rounded p-1 text-gray-500 hover:bg-gray-100" aria-label="Close">
-            <X className="h-5 w-5" />
-          </button>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+      <div className={`flex max-h-[90vh] w-full flex-col overflow-hidden rounded-lg bg-white ${wide ? 'max-w-5xl' : 'max-w-2xl'}`}>
+        <div className="flex items-center justify-between border-b border-gray-200 px-3 py-2">
+          <h2 className="text-base font-semibold text-gray-900">{title}</h2>
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close">
+            <X />
+          </Button>
         </div>
-        <div className="flex-1 space-y-3 overflow-y-auto p-4">{children}</div>
-        {footer && <div className="flex justify-end gap-2 border-t border-gray-200 bg-gray-50 px-4 py-3">{footer}</div>}
+        <div className="flex-1 space-y-2 overflow-y-auto p-3">{children}</div>
+        {footer && <div className="flex justify-end gap-2 border-t border-gray-200 bg-gray-50 px-3 py-2">{footer}</div>}
       </div>
     </div>
   );
@@ -112,10 +114,10 @@ export function DemandPlanFormModal({ plan, onClose, onSaved }: { plan: DemandPl
       onClose={onClose}
       footer={
         <>
-          <button onClick={onClose} className="rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-100">Cancel</button>
-          <button onClick={save} disabled={!valid || saving} className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50">
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button onClick={save} disabled={!valid || saving}>
             {saving ? 'Saving…' : plan ? 'Save changes' : 'Create plan'}
-          </button>
+          </Button>
         </>
       }
     >
@@ -123,15 +125,15 @@ export function DemandPlanFormModal({ plan, onClose, onSaved }: { plan: DemandPl
       <div className="grid grid-cols-2 gap-3">
         <label className="col-span-2 text-sm font-medium text-gray-700">
           Name *
-          <input value={name} onChange={(e) => setName(e.target.value)} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" />
+          <input value={name} onChange={(e) => setName(e.target.value)} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
         </label>
         <label className="col-span-2 text-sm font-medium text-gray-700">
           Description
-          <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" />
+          <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} className="py-1.5 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
         </label>
         <label className="text-sm font-medium text-gray-700">
           Method
-          <select value={method} onChange={(e) => setMethod(e.target.value as DemandMethod)} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2">
+          <select value={method} onChange={(e) => setMethod(e.target.value as DemandMethod)} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm">
             {DEMAND_METHODS.map((m) => (
               <option key={m.value} value={m.value}>{m.label}</option>
             ))}
@@ -142,15 +144,15 @@ export function DemandPlanFormModal({ plan, onClose, onSaved }: { plan: DemandPl
         </label>
         <label className="text-sm font-medium text-gray-700">
           First forecast month *
-          <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" />
+          <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
         </label>
         <label className="text-sm font-medium text-gray-700">
           Horizon (months, 1-60) *
-          <input type="number" min={1} max={60} value={horizon} onChange={(e) => setHorizon(e.target.value)} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" />
+          <input type="number" min={1} max={60} value={horizon} onChange={(e) => setHorizon(e.target.value)} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
         </label>
         <label className="text-sm font-medium text-gray-700">
           Confidence level (%)
-          <input type="number" min={50} max={99.9} step={0.1} value={confidence} onChange={(e) => setConfidence(e.target.value)} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" />
+          <input type="number" min={50} max={99.9} step={0.1} value={confidence} onChange={(e) => setConfidence(e.target.value)} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
         </label>
       </div>
 
@@ -158,9 +160,9 @@ export function DemandPlanFormModal({ plan, onClose, onSaved }: { plan: DemandPl
         <p className="mb-1 text-sm font-medium text-gray-700">Items *</p>
         <div className="relative">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search items by code or name" className="w-full rounded-lg border border-gray-300 py-2 pl-9 pr-3" />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search items by code or name" className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm" />
           {hits.length > 0 && (
-            <div className="absolute z-10 mt-1 max-h-56 w-full overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg">
+            <div className="absolute z-10 mt-1 max-h-56 w-full overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-xl">
               {hits.map((h) => (
                 <button key={h.id} onClick={() => addItem(h)} className="block w-full px-3 py-2 text-left text-sm hover:bg-blue-50">
                   <span className="font-mono">{h.itemCode}</span> {h.itemName}
@@ -176,9 +178,9 @@ export function DemandPlanFormModal({ plan, onClose, onSaved }: { plan: DemandPl
             {items.map((i) => (
               <li key={i.itemId} className="flex items-center justify-between px-3 py-2 text-sm">
                 <span><span className="font-mono">{i.itemCode}</span> {i.itemName}</span>
-                <button onClick={() => setItems(items.filter((x) => x.itemId !== i.itemId))} className="rounded p-1 text-red-600 hover:bg-red-50" aria-label={`Remove ${i.itemCode}`}>
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                <Button variant="ghost" size="icon" onClick={() => setItems(items.filter((x) => x.itemId !== i.itemId))} className="text-red-700" aria-label={`Remove ${i.itemCode}`}>
+                  <Trash2 />
+                </Button>
               </li>
             ))}
           </ul>
@@ -211,9 +213,9 @@ export function ForecastRunModal({ plan, onClose, onRan }: { plan: DemandPlanRow
   const max = Math.max(1, ...series.map((p) => p.upperBound || p.forecastedDemand));
 
   return (
-    <Shell title={`Forecast: ${plan.planNumber} ${plan.name}`} onClose={onClose} wide footer={<button onClick={onClose} className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">Close</button>}>
+    <Shell title={`Forecast: ${plan.planNumber} ${plan.name}`} onClose={onClose} wide footer={<Button onClick={onClose}>Close</Button>}>
       {!run && !error && (
-        <div className="flex items-center justify-center p-8 text-sm text-gray-500">
+        <div className="flex items-center justify-center p-3 text-sm text-gray-500">
           <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Forecasting from issue history…
         </div>
       )}
@@ -243,21 +245,21 @@ export function ForecastRunModal({ plan, onClose, onRan }: { plan: DemandPlanRow
           )}
 
           <div className="overflow-x-auto rounded-lg border border-gray-200">
-            <table className="min-w-full text-sm">
-              <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500">
+            <DataGrid search={false} emptyText={null}>
+              <thead className="text-gray-500">
                 <tr>
-                  <th className="px-3 py-2">Item</th>
-                  <th className="px-3 py-2 text-right">History (months)</th>
-                  <th className="px-3 py-2 text-right">Total forecast</th>
-                  <th className="px-3 py-2 text-right">MAPE</th>
-                  <th className="px-3 py-2 text-right">Bias</th>
-                  <th className="px-3 py-2 text-right">RMSE</th>
+                  <th>Item</th>
+                  <th className="text-right">History (months)</th>
+                  <th className="text-right">Total forecast</th>
+                  <th className="text-right">MAPE</th>
+                  <th className="text-right">Bias</th>
+                  <th className="text-right">RMSE</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody>
                 {(run.items ?? []).map((i) => (
                   <tr key={i.itemId}>
-                    <td className="px-3 py-2">
+                    <td>
                       <span className="font-mono">{i.itemCode}</span> {i.itemName}
                       {i.error && (
                         <span className="mt-1 flex items-center gap-1 text-xs text-orange-700">
@@ -265,15 +267,15 @@ export function ForecastRunModal({ plan, onClose, onRan }: { plan: DemandPlanRow
                         </span>
                       )}
                     </td>
-                    <td className="px-3 py-2 text-right">{i.historyMonths ?? '—'}</td>
-                    <td className="px-3 py-2 text-right">{i.totalForecast ?? ((i.forecastResults ?? []).length ? (i.forecastResults ?? []).reduce((s, p) => s + (Number(p.forecast) || 0), 0) : '—')}</td>
-                    <td className="px-3 py-2 text-right">{i.accuracy?.mape != null ? `${i.accuracy.mape}%` : '—'}</td>
-                    <td className="px-3 py-2 text-right">{i.accuracy ? i.accuracy.bias : '—'}</td>
-                    <td className="px-3 py-2 text-right">{i.accuracy ? i.accuracy.rmse : '—'}</td>
+                    <td className="text-right">{i.historyMonths ?? '—'}</td>
+                    <td className="text-right">{i.totalForecast ?? ((i.forecastResults ?? []).length ? (i.forecastResults ?? []).reduce((s, p) => s + (Number(p.forecast) || 0), 0) : '—')}</td>
+                    <td className="text-right">{i.accuracy?.mape != null ? `${i.accuracy.mape}%` : '—'}</td>
+                    <td className="text-right">{i.accuracy ? i.accuracy.bias : '—'}</td>
+                    <td className="text-right">{i.accuracy ? i.accuracy.rmse : '—'}</td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
 
           {(run.items ?? []).some((i) => i.seasonalFactors?.length) && (

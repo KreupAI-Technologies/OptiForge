@@ -1,7 +1,8 @@
 'use client';
 
+import { buttonVariants } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, Wifi, Activity, Thermometer, Droplets, Zap, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
+import { ArrowLeft, Wifi, Activity, Thermometer, Zap, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
 import Link from 'next/link';
 import { iotService } from '@/services/iot.service';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -56,19 +57,19 @@ export default function IoTPage() {
     }, []);
 
     return (
-        <div className="w-full min-h-screen bg-gray-50 p-3">
-            <div className="mb-3 flex items-center justify-between">
+        <div className="p-3">
+            <div className="mb-2 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                    <Link href="/advanced-features" className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                        <ArrowLeft className="w-5 h-5 text-gray-600" />
+                    <Link href="/advanced-features" className={buttonVariants({ variant: 'outline' })}>
+                        <ArrowLeft />
                         <span className="text-gray-700">Back</span>
                     </Link>
                     <div>
-                        <h1 className="text-3xl font-bold text-gray-900">IoT Dashboard</h1>
+                        <h1 className="text-xl font-semibold text-gray-900">IoT Dashboard</h1>
                         <p className="text-gray-600 mt-1">Real-time device monitoring and control</p>
                     </div>
                 </div>
-                <div className="flex items-center gap-2 px-3 py-1.5 bg-green-100 text-green-700 rounded-full text-sm font-medium">
+                <div className="flex items-center gap-2 px-1.5 py-0.5 bg-green-100 text-green-700 rounded text-xs font-medium">
                     <span className="relative flex h-3 w-3">
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
                         <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
@@ -78,60 +79,60 @@ export default function IoTPage() {
             </div>
 
             {loading && (
-                <div className="mb-3 bg-white border border-gray-200 rounded-lg p-3 text-sm text-gray-500">
+                <div className="mb-2 bg-white border border-gray-200 rounded-lg p-3 text-sm text-gray-500">
                     Loading device telemetry…
                 </div>
             )}
             {error && (
-                <div className="mb-3 bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-700 flex items-center gap-2">
+                <div className="mb-2 bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-700 flex items-center gap-2">
                     <AlertTriangle className="w-4 h-4 flex-shrink-0" />
                     {error}
                 </div>
             )}
 
             {/* Network Overview */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-8">
-                <div className="bg-white p-3 rounded-xl border border-gray-200 shadow-sm">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+                <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <div className="flex items-center gap-3 mb-2">
-                        <div className="p-2 bg-blue-100 rounded-lg">
-                            <Wifi className="w-5 h-5 text-blue-600" />
+                        <div className="flex-shrink-0 text-gray-400">
+                            <Wifi className="h-4 w-4" />
                         </div>
                         <span className="text-sm font-medium text-gray-600">Total Devices</span>
                     </div>
-                    <p className="text-2xl font-bold text-gray-900">42</p>
+                    <p className="text-xl font-semibold text-gray-900">42</p>
                 </div>
-                <div className="bg-white p-3 rounded-xl border border-gray-200 shadow-sm">
+                <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <div className="flex items-center gap-3 mb-2">
-                        <div className="p-2 bg-green-100 rounded-lg">
-                            <CheckCircle className="w-5 h-5 text-green-600" />
+                        <div className="flex-shrink-0 text-gray-400">
+                            <CheckCircle className="h-4 w-4" />
                         </div>
                         <span className="text-sm font-medium text-gray-600">Online</span>
                     </div>
-                    <p className="text-2xl font-bold text-gray-900">38</p>
+                    <p className="text-xl font-semibold text-gray-900">38</p>
                 </div>
-                <div className="bg-white p-3 rounded-xl border border-gray-200 shadow-sm">
+                <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <div className="flex items-center gap-3 mb-2">
-                        <div className="p-2 bg-yellow-100 rounded-lg">
-                            <AlertTriangle className="w-5 h-5 text-yellow-600" />
+                        <div className="flex-shrink-0 text-gray-400">
+                            <AlertTriangle className="h-4 w-4" />
                         </div>
                         <span className="text-sm font-medium text-gray-600">Warnings</span>
                     </div>
-                    <p className="text-2xl font-bold text-gray-900">3</p>
+                    <p className="text-xl font-semibold text-gray-900">3</p>
                 </div>
-                <div className="bg-white p-3 rounded-xl border border-gray-200 shadow-sm">
+                <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <div className="flex items-center gap-3 mb-2">
-                        <div className="p-2 bg-red-100 rounded-lg">
-                            <Activity className="w-5 h-5 text-red-600" />
+                        <div className="flex-shrink-0 text-gray-400">
+                            <Activity className="h-4 w-4" />
                         </div>
                         <span className="text-sm font-medium text-gray-600">Critical</span>
                     </div>
-                    <p className="text-2xl font-bold text-gray-900">1</p>
+                    <p className="text-xl font-semibold text-gray-900">1</p>
                 </div>
             </div>
 
             {/* Device Grid */}
             {!loading && devices.length === 0 && !error && (
-                <div className="bg-white rounded-xl border border-gray-200 shadow-sm">
+                <div className="bg-white rounded-lg border border-gray-200">
                     <EmptyState
                         icon={Wifi}
                         title="No IoT devices found"
@@ -139,15 +140,15 @@ export default function IoTPage() {
                     />
                 </div>
             )}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                 {devices.map((device) => (
-                    <div key={device.id} className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow">
-                        <div className="p-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+                    <div key={device.id} className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+                        <div className="p-3 border-b border-gray-100 flex justify-between items-center bg-gray-50">
                             <div>
                                 <h3 className="font-semibold text-gray-900">{device.name}</h3>
                                 <p className="text-xs text-gray-500">{device.id}</p>
                             </div>
-                            <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium border ${device.status === 'online' ? 'bg-green-100 text-green-700 border-green-200' :
+                            <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${device.status === 'online' ? 'bg-green-100 text-green-700 border-green-200' :
                                     device.status === 'warning' ? 'bg-yellow-100 text-yellow-700 border-yellow-200' :
                                         'bg-gray-100 text-gray-600 border-gray-200'
                                 }`}>
@@ -155,7 +156,7 @@ export default function IoTPage() {
                             </span>
                         </div>
 
-                        <div className="p-4 grid grid-cols-2 gap-2">
+                        <div className="p-3 grid grid-cols-2 gap-2">
                             <div className="flex items-center gap-2">
                                 <Thermometer className="w-4 h-4 text-gray-400" />
                                 <div>
@@ -191,7 +192,7 @@ export default function IoTPage() {
                             </div>
                         </div>
 
-                        <div className="px-4 py-3 bg-gray-50 border-t border-gray-100 flex justify-between items-center">
+                        <div className="px-3 py-2 bg-gray-50 border-t border-gray-100 flex justify-between items-center">
                             <span className="text-xs text-gray-500 flex items-center gap-1">
                                 <Wifi className="w-3 h-3" />
                                 Ping: {device.lastPing}

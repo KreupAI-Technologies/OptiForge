@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle, FileText, Send, Star } from 'lucide-react';
 import { HrPerformanceService, type ReviewRow } from '@/services/hr-performance.service';
@@ -95,25 +96,25 @@ export default function SelfReviewPage() {
   };
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-3">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Self Appraisal</h1>
+        <h1 className="text-xl font-semibold text-gray-900">Self Appraisal</h1>
         <p className="text-sm text-gray-600">Your performance reviews. Submit your self-assessment while a review is open, and acknowledge it once HR completes it.</p>
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" /> {error}
         </div>
       )}
       {notice && (
-        <div className="flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+        <div className="flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">
           <CheckCircle className="h-4 w-4" /> {notice}
         </div>
       )}
       {loading && <p className="text-sm text-gray-600">Loading your reviews…</p>}
       {!loading && reviews.length === 0 && !error && (
-        <div className="rounded-xl border border-gray-200 bg-white p-6 text-center text-sm text-gray-500">
+        <div className="rounded-lg border border-gray-200 bg-white p-3 text-center text-sm text-gray-500">
           You have no performance reviews. They appear here when HR launches a review cycle that includes you. If you expected one, check that your login is linked to your employee record.
         </div>
       )}
@@ -124,7 +125,7 @@ export default function SelfReviewPage() {
           const canAck = r.status === 'Completed' && !r.isEmployeeAcknowledged;
           const isActive = activeId === r.id;
           return (
-            <div key={r.id} className="bg-white rounded-xl border border-gray-200 p-3">
+            <div key={r.id} className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="font-semibold text-gray-900 flex items-center gap-2">
@@ -139,9 +140,9 @@ export default function SelfReviewPage() {
                   </p>
                 </div>
                 {(canSelf || canAck) && !isActive && (
-                  <button onClick={() => open(r)} className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700">
+                  <Button onClick={() => open(r)}>
                     {canSelf ? 'Write self-assessment' : 'Review and acknowledge'}
-                  </button>
+                  </Button>
                 )}
               </div>
 
@@ -153,17 +154,17 @@ export default function SelfReviewPage() {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">How did the period go?</label>
-                    <textarea rows={4} value={comments} onChange={(e) => setComments(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+                    <textarea rows={4} value={comments} onChange={(e) => setComments(e.target.value)} className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Key achievements</label>
-                    <textarea rows={3} value={achievements} onChange={(e) => setAchievements(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+                    <textarea rows={3} value={achievements} onChange={(e) => setAchievements(e.target.value)} className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div className="flex justify-end gap-2">
-                    <button onClick={() => setActiveId(null)} className="px-4 py-2 border border-gray-300 rounded-lg text-sm">Cancel</button>
-                    <button disabled={busy} onClick={() => submit(r)} className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2">
-                      <Send className="w-4 h-4" /> {busy ? 'Submitting…' : 'Submit to manager'}
-                    </button>
+                    <Button variant="outline" onClick={() => setActiveId(null)}>Cancel</Button>
+                    <Button disabled={busy} onClick={() => submit(r)}>
+                      <Send /> {busy ? 'Submitting…' : 'Submit to manager'}
+                    </Button>
                   </div>
                 </div>
               )}
@@ -175,13 +176,13 @@ export default function SelfReviewPage() {
                   {r.areasOfImprovement?.length ? <p><span className="text-gray-500">To improve:</span> {(r.areasOfImprovement ?? []).join('; ')}</p> : null}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Your remarks (optional)</label>
-                    <textarea rows={2} value={remarks} onChange={(e) => setRemarks(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+                    <textarea rows={2} value={remarks} onChange={(e) => setRemarks(e.target.value)} className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div className="flex justify-end gap-2">
-                    <button onClick={() => setActiveId(null)} className="px-4 py-2 border border-gray-300 rounded-lg text-sm">Cancel</button>
-                    <button disabled={busy} onClick={() => acknowledge(r)} className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm hover:bg-green-700 disabled:opacity-50">
+                    <Button variant="outline" onClick={() => setActiveId(null)}>Cancel</Button>
+                    <Button disabled={busy} onClick={() => acknowledge(r)}>
                       {busy ? 'Saving…' : 'Acknowledge review'}
-                    </button>
+                    </Button>
                   </div>
                 </div>
               )}

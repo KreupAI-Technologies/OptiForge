@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ReportDetailPage } from '@/components/reports/ReportDetailPage';
@@ -62,49 +63,43 @@ function QuotationsStatusContent() {
         <ReportDetailPage
             title={`Quotations: ${status}`}
             description={`List of quotations with status: ${status}`}
-            breadcrumbs={[
-                { label: 'Reports', href: '/reports' },
-                { label: 'Sales', href: '/reports' },
-                { label: 'Quotation Analysis', href: '/reports/sales/quotations' },
-                { label: status }
-            ]}
         >
             <Card>
                 <CardHeader>
                     <CardTitle>Quotation List</CardTitle>
                 </CardHeader>
                 <CardContent className="p-0">
-                    <table className="w-full">
-                        <thead className="bg-gray-50">
+                    <DataGrid>
+                        <thead>
                             <tr>
-                                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quote ID</th>
-                                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
-                                <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Value</th>
-                                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th>Quote ID</th>
+                                <th>Date</th>
+                                <th>Customer</th>
+                                <th className="text-right">Value</th>
+                                <th>Status</th>
                             </tr>
                         </thead>
-                        <tbody className="bg-white divide-y divide-gray-200">
+                        <tbody>
                             {isLoading && (
-                                <tr><td colSpan={5} className="px-3 py-6 text-center text-sm text-gray-500">Loading quotations…</td></tr>
+                                <tr><td colSpan={5} className="text-center text-gray-500">Loading quotations…</td></tr>
                             )}
                             {!isLoading && loadError && (
-                                <tr><td colSpan={5} className="px-3 py-6 text-center text-sm text-red-600">{loadError}</td></tr>
+                                <tr><td colSpan={5} className="text-center text-red-600">{loadError}</td></tr>
                             )}
                             {!isLoading && !loadError && filteredQuotations.length === 0 && (
-                                <tr><td colSpan={5} className="px-3 py-6 text-center text-sm text-gray-500">No quotations found.</td></tr>
+                                <tr><td colSpan={5} className="text-center text-gray-500">No quotations found.</td></tr>
                             )}
                             {!isLoading && !loadError && filteredQuotations.map((quote) => (
                                 <ClickableTableRow
                                     key={quote.id}
                                     onClick={() => router.push(`/sales/quotations/${quote.id}`)}
                                 >
-                                    <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-blue-600">{quote.number}</td>
-                                    <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-500">{quote.date}</td>
-                                    <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">{quote.customer}</td>
-                                    <td className="px-3 py-2 whitespace-nowrap text-sm text-right font-medium">₹{((Number(quote.value) || 0) / 1000).toFixed(0)}K</td>
-                                    <td className="px-3 py-2 whitespace-nowrap text-sm">
-                                        <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${quote.status === 'Accepted' ? 'bg-green-100 text-green-800' :
+                                    <td className="font-medium text-blue-600">{quote.number}</td>
+                                    <td className="text-gray-500">{quote.date}</td>
+                                    <td className="text-gray-900">{quote.customer}</td>
+                                    <td className="text-right font-medium">₹{((Number(quote.value) || 0) / 1000).toFixed(0)}K</td>
+                                    <td>
+                                        <span className={`px-1.5 inline-flex text-xs leading-5 font-semibold rounded ${quote.status === 'Accepted' ? 'bg-green-100 text-green-800' :
                                                 quote.status === 'Sent' ? 'bg-blue-100 text-blue-800' :
                                                     'bg-red-100 text-red-800'
                                             }`}>
@@ -114,7 +109,7 @@ function QuotationsStatusContent() {
                                 </ClickableTableRow>
                             ))}
                         </tbody>
-                    </table>
+                    </DataGrid>
                 </CardContent>
             </Card>
         </ReportDetailPage>

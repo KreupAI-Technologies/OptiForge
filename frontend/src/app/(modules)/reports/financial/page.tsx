@@ -1,8 +1,9 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { DollarSign, FileText, TrendingUp, ArrowLeft, Download, Eye, Calendar, Filter } from 'lucide-react';
+import { FileText, ArrowLeft, Download, Calendar } from 'lucide-react';
 import {
   fetchReportCatalog,
   exportFinancialReport,
@@ -20,7 +21,7 @@ interface FinancialReport {
 }
 
 const defaultFinancialReports: FinancialReport[] = [
-  { id: '1', name: 'Profit & Loss Statement', description: 'Comprehensive income statement showing revenues and expenses', category: 'Financial Statements', frequency: 'Monthly', href: '/reports/finance/pl' },
+  { id: '1', name: 'Profit & Loss Statement', description: 'Income statement showing revenues and expenses', category: 'Financial Statements', frequency: 'Monthly', href: '/reports/finance/pl' },
   { id: '2', name: 'Balance Sheet', description: 'Statement of financial position - assets, liabilities, and equity', category: 'Financial Statements', frequency: 'Monthly', href: '/reports/finance/balance-sheet' },
   { id: '3', name: 'Cash Flow Statement', description: 'Analysis of cash inflows and outflows', category: 'Financial Statements', frequency: 'Monthly', href: '/reports/finance/cash-flow' },
   { id: '4', name: 'Trial Balance', description: 'Summary of all ledger account balances', category: 'Accounting', frequency: 'Monthly', href: '/reports/finance/trial-balance' },
@@ -131,51 +132,47 @@ export default function FinancialReportsPage() {
   });
 
   return (
-    <div className="min-h-screen bg-gray-50 p-3">
+    <div className="p-3">
       <div className="w-full">
         {/* Header */}
-        <div className="mb-3">
+        <div className="mb-2">
           <Link href="/reports" className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 mb-2">
             <ArrowLeft className="w-4 h-4" />
             Back to Reports
           </Link>
           <div className="flex items-center justify-between gap-3 mb-2">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-green-100 rounded-lg">
-                <DollarSign className="w-6 h-6 text-green-600" />
-              </div>
               <div>
-                <h1 className="text-3xl font-bold text-gray-900">Financial Reports</h1>
-                <p className="text-gray-600">Comprehensive financial analysis and accounting reports - click any card to view</p>
+                <h1 className="text-xl font-semibold text-gray-900">Financial Reports</h1>
+                <p className="text-gray-600">Financial analysis and accounting reports - click any card to view</p>
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <button
+              <Button
                 onClick={() => handleExportAll('pdf')}
                 disabled={exportAllBusy}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60"
               >
-                <Download className="w-4 h-4" />
+                <Download />
                 {exportAllBusy ? 'Exporting…' : 'Export PDF'}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
                 onClick={() => handleExportAll('excel')}
                 disabled={exportAllBusy}
-                className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-60"
               >
                 Export Excel
-              </button>
+              </Button>
             </div>
           </div>
           {exportError && (
-            <div className="mt-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+            <div className="mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
               {exportError}
             </div>
           )}
         </div>
 
         {/* Filters */}
-        <div className="bg-white rounded-lg shadow border border-gray-200 p-3 mb-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
           <div className="flex flex-wrap gap-2">
             <div className="flex-1 min-w-[300px]">
               <input
@@ -183,13 +180,13 @@ export default function FinancialReportsPage() {
                 placeholder="Search reports..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <select
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               {categories.map(cat => (
                 <option key={cat} value={cat}>
@@ -201,25 +198,25 @@ export default function FinancialReportsPage() {
         </div>
 
         {/* Reports Grid - NOW CLICKABLE */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
           {filteredReports.map((report) => (
             <Link
               key={report.id}
               href={report.href}
-              className="bg-white rounded-lg shadow border border-gray-200 hover:shadow-xl hover:border-blue-300 transition-all duration-200 overflow-hidden cursor-pointer group"
+              className="bg-white rounded-lg border border-gray-200 hover:border-blue-300 overflow-hidden cursor-pointer group"
             >
-              <div className="p-6">
-                <div className="flex items-start justify-between mb-3">
-                  <div className="w-10 h-10 bg-green-100 group-hover:bg-green-200 rounded-lg flex items-center justify-center transition-colors">
-                    <FileText className="w-5 h-5 text-green-600" />
+              <div className="p-3">
+                <div className="flex items-start justify-between mb-2">
+                  <div className="flex-shrink-0 text-gray-400">
+                    <FileText className="h-4 w-4" />
                   </div>
                   <span className="text-xs px-2 py-1 bg-blue-100 text-blue-600 rounded">
                     {report.frequency}
                   </span>
                 </div>
 
-                <h3 className="text-lg font-semibold text-gray-900 mb-2 group-hover:text-blue-600 transition-colors">{report.name}</h3>
-                <p className="text-sm text-gray-600 mb-3">{report.description}</p>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 group-hover:text-blue-600 transition-colors">{report.name}</h3>
+                <p className="text-sm text-gray-600 mb-2">{report.description}</p>
 
                 <div className="flex items-center justify-between pt-3 border-t border-gray-100">
                   <div className="text-xs text-gray-500">
@@ -238,29 +235,31 @@ export default function FinancialReportsPage() {
                 </div>
 
                 <div className="flex items-center gap-2 pt-3">
-                  <button
+                  <Button
+                    variant="outline"
+                    size="sm"
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
                       handleExportReport(report, 'pdf');
                     }}
                     disabled={exportingId === report.id}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 text-xs disabled:opacity-60"
                   >
-                    <Download className="w-3.5 h-3.5 text-gray-600" />
+                    <Download />
                     {exportingId === report.id ? 'Downloading…' : 'PDF'}
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
                       handleExportReport(report, 'excel');
                     }}
                     disabled={exportingId === report.id}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 text-xs disabled:opacity-60"
                   >
                     Excel
-                  </button>
+                  </Button>
                 </div>
               </div>
             </Link>
@@ -268,8 +267,8 @@ export default function FinancialReportsPage() {
         </div>
 
         {filteredReports.length === 0 && (
-          <div className="text-center py-12 bg-white rounded-lg shadow">
-            <FileText className="w-12 h-12 text-gray-400 mb-3" />
+          <div className="text-center py-6 bg-white rounded-lg">
+            <FileText className="w-5 h-5 text-gray-400 mb-3" />
             <p className="text-gray-600">No reports found matching your criteria</p>
           </div>
         )}

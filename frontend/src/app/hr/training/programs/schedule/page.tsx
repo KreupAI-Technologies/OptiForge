@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { Calendar, Clock, MapPin, Users, ChevronLeft, ChevronRight, AlertCircle } from 'lucide-react';
 import { TrainingDevelopmentService } from '@/services/training-development.service';
@@ -101,11 +102,10 @@ export default function ProgramSchedulePage() {
   };
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Calendar className="h-8 w-8 text-purple-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             Program Schedule
           </h1>
           <p className="text-gray-500 mt-1">Manage training sessions and availability.</p>
@@ -113,14 +113,14 @@ export default function ProgramSchedulePage() {
         <div className="flex bg-gray-100 p-1 rounded-lg">
           <button
             onClick={() => setView('calendar')}
-            className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${view === 'calendar' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+            className={`px-4 py-2 text-sm font-medium rounded-md ${view === 'calendar' ? 'bg-white text-gray-900' : 'text-gray-500 hover:text-gray-700'
               }`}
           >
             Calendar View
           </button>
           <button
             onClick={() => setView('list')}
-            className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${view === 'list' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+            className={`px-4 py-2 text-sm font-medium rounded-md ${view === 'list' ? 'bg-white text-gray-900' : 'text-gray-500 hover:text-gray-700'
               }`}
           >
             List View
@@ -129,31 +129,31 @@ export default function ProgramSchedulePage() {
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading sessions…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {actionError && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{actionError}</div>
+        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>
       )}
       {actionSuccess && (
-        <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">{actionSuccess}</div>
+        <div className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{actionSuccess}</div>
       )}
 
       {view === 'calendar' && (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-          <div className="p-4 border-b border-gray-200 flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-gray-900">{currentMonth}</h2>
+        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+          <div className="p-3 border-b border-gray-200 flex items-center justify-between">
+            <h2 className="text-base font-semibold text-gray-900">{currentMonth}</h2>
             <div className="flex gap-2">
-              <button onClick={() => shiftMonth(-1)} aria-label="Previous month" className="p-2 hover:bg-gray-100 rounded-lg"><ChevronLeft className="h-5 w-5 text-gray-500" /></button>
-              <button onClick={() => shiftMonth(1)} aria-label="Next month" className="p-2 hover:bg-gray-100 rounded-lg"><ChevronRight className="h-5 w-5 text-gray-500" /></button>
+              <Button variant="ghost" size="icon" onClick={() => shiftMonth(-1)} aria-label="Previous month"><ChevronLeft /></Button>
+              <Button variant="ghost" size="icon" onClick={() => shiftMonth(1)} aria-label="Next month"><ChevronRight /></Button>
             </div>
           </div>
           <div className="grid grid-cols-7 text-center border-b border-gray-200 bg-gray-50">
@@ -192,23 +192,23 @@ export default function ProgramSchedulePage() {
       )}
 
       {view === 'list' && (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
           <div className="divide-y divide-gray-100">
             {sessions.map(session => (
-              <div key={session.id} className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-2 hover:bg-gray-50 transition-colors">
+              <div key={session.id} className="p-3 flex flex-col md:flex-row md:items-center justify-between gap-2 hover:bg-gray-50 transition-colors">
                 <div className="flex items-start gap-2">
                   <div className={`p-3 rounded-lg ${session.conflict ? 'bg-red-50' : 'bg-purple-50'}`}>
                     {session.conflict ? (
-                      <AlertCircle className="h-6 w-6 text-red-600" />
+                      <AlertCircle className="h-4 w-4 text-red-600" />
                     ) : (
-                      <Calendar className="h-6 w-6 text-purple-600" />
+                      <Calendar className="h-4 w-4 text-purple-600" />
                     )}
                   </div>
                   <div>
                     <h3 className="font-semibold text-gray-900 flex items-center gap-2">
                       {session.title}
                       {session.conflict && (
-                        <span className="px-2 py-0.5 bg-red-100 text-red-700 text-xs rounded-full">Conflict</span>
+                        <span className="px-1.5 py-0.5 bg-red-100 text-red-700 text-xs rounded">Conflict</span>
                       )}
                     </h3>
                     <p className="text-sm text-gray-500 mt-0.5">Trainer: {session.trainer}</p>
@@ -233,12 +233,12 @@ export default function ProgramSchedulePage() {
                     </div>
                     <span className="text-xs text-gray-500">Attendees</span>
                   </div>
-                  <button
+                  <Button
+                    variant="outline"
                     onClick={() => openReschedule(session)}
-                    className="px-4 py-2 border border-gray-200 hover:border-gray-300 text-gray-700 rounded-lg text-sm font-medium transition-colors bg-white"
                   >
                     Reschedule
-                  </button>
+                  </Button>
                 </div>
               </div>
             ))}
@@ -247,9 +247,9 @@ export default function ProgramSchedulePage() {
       )}
 
       {rescheduleId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
-            <h3 className="text-lg font-bold text-gray-900 mb-4">Reschedule Session</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="w-full max-w-md rounded-lg bg-white p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Reschedule Session</h3>
             <div className="space-y-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
@@ -257,7 +257,7 @@ export default function ProgramSchedulePage() {
                   type="date"
                   value={rescheduleForm.startDate}
                   onChange={(e) => setRescheduleForm({ ...rescheduleForm, startDate: e.target.value })}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -266,7 +266,7 @@ export default function ProgramSchedulePage() {
                   type="date"
                   value={rescheduleForm.endDate}
                   onChange={(e) => setRescheduleForm({ ...rescheduleForm, endDate: e.target.value })}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -275,25 +275,24 @@ export default function ProgramSchedulePage() {
                   type="text"
                   value={rescheduleForm.location}
                   onChange={(e) => setRescheduleForm({ ...rescheduleForm, location: e.target.value })}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
-            <div className="mt-5 flex justify-end gap-2">
-              <button
+            <div className="mt-3 flex justify-end gap-2">
+              <Button
+                variant="outline"
                 onClick={() => setRescheduleId(null)}
                 disabled={saving}
-                className="px-4 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleReschedule}
                 disabled={saving}
-                className="px-4 py-2 rounded-lg bg-purple-600 text-sm font-medium text-white hover:bg-purple-700 disabled:opacity-60"
               >
                 {saving ? 'Saving…' : 'Reschedule'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

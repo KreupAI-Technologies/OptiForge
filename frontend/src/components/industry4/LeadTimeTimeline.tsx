@@ -12,11 +12,8 @@ import {
   Calendar,
   TrendingUp,
   TrendingDown,
-  Filter,
   ChevronDown,
   ChevronUp,
-  MapPin,
-  ArrowRight,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -154,13 +151,13 @@ function LeadTimeStatsBar({ orders }: { orders: Order[] }) {
   }, [orders]);
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-5 gap-2 mb-3">
+    <div className="grid grid-cols-2 lg:grid-cols-5 gap-2 mb-2">
       <Card>
-        <CardContent className="pt-4">
+        <CardContent className="pt-3">
           <div className="flex items-center gap-3">
-            <Clock className="w-8 h-8 text-blue-500" />
+            <Clock className="w-5 h-5 text-blue-500" />
             <div>
-              <p className="text-2xl font-bold">{stats.avgLeadTime}</p>
+              <p className="text-xl font-semibold">{stats.avgLeadTime}</p>
               <p className="text-xs text-gray-500">Avg Lead Time (days)</p>
             </div>
           </div>
@@ -168,11 +165,11 @@ function LeadTimeStatsBar({ orders }: { orders: Order[] }) {
       </Card>
 
       <Card>
-        <CardContent className="pt-4">
+        <CardContent className="pt-3">
           <div className="flex items-center gap-3">
-            <Package className="w-8 h-8 text-purple-500" />
+            <Package className="w-5 h-5 text-purple-500" />
             <div>
-              <p className="text-2xl font-bold">{stats.avgActualLeadTime}</p>
+              <p className="text-xl font-semibold">{stats.avgActualLeadTime}</p>
               <p className="text-xs text-gray-500">Actual Avg (days)</p>
             </div>
           </div>
@@ -180,11 +177,11 @@ function LeadTimeStatsBar({ orders }: { orders: Order[] }) {
       </Card>
 
       <Card>
-        <CardContent className="pt-4">
+        <CardContent className="pt-3">
           <div className="flex items-center gap-3">
-            <CheckCircle className="w-8 h-8 text-green-500" />
+            <CheckCircle className="w-5 h-5 text-green-500" />
             <div>
-              <p className="text-2xl font-bold text-green-600">{stats.onTimeRate}{typeof stats.onTimeRate === 'number' ? '%' : ''}</p>
+              <p className="text-xl font-semibold text-green-600">{stats.onTimeRate}{typeof stats.onTimeRate === 'number' ? '%' : ''}</p>
               <p className="text-xs text-gray-500">On-Time Rate</p>
             </div>
           </div>
@@ -192,11 +189,11 @@ function LeadTimeStatsBar({ orders }: { orders: Order[] }) {
       </Card>
 
       <Card>
-        <CardContent className="pt-4">
+        <CardContent className="pt-3">
           <div className="flex items-center gap-3">
-            <AlertTriangle className="w-8 h-8 text-red-500" />
+            <AlertTriangle className="w-5 h-5 text-red-500" />
             <div>
-              <p className="text-2xl font-bold text-red-600">{stats.delayed}</p>
+              <p className="text-xl font-semibold text-red-600">{stats.delayed}</p>
               <p className="text-xs text-gray-500">Delayed Orders</p>
             </div>
           </div>
@@ -204,15 +201,15 @@ function LeadTimeStatsBar({ orders }: { orders: Order[] }) {
       </Card>
 
       <Card>
-        <CardContent className="pt-4">
+        <CardContent className="pt-3">
           <div className="flex items-center gap-3">
             {stats.avgVariance > 0 ? (
-              <TrendingUp className="w-8 h-8 text-red-500" />
+              <TrendingUp className="w-5 h-5 text-red-500" />
             ) : (
-              <TrendingDown className="w-8 h-8 text-green-500" />
+              <TrendingDown className="w-5 h-5 text-green-500" />
             )}
             <div>
-              <p className={`text-2xl font-bold ${stats.avgVariance > 0 ? 'text-red-600' : 'text-green-600'}`}>
+              <p className={`text-xl font-semibold ${stats.avgVariance > 0 ? 'text-red-600' : 'text-green-600'}`}>
                 {stats.avgVariance > 0 ? '+' : ''}{stats.avgVariance}
               </p>
               <p className="text-xs text-gray-500">Avg Variance (days)</p>
@@ -250,7 +247,7 @@ function MilestoneTimeline({
             <div
               key={milestone.id}
               className="flex flex-col items-center cursor-pointer group"
-              style={{ width: `${100 / milestones.length}%` }}
+              style={{ width: `${100 / (milestones.length || 1)}%` }}
               onClick={() => onMilestoneClick?.(milestone)}
             >
               {/* Dot */}
@@ -278,7 +275,7 @@ function MilestoneTimeline({
 
               {/* Tooltip */}
               {milestone.notes && (
-                <div className="absolute top-full mt-8 px-3 py-2 bg-gray-900 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-20">
+                <div className="absolute top-full mt-3 px-3 py-2 bg-gray-900 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-20">
                   {milestone.notes}
                 </div>
               )}
@@ -311,7 +308,7 @@ function OrderCard({
 
   return (
     <Card className={`${order.status === 'delayed' ? 'border-red-300 dark:border-red-700' : ''}`}>
-      <CardContent className="p-4">
+      <CardContent className="p-3">
         {/* Header */}
         <div className="flex items-start justify-between">
           <div className="flex items-start gap-2">
@@ -375,7 +372,7 @@ function OrderCard({
         </div>
 
         {/* Progress Bar */}
-        <div className="mt-4">
+        <div className="mt-3">
           <div className="flex justify-between text-xs text-gray-500 mb-1">
             <span>{order.orderDate}</span>
             <span>{order.expectedDelivery}</span>
@@ -383,10 +380,10 @@ function OrderCard({
           <div className="h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
             {(() => {
               const completed = (order.milestones ?? []).filter(m => m.status === 'completed').length;
-              const progress = (completed / (order.milestones ?? []).length) * 100;
+              const progress = (completed / ((order.milestones ?? []).length || 1)) * 100;
               return (
                 <div
-                  className={`h-full rounded-full transition-all ${
+                  className={`h-full rounded-full ${
                     order.status === 'delayed' ? 'bg-red-500' :
                     order.status === 'delivered' ? 'bg-green-500' : 'bg-blue-500'
                   }`}
@@ -399,7 +396,7 @@ function OrderCard({
 
         {/* Expanded Timeline */}
         {isExpanded && (
-          <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
+          <div className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
             <MilestoneTimeline
               milestones={order.milestones}
               onMilestoneClick={(m) => onMilestoneClick?.(order, m)}
@@ -426,7 +423,7 @@ function GanttView({ orders, onOrderClick }: { orders: Order[]; onOrderClick?: (
   const getPosition = (dateStr: string) => {
     const date = new Date(dateStr);
     const days = Math.ceil((date.getTime() - minDate.getTime()) / (1000 * 60 * 60 * 24));
-    return (days / totalDays) * 100;
+    return (days / (totalDays || 1)) * 100;
   };
 
   const getWidth = (startDate: string, endDate: string) => {
@@ -466,7 +463,7 @@ function GanttView({ orders, onOrderClick }: { orders: Order[]; onOrderClick?: (
             </div>
 
             {/* Order bars */}
-            <div className="space-y-3">
+            <div className="space-y-2">
               {orders.map(order => (
                 <div key={order.id} className="flex items-center">
                   <div className="w-48 flex-shrink-0">
@@ -496,7 +493,7 @@ function GanttView({ orders, onOrderClick }: { orders: Order[]; onOrderClick?: (
                       }`}
                       style={{
                         left: `${getPosition(order.orderDate)}%`,
-                        width: `${getWidth(order.orderDate, order.actualDelivery || order.expectedDelivery) * ((order.milestones ?? []).filter(m => m.status === 'completed').length / (order.milestones ?? []).length)}%`,
+                        width: `${getWidth(order.orderDate, order.actualDelivery || order.expectedDelivery) * ((order.milestones ?? []).filter(m => m.status === 'completed').length / ((order.milestones ?? []).length || 1))}%`,
                       }}
                     />
 
@@ -551,7 +548,7 @@ export function LeadTimeTimeline({
     return (
       <Card>
         <CardContent className="h-[400px] flex items-center justify-center">
-          <Clock className="w-8 h-8 animate-spin text-gray-400" />
+          <Clock className="w-5 h-5 animate-spin text-gray-400" />
         </CardContent>
       </Card>
     );
@@ -563,7 +560,7 @@ export function LeadTimeTimeline({
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <CardTitle className="flex items-center gap-2">
-              <Calendar className="w-5 h-5 text-blue-600" />
+              <Calendar className="w-4 h-4 text-blue-600" />
               Lead Time Tracking
             </CardTitle>
 
@@ -586,7 +583,7 @@ export function LeadTimeTimeline({
               <select
                 value={filterStatus}
                 onChange={e => setFilterStatus(e.target.value as OrderStatus | 'all')}
-                className="px-3 py-1.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-sm"
+                className="h-8 dark:bg-gray-800 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Status</option>
                 <option value="pending">Pending</option>
@@ -600,7 +597,7 @@ export function LeadTimeTimeline({
               <select
                 value={filterPriority}
                 onChange={e => setFilterPriority(e.target.value as Order['priority'] | 'all')}
-                className="px-3 py-1.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-sm"
+                className="h-8 dark:bg-gray-800 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Priorities</option>
                 <option value="critical">Critical</option>

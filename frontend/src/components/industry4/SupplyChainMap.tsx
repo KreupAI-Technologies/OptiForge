@@ -27,7 +27,7 @@ export function SupplyChainMap({ flow, loading = false, currency = 'INR', onSupp
     <Card>
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center gap-2 text-base">
-          <Truck className="w-5 h-5 text-blue-600" />
+          <Truck className="w-4 h-4 text-blue-600" />
           Supply Chain Flow
         </CardTitle>
         <p className="text-xs text-gray-500">
@@ -36,7 +36,7 @@ export function SupplyChainMap({ flow, loading = false, currency = 'INR', onSupp
         </p>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] gap-3 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] gap-2 items-start">
           <div>
             <p className="text-sm font-medium text-gray-700 dark:text-gray-200 mb-2 flex items-center gap-1.5">
               <Package className="w-4 h-4" /> Inbound from suppliers
@@ -50,7 +50,7 @@ export function SupplyChainMap({ flow, loading = false, currency = 'INR', onSupp
                   key={s.vendor}
                   type="button"
                   onClick={() => onSupplierClick?.(s)}
-                  className={`w-full text-left rounded-lg border p-2 text-sm hover:shadow ${s.late ? 'border-red-200 bg-red-50 dark:bg-red-900/20' : 'border-gray-200 dark:border-gray-700'}`}
+                  className={`w-full text-left rounded-lg border p-2 text-sm ${s.late ? 'border-red-200 bg-red-50 dark:bg-red-900/20' : 'border-gray-200 dark:border-gray-700'}`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-medium text-gray-900 dark:text-white">{s.vendor}</span>
@@ -70,13 +70,13 @@ export function SupplyChainMap({ flow, loading = false, currency = 'INR', onSupp
             </div>
           </div>
 
-          <div className="hidden lg:flex flex-col items-center justify-center gap-2 pt-8 text-gray-500">
-            <ArrowRight className="w-5 h-5" />
+          <div className="hidden lg:flex flex-col items-center justify-center gap-2 pt-3 text-gray-500">
+            <ArrowRight className="w-4 h-4" />
             <div className="rounded-lg border border-gray-200 dark:border-gray-700 p-3 text-center">
-              <Factory className="w-6 h-6 mx-auto text-indigo-600" />
+              <Factory className="w-4 h-4 mx-auto text-indigo-600" />
               <p className="text-xs mt-1">Plant</p>
             </div>
-            <ArrowRight className="w-5 h-5" />
+            <ArrowRight className="w-4 h-4" />
           </div>
 
           <div>
@@ -86,7 +86,7 @@ export function SupplyChainMap({ flow, loading = false, currency = 'INR', onSupp
             {(flow.outboundByStatus ?? []).length > 0 && (
               <div className="flex flex-wrap gap-1.5 mb-2">
                 {(flow.outboundByStatus ?? []).map((s) => (
-                  <span key={s.status} className="px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-700 text-xs">
+                  <span key={s.status} className="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-700 text-xs">
                     {s.status}: {s.count}
                   </span>
                 ))}
@@ -101,7 +101,7 @@ export function SupplyChainMap({ flow, loading = false, currency = 'INR', onSupp
                   key={s.id}
                   type="button"
                   onClick={() => onShipmentClick?.(s)}
-                  className={`w-full text-left rounded-lg border p-2 text-sm hover:shadow ${s.late ? 'border-red-200 bg-red-50 dark:bg-red-900/20' : 'border-gray-200 dark:border-gray-700'}`}
+                  className={`w-full text-left rounded-lg border p-2 text-sm ${s.late ? 'border-red-200 bg-red-50 dark:bg-red-900/20' : 'border-gray-200 dark:border-gray-700'}`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-medium text-gray-900 dark:text-white">{s.number}</span>

@@ -1,10 +1,12 @@
 'use client';
 
+import { useNames } from '@/lib/names';
+import { Button } from '@/components/ui/button';
 import { dateText, timeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { crmService } from '@/services/crm.service';
 import { ActivityRecordDialog, type ActivityRecordInput } from '@/components/crm/ActivityRecordDialog';
-import { Phone, Plus, Search, Clock, User, CheckCircle, XCircle, PhoneMissed, PhoneIncoming, PhoneOutgoing, BarChart3, TrendingUp, Calendar, Edit, Trash2, Eye, FileText } from 'lucide-react';
+import { Phone, Plus, Search, Clock, User, CheckCircle, PhoneMissed, PhoneIncoming, PhoneOutgoing, BarChart3, TrendingUp, Calendar, Edit, Trash2, Eye, FileText } from 'lucide-react';
 
 interface Call {
   id: string;
@@ -26,6 +28,7 @@ interface Call {
 }
 
 export default function CallsPage() {
+  const nameOf = useNames('crm');
   const [calls, setCalls] = useState<Call[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -178,17 +181,16 @@ export default function CallsPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
-      {error && (<div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>)}
-      <div className="flex items-center justify-end gap-3 mb-3">
+    <div className="p-3">
+      {error && (<div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>)}
+      <div className="flex items-center justify-end gap-3 mb-2">
         {loading && <span className="text-sm text-gray-500">Loading…</span>}
-        <button
+        <Button
           onClick={() => setDialog({ mode: 'create' })}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
         >
-          <Plus className="w-4 h-4" />
+          <Plus />
           Log Call
-        </button>
+        </Button>
       </div>
       {dialog && (
         <ActivityRecordDialog
@@ -199,63 +201,63 @@ export default function CallsPage() {
           onSave={saveRecord}
         />
       )}
-      <div className="mb-8">
+      <div className="mb-3">
         {/* Statistics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-7 gap-3 mb-8">
-          <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-3 text-white">
+        <div className="grid grid-cols-1 md:grid-cols-7 gap-2 mb-2">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Phone className="w-8 h-8 opacity-80" />
+              <Phone className="w-5 h-5" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.total}</div>
-            <div className="text-blue-100">Total Calls</div>
+            <div className="text-xl font-semibold mb-1">{stats.total}</div>
+            <div className="text-gray-600">Total Calls</div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <CheckCircle className="w-8 h-8 opacity-80" />
+              <CheckCircle className="w-5 h-5" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.completed}</div>
-            <div className="text-green-100">Completed</div>
+            <div className="text-xl font-semibold mb-1">{stats.completed}</div>
+            <div className="text-gray-600">Completed</div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Calendar className="w-8 h-8 opacity-80" />
+              <Calendar className="w-5 h-5" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.scheduled}</div>
-            <div className="text-purple-100">Scheduled</div>
+            <div className="text-xl font-semibold mb-1">{stats.scheduled}</div>
+            <div className="text-gray-600">Scheduled</div>
           </div>
 
-          <div className="bg-gradient-to-br from-red-500 to-red-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <PhoneMissed className="w-8 h-8 opacity-80" />
+              <PhoneMissed className="w-5 h-5" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.missed}</div>
-            <div className="text-red-100">Missed</div>
+            <div className="text-xl font-semibold mb-1">{stats.missed}</div>
+            <div className="text-gray-600">Missed</div>
           </div>
 
-          <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Clock className="w-8 h-8 opacity-80" />
+              <Clock className="w-5 h-5" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.totalMinutes}m</div>
-            <div className="text-orange-100">Total Minutes</div>
+            <div className="text-xl font-semibold mb-1">{stats.totalMinutes}m</div>
+            <div className="text-gray-600">Total Minutes</div>
           </div>
 
-          <div className="bg-gradient-to-br from-teal-500 to-teal-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <TrendingUp className="w-8 h-8 opacity-80" />
+              <TrendingUp className="w-5 h-5" />
             </div>
-            <div className="text-3xl font-bold mb-1">{Number(stats.avgDuration ?? 0).toFixed(0)}m</div>
-            <div className="text-teal-100">Avg Duration</div>
+            <div className="text-xl font-semibold mb-1">{Number(stats.avgDuration ?? 0).toFixed(0)}m</div>
+            <div className="text-gray-600">Avg Duration</div>
           </div>
 
-          <div className="bg-gradient-to-br from-pink-500 to-pink-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <BarChart3 className="w-8 h-8 opacity-80" />
+              <BarChart3 className="w-5 h-5" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.positiveOutcome}</div>
-            <div className="text-pink-100">Positive</div>
+            <div className="text-xl font-semibold mb-1">{stats.positiveOutcome}</div>
+            <div className="text-gray-600">Positive</div>
           </div>
         </div>
 
@@ -264,13 +266,13 @@ export default function CallsPage() {
           <div className="flex flex-wrap gap-2">
             <div className="flex-1 min-w-[300px]">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <input
                   type="text"
                   placeholder="Search calls..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -279,7 +281,7 @@ export default function CallsPage() {
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value as any)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Status</option>
                 <option value="completed">Completed</option>
@@ -290,7 +292,7 @@ export default function CallsPage() {
               <select
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value as any)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Directions</option>
                 <option value="outbound">Outbound</option>
@@ -301,7 +303,7 @@ export default function CallsPage() {
               <select
                 value={filterCallType}
                 onChange={(e) => setFilterCallType(e.target.value as any)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Types</option>
                 <option value="discovery">Discovery</option>
@@ -315,7 +317,7 @@ export default function CallsPage() {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="date">Sort by Date</option>
                 <option value="duration">Sort by Duration</option>
@@ -329,12 +331,12 @@ export default function CallsPage() {
       {/* Calls List */}
       <div className="space-y-2">
         {filteredCalls.map((call) => (
-          <div key={call.id} className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg transition-shadow">
+          <div key={call.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
-                  <h3 className="text-xl font-semibold text-gray-900">{call.subject}</h3>
-                  <span className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(call.status)}`}>
+                  <h3 className="text-sm font-semibold text-gray-900">{call.subject}</h3>
+                  <span className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(call.status)}`}>
                     {getTypeIcon(call.type)}
                     {call.type} - {call.status}
                   </span>
@@ -347,7 +349,7 @@ export default function CallsPage() {
                     </span>
                   )}
                 </div>
-                <p className="text-gray-600 text-sm mb-3">{call.description}</p>
+                <p className="text-gray-600 text-sm mb-2">{call.description}</p>
 
                 {/* Call Details Grid */}
                 <div className="grid grid-cols-4 gap-2 mb-2">
@@ -387,14 +389,14 @@ export default function CallsPage() {
 
                   <div>
                     <div className="text-gray-600 text-sm mb-1">Related To</div>
-                    <div className="font-medium text-gray-900">{call.relatedTo}</div>
+                    <div className="font-medium text-gray-900">{nameOf(call.relatedTo)}</div>
                     <div className="text-xs text-gray-500">{call.relatedType}</div>
                   </div>
                 </div>
 
                 {/* Next Steps */}
                 {call.nextSteps && (call.nextSteps ?? []).length > 0 && (
-                  <div className="mb-3">
+                  <div className="mb-2">
                     <div className="text-sm font-medium text-gray-700 mb-1">Next Steps:</div>
                     <ul className="list-disc list-inside text-sm text-gray-600 space-y-1">
                       {(call.nextSteps ?? []).map((step, index) => (
@@ -406,7 +408,7 @@ export default function CallsPage() {
 
                 {/* Notes */}
                 {call.notes && (
-                  <div className="mb-3 p-3 bg-gray-50 rounded">
+                  <div className="mb-2 p-3 bg-gray-50 rounded">
                     <div className="text-sm font-medium text-gray-700 mb-1 flex items-center gap-1">
                       <FileText className="w-4 h-4" />
                       Notes:
@@ -428,27 +430,30 @@ export default function CallsPage() {
               </div>
 
               <div className="flex gap-2 ml-4">
-                <button
-                  className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+                <Button
+                  variant="ghost"
+                  size="icon"
                   aria-label="View"
                  onClick={() => setDialog({ mode: 'view', id: call.id })}
                 >
-                  <Eye className="w-4 h-4 text-gray-600" />
-                </button>
-                <button
-                  className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+                  <Eye />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
                   aria-label="Edit"
                  onClick={() => setDialog({ mode: 'edit', id: call.id })}
                 >
-                  <Edit className="w-4 h-4 text-gray-600" />
-                </button>
-                <button
-                  className="p-2 border border-red-300 rounded-lg hover:bg-red-50"
+                  <Edit />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
                   aria-label="Delete"
                  onClick={() => deleteRecord(call.id, call.subject)} disabled={busyId === call.id}
                 >
-                  <Trash2 className="w-4 h-4 text-red-600" />
-                </button>
+                  <Trash2 />
+                </Button>
               </div>
             </div>
           </div>
@@ -456,9 +461,9 @@ export default function CallsPage() {
       </div>
 
       {filteredCalls.length === 0 && (
-        <div className="text-center py-12">
-          <Phone className="w-16 h-16 text-gray-400 mb-2" />
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No calls found</h3>
+        <div className="text-center py-6">
+          <Phone className="w-5 h-5 text-gray-400 mb-2" />
+          <h3 className="text-sm font-medium text-gray-900 mb-2">No calls found</h3>
           <p className="text-gray-600">Try adjusting your search or filters</p>
         </div>
       )}

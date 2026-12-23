@@ -1,23 +1,11 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useCallback } from 'react';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
-import { exportToCsv } from '@/lib/export';
 import { useRouter } from 'next/navigation';
-import {
-  ArrowLeft,
-  Package,
-  Search,
-  Filter,
-  Plus,
-  AlertTriangle,
-  CheckCircle,
-  TrendingUp,
-  Download,
-  Edit,
-  ShoppingCart,
-  Eye
-} from 'lucide-react';
+import { ArrowLeft, Package, Search, Filter, Plus, AlertTriangle, CheckCircle, TrendingUp, Edit, ShoppingCart, Eye } from 'lucide-react';
 
 interface SparePart {
   id: string;
@@ -117,17 +105,6 @@ export default function SparePartsPage() {
     }
   };
 
-  const getCategoryIcon = (category: string) => {
-    switch (category) {
-      case 'electrical': return '⚡';
-      case 'mechanical': return '⚙️';
-      case 'hydraulic': return '💧';
-      case 'pneumatic': return '💨';
-      case 'electronics': return '🔌';
-      case 'consumables': return '📦';
-      default: return '🔧';
-    }
-  };
 
   const handleViewPart = (part: SparePart) => {
     setSelectedPart(part);
@@ -180,26 +157,6 @@ export default function SparePartsPage() {
     }
   };
 
-  const handleExport = () => {
-    exportToCsv(
-      `spare-parts-${new Date().toISOString().slice(0, 10)}`,
-      filteredParts,
-      [
-        { key: 'partNumber', label: 'Part Number' },
-        { key: 'partName', label: 'Part Name' },
-        { key: 'category', label: 'Category' },
-        { key: 'quantityInStock', label: 'Stock' },
-        { key: 'minimumStock', label: 'Min Stock' },
-        { key: 'reorderPoint', label: 'Reorder Point' },
-        { key: 'unit', label: 'Unit' },
-        { key: 'unitCost', label: 'Unit Cost' },
-        { key: 'location', label: 'Location' },
-        { key: 'supplier', label: 'Supplier' },
-        { key: 'leadTime', label: 'Lead Time (days)' },
-        { key: 'status', label: 'Status' },
-      ],
-    );
-  };
 
   const handleAddNew = () => {
     setEditingPart(null);
@@ -241,98 +198,91 @@ export default function SparePartsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2">
+    <div className="p-3">
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading spare parts…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertTriangle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {actionError && !showAddModal && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertTriangle className="h-4 w-4" />
           {actionError}
         </div>
       )}
       {actionSuccess && !showAddModal && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">
           {actionSuccess}
         </div>
       )}
       {/* Header */}
-      <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div className="mb-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Spare Parts Inventory</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Spare Parts Inventory</h1>
             <p className="text-sm text-gray-500 mt-1">Manage maintenance spare parts and consumables</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button
-            onClick={handleExport}
-            className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
-          >
-            <Download className="w-4 h-4" />
-            Export
-          </button>
-          <button
+          <Button
             onClick={handleAddNew}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
-            <Plus className="w-4 h-4" />
+            <Plus />
             Add Part
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
         <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Parts</p>
-              <p className="text-2xl font-bold text-gray-900">{totalParts}</p>
+              <p className="text-xl font-semibold text-gray-900">{totalParts}</p>
             </div>
-            <Package className="w-8 h-8 text-blue-600" />
+            <Package className="w-5 h-5 text-blue-600" />
           </div>
         </div>
         <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Critical/Out of Stock</p>
-              <p className="text-2xl font-bold text-red-600">{criticalStock}</p>
+              <p className="text-xl font-semibold text-red-600">{criticalStock}</p>
             </div>
-            <AlertTriangle className="w-8 h-8 text-red-600" />
+            <AlertTriangle className="w-5 h-5 text-red-600" />
           </div>
         </div>
         <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Low Stock</p>
-              <p className="text-2xl font-bold text-yellow-600">{lowStock}</p>
+              <p className="text-xl font-semibold text-yellow-600">{lowStock}</p>
             </div>
-            <TrendingUp className="w-8 h-8 text-yellow-600" />
+            <TrendingUp className="w-5 h-5 text-yellow-600" />
           </div>
         </div>
         <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Value</p>
-              <p className="text-2xl font-bold text-green-600">₹{(totalValue / 1000).toFixed(0)}K</p>
+              <p className="text-xl font-semibold text-green-600">₹{(totalValue / 1000).toFixed(0)}K</p>
             </div>
-            <CheckCircle className="w-8 h-8 text-green-600" />
+            <CheckCircle className="w-5 h-5 text-green-600" />
           </div>
         </div>
       </div>
@@ -341,21 +291,21 @@ export default function SparePartsPage() {
       <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search parts, equipment, supplier..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <div className="relative">
-            <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <select
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none"
+              className="h-8 w-full pl-8 appearance-none rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Categories</option>
               <option value="electrical">Electrical</option>
@@ -367,11 +317,11 @@ export default function SparePartsPage() {
             </select>
           </div>
           <div className="relative">
-            <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none"
+              className="h-8 w-full pl-8 appearance-none rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Status</option>
               <option value="adequate">Adequate</option>
@@ -386,39 +336,39 @@ export default function SparePartsPage() {
       {/* Parts Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Part Number</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Part Name</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Category</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Stock</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Min/Reorder</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Unit Cost</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Total Value</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Location</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Supplier</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Lead Time</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                <th>Part Number</th>
+                <th>Part Name</th>
+                <th>Category</th>
+                <th>Stock</th>
+                <th>Min/Reorder</th>
+                <th>Unit Cost</th>
+                <th>Total Value</th>
+                <th>Location</th>
+                <th>Supplier</th>
+                <th>Lead Time</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody>
               {filteredParts.map((part) => (
-                <tr key={part.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className="text-sm font-medium text-gray-900">{part.partNumber}</span>
+                <tr key={part.id}>
+                  <td>
+                    <span className="font-medium text-gray-900">{part.partNumber}</span>
                   </td>
-                  <td className="px-3 py-2">
-                    <span className="text-sm text-gray-900">{part.partName}</span>
+                  <td>
+                    <span className="text-gray-900">{part.partName}</span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className="text-sm text-gray-900">
-                      {getCategoryIcon(part.category)} {part.category}
+                  <td>
+                    <span className="text-gray-900">
+                      {part.category}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`text-sm font-semibold ${
+                  <td>
+                    <span className={`font-semibold ${
                       part.quantityInStock === 0 ? 'text-red-600' :
                       part.quantityInStock < part.reorderPoint ? 'text-orange-600' :
                       'text-gray-900'
@@ -426,48 +376,48 @@ export default function SparePartsPage() {
                       {part.quantityInStock} {part.unit}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className="text-sm text-gray-600">
+                  <td>
+                    <span className="text-gray-600">
                       {part.minimumStock} / {part.reorderPoint}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className="text-sm text-gray-900">₹{(part.unitCost ?? 0).toLocaleString()}</span>
+                  <td>
+                    <span className="text-gray-900">₹{(part.unitCost ?? 0).toLocaleString()}</span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className="text-sm font-semibold text-gray-900">
+                  <td>
+                    <span className="font-semibold text-gray-900">
                       ₹{(part.quantityInStock * part.unitCost).toLocaleString()}
                     </span>
                   </td>
-                  <td className="px-3 py-2">
-                    <span className="text-sm text-gray-600">{part.location}</span>
+                  <td>
+                    <span className="text-gray-600">{part.location}</span>
                   </td>
-                  <td className="px-3 py-2">
-                    <span className="text-sm text-gray-900">{part.supplier}</span>
+                  <td>
+                    <span className="text-gray-900">{part.supplier}</span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className="text-sm text-gray-600">{part.leadTime} days</span>
+                  <td>
+                    <span className="text-gray-600">{part.leadTime} days</span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(part.status)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 text-xs font-medium rounded ${getStatusColor(part.status)}`}>
                       {part.status}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => handleViewPart(part)}
                         className="text-blue-600 hover:text-blue-900"
                         title="View Details"
                       >
-                        <Eye className="w-5 h-5" />
+                        <Eye className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => handleEditPart(part)}
                         className="text-yellow-600 hover:text-yellow-900"
                         title="Edit Part"
                       >
-                        <Edit className="w-5 h-5" />
+                        <Edit className="w-4 h-4" />
                       </button>
                       {(part.status === 'low' || part.status === 'critical' || part.status === 'out-of-stock') && (
                         <button
@@ -476,7 +426,7 @@ export default function SparePartsPage() {
                           className="text-green-600 hover:text-green-900 disabled:opacity-50"
                           title="Create Purchase Requisition"
                         >
-                          <ShoppingCart className="w-5 h-5" />
+                          <ShoppingCart className="w-4 h-4" />
                         </button>
                       )}
                     </div>
@@ -484,16 +434,16 @@ export default function SparePartsPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* View Part Modal */}
       {selectedPart && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
           <div className="bg-white rounded-lg p-3 w-full max-w-3xl max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-start mb-2">
-              <h2 className="text-xl font-bold text-gray-900">Spare Part Details - {selectedPart.partNumber}</h2>
+              <h2 className="text-base font-semibold text-gray-900">Spare Part Details - {selectedPart.partNumber}</h2>
               <button
                 onClick={() => setSelectedPart(null)}
                 className="text-gray-400 hover:text-gray-600"
@@ -513,11 +463,11 @@ export default function SparePartsPage() {
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-700">Category</label>
-                  <p className="text-gray-900 capitalize">{getCategoryIcon(selectedPart.category)} {selectedPart.category}</p>
+                  <p className="text-gray-900 capitalize">{selectedPart.category}</p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-700">Status</label>
-                  <span className={`inline-block px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(selectedPart.status)}`}>
+                  <span className={`inline-block px-1.5 py-0.5 text-xs font-medium rounded ${getStatusColor(selectedPart.status)}`}>
                     {selectedPart.status}
                   </span>
                 </div>
@@ -573,25 +523,24 @@ export default function SparePartsPage() {
                 </div>
               </div>
             </div>
-            <div className="mt-6 flex justify-end gap-2">
-              <button
+            <div className="mt-3 flex justify-end gap-2">
+              <Button
+                variant="outline"
                 onClick={() => setSelectedPart(null)}
-                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
               >
                 Close
-              </button>
+              </Button>
               {(selectedPart.status === 'low' || selectedPart.status === 'critical' || selectedPart.status === 'out-of-stock') && (
-                <button
+                <Button
                   onClick={() => {
                     const p = selectedPart;
                     setSelectedPart(null);
                     handleOrderPart(p);
                   }}
                   disabled={orderingId === selectedPart.id}
-                  className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
                 >
                   Create Purchase Requisition
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -600,9 +549,9 @@ export default function SparePartsPage() {
 
       {/* Add / Edit Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
           <div className="bg-white rounded-lg p-3 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <h2 className="text-xl font-bold text-gray-900 mb-2">
+            <h2 className="text-base font-semibold text-gray-900 mb-2">
               {editingPart ? `Edit Spare Part ${editingPart.partNumber}` : 'Add New Spare Part'}
             </h2>
             {actionError && (
@@ -615,19 +564,19 @@ export default function SparePartsPage() {
                 <label className="text-sm font-medium text-gray-700">Part Number</label>
                 <input type="text" value={form.partNumber}
                   onChange={(e) => setForm({ ...form, partNumber: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg" />
+                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-700">Part Name</label>
                 <input type="text" value={form.partName}
                   onChange={(e) => setForm({ ...form, partName: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg" />
+                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-700">Category</label>
                 <select value={form.category}
                   onChange={(e) => setForm({ ...form, category: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg">
+                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm">
                   <option value="electrical">Electrical</option>
                   <option value="mechanical">Mechanical</option>
                   <option value="hydraulic">Hydraulic</option>
@@ -640,55 +589,55 @@ export default function SparePartsPage() {
                 <label className="text-sm font-medium text-gray-700">Unit</label>
                 <input type="text" value={form.unit}
                   onChange={(e) => setForm({ ...form, unit: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg" />
+                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-700">Quantity in Stock</label>
                 <input type="number" min={0} value={form.quantityInStock}
                   onChange={(e) => setForm({ ...form, quantityInStock: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg" />
+                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-700">Minimum Stock</label>
                 <input type="number" min={0} value={form.minimumStock}
                   onChange={(e) => setForm({ ...form, minimumStock: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg" />
+                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-700">Reorder Point</label>
                 <input type="number" min={0} value={form.reorderPoint}
                   onChange={(e) => setForm({ ...form, reorderPoint: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg" />
+                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-700">Unit Cost</label>
                 <input type="number" min={0} value={form.unitCost}
                   onChange={(e) => setForm({ ...form, unitCost: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg" />
+                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-700">Location</label>
                 <input type="text" value={form.location}
                   onChange={(e) => setForm({ ...form, location: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg" />
+                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-700">Supplier</label>
                 <input type="text" value={form.supplier}
                   onChange={(e) => setForm({ ...form, supplier: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg" />
+                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-700">Lead Time (days)</label>
                 <input type="number" min={0} value={form.leadTime}
                   onChange={(e) => setForm({ ...form, leadTime: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg" />
+                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-700">Status</label>
                 <select value={form.status}
                   onChange={(e) => setForm({ ...form, status: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg">
+                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm">
                   <option value="adequate">Adequate</option>
                   <option value="low">Low</option>
                   <option value="critical">Critical</option>
@@ -697,20 +646,19 @@ export default function SparePartsPage() {
               </div>
             </div>
             <div className="flex justify-end gap-2">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => { setShowAddModal(false); setEditingPart(null); setActionError(null); }}
                 disabled={submitting}
-                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 disabled:opacity-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSubmitPart}
                 disabled={submitting}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
               >
                 {submitting ? 'Saving…' : editingPart ? 'Save Changes' : 'Add Part'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

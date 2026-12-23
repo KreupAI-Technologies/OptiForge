@@ -1,57 +1,13 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { exportToCsv } from '@/lib/export';
 import { procurementVendorScorecardService } from '@/services/procurement-vendor-scorecard.service';
 import { procurementPagesService } from '@/services/procurement-pages.service';
-import {
-  Building2,
-  TrendingUp,
-  TrendingDown,
-  Star,
-  Award,
-  AlertTriangle,
-  CheckCircle,
-  XCircle,
-  Clock,
-  DollarSign,
-  Package,
-  FileText,
-  Users,
-  Calendar,
-  BarChart3,
-  PieChart,
-  Activity,
-  Filter,
-  Download,
-  Upload,
-  Plus,
-  Search,
-  Eye,
-  Edit,
-  Trash2,
-  MoreVertical,
-  RefreshCw,
-  Target,
-  Zap,
-  Shield,
-  AlertCircle,
-  ThumbsUp,
-  ThumbsDown,
-  TrendingDown as Down,
-  ArrowUpRight,
-  ArrowDownRight,
-  Percent,
-  Timer,
-  ShoppingCart,
-  Truck,
-  FileCheck,
-  XOctagon,
-  MinusCircle,
-  CheckSquare
-} from 'lucide-react';
+import { Building2, Star, AlertTriangle, DollarSign, Package, Users, BarChart3, Activity, Plus, Search, Eye, Edit, Target, AlertCircle, ThumbsUp, ThumbsDown, ShoppingCart, FileCheck, CheckSquare } from 'lucide-react';
 
 // TypeScript Interfaces
 interface VendorPerformance {
@@ -331,42 +287,34 @@ const VendorManagementDashboard = () => {
     <div className="min-h-screen bg-gray-50 p-3">
       <div className="w-full">
         {loadError && (
-          <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{loadError}</div>
+          <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>
         )}
         {/* Header */}
         <div className="mb-3">
           <div className="flex items-center justify-between mb-2">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Vendor Management</h1>
-              <p className="text-sm text-gray-600 mt-1">Comprehensive vendor analytics and performance tracking</p>
+              <h1 className="text-xl font-semibold text-gray-900">Vendor Management</h1>
+              <p className="text-sm text-gray-600 mt-1">Vendor analytics and performance tracking</p>
             </div>
             <div className="flex items-center gap-3">
-              <button
-                onClick={() => exportToCsv('vendor-management', filteredVendors as unknown as Record<string, unknown>[])}
-                className="flex items-center gap-2 px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
-              >
-                <Download className="w-4 h-4" />
-                Export
-              </button>
-              <button
+              <Button
                 onClick={() => router.push('/procurement/vendors/add')}
-                className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
               >
-                <Plus className="w-4 h-4" />
+                <Plus />
                 Add Vendor
-              </button>
+              </Button>
             </div>
           </div>
 
           {/* Filters */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="grid grid-cols-5 gap-2">
               <div>
                 <label className="block text-xs font-medium text-gray-700 mb-1">Date Range</label>
                 <select
                   value={dateRange}
                   onChange={(e) => setDateRange(e.target.value as any)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="7d">Last 7 Days</option>
                   <option value="1m">Last Month</option>
@@ -380,7 +328,7 @@ const VendorManagementDashboard = () => {
                 <select
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Categories</option>
                   <option value="Raw Materials">Raw Materials</option>
@@ -397,7 +345,7 @@ const VendorManagementDashboard = () => {
                 <select
                   value={ratingFilter}
                   onChange={(e) => setRatingFilter(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Ratings</option>
                   <option value="A">Grade A</option>
@@ -411,7 +359,7 @@ const VendorManagementDashboard = () => {
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Status</option>
                   <option value="active">Active</option>
@@ -429,7 +377,7 @@ const VendorManagementDashboard = () => {
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder="Search vendors..."
-                    className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -438,51 +386,51 @@ const VendorManagementDashboard = () => {
         </div>
 
         {/* Quick Stats Cards */}
-        <div className="grid grid-cols-4 gap-3 mb-3">
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-            <div className="flex items-center justify-between mb-3">
-              <div className="p-3 bg-blue-100 rounded-lg">
-                <Building2 className="w-6 h-6 text-blue-600" />
+        <div className="grid grid-cols-4 gap-2 mb-2">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex-shrink-0 text-gray-400">
+                <Building2 className="h-4 w-4" />
               </div>
             </div>
-            <h3 className="text-2xl font-bold text-gray-900">{metrics.activeVendors}</h3>
+            <h3 className="text-sm font-semibold text-gray-900">{metrics.activeVendors}</h3>
             <p className="text-sm text-gray-600 mt-1">Active Vendors</p>
             <p className="text-xs text-gray-500 mt-2">
               Out of {metrics.totalVendors} total · {metrics.blocked} blocked
             </p>
           </div>
 
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-            <div className="flex items-center justify-between mb-3">
-              <div className="p-3 bg-green-100 rounded-lg">
-                <Plus className="w-6 h-6 text-green-600" />
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex-shrink-0 text-gray-400">
+                <Plus className="h-4 w-4" />
               </div>
             </div>
-            <h3 className="text-2xl font-bold text-gray-900">{metrics.newThisMonth}</h3>
+            <h3 className="text-sm font-semibold text-gray-900">{metrics.newThisMonth}</h3>
             <p className="text-sm text-gray-600 mt-1">New This Month</p>
             <p className="text-xs text-gray-500 mt-2">{metrics.inOnboarding} still in onboarding</p>
           </div>
 
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-            <div className="flex items-center justify-between mb-3">
-              <div className="p-3 bg-yellow-100 rounded-lg">
-                <Star className="w-6 h-6 text-yellow-600" />
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex-shrink-0 text-gray-400">
+                <Star className="h-4 w-4" />
               </div>
             </div>
-            <h3 className="text-2xl font-bold text-gray-900">
+            <h3 className="text-sm font-semibold text-gray-900">
               {metrics.averageScore === null ? '—' : `${metrics.averageScore}/100`}
             </h3>
             <p className="text-sm text-gray-600 mt-1">Avg Evaluation Score</p>
             <p className="text-xs text-gray-500 mt-2">Latest evaluation of {metrics.evaluatedVendors} vendors</p>
           </div>
 
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-            <div className="flex items-center justify-between mb-3">
-              <div className="p-3 bg-purple-100 rounded-lg">
-                <DollarSign className="w-6 h-6 text-purple-600" />
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex-shrink-0 text-gray-400">
+                <DollarSign className="h-4 w-4" />
               </div>
             </div>
-            <h3 className="text-2xl font-bold text-gray-900">
+            <h3 className="text-sm font-semibold text-gray-900">
               {new Intl.NumberFormat('en-IN', { notation: 'compact', minimumFractionDigits: 0, maximumFractionDigits: 1 }).format(metrics.spendYtd)}
             </h3>
             <p className="text-sm text-gray-600 mt-1">Committed Spend (YTD)</p>
@@ -491,14 +439,13 @@ const VendorManagementDashboard = () => {
         </div>
 
         {/* Charts Row */}
-        <div className="grid grid-cols-2 gap-3 mb-3">
+        <div className="grid grid-cols-2 gap-2 mb-2">
           {/* Top 10 Vendors by Spend */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <BarChart3 className="w-5 h-5 text-blue-600" />
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Top 10 Vendors by Spend (YTD)
             </h3>
-            <div className="space-y-3">
+            <div className="space-y-2">
               {topVendorsBySpend.map((vendor, index) => {
                 const maxSpend = topVendorsBySpend[0].ytd_spend;
                 const percentage = (vendor.ytd_spend / maxSpend) * 100;
@@ -511,13 +458,13 @@ const VendorManagementDashboard = () => {
                           {vendor.vendor_name}
                         </span>
                       </div>
-                      <span className="text-sm font-bold text-gray-900">
+                      <span className="text-sm font-semibold text-gray-900">
                         {((Number(vendor.ytd_spend) || 0) / 1000000).toFixed(1)}M
                       </span>
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-2">
                       <div
-                        className="bg-gradient-to-r from-blue-500 to-blue-600 h-2 rounded-full transition-all"
+                        className="bg-primary-600 h-2 rounded-full"
                         style={{ width: `${percentage}%` }}
                       ></div>
                     </div>
@@ -528,15 +475,14 @@ const VendorManagementDashboard = () => {
           </div>
 
           {/* Vendor Rating Distribution */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <PieChart className="w-5 h-5 text-green-600" />
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Vendor Rating Distribution
             </h3>
             <div className="space-y-2">
-              <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg border border-green-200">
+              <div className="flex items-center justify-between rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center text-white font-bold text-lg">
+                  <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center text-white font-semibold text-base">
                     A
                   </div>
                   <div>
@@ -545,16 +491,16 @@ const VendorManagementDashboard = () => {
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="text-2xl font-bold text-gray-900">{vendorsByGrade.A}</p>
+                  <p className="text-xl font-semibold text-gray-900">{vendorsByGrade.A}</p>
                   <p className="text-xs text-gray-500">
                     {percentText(vendorsByGrade.A, vendors.length, 0)}%
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg border border-blue-200">
+              <div className="flex items-center justify-between rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold text-lg">
+                  <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center text-white font-semibold text-base">
                     B
                   </div>
                   <div>
@@ -563,16 +509,16 @@ const VendorManagementDashboard = () => {
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="text-2xl font-bold text-gray-900">{vendorsByGrade.B}</p>
+                  <p className="text-xl font-semibold text-gray-900">{vendorsByGrade.B}</p>
                   <p className="text-xs text-gray-500">
                     {percentText(vendorsByGrade.B, vendors.length, 0)}%
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between p-3 bg-yellow-50 rounded-lg border border-yellow-200">
+              <div className="flex items-center justify-between rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-yellow-500 rounded-full flex items-center justify-center text-white font-bold text-lg">
+                  <div className="w-12 h-12 bg-yellow-500 rounded-full flex items-center justify-center text-white font-semibold text-base">
                     C
                   </div>
                   <div>
@@ -581,16 +527,16 @@ const VendorManagementDashboard = () => {
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="text-2xl font-bold text-gray-900">{vendorsByGrade.C}</p>
+                  <p className="text-xl font-semibold text-gray-900">{vendorsByGrade.C}</p>
                   <p className="text-xs text-gray-500">
                     {percentText(vendorsByGrade.C, vendors.length, 0)}%
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between p-3 bg-red-50 rounded-lg border border-red-200">
+              <div className="flex items-center justify-between rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-red-500 rounded-full flex items-center justify-center text-white font-bold text-lg">
+                  <div className="w-12 h-12 bg-red-500 rounded-full flex items-center justify-center text-white font-semibold text-base">
                     D
                   </div>
                   <div>
@@ -599,7 +545,7 @@ const VendorManagementDashboard = () => {
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="text-2xl font-bold text-gray-900">{vendorsByGrade.D}</p>
+                  <p className="text-xl font-semibold text-gray-900">{vendorsByGrade.D}</p>
                   <p className="text-xs text-gray-500">
                     {vendorsByGrade.D > 0 ? percentText(vendorsByGrade.D, vendors.length, 0) : '0'}%
                   </p>
@@ -610,18 +556,18 @@ const VendorManagementDashboard = () => {
         </div>
 
         {/* Performance Trends & Risk Matrix */}
-        <div className="grid grid-cols-3 gap-3 mb-3">
+        <div className="grid grid-cols-3 gap-2 mb-2">
           {/* Vendor Risk Matrix */}
-          <div className="col-span-2 bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5 text-orange-600" />
+          <div className="col-span-2 bg-white rounded-lg border border-gray-200 p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-orange-600" />
               Vendor Risk Matrix
             </h3>
-            <div className="space-y-3">
+            <div className="space-y-2">
               {riskVendors.map((vendor, index) => (
                 <div
                   key={index}
-                  className={`p-4 rounded-lg border ${vendor.risk_level === 'high' ? 'bg-red-50 border-red-200' :
+                  className={`p-3 rounded-lg border ${vendor.risk_level === 'high' ? 'bg-red-50 border-red-200' :
                       vendor.risk_level === 'medium' ? 'bg-yellow-50 border-yellow-200' :
                         'bg-green-50 border-green-200'
                     }`}
@@ -629,13 +575,13 @@ const VendorManagementDashboard = () => {
                   <div className="flex items-start justify-between mb-2">
                     <div>
                       <h4 className="text-sm font-semibold text-gray-900">{vendor.vendor_name}</h4>
-                      <span className={`inline-block px-2 py-0.5 text-xs font-medium rounded-full mt-1 ${getRiskColor(vendor.risk_level)}`}>
+                      <span className={`inline-block px-1.5 py-0.5 text-xs font-medium rounded mt-1 ${getRiskColor(vendor.risk_level)}`}>
                         {(vendor.risk_level ?? '').toUpperCase()} RISK
                       </span>
                     </div>
                     <div className="text-right">
                       <p className="text-xs text-gray-600">Evaluation</p>
-                      <p className="text-lg font-bold text-red-600">{vendor.evaluation_score === null ? '—' : vendor.evaluation_score}</p>
+                      <p className="text-base font-semibold text-red-600">{vendor.evaluation_score === null ? '—' : vendor.evaluation_score}</p>
                     </div>
                   </div>
                   <div className="space-y-1 mb-2">
@@ -658,12 +604,11 @@ const VendorManagementDashboard = () => {
           </div>
 
           {/* Recent Activities */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Activity className="w-5 h-5 text-indigo-600" />
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Recent Activities
             </h3>
-            <div className="space-y-3">
+            <div className="space-y-2">
               {activities.map((activity) => (
                 <div key={activity.id} className="flex items-start gap-3 pb-3 border-b border-gray-100 last:border-0">
                   <div className={`p-2 rounded-lg ${getActivityColor(activity.status)}`}>
@@ -681,9 +626,8 @@ const VendorManagementDashboard = () => {
         </div>
 
         {/* Pending Actions */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-            <Clock className="w-5 h-5 text-purple-600" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
+          <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
             Pending Actions ({pendingActions.length})
           </h3>
           <div className="space-y-2">
@@ -709,7 +653,7 @@ const VendorManagementDashboard = () => {
                     <p className="text-xs text-gray-500">Due Date</p>
                     <p className="text-sm font-medium text-gray-900">{action.due_date || '—'}</p>
                   </div>
-                  <span className={`px-2 py-1 text-xs font-medium rounded-full ${action.priority === 'high' ? 'bg-red-100 text-red-700' :
+                  <span className={`px-1.5 py-0.5 text-xs font-medium rounded ${action.priority === 'high' ? 'bg-red-100 text-red-700' :
                       action.priority === 'medium' ? 'bg-yellow-100 text-yellow-700' :
                         'bg-blue-100 text-blue-700'
                     }`}>
@@ -722,48 +666,47 @@ const VendorManagementDashboard = () => {
         </div>
 
         {/* Vendor Scorecard Table */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-            <Target className="w-5 h-5 text-green-600" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
             Vendor Scorecard ({filteredVendors.length} vendors)
           </h3>
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse">
+            <DataGrid search={false}>
               <thead>
                 <tr className="bg-gray-100">
-                  <th className="text-left text-xs font-semibold text-gray-700 p-3 border-b">Vendor</th>
-                  <th className="text-left text-xs font-semibold text-gray-700 p-3 border-b">Category</th>
-                  <th className="text-center text-xs font-semibold text-gray-700 p-3 border-b">Grade</th>
-                  <th className="text-right text-xs font-semibold text-gray-700 p-3 border-b">YTD Spend</th>
-                  <th className="text-right text-xs font-semibold text-gray-700 p-3 border-b">OTD %</th>
-                  <th className="text-right text-xs font-semibold text-gray-700 p-3 border-b">Quality %</th>
-                  <th className="text-right text-xs font-semibold text-gray-700 p-3 border-b">Price</th>
-                  <th className="text-center text-xs font-semibold text-gray-700 p-3 border-b">Rating</th>
-                  <th className="text-center text-xs font-semibold text-gray-700 p-3 border-b">Status</th>
-                  <th className="text-center text-xs font-semibold text-gray-700 p-3 border-b">Actions</th>
+                  <th>Vendor</th>
+                  <th>Category</th>
+                  <th className="text-center">Grade</th>
+                  <th className="text-right">YTD Spend</th>
+                  <th className="text-right">OTD %</th>
+                  <th className="text-right">Quality %</th>
+                  <th className="text-right">Price</th>
+                  <th className="text-center">Rating</th>
+                  <th className="text-center">Status</th>
+                  <th className="text-center">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredVendors.map((vendor, index) => (
                   <tr key={vendor.vendor_id} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-                    <td className="p-3 border-b">
+                    <td>
                       <div>
-                        <p className="text-sm font-medium text-gray-900">{vendor.vendor_name}</p>
+                        <p className="font-medium text-gray-900">{vendor.vendor_name}</p>
                         <p className="text-xs text-gray-500">{vendor.vendor_code}</p>
                       </div>
                     </td>
-                    <td className="p-3 border-b text-sm text-gray-700">{vendor.category}</td>
-                    <td className="p-3 border-b text-center">
-                      <span className={`inline-block px-3 py-1 text-sm font-bold rounded-full border ${getGradeColor(vendor.grade)}`}>
+                    <td className="text-gray-700">{vendor.category}</td>
+                    <td className="text-center">
+                      <span className={`inline-block px-1.5 py-0.5 text-xs font-semibold rounded border ${getGradeColor(vendor.grade)}`}>
                         {vendor.grade}
                       </span>
                     </td>
-                    <td className="p-3 border-b text-right text-sm font-medium text-gray-900">
+                    <td className="text-right font-medium text-gray-900">
                       {((Number(vendor.ytd_spend) || 0) / 1000000).toFixed(1)}M
                     </td>
-                    <td className="p-3 border-b text-right">
+                    <td className="text-right">
                       <div className="flex items-center justify-end gap-1">
-                        <span className={`text-sm font-medium ${vendor.on_time_delivery_rate >= 95 ? 'text-green-600' :
+                        <span className={`font-medium ${vendor.on_time_delivery_rate >= 95 ? 'text-green-600' :
                             vendor.on_time_delivery_rate >= 85 ? 'text-yellow-600' :
                               'text-red-600'
                           }`}>
@@ -776,55 +719,57 @@ const VendorManagementDashboard = () => {
                         ) : null}
                       </div>
                     </td>
-                    <td className="p-3 border-b text-right">
-                      <span className={`text-sm font-medium ${vendor.quality_acceptance_rate >= 98 ? 'text-green-600' :
+                    <td className="text-right">
+                      <span className={`font-medium ${vendor.quality_acceptance_rate >= 98 ? 'text-green-600' :
                           vendor.quality_acceptance_rate >= 95 ? 'text-yellow-600' :
                             'text-red-600'
                         }`}>
                         {vendor.quality_acceptance_rate}%
                       </span>
                     </td>
-                    <td className="p-3 border-b text-right">
-                      <span className={`text-sm font-medium ${vendor.price_competitiveness >= 90 ? 'text-green-600' :
+                    <td className="text-right">
+                      <span className={`font-medium ${vendor.price_competitiveness >= 90 ? 'text-green-600' :
                           vendor.price_competitiveness >= 85 ? 'text-yellow-600' :
                             'text-red-600'
                         }`}>
                         {vendor.price_competitiveness}%
                       </span>
                     </td>
-                    <td className="p-3 border-b text-center">
+                    <td className="text-center">
                       <div className="flex items-center justify-center gap-1">
                         <Star className={`w-4 h-4 ${vendor.overall_rating >= 4 ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'}`} />
-                        <span className="text-sm font-medium text-gray-900">{vendor.overall_rating}</span>
+                        <span className="font-medium text-gray-900">{vendor.overall_rating}</span>
                       </div>
                     </td>
-                    <td className="p-3 border-b text-center">
-                      <span className={`inline-block px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(vendor.status)}`}>
+                    <td className="text-center">
+                      <span className={`inline-block px-1.5 py-0.5 text-xs font-medium rounded ${getStatusColor(vendor.status)}`}>
                         {(vendor.status ?? '').replace('_', ' ').toUpperCase()}
                       </span>
                     </td>
-                    <td className="p-3 border-b text-center">
+                    <td className="text-center">
                       <div className="flex items-center justify-center gap-2">
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => router.push(`/procurement/vendors/view/${vendor.vendor_id}`)}
-                          className="p-1 text-blue-600 hover:bg-blue-50 rounded"
-
+                          className="h-7 w-7"
                         >
-                          <Eye className="w-4 h-4" />
-                        </button>
-                        <button
+                          <Eye />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => router.push(`/procurement/vendors/edit/${vendor.vendor_id}`)}
-                          className="p-1 text-gray-600 hover:bg-gray-50 rounded"
-
+                          className="h-7 w-7"
                         >
-                          <Edit className="w-4 h-4" />
-                        </button>
+                          <Edit />
+                        </Button>
                       </div>
                     </td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         </div>
       </div>

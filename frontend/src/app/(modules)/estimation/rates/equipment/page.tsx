@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { exportToCsv } from '@/lib/export'
@@ -145,18 +146,19 @@ export default function EquipmentRatesPage() {
   const withOperator = equipmentRates.filter(e => e.operatorIncluded).length
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-2 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="h-5 w-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Equipment Rates</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Equipment Rates</h1>
             <p className="text-sm text-gray-600 mt-1">Hourly and rental rates for machinery and equipment</p>
           </div>
         </div>
@@ -171,155 +173,154 @@ export default function EquipmentRatesPage() {
             <Filter className="h-4 w-4" />
             {activeOnly ? 'Active Only' : 'Filter'}
           </button>
-          <button
-            onClick={handleExport}
-            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
-            <Download className="h-4 w-4" />
+          <Button
+            variant="outline"
+            onClick={handleExport}>
+            <Download />
             Export
-          </button>
-          <button
-            onClick={handleAddRate}
-            className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2">
-            <Plus className="h-4 w-4" />
+          </Button>
+          <Button
+            onClick={handleAddRate}>
+            <Plus />
             Add Rate
-          </button>
+          </Button>
         </div>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading equipment rates…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
       {!isLoading && !loadError && equipmentRates.length === 0 && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No equipment rates found.
         </div>
       )}
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total Equipment</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{totalEquipment}</p>
-              <p className="text-xs text-blue-700 mt-1">Units</p>
+              <p className="text-sm font-medium text-gray-600">Total Equipment</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{totalEquipment}</p>
+              <p className="text-xs text-gray-600 mt-1">Units</p>
             </div>
-            <Wrench className="h-10 w-10 text-blue-600" />
+            <Wrench className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-5 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Avg Hourly Rate</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">₹{avgHourlyRate.toFixed(0)}</p>
-              <p className="text-xs text-green-700 mt-1">Per hour</p>
+              <p className="text-sm font-medium text-gray-600">Avg Hourly Rate</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">₹{avgHourlyRate.toFixed(0)}</p>
+              <p className="text-xs text-gray-600 mt-1">Per hour</p>
             </div>
-            <TrendingUp className="h-10 w-10 text-green-600" />
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-5 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Active Equipment</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{activeCount}</p>
-              <p className="text-xs text-purple-700 mt-1">Ready to use</p>
+              <p className="text-sm font-medium text-gray-600">Active Equipment</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{activeCount}</p>
+              <p className="text-xs text-gray-600 mt-1">Ready to use</p>
             </div>
-            <AlertCircle className="h-10 w-10 text-purple-600" />
+            <AlertCircle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-5 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">With Operator</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">{withOperator}</p>
-              <p className="text-xs text-orange-700 mt-1">Operator included</p>
+              <p className="text-sm font-medium text-gray-600">With Operator</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{withOperator}</p>
+              <p className="text-xs text-gray-600 mt-1">Operator included</p>
             </div>
-            <Wrench className="h-10 w-10 text-orange-600" />
+            <Wrench className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Equipment Rates Table */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-        <div className="p-6 border-b border-gray-200">
+      <div className="bg-white rounded-lg border border-gray-200">
+        <div className="p-3 border-b border-gray-200">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-gray-900">Equipment Rental Rates</h2>
+            <h2 className="text-base font-semibold text-gray-900">Equipment Rental Rates</h2>
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
                 type="text"
                 placeholder="Search equipment..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <table className="of-table">
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Equipment</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Category</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Hourly Rate</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Daily Rate</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Weekly Rate</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Monthly Rate</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Inclusions</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                <th>Equipment</th>
+                <th>Category</th>
+                <th>Hourly Rate</th>
+                <th>Daily Rate</th>
+                <th>Weekly Rate</th>
+                <th>Monthly Rate</th>
+                <th>Inclusions</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody>
               {visibleEquipmentRates.filter((r) => rowMatches(r, searchTerm)).map((equipment) => (
-                <tr key={equipment.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+                <tr key={equipment.id}>
+                  <td>
                     <div>
-                      <p className="font-medium text-gray-900 text-sm">{equipment.equipmentName}</p>
+                      <p className="font-medium text-gray-900">{equipment.equipmentName}</p>
                       <p className="text-xs text-gray-600 mt-1">{equipment.equipmentCode}</p>
                       <p className="text-xs text-gray-600">Min {equipment.minimumHours}hrs</p>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm text-gray-900">{equipment.category}</p>
+                  <td>
+                    <p className="text-gray-900">{equipment.category}</p>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     {editingId === equipment.id ? (
                       <div className="flex items-center gap-2">
                         <input
                           type="number"
                           value={editValue}
                           onChange={(e) => setEditValue(Number(e.target.value))}
-                          className="w-24 px-2 py-1 border border-blue-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-24 rounded border border-gray-300 px-2 text-sm"
                         />
                         <span className="text-xs text-gray-600">/hr</span>
                       </div>
                     ) : (
-                      <p className="text-sm font-bold text-blue-600">₹{equipment.hourlyRate}/hr</p>
+                      <p className="font-semibold text-blue-600">₹{equipment.hourlyRate}/hr</p>
                     )}
                   </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm font-medium text-gray-900">₹{(equipment.dailyRate ?? 0).toLocaleString()}</p>
+                  <td>
+                    <p className="font-medium text-gray-900">₹{(equipment.dailyRate ?? 0).toLocaleString()}</p>
                   </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm font-medium text-gray-900">₹{(equipment.weeklyRate ?? 0).toLocaleString()}</p>
+                  <td>
+                    <p className="font-medium text-gray-900">₹{(equipment.weeklyRate ?? 0).toLocaleString()}</p>
                   </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm font-medium text-gray-900">₹{(equipment.monthlyRate ?? 0).toLocaleString()}</p>
+                  <td>
+                    <p className="font-medium text-gray-900">₹{(equipment.monthlyRate ?? 0).toLocaleString()}</p>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="space-y-1">
                       {equipment.operatorIncluded && (
                         <span className="block px-2 py-1 bg-green-100 text-green-700 rounded text-xs">Operator</span>
@@ -332,35 +333,39 @@ export default function EquipmentRatesPage() {
                       )}
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(equipment.status)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(equipment.status)}`}>
                       {(equipment.status ?? '').toUpperCase()}
                     </span>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex items-center gap-2">
                       {editingId === equipment.id ? (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => handleSaveRate(equipment.id)}
-                          className="p-2 text-green-600 hover:bg-green-50 rounded-lg"
-
+                          className="h-7 w-7"
                         >
-                          <Save className="h-4 w-4" />
-                        </button>
+                          <Save />
+                        </Button>
                       ) : (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => handleStartEdit(equipment)}
-                          className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg"
-
+                          className="h-7 w-7"
                         >
-                          <Edit2 className="h-4 w-4" />
-                        </button>
+                          <Edit2 />
+                        </Button>
                       )}
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handleViewHistory(equipment.id)}
-                        className="p-2 text-gray-600 hover:bg-gray-50 rounded-lg">
-                        <History className="h-4 w-4" />
-                      </button>
+                        className="h-7 w-7">
+                        <History />
+                      </Button>
                     </div>
                   </td>
                 </tr>

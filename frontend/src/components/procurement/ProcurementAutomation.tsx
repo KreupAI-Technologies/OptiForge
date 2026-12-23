@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText, percentOf } from '@/lib/date-text';
 import React, { useCallback, useEffect, useState } from 'react'
 import {
@@ -7,7 +8,6 @@ import {
   AlertTriangle,
   Bell,
   CheckCircle,
-  Cpu,
   Edit,
   FileSearch,
   Pause,
@@ -17,7 +17,7 @@ import {
   X,
   XCircle,
   Zap,
-} from 'lucide-react'
+} from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { procurementPagesService } from '@/services/procurement-pages.service'
 import {
@@ -191,34 +191,32 @@ export default function ProcurementAutomation() {
   }
 
   const metrics = [
-    { label: 'Active rules', value: summary ? `${summary.activeRules} of ${summary.totalRules}` : '—', icon: <Zap className="w-5 h-5 text-rose-600" /> },
-    { label: 'Evaluations (30 days)', value: summary?.runs30d ?? '—', icon: <Activity className="w-5 h-5 text-blue-600" /> },
-    { label: 'Matches (30 days)', value: summary?.matched30d ?? '—', icon: <CheckCircle className="w-5 h-5 text-green-600" /> },
-    { label: 'Alerts sent (30 days)', value: summary?.alertsSent30d ?? '—', icon: <Bell className="w-5 h-5 text-amber-600" /> },
-    { label: 'Failures (30 days)', value: summary?.failed30d ?? '—', icon: <XCircle className="w-5 h-5 text-red-600" /> },
+    { label: 'Active rules', value: summary ? `${summary.activeRules} of ${summary.totalRules}` : '—', icon: <Zap className="w-4 h-4 text-rose-600" /> },
+    { label: 'Evaluations (30 days)', value: summary?.runs30d ?? '—', icon: <Activity className="w-4 h-4 text-blue-600" /> },
+    { label: 'Matches (30 days)', value: summary?.matched30d ?? '—', icon: <CheckCircle className="w-4 h-4 text-green-600" /> },
+    { label: 'Alerts sent (30 days)', value: summary?.alertsSent30d ?? '—', icon: <Bell className="w-4 h-4 text-amber-600" /> },
+    { label: 'Failures (30 days)', value: summary?.failed30d ?? '—', icon: <XCircle className="w-4 h-4 text-red-600" /> },
   ]
 
   return (
-    <div className="w-full px-3 py-2 space-y-3">
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-        <div className="flex items-center justify-between mb-3">
+    <div className="w-full px-3 py-2 space-y-2">
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
+        <div className="flex items-center justify-between mb-2">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-              <Cpu className="w-7 h-7 text-blue-600" />
+            <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
               Procurement Automation
             </h1>
             <p className="text-gray-600 text-sm mt-1">
               Alert rules on open purchase orders, evaluated every 30 minutes, and how long orders take at each stage.
             </p>
           </div>
-          <button
+          <Button
             onClick={() => setEditing({ form: toForm() })}
             disabled={busy}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:opacity-50"
           >
-            <Plus className="w-4 h-4" />
+            <Plus />
             New rule
-          </button>
+          </Button>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
           {metrics.map((m) => (
@@ -227,7 +225,7 @@ export default function ProcurementAutomation() {
                 <span className="text-gray-600 text-sm">{m.label}</span>
                 {m.icon}
               </div>
-              <div className="text-2xl font-bold text-gray-900">{m.value}</div>
+              <div className="text-xl font-semibold text-gray-900">{m.value}</div>
             </div>
           ))}
         </div>
@@ -242,13 +240,13 @@ export default function ProcurementAutomation() {
         </div>
       )}
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-        <div className="flex gap-1 p-1 bg-gray-100 rounded-t-xl">
+      <div className="bg-white rounded-lg border border-gray-200">
+        <div className="flex gap-1 p-1 bg-gray-100 rounded-t-lg">
           {(['overview', 'rules'] as const).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
-              className={`flex-1 px-4 py-2 rounded-lg font-medium capitalize ${tab === t ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
+              className={`flex-1 px-4 py-2 rounded-lg font-medium capitalize ${tab === t ? 'bg-white text-blue-600' : 'text-gray-600 hover:text-gray-900'}`}
             >
               {t}
             </button>
@@ -257,21 +255,21 @@ export default function ProcurementAutomation() {
 
         <div className="p-3">
           {tab === 'overview' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div className="bg-gray-50 p-3 rounded-lg">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Rule evaluations by month</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Rule evaluations by month</h3>
                 {trend.some((m) => m.matched + m.noMatch + m.skipped + m.failed > 0) ? (
                   <ResponsiveContainer width="100%" height={280}>
                     <BarChart data={trend}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                      <XAxis dataKey="month" stroke="#6B7280" />
-                      <YAxis stroke="#6B7280" allowDecimals={false} />
+                      <XAxis dataKey="month" stroke="var(--chart-5)" />
+                      <YAxis stroke="var(--chart-5)" allowDecimals={false} />
                       <Tooltip />
                       <Legend />
-                      <Bar dataKey="matched" stackId="r" fill="#10B981" name="Matched" />
-                      <Bar dataKey="noMatch" stackId="r" fill="#9CA3AF" name="No match" />
-                      <Bar dataKey="skipped" stackId="r" fill="#F59E0B" name="Skipped" />
-                      <Bar dataKey="failed" stackId="r" fill="#EF4444" name="Failed" />
+                      <Bar dataKey="matched" stackId="r" fill="var(--chart-4)" name="Matched" />
+                      <Bar dataKey="noMatch" stackId="r" fill="var(--chart-5)" name="No match" />
+                      <Bar dataKey="skipped" stackId="r" fill="var(--chart-2)" name="Skipped" />
+                      <Bar dataKey="failed" stackId="r" fill="var(--chart-6)" name="Failed" />
                     </BarChart>
                   </ResponsiveContainer>
                 ) : (
@@ -280,7 +278,7 @@ export default function ProcurementAutomation() {
               </div>
 
               <div className="bg-gray-50 p-3 rounded-lg">
-                <h3 className="text-lg font-semibold text-gray-900 mb-1">Purchase order stage times</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-1">Purchase order stage times</h3>
                 <p className="text-xs text-gray-500 mb-2">Average days for stages that finished in the last 90 days, against the 90 days before.</p>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                   {stages.map((s) => {
@@ -297,7 +295,7 @@ export default function ProcurementAutomation() {
                         <p className="text-xs text-gray-500">
                           {s.from} to {s.to}
                         </p>
-                        <div className="text-2xl font-bold text-gray-900 mt-2">
+                        <div className="text-xl font-semibold text-gray-900 mt-2">
                           {s.currentDays === null ? '—' : `${s.currentDays} d`}
                         </div>
                         <p className="text-xs text-gray-600">
@@ -341,7 +339,7 @@ export default function ProcurementAutomation() {
                     <div className="flex-1">
                       <div className="flex items-center gap-2">
                         <h4 className="font-semibold text-gray-900">{rule.name}</h4>
-                        <span className={`px-2 py-0.5 rounded-full text-xs ${rule.isActive ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>
+                        <span className={`px-1.5 py-0.5 rounded text-xs ${rule.isActive ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>
                           {rule.isActive ? 'active' : 'paused'}
                         </span>
                       </div>
@@ -414,26 +412,26 @@ export default function ProcurementAutomation() {
       <AutomationRunLog rule={logRule} onClose={() => setLogRule(null)} onExport={exportRuns} />
 
       {editing && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl w-full max-w-lg p-4 space-y-3">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-w-lg p-3 space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold">{editing.rule ? 'Edit rule' : 'New rule'}</h2>
+              <h2 className="text-base font-semibold">{editing.rule ? 'Edit rule' : 'New rule'}</h2>
               <button onClick={() => setEditing(null)} aria-label="Close">
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
             <Field label="Name">
               <input
                 value={editing.form.name}
                 onChange={(e) => setEditing({ ...editing, form: { ...editing.form, name: e.target.value } })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </Field>
             <Field label="When">
               <select
                 value={editing.form.trigger}
                 onChange={(e) => setEditing({ ...editing, form: { ...editing.form, trigger: e.target.value } })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 {Object.entries(TRIGGERS).map(([k, v]) => (
                   <option key={k} value={k}>
@@ -449,14 +447,14 @@ export default function ProcurementAutomation() {
                 min={0}
                 value={editing.form.threshold}
                 onChange={(e) => setEditing({ ...editing, form: { ...editing.form, threshold: e.target.value } })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </Field>
             <Field label="Alert these emails (comma separated)">
               <input
                 value={editing.form.recipients}
                 onChange={(e) => setEditing({ ...editing, form: { ...editing.form, recipients: e.target.value } })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="buyer@example.com, cfo@example.com"
               />
             </Field>
@@ -464,17 +462,17 @@ export default function ProcurementAutomation() {
               <textarea
                 value={editing.form.description}
                 onChange={(e) => setEditing({ ...editing, form: { ...editing.form, description: e.target.value } })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 rows={2}
               />
             </Field>
             <div className="flex justify-end gap-2">
-              <button onClick={() => setEditing(null)} className="px-4 py-2 border border-gray-300 rounded-lg">
+              <Button variant="outline" onClick={() => setEditing(null)}>
                 Cancel
-              </button>
-              <button onClick={saveRule} disabled={busy} className="px-4 py-2 bg-blue-600 text-white rounded-lg disabled:opacity-50">
+              </Button>
+              <Button onClick={saveRule} disabled={busy}>
                 Save
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -485,15 +483,15 @@ export default function ProcurementAutomation() {
 
 function IconButton({ title, onClick, disabled, children }: { title: string; onClick: () => void; disabled?: boolean; children: React.ReactNode }) {
   return (
-    <button
+    <Button
+      variant="outline"
       onClick={onClick}
       disabled={disabled}
       title={title}
       aria-label={title}
-      className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
     >
       {children}
-    </button>
+    </Button>
   )
 }
 

@@ -1,7 +1,8 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useMemo, useEffect } from 'react';
-import { Briefcase, Plus, Search, Filter, TrendingUp, Users, Award, DollarSign, BarChart3 } from 'lucide-react';
+import { Briefcase, Plus, Search, Filter, Users, Award, DollarSign } from 'lucide-react';
 import DataTable from '@/components/DataTable';
 import StatusBadge, { BadgeStatus } from '@/components/StatusBadge';
 import { AddDesignationModal } from '@/components/hr/AddDesignationModal';
@@ -178,7 +179,7 @@ export default function DesignationsPage() {
     },
     {
       key: 'level', label: 'Level', sortable: true,
-      render: (v: string) => <span className={`px-2 py-1 rounded-full text-xs font-medium ${getLevelBadge(v)}`}>{v.toUpperCase()}</span>
+      render: (v: string) => <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getLevelBadge(v)}`}>{v.toUpperCase()}</span>
     },
     {
       key: 'employeeCount', label: 'Employees', sortable: true,
@@ -202,85 +203,84 @@ export default function DesignationsPage() {
   ];
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2"><Briefcase className="h-8 w-8 text-purple-600" />Designations</h1>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">Designations</h1>
         <p className="text-gray-600 mt-2">Manage job positions, roles, and hierarchy</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
           Loading designations…
         </div>
       )}
       {loadError && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
       {actionError && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {actionError}
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
-        <div className="bg-white border-2 border-purple-200 rounded-lg p-3">
-          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Total Designations</p><p className="text-2xl font-bold text-purple-600">{stats.total}</p></div>
-          <Briefcase className="w-8 h-8 text-purple-400" /></div>
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
+          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Total Designations</p><p className="text-xl font-semibold text-gray-900">{stats.total}</p></div>
+          <Briefcase className="w-5 h-5 text-purple-400" /></div>
         </div>
-        <div className="bg-white border-2 border-indigo-200 rounded-lg p-3">
-          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Total Employees</p><p className="text-2xl font-bold text-indigo-600">{stats.totalEmployees}</p></div>
-          <Users className="w-8 h-8 text-indigo-400" /></div>
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
+          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Total Employees</p><p className="text-xl font-semibold text-gray-900">{stats.totalEmployees}</p></div>
+          <Users className="w-5 h-5 text-indigo-400" /></div>
         </div>
-        <div className="bg-white border-2 border-green-200 rounded-lg p-3">
-          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Avg Salary</p><p className="text-xl font-bold text-green-600">₹{(stats.avgSalaryOverall/100000).toFixed(1)}L</p></div>
-          <DollarSign className="w-8 h-8 text-green-400" /></div>
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
+          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Avg Salary</p><p className="text-xl font-semibold text-green-600">₹{(stats.avgSalaryOverall/100000).toFixed(1)}L</p></div>
+          <DollarSign className="w-5 h-5 text-green-400" /></div>
         </div>
-        <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
-          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Active Roles</p><p className="text-2xl font-bold text-blue-600">{designations.filter(d => d.status === 'active').length}</p></div>
-          <Award className="w-8 h-8 text-blue-400" /></div>
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
+          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Active Roles</p><p className="text-xl font-semibold text-gray-900">{designations.filter(d => d.status === 'active').length}</p></div>
+          <Award className="w-5 h-5 text-blue-400" /></div>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <h2 className="text-lg font-semibold text-gray-700">All Designations</h2>
+            <h2 className="text-base font-semibold text-gray-700">All Designations</h2>
             <span className="text-sm text-gray-500">({filteredData.length} designations)</span>
           </div>
-          <button
+          <Button
             onClick={() => setIsAddModalOpen(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
           >
-            <Plus className="h-4 w-4" />
+            <Plus />
             Add Designation
-          </button>
+          </Button>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2">
-          <div className="flex-1 relative"><Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+          <div className="flex-1 relative"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
             <input type="text" placeholder="Search by title or code..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" />
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm" />
           </div>
           <button onClick={() => setShowFilters(!showFilters)}
             className={`flex items-center gap-2 px-4 py-2 border rounded-lg transition-colors ${showFilters ? 'bg-purple-50 border-purple-300 text-purple-700' : 'border-gray-300 text-gray-700 hover:bg-gray-50'}`}>
-            <Filter className="w-5 h-5" />Filters
+            <Filter className="w-4 h-4" />Filters
           </button>
         </div>
 
         {showFilters && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-4 pt-4 border-t">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3 pt-3 border-t">
             <div><label className="block text-sm font-medium text-gray-700 mb-2">Department</label>
-              <select value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+              <select value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                 {departments.map(dept => <option key={dept} value={dept}>{dept === 'all' ? 'All Departments' : dept}</option>)}
               </select>
             </div>
             <div><label className="block text-sm font-medium text-gray-700 mb-2">Level</label>
-              <select value={selectedLevel} onChange={(e) => setSelectedLevel(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+              <select value={selectedLevel} onChange={(e) => setSelectedLevel(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                 {levels.map(level => <option key={level} value={level}>{level === 'all' ? 'All Levels' : level.toUpperCase()}</option>)}
               </select>
             </div>

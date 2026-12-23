@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { GitBranch, Search, Filter, PlusCircle, Download, AlertTriangle, CheckCircle, Clock, DollarSign, Calendar } from 'lucide-react';
@@ -186,101 +187,99 @@ export default function ChangeRequestsPage() {
   };
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <GitBranch className="h-8 w-8 text-teal-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Change Requests
         </h1>
         <p className="text-gray-600 mt-2">Manage project scope and requirement changes with impact analysis</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">
+        <div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           Loading change requests…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700 flex items-center gap-2">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 flex items-center gap-2">
           <AlertTriangle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Action Bar */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2 justify-between">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
             <input
               type="text"
               placeholder="Search change requests by title, number, or description..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <div className="flex gap-2">
-            <button onClick={() => exportToCsv('change-requests', filteredChanges as unknown as Record<string, unknown>[])} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
-              <Download className="h-4 w-4" />
+            <Button variant="outline" onClick={() => exportToCsv('change-requests', filteredChanges as unknown as Record<string, unknown>[])}>
+              <Download />
               Export
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => router.push('/project-management/change-orders?new=1')}
-              className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700"
             >
-              <PlusCircle className="h-4 w-4" />
+              <PlusCircle />
               New Change Request
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-teal-50 to-teal-100 rounded-lg p-3 border border-teal-200">
-          <p className="text-teal-600 text-xs font-medium">Total</p>
-          <p className="text-2xl font-bold text-teal-900 mt-1">{stats.totalRequests}</p>
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-gray-600 text-xs font-medium">Total</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalRequests}</p>
         </div>
-        <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg p-3 border border-gray-200">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <p className="text-gray-600 text-xs font-medium">Draft</p>
-          <p className="text-2xl font-bold text-gray-900 mt-1">{stats.draftCount}</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.draftCount}</p>
         </div>
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-          <p className="text-blue-600 text-xs font-medium">Submitted</p>
-          <p className="text-2xl font-bold text-blue-900 mt-1">{stats.submittedCount}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-gray-600 text-xs font-medium">Submitted</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.submittedCount}</p>
         </div>
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
-          <p className="text-yellow-600 text-xs font-medium">Review</p>
-          <p className="text-2xl font-bold text-yellow-900 mt-1">{stats.underReviewCount}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-gray-600 text-xs font-medium">Review</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.underReviewCount}</p>
         </div>
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
-          <p className="text-green-600 text-xs font-medium">Approved</p>
-          <p className="text-2xl font-bold text-green-900 mt-1">{stats.approvedCount}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-gray-600 text-xs font-medium">Approved</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.approvedCount}</p>
         </div>
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
-          <p className="text-purple-600 text-xs font-medium">Implemented</p>
-          <p className="text-2xl font-bold text-purple-900 mt-1">{stats.implementedCount}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-gray-600 text-xs font-medium">Implemented</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.implementedCount}</p>
         </div>
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
-          <p className="text-red-600 text-xs font-medium">Rejected</p>
-          <p className="text-2xl font-bold text-red-900 mt-1">{stats.rejectedCount}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-gray-600 text-xs font-medium">Rejected</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.rejectedCount}</p>
         </div>
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <p className="text-orange-600 text-xs font-medium">Cost Impact</p>
-          <p className="text-lg font-bold text-orange-900 mt-1">₹{((Number(stats.totalCostImpact) || 0) / 100000).toFixed(1)}L</p>
+          <p className="text-base font-semibold text-orange-900 mt-1">₹{((Number(stats.totalCostImpact) || 0) / 100000).toFixed(1)}L</p>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex items-center gap-3 flex-wrap">
           <Filter className="h-4 w-4 text-gray-500" />
 
           <select
             value={projectFilter}
             onChange={(e) => setProjectFilter(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             {projects.map(project => (
               <option key={project} value={project}>
@@ -292,7 +291,7 @@ export default function ChangeRequestsPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="draft">Draft</option>
@@ -306,7 +305,7 @@ export default function ChangeRequestsPage() {
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Categories</option>
             <option value="scope">Scope</option>
@@ -326,11 +325,11 @@ export default function ChangeRequestsPage() {
       {/* Change Requests List */}
       <div className="space-y-2">
         {filteredChanges.map((change) => (
-          <div key={change.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 hover:shadow-md transition-shadow">
+          <div key={change.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
-                  <h3 className="text-lg font-semibold text-gray-900">{change.title}</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">{change.title}</h3>
                   <span className={`px-2 py-1 text-xs font-medium rounded border ${getStatusColor(change.status)}`}>
                     {(change.status ?? '').replace('-', ' ').toUpperCase()}
                   </span>
@@ -341,7 +340,7 @@ export default function ChangeRequestsPage() {
                     {change.category}
                   </span>
                 </div>
-                <p className="text-sm text-gray-600 mb-3">{change.description}</p>
+                <p className="text-sm text-gray-600 mb-2">{change.description}</p>
                 <div className="flex items-center gap-2 text-sm text-gray-600">
                   <span className="font-medium">{change.changeNumber}</span>
                   <span>•</span>
@@ -361,7 +360,7 @@ export default function ChangeRequestsPage() {
                   <DollarSign className="h-3 w-3" />
                   Cost Impact
                 </p>
-                <p className={`text-lg font-semibold ${change.impactCost >= 0 ? 'text-red-700' : 'text-green-700'}`}>
+                <p className={`text-base font-semibold ${change.impactCost >= 0 ? 'text-red-700' : 'text-green-700'}`}>
                   {change.impactCost >= 0 ? '+' : ''}₹{(change.impactCost ?? 0).toLocaleString('en-IN')}
                 </p>
               </div>
@@ -371,7 +370,7 @@ export default function ChangeRequestsPage() {
                   <Calendar className="h-3 w-3" />
                   Schedule Impact
                 </p>
-                <p className={`text-lg font-semibold ${change.impactSchedule > 0 ? 'text-red-700' : change.impactSchedule < 0 ? 'text-green-700' : 'text-gray-700'}`}>
+                <p className={`text-base font-semibold ${change.impactSchedule > 0 ? 'text-red-700' : change.impactSchedule < 0 ? 'text-green-700' : 'text-gray-700'}`}>
                   {change.impactSchedule > 0 ? '+' : ''}{change.impactSchedule} days
                 </p>
               </div>
@@ -381,7 +380,7 @@ export default function ChangeRequestsPage() {
                   <AlertTriangle className="h-3 w-3" />
                   Scope Impact
                 </p>
-                <p className={`text-lg font-semibold capitalize ${getImpactScopeColor(change.impactScope)}`}>
+                <p className={`text-base font-semibold capitalize ${getImpactScopeColor(change.impactScope)}`}>
                   {change.impactScope}
                 </p>
               </div>
@@ -425,90 +424,12 @@ export default function ChangeRequestsPage() {
         ))}
 
         {filteredChanges.length === 0 && (
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center">
-            <GitBranch className="h-16 w-16 mb-2 text-gray-400" />
-            <h3 className="text-lg font-semibold text-gray-700 mb-2">No Change Requests Found</h3>
+          <div className="bg-white rounded-lg border border-gray-200 p-3 text-center">
+            <GitBranch className="h-5 w-5 mb-2 text-gray-400" />
+            <h3 className="text-sm font-semibold text-gray-700 mb-2">No Change Requests Found</h3>
             <p className="text-gray-600">No change requests match your current filters</p>
           </div>
         )}
-      </div>
-
-      {/* Guidelines Section */}
-      <div className="mt-8 bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg p-3 border border-gray-200">
-        <h2 className="text-lg font-semibold text-gray-800 mb-2">Change Management Guidelines</h2>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div>
-            <h3 className="font-medium text-gray-700 mb-2">Change Request Process</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li><span className="font-medium">1. Identify:</span> Recognize need for change with clear justification</li>
-              <li><span className="font-medium">2. Document:</span> Submit formal change request with impact analysis</li>
-              <li><span className="font-medium">3. Review:</span> Evaluate technical feasibility and impacts</li>
-              <li><span className="font-medium">4. Approve:</span> Decision by change control board or authority</li>
-              <li><span className="font-medium">5. Implement:</span> Execute approved changes with tracking</li>
-              <li><span className="font-medium">6. Verify:</span> Confirm implementation and update baselines</li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-medium text-gray-700 mb-2">Impact Assessment</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li><span className="font-medium">Cost Impact:</span> Additional or reduced project costs</li>
-              <li><span className="font-medium">Schedule Impact:</span> Effect on project timeline and milestones</li>
-              <li><span className="font-medium">Scope Impact:</span> Changes to deliverables and requirements</li>
-              <li><span className="font-medium">Quality Impact:</span> Effect on quality standards and acceptance</li>
-              <li><span className="font-medium">Resource Impact:</span> Changes in team or material requirements</li>
-              <li><span className="font-medium">Risk Impact:</span> New risks or risk mitigation opportunities</li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-medium text-gray-700 mb-2">Change Categories</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li><span className="font-medium">Scope:</span> Additions, reductions, or modifications to deliverables</li>
-              <li><span className="font-medium">Schedule:</span> Timeline accelerations or extensions</li>
-              <li><span className="font-medium">Cost:</span> Budget increases, cost optimizations</li>
-              <li><span className="font-medium">Quality:</span> Material upgrades, finish changes</li>
-              <li><span className="font-medium">Resource:</span> Team augmentation, equipment changes</li>
-              <li><span className="font-medium">Technical:</span> Design changes, technical specifications</li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-medium text-gray-700 mb-2">Best Practices</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li>• Document all changes formally with impact analysis</li>
-              <li>• Get stakeholder buy-in before implementation</li>
-              <li>• Update project baselines after approved changes</li>
-              <li>• Track change request metrics and trends</li>
-              <li>• Communicate changes to all affected parties</li>
-              <li>• Link changes to issues, risks, and lessons learned</li>
-              <li>• Review change log in project status meetings</li>
-              <li>• Maintain audit trail for compliance</li>
-            </ul>
-          </div>
-        </div>
-
-        <div className="mt-6 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-          <h3 className="font-medium text-blue-800 mb-2">Change Control Board (CCB)</h3>
-          <p className="text-sm text-blue-700 mb-2">
-            The CCB is responsible for reviewing, approving, or rejecting change requests. Members typically include:
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-sm text-blue-700">
-            <div>
-              <p className="font-medium">Project Manager</p>
-              <p>Chairs the CCB, manages process</p>
-            </div>
-            <div>
-              <p className="font-medium">Technical Lead</p>
-              <p>Assesses technical feasibility</p>
-            </div>
-            <div>
-              <p className="font-medium">Commercial Manager</p>
-              <p>Evaluates cost and contractual impacts</p>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   );

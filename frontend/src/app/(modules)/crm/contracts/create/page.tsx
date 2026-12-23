@@ -2,9 +2,10 @@
 
 export const dynamic = 'force-dynamic';
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowLeft, Save, FileText, Calendar, DollarSign, User, Building2, Clock, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Save, DollarSign, Clock, AlertCircle } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
 
 interface ContractFormData {
@@ -165,20 +166,20 @@ export default function CreateContractPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
+    <div className="p-3">
       <div className="w-full">
         {/* Header */}
-        <div className="mb-3">
+        <div className="mb-2">
           <button
             onClick={handleCancel}
             className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-2 transition-colors"
           >
-            <ArrowLeft className="w-5 h-5" />
+            <ArrowLeft className="w-4 h-4" />
             Back to Contracts
           </button>
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Create New Contract</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Create New Contract</h1>
               {formData.templateName && (
                 <p className="text-gray-600 mt-2">Using template: <span className="font-medium">{formData.templateName}</span></p>
               )}
@@ -190,12 +191,11 @@ export default function CreateContractPage() {
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="bg-white rounded-lg border border-gray-200 shadow-sm">
-          <div className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="bg-white rounded-lg border border-gray-200">
+          <div className="p-3 space-y-2">
             {/* Contract Information */}
             <div>
-              <h2 className="text-xl font-bold text-gray-900 mb-2 flex items-center gap-2">
-                <FileText className="w-5 h-5" />
+              <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 Contract Information
               </h2>
               <div className="space-y-2">
@@ -208,7 +208,7 @@ export default function CreateContractPage() {
                     value={formData.title}
                     onChange={(e) => handleChange('title', e.target.value)}
                     placeholder="e.g., Enterprise Software License - Acme Corp"
-                    className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                    className={`w-full px-4 py-2 border rounded-lg ${
                       errors.title ? 'border-red-500' : 'border-gray-300'
                     }`}
                   />
@@ -227,7 +227,7 @@ export default function CreateContractPage() {
                   <select
                     value={formData.category}
                     onChange={(e) => handleChange('category', e.target.value as ContractFormData['category'])}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="service">Service</option>
                     <option value="subscription">Subscription</option>
@@ -245,16 +245,15 @@ export default function CreateContractPage() {
                     onChange={(e) => handleChange('description', e.target.value)}
                     placeholder="Brief description of the contract..."
                     rows={3}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
             </div>
 
             {/* Customer Information */}
-            <div className="pt-6 border-t border-gray-200">
-              <h2 className="text-xl font-bold text-gray-900 mb-2 flex items-center gap-2">
-                <Building2 className="w-5 h-5" />
+            <div className="pt-3 border-t border-gray-200">
+              <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 Customer Information
               </h2>
               <div className="space-y-2">
@@ -267,7 +266,7 @@ export default function CreateContractPage() {
                     value={formData.customerName}
                     onChange={(e) => handleChange('customerName', e.target.value)}
                     placeholder="e.g., Acme Corporation"
-                    className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                    className={`w-full px-4 py-2 border rounded-lg ${
                       errors.customerName ? 'border-red-500' : 'border-gray-300'
                     }`}
                   />
@@ -282,9 +281,8 @@ export default function CreateContractPage() {
             </div>
 
             {/* Contract Terms */}
-            <div className="pt-6 border-t border-gray-200">
-              <h2 className="text-xl font-bold text-gray-900 mb-2 flex items-center gap-2">
-                <Calendar className="w-5 h-5" />
+            <div className="pt-3 border-t border-gray-200">
+              <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 Contract Terms
               </h2>
               <div className="space-y-2">
@@ -297,7 +295,7 @@ export default function CreateContractPage() {
                       type="date"
                       value={formData.startDate}
                       onChange={(e) => handleChange('startDate', e.target.value)}
-                      className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                      className={`w-full px-4 py-2 border rounded-lg ${
                         errors.startDate ? 'border-red-500' : 'border-gray-300'
                       }`}
                     />
@@ -314,7 +312,7 @@ export default function CreateContractPage() {
                       type="date"
                       value={formData.endDate}
                       onChange={(e) => handleChange('endDate', e.target.value)}
-                      className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                      className={`w-full px-4 py-2 border rounded-lg ${
                         errors.endDate ? 'border-red-500' : 'border-gray-300'
                       }`}
                     />
@@ -339,14 +337,14 @@ export default function CreateContractPage() {
                       Contract Value <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
-                      <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                      <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                       <input
                         type="number"
                         value={formData.value || ''}
                         onChange={(e) => handleChange('value', parseFloat(e.target.value) || 0)}
                         placeholder="0.00"
                         step="0.01"
-                        className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                        className={`w-full pl-10 pr-4 py-2 border rounded-lg ${
                           errors.value ? 'border-red-500' : 'border-gray-300'
                         }`}
                       />
@@ -363,7 +361,7 @@ export default function CreateContractPage() {
                     <select
                       value={formData.billingCycle}
                       onChange={(e) => handleChange('billingCycle', e.target.value as ContractFormData['billingCycle'])}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="monthly">Monthly</option>
                       <option value="quarterly">Quarterly</option>
@@ -380,22 +378,22 @@ export default function CreateContractPage() {
                     value={formData.paymentTerms}
                     onChange={(e) => handleChange('paymentTerms', e.target.value)}
                     placeholder="e.g., Net 30"
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
             </div>
 
             {/* Renewal Settings */}
-            <div className="pt-6 border-t border-gray-200">
-              <h2 className="text-xl font-bold text-gray-900 mb-2">Renewal Settings</h2>
+            <div className="pt-3 border-t border-gray-200">
+              <h2 className="text-base font-semibold text-gray-900 mb-2">Renewal Settings</h2>
               <div className="space-y-2">
                 <label className="flex items-center gap-3 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={formData.autoRenew}
                     onChange={(e) => handleChange('autoRenew', e.target.checked)}
-                    className="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
+                    className="w-4 h-4 text-blue-600 rounded border-gray-300"
                   />
                   <div>
                     <span className="text-sm font-medium text-gray-700">Auto-Renewal</span>
@@ -413,7 +411,7 @@ export default function CreateContractPage() {
                       value={formData.renewalNoticeDays}
                       onChange={(e) => handleChange('renewalNoticeDays', parseInt(e.target.value) || 0)}
                       min="0"
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 )}
@@ -421,35 +419,34 @@ export default function CreateContractPage() {
             </div>
 
             {/* Notes */}
-            <div className="pt-6 border-t border-gray-200">
-              <h2 className="text-xl font-bold text-gray-900 mb-2">Additional Notes</h2>
+            <div className="pt-3 border-t border-gray-200">
+              <h2 className="text-base font-semibold text-gray-900 mb-2">Additional Notes</h2>
               <textarea
                 value={formData.notes}
                 onChange={(e) => handleChange('notes', e.target.value)}
                 placeholder="Any additional notes or special terms..."
                 rows={4}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
 
           {/* Actions */}
           <div className="px-3 py-2 bg-gray-50 border-t border-gray-200 rounded-b-lg flex items-center justify-end gap-3">
-            <button
+            <Button
+              variant="outline"
               type="button"
               onClick={handleCancel}
-              className="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               disabled={submitting}
-              className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-60"
             >
-              <Save className="w-4 h-4" />
+              <Save />
               {submitting ? 'Creating...' : 'Create Contract'}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

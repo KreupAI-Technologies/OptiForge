@@ -92,8 +92,8 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({ onSave, onClea
     };
 
     return (
-        <div className="space-y-4">
-            <div className="relative border-2 border-dashed border-gray-300 rounded-lg bg-white overflow-hidden shadow-inner cursor-crosshair h-48 sm:h-64">
+        <div className="space-y-2">
+            <div className="relative border-2 border-dashed border-gray-300 rounded-lg bg-white overflow-hidden cursor-crosshair h-48 sm:h-64">
                 <canvas
                     ref={canvasRef}
                     className="absolute inset-0 w-full h-full touch-none"
@@ -106,7 +106,7 @@ export const SignatureCanvas: React.FC<SignatureCanvasProps> = ({ onSave, onClea
                 />
                 {!hasSignature && (
                     <div className="absolute inset-0 flex items-center justify-center pointer-events-none text-gray-400">
-                        <PenTool className="w-5 h-5 mr-2" />
+                        <PenTool className="w-4 h-4 mr-2" />
                         Sign Here
                     </div>
                 )}

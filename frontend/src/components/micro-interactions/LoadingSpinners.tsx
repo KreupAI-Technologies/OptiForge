@@ -442,14 +442,14 @@ export function LoadingOverlay({
         ${fullScreen ? 'fixed' : 'absolute'}
         inset-0 flex flex-col items-center justify-center
         transition-opacity duration-${TRANSITION_DURATIONS.normal}
-        ${blur ? 'backdrop-blur-sm' : ''}
+        ${blur ? '' : ''}
         ${className}
       `}
       style={{ backgroundColor: background, zIndex }}
     >
       <Spinner size="lg" {...spinnerProps} />
       {text && (
-        <p className="mt-4 text-sm font-medium text-gray-600 dark:text-gray-400">
+        <p className="mt-3 text-sm font-medium text-gray-600 dark:text-gray-400">
           {text}
         </p>
       )}
@@ -651,9 +651,7 @@ export function LoadingPlaceholder({
   return (
     <>
       <div
-        className={`
-          bg-gray-200 dark:bg-gray-700
-          ${roundedClasses[rounded]}
+        className={`bg-gray-200 dark:bg-gray-700 ${roundedClasses[rounded]}
           ${animationClass}
           ${className}
         `}

@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import {
   Package, Plus, Search, Edit2, Trash2, Box, Ruler, Eye, X,
@@ -127,9 +129,9 @@ export default function PackagingMaster() {
   };
 
   return (
-    <div className="p-6 max-w-[1600px]">
+    <div className="p-3 max-w-[1600px]">
       {toast && (
-        <div className={`fixed top-4 right-4 z-50 flex items-center gap-2 px-4 py-3 rounded-lg shadow-lg ${
+        <div className={`fixed top-4 right-4 z-50 flex items-center gap-2 px-3 py-2 rounded-lg shadow-xl ${
           toast.type === 'success' ? 'bg-green-50 text-green-800 border border-green-200' :
           'bg-blue-50 text-blue-800 border border-blue-200'
         }`}>
@@ -137,70 +139,70 @@ export default function PackagingMaster() {
         </div>
       )}
 
-      <div className="mb-3">
-        <h2 className="text-3xl font-bold text-gray-900 mb-2">Packaging Master</h2>
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Packaging Master</h1>
         <p className="text-gray-600">Manage packaging types, materials, and specifications</p>
       </div>
 
       {/* Statistics */}
-      <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-3">
-        <div className="bg-white rounded-lg border-2 border-gray-200 p-3 hover:shadow-lg transition-all">
+      <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
+        <div className="bg-white rounded-lg border-2 border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Items</p>
-              <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.total}</p>
             </div>
-            <Package className="h-8 w-8 text-blue-600" />
+            <Package className="h-5 w-5 text-blue-600" />
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border-2 border-gray-200 p-3 hover:shadow-lg transition-all">
+        <div className="bg-white rounded-lg border-2 border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Active</p>
-              <p className="text-2xl font-bold text-green-600">{stats.active}</p>
+              <p className="text-xl font-semibold text-green-600">{stats.active}</p>
             </div>
-            <CheckCircle2 className="h-8 w-8 text-green-600" />
+            <CheckCircle2 className="h-5 w-5 text-green-600" />
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border-2 border-gray-200 p-3 hover:shadow-lg transition-all">
+        <div className="bg-white rounded-lg border-2 border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Reusable</p>
-              <p className="text-2xl font-bold text-blue-600">{stats.reusable}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.reusable}</p>
             </div>
-            <Box className="h-8 w-8 text-blue-600" />
+            <Box className="h-5 w-5 text-blue-600" />
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border-2 border-gray-200 p-3 hover:shadow-lg transition-all">
+        <div className="bg-white rounded-lg border-2 border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Recyclable</p>
-              <p className="text-2xl font-bold text-green-600">{stats.recyclable}</p>
+              <p className="text-xl font-semibold text-green-600">{stats.recyclable}</p>
             </div>
-            <AlertTriangle className="h-8 w-8 text-green-600" />
+            <AlertTriangle className="h-5 w-5 text-green-600" />
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border-2 border-gray-200 p-3 hover:shadow-lg transition-all">
+        <div className="bg-white rounded-lg border-2 border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Avg Cost</p>
-              <p className="text-xl font-bold text-purple-600">{formatCurrency(stats.avgCost)}</p>
+              <p className="text-xl font-semibold text-gray-900">{formatCurrency(stats.avgCost)}</p>
             </div>
-            <DollarSign className="h-8 w-8 text-purple-600" />
+            <DollarSign className="h-5 w-5 text-purple-600" />
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border-2 border-gray-200 p-3 hover:shadow-lg transition-all">
+        <div className="bg-white rounded-lg border-2 border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Types</p>
-              <p className="text-2xl font-bold text-orange-600">{stats.totalTypes}</p>
+              <p className="text-xl font-semibold text-orange-600">{stats.totalTypes}</p>
             </div>
-            <Ruler className="h-8 w-8 text-orange-600" />
+            <Ruler className="h-5 w-5 text-orange-600" />
           </div>
         </div>
       </div>
@@ -210,13 +212,13 @@ export default function PackagingMaster() {
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2">
             <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
               <input
                 type="text"
                 placeholder="Search packaging..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
@@ -230,29 +232,27 @@ export default function PackagingMaster() {
               Filters
             </button>
 
-            <button
+            <Button
               onClick={() => setToast({ message: 'Exporting packaging data...', type: 'info' })}
-              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2"
             >
-              <Download className="h-4 w-4" />
+              <Download />
               Export
-            </button>
+            </Button>
 
-            <button
+            <Button
               onClick={() => setShowAddModal(true)}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               Add Packaging
-            </button>
+            </Button>
           </div>
 
           {showAdvancedFilters && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pt-4 border-t border-gray-200">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pt-3 border-t border-gray-200">
               <select
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Types</option>
                 <option value="Box">Box</option>
@@ -266,7 +266,7 @@ export default function PackagingMaster() {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Status</option>
                 <option value="Active">Active</option>
@@ -281,40 +281,37 @@ export default function PackagingMaster() {
       {/* Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid search={false} emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Packaging</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type & Material</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Dimensions</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Max Weight</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Properties</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Cost</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                <th>Packaging</th>
+                <th>Type & Material</th>
+                <th>Dimensions</th>
+                <th>Max Weight</th>
+                <th>Properties</th>
+                <th>Cost</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredPackaging.map((pkg) => (
-                <tr key={pkg.id} className="hover:bg-blue-50 transition-colors">
-                  <td className="px-3 py-2">
+                <tr key={pkg.id}>
+                  <td>
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
-                        <Package className="h-5 w-5 text-blue-600" />
-                      </div>
                       <div>
-                        <div className="text-sm font-medium text-gray-900">{pkg.name}</div>
+                        <div className="font-medium text-gray-900">{pkg.name}</div>
                         <div className="text-xs text-gray-500">{pkg.code}</div>
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm text-gray-900">{pkg.type}</div>
+                  <td>
+                    <div className="text-gray-900">{pkg.type}</div>
                     <div className="text-xs text-gray-500">{pkg.material}</div>
                   </td>
-                  <td className="px-3 py-2 text-sm text-gray-900">{pkg.dimensions}</td>
-                  <td className="px-3 py-2 text-sm font-medium text-gray-900">{pkg.maxWeight} kg</td>
-                  <td className="px-3 py-2">
+                  <td className="text-gray-900">{pkg.dimensions}</td>
+                  <td className="font-medium text-gray-900">{pkg.maxWeight} kg</td>
+                  <td>
                     <div className="flex flex-wrap gap-1">
                       {pkg.reusable && (
                         <span className="px-2 py-0.5 bg-blue-100 text-blue-700 rounded text-xs">Reusable</span>
@@ -324,49 +321,55 @@ export default function PackagingMaster() {
                       )}
                     </div>
                   </td>
-                  <td className="px-3 py-2 text-sm font-medium text-gray-900">{formatCurrency(pkg.cost)}</td>
-                  <td className="px-3 py-2">
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${statusColors[pkg.status]}`}>
+                  <td className="font-medium text-gray-900">{formatCurrency(pkg.cost)}</td>
+                  <td>
+                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium border ${statusColors[pkg.status]}`}>
                       {pkg.status}
                     </span>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex gap-2">
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => {
                           setSelectedPackaging(pkg);
                           setShowViewModal(true);
                         }}
-                        className="p-2 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors"
+                        className="h-7 w-7"
                         title="View Details"
                       >
-                        <Eye className="h-4 w-4" />
-                      </button>
-                      <button
+                        <Eye />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => setEditing(pkg)}
-                        className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                        className="h-7 w-7"
                         title="Edit"
                       >
-                        <Edit2 className="h-4 w-4" />
-                      </button>
-                      <button
+                        <Edit2 />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handleDeletePackaging(pkg)}
-                        className="p-2 text-red-600 hover:bg-red-100 rounded-lg transition-colors"
+                        className="text-red-700 h-7 w-7"
                         title="Delete"
                       >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+                        <Trash2 />
+                      </Button>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         {filteredPackaging.length === 0 && (
-          <div className="text-center py-12">
-            <Package className="mx-auto h-12 w-12 text-gray-400" />
+          <div className="text-center py-6">
+            <Package className="mx-auto h-5 w-5 text-gray-400" />
             <h3 className="mt-2 text-sm font-medium text-gray-900">No packaging found</h3>
             <p className="mt-1 text-sm text-gray-500">Try adjusting your search or filter criteria.</p>
           </div>
@@ -375,21 +378,21 @@ export default function PackagingMaster() {
 
       {/* View Modal */}
       {showViewModal && selectedPackaging && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-3 z-50">
-          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
-            <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-2 flex items-center justify-between">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center p-3 z-50">
+          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="sticky top-0 px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
               <div>
-                <h2 className="text-2xl font-bold text-white">{selectedPackaging.name}</h2>
-                <p className="text-sm text-blue-100">{selectedPackaging.code}</p>
+                <h2 className="text-base font-semibold text-gray-900">{selectedPackaging.name}</h2>
+                <p className="text-sm text-gray-600">{selectedPackaging.code}</p>
               </div>
-              <button onClick={() => setShowViewModal(false)} className="text-white hover:text-gray-200">
-                <X className="h-6 w-6" />
+              <button onClick={() => setShowViewModal(false)} className="text-gray-900 hover:text-gray-600">
+                <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="p-6 space-y-2">
+            <div className="p-3 space-y-2">
               <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-                <h3 className="text-lg font-semibold text-gray-900 mb-3">Details</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Details</h3>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <p className="text-sm text-gray-600">Type</p>
@@ -418,13 +421,13 @@ export default function PackagingMaster() {
                 </div>
               </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-                <button
+              <div className="flex justify-end gap-3 pt-3 border-t border-gray-200">
+                <Button
+                  variant="outline"
                   onClick={() => setShowViewModal(false)}
-                  className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
                 >
                   Close
-                </button>
+                </Button>
               </div>
             </div>
           </div>

@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ui/button';
 import { use } from 'react';
 
 import { useState, useEffect } from 'react';
@@ -62,8 +63,8 @@ export default function IncidentViewPage({ params: paramsPromise }: { params: Pr
   }, [params.id]);
 
   return (
-    <div className="w-full min-h-screen px-3 py-2 max-w-full">
-      <div className="mb-4 flex items-center justify-between">
+    <div className="p-3">
+      <div className="mb-2 flex items-center justify-between">
         <button
           onClick={() => router.push('/support/incidents')}
           className="flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900"
@@ -72,18 +73,17 @@ export default function IncidentViewPage({ params: paramsPromise }: { params: Pr
           Back to Incidents
         </button>
         {incident && (
-          <button
+          <Button
             onClick={() => router.push(`/support/incidents/edit/${incident.id}`)}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
           >
-            <Edit className="h-4 w-4" />
+            <Edit />
             Edit
-          </button>
+          </Button>
         )}
       </div>
 
       {isLoading && (
-        <div className="space-y-3">
+        <div className="space-y-2">
           <div className="h-8 w-1/2 animate-pulse rounded bg-gray-200" />
           <div className="h-40 w-full animate-pulse rounded-lg bg-gray-100" />
           <div className="h-40 w-full animate-pulse rounded-lg bg-gray-100" />
@@ -91,43 +91,43 @@ export default function IncidentViewPage({ params: paramsPromise }: { params: Pr
       )}
 
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertTriangle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {!isLoading && !loadError && !incident && (
-        <div className="flex flex-col items-center justify-center rounded-lg border border-gray-200 bg-white py-16 text-center">
-          <AlertTriangle className="h-10 w-10 text-gray-300" />
+        <div className="flex flex-col items-center justify-center rounded-lg border border-gray-200 bg-white py-6 text-center">
+          <AlertTriangle className="h-5 w-5 text-gray-300" />
           <p className="mt-3 text-sm font-medium text-gray-900">Incident not found</p>
           <p className="text-sm text-gray-500">The incident you are looking for does not exist.</p>
         </div>
       )}
 
       {!isLoading && !loadError && incident && (
-        <div className="space-y-4">
-          <div className="rounded-lg border border-gray-200 bg-white p-5">
+        <div className="space-y-2">
+          <div className="rounded-lg border border-gray-200 bg-white p-3">
             <div className="flex items-start justify-between">
               <div>
                 <div className="text-sm font-medium text-red-600">{incident.incidentNumber}</div>
                 <h1 className="mt-1 text-xl font-semibold text-gray-900">{incident.title}</h1>
               </div>
               <div className="flex flex-wrap gap-2">
-                <span className={`px-2 py-1 text-xs font-semibold rounded-full ${statusColors[incident.status] || 'bg-gray-100 text-gray-700'}`}>
+                <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[incident.status] || 'bg-gray-100 text-gray-700'}`}>
                   {titleCase(incident.status)}
                 </span>
-                <span className={`px-2 py-1 text-xs font-semibold rounded-full ${priorityColors[incident.priority] || 'bg-gray-100 text-gray-700'}`}>
+                <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${priorityColors[incident.priority] || 'bg-gray-100 text-gray-700'}`}>
                   {titleCase(incident.priority)}
                 </span>
               </div>
             </div>
-            <p className="mt-4 whitespace-pre-wrap text-sm text-gray-700">{incident.description || '—'}</p>
+            <p className="mt-3 whitespace-pre-wrap text-sm text-gray-700">{incident.description || '—'}</p>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="rounded-lg border border-gray-200 bg-white p-5">
-              <h2 className="mb-3 text-sm font-semibold text-gray-900">Assessment</h2>
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+            <div className="rounded-lg border border-gray-200 bg-white p-3">
+              <h2 className="mb-2 text-base font-semibold text-gray-900">Assessment</h2>
               <dl className="space-y-2 text-sm">
                 <div className="flex justify-between">
                   <dt className="text-gray-500">Impact</dt>
@@ -148,8 +148,8 @@ export default function IncidentViewPage({ params: paramsPromise }: { params: Pr
               </dl>
             </div>
 
-            <div className="rounded-lg border border-gray-200 bg-white p-5">
-              <h2 className="mb-3 text-sm font-semibold text-gray-900">Assignment</h2>
+            <div className="rounded-lg border border-gray-200 bg-white p-3">
+              <h2 className="mb-2 text-base font-semibold text-gray-900">Assignment</h2>
               <dl className="space-y-2 text-sm">
                 <div className="flex items-center gap-2 text-gray-700">
                   <User className="h-4 w-4 text-gray-400" />
@@ -176,8 +176,8 @@ export default function IncidentViewPage({ params: paramsPromise }: { params: Pr
           </div>
 
           {incident.resolutionNotes && (
-            <div className="rounded-lg border border-gray-200 bg-white p-5">
-              <h2 className="mb-2 text-sm font-semibold text-gray-900">Resolution Notes</h2>
+            <div className="rounded-lg border border-gray-200 bg-white p-3">
+              <h2 className="mb-2 text-base font-semibold text-gray-900">Resolution Notes</h2>
               <p className="whitespace-pre-wrap text-sm text-gray-700">{incident.resolutionNotes}</p>
             </div>
           )}

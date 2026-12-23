@@ -12,7 +12,7 @@ export default function SalesHandoverPage() {
         emptyText="No handovers yet. Start one from an approved order."
         showFilter
       />
-      <div className="mx-3 mb-3 bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-800">
+      <div className="mx-3 mb-2 bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-800">
         Sales attaches the contract or PO, accepted quotation, BOQ, drawings, specifications and site contacts, then
         submits. The project team accepts, which creates the project and releases the order to production, or sends it
         back with what must change.

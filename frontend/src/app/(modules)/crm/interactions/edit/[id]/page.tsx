@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import {
@@ -15,13 +16,10 @@ import {
   Calendar,
   Clock,
   User,
-  Building2,
   FileText,
-  Paperclip,
   Tag,
   Plus,
   X,
-  Link as LinkIcon,
 } from 'lucide-react';
 import { useToast } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
@@ -202,23 +200,24 @@ export default function EditInteractionPage() {
       <div className="flex-1 overflow-y-auto">
         <div className="px-3 py-2">
           {/* Header */}
-          <div className="mb-3 flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <button
+          <div className="mb-2 flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => router.back()}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
               >
-                <ArrowLeft className="h-5 w-5 text-gray-600" />
-              </button>
+                <ArrowLeft />
+              </Button>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">Edit Interaction</h1>
-                <p className="text-sm text-gray-600">Update interaction details - ID: {interactionId}</p>
+                <h1 className="text-xl font-semibold text-gray-900">Edit Interaction</h1>
+                <p className="text-sm text-gray-600">Update interaction details</p>
               </div>
             </div>
           </div>
 
           {/* Progress Steps */}
-          <div className="mb-3 bg-white rounded-lg border border-gray-200 p-3">
+          <div className="mb-2 bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between">
               {steps.map((step, index) => {
                 const Icon = step.icon;
@@ -243,12 +242,12 @@ export default function EditInteractionPage() {
                             : 'border-gray-300 bg-white'
                         }`}
                       >
-                        <Icon className="h-5 w-5" />
+                        <Icon className="h-4 w-4" />
                       </div>
                       <span className="font-medium text-sm hidden md:block">{step.name}</span>
                     </button>
                     {index < steps.length - 1 && (
-                      <div className="flex-1 mx-4">
+                      <div className="flex-1 mx-3">
                         <div
                           className={`h-1 rounded ${
                             currentStep > step.id ? 'bg-green-600' : 'bg-gray-200'
@@ -268,28 +267,28 @@ export default function EditInteractionPage() {
             {currentStep === 1 && (
               <div className="space-y-3">
                 <div className="flex items-center space-x-3 mb-2">
-                  <User className="h-6 w-6 text-blue-600" />
-                  <h2 className="text-xl font-bold text-gray-900">Interaction Type & Customer</h2>
+                  <User className="h-4 w-4 text-blue-600" />
+                  <h2 className="text-base font-semibold text-gray-900">Interaction Type & Customer</h2>
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-3">
                     Interaction Type <span className="text-red-500">*</span>
                   </label>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                     {typeOptions.map((option) => {
                       const TypeIcon = option.icon;
                       return (
                         <button
                           key={option.value}
                           onClick={() => updateFormData('type', option.value)}
-                          className={`flex items-center space-x-2 p-3 border-2 rounded-lg transition-all ${
+                          className={`flex items-center space-x-2 p-3 border-2 rounded-lg ${
                             formData.type === option.value
                               ? 'border-blue-500 bg-blue-50 text-blue-700'
                               : 'border-gray-300 hover:border-gray-400'
                           }`}
                         >
-                          <TypeIcon className="h-5 w-5" />
+                          <TypeIcon className="h-4 w-4" />
                           <span className="text-sm font-medium">{option.label}</span>
                         </button>
                       );
@@ -308,7 +307,7 @@ export default function EditInteractionPage() {
                         updateFormData('customer', e.target.value);
                         updateFormData('contactPerson', '');
                       }}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select Customer</option>
                       {withValue(customers, formData.customer).map(customer => (
@@ -324,7 +323,7 @@ export default function EditInteractionPage() {
                     <select
                       value={formData.contactPerson}
                       onChange={(e) => updateFormData('contactPerson', e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       disabled={!formData.customer}
                     >
                       <option value="">Select Contact Person</option>
@@ -339,24 +338,23 @@ export default function EditInteractionPage() {
                       Date & Time <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
-                      <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                      <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                       <input
                         type="datetime-local"
                         value={formData.dateTime}
                         onChange={(e) => updateFormData('dateTime', e.target.value)}
-                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
                 </div>
 
-                <div className="flex justify-end pt-4">
-                  <button
+                <div className="flex justify-end pt-3">
+                  <Button
                     onClick={() => setCurrentStep(2)}
-                    className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                   >
                     Next Step
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}
@@ -365,8 +363,8 @@ export default function EditInteractionPage() {
             {currentStep === 2 && (
               <div className="space-y-3">
                 <div className="flex items-center space-x-3 mb-2">
-                  <FileText className="h-6 w-6 text-blue-600" />
-                  <h2 className="text-xl font-bold text-gray-900">Interaction Details</h2>
+                  <FileText className="h-4 w-4 text-blue-600" />
+                  <h2 className="text-base font-semibold text-gray-900">Interaction Details</h2>
                 </div>
 
                 <div>
@@ -377,7 +375,7 @@ export default function EditInteractionPage() {
                     type="text"
                     value={formData.subject}
                     onChange={(e) => updateFormData('subject', e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="Brief description of the interaction"
                   />
                 </div>
@@ -388,7 +386,7 @@ export default function EditInteractionPage() {
                     value={formData.description}
                     onChange={(e) => updateFormData('description', e.target.value)}
                     rows={6}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="Detailed notes about the interaction"
                   />
                 </div>
@@ -401,7 +399,7 @@ export default function EditInteractionPage() {
                     <select
                       value={formData.outcome}
                       onChange={(e) => updateFormData('outcome', e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       {outcomeOptions.map(option => (
                         <option key={option.value} value={option.value}>{option.label}</option>
@@ -414,12 +412,12 @@ export default function EditInteractionPage() {
                       Duration <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
-                      <Clock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                      <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                       <input
                         type="text"
                         value={formData.duration}
                         onChange={(e) => updateFormData('duration', e.target.value)}
-                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                         placeholder="e.g., 30 mins, 2 hours"
                       />
                     </div>
@@ -430,31 +428,30 @@ export default function EditInteractionPage() {
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Location</label>
                     <div className="relative">
-                      <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                      <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                       <input
                         type="text"
                         value={formData.location}
                         onChange={(e) => updateFormData('location', e.target.value)}
-                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                         placeholder="Meeting or visit location"
                       />
                     </div>
                   </div>
                 )}
 
-                <div className="flex justify-between pt-4">
-                  <button
+                <div className="flex justify-between pt-3">
+                  <Button
+                    variant="outline"
                     onClick={() => setCurrentStep(1)}
-                    className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
                   >
                     Previous
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     onClick={() => setCurrentStep(3)}
-                    className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                   >
                     Next Step
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}
@@ -463,8 +460,8 @@ export default function EditInteractionPage() {
             {currentStep === 3 && (
               <div className="space-y-3">
                 <div className="flex items-center space-x-3 mb-2">
-                  <Calendar className="h-6 w-6 text-blue-600" />
-                  <h2 className="text-xl font-bold text-gray-900">Follow-up & Additional Info</h2>
+                  <Calendar className="h-4 w-4 text-blue-600" />
+                  <h2 className="text-base font-semibold text-gray-900">Follow-up & Additional Info</h2>
                 </div>
 
                 <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
@@ -473,7 +470,7 @@ export default function EditInteractionPage() {
                       type="checkbox"
                       checked={formData.followUpRequired}
                       onChange={(e) => updateFormData('followUpRequired', e.target.checked)}
-                      className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                      className="w-5 h-5 text-blue-600 border-gray-300 rounded"
                     />
                     <span className="text-sm font-medium text-yellow-900">Follow-up Required</span>
                   </label>
@@ -484,12 +481,12 @@ export default function EditInteractionPage() {
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Follow-up Date</label>
                       <div className="relative">
-                        <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                        <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                         <input
                           type="date"
                           value={formData.followUpDate}
                           onChange={(e) => updateFormData('followUpDate', e.target.value)}
-                          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                         />
                       </div>
                     </div>
@@ -499,7 +496,7 @@ export default function EditInteractionPage() {
                       <select
                         value={formData.assignedTo}
                         onChange={(e) => updateFormData('assignedTo', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="">Select Team Member</option>
                         <EmployeeOptions value={formData.assignedTo} />
@@ -510,11 +507,11 @@ export default function EditInteractionPage() {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Tags</label>
-                  <div className="flex flex-wrap gap-2 mb-3">
+                  <div className="flex flex-wrap gap-2 mb-2">
                     {(formData.tags ?? []).map(tag => (
                       <span
                         key={tag}
-                        className="inline-flex items-center px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm"
+                        className="inline-flex items-center px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs"
                       >
                         <Tag className="h-3 w-3 mr-1" />
                         {tag}
@@ -533,27 +530,26 @@ export default function EditInteractionPage() {
                       value={newTag}
                       onChange={(e) => setNewTag(e.target.value)}
                       onKeyPress={(e) => e.key === 'Enter' && addTag()}
-                      className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                       placeholder="Add a tag and press Enter"
                     />
-                    <button
+                    <Button
                       onClick={addTag}
-                      className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                     >
-                      <Plus className="h-5 w-5" />
-                    </button>
+                      <Plus />
+                    </Button>
                   </div>
                 </div>
 
-                <div className="border-t border-gray-200 pt-6">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Related Records</h3>
+                <div className="border-t border-gray-200 pt-3">
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Related Records</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Related Opportunity</label>
                       <select
                         value={formData.relatedOpportunity}
                         onChange={(e) => updateFormData('relatedOpportunity', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="">Select Opportunity (Optional)</option>
                         <option value="opp-001">Modular Kitchen Project - $45K</option>
@@ -567,7 +563,7 @@ export default function EditInteractionPage() {
                       <select
                         value={formData.relatedOrder}
                         onChange={(e) => updateFormData('relatedOrder', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="">Select Order (Optional)</option>
                         <option value="ord-001">Order #1001 - Kitchen Cabinets</option>
@@ -578,13 +574,13 @@ export default function EditInteractionPage() {
                   </div>
                 </div>
 
-                <div className="flex justify-start pt-4">
-                  <button
+                <div className="flex justify-start pt-3">
+                  <Button
+                    variant="outline"
                     onClick={() => setCurrentStep(2)}
-                    className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
                   >
                     Previous
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}
@@ -593,22 +589,21 @@ export default function EditInteractionPage() {
       </div>
 
       {/* Fixed Footer with Save Button */}
-      <div className="border-t border-gray-200 bg-white px-3 py-4 flex-shrink-0">
+      <div className="border-t border-gray-200 bg-white px-3 py-3 flex-shrink-0">
         <div className="flex items-center justify-between">
-          <button
+          <Button
+            variant="outline"
             onClick={() => router.back()}
-            className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
             disabled={saving || loading}
-            className="flex items-center space-x-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            <Save className="h-5 w-5" />
+            <Save />
             <span>{saving ? 'Updating...' : 'Update Interaction'}</span>
-          </button>
+          </Button>
         </div>
       </div>
     </div>

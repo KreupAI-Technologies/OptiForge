@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateText, dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -84,7 +86,7 @@ function FindingForm({
     <div className="border border-gray-200 rounded-lg p-3 mb-3 grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
       <label className="flex flex-col gap-1">
         <span className="text-gray-700">Control</span>
-        <select value={control} onChange={(e) => setControl(e.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg">
+        <select value={control} onChange={(e) => setControl(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
           <option value="">Other (not one of the checked controls)</option>
           {controls.map((c) => (
             <option key={c.key} value={c.key}>
@@ -95,7 +97,7 @@ function FindingForm({
       </label>
       <label className="flex flex-col gap-1">
         <span className="text-gray-700">Severity</span>
-        <select value={severity} onChange={(e) => setSeverity(e.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg">
+        <select value={severity} onChange={(e) => setSeverity(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
           {SEVERITIES.map((s) => (
             <option key={s}>{s}</option>
           ))}
@@ -103,26 +105,26 @@ function FindingForm({
       </label>
       <label className="flex flex-col gap-1 md:col-span-2">
         <span className="text-gray-700">What was found</span>
-        <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} className="px-3 py-2 border border-gray-300 rounded-lg" />
+        <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} className="py-1.5 rounded border border-gray-300 px-2 text-sm" />
       </label>
       <label className="flex flex-col gap-1">
         <span className="text-gray-700">Affected system or record</span>
-        <input value={affectedEntity} onChange={(e) => setAffectedEntity(e.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg" />
+        <input value={affectedEntity} onChange={(e) => setAffectedEntity(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm" />
       </label>
       <label className="flex flex-col gap-1">
         <span className="text-gray-700">Owner</span>
-        <input value={assignedTo} onChange={(e) => setAssignedTo(e.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg" />
+        <input value={assignedTo} onChange={(e) => setAssignedTo(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm" />
       </label>
       <label className="flex flex-col gap-1">
         <span className="text-gray-700">Due date</span>
-        <input type="date" min={today()} value={dueDate} onChange={(e) => setDueDate(e.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg" />
+        <input type="date" min={today()} value={dueDate} onChange={(e) => setDueDate(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm" />
       </label>
       <div className="md:col-span-2 flex items-center justify-end gap-2">
         {error && <span className="text-red-700 mr-auto">{error}</span>}
-        <button onClick={onCancel} className="px-3 py-2 border border-gray-300 rounded-lg">Cancel</button>
-        <button onClick={() => void save()} disabled={saving} className="px-3 py-2 bg-blue-600 text-white rounded-lg disabled:opacity-50">
+        <Button variant="outline" onClick={onCancel}>Cancel</Button>
+        <Button onClick={() => void save()} disabled={saving}>
           {saving ? 'Saving…' : 'Record finding'}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -190,46 +192,46 @@ export default function ComplianceAuditPage() {
     );
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2 w-full max-w-full">
-      <div className="mb-3 flex items-center gap-2">
+    <div className="p-3">
+      <div className="mb-2 flex items-center gap-2">
         <div className="flex-1">
-          <h1 className="text-2xl font-bold text-gray-900">Compliance</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Compliance</h1>
           <p className="text-sm text-gray-500 mt-1">
             Security controls checked live against this company&apos;s settings, and the findings your team records.
           </p>
         </div>
-        <button onClick={() => void load()} disabled={loading} className="px-3 py-2 border border-gray-300 bg-white rounded-lg text-sm font-medium flex items-center gap-2 disabled:opacity-50">
+        <Button variant="outline" onClick={() => void load()} disabled={loading}>
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} /> Check again
-        </button>
-        <button onClick={exportControls} disabled={!controls.length} className="px-3 py-2 border border-gray-300 bg-white rounded-lg text-sm font-medium flex items-center gap-2 disabled:opacity-50">
-          <Download className="w-4 h-4" /> Export evidence
-        </button>
+        </Button>
+        <Button variant="outline" onClick={exportControls} disabled={!controls.length}>
+          <Download /> Export evidence
+        </Button>
       </div>
 
-      {error && <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>}
+      {error && <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
 
       {data && (
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mb-3">
-          <div className="bg-white rounded-xl border border-gray-200 p-3">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mb-2">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <p className="text-sm text-gray-600">Controls passing</p>
-            <p className="text-2xl font-bold text-gray-900">{data.score === null ? '-' : `${data.score}%`}</p>
+            <p className="text-xl font-semibold text-gray-900">{data.score === null ? '-' : `${data.score}%`}</p>
             <p className="text-xs text-gray-500">of those that apply</p>
           </div>
           {(['pass', 'attention', 'fail'] as ControlState[]).map((s) => (
-            <div key={s} className="bg-white rounded-xl border border-gray-200 p-3">
+            <div key={s} className="bg-white rounded-lg border border-gray-200 p-3">
               <StateBadge state={s} />
-              <p className="text-2xl font-bold text-gray-900 mt-1">{count(s)}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{count(s)}</p>
             </div>
           ))}
-          <div className="bg-white rounded-xl border border-gray-200 p-3">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <p className="text-sm text-gray-600">Open findings</p>
-            <p className="text-2xl font-bold text-gray-900">{openFindings}</p>
+            <p className="text-xl font-semibold text-gray-900">{openFindings}</p>
             <p className="text-xs text-gray-500">{findings.filter(overdue).length} past due</p>
           </div>
         </div>
       )}
 
-      <div className="flex gap-1 mb-3 border-b border-gray-200">
+      <div className="flex gap-1 mb-2 border-b border-gray-200">
         {(['controls', 'findings'] as const).map((t) => (
           <button
             key={t}
@@ -242,27 +244,27 @@ export default function ComplianceAuditPage() {
       </div>
 
       {tab === 'controls' && data && (
-        <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto">
-          <table className="w-full text-sm">
+        <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
+          <DataGrid emptyText={null}>
             <thead>
-              <tr className="text-left text-xs text-gray-500 border-b border-gray-200">
-                <th className="py-2 px-3">Control</th>
-                <th className="py-2 px-3">Result</th>
-                <th className="py-2 px-3">Evidence</th>
-                <th className="py-2 px-3">Supports</th>
+              <tr className="text-gray-500">
+                <th>Control</th>
+                <th>Result</th>
+                <th>Evidence</th>
+                <th>Supports</th>
               </tr>
             </thead>
             <tbody>
               {controls.map((c) => (
-                <tr key={c.key} className="border-b border-gray-100 align-top">
-                  <td className="py-2 px-3">
+                <tr key={c.key} className="align-top">
+                  <td>
                     <p className="font-medium text-gray-900">{c.title}</p>
                     <p className="text-xs text-gray-500">{c.area}</p>
                   </td>
-                  <td className="py-2 px-3">
+                  <td>
                     <StateBadge state={c.state} />
                   </td>
-                  <td className="py-2 px-3 text-gray-700">
+                  <td className="text-gray-700">
                     <p>{c.evidence}</p>
                     {c.fix && <p className="text-xs text-gray-600 mt-1">To fix: {c.fix}</p>}
                     {c.fixHref && (
@@ -271,11 +273,11 @@ export default function ComplianceAuditPage() {
                       </Link>
                     )}
                   </td>
-                  <td className="py-2 px-3 text-xs text-gray-600 whitespace-nowrap">{(c.references ?? []).join(', ')}</td>
+                  <td className="text-gray-600">{(c.references ?? []).join(', ')}</td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
           <p className="px-3 py-2 text-xs text-gray-500">
             Checked {dateTimeText(data.checkedAt)}. The clause references show which audit questions a control helps answer; they are not a
             certification.
@@ -284,16 +286,16 @@ export default function ComplianceAuditPage() {
       )}
 
       {tab === 'findings' && (
-        <div className="bg-white rounded-xl border border-gray-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center gap-2 mb-3">
-            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm" aria-label="Status">
+            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)} className="h-8 rounded border border-gray-300 px-2 text-sm" aria-label="Status">
               <option value="open">Open</option>
               <option value="Resolved">Resolved</option>
               <option value="all">All</option>
             </select>
-            <button onClick={() => setAdding(true)} className="ml-auto px-3 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium flex items-center gap-1">
-              <Plus className="w-4 h-4" /> Record finding
-            </button>
+            <Button onClick={() => setAdding(true)} className="ml-auto">
+              <Plus /> Record finding
+            </Button>
           </div>
           {adding && (
             <FindingForm
@@ -308,34 +310,34 @@ export default function ComplianceAuditPage() {
           {shownFindings.length === 0 ? (
             <p className="text-sm text-gray-500">No findings here.</p>
           ) : (
-            <table className="w-full text-sm">
+            <DataGrid emptyText={null}>
               <thead>
-                <tr className="text-left text-xs text-gray-500 border-b border-gray-200">
-                  <th className="py-2 pr-3">Finding</th>
-                  <th className="py-2 pr-3">Control</th>
-                  <th className="py-2 pr-3">Severity</th>
-                  <th className="py-2 pr-3">Owner</th>
-                  <th className="py-2 pr-3">Recorded</th>
-                  <th className="py-2 pr-3">Due</th>
-                  <th className="py-2 pr-3">Status</th>
-                  <th className="py-2 pr-3" />
+                <tr className="text-gray-500">
+                  <th className="pr-3">Finding</th>
+                  <th className="pr-3">Control</th>
+                  <th className="pr-3">Severity</th>
+                  <th className="pr-3">Owner</th>
+                  <th className="pr-3">Recorded</th>
+                  <th className="pr-3">Due</th>
+                  <th className="pr-3">Status</th>
+                  <th className="pr-3" />
                 </tr>
               </thead>
               <tbody>
                 {shownFindings.map((f) => (
-                  <tr key={f.id} className="border-b border-gray-100 align-top">
-                    <td className="py-2 pr-3 text-gray-900">
+                  <tr key={f.id} className="align-top">
+                    <td className="pr-3 text-gray-900">
                       {f.description || '-'}
                       {f.affectedEntity && <p className="text-xs text-gray-500">{f.affectedEntity}</p>}
                     </td>
-                    <td className="py-2 pr-3 text-gray-700">{f.requirement || f.category}</td>
-                    <td className="py-2 pr-3 text-gray-700">{f.severity}</td>
-                    <td className="py-2 pr-3 text-gray-700">{f.assignedTo || '-'}</td>
-                    <td className="py-2 pr-3 text-gray-700">
+                    <td className="pr-3 text-gray-700">{f.requirement || f.category}</td>
+                    <td className="pr-3 text-gray-700">{f.severity}</td>
+                    <td className="pr-3 text-gray-700">{f.assignedTo || '-'}</td>
+                    <td className="pr-3 text-gray-700">
                       {day(f.detectedAt ?? f.createdAt)}
                       {f.detectedBy && <p className="text-xs text-gray-500">by {f.detectedBy}</p>}
                     </td>
-                    <td className="py-2 pr-3 text-gray-700">
+                    <td className="pr-3 text-gray-700">
                       {day(f.dueDate)}
                       {overdue(f) && (
                         <span className="ml-1 inline-flex items-center gap-1 text-xs text-red-700">
@@ -343,21 +345,21 @@ export default function ComplianceAuditPage() {
                         </span>
                       )}
                     </td>
-                    <td className="py-2 pr-3 text-gray-700">
+                    <td className="pr-3 text-gray-700">
                       {f.status}
                       {f.resolvedAt && <p className="text-xs text-gray-500">{day(f.resolvedAt)}</p>}
                     </td>
-                    <td className="py-2 pr-3">
+                    <td className="pr-3">
                       {f.status !== 'Resolved' && (
-                        <button onClick={() => void resolve(f.id)} className="px-2 py-1 border border-gray-300 rounded text-xs font-medium hover:bg-gray-50">
+                        <Button variant="outline" size="sm" onClick={() => void resolve(f.id)}>
                           Resolve
-                        </button>
+                        </Button>
                       )}
                     </td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           )}
         </div>
       )}

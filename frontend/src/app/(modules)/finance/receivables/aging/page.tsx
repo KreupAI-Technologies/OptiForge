@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { dateText, percentOf, percentText } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react'
 import {
@@ -143,107 +144,107 @@ export default function ARAgingPage() {
   }
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Accounts Receivable Aging Report</h1>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900 mb-2">Accounts Receivable Aging Report</h1>
         <p className="text-gray-600">Track overdue customer invoices by aging buckets</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading receivables aging…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {!isLoading && !loadError && arData.length === 0 && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No outstanding receivables found.
         </div>
       )}
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg shadow p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600 mb-1">Total Outstanding</p>
-              <p className="text-2xl font-bold text-blue-900">₹{((Number(stats.total) || 0) / 100000).toFixed(1)}L</p>
+              <p className="text-sm font-medium text-gray-600 mb-1">Total Outstanding</p>
+              <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.total) || 0) / 100000).toFixed(1)}L</p>
             </div>
-            <div className="h-12 w-12 bg-blue-500 rounded-lg flex items-center justify-center">
-              <DollarSign className="h-6 w-6 text-white" />
+            <div className="flex-shrink-0 text-gray-400">
+              <DollarSign className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg shadow p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600 mb-1">Current (0-30)</p>
-              <p className="text-2xl font-bold text-green-900">₹{((Number(stats.current) || 0) / 100000).toFixed(1)}L</p>
+              <p className="text-sm font-medium text-gray-600 mb-1">Current (0-30)</p>
+              <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.current) || 0) / 100000).toFixed(1)}L</p>
             </div>
-            <div className="h-12 w-12 bg-green-500 rounded-lg flex items-center justify-center">
-              <Calendar className="h-6 w-6 text-white" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Calendar className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg shadow p-3 border border-yellow-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-yellow-600 mb-1">30-60 days</p>
-              <p className="text-2xl font-bold text-yellow-900">₹{((Number(stats.days30to60) || 0) / 100000).toFixed(1)}L</p>
+              <p className="text-sm font-medium text-gray-600 mb-1">30-60 days</p>
+              <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.days30to60) || 0) / 100000).toFixed(1)}L</p>
             </div>
-            <div className="h-12 w-12 bg-yellow-500 rounded-lg flex items-center justify-center">
-              <Clock className="h-6 w-6 text-white" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Clock className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg shadow p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600 mb-1">60-90 days</p>
-              <p className="text-2xl font-bold text-orange-900">₹{((Number(stats.days60to90) || 0) / 100000).toFixed(1)}L</p>
+              <p className="text-sm font-medium text-gray-600 mb-1">60-90 days</p>
+              <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.days60to90) || 0) / 100000).toFixed(1)}L</p>
             </div>
-            <div className="h-12 w-12 bg-orange-500 rounded-lg flex items-center justify-center">
-              <AlertTriangle className="h-6 w-6 text-white" />
+            <div className="flex-shrink-0 text-gray-400">
+              <AlertTriangle className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg shadow p-3 border border-red-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-red-600 mb-1">90+ days</p>
-              <p className="text-2xl font-bold text-red-900">₹{((stats.days90to120 + stats.over120) / 100000).toFixed(1)}L</p>
+              <p className="text-sm font-medium text-gray-600 mb-1">90+ days</p>
+              <p className="text-xl font-semibold text-gray-900">₹{((stats.days90to120 + stats.over120) / 100000).toFixed(1)}L</p>
             </div>
-            <div className="h-12 w-12 bg-red-500 rounded-lg flex items-center justify-center">
-              <TrendingDown className="h-6 w-6 text-white" />
+            <div className="flex-shrink-0 text-gray-400">
+              <TrendingDown className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg shadow p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600 mb-1">Overdue %</p>
-              <p className="text-2xl font-bold text-purple-900">{Number(stats.overduePercentage ?? 0).toFixed(1)}%</p>
+              <p className="text-sm font-medium text-gray-600 mb-1">Overdue %</p>
+              <p className="text-xl font-semibold text-gray-900">{Number(stats.overduePercentage ?? 0).toFixed(1)}%</p>
             </div>
-            <div className="h-12 w-12 bg-purple-500 rounded-lg flex items-center justify-center">
-              <FileText className="h-6 w-6 text-white" />
+            <div className="flex-shrink-0 text-gray-400">
+              <FileText className="h-4 w-4" />
             </div>
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow mb-3 p-3">
+      <div className="bg-white rounded-lg mb-3 p-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div className="md:col-span-2">
             <label className="block text-sm font-medium text-gray-700 mb-1">Search Customer</label>
@@ -252,7 +253,7 @@ export default function ARAgingPage() {
               placeholder="Search by customer name, code, or contact..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
@@ -261,7 +262,7 @@ export default function ARAgingPage() {
             <select
               value={ageFilter}
               onChange={(e) => setAgeFilter(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Ages</option>
               <option value="current">Current (0-30 days)</option>
@@ -277,14 +278,14 @@ export default function ARAgingPage() {
       {/* Customer AR Aging List */}
       <div className="space-y-2">
         {filteredData.map((record) => (
-          <div key={record.id} className="bg-white rounded-lg shadow hover:shadow-md transition-shadow">
-            <div className="p-6">
+          <div key={record.id} className="bg-white rounded-lg">
+            <div className="p-3">
               {/* Header */}
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <h3 className="text-lg font-semibold text-gray-900">{record.customerName}</h3>
-                    <span className="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                    <h3 className="text-sm font-semibold text-gray-900">{record.customerName}</h3>
+                    <span className="px-1.5 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
                       {record.customerCode}
                     </span>
                   </div>
@@ -305,75 +306,73 @@ export default function ARAgingPage() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <button
+                  <Button
                     onClick={() => {
                       router.push(`/finance/receivables/invoices?q=${encodeURIComponent(record.customerName)}`)
                     }}
-                    className="px-3 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 flex items-center gap-2 text-sm"
                   >
-                    <FileText className="h-4 w-4" />
+                    <FileText />
                     View Invoices
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     onClick={() => {
                       setSelectedCustomer(record)
                       setIsStatementModalOpen(true)
                     }}
-                    className="px-3 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 flex items-center gap-2 text-sm"
                   >
-                    <Download className="h-4 w-4" />
+                    <Download />
                     Statement
-                  </button>
+                  </Button>
                 </div>
               </div>
 
               {/* AR Aging Grid */}
               <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
                 {/* Total Outstanding */}
-                <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-                  <h4 className="text-xs font-semibold text-blue-900 mb-2">Total Outstanding</h4>
-                  <p className="text-xl font-bold text-blue-900">₹{((Number(record.totalOutstanding) || 0) / 100000).toFixed(2)}L</p>
-                  <p className="text-xs text-blue-600 mt-1">{record.invoiceCount} invoices</p>
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <h4 className="text-sm font-semibold text-gray-600 mb-2">Total Outstanding</h4>
+                  <p className="text-xl font-semibold text-gray-900">₹{((Number(record.totalOutstanding) || 0) / 100000).toFixed(2)}L</p>
+                  <p className="text-xs text-gray-600 mt-1">{record.invoiceCount} invoices</p>
                 </div>
 
                 {/* Current */}
-                <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
-                  <h4 className="text-xs font-semibold text-green-900 mb-2">Current (0-30)</h4>
-                  <p className="text-xl font-bold text-green-900">₹{((Number(record.current) || 0) / 100000).toFixed(2)}L</p>
-                  <p className="text-xs text-green-600 mt-1">{percentText(record.current, record.totalOutstanding, 0)}%</p>
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <h4 className="text-sm font-semibold text-gray-600 mb-2">Current (0-30)</h4>
+                  <p className="text-xl font-semibold text-gray-900">₹{((Number(record.current) || 0) / 100000).toFixed(2)}L</p>
+                  <p className="text-xs text-gray-600 mt-1">{percentText(record.current, record.totalOutstanding, 0)}%</p>
                 </div>
 
                 {/* 30-60 days */}
-                <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
-                  <h4 className="text-xs font-semibold text-yellow-900 mb-2">30-60 days</h4>
-                  <p className="text-xl font-bold text-yellow-900">₹{((Number(record.days30to60) || 0) / 100000).toFixed(2)}L</p>
-                  <p className="text-xs text-yellow-600 mt-1">{percentText(record.days30to60, record.totalOutstanding, 0)}%</p>
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <h4 className="text-sm font-semibold text-gray-600 mb-2">30-60 days</h4>
+                  <p className="text-xl font-semibold text-gray-900">₹{((Number(record.days30to60) || 0) / 100000).toFixed(2)}L</p>
+                  <p className="text-xs text-gray-600 mt-1">{percentText(record.days30to60, record.totalOutstanding, 0)}%</p>
                 </div>
 
                 {/* 60-90 days */}
-                <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
-                  <h4 className="text-xs font-semibold text-orange-900 mb-2">60-90 days</h4>
-                  <p className="text-xl font-bold text-orange-900">₹{((Number(record.days60to90) || 0) / 100000).toFixed(2)}L</p>
-                  <p className="text-xs text-orange-600 mt-1">{percentText(record.days60to90, record.totalOutstanding, 0)}%</p>
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <h4 className="text-sm font-semibold text-gray-600 mb-2">60-90 days</h4>
+                  <p className="text-xl font-semibold text-gray-900">₹{((Number(record.days60to90) || 0) / 100000).toFixed(2)}L</p>
+                  <p className="text-xs text-gray-600 mt-1">{percentText(record.days60to90, record.totalOutstanding, 0)}%</p>
                 </div>
 
                 {/* 90-120 days */}
-                <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
-                  <h4 className="text-xs font-semibold text-red-900 mb-2">90-120 days</h4>
-                  <p className="text-xl font-bold text-red-900">₹{((Number(record.days90to120) || 0) / 100000).toFixed(2)}L</p>
-                  <p className="text-xs text-red-600 mt-1">{percentText(record.days90to120, record.totalOutstanding, 0)}%</p>
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <h4 className="text-sm font-semibold text-gray-600 mb-2">90-120 days</h4>
+                  <p className="text-xl font-semibold text-gray-900">₹{((Number(record.days90to120) || 0) / 100000).toFixed(2)}L</p>
+                  <p className="text-xs text-gray-600 mt-1">{percentText(record.days90to120, record.totalOutstanding, 0)}%</p>
                 </div>
 
                 {/* Over 120 days */}
-                <div className="bg-gradient-to-br from-rose-50 to-rose-100 rounded-lg p-3 border border-rose-200">
-                  <h4 className="text-xs font-semibold text-rose-900 mb-2">Over 120 days</h4>
-                  <p className="text-xl font-bold text-rose-900">₹{((Number(record.over120) || 0) / 100000).toFixed(2)}L</p>
-                  <p className="text-xs text-rose-600 mt-1">{percentText(record.over120, record.totalOutstanding, 0)}%</p>
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <h4 className="text-sm font-semibold text-gray-600 mb-2">Over 120 days</h4>
+                  <p className="text-xl font-semibold text-gray-900">₹{((Number(record.over120) || 0) / 100000).toFixed(2)}L</p>
+                  <p className="text-xs text-gray-600 mt-1">{percentText(record.over120, record.totalOutstanding, 0)}%</p>
                 </div>
               </div>
 
               {/* Additional Info */}
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-2 pt-4 border-t border-gray-200">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-2 pt-3 border-t border-gray-200">
                 <div>
                   <p className="text-xs text-gray-600">Oldest Invoice</p>
                   <p className="text-sm font-semibold text-gray-900">{record.oldestInvoice}</p>
@@ -399,57 +398,6 @@ export default function ARAgingPage() {
             </div>
           </div>
         ))}
-      </div>
-
-      {/* Guidelines */}
-      <div className="mt-8 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg shadow-md p-3 border border-blue-200">
-        <h2 className="text-xl font-bold text-gray-900 mb-2 flex items-center gap-2">
-          <FileText className="h-5 w-5 text-blue-600" />
-          AR Aging Report Guidelines
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div>
-            <h3 className="font-semibold text-gray-900 mb-2">Aging Buckets</h3>
-            <ul className="text-sm text-gray-700 space-y-1 list-disc list-inside">
-              <li>Current (0-30 days): Within credit period</li>
-              <li>30-60 days: Slightly overdue, follow-up required</li>
-              <li>60-90 days: Significantly overdue, escalate</li>
-              <li>90-120 days: High-risk, legal notice consideration</li>
-              <li>Over 120 days: Bad debt provision required</li>
-            </ul>
-          </div>
-          <div>
-            <h3 className="font-semibold text-gray-900 mb-2">Collection Actions</h3>
-            <ul className="text-sm text-gray-700 space-y-1 list-disc list-inside">
-              <li>0-30 days: Send payment reminder</li>
-              <li>30-60 days: Phone call + email escalation</li>
-              <li>60-90 days: Hold new orders, senior management involved</li>
-              <li>90-120 days: Legal notice, stop credit facility</li>
-              <li>Over 120 days: Legal action, write-off consideration</li>
-            </ul>
-          </div>
-          <div>
-            <h3 className="font-semibold text-gray-900 mb-2">Credit Management</h3>
-            <ul className="text-sm text-gray-700 space-y-1 list-disc list-inside">
-              <li>Monitor credit utilization (≤75% is healthy)</li>
-              <li>Review credit limits quarterly</li>
-              <li>Block orders if credit limit exceeded</li>
-              <li>Enforce credit days policy strictly</li>
-              <li>Maintain customer payment history</li>
-            </ul>
-          </div>
-          <div>
-            <h3 className="font-semibold text-gray-900 mb-2">Best Practices</h3>
-            <ul className="text-sm text-gray-700 space-y-1 list-disc list-inside">
-              <li>Review AR aging report weekly</li>
-              <li>Follow up with customers before due date</li>
-              <li>Offer early payment discounts</li>
-              <li>Maintain good customer relationships</li>
-              <li>Provide easy payment options</li>
-              <li>Document all communication</li>
-            </ul>
-          </div>
-        </div>
       </div>
 
       {/* Modals */}

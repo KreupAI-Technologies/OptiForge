@@ -1,7 +1,8 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
-import { X, Clock, Calendar, AlertCircle, CheckCircle, Sun, Moon, Sunrise, Sunset, Coffee, Users } from 'lucide-react';
+import { X, Clock, AlertCircle, CheckCircle, Sun, Moon, Sunrise, Sunset, Coffee } from 'lucide-react';
 
 interface CreateShiftModalProps {
   isOpen: boolean;
@@ -118,14 +119,14 @@ export function CreateShiftModal({ isOpen, onClose, onSubmit, initialData, title
 
   const getTypeIcon = (type: string) => {
     const icons = {
-      day: <Sun className="w-5 h-5" />,
-      night: <Moon className="w-5 h-5" />,
-      morning: <Sunrise className="w-5 h-5" />,
-      evening: <Sunset className="w-5 h-5" />,
-      flexible: <Clock className="w-5 h-5" />,
-      rotational: <Coffee className="w-5 h-5" />
+      day: <Sun className="w-4 h-4" />,
+      night: <Moon className="w-4 h-4" />,
+      morning: <Sunrise className="w-4 h-4" />,
+      evening: <Sunset className="w-4 h-4" />,
+      flexible: <Clock className="w-4 h-4" />,
+      rotational: <Coffee className="w-4 h-4" />
     };
-    return icons[type as keyof typeof icons] || <Clock className="w-5 h-5" />;
+    return icons[type as keyof typeof icons] || <Clock className="w-4 h-4" />;
   };
 
   const getTypeColor = (type: string) => {
@@ -143,14 +144,13 @@ export function CreateShiftModal({ isOpen, onClose, onSubmit, initialData, title
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg  w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="sticky top-0 bg-white border-b border-gray-200 p-3 z-10">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-                <Clock className="w-7 h-7 text-blue-600" />
+              <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
                 {title ?? 'Create New Shift Template'}
               </h2>
               <p className="text-gray-600 mt-1">Define a new shift schedule for employees</p>
@@ -159,16 +159,16 @@ export function CreateShiftModal({ isOpen, onClose, onSubmit, initialData, title
               onClick={onClose}
               className="text-gray-400 hover:text-gray-600 transition-colors"
             >
-              <X className="w-6 h-6" />
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6">
+        <form onSubmit={handleSubmit} className="p-3">
           {/* Basic Information */}
           <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <span className="flex items-center justify-center w-7 h-7 rounded-full bg-blue-600 text-white text-sm font-bold">1</span>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
+              <span className="flex items-center justify-center w-7 h-7 rounded-full bg-blue-600 text-white text-sm font-semibold">1</span>
               Basic Information
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -182,7 +182,7 @@ export function CreateShiftModal({ isOpen, onClose, onSubmit, initialData, title
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="e.g., General Day Shift"
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -195,7 +195,7 @@ export function CreateShiftModal({ isOpen, onClose, onSubmit, initialData, title
                   onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
                   placeholder="e.g., GEN-DAY"
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent uppercase"
+                  className="h-8 w-full uppercase rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -203,15 +203,15 @@ export function CreateShiftModal({ isOpen, onClose, onSubmit, initialData, title
 
           {/* Shift Type */}
           <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <span className="flex items-center justify-center w-7 h-7 rounded-full bg-blue-600 text-white text-sm font-bold">2</span>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
+              <span className="flex items-center justify-center w-7 h-7 rounded-full bg-blue-600 text-white text-sm font-semibold">2</span>
               Shift Type
             </h3>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
               {(['day', 'night', 'morning', 'evening', 'flexible', 'rotational'] as const).map((type) => (
                 <label
                   key={type}
-                  className={`relative border-2 rounded-lg p-3 cursor-pointer transition-all ${
+                  className={`relative border-2 rounded-lg p-3 cursor-pointer ${
                     formData.type === type
                       ? 'border-blue-500 bg-blue-50'
                       : 'border-gray-200 hover:border-gray-300'
@@ -227,7 +227,7 @@ export function CreateShiftModal({ isOpen, onClose, onSubmit, initialData, title
                   />
                   {formData.type === type && (
                     <div className="absolute top-3 right-3">
-                      <CheckCircle className="w-5 h-5 text-blue-600" />
+                      <CheckCircle className="w-4 h-4 text-blue-600" />
                     </div>
                   )}
                   <div className="flex flex-col items-center gap-2">
@@ -243,8 +243,8 @@ export function CreateShiftModal({ isOpen, onClose, onSubmit, initialData, title
 
           {/* Timing */}
           <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <span className="flex items-center justify-center w-7 h-7 rounded-full bg-blue-600 text-white text-sm font-bold">3</span>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
+              <span className="flex items-center justify-center w-7 h-7 rounded-full bg-blue-600 text-white text-sm font-semibold">3</span>
               Timing & Duration
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
@@ -257,7 +257,7 @@ export function CreateShiftModal({ isOpen, onClose, onSubmit, initialData, title
                   value={formData.startTime}
                   onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -269,7 +269,7 @@ export function CreateShiftModal({ isOpen, onClose, onSubmit, initialData, title
                   value={formData.endTime}
                   onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -283,7 +283,7 @@ export function CreateShiftModal({ isOpen, onClose, onSubmit, initialData, title
                   min="0"
                   step="15"
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -296,7 +296,7 @@ export function CreateShiftModal({ isOpen, onClose, onSubmit, initialData, title
                   type="text"
                   value={formData.workingHours}
                   readOnly
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-700"
+                  className="h-8 w-full bg-gray-50 text-gray-700 rounded border border-gray-300 px-2 text-sm"
                 />
                 <p className="text-xs text-gray-500 mt-1">Auto-calculated based on start/end time and break</p>
               </div>
@@ -310,7 +310,7 @@ export function CreateShiftModal({ isOpen, onClose, onSubmit, initialData, title
                   onChange={(e) => setFormData({ ...formData, gracePeriod: e.target.value })}
                   min="0"
                   step="5"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -318,31 +318,33 @@ export function CreateShiftModal({ isOpen, onClose, onSubmit, initialData, title
 
           {/* Applicable Days */}
           <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <span className="flex items-center justify-center w-7 h-7 rounded-full bg-blue-600 text-white text-sm font-bold">4</span>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
+              <span className="flex items-center justify-center w-7 h-7 rounded-full bg-blue-600 text-white text-sm font-semibold">4</span>
               Applicable Days
             </h3>
-            <div className="flex gap-2 mb-3">
-              <button
+            <div className="flex gap-2 mb-2">
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 onClick={selectAllDays}
-                className="text-sm px-3 py-1.5 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition-colors"
               >
                 {(formData.daysApplicable ?? []).length === 7 ? 'Deselect All' : 'Select All'}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 onClick={selectWeekdays}
-                className="text-sm px-3 py-1.5 bg-gray-50 text-gray-600 rounded-lg hover:bg-gray-100 transition-colors"
               >
                 Weekdays Only (Mon-Fri)
-              </button>
+              </Button>
             </div>
             <div className="grid grid-cols-7 gap-2">
               {weekDays.map((day) => (
                 <label
                   key={day}
-                  className={`border-2 rounded-lg p-3 cursor-pointer transition-all text-center ${
+                  className={`border-2 rounded-lg p-3 cursor-pointer text-center ${
                     formData.daysApplicable.includes(day)
                       ? 'border-blue-500 bg-blue-50'
                       : 'border-gray-200 hover:border-gray-300'
@@ -368,8 +370,8 @@ export function CreateShiftModal({ isOpen, onClose, onSubmit, initialData, title
 
           {/* Benefits & Policies */}
           <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <span className="flex items-center justify-center w-7 h-7 rounded-full bg-blue-600 text-white text-sm font-bold">5</span>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
+              <span className="flex items-center justify-center w-7 h-7 rounded-full bg-blue-600 text-white text-sm font-semibold">5</span>
               Benefits & Policies
             </h3>
             <div className="space-y-3">
@@ -378,7 +380,7 @@ export function CreateShiftModal({ isOpen, onClose, onSubmit, initialData, title
                   type="checkbox"
                   checked={formData.overtimeEligible}
                   onChange={(e) => setFormData({ ...formData, overtimeEligible: e.target.checked })}
-                  className="mt-1 w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  className="mt-1 w-4 h-4 text-blue-600 border-gray-300 rounded"
                 />
                 <div className="flex-1">
                   <div className="font-medium text-gray-900 text-sm">Overtime Eligible</div>
@@ -393,7 +395,7 @@ export function CreateShiftModal({ isOpen, onClose, onSubmit, initialData, title
                   type="checkbox"
                   checked={formData.nightShiftAllowance}
                   onChange={(e) => setFormData({ ...formData, nightShiftAllowance: e.target.checked })}
-                  className="mt-1 w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  className="mt-1 w-4 h-4 text-blue-600 border-gray-300 rounded"
                 />
                 <div className="flex-1">
                   <div className="font-medium text-gray-900 text-sm">Night Shift Allowance</div>
@@ -407,9 +409,9 @@ export function CreateShiftModal({ isOpen, onClose, onSubmit, initialData, title
 
           {/* Summary */}
           {formData.name && formData.startTime && formData.endTime && (formData.daysApplicable ?? []).length > 0 && (
-            <div className="bg-blue-50 border-l-4 border-blue-500 rounded-lg p-3 mb-3">
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-2">
               <div className="flex items-start gap-3">
-                <AlertCircle className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
+                <AlertCircle className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" />
                 <div className="flex-1">
                   <h4 className="font-semibold text-blue-900 mb-1">Shift Summary</h4>
                   <p className="text-sm text-blue-800">
@@ -427,22 +429,21 @@ export function CreateShiftModal({ isOpen, onClose, onSubmit, initialData, title
           )}
 
           {/* Actions */}
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex justify-end gap-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               disabled={!formData.name || !formData.code || !formData.startTime || !formData.endTime || (formData.daysApplicable ?? []).length === 0}
-              className="px-6 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center gap-2"
             >
-              <CheckCircle className="w-4 h-4" />
+              <CheckCircle />
               {submitLabel ?? 'Create Shift Template'}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

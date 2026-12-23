@@ -340,7 +340,7 @@ export function AccessibleProgress({
         className={`w-full bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden ${sizeClasses[size]}`}
       >
         <div
-          className="h-full bg-blue-600 transition-all duration-300"
+          className="h-full bg-blue-600"
           style={{ width: `${percentage}%` }}
         />
       </div>
@@ -438,10 +438,7 @@ export function AccessibleTabs({
             disabled={tab.disabled}
             onClick={() => !tab.disabled && handleTabChange(tab.id)}
             onKeyDown={(e) => handleKeyDown(e, index)}
-            className={`
-              px-4 py-2 text-sm font-medium rounded-t-lg
-              focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-inset
-              ${activeTab === tab.id
+            className={`px-4 py-2 text-sm font-medium rounded-t-lg ${activeTab === tab.id
                 ? 'text-blue-600 bg-white dark:bg-gray-800 border-b-2 border-blue-600'
                 : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
               }
@@ -462,7 +459,7 @@ export function AccessibleTabs({
           aria-labelledby={`tab-${baseId}-${tab.id}`}
           hidden={activeTab !== tab.id}
           tabIndex={0}
-          className="p-4 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-inset rounded-b-lg"
+          className="p-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-inset rounded-b-lg"
         >
           {activeTab === tab.id && activeTabContent}
         </div>
@@ -514,11 +511,7 @@ export function AccessibleToggle({
         aria-describedby={descriptionId}
         disabled={disabled}
         onClick={() => !disabled && onChange(!checked)}
-        className={`
-          relative inline-flex flex-shrink-0 ${sizes.track}
-          rounded-full cursor-pointer transition-colors duration-200
-          focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
-          ${checked ? 'bg-blue-600' : 'bg-gray-200 dark:bg-gray-700'}
+        className={`relative inline-flex flex-shrink-0 ${sizes.track} rounded-full cursor-pointer transition-colors duration-200 ${checked ? 'bg-blue-600' : 'bg-gray-200 dark:bg-gray-700'}
           ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
         `}
       >
@@ -526,10 +519,7 @@ export function AccessibleToggle({
         <span
           aria-hidden="true"
           className={`
-            ${sizes.thumb}
-            pointer-events-none inline-block rounded-full bg-white shadow-lg
-            transform transition-transform duration-200
-            ${checked ? sizes.translate : 'translate-x-0.5'}
+            ${sizes.thumb} pointer-events-none inline-block rounded-full bg-white ${checked ? sizes.translate : 'translate-x-0.5'}
           `}
         />
       </button>

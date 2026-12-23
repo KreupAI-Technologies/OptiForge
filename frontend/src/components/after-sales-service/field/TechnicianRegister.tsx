@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
@@ -131,37 +132,37 @@ export function TechnicianRegister() {
   const move = (n: number) => setWeekStart((d) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n));
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex flex-wrap justify-between items-center gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Engineer Schedule</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Engineer Schedule</h1>
           <p className="text-sm text-gray-500">Technicians, their availability and the week&apos;s visits</p>
         </div>
         <div className="flex gap-2 items-center">
-          <button aria-label="Previous week" onClick={() => move(-7)} className="p-2 border rounded-lg bg-white"><ChevronLeft className="h-4 w-4" /></button>
+          <Button variant="ghost" size="icon" aria-label="Previous week" onClick={() => move(-7)}><ChevronLeft /></Button>
           <span className="text-sm">{days[0].toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })} - {days[6].toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}</span>
-          <button aria-label="Next week" onClick={() => move(7)} className="p-2 border rounded-lg bg-white"><ChevronRight className="h-4 w-4" /></button>
-          <button onClick={() => setEdit('new')} className="px-3 py-2 text-sm rounded-lg bg-blue-600 text-white inline-flex items-center gap-1"><Plus className="h-4 w-4" /> Add technician</button>
+          <Button variant="ghost" size="icon" aria-label="Next week" onClick={() => move(7)}><ChevronRight /></Button>
+          <Button onClick={() => setEdit('new')}><Plus /> Add technician</Button>
         </div>
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
       <div className="bg-white border rounded-lg overflow-x-auto">
-        <table className="min-w-full text-sm">
-          <thead className="bg-gray-50 text-gray-600">
+        <table className="of-table">
+          <thead className="text-gray-600">
             <tr>
-              <th className="px-3 py-2 text-left">Technician</th>
+              <th>Technician</th>
               {days.map((d) => (
-                <th key={d.toISOString()} className="px-2 py-2 text-left whitespace-nowrap">{d.toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit' })}</th>
+                <th key={d.toISOString()}>{d.toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit' })}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {techs.length === 0 && (
-              <tr><td colSpan={8} className="px-3 py-6 text-center text-gray-500">No technicians yet. Add the first one.</td></tr>
+              <tr><td colSpan={8} className="text-center text-gray-500">No technicians yet. Add the first one.</td></tr>
             )}
             {techs.map((t) => (
               <tr key={t.id} className="border-t align-top">
-                <td className="px-3 py-2 min-w-[220px]">
+                <td className="min-w-[220px]">
                   <button onClick={() => fieldService.performance(t.id).then(setPerf).catch((e) => setError(e.message))} className="font-medium text-blue-600">{t.technicianName}</button>
                   <p className="text-xs text-gray-500">{t.technicianCode} · {t.phone} · {t.maxJobsPerDay}/day</p>
                   <div className="flex flex-wrap gap-1 mt-1 items-center">
@@ -182,7 +183,7 @@ export function TechnicianRegister() {
                 {days.map((d) => {
                   const mine = jobs.filter((j) => j.technicianId === t.id && j.scheduledDate.slice(0, 10) === iso(d));
                   return (
-                    <td key={d.toISOString()} className="px-2 py-2 min-w-[110px]">
+                    <td key={d.toISOString()} className="min-w-[110px]">
                       {mine.map((j) => (
                         <Link key={j.id} href={`/after-sales-service/field-service/view/${j.id}`} className={`block mb-1 px-1.5 py-1 rounded text-xs ${FIELD_STATUS_TONE[j.status]}`}>
                           {j.scheduledTimeSlot?.slice(0, 5) ?? '--'} {j.customerName}
@@ -197,7 +198,7 @@ export function TechnicianRegister() {
         </table>
       </div>
       {perf && (
-        <div className="bg-white border rounded-lg p-4">
+        <div className="bg-white border rounded-lg p-3">
           <div className="flex justify-between">
             <h2 className="font-semibold">{perf.technician.technicianName}: performance</h2>
             <button onClick={() => setPerf(null)} className="text-sm text-gray-500">Close</button>

@@ -1,5 +1,6 @@
+import { Button } from '@/components/ui/button';
 import { useState } from 'react';
-import { X, Download, Copy, Archive, Eye, Search, Filter, BarChart3, TrendingUp, FileText, AlertTriangle } from 'lucide-react';
+import { X, Download } from 'lucide-react';
 
 // 6. Export Chart of Accounts Modal (Emerald)
 export function ExportChartModal({ isOpen, onClose, onExport }: any) {
@@ -21,20 +22,20 @@ export function ExportChartModal({ isOpen, onClose, onExport }: any) {
 
   if (!isOpen) return null;
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl">
-        <div className="bg-gradient-to-r from-emerald-600 to-emerald-700 px-3 py-2 flex justify-between items-center">
-          <h2 className="text-xl font-bold text-white">Export Chart of Accounts</h2>
-          <button onClick={onClose} className="text-white hover:text-gray-200"><X className="h-5 w-5" /></button>
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-2xl">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
+          <h2 className="text-base font-semibold text-gray-900">Export Chart of Accounts</h2>
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-600"><X className="h-4 w-4" /></button>
         </div>
-        <div className="p-6">
+        <div className="p-3">
           <div className="space-y-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Export Format</label>
               <select
                 value={settings.format}
                 onChange={(e) => setSettings({...settings, format: e.target.value})}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-emerald-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="Excel">Excel (.xlsx)</option>
                 <option value="CSV">CSV (.csv)</option>
@@ -110,7 +111,7 @@ export function ExportChartModal({ isOpen, onClose, onExport }: any) {
               <select
                 value={settings.detailLevel}
                 onChange={(e) => setSettings({...settings, detailLevel: e.target.value})}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-emerald-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Levels (Complete Hierarchy)</option>
                 <option value="top">Top Level Only</option>
@@ -120,14 +121,13 @@ export function ExportChartModal({ isOpen, onClose, onExport }: any) {
           </div>
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t">
-          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">Cancel</button>
-          <button
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button
             onClick={() => onExport(settings)}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700"
           >
-            <Download className="h-4 w-4" />
+            <Download />
             Export
-          </button>
+          </Button>
         </div>
       </div>
     </div>

@@ -1,5 +1,7 @@
 'use client';
 
+import { cn } from '@/lib/utils';
+import { cardLink } from '@/components/ui/button';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Brain, ScanText, Wifi, ArrowRight, Activity, Cpu, FileText, Loader2, AlertCircle } from 'lucide-react';
@@ -42,7 +44,7 @@ export default function AdvancedFeaturesPage() {
     const features = [
         {
             title: 'AI Insights',
-            description: 'Predictive analytics and intelligent forecasting for your business operations.',
+            description: 'Predictive analytics and forecasting for your business operations.',
             icon: Brain,
             color: 'bg-purple-100 text-purple-600',
             href: '/advanced-features/ai-insights',
@@ -67,61 +69,61 @@ export default function AdvancedFeaturesPage() {
     ];
 
     return (
-        <div className="w-full min-h-screen bg-gray-50 p-3">
-            <div className="mb-8">
-                <h1 className="text-3xl font-bold text-gray-900">Advanced Features</h1>
-                <p className="text-gray-600 mt-2">Next-generation capabilities for your manufacturing operations</p>
+        <div className="p-3">
+            <div className="mb-2">
+                <h1 className="text-xl font-semibold text-gray-900">Advanced Features</h1>
+                <p className="text-gray-600 mt-2">Capabilities for your manufacturing operations</p>
             </div>
 
             {/* Live cross-module summary */}
             {loading ? (
-                <div className="mb-8 flex items-center gap-2 text-gray-500 bg-white border border-gray-200 rounded-xl p-3">
+                <div className="mb-2 flex items-center gap-2 text-gray-500 bg-white border border-gray-200 rounded-lg p-3">
                     <Loader2 className="w-4 h-4 animate-spin" />
                     <span className="text-sm">Loading live summary…</span>
                 </div>
             ) : error ? (
-                <div className="mb-8 flex items-center gap-2 text-red-700 bg-red-50 border border-red-200 rounded-xl p-3">
+                <div className="mb-2 flex items-center gap-2 text-red-700 bg-red-50 border border-red-200 rounded-lg p-3">
                     <AlertCircle className="w-4 h-4" />
                     <span className="text-sm">{error}</span>
                 </div>
             ) : (
-                <div className="mb-8 grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div className="mb-2 grid grid-cols-2 md:grid-cols-4 gap-2">
                     {[
                         { label: 'AI Insights', value: insightStats?.total ?? 0 },
                         { label: 'OCR Documents', value: ocrStats?.total ?? 0 },
                         { label: 'Docs Completed', value: ocrStats?.completed ?? 0 },
                         { label: 'Inventory Items', value: formatCount(metrics?.inventoryItems) },
                     ].map((kpi) => (
-                        <div key={kpi.label} className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-                            <p className="text-2xl font-bold text-gray-900">{kpi.value}</p>
+                        <div key={kpi.label} className="bg-white rounded-lg border border-gray-200 p-3">
+                            <p className="text-xl font-semibold text-gray-900">{kpi.value}</p>
                             <p className="text-sm text-gray-600 mt-1">{kpi.label}</p>
                         </div>
                     ))}
                 </div>
             )}
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                 {features.map((feature) => (
                     <Link
                         key={feature.title}
                         href={feature.href}
-                        className="group bg-white rounded-xl shadow-sm border border-gray-200 p-3 hover:shadow-md transition-all duration-200"
+                        className={cn(cardLink, 'block group')}
                     >
                         <div className="flex items-start justify-between mb-2">
                             <div className={`p-3 rounded-lg ${feature.color}`}>
-                                <feature.icon className="w-6 h-6" />
+                                <feature.icon className="w-4 h-4" />
                             </div>
-                            <ArrowRight className="w-5 h-5 text-gray-400 group-hover:text-blue-600 transition-colors" />
+                            <ArrowRight className="w-4 h-4 text-gray-400 group-hover:text-blue-600 transition-colors" />
                         </div>
 
-                        <h3 className="text-xl font-semibold text-gray-900 mb-2 group-hover:text-blue-600 transition-colors">
+                        <h3 className="text-sm font-semibold text-gray-900 mb-2 group-hover:text-blue-600 transition-colors">
                             {feature.title}
                         </h3>
                         <p className="text-gray-600 mb-2 line-clamp-2">
                             {feature.description}
                         </p>
 
-                        <div className="flex items-center text-sm font-medium text-gray-500 bg-gray-50 px-3 py-1.5 rounded-full w-fit">
+                        <div className="flex items-center text-xs font-medium text-gray-500 bg-gray-50 px-1.5 py-0.5 rounded w-fit">
                             <Activity className="w-4 h-4 mr-2" />
                             {feature.stats}
                         </div>
@@ -130,11 +132,11 @@ export default function AdvancedFeaturesPage() {
             </div>
 
             {/* Quick Stats / Overview Section */}
-            <div className="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-3">
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-                    <div className="flex items-center gap-3 mb-3">
-                        <Cpu className="w-5 h-5 text-indigo-600" />
-                        <h2 className="text-lg font-semibold text-gray-900">System Utilization</h2>
+            <div className="mt-3 grid grid-cols-1 lg:grid-cols-2 gap-2">
+                <div className="bg-white rounded-lg border border-gray-200 p-3">
+                    <div className="flex items-center gap-3 mb-2">
+                        <Cpu className="w-4 h-4 text-indigo-600" />
+                        <h2 className="text-base font-semibold text-gray-900">System Utilization</h2>
                     </div>
                     <div className="space-y-2">
                         <div>
@@ -167,18 +169,18 @@ export default function AdvancedFeaturesPage() {
                     </div>
                 </div>
 
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-                    <div className="flex items-center gap-3 mb-3">
-                        <FileText className="w-5 h-5 text-orange-600" />
-                        <h2 className="text-lg font-semibold text-gray-900">Feature Breakdown</h2>
+                <div className="bg-white rounded-lg border border-gray-200 p-3">
+                    <div className="flex items-center gap-3 mb-2">
+                        <FileText className="w-4 h-4 text-orange-600" />
+                        <h2 className="text-base font-semibold text-gray-900">Feature Breakdown</h2>
                     </div>
                     {loading ? (
-                        <div className="flex items-center gap-2 text-gray-500 py-6">
+                        <div className="flex items-center gap-2 text-gray-500 py-3">
                             <Loader2 className="w-4 h-4 animate-spin" />
                             <span className="text-sm">Loading…</span>
                         </div>
                     ) : error ? (
-                        <div className="flex items-center gap-2 text-red-700 py-6">
+                        <div className="flex items-center gap-2 text-red-700 py-3">
                             <AlertCircle className="w-4 h-4" />
                             <span className="text-sm">{error}</span>
                         </div>

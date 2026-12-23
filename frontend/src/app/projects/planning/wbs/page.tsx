@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useEffect, useMemo, useState } from 'react';
 import { Network, Search, Filter, Expand, PlusCircle, ChevronRight, ChevronDown, CheckCircle2, Download, Users, DollarSign, Calendar, Minimize2, AlertCircle } from 'lucide-react';
@@ -164,50 +165,50 @@ export default function WorkBreakdownStructurePage() {
   };
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <Network className="h-8 w-8 text-teal-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Work Breakdown Structure
         </h1>
         <p className="text-gray-600 mt-2">Hierarchical decomposition of project deliverables and work packages</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">
+        <div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           Loading WBS…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Action Bar */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2 justify-between">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
             <input
               type="text"
               placeholder="Search WBS items..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <div className="flex gap-2">
-            <button onClick={expandAll} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
-              <Expand className="h-4 w-4" />
+            <Button variant="outline" onClick={expandAll}>
+              <Expand />
               Expand All
-            </button>
-            <button onClick={collapseAll} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
-              <Minimize2 className="h-4 w-4" />
+            </Button>
+            <Button variant="outline" onClick={collapseAll}>
+              <Minimize2 />
               Collapse All
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={() => {
                 const flatten = (ns: WbsNode[]): WbsNode[] => ns.flatMap((n) => [n, ...flatten(n.children ?? [])]);
                 exportToCsv(
@@ -215,166 +216,93 @@ export default function WorkBreakdownStructurePage() {
                   flatten(rows).map(({ children: _c, ...n }) => n) as unknown as Record<string, unknown>[],
                 );
               }}
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
             >
-              <Download className="h-4 w-4" />
+              <Download />
               Export
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => router.push('/project-management/wbs')}
               title="Open the WBS editor"
-              className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700"
             >
-              <PlusCircle className="h-4 w-4" />
+              <PlusCircle />
               Add Work Package
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-teal-50 to-teal-100 rounded-lg p-3 border border-teal-200">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-teal-600 text-sm font-medium">Work Packages</p>
-              <p className="text-3xl font-bold text-teal-900 mt-1">{stats.totalWorkPackages}</p>
+              <p className="text-gray-600 text-sm font-medium">Work Packages</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalWorkPackages}</p>
             </div>
-            <Network className="h-12 w-12 text-teal-600 opacity-50" />
+            <Network className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-blue-600 text-sm font-medium">WBS Levels</p>
-              <p className="text-3xl font-bold text-blue-900 mt-1">{stats.wbsLevels}</p>
+              <p className="text-gray-600 text-sm font-medium">WBS Levels</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.wbsLevels}</p>
             </div>
-            <Network className="h-12 w-12 text-blue-600 opacity-50" />
+            <Network className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-green-600 text-sm font-medium">Completed</p>
-              <p className="text-3xl font-bold text-green-900 mt-1">{stats.completedPackages}</p>
+              <p className="text-gray-600 text-sm font-medium">Completed</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.completedPackages}</p>
             </div>
-            <CheckCircle2 className="h-12 w-12 text-green-600 opacity-50" />
+            <CheckCircle2 className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-yellow-600 text-sm font-medium">In Progress</p>
-              <p className="text-3xl font-bold text-yellow-900 mt-1">{stats.inProgressPackages}</p>
+              <p className="text-gray-600 text-sm font-medium">In Progress</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.inProgressPackages}</p>
             </div>
-            <Network className="h-12 w-12 text-yellow-600 opacity-50" />
+            <Network className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg p-3 border border-gray-200">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-gray-600 text-sm font-medium">Not Started</p>
-              <p className="text-3xl font-bold text-gray-900 mt-1">{stats.notStartedPackages}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.notStartedPackages}</p>
             </div>
-            <Network className="h-12 w-12 text-gray-600 opacity-50" />
+            <Network className="h-5 w-5 text-gray-600 opacity-50" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-purple-600 text-sm font-medium">Total Budget</p>
-              <p className="text-3xl font-bold text-purple-900 mt-1">₹{((Number(stats.totalBudget) || 0) / 100000).toFixed(1)}L</p>
+              <p className="text-gray-600 text-sm font-medium">Total Budget</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(stats.totalBudget) || 0) / 100000).toFixed(1)}L</p>
             </div>
-            <DollarSign className="h-12 w-12 text-purple-600 opacity-50" />
+            <DollarSign className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* WBS Tree */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-        <div className="p-4 border-b flex items-center gap-2 bg-gray-50">
+      <div className="bg-white rounded-lg border border-gray-200">
+        <div className="p-3 border-b flex items-center gap-2 bg-gray-50">
           <Filter className="h-4 w-4 text-gray-500" />
           <span className="text-sm font-medium text-gray-700">Work Breakdown Structure</span>
         </div>
 
-        <div className="p-4">
+        <div className="p-3">
           <WbsTree nodes={rows} expanded={expanded} setExpanded={setExpanded} searchTerm={searchTerm} />
-        </div>
-      </div>
-
-      {/* Guidelines Section */}
-      <div className="mt-8 bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg p-3 border border-gray-200">
-        <h2 className="text-lg font-semibold text-gray-800 mb-2">WBS Management Guidelines</h2>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div>
-            <h3 className="font-medium text-gray-700 mb-2">WBS Principles</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li><span className="font-medium">100% Rule:</span> WBS includes 100% of work defined by project scope</li>
-              <li><span className="font-medium">Mutually Exclusive:</span> No overlap between WBS elements at same level</li>
-              <li><span className="font-medium">Deliverable-Oriented:</span> Focus on outcomes, not activities</li>
-              <li><span className="font-medium">Manageable Size:</span> Work packages small enough to estimate and control</li>
-              <li><span className="font-medium">8/80 Rule:</span> Work packages between 8-80 hours of effort</li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-medium text-gray-700 mb-2">WBS Levels</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li><span className="font-medium">Level 1:</span> Project - Overall project goal</li>
-              <li><span className="font-medium">Level 2:</span> Phase - Major project phases or deliverables</li>
-              <li><span className="font-medium">Level 3:</span> Deliverable - Specific deliverable outcomes</li>
-              <li><span className="font-medium">Level 4:</span> Work Package - Assignable work units</li>
-              <li><span className="font-medium">Level 5:</span> Activity - Detailed tasks (optional)</li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-medium text-gray-700 mb-2">WBS Dictionary</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li>• Unique WBS code for each element</li>
-              <li>• Description of work included</li>
-              <li>• Responsible organization/person</li>
-              <li>• Schedule milestones</li>
-              <li>• Cost estimates and budget</li>
-              <li>• Quality requirements</li>
-              <li>• Technical references</li>
-              <li>• Contract information (if applicable)</li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-medium text-gray-700 mb-2">Best Practices</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li>• Involve team in WBS development</li>
-              <li>• Use consistent decomposition approach</li>
-              <li>• Define clear acceptance criteria</li>
-              <li>• Link WBS to schedule and budget</li>
-              <li>• Review and baseline WBS before execution</li>
-              <li>• Update WBS as project evolves</li>
-              <li>• Use WBS for progress tracking</li>
-              <li>• Maintain WBS dictionary documentation</li>
-            </ul>
-          </div>
-        </div>
-
-        <div className="mt-6 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-          <h3 className="font-medium text-blue-800 mb-2">WBS Coding Structure</h3>
-          <p className="text-sm text-blue-700 mb-2">
-            Use hierarchical numbering to uniquely identify each WBS element:
-          </p>
-          <div className="text-sm text-blue-700 font-mono bg-white p-3 rounded">
-            <div>1.0 - Project Level</div>
-            <div className="ml-4">1.1 - Phase Level</div>
-            <div className="ml-8">1.1.1 - Deliverable Level</div>
-            <div className="ml-12">1.1.1.1 - Work Package Level</div>
-            <div className="ml-16">1.1.1.1.1 - Activity Level</div>
-          </div>
         </div>
       </div>
     </div>
@@ -432,27 +360,28 @@ function WbsTree({
         if (!matchesSearch && searchTerm !== '') return null;
 
         return (
-          <div key={node.id} className="mb-3">
+          <div key={node.id} className="mb-2">
             <div className="bg-gray-50 rounded-lg p-3 hover:bg-gray-100 transition-colors border border-gray-200">
-              <div className="flex items-start gap-3 mb-3">
+              <div className="flex items-start gap-3 mb-2">
                 {hasChildren ? (
-                  <button
+                  <Button
+                    variant="ghost"
                     onClick={() => toggle(node.id)}
-                    className="p-1 rounded hover:bg-gray-200 transition-colors mt-1"
+                    className="mt-1"
                   >
                     {isExpanded ? (
-                      <ChevronDown className="h-5 w-5 text-gray-600" />
+                      <ChevronDown className="h-4 w-4 text-gray-600" />
                     ) : (
-                      <ChevronRight className="h-5 w-5 text-gray-600" />
+                      <ChevronRight className="h-4 w-4 text-gray-600" />
                     )}
-                  </button>
+                  </Button>
                 ) : (
                   <span className="inline-block w-7" />
                 )}
 
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <h3 className="text-base font-semibold text-gray-900">{node.name}</h3>
+                    <h3 className="text-sm font-semibold text-gray-900">{node.name}</h3>
                     <span className={`px-2 py-0.5 text-xs font-medium rounded border ${getTypeColor(node.type)}`}>
                       {(node.type ?? '').toUpperCase().replace('-', ' ')}
                     </span>
@@ -464,7 +393,7 @@ function WbsTree({
                     )}
                   </div>
 
-                  <p className="text-sm text-gray-600 mb-3">{node.description}</p>
+                  <p className="text-sm text-gray-600 mb-2">{node.description}</p>
 
                   <div className="grid grid-cols-4 gap-2 text-sm">
                     <div>
@@ -504,7 +433,7 @@ function WbsTree({
                     </div>
                     <div className="h-2 w-full bg-gray-200 rounded-full overflow-hidden">
                       <div
-                        className={`h-2 transition-all ${
+                        className={`h-2 ${
                           node.progress >= 100 ? 'bg-green-600' :
                           node.progress >= 50 ? 'bg-blue-600' :
                           node.progress > 0 ? 'bg-yellow-500' :

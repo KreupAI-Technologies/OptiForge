@@ -4,7 +4,7 @@ import { TechnicianRegister } from '@/components/after-sales-service/field/Techn
 
 export default function FieldServiceSchedulePage() {
   return (
-    <div className="p-4 bg-gray-50 min-h-screen">
+    <div className="p-3">
       <TechnicianRegister />
     </div>
   );

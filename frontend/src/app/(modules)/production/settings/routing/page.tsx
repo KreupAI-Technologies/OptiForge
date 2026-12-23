@@ -1,8 +1,9 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Plus, Search, Edit2, Trash2, GitBranch, Clock, DollarSign, Layers, ChevronRight, Settings, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, Plus, Search, Edit2, Trash2, GitBranch, Clock, Layers, ChevronRight, Settings, AlertTriangle } from 'lucide-react';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { ProductionPlanningWiring } from '@/services/production/production-planning-wiring.service';
 import RecordFormModal, { RecordField } from '../_components/RecordFormModal';
@@ -151,121 +152,122 @@ export default function RoutingSettingsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2">
+    <div className="p-3">
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading routing templates…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertTriangle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {!isLoading && !loadError && routings.length === 0 && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No routing templates found.
         </div>
       )}
       {/* Inline Header */}
-      <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div className="mb-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Production Routings</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Production Routings</h1>
             <p className="text-sm text-gray-500 mt-1">Manage manufacturing routings and process flows</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={() => setEditing('new')} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2">
-            <Plus className="w-4 h-4" />
+          <Button onClick={() => setEditing('new')}>
+            <Plus />
             <span>Add Routing</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total Routings</p>
-              <p className="text-3xl font-bold text-blue-900 mt-1">{routings.length}</p>
+              <p className="text-sm font-medium text-gray-600">Total Routings</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{routings.length}</p>
             </div>
-            <div className="p-3 bg-blue-200 rounded-lg">
-              <GitBranch className="w-6 h-6 text-blue-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <GitBranch className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Active Routings</p>
-              <p className="text-3xl font-bold text-green-900 mt-1">
+              <p className="text-sm font-medium text-gray-600">Active Routings</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 {routings.filter(r => r.status === 'active').length}
               </p>
             </div>
-            <div className="p-3 bg-green-200 rounded-lg">
-              <Settings className="w-6 h-6 text-green-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Settings className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Total Operations</p>
-              <p className="text-3xl font-bold text-purple-900 mt-1">
+              <p className="text-sm font-medium text-gray-600">Total Operations</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 {routings.filter(r => r.status === 'active').reduce((sum, r) => sum + (Number(r.totalOperations) || 0), 0)}
               </p>
             </div>
-            <div className="p-3 bg-purple-200 rounded-lg">
-              <Layers className="w-6 h-6 text-purple-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Layers className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Avg Cycle Time</p>
-              <p className="text-3xl font-bold text-orange-900 mt-1">
+              <p className="text-sm font-medium text-gray-600">Avg Cycle Time</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 {Math.round(routings.filter(r => r.status === 'active').reduce((sum, r) => sum + (Number(r.totalCycleTime) || 0), 0) /
-                  routings.filter(r => r.status === 'active').length)}m
+                  (routings.filter(r => r.status === 'active').length || 1))}m
               </p>
             </div>
-            <div className="p-3 bg-orange-200 rounded-lg">
-              <Clock className="w-6 h-6 text-orange-700" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Clock className="h-4 w-4" />
             </div>
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col sm:flex-row gap-2">
           <div className="flex-1 relative">
-            <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search by routing name, code, or product..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="active">Active</option>
@@ -279,25 +281,25 @@ export default function RoutingSettingsPage() {
       {/* Routings List */}
       <div className="space-y-2">
         {filteredRoutings.map((routing) => (
-          <div key={routing.id} className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div key={routing.id} className="bg-white rounded-lg border border-gray-200 overflow-hidden">
             {/* Routing Header */}
             <div
-              className="p-6 cursor-pointer hover:bg-gray-50 transition-colors"
+              className="p-3 cursor-pointer hover:bg-gray-50 transition-colors"
               onClick={() => toggleExpand(routing.id)}
             >
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <h3 className="text-lg font-bold text-gray-900">{routing.name}</h3>
-                    <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(routing.status)}`}>
+                    <h3 className="text-sm font-semibold text-gray-900">{routing.name}</h3>
+                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(routing.status)}`}>
                       {routing.status}
                     </span>
                     <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">{routing.version}</span>
                   </div>
-                  <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mt-4">
+                  <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mt-3">
                     <div>
                       <p className="text-xs text-gray-500">Routing Code</p>
-                      <p className="text-sm font-mono font-bold text-gray-900">{routing.code}</p>
+                      <p className="text-sm font-mono font-semibold text-gray-900">{routing.code}</p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-500">Product</p>
@@ -306,34 +308,36 @@ export default function RoutingSettingsPage() {
                     </div>
                     <div>
                       <p className="text-xs text-gray-500">Operations</p>
-                      <p className="text-sm font-bold text-blue-600">{routing.totalOperations}</p>
+                      <p className="text-sm font-semibold text-blue-600">{routing.totalOperations}</p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-500">Total Time</p>
-                      <p className="text-sm font-bold text-purple-600">{routing.totalCycleTime}m</p>
+                      <p className="text-sm font-semibold text-purple-600">{routing.totalCycleTime}m</p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-500">Total Cost</p>
-                      <p className="text-sm font-bold text-green-600">${routing.totalCost}</p>
+                      <p className="text-sm font-semibold text-green-600">${routing.totalCost}</p>
                     </div>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 ml-4">
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     onClick={(e) => { e.stopPropagation(); setEditing(routing); }}
                     title="Edit routing"
-                    className="p-2 hover:bg-gray-100 rounded transition-colors"
                   >
-                    <Edit2 className="w-4 h-4 text-blue-600" />
-                  </button>
-                  <button
+                    <Edit2 />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     onClick={(e) => { e.stopPropagation(); deleteRecord(routing); }}
                     title="Delete routing"
-                    className="p-2 hover:bg-gray-100 rounded transition-colors"
                   >
-                    <Trash2 className="w-4 h-4 text-red-600" />
-                  </button>
-                  <ChevronRight className={`w-5 h-5 text-gray-400 transition-transform ${expandedRouting === routing.id ? 'rotate-90' : ''}`} />
+                    <Trash2 />
+                  </Button>
+                  <ChevronRight className={`w-5 h-5 text-gray-400 ${expandedRouting === routing.id ? 'rotate-90' : ''}`} />
                 </div>
               </div>
             </div>
@@ -341,7 +345,7 @@ export default function RoutingSettingsPage() {
             {/* Expanded Operations */}
             {expandedRouting === routing.id && (
               <div className="border-t border-gray-200 bg-gray-50 p-3">
-                <h4 className="text-sm font-bold text-gray-900 mb-2 flex items-center gap-2">
+                <h4 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                   <Layers className="w-4 h-4" />
                   Operations Sequence
                 </h4>
@@ -350,11 +354,11 @@ export default function RoutingSettingsPage() {
                     <div key={idx} className="bg-white p-3 rounded-lg border border-gray-200">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <div className="flex items-center justify-center w-8 h-8 bg-blue-100 text-blue-700 font-bold rounded-full text-sm">
+                          <div className="flex items-center justify-center w-8 h-8 bg-blue-100 text-blue-700 font-semibold rounded-full text-sm">
                             {op.sequence}
                           </div>
                           <div>
-                            <p className="text-sm font-bold text-gray-900">{op.operation}</p>
+                            <p className="text-sm font-semibold text-gray-900">{op.operation}</p>
                             <p className="text-xs text-gray-500">{op.workCenter}</p>
                           </div>
                         </div>
@@ -376,19 +380,19 @@ export default function RoutingSettingsPage() {
                     </div>
                   ))}
                 </div>
-                <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                <div className="mt-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
                   <div className="grid grid-cols-3 gap-2">
                     <div>
                       <p className="text-xs text-blue-600 font-medium">Total Setup Time</p>
-                      <p className="text-lg font-bold text-blue-900">{routing.totalSetupTime}m</p>
+                      <p className="text-base font-semibold text-blue-900">{routing.totalSetupTime}m</p>
                     </div>
                     <div>
                       <p className="text-xs text-purple-600 font-medium">Total Cycle Time</p>
-                      <p className="text-lg font-bold text-purple-900">{routing.totalCycleTime}m</p>
+                      <p className="text-base font-semibold text-purple-900">{routing.totalCycleTime}m</p>
                     </div>
                     <div>
                       <p className="text-xs text-green-600 font-medium">Total Labor Cost</p>
-                      <p className="text-lg font-bold text-green-900">${routing.totalCost}</p>
+                      <p className="text-base font-semibold text-green-900">${routing.totalCost}</p>
                     </div>
                   </div>
                 </div>
@@ -399,7 +403,7 @@ export default function RoutingSettingsPage() {
       </div>
 
       {filteredRoutings.length === 0 && (
-        <div className="bg-white rounded-xl border border-gray-200 p-12">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-center">
             <p className="text-gray-500">No routings found matching your criteria</p>
           </div>

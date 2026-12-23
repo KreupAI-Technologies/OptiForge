@@ -1,5 +1,8 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { LogisticsService } from '@/services/logistics.service';
@@ -22,16 +25,12 @@ import {
   Ship,
   Plane,
   Train,
-  MapPin,
   Clock,
   CheckCircle,
   AlertCircle,
   RefreshCw,
-  ChevronLeft,
-  ChevronRight,
   BarChart3,
-  Calendar,
-  Users
+  Users,
 } from 'lucide-react';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { lookup } from '@/lib/lookup';
@@ -66,10 +65,8 @@ export default function LogisticsCarriersPage() {
   const [typeFilter, setTypeFilter] = useState('all');
   const [ratingFilter, setRatingFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
-  const [currentPage, setCurrentPage] = useState(1);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
-  const itemsPerPage = 10;
 
   // Carriers data (wired to NestJS transport-companies endpoint)
   const [carriers, setCarriers] = useState<Carrier[]>([]);
@@ -146,9 +143,6 @@ export default function LogisticsCarriersPage() {
   });
 
   // Pagination
-  const totalPages = Math.ceil(filteredCarriers.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedCarriers = filteredCarriers.slice(startIndex, startIndex + itemsPerPage);
 
   // Handler Functions
   const handleRefresh = async () => {
@@ -319,7 +313,7 @@ export default function LogisticsCarriersPage() {
     const Icon = lookup(icons, status);
 
     return (
-      <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border ${styles[status]}`}>
+      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium border ${styles[status]}`}>
         <Icon className="w-3 h-3" />
         {status.toUpperCase()}
       </span>
@@ -327,80 +321,79 @@ export default function LogisticsCarriersPage() {
   };
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex justify-between items-start">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Logistics Carriers Management</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Logistics Carriers Management</h1>
           <p className="text-sm text-gray-500 mt-1">Manage carrier partners, performance metrics, and service agreements</p>
         </div>
         <div className="flex gap-2">
-          <button
+          <Button
+            variant="outline"
             onClick={handleRefresh}
             disabled={isRefreshing}
-            className="flex items-center gap-2 bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
             {isRefreshing ? 'Refreshing...' : 'Refresh'}
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => router.push('/logistics/carriers/add')}
-            className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <Plus className="w-4 h-4" />
+            <Plus />
             Add Carrier
-          </button>
+          </Button>
         </div>
       </div>
 
       {loadError && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded-lg text-sm">
+        <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-lg text-sm">
           {loadError}
         </div>
       )}
       {isLoading && (
-        <div className="bg-blue-50 border border-blue-200 text-blue-700 px-4 py-2 rounded-lg text-sm">
+        <div className="bg-blue-50 border border-blue-200 text-blue-700 px-3 py-2 rounded-lg text-sm">
           Loading carriers...
         </div>
       )}
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-        <div className="bg-white rounded-lg shadow p-3 border border-gray-200">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Active Carriers</p>
-              <p className="text-2xl font-bold text-gray-900 mt-2">{stats.activeCarriers}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-2">{stats.activeCarriers}</p>
               <p className="text-xs text-gray-500 mt-1">Out of {carriers.length} total</p>
             </div>
-            <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-              <Truck className="w-6 h-6 text-blue-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Truck className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow p-3 border border-gray-200">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">On-Time Delivery Rate</p>
-              <p className="text-2xl font-bold text-gray-900 mt-2">{stats.avgOnTimeRate}%</p>
+              <p className="text-xl font-semibold text-gray-900 mt-2">{stats.avgOnTimeRate}%</p>
               <p className="text-xs text-gray-500 mt-1">Average across all carriers</p>
             </div>
-            <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-              <TrendingUp className="w-6 h-6 text-green-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <TrendingUp className="h-4 w-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow p-3 border border-gray-200">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Shipments</p>
-              <p className="text-2xl font-bold text-gray-900 mt-2">{(stats.totalShipments ?? 0).toLocaleString()}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-2">{(stats.totalShipments ?? 0).toLocaleString()}</p>
               <p className="text-xs text-gray-500 mt-1">All-time total</p>
             </div>
-            <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-              <Package className="w-6 h-6 text-purple-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Package className="h-4 w-4" />
             </div>
           </div>
         </div>
@@ -408,58 +401,58 @@ export default function LogisticsCarriersPage() {
 
       {/* Additional Stats Row */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Avg Cost per Shipment</p>
-              <p className="text-xl font-bold text-orange-900 mt-1">Rs.{stats.avgCostPerShipment}</p>
+              <p className="text-sm font-medium text-gray-600">Avg Cost per Shipment</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">Rs.{stats.avgCostPerShipment}</p>
             </div>
-            <DollarSign className="w-8 h-8 text-orange-600" />
+            <DollarSign className="h-4 w-4 text-gray-400" />
           </div>
         </div>
-        <div className="bg-gradient-to-br from-cyan-50 to-cyan-100 rounded-lg p-3 border border-cyan-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-cyan-600">Active Shipments</p>
-              <p className="text-xl font-bold text-cyan-900 mt-1">{stats.activeShipments}</p>
+              <p className="text-sm font-medium text-gray-600">Active Shipments</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.activeShipments}</p>
             </div>
-            <BarChart3 className="w-8 h-8 text-cyan-600" />
+            <BarChart3 className="h-4 w-4 text-gray-400" />
           </div>
         </div>
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-yellow-600">Top-Rated Carriers</p>
-              <p className="text-xl font-bold text-yellow-900 mt-1">{stats.topRated}</p>
+              <p className="text-sm font-medium text-gray-600">Top-Rated Carriers</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.topRated}</p>
             </div>
-            <Award className="w-8 h-8 text-yellow-600" />
+            <Award className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Filters and Search */}
-      <div className="bg-white rounded-lg shadow border border-gray-200">
-        <div className="p-4 border-b border-gray-200">
+      <div className="bg-white rounded-lg border border-gray-200">
+        <div className="p-3 border-b border-gray-200">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-2">
             {/* Search */}
             <div className="lg:col-span-2 relative">
-              <Search className="w-5 h-5 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
               <input
                 type="text"
                 placeholder="Search carriers by name, ID, contact person, email..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
             {/* Type Filter */}
             <div className="relative">
-              <Filter className="w-5 h-5 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+              <Filter className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
               <select
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none bg-white"
+                className="h-8 w-full pl-8 appearance-none rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Types</option>
                 <option value="courier">Courier</option>
@@ -472,11 +465,11 @@ export default function LogisticsCarriersPage() {
 
             {/* Status Filter */}
             <div className="relative">
-              <CheckCircle className="w-5 h-5 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+              <CheckCircle className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none bg-white"
+                className="h-8 w-full pl-8 appearance-none rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Status</option>
                 <option value="active">Active</option>
@@ -487,11 +480,11 @@ export default function LogisticsCarriersPage() {
 
             {/* Rating Filter */}
             <div className="relative">
-              <Star className="w-5 h-5 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+              <Star className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
               <select
                 value={ratingFilter}
                 onChange={(e) => setRatingFilter(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none bg-white"
+                className="h-8 w-full pl-8 appearance-none rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Ratings</option>
                 <option value="5">5 Stars</option>
@@ -501,71 +494,71 @@ export default function LogisticsCarriersPage() {
             </div>
 
             {/* Export Button */}
-            <button
+            <Button
+              variant="outline"
               onClick={handleExportCarriers}
               disabled={isExporting}
-              className="flex items-center justify-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <Download className="w-4 h-4" />
+              <Download />
               {isExporting ? 'Exporting...' : 'Export'}
-            </button>
+            </Button>
           </div>
         </div>
 
         {/* Table */}
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Carrier Details
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Type
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Contact Info
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Performance
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Shipments
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Average Cost
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Rating
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Contract
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Status
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {paginatedCarriers.map((carrier) => (
-                <tr key={carrier.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+            <tbody>
+              {filteredCarriers.map((carrier) => (
+                <tr key={carrier.id}>
+                  <td>
                     <div className="flex items-center gap-2">
                       <Truck className="w-4 h-4 text-gray-400" />
                       <div>
-                        <div className="text-sm font-medium text-gray-900">{carrier.name}</div>
+                        <div className="font-medium text-gray-900">{carrier.name}</div>
                         <div className="text-xs text-gray-500">{carrier.carrier_id}</div>
                         <div className="text-xs text-gray-400">{carrier.address}</div>
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <TypeBadge type={carrier.carrier_type} />
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
                         <Users className="w-3 h-3 text-gray-400" />
@@ -581,105 +574,73 @@ export default function LogisticsCarriersPage() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div className="flex items-center gap-2">
                       <div className={`w-2 h-2 rounded-full ${
                         carrier.on_time_percentage >= 90 ? 'bg-green-500' :
                         carrier.on_time_percentage >= 80 ? 'bg-yellow-500' : 'bg-red-500'
                       }`}></div>
                       <div>
-                        <div className="text-sm font-medium text-gray-900">{carrier.on_time_percentage}%</div>
+                        <div className="font-medium text-gray-900">{carrier.on_time_percentage}%</div>
                         <div className="text-xs text-gray-500">On-time</div>
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div>
-                      <div className="text-sm font-medium text-gray-900">{carrier.total_shipments}</div>
+                      <div className="font-medium text-gray-900">{carrier.total_shipments}</div>
                       <div className="text-xs text-gray-500">Total</div>
                       <div className="text-xs text-blue-600">{carrier.active_shipments} active</div>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div className="flex items-center gap-1">
                       <DollarSign className="w-3 h-3 text-gray-400" />
-                      <span className="text-sm text-gray-900">Rs.{carrier.average_cost_per_shipment}</span>
+                      <span className="text-gray-900">Rs.{carrier.average_cost_per_shipment}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <RatingStars rating={carrier.rating} />
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div>
                       <div className="text-xs text-gray-900">{carrier.contract_type}</div>
-                      <div className="text-xs text-gray-500">Since {carrier.established_date}</div>
+                      <div className="text-xs text-gray-500">Since {dateText(carrier.established_date)}</div>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <StatusBadge status={carrier.status} />
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-500">
+                  <td className="text-gray-500">
                     <div className="flex items-center gap-2">
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handleEditCarrier(carrier)}
-                        className="p-1 hover:bg-gray-100 rounded transition-colors"
+                        className="h-7 w-7"
                         title="Edit Carrier"
                       >
-                        <Edit2 className="w-4 h-4 text-blue-600" />
-                      </button>
-                      <button
+                        <Edit2 />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handleDeleteCarrier(carrier)}
                         disabled={deletingId === carrier.id}
-                        className="p-1 hover:bg-gray-100 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="h-7 w-7"
                         title="Delete Carrier"
                       >
-                        <Trash2 className="w-4 h-4 text-red-600" />
-                      </button>
+                        <Trash2 />
+                      </Button>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         {/* Pagination */}
-        <div className="px-3 py-2 border-t border-gray-200 flex items-center justify-between">
-          <div className="text-sm text-gray-500">
-            Showing {startIndex + 1} to {Math.min(startIndex + itemsPerPage, filteredCarriers.length)} of {filteredCarriers.length} carriers
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-              disabled={currentPage === 1}
-              className="p-2 border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <div className="flex gap-1">
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                <button
-                  key={page}
-                  onClick={() => setCurrentPage(page)}
-                  className={`px-3 py-1 rounded text-sm ${
-                    currentPage === page
-                      ? 'bg-blue-600 text-white'
-                      : 'border border-gray-300 hover:bg-gray-50'
-                  }`}
-                >
-                  {page}
-                </button>
-              ))}
-            </div>
-            <button
-              onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-              disabled={currentPage === totalPages}
-              className="p-2 border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
       </div>
 
     </div>

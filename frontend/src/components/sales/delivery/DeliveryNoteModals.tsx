@@ -113,20 +113,20 @@ export function NewDeliveryNoteModal({ onClose, onCreated }: { onClose: () => vo
           </label>
         </div>
         {lines.length > 0 && (
-          <table className="w-full text-sm border">
-            <thead className="bg-gray-50 text-xs text-gray-600">
+          <table className="of-table">
+            <thead className="text-gray-600">
               <tr>
-                <th className="text-left px-2 py-1">Item</th>
-                <th className="text-right px-2 py-1">Ordered</th>
-                <th className="text-right px-2 py-1">Delivered</th>
-                <th className="text-right px-2 py-1">Left</th>
-                <th className="text-right px-2 py-1 w-28">Deliver now</th>
+                <th>Item</th>
+                <th className="text-right">Ordered</th>
+                <th className="text-right">Delivered</th>
+                <th className="text-right">Left</th>
+                <th className="text-right w-28">Deliver now</th>
               </tr>
             </thead>
-            <tbody className="divide-y">
+            <tbody>
               {lines.map((l) => (
                 <tr key={l.orderItemId}>
-                  <td className="px-2 py-1">
+                  <td>
                     {l.itemName}
                     <span className="block text-xs text-gray-500">
                       {l.itemCode}
@@ -134,10 +134,10 @@ export function NewDeliveryNoteModal({ onClose, onCreated }: { onClose: () => vo
                       {l.inDraftNotes > 0 && ` · ${l.inDraftNotes} in other drafts`}
                     </span>
                   </td>
-                  <td className="px-2 py-1 text-right">{l.orderedQuantity}</td>
-                  <td className="px-2 py-1 text-right">{l.deliveredQuantity}</td>
-                  <td className="px-2 py-1 text-right">{l.remainingQuantity}</td>
-                  <td className="px-2 py-1">
+                  <td className="text-right">{l.orderedQuantity}</td>
+                  <td className="text-right">{l.deliveredQuantity}</td>
+                  <td className="text-right">{l.remainingQuantity}</td>
+                  <td>
                     <input
                       type="number"
                       min={0}
@@ -145,7 +145,7 @@ export function NewDeliveryNoteModal({ onClose, onCreated }: { onClose: () => vo
                       step="any"
                       value={qty[l.orderItemId] ?? ''}
                       onChange={(e) => setQty((q) => ({ ...q, [l.orderItemId]: e.target.value }))}
-                      className="w-full px-2 py-1 border border-gray-300 rounded text-right"
+                      className="h-8 w-full text-right rounded border border-gray-300 px-2 text-sm"
                     />
                   </td>
                 </tr>

@@ -37,7 +37,7 @@ export function ClickableKPICard({
 
     return (
         <div
-            className={`bg-white rounded-lg border border-gray-200 shadow-sm p-3 ${hoverClasses} ${className}`}
+            className={`bg-white rounded-lg border border-gray-200 p-3 ${hoverClasses} ${className}`}
             onClick={onClick}
             role={onClick ? 'button' : undefined}
             tabIndex={onClick ? 0 : undefined}
@@ -51,7 +51,7 @@ export function ClickableKPICard({
             <div className="flex items-center justify-between">
                 <div className="flex-1">
                     <p className="text-sm text-gray-600 mb-1">{title}</p>
-                    <p className={`text-3xl font-bold ${colorClasses[color]}`}>{value}</p>
+                    <p className={`text-xl font-semibold ${colorClasses[color]}`}>{value}</p>
                     {description && (
                         <p className="text-xs text-gray-500 mt-2">{description}</p>
                     )}
@@ -66,7 +66,7 @@ export function ClickableKPICard({
                 </div>
                 {Icon && (
                     <div className={`ml-4 ${colorClasses[color]}`}>
-                        <Icon className="h-8 w-8" />
+                        <Icon className="h-5 w-5" />
                     </div>
                 )}
             </div>

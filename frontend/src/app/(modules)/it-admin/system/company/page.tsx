@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Building2, Calendar, Globe, Mail, MapPin, Phone, Save, Upload } from 'lucide-react';
@@ -125,28 +126,27 @@ export default function CompanySettingsPage() {
   const logoSrc = AttachmentsService.resolveUrl(company.logoUrl);
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2">
-      <div className="mb-3 flex items-center gap-2">
-        <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg" aria-label="Back">
-          <ArrowLeft className="w-5 h-5 text-gray-600" />
-        </button>
+    <div className="p-3">
+      <div className="mb-2 flex items-center gap-2">
+        <Button variant="ghost" size="icon" onClick={() => router.back()} aria-label="Back">
+          <ArrowLeft />
+        </Button>
         <div className="flex-1">
-          <h1 className="text-2xl font-bold text-gray-900">Company Profile</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Company Profile</h1>
           <p className="text-sm text-gray-500 mt-1">Your company&apos;s details, as printed on invoices, orders and letters</p>
         </div>
-        <button
+        <Button
           onClick={handleSave}
           disabled={!dirty || saving}
-          className="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2 disabled:opacity-50"
         >
-          <Save className="w-4 h-4" />
+          <Save />
           {saving ? 'Saving…' : 'Save Changes'}
-        </button>
+        </Button>
       </div>
 
       {banner && (
         <div
-          className={`mb-3 rounded-lg p-3 text-sm border ${banner.ok ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700'}`}
+          className={`mb-2 rounded-lg p-3 text-sm border ${banner.ok ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700'}`}
         >
           {banner.text}
         </div>
@@ -154,10 +154,10 @@ export default function CompanySettingsPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
         <div className="lg:col-span-2 space-y-3">
-          <div className="bg-white rounded-xl border border-gray-200 p-3">
-            <div className="flex items-center gap-2 mb-3">
-              <Building2 className="w-5 h-5 text-blue-600" />
-              <h2 className="text-lg font-bold text-gray-900">Company</h2>
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <div className="flex items-center gap-2 mb-2">
+              <Building2 className="w-4 h-4 text-blue-600" />
+              <h2 className="text-base font-semibold text-gray-900">Company</h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div>
@@ -188,10 +188,10 @@ export default function CompanySettingsPage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-200 p-3">
-            <div className="flex items-center gap-2 mb-3">
-              <Phone className="w-5 h-5 text-green-600" />
-              <h2 className="text-lg font-bold text-gray-900">Contact</h2>
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <div className="flex items-center gap-2 mb-2">
+              <Phone className="w-4 h-4 text-green-600" />
+              <h2 className="text-base font-semibold text-gray-900">Contact</h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
               <div>
@@ -223,10 +223,10 @@ export default function CompanySettingsPage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-200 p-3">
-            <div className="flex items-center gap-2 mb-3">
-              <MapPin className="w-5 h-5 text-red-600" />
-              <h2 className="text-lg font-bold text-gray-900">Registered address</h2>
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <div className="flex items-center gap-2 mb-2">
+              <MapPin className="w-4 h-4 text-red-600" />
+              <h2 className="text-base font-semibold text-gray-900">Registered address</h2>
             </div>
             <textarea
               rows={4}
@@ -240,10 +240,10 @@ export default function CompanySettingsPage() {
         </div>
 
         <div className="space-y-3">
-          <div className="bg-white rounded-xl border border-gray-200 p-3">
-            <div className="flex items-center gap-2 mb-3">
-              <Upload className="w-5 h-5 text-purple-600" />
-              <h2 className="text-lg font-bold text-gray-900">Logo</h2>
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <div className="flex items-center gap-2 mb-2">
+              <Upload className="w-4 h-4 text-purple-600" />
+              <h2 className="text-base font-semibold text-gray-900">Logo</h2>
             </div>
             <div className="h-28 border border-dashed border-gray-300 rounded-lg flex items-center justify-center bg-gray-50 mb-2">
               {logoSrc ? (
@@ -261,13 +261,13 @@ export default function CompanySettingsPage() {
               onChange={(e) => void handleLogo(e.target.files?.[0])}
             />
             <div className="flex gap-2">
-              <button
+              <Button
                 onClick={() => logoInput.current?.click()}
                 disabled={logoBusy}
-                className="flex-1 px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-sm disabled:opacity-50"
+                className="flex-1"
               >
                 {logoBusy ? 'Uploading…' : company.logoUrl ? 'Replace logo' : 'Upload logo'}
-              </button>
+              </Button>
               {company.logoUrl && (
                 <button
                   onClick={() => void handleRemoveLogo()}
@@ -281,10 +281,10 @@ export default function CompanySettingsPage() {
             <p className="mt-1 text-xs text-gray-500">PNG or JPG, up to 2 MB.</p>
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-200 p-3">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center gap-2 mb-2">
-              <Calendar className="w-5 h-5 text-orange-600" />
-              <h2 className="text-lg font-bold text-gray-900">Accounting</h2>
+              <Calendar className="w-4 h-4 text-orange-600" />
+              <h2 className="text-base font-semibold text-gray-900">Accounting</h2>
             </div>
             <dl className="text-sm space-y-1">
               <div className="flex justify-between">

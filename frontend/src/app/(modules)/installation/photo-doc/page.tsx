@@ -9,16 +9,15 @@ import { useToast } from '@/hooks/use-toast';
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
 import { AttachmentsService, Attachment } from '@/services/attachments.service';
 import {
-    ArrowLeft,
-    ArrowRight,
-    Camera,
-    Image as ImageIcon,
-    Upload,
-    Trash2,
-    Search,
-    Loader2,
-    FolderKanban,
-    Building2
+  ArrowLeft,
+  ArrowRight,
+  Image as ImageIcon,
+  Upload,
+  Trash2,
+  Search,
+  Loader2,
+  FolderKanban,
+  Building2,
 } from 'lucide-react';
 
 // Owning-record type used to key installation photos in the attachments store.
@@ -185,14 +184,11 @@ function PhotoDocPageContent() {
     if (!selectedProject) {
         return (
             <div className="w-full h-screen overflow-y-auto bg-gray-50">
-                <div className="px-4 py-4 space-y-4">
-                    <div className="bg-white rounded-lg border p-4">
+                <div className="px-3 py-3 space-y-3">
+                    <div className="bg-white rounded-lg border p-3">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                                <Camera className="h-5 w-5 text-orange-600" />
-                            </div>
                             <div>
-                                <h1 className="text-2xl font-bold text-gray-900">Photo Documentation</h1>
+                                <h1 className="text-xl font-semibold text-gray-900">Photo Documentation</h1>
                                 <p className="text-sm text-gray-600">Select a project for photo documentation</p>
                             </div>
                         </div>
@@ -205,23 +201,23 @@ function PhotoDocPageContent() {
                             placeholder="Search projects..."
                             value={projectSearch}
                             onChange={(e) => setProjectSearch(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                         />
                     </div>
 
                     {isLoadingProjects ? (
-                        <div className="flex items-center justify-center py-12">
-                            <Loader2 className="h-8 w-8 animate-spin text-orange-600" />
+                        <div className="flex items-center justify-center py-6">
+                            <Loader2 className="h-5 w-5 animate-spin text-orange-600" />
                             <span className="ml-2 text-gray-600">Loading projects...</span>
                         </div>
                     ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                             {filteredProjects.map((project) => (
-                                <Card key={project.id} className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => handleProjectSelect(project)}>
+                                <Card key={project.id} className="cursor-pointer" onClick={() => handleProjectSelect(project)}>
                                     <CardHeader className="pb-2">
                                         <div className="flex items-start justify-between">
                                             <div className="flex items-center gap-2">
-                                                <FolderKanban className="h-5 w-5 text-orange-600" />
+                                                <FolderKanban className="h-4 w-4 text-orange-600" />
                                                 <CardTitle className="text-base">{project.name}</CardTitle>
                                             </div>
                                             <Badge variant="outline" className="capitalize">{project.status}</Badge>
@@ -235,7 +231,7 @@ function PhotoDocPageContent() {
                                     </CardContent>
                                     <CardFooter>
                                         <Button
-                                            className="w-full bg-orange-600 hover:bg-orange-700"
+                                            className="w-full"
                                             onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }}
                                         >
                                             Select Project
@@ -251,11 +247,10 @@ function PhotoDocPageContent() {
     }
 
     return (
-        <div className="w-full py-2 space-y-8">
+        <div className="w-full py-2 space-y-3">
             <div className="flex justify-between items-center">
                 <div className="space-y-1">
-                    <h1 className="text-3xl font-bold flex items-center gap-2">
-                        <Camera className="h-8 w-8 text-orange-600" />
+                    <h1 className="text-xl font-semibold flex items-center gap-2">
                         8.8 Photo Documentation
                     </h1>
                     <p className="text-muted-foreground">
@@ -281,7 +276,7 @@ function PhotoDocPageContent() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <Card className="md:col-span-3">
-                    <CardContent className="pt-6">
+                    <CardContent className="pt-3">
                         <input
                             ref={fileInputRef}
                             type="file"
@@ -291,13 +286,13 @@ function PhotoDocPageContent() {
                             onChange={handleFilesChosen}
                         />
                         <div
-                            className={`border-2 border-dashed rounded-lg p-12 text-center transition-colors ${isUploading ? 'opacity-60 cursor-wait' : 'hover:bg-muted/50 cursor-pointer'}`}
+                            className={`border-2 border-dashed rounded-lg p-3 text-center transition-colors ${isUploading ? 'opacity-60 cursor-wait' : 'hover:bg-muted/50 cursor-pointer'}`}
                             onClick={isUploading ? undefined : handleSelectFilesClick}
                         >
                             <div className="h-12 w-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mb-2 mx-auto">
-                                {isUploading ? <Loader2 className="h-6 w-6 animate-spin" /> : <Upload className="h-6 w-6" />}
+                                {isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
                             </div>
-                            <h3 className="font-semibold text-lg mb-1">Upload Project Photos</h3>
+                            <h3 className="font-semibold text-sm mb-1">Upload Project Photos</h3>
                             <p className="text-sm text-muted-foreground mb-2">
                                 Click to select one or more images
                             </p>
@@ -309,14 +304,14 @@ function PhotoDocPageContent() {
                 </Card>
 
                 {photoError && (
-                    <div className="md:col-span-3 bg-red-50 border border-red-200 text-red-800 rounded-lg px-4 py-2 text-sm">
+                    <div className="md:col-span-3 bg-red-50 border border-red-200 text-red-800 rounded-lg px-3 py-2 text-sm">
                         {photoError}
                     </div>
                 )}
 
                 {isLoadingPhotos ? (
-                    <div className="md:col-span-3 flex items-center justify-center py-12 text-muted-foreground">
-                        <Loader2 className="h-6 w-6 animate-spin mr-2" /> Loading photos…
+                    <div className="md:col-span-3 flex items-center justify-center py-6 text-muted-foreground">
+                        <Loader2 className="h-4 w-4 animate-spin mr-2" /> Loading photos…
                     </div>
                 ) : photos.length > 0 ? (
                     photos.map((photo) => {
@@ -329,9 +324,9 @@ function PhotoDocPageContent() {
                                         // eslint-disable-next-line @next/next/no-img-element
                                         <img src={src} alt={photo.fileName} className="h-full w-full object-cover" />
                                     ) : (
-                                        <ImageIcon className="h-12 w-12 text-gray-300" />
+                                        <ImageIcon className="h-5 w-5 text-gray-300" />
                                     )}
-                                    <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                    <div className="absolute inset-0 bg-gray-950/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                                         <Button
                                             variant="destructive"
                                             size="icon"
@@ -351,7 +346,7 @@ function PhotoDocPageContent() {
                         );
                     })
                 ) : (
-                    <div className="md:col-span-3 text-center py-12 text-muted-foreground">
+                    <div className="md:col-span-3 text-center py-6 text-muted-foreground">
                         No photos uploaded yet. Please add documentation photos.
                     </div>
                 )}

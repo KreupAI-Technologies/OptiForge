@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { Suspense, useEffect, useMemo, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { ArrowLeft, Save, Send, Plus, X, Calculator } from 'lucide-react'
@@ -43,7 +44,7 @@ const newLine = (): Line => ({
 
 export default function CPQQuotesCreatePage() {
   return (
-    <Suspense fallback={<div className="p-4 text-sm text-gray-500">Loading…</div>}>
+    <Suspense fallback={<div className="p-3 text-sm text-gray-500">Loading…</div>}>
       <QuoteEditor />
     </Suspense>
   )
@@ -214,35 +215,35 @@ function QuoteEditor() {
     }
   }
 
-  if (loading) return <div className="p-4 text-sm text-gray-500">Loading quote…</div>
+  if (loading) return <div className="p-3 text-sm text-gray-500">Loading quote…</div>
 
   return (
-    <div className="w-full h-full px-4 py-2">
-      <div className="mb-3 flex justify-between items-center">
-        <button
+    <div className="w-full h-full px-3 py-2">
+      <div className="mb-2 flex justify-between items-center">
+        <Button
+          variant="outline"
           onClick={() => router.push(editId ? `/cpq/quotes/view/${editId}` : '/cpq/quotes')}
-          className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft />
           {editId ? 'Back to quote' : 'Back to Quotes'}
-        </button>
+        </Button>
         <div className="flex items-center gap-3">
-          <button onClick={() => save(false)} disabled={busy} className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2 disabled:opacity-50">
-            <Save className="h-4 w-4" />
+          <Button variant="outline" onClick={() => save(false)} disabled={busy}>
+            <Save />
             Save Draft
-          </button>
-          <button onClick={() => save(true)} disabled={busy} className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:opacity-50">
-            <Send className="h-4 w-4" />
+          </Button>
+          <Button onClick={() => save(true)} disabled={busy}>
+            <Send />
             Save &amp; Send
-          </button>
+          </Button>
         </div>
       </div>
-      {error && <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>}
+      {error && <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
         <div className="lg:col-span-2 space-y-3">
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-            <h2 className="text-lg font-semibold text-gray-900 mb-3">Customer</h2>
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Customer</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <label className="block text-sm font-medium text-gray-700">
                 Customer *
@@ -274,21 +275,21 @@ function QuoteEditor() {
             </div>
           </div>
 
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-lg font-semibold text-gray-900">Line items</h2>
-              <button onClick={() => setLines((l) => [...l, newLine()])} className="px-3 py-1.5 text-sm text-blue-600 border border-blue-200 rounded-lg hover:bg-blue-50 flex items-center gap-1">
-                <Plus className="h-4 w-4" /> Add line
-              </button>
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <div className="flex items-center justify-between mb-2">
+              <h2 className="text-base font-semibold text-gray-900">Line items</h2>
+              <Button variant="outline" size="sm" onClick={() => setLines((l) => [...l, newLine()])}>
+                <Plus /> Add line
+              </Button>
             </div>
             <div className="space-y-3">
               {lines.map((l, i) => (
                 <div key={l.key} className="rounded-lg border border-gray-200 p-3">
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-xs font-semibold text-gray-500">Line {i + 1}</span>
-                    <button onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))} disabled={lines.length === 1} className="p-1 text-red-600 hover:bg-red-50 rounded disabled:opacity-30" aria-label="Remove line">
-                      <X className="h-4 w-4" />
-                    </button>
+                    <Button variant="ghost" size="icon" onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))} disabled={lines.length === 1} className="text-red-700" aria-label="Remove line">
+                      <X />
+                    </Button>
                   </div>
                   <div className="grid grid-cols-2 md:grid-cols-6 gap-2">
                     <label className="text-xs text-gray-600 col-span-2">
@@ -338,8 +339,8 @@ function QuoteEditor() {
             </div>
           </div>
 
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-            <h2 className="text-lg font-semibold text-gray-900 mb-3">Terms</h2>
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Terms</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <label className="block text-sm font-medium text-gray-700">
                 Payment terms
@@ -370,10 +371,10 @@ function QuoteEditor() {
         </div>
 
         <div className="space-y-3">
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 sticky top-4">
-            <div className="flex items-center gap-2 mb-3">
-              <Calculator className="h-5 w-5 text-blue-600" />
-              <h2 className="text-lg font-semibold text-gray-900">Summary</h2>
+          <div className="bg-white rounded-lg border border-gray-200 p-3 sticky top-4">
+            <div className="flex items-center gap-2 mb-2">
+              <Calculator className="h-4 w-4 text-blue-600" />
+              <h2 className="text-base font-semibold text-gray-900">Summary</h2>
             </div>
             <div className="grid grid-cols-3 gap-2 mb-3">
               <label className="text-xs text-gray-600">

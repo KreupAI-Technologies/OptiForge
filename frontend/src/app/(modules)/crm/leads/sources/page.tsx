@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -8,17 +10,10 @@ import { crmService, asArray } from '@/services/crm.service';
 import {
   Globe,
   Users,
-  Calendar,
-  TrendingUp,
   DollarSign,
   Award,
   Target,
-  Filter,
-  Download,
   Eye,
-  BarChart3,
-  PieChart,
-  LineChart,
   ArrowUpRight,
   ArrowDownRight,
   Search,
@@ -262,48 +257,48 @@ export default function LeadSourcesPage() {
   }
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
+    <div className="p-3">
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total Leads</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{stats.totalLeads}</p>
+              <p className="text-sm font-medium text-gray-600">Total Leads</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalLeads}</p>
             </div>
-            <Users className="h-8 w-8 text-blue-600" />
+            <Users className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Qualified Leads</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{stats.qualifiedLeads}</p>
+              <p className="text-sm font-medium text-gray-600">Qualified Leads</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.qualifiedLeads}</p>
             </div>
-            <Award className="h-8 w-8 text-green-600" />
+            <Award className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Avg Conversion</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{stats.avgConversion}%</p>
+              <p className="text-sm font-medium text-gray-600">Avg Conversion</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.avgConversion}%</p>
             </div>
-            <Target className="h-8 w-8 text-purple-600" />
+            <Target className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-lg p-3 border border-indigo-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-indigo-600">Total Value</p>
-              <p className="text-2xl font-bold text-indigo-900 mt-1">
+              <p className="text-sm font-medium text-gray-600">Total Value</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 ${((Number(stats.totalValue) || 0) / 1000000).toFixed(1)}M
               </p>
             </div>
-            <DollarSign className="h-8 w-8 text-indigo-600" />
+            <DollarSign className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
@@ -313,13 +308,13 @@ export default function LeadSourcesPage() {
         <div className="flex items-center gap-2">
           <div className="flex-1">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
                 type="text"
                 placeholder="Search lead sources..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
@@ -327,7 +322,7 @@ export default function LeadSourcesPage() {
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Categories</option>
             {categories.map((cat) => (
@@ -340,7 +335,7 @@ export default function LeadSourcesPage() {
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="totalLeads">Sort by: Total Leads</option>
             <option value="conversionRate">Sort by: Conversion Rate</option>
@@ -348,33 +343,32 @@ export default function LeadSourcesPage() {
             <option value="totalValue">Sort by: Total Value</option>
           </select>
 
-          <button
+          <Button
             onClick={handleAddNew}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
-            <Plus className="h-4 w-4" />
+            <Plus />
             Add New
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Lead Sources Tree Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-        <table className="w-full">
-          <thead className="bg-gray-50 border-b border-gray-200">
+        <DataGrid search={false} emptyText={null}>
+          <thead>
             <tr>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Source</th>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Category</th>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Total Leads</th>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Qualified</th>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Conversion</th>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Avg Score</th>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Total Value</th>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Trend</th>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+              <th>Source</th>
+              <th>Category</th>
+              <th>Total Leads</th>
+              <th>Qualified</th>
+              <th>Conversion</th>
+              <th>Avg Score</th>
+              <th>Total Value</th>
+              <th>Trend</th>
+              <th>Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200">
+          <tbody>
             {treeParents.map((parent) => {
               const kids = childrenByParent[parent.id] || [];
               const isExpanded = expanded[parent.id] ?? true;
@@ -388,24 +382,27 @@ export default function LeadSourcesPage() {
               const visibleKids = kids.filter(showChild);
               return (
                 <>
-                  <tr key={parent.id} className="hover:bg-gray-50">
-                    <td className="px-3 py-2">
+                  <tr key={parent.id}>
+                    <td>
                       <div className="flex items-center gap-2">
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="sm"
                           aria-label={isExpanded ? 'Collapse' : 'Expand'}
                           onClick={() => toggleExpand(parent.id)}
-                          className="p-1 rounded hover:bg-gray-100"
                         >
                           {isExpanded ? (
                             <ChevronDown className="h-4 w-4 text-gray-600" />
                           ) : (
                             <ChevronRight className="h-4 w-4 text-gray-600" />
                           )}
-                        </button>
+                        </Button>
                         <div className={`w-3 h-3 rounded-full ${parent.color}`}></div>
                         <span className="font-semibold text-gray-900">{parent.name}</span>
                         <span className="ml-2 text-xs text-gray-500">(Parent)</span>
-                        <button
+                        <Button
+                          variant="outline"
+                          size="sm"
                           onClick={() => {
                             setShowModal(true);
                             setNewType('sub');
@@ -414,25 +411,25 @@ export default function LeadSourcesPage() {
                             setNewName('');
                             setNewColor(parent.color);
                           }}
-                          className="ml-2 text-xs px-2 py-1 bg-gray-100 hover:bg-gray-200 rounded"
+                          className="ml-2"
                         >
                           + Add sub-source
-                        </button>
+                        </Button>
                       </div>
                     </td>
-                    <td className="px-3 py-2">
-                      <span className="px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-700">
+                    <td>
+                      <span className="px-1.5 py-0.5 text-xs font-semibold rounded bg-gray-100 text-gray-700">
                         {parent.category}
                       </span>
                     </td>
-                    <td className="px-3 py-2 font-semibold text-gray-900">{agg.totalLeads}</td>
-                    <td className="px-3 py-2">
+                    <td className="font-semibold text-gray-900">{agg.totalLeads}</td>
+                    <td>
                       <span className="text-green-600 font-semibold">{agg.qualifiedLeads}</span>
-                      <span className="text-gray-400 text-sm ml-1">
+                      <span className="text-gray-400 ml-1">
                         ({(agg.totalLeads ? percentText(agg.qualifiedLeads, agg.totalLeads, 0) : '0')}%)
                       </span>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <div className="flex items-center space-x-2">
                         <div className="flex-1 bg-gray-200 rounded-full h-2 w-20">
                           <div
@@ -445,12 +442,12 @@ export default function LeadSourcesPage() {
                             style={{ width: `${agg.conversionRate}%` }}
                           ></div>
                         </div>
-                        <span className="text-sm font-semibold">{Number(agg.conversionRate ?? 0).toFixed(1)}%</span>
+                        <span className="font-semibold">{Number(agg.conversionRate ?? 0).toFixed(1)}%</span>
                       </div>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <span
-                        className={`px-2 py-1 text-xs font-bold rounded ${agg.avgScore >= 70
+                        className={`px-2 py-1 text-xs font-semibold rounded ${agg.avgScore >= 70
                             ? 'bg-green-100 text-green-700'
                             : agg.avgScore >= 50
                               ? 'bg-yellow-100 text-yellow-700'
@@ -460,53 +457,56 @@ export default function LeadSourcesPage() {
                         {agg.avgScore}
                       </span>
                     </td>
-                    <td className="px-3 py-2 font-semibold text-gray-900">
+                    <td className="font-semibold text-gray-900">
                       ${((Number(agg.totalValue) || 0) / 1000).toFixed(0)}K
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <div className="flex items-center space-x-1">
                         {agg.trend === 'up' ? (
                           <>
                             <ArrowUpRight className="h-4 w-4 text-green-600" />
-                            <span className="text-sm font-semibold text-green-600">
+                            <span className="font-semibold text-green-600">
                               {Number(agg.trendPercentage ?? 0).toFixed(1)}%
                             </span>
                           </>
                         ) : agg.trend === 'down' ? (
                           <>
                             <ArrowDownRight className="h-4 w-4 text-red-600" />
-                            <span className="text-sm font-semibold text-red-600">
+                            <span className="font-semibold text-red-600">
                               {Math.abs(agg.trendPercentage).toFixed(1)}%
                             </span>
                           </>
                         ) : (
-                          <span className="text-sm text-gray-500">0.0%</span>
+                          <span className="text-gray-500">0.0%</span>
                         )}
                       </div>
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <div className="flex items-center space-x-1">
-                        <button
+                        <Button
+                          variant="outline"
+                          size="sm"
                           onClick={() => router.push(`/crm/leads?source=${parent.name}`)}
-                          className="flex items-center space-x-1 px-3 py-1.5 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors text-sm font-medium"
                         >
-                          <Eye className="h-4 w-4" />
+                          <Eye />
                           <span>View Leads</span>
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => deleteSource(parent.id)}
-                          className="p-2 text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors"
+                          className="text-red-700 h-7 w-7"
                           aria-label="Delete source"
                         >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
+                          <Trash2 />
+                        </Button>
                       </div>
                     </td>
                   </tr>
 
                   {isExpanded && visibleKids.map((child) => (
-                    <tr key={`${parent.id}-${child.id}`} className="hover:bg-gray-50">
-                      <td className="px-3 py-2">
+                    <tr key={`${parent.id}-${child.id}`}>
+                      <td>
                         <div className="flex items-center gap-2 ml-8">
                           <div className="w-4 h-px bg-gray-300"></div>
                           <div className={`w-3 h-3 rounded-full ${child.color}`}></div>
@@ -514,19 +514,19 @@ export default function LeadSourcesPage() {
                           <span className="ml-2 text-xs text-gray-500">(Sub)</span>
                         </div>
                       </td>
-                      <td className="px-3 py-2">
-                        <span className="px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-700">
+                      <td>
+                        <span className="px-1.5 py-0.5 text-xs font-semibold rounded bg-gray-100 text-gray-700">
                           {child.category}
                         </span>
                       </td>
-                      <td className="px-3 py-2 font-semibold text-gray-900">{child.totalLeads}</td>
-                      <td className="px-3 py-2">
+                      <td className="font-semibold text-gray-900">{child.totalLeads}</td>
+                      <td>
                         <span className="text-green-600 font-semibold">{child.qualifiedLeads}</span>
-                        <span className="text-gray-400 text-sm ml-1">
+                        <span className="text-gray-400 ml-1">
                           ({(child.totalLeads ? percentText(child.qualifiedLeads, child.totalLeads, 0) : '0')}%)
                         </span>
                       </td>
-                      <td className="px-3 py-2">
+                      <td>
                         <div className="flex items-center space-x-2">
                           <div className="flex-1 bg-gray-200 rounded-full h-2 w-20">
                             <div
@@ -539,12 +539,12 @@ export default function LeadSourcesPage() {
                               style={{ width: `${child.conversionRate}%` }}
                             ></div>
                           </div>
-                          <span className="text-sm font-semibold">{Number(child.conversionRate ?? 0).toFixed(1)}%</span>
+                          <span className="font-semibold">{Number(child.conversionRate ?? 0).toFixed(1)}%</span>
                         </div>
                       </td>
-                      <td className="px-3 py-2">
+                      <td>
                         <span
-                          className={`px-2 py-1 text-xs font-bold rounded ${child.avgScore >= 70
+                          className={`px-2 py-1 text-xs font-semibold rounded ${child.avgScore >= 70
                               ? 'bg-green-100 text-green-700'
                               : child.avgScore >= 50
                                 ? 'bg-yellow-100 text-yellow-700'
@@ -554,46 +554,49 @@ export default function LeadSourcesPage() {
                           {child.avgScore}
                         </span>
                       </td>
-                      <td className="px-3 py-2 font-semibold text-gray-900">
+                      <td className="font-semibold text-gray-900">
                         ${((Number(child.totalValue) || 0) / 1000).toFixed(0)}K
                       </td>
-                      <td className="px-3 py-2">
+                      <td>
                         <div className="flex items-center space-x-1">
                           {child.trend === 'up' ? (
                             <>
                               <ArrowUpRight className="h-4 w-4 text-green-600" />
-                              <span className="text-sm font-semibold text-green-600">
+                              <span className="font-semibold text-green-600">
                                 {Number(child.trendPercentage ?? 0).toFixed(1)}%
                               </span>
                             </>
                           ) : child.trend === 'down' ? (
                             <>
                               <ArrowDownRight className="h-4 w-4 text-red-600" />
-                              <span className="text-sm font-semibold text-red-600">
+                              <span className="font-semibold text-red-600">
                                 {Math.abs(child.trendPercentage).toFixed(1)}%
                               </span>
                             </>
                           ) : (
-                            <span className="text-sm text-gray-500">0.0%</span>
+                            <span className="text-gray-500">0.0%</span>
                           )}
                         </div>
                       </td>
-                      <td className="px-3 py-2">
+                      <td>
                         <div className="flex items-center space-x-1">
-                          <button
+                          <Button
+                            variant="outline"
+                            size="sm"
                             onClick={() => router.push(`/crm/leads?source=${child.name}`)}
-                            className="flex items-center space-x-1 px-3 py-1.5 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors text-sm font-medium"
                           >
-                            <Eye className="h-4 w-4" />
+                            <Eye />
                             <span>View Leads</span>
-                          </button>
-                          <button
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => deleteSource(child.id)}
-                            className="p-2 text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors"
+                            className="text-red-700 h-7 w-7"
                             aria-label="Delete source"
                           >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
+                            <Trash2 />
+                          </Button>
                         </div>
                       </td>
                     </tr>
@@ -602,12 +605,12 @@ export default function LeadSourcesPage() {
               );
             })}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
 
       {treeParents.length === 0 && (
-        <div className="text-center py-12 bg-white rounded-lg border border-gray-200 mt-6">
-          <Globe className="h-12 w-12 text-gray-400 mb-3" />
+        <div className="text-center py-6 bg-white rounded-lg border border-gray-200 mt-3">
+          <Globe className="h-5 w-5 text-gray-400 mb-3" />
           <p className="text-gray-600">No lead sources found matching your criteria</p>
         </div>
       )}
@@ -615,13 +618,13 @@ export default function LeadSourcesPage() {
       {/* Add New Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
-          <div className="absolute inset-0 bg-black/30" onClick={() => setShowModal(false)}></div>
+          <div className="absolute inset-0 bg-gray-950/40" onClick={() => setShowModal(false)}></div>
           <div className="relative bg-white rounded-lg shadow-xl w-full max-w-lg p-3 z-10">
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-lg font-semibold">Add Lead Source</h3>
-              <button onClick={() => setShowModal(false)} aria-label="Close" className="p-1 rounded hover:bg-gray-100">
-                <X className="h-5 w-5 text-gray-500" />
-              </button>
+              <h3 className="text-sm font-semibold">Add Lead Source</h3>
+              <Button variant="ghost" size="icon" onClick={() => setShowModal(false)} aria-label="Close">
+                <X />
+              </Button>
             </div>
             <form onSubmit={submitNewSource} className="space-y-2">
               <div>
@@ -631,7 +634,7 @@ export default function LeadSourcesPage() {
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   placeholder="e.g., Social Media, Gitex 2026"
-                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 />
               </div>
@@ -668,7 +671,7 @@ export default function LeadSourcesPage() {
                   <select
                     value={newParentId}
                     onChange={(e) => setNewParentId(e.target.value)}
-                    className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   >
                     <option value="">Select parent source</option>
@@ -687,7 +690,7 @@ export default function LeadSourcesPage() {
                   <select
                     value={newCategory}
                     onChange={(e) => setNewCategory(e.target.value)}
-                    className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     {categories.map((c) => (
                       <option key={c} value={c}>
@@ -727,16 +730,16 @@ export default function LeadSourcesPage() {
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-2">
-                <button
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="px-4 py-2 rounded-lg border border-gray-300 hover:bg-gray-50"
                 >
                   Cancel
-                </button>
-                <button type="submit" className="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700">
+                </Button>
+                <Button type="submit">
                   Save
-                </button>
+                </Button>
               </div>
             </form>
           </div>

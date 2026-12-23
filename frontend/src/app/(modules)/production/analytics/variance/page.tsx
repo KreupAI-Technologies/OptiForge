@@ -1,9 +1,10 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { exportToCsv } from '@/lib/export'
 import {
-  TrendingUp,
   TrendingDown,
   AlertCircle,
   CheckCircle,
@@ -13,7 +14,7 @@ import {
   ArrowLeft,
   Download,
   RefreshCw,
-  Target
+  Target,
 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import {
@@ -256,124 +257,125 @@ export default function VarianceAnalytics() {
   }
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {/* Inline Header */}
-      <div className="flex items-center justify-between mb-3">
+      <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="h-5 w-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Variance Analysis</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Variance Analysis</h1>
             <p className="text-sm text-gray-600 mt-1">Track planned vs actual performance</p>
           </div>
         </div>
         <div className="flex gap-2">
-          <button
+          <Button
+            variant="outline"
             onClick={loadVariances}
             disabled={isLoading}
-            className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2 disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
             <span className="hidden sm:inline">Refresh</span>
-          </button>
-          <button onClick={handleExport} disabled={!records.length} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:opacity-60">
-            <Download className="h-4 w-4" />
+          </Button>
+          <Button onClick={handleExport} disabled={!records.length}>
+            <Download />
             <span className="hidden sm:inline">Export Report</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {loadError && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
           <AlertCircle className="h-4 w-4" />
           <span>Could not load variance data: {loadError}</span>
         </div>
       )}
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200 shadow-sm">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total Variances</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{summary.totalVariances}</p>
-              <p className="text-xs text-blue-700 mt-1">
+              <p className="text-sm font-medium text-gray-600">Total Variances</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{summary.totalVariances}</p>
+              <p className="text-xs text-gray-600 mt-1">
                 {summary.favorableVariances} favorable | {summary.unfavorableVariances} unfavorable
               </p>
             </div>
-            <Target className="h-10 w-10 text-blue-600" />
+            <Target className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-5 border border-red-200 shadow-sm">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-red-600">Cost Variance</p>
-              <p className="text-2xl font-bold text-red-900 mt-1">
+              <p className="text-sm font-medium text-gray-600">Cost Variance</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 ₹{(Math.abs(summary.costVariance) / 100000).toFixed(1)}L
               </p>
-              <p className="text-xs text-red-700 mt-1 flex items-center gap-1">
-                <TrendingDown className="h-3 w-3" />
+              <p className="text-xs text-gray-600 mt-1 flex items-center gap-1">
+                <TrendingDown className="h-4 w-4 text-gray-400" />
                 Unfavorable
               </p>
             </div>
-            <DollarSign className="h-10 w-10 text-red-600" />
+            <DollarSign className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-5 border border-orange-200 shadow-sm">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Schedule Variance</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">
+              <p className="text-sm font-medium text-gray-600">Schedule Variance</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 ₹{(Math.abs(summary.scheduleVariance) / 100000).toFixed(1)}L
               </p>
-              <p className="text-xs text-orange-700 mt-1">Time-related costs</p>
+              <p className="text-xs text-gray-600 mt-1">Time-related costs</p>
             </div>
-            <Clock className="h-10 w-10 text-orange-600" />
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-5 border border-purple-200 shadow-sm">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Quantity Variance</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">
+              <p className="text-sm font-medium text-gray-600">Quantity Variance</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 ₹{(Math.abs(summary.quantityVariance) / 100000).toFixed(1)}L
               </p>
-              <p className="text-xs text-purple-700 mt-1">Output differences</p>
+              <p className="text-xs text-gray-600 mt-1">Output differences</p>
             </div>
-            <Package className="h-10 w-10 text-purple-600" />
+            <Package className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Cost Variance Analysis */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 mb-3">
-        <div className="p-6 border-b border-gray-200">
-          <h2 className="text-lg font-semibold text-gray-900">Cost Variance Analysis</h2>
+      <div className="bg-white rounded-lg border border-gray-200 mb-2">
+        <div className="p-3 border-b border-gray-200">
+          <h2 className="text-base font-semibold text-gray-900">Cost Variance Analysis</h2>
           <p className="text-sm text-gray-600 mt-1">Standard vs actual cost comparison</p>
         </div>
-        <div className="p-6">
+        <div className="p-3">
           <div className="space-y-2">
             {costVariances.map((variance) => (
-              <div key={variance.id} className="p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow">
-                <div className="flex items-start justify-between mb-3">
+              <div key={variance.id} className="p-3 rounded-lg border border-gray-200">
+                <div className="flex items-start justify-between mb-2">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
                       <h3 className="font-semibold text-gray-900">{variance.product}</h3>
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(variance.status)}`}>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(variance.status)}`}>
                         {(variance.status ?? '').toUpperCase()}
                       </span>
                     </div>
                     <p className="text-xs text-gray-600">{variance.workOrder} | {variance.category}</p>
                   </div>
                   <div className="text-right">
-                    <p className={`text-xl font-bold ${getVarianceColor(variance.variance)}`}>
+                    <p className={`text-xl font-semibold ${getVarianceColor(variance.variance)}`}>
                       {variance.variance >= 0 ? '+' : ''}₹{(variance.variance ?? 0).toLocaleString()}
                     </p>
                     <p className={`text-xs font-semibold ${getVarianceColor(variance.variance)}`}>
@@ -382,7 +384,7 @@ export default function VarianceAnalytics() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 mb-3 text-sm">
+                <div className="grid grid-cols-2 gap-2 mb-2 text-sm">
                   <div>
                     <p className="text-xs text-gray-600">Standard Cost</p>
                     <p className="font-semibold text-gray-900">₹{(variance.standardCost ?? 0).toLocaleString()}</p>
@@ -416,43 +418,43 @@ export default function VarianceAnalytics() {
       </div>
 
       {/* Schedule Variance Analysis */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 mb-3">
-        <div className="p-6 border-b border-gray-200">
-          <h2 className="text-lg font-semibold text-gray-900">Schedule Variance Analysis</h2>
+      <div className="bg-white rounded-lg border border-gray-200 mb-2">
+        <div className="p-3 border-b border-gray-200">
+          <h2 className="text-base font-semibold text-gray-900">Schedule Variance Analysis</h2>
           <p className="text-sm text-gray-600 mt-1">Planned vs actual timeline comparison</p>
         </div>
-        <div className="p-6">
+        <div className="p-3">
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <DataGrid>
               <thead>
-                <tr className="border-b border-gray-200">
-                  <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">Work Order</th>
-                  <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">Product</th>
-                  <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Planned (days)</th>
-                  <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Actual (days)</th>
-                  <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Variance</th>
-                  <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">Status</th>
-                  <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Impact</th>
+                <tr>
+                  <th>Work Order</th>
+                  <th>Product</th>
+                  <th className="text-right">Planned (days)</th>
+                  <th className="text-right">Actual (days)</th>
+                  <th className="text-right">Variance</th>
+                  <th className="text-center">Status</th>
+                  <th className="text-right">Impact</th>
                 </tr>
               </thead>
               <tbody>
                 {scheduleVariances.map((variance) => (
-                  <tr key={variance.id} className="border-b border-gray-100 hover:bg-gray-50">
-                    <td className="py-4 px-4 text-sm font-medium text-gray-900">{variance.workOrder}</td>
-                    <td className="py-4 px-4 text-sm text-gray-900">{variance.product}</td>
-                    <td className="py-4 px-4 text-sm text-gray-900 text-right">{variance.plannedDuration}</td>
-                    <td className="py-4 px-4 text-sm text-gray-900 text-right">{variance.actualDuration}</td>
-                    <td className="py-4 px-4 text-right">
+                  <tr key={variance.id}>
+                    <td className="font-medium text-gray-900">{variance.workOrder}</td>
+                    <td className="text-gray-900">{variance.product}</td>
+                    <td className="text-gray-900 text-right">{variance.plannedDuration}</td>
+                    <td className="text-gray-900 text-right">{variance.actualDuration}</td>
+                    <td className="text-right">
                       <span className={`font-semibold ${getVarianceColor(variance.varianceDays)}`}>
                         {variance.varianceDays >= 0 ? '+' : ''}{variance.varianceDays}
                       </span>
                     </td>
-                    <td className="py-4 px-4 text-center">
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(variance.status)}`}>
+                    <td className="text-center">
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(variance.status)}`}>
                         {(variance.status ?? '').toUpperCase()}
                       </span>
                     </td>
-                    <td className="py-4 px-4 text-right">
+                    <td className="text-right">
                       <span className={`font-semibold ${getVarianceColor(variance.impactCost)}`}>
                         {variance.impactCost >= 0 ? '+' : ''}₹{(Math.abs(variance.impactCost) / 1000).toFixed(0)}K
                       </span>
@@ -460,33 +462,33 @@ export default function VarianceAnalytics() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         </div>
       </div>
 
       {/* Quantity & Quality Variances */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         {/* Quantity Variance */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-          <div className="p-6 border-b border-gray-200">
-            <h2 className="text-lg font-semibold text-gray-900">Quantity Variance</h2>
+        <div className="bg-white rounded-lg border border-gray-200">
+          <div className="p-3 border-b border-gray-200">
+            <h2 className="text-base font-semibold text-gray-900">Quantity Variance</h2>
             <p className="text-sm text-gray-600 mt-1">Yield analysis</p>
           </div>
-          <div className="p-6">
+          <div className="p-3">
             <div className="space-y-2">
               {quantityVariances.map((variance) => (
-                <div key={variance.id} className="p-4 rounded-lg border border-gray-200">
+                <div key={variance.id} className="p-3 rounded-lg border border-gray-200">
                   <div className="flex items-start justify-between mb-2">
                     <div className="flex-1">
                       <h4 className="font-semibold text-sm text-gray-900">{variance.product}</h4>
                       <p className="text-xs text-gray-600">{variance.workOrder}</p>
                     </div>
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(variance.status)}`}>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(variance.status)}`}>
                       {(variance.status ?? '').toUpperCase()}
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 gap-3 text-xs mb-2">
+                  <div className="grid grid-cols-2 gap-2 text-xs mb-2">
                     <div>
                       <p className="text-gray-600">Planned</p>
                       <p className="font-semibold text-gray-900">{variance.plannedQuantity}</p>
@@ -510,25 +512,25 @@ export default function VarianceAnalytics() {
         </div>
 
         {/* Quality Variance */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-          <div className="p-6 border-b border-gray-200">
-            <h2 className="text-lg font-semibold text-gray-900">Quality Variance</h2>
+        <div className="bg-white rounded-lg border border-gray-200">
+          <div className="p-3 border-b border-gray-200">
+            <h2 className="text-base font-semibold text-gray-900">Quality Variance</h2>
             <p className="text-sm text-gray-600 mt-1">Quality rate analysis</p>
           </div>
-          <div className="p-6">
+          <div className="p-3">
             <div className="space-y-2">
               {qualityVariances.map((variance) => (
-                <div key={variance.id} className="p-4 rounded-lg border border-gray-200">
+                <div key={variance.id} className="p-3 rounded-lg border border-gray-200">
                   <div className="flex items-start justify-between mb-2">
                     <div className="flex-1">
                       <h4 className="font-semibold text-sm text-gray-900">{variance.product}</h4>
                       <p className="text-xs text-gray-600">{variance.inspectionDate}</p>
                     </div>
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(variance.status)}`}>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(variance.status)}`}>
                       {(variance.status ?? '').toUpperCase()}
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 gap-3 text-xs mb-2">
+                  <div className="grid grid-cols-2 gap-2 text-xs mb-2">
                     <div>
                       <p className="text-gray-600">Target Quality</p>
                       <p className="font-semibold text-gray-900">{variance.plannedQualityRate}%</p>

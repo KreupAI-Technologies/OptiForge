@@ -1,5 +1,7 @@
 'use client';
 
+import { cn } from '@/lib/utils';
+import { cardLink } from '@/components/ui/button';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { FileText, ArrowRight, RefreshCw } from 'lucide-react';
@@ -42,17 +44,17 @@ export default function ReportingPage() {
   ];
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-gradient-to-br from-gray-50 to-blue-50">
+    <div className="h-screen flex flex-col overflow-hidden bg-white border border-gray-200">
       <div className="flex-1 overflow-y-auto overflow-x-hidden">
         <div className="w-full px-3 py-2 ">
-          <div className="w-full space-y-3">
+          <div className="w-full space-y-2">
             {loading && (
-              <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+              <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
                 <RefreshCw className="h-4 w-4 animate-spin" /> Loading report templates…
               </div>
             )}
             {error && !loading && (
-              <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                 Failed to load live counts: {error}
               </div>
             )}
@@ -61,25 +63,25 @@ export default function ReportingPage() {
                 Saved report templates: <span className="font-semibold text-blue-700">{templateCount}</span>
               </div>
             )}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
               {modules.map((module) => (
                 <Link key={module.title} href={module.href}
-                  className="group bg-white rounded-xl shadow-sm border border-gray-200 p-3 hover:shadow-lg hover:border-blue-300 transition-all">
+                  className={cn(cardLink, 'block group')}>
                   <div className="flex items-center justify-between mb-2">
                     <div className={`w-12 h-12 bg-${module.color}-100 rounded-lg flex items-center justify-center`}>
                       <module.icon className={`w-6 h-6 text-${module.color}-600`} />
                     </div>
                     {!loading && !error && (
-                      <span className="inline-flex items-center rounded-full bg-blue-100 px-3 py-1 text-sm font-semibold text-blue-700">
+                      <span className="inline-flex items-center rounded bg-blue-100 px-1.5 py-0.5 text-xs font-semibold text-blue-700">
                         {templateCount} saved
                       </span>
                     )}
                   </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-blue-600 transition-colors">{module.title}</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2 group-hover:text-blue-600 transition-colors">{module.title}</h3>
                   <p className="text-gray-600 text-sm mb-2">{module.description}</p>
                   <div className="flex items-center text-blue-600 font-medium text-sm">
                     <span>Open Builder</span>
-                    <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+                    <ArrowRight className="w-4 h-4 ml-2" />
                   </div>
                 </Link>
               ))}

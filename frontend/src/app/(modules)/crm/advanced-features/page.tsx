@@ -54,10 +54,10 @@ export default function CRMAdvancedFeaturesPage() {
   }, []);
 
   const kpis = [
-    { label: 'Leads', value: summary?.leads ?? 0, icon: Target, color: 'text-blue-600', bg: 'from-blue-50 to-blue-100 border-blue-200' },
-    { label: 'Opportunities', value: summary?.opportunities ?? 0, icon: TrendingUp, color: 'text-purple-600', bg: 'from-purple-50 to-purple-100 border-purple-200' },
-    { label: 'Accounts', value: summary?.accounts ?? 0, icon: Building2, color: 'text-emerald-600', bg: 'from-emerald-50 to-emerald-100 border-emerald-200' },
-    { label: 'Activities', value: summary?.activities ?? 0, icon: Activity, color: 'text-orange-600', bg: 'from-orange-50 to-orange-100 border-orange-200' },
+    { label: 'Leads', value: summary?.leads ?? 0, icon: Target, color: 'text-blue-600', bg: 'bg-primary-50 border-blue-200' },
+    { label: 'Opportunities', value: summary?.opportunities ?? 0, icon: TrendingUp, color: 'text-purple-600', bg: 'bg-primary-50 border-purple-200' },
+    { label: 'Accounts', value: summary?.accounts ?? 0, icon: Building2, color: 'text-emerald-600', bg: 'bg-green-50 border-emerald-200' },
+    { label: 'Activities', value: summary?.activities ?? 0, icon: Activity, color: 'text-orange-600', bg: 'bg-orange-50 border-orange-200' },
   ];
 
   const features = [
@@ -73,7 +73,7 @@ export default function CRMAdvancedFeaturesPage() {
       id: 'lead-scoring',
       label: 'Lead Scoring & Qualification',
       icon: Target,
-      description: 'Enterprise-grade lead scoring with AI-powered qualification framework to prioritize high-value opportunities.',
+      description: 'Lead scoring with qualification framework to prioritize high-value opportunities.',
       href: '/crm/advanced-features/lead-scoring',
       category: 'Sales Excellence',
     },
@@ -89,7 +89,7 @@ export default function CRMAdvancedFeaturesPage() {
       id: 'accounts',
       label: 'Account & Contact Management',
       icon: Building2,
-      description: 'Comprehensive account and contact management with relationship hierarchies, org charts, and interaction history.',
+      description: 'Account and contact management with relationship hierarchies, org charts, and interaction history.',
       href: '/crm/advanced-features/accounts',
       category: 'Account Management',
     },
@@ -105,7 +105,7 @@ export default function CRMAdvancedFeaturesPage() {
       id: 'pipeline',
       label: 'Sales Pipeline Management',
       icon: TrendingUp,
-      description: 'Visual pipeline management with drag-and-drop functionality, stage-based workflows, and AI-powered forecasting.',
+      description: 'Visual pipeline management with drag-and-drop functionality, stage-based workflows, and forecasting.',
       href: '/crm/advanced-features/pipeline',
       category: 'Sales Excellence',
     },
@@ -121,7 +121,7 @@ export default function CRMAdvancedFeaturesPage() {
       id: 'activity',
       label: 'Activity Management & Tracking',
       icon: Activity,
-      description: 'Track all customer interactions including calls, emails, meetings, and tasks with comprehensive activity logging.',
+      description: 'Track all customer interactions including calls, emails, meetings, and tasks with activity logging.',
       href: '/crm/advanced-features/activity',
       category: 'Activity Tracking',
     },
@@ -153,7 +153,7 @@ export default function CRMAdvancedFeaturesPage() {
       id: 'collaboration',
       label: 'Collaboration & Intelligence',
       icon: Brain,
-      description: 'Team collaboration tools with AI-powered insights, recommendations, and shared knowledge base.',
+      description: 'Team collaboration tools with insights, recommendations, and shared knowledge base.',
       href: '/crm/advanced-features/collaboration',
       category: 'Collaboration',
     },
@@ -171,49 +171,45 @@ export default function CRMAdvancedFeaturesPage() {
   const categories = Array.from(new Set(features.map(f => f.category)));
 
   return (
-    <div className="w-full h-full flex flex-col bg-gray-50">
+    <div className="w-full h-full flex flex-col">
       <PageToolbar
         subtitle="Enterprise AI & Automation capabilities for modern sales teams"
-        breadcrumbs={[
-          { label: 'CRM', href: '/crm' },
-          { label: 'Advanced Features', href: '/crm/advanced-features' },
-        ]}
       />
 
       <div className="flex-1 px-3 py-2 overflow-auto">
-        <div className="mb-3">
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Advanced CRM Features</h2>
+        <div className="mb-2">
+          <h1 className="text-xl font-semibold text-gray-900">Advanced CRM Features</h1>
           <p className="text-gray-600">
-            Comprehensive suite of enterprise-grade features combining AI-powered insights, advanced automation, and intelligent collaboration tools to supercharge your sales process.
+            CRM tools beyond the standard screens
           </p>
         </div>
 
         {/* Live CRM summary KPIs (real data) */}
         {summaryLoading && (
-          <div className="mb-8 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+          <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
             <Loader2 className="h-4 w-4 animate-spin" />
             Loading CRM summary…
           </div>
         )}
         {summaryError && !summaryLoading && (
-          <div className="mb-8 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             <AlertCircle className="h-4 w-4" />
             {summaryError}
           </div>
         )}
         {!summaryLoading && !summaryError && (
-          <div className="mb-8 grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div className="mb-2 grid grid-cols-2 md:grid-cols-4 gap-2">
             {kpis.map((kpi) => {
               const Icon = kpi.icon;
               return (
                 <div
                   key={kpi.label}
-                  className={`bg-gradient-to-br ${kpi.bg} rounded-lg border p-3`}
+                  className={` ${kpi.bg} rounded-lg border p-3`}
                 >
                   <div className="flex items-center justify-between">
                     <div>
                       <p className={`text-sm font-medium ${kpi.color}`}>{kpi.label}</p>
-                      <p className="text-2xl font-bold text-gray-900 mt-1">{kpi.value}</p>
+                      <p className="text-xl font-semibold text-gray-900 mt-1">{kpi.value}</p>
                     </div>
                     <Icon className={`h-8 w-8 ${kpi.color}`} />
                   </div>
@@ -224,9 +220,9 @@ export default function CRMAdvancedFeaturesPage() {
         )}
 
         {categories.map((category) => (
-          <div key={category} className="mb-8">
-            <h3 className="text-lg font-semibold text-gray-700 mb-2">{category}</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div key={category} className="mb-2">
+            <h3 className="text-sm font-semibold text-gray-700 mb-2">{category}</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
               {features
                 .filter(f => f.category === category)
                 .map((feature) => {
@@ -235,16 +231,16 @@ export default function CRMAdvancedFeaturesPage() {
                     <div
                       key={feature.id}
                       onClick={() => router.push(feature.href)}
-                      className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg hover:border-blue-300 transition-all cursor-pointer group"
+                      className="bg-white rounded-lg border border-gray-200 p-3 hover:border-blue-300 cursor-pointer group"
                     >
                       <div className="flex items-start justify-between mb-2">
                         <div className="flex items-center gap-3">
-                          <div className="p-2 bg-blue-100 rounded-lg group-hover:bg-blue-200 transition-colors">
-                            <Icon className="h-6 w-6 text-blue-600" />
+                          <div className="flex-shrink-0 text-gray-400">
+                            <Icon className="h-4 w-4" />
                           </div>
-                          <h4 className="text-lg font-semibold text-gray-900">{feature.label}</h4>
+                          <h4 className="text-sm font-semibold text-gray-900">{feature.label}</h4>
                         </div>
-                        <ArrowRight className="h-5 w-5 text-gray-400 group-hover:text-blue-600 group-hover:translate-x-1 transition-all" />
+                        <ArrowRight className="h-4 w-4 text-gray-400 group-hover:text-blue-600" />
                       </div>
                       <p className="text-sm text-gray-600">{feature.description}</p>
                     </div>

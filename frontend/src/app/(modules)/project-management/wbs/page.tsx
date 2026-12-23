@@ -1,8 +1,8 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect, useCallback } from 'react';
-import Link from 'next/link';
 import { apiError, pmPlanningService, ProjectOption, WbsNode, wbsService } from '@/services/pm-planning.service';
 import { exportToCsv } from '@/lib/export';
 import {
@@ -282,16 +282,16 @@ export default function WBSPage() {
      {/* Expand/Collapse Button */}
      <div className="w-6 flex items-center justify-center flex-shrink-0">
       {hasChildren && (
-       <button
+       <Button
+        variant="ghost"
         onClick={() => toggleNode(node.id)}
-        className="p-1 hover:bg-gray-200 rounded transition-colors"
        >
         {isExpanded ? (
          <ChevronDown className="w-4 h-4 text-gray-600" />
         ) : (
          <ChevronRight className="w-4 h-4 text-gray-600" />
         )}
-       </button>
+       </Button>
       )}
      </div>
 
@@ -361,48 +361,51 @@ export default function WBSPage() {
 
      {/* Actions */}
      <div className="w-64 flex-shrink-0 flex items-center justify-end gap-1">
-      <button
+      <Button
+       variant="ghost"
+       size="icon"
        onClick={() => openDetailsModal(node)}
-       className="p-1 text-indigo-600 hover:bg-indigo-50 rounded transition-colors"
        title="View Details"
       >
-       <Eye className="w-4 h-4" />
-      </button>
-      <button
+       <Eye />
+      </Button>
+      <Button
+       variant="ghost"
+       size="icon"
        onClick={() => openEditModal(node)}
-       className="p-1 text-blue-600 hover:bg-blue-50 rounded transition-colors"
        title="Edit"
       >
-       <Edit className="w-4 h-4" />
-      </button>
-      <button
+       <Edit />
+      </Button>
+      <Button
+       variant="ghost"
+       size="icon"
        onClick={() => {
         setSelectedNode(node);
         setShowTrackProgress(true);
        }}
-       className="p-1 text-green-600 hover:bg-green-50 rounded transition-colors"
        title="Track Progress"
       >
-       <TrendingUp className="w-4 h-4" />
-      </button>
-      <button onClick={() => { setParentNode(node); setShowAddPackage(true); }} className="p-1 text-blue-600 hover:bg-blue-50 rounded" title="Add child work package">
-       <Plus className="w-4 h-4" />
-      </button>
-      <button onClick={() => openFor(node, setShowDecompose)} className="p-1 text-orange-600 hover:bg-orange-50 rounded" title="Decompose into subtasks">
-       <GitBranch className="w-4 h-4" />
-      </button>
-      <button onClick={() => openFor(node, setShowMoveItem)} className="p-1 text-purple-600 hover:bg-purple-50 rounded" title="Move">
-       <Move className="w-4 h-4" />
-      </button>
-      <button onClick={() => openFor(node, setShowAssignResources)} className="p-1 text-teal-600 hover:bg-teal-50 rounded" title="Assign resources">
-       <Users className="w-4 h-4" />
-      </button>
-      <button onClick={() => openFor(node, setShowDependencies)} className="p-1 text-pink-600 hover:bg-pink-50 rounded" title="Dependencies">
-       <Clock className="w-4 h-4" />
-      </button>
-      <button onClick={() => handleDelete(node)} className="p-1 text-red-600 hover:bg-red-50 rounded" title="Delete">
-       <Trash2 className="w-4 h-4" />
-      </button>
+       <TrendingUp />
+      </Button>
+      <Button variant="ghost" size="icon" onClick={() => { setParentNode(node); setShowAddPackage(true); }} title="Add child work package">
+       <Plus />
+      </Button>
+      <Button variant="ghost" size="icon" onClick={() => openFor(node, setShowDecompose)} title="Decompose into subtasks">
+       <GitBranch />
+      </Button>
+      <Button variant="ghost" size="icon" onClick={() => openFor(node, setShowMoveItem)} title="Move">
+       <Move />
+      </Button>
+      <Button variant="ghost" size="icon" onClick={() => openFor(node, setShowAssignResources)} title="Assign resources">
+       <Users />
+      </Button>
+      <Button variant="ghost" size="icon" onClick={() => openFor(node, setShowDependencies)} title="Dependencies">
+       <Clock />
+      </Button>
+      <Button variant="ghost" size="icon" onClick={() => handleDelete(node)} className="text-red-700" title="Delete">
+       <Trash2 />
+      </Button>
      </div>
     </div>
 
@@ -423,93 +426,92 @@ export default function WBSPage() {
    {/* Header Actions */}
    <div className="flex justify-between items-center mb-2">
     <div className="flex items-center gap-3">
-     <select value={projectId} onChange={(e) => setProjectId(e.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+     <select value={projectId} onChange={(e) => setProjectId(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
       <option value="">All projects</option>
       {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
      </select>
-     <button
+     <Button
+      variant="outline"
       onClick={() => setShowImportTemplate(true)}
-      className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
      >
-      <Upload className="w-5 h-5" />
+      <Upload />
       Import Template
-     </button>
+     </Button>
     </div>
     <div className="flex items-center gap-3">
-     <button
+     <Button
+      variant="outline"
       onClick={() => setShowExport(true)}
-      className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
      >
-      <Download className="w-5 h-5" />
+      <Download />
       Export WBS
-     </button>
-     <button
+     </Button>
+     <Button
       onClick={() => { setParentNode(null); setShowAddPackage(true); }}
-      className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
      >
-      <Plus className="w-5 h-5" />
+      <Plus />
       Add Work Package
-     </button>
+     </Button>
     </div>
    </div>
 
    {/* Summary Stats */}
    <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+    <div className="bg-white rounded-lg border border-gray-200 p-3">
      <div className="flex items-center gap-2 mb-2">
-      <FileText className="w-5 h-5 text-blue-600" />
+      <FileText className="w-4 h-4 text-blue-600" />
       <p className="text-sm text-gray-600">Total Work Packages</p>
      </div>
-     <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
+     <p className="text-xl font-semibold text-gray-900">{stats.total}</p>
      <p className="text-xs text-gray-500 mt-1">{stats.phases} phases · {stats.total - stats.phases} other</p>
     </div>
 
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+    <div className="bg-white rounded-lg border border-gray-200 p-3">
      <div className="flex items-center gap-2 mb-2">
-      <CheckCircle className="w-5 h-5 text-green-600" />
+      <CheckCircle className="w-4 h-4 text-green-600" />
       <p className="text-sm text-gray-600">Completed</p>
      </div>
-     <p className="text-2xl font-bold text-green-900">{stats.completed}</p>
+     <p className="text-xl font-semibold text-green-900">{stats.completed}</p>
      <p className="text-xs text-gray-500 mt-1">{pct(stats.completed)}% of work packages</p>
     </div>
 
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+    <div className="bg-white rounded-lg border border-gray-200 p-3">
      <div className="flex items-center gap-2 mb-2">
-      <Clock className="w-5 h-5 text-blue-600" />
+      <Clock className="w-4 h-4 text-blue-600" />
       <p className="text-sm text-gray-600">In Progress</p>
      </div>
-     <p className="text-2xl font-bold text-blue-900">{stats.inProgress}</p>
+     <p className="text-xl font-semibold text-gray-900">{stats.inProgress}</p>
      <p className="text-xs text-gray-500 mt-1">{pct(stats.inProgress)}% of work packages</p>
     </div>
 
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+    <div className="bg-white rounded-lg border border-gray-200 p-3">
      <div className="flex items-center gap-2 mb-2">
-      <AlertCircle className="w-5 h-5 text-gray-600" />
+      <AlertCircle className="w-4 h-4 text-gray-600" />
       <p className="text-sm text-gray-600">Not Started</p>
      </div>
-     <p className="text-2xl font-bold text-gray-900">{stats.notStarted}</p>
+     <p className="text-xl font-semibold text-gray-900">{stats.notStarted}</p>
      <p className="text-xs text-gray-500 mt-1">{pct(stats.notStarted)}% of work packages</p>
     </div>
    </div>
 
    {/* Search & Filters */}
-   <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+   <div className="bg-white rounded-lg border border-gray-200 p-3">
     <div className="relative">
-     <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+     <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
      <input
       type="text"
       placeholder="Search work packages..."
       value={searchTerm}
       onChange={(e) => setSearchTerm(e.target.value)}
-      className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+      className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
      />
     </div>
    </div>
 
    {/* WBS Tree */}
-   <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+   <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
     {/* Header Row */}
-    <div className="bg-gray-50 border-b border-gray-200 p-3 flex items-center gap-3 text-xs font-medium text-gray-600 uppercase tracking-wider">
+    <div className="bg-gray-50 border-b border-gray-200 p-3 flex items-center gap-3 text-xs font-medium text-gray-600 capitalize">
      <div className="w-6"></div>
      <div className="w-20">Code</div>
      <div className="flex-1">Work Package Name</div>
@@ -522,9 +524,9 @@ export default function WBSPage() {
 
     {/* Tree Content */}
     <div>
-     {loading && <div className="p-4 text-sm text-gray-500">Loading…</div>}
+     {loading && <div className="p-3 text-sm text-gray-500">Loading…</div>}
      {!loading && wbsTree.length === 0 && (
-      <div className="p-6 text-sm text-gray-500 text-center">No work packages yet. Add one or import a template.</div>
+      <div className="p-3 text-sm text-gray-500 text-center">No work packages yet. Add one or import a template.</div>
      )}
      {wbsTree.map(node => renderNode(node))}
     </div>

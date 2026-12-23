@@ -6,7 +6,6 @@ import {
   Activity,
   Zap,
   Gauge,
-  Waves,
   Battery,
   Droplets,
   Wind,
@@ -243,7 +242,7 @@ function SensorCard({ sensor }: { sensor: SensorData }) {
   };
 
   return (
-    <div className={`relative p-3 rounded-xl border-2 transition-all duration-300 ${getStatusColor()}`}>
+    <div className={`relative p-3 rounded-lg border-2 ${getStatusColor()}`}>
       {/* Alert indicator */}
       {sensor.status !== 'normal' && (
         <span
@@ -255,9 +254,9 @@ function SensorCard({ sensor }: { sensor: SensorData }) {
       )}
 
       {/* Header */}
-      <div className="flex items-center gap-3 mb-3">
-        <div className={`w-10 h-10 rounded-lg ${config.bgColor} flex items-center justify-center`}>
-          <Icon className={`w-5 h-5 ${config.color}`} />
+      <div className="flex items-center gap-3 mb-2">
+        <div className="flex-shrink-0 text-gray-400">
+          <Icon className="h-4 w-4" />
         </div>
         <div>
           <h4 className="font-medium text-gray-900 dark:text-white">{sensor.name}</h4>
@@ -266,9 +265,9 @@ function SensorCard({ sensor }: { sensor: SensorData }) {
       </div>
 
       {/* Current Value */}
-      <div className="flex items-end justify-between mb-3">
+      <div className="flex items-end justify-between mb-2">
         <div>
-          <span className="text-3xl font-bold text-gray-900 dark:text-white">
+          <span className="text-xl font-semibold text-gray-900 dark:text-white">
             {Number(sensor.currentValue ?? 0).toFixed(1)}
           </span>
           <span className="text-sm text-gray-500 ml-1">{sensor.unit}</span>
@@ -286,7 +285,7 @@ function SensorCard({ sensor }: { sensor: SensorData }) {
       </div>
 
       {/* Mini Chart */}
-      <div className="mb-3">
+      <div className="mb-2">
         <MiniLineChart
           data={sensor.readings}
           width={200}
@@ -400,23 +399,20 @@ export function IoTSensorCharts({ sensors, machineName = null, loading = false }
   const alertCount = sensors.filter(s => s.status !== 'normal').length;
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+    <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
       {/* Header */}
-      <div className="px-3 py-2 bg-gradient-to-r from-teal-600 to-cyan-600 text-white">
+      <div className="px-3 py-2 bg-white border-b border-gray-200 text-gray-900">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <Waves className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-lg font-semibold">IoT Sensor Data</h2>
-              <p className="text-sm text-teal-100">{machineName ?? 'No machine selected'} · readings from equipment health assessments</p>
+              <h2 className="text-base font-semibold">IoT Sensor Data</h2>
+              <p className="text-sm text-gray-600">{machineName ?? 'No machine selected'} · readings from equipment health assessments</p>
             </div>
           </div>
 
           {alertCount > 0 && (
-            <div className="flex items-center gap-2 px-3 py-1.5 bg-red-500/20 rounded-full">
-              <AlertTriangle className="w-4 h-4 text-red-300" />
+            <div className="flex items-center gap-2 px-3 py-1.5 bg-gray-100 rounded-full">
+              <AlertTriangle className="w-4 h-4 text-gray-600" />
               <span className="text-sm font-medium">{alertCount} Alert(s)</span>
             </div>
           )}
@@ -424,7 +420,7 @@ export function IoTSensorCharts({ sensors, machineName = null, loading = false }
       </div>
 
       {/* Sensor Cards Grid */}
-      <div className="p-6">
+      <div className="p-3">
         {sensors.length === 0 && (
           <p className="text-sm text-gray-500 dark:text-gray-400">
             {loading
@@ -442,13 +438,13 @@ export function IoTSensorCharts({ sensors, machineName = null, loading = false }
 
         {/* Combined Chart View */}
         {points > 1 && (
-        <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+        <div className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
           <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
             Combined Sensor Trends (last {points} assessments)
           </h3>
           <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-3">
             <LargeLineChart sensors={sensors} height={150} />
-            <div className="flex flex-wrap gap-2 mt-4 justify-center">
+            <div className="flex flex-wrap gap-2 mt-3 justify-center">
               {sensors.map(sensor => {
                 const config = sensorConfig[sensor.type];
                 return (

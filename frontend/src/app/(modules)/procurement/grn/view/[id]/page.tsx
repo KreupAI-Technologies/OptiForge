@@ -1,15 +1,16 @@
 'use client';
 
-import { percentText } from '@/lib/date-text';
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
+import { dateText, percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { exportToCsv, printCurrentView } from '@/lib/export';
+import { printCurrentView } from '@/lib/export';
 import { goodsReceiptService } from '@/services/goods-receipt.service';
 import { procurementPagesService } from '@/services/procurement-pages.service';
 import {
   Package,
   FileText,
-  User,
   Calendar,
   TrendingUp,
   TrendingDown,
@@ -17,52 +18,29 @@ import {
   XCircle,
   Clock,
   AlertTriangle,
-  Truck,
-  FileCheck,
-  Upload,
   Download,
   Edit,
   Send,
   RotateCcw,
   Archive,
   Receipt,
-  ClipboardCheck,
   ShieldCheck,
   AlertCircle,
-  ChevronRight,
   Eye,
   Printer,
-  Mail,
-  Share2,
   MoreVertical,
   ExternalLink,
   Image as ImageIcon,
-  FileImage,
-  Activity,
   BarChart3,
-  PieChart,
   Target,
-  Zap,
-  ThumbsUp,
-  ThumbsDown,
   Info,
-  DollarSign,
-  Layers,
-  Box,
-  CheckSquare,
-  XSquare,
   MinusSquare,
-  Hash,
   MapPin,
   Building2,
   Phone,
   Mail as MailIcon,
-  Globe,
-  CreditCard,
-  Banknote,
-  CircleDollarSign,
   Loader2,
-  X
+  X,
 } from 'lucide-react';
 import { openUrl } from '@/lib/safe-url';
 
@@ -527,16 +505,13 @@ const GRNViewPage = () => {
     printCurrentView();
   };
 
-  const handleExport = () => {
-    exportToCsv('grn-line-items', (grnData?.line_items ?? []) as unknown as Record<string, unknown>[]);
-  };
 
   if (loading) {
     return (
       <div className="flex items-center justify-center h-screen">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-          <p className="mt-4 text-gray-600">Loading GRN details...</p>
+          <p className="mt-3 text-gray-600">Loading GRN details...</p>
         </div>
       </div>
     );
@@ -546,15 +521,14 @@ const GRNViewPage = () => {
     return (
       <div className="flex items-center justify-center h-screen">
         <div className="text-center">
-          <AlertCircle className="w-16 h-16 text-red-500 mb-2" />
-          <h2 className="text-2xl font-bold text-gray-800 mb-2">GRN Not Found</h2>
+          <AlertCircle className="w-5 h-5 text-red-500 mb-2" />
+          <h2 className="text-base font-semibold text-gray-800 mb-2">GRN Not Found</h2>
           <p className="text-gray-600 mb-2">The requested GRN could not be found.</p>
-          <button
+          <Button
             onClick={() => router.push('/procurement/grn')}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
             Back to GRN List
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -566,18 +540,18 @@ const GRNViewPage = () => {
     <div className="min-h-screen bg-gray-50 p-3">
       <div className="w-full">
         {actionError && (
-          <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>
+          <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>
         )}
         {notice && (
-          <div className="mb-3 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{notice}</div>
+          <div className="mb-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{notice}</div>
         )}
         {/* Header Section */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
           <div className="flex items-start justify-between mb-2">
             <div className="flex-1">
               <div className="flex items-center gap-3 mb-2">
-                <h1 className="text-3xl font-bold text-gray-900">{grnData.grn_number}</h1>
-                <span className={`px-3 py-1 text-sm font-medium rounded-full border ${getStatusColor(grnData.status)}`}>
+                <h1 className="text-xl font-semibold text-gray-900">{grnData.grn_number}</h1>
+                <span className={`px-1.5 py-0.5 text-xs font-medium rounded border ${getStatusColor(grnData.status)}`}>
                   {(grnData.status ?? '').replace(/_/g, ' ').toUpperCase()}
                 </span>
               </div>
@@ -603,30 +577,22 @@ const GRNViewPage = () => {
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <button
+              <Button
+                variant="outline"
                 onClick={handlePrint}
-                className="flex items-center gap-2 px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
               >
-                <Printer className="w-4 h-4" />
+                <Printer />
                 Print
-              </button>
-              <button
-                onClick={handleExport}
-                className="flex items-center gap-2 px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
-              >
-                <Download className="w-4 h-4" />
-                Export
-              </button>
+              </Button>
               <div className="relative">
-                <button
+                <Button
                   onClick={() => setShowActionMenu(!showActionMenu)}
-                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                 >
                   Actions
-                  <MoreVertical className="w-4 h-4" />
-                </button>
+                  <MoreVertical />
+                </Button>
                 {showActionMenu && (
-                  <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-200 z-10">
+                  <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-xl border border-gray-200 z-10">
                     {grnData.status === 'draft' && (
                       <>
                         <button
@@ -715,42 +681,42 @@ const GRNViewPage = () => {
           </div>
 
           {/* Quick Stats */}
-          <div className="grid grid-cols-4 gap-2 mb-3">
-            <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
+          <div className="grid grid-cols-4 gap-2 mb-2">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-blue-700">Ordered Qty</span>
-                <Package className="w-5 h-5 text-blue-600" />
+                <span className="text-sm font-medium text-gray-600">Ordered Qty</span>
+                <Package className="h-4 w-4 text-gray-400" />
               </div>
-              <p className="text-2xl font-bold text-blue-900">{(grnData.total_ordered_qty ?? 0).toLocaleString()}</p>
-              <p className="text-xs text-blue-600 mt-1">As per PO</p>
+              <p className="text-xl font-semibold text-gray-900">{(grnData.total_ordered_qty ?? 0).toLocaleString()}</p>
+              <p className="text-xs text-gray-600 mt-1">As per PO</p>
             </div>
-            <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-purple-700">Received Qty</span>
-                <TrendingUp className="w-5 h-5 text-purple-600" />
+                <span className="text-sm font-medium text-gray-600">Received Qty</span>
+                <TrendingUp className="h-4 w-4 text-gray-400" />
               </div>
-              <p className="text-2xl font-bold text-purple-900">{(grnData.total_received_qty ?? 0).toLocaleString()}</p>
-              <p className="text-xs text-purple-600 mt-1">
+              <p className="text-xl font-semibold text-gray-900">{(grnData.total_received_qty ?? 0).toLocaleString()}</p>
+              <p className="text-xs text-gray-600 mt-1">
                 {grnData.qty_variance >= 0 ? '+' : ''}{grnData.qty_variance} variance
               </p>
             </div>
-            <div className="bg-green-50 rounded-lg p-3 border border-green-200">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-green-700">Accepted Qty</span>
-                <CheckCircle className="w-5 h-5 text-green-600" />
+                <span className="text-sm font-medium text-gray-600">Accepted Qty</span>
+                <CheckCircle className="h-4 w-4 text-gray-400" />
               </div>
-              <p className="text-2xl font-bold text-green-900">{(grnData.total_accepted_qty ?? 0).toLocaleString()}</p>
-              <p className="text-xs text-green-600 mt-1">
+              <p className="text-xl font-semibold text-gray-900">{(grnData.total_accepted_qty ?? 0).toLocaleString()}</p>
+              <p className="text-xs text-gray-600 mt-1">
                 {percentText(grnData.total_accepted_qty, grnData.total_received_qty, 1)}% of received
               </p>
             </div>
-            <div className="bg-red-50 rounded-lg p-3 border border-red-200">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-red-700">Rejected Qty</span>
-                <XCircle className="w-5 h-5 text-red-600" />
+                <span className="text-sm font-medium text-gray-600">Rejected Qty</span>
+                <XCircle className="h-4 w-4 text-gray-400" />
               </div>
-              <p className="text-2xl font-bold text-red-900">{(grnData.total_rejected_qty ?? 0).toLocaleString()}</p>
-              <p className="text-xs text-red-600 mt-1">
+              <p className="text-xl font-semibold text-gray-900">{(grnData.total_rejected_qty ?? 0).toLocaleString()}</p>
+              <p className="text-xs text-gray-600 mt-1">
                 {percentText(grnData.total_rejected_qty, grnData.total_received_qty, 1)}% of received
               </p>
             </div>
@@ -774,23 +740,23 @@ const GRNViewPage = () => {
                         }`}
                     >
                       {step.status === 'completed' ? (
-                        <CheckCircle className="w-5 h-5" />
+                        <CheckCircle className="w-4 h-4" />
                       ) : step.status === 'failed' ? (
-                        <XCircle className="w-5 h-5" />
+                        <XCircle className="w-4 h-4" />
                       ) : step.status === 'current' ? (
-                        <Clock className="w-5 h-5" />
+                        <Clock className="w-4 h-4" />
                       ) : (
                         <div className="w-3 h-3 bg-gray-400 rounded-full"></div>
                       )}
                     </div>
                     <span className="text-xs font-medium text-gray-700 text-center">{step.name}</span>
                     {step.date && (
-                      <span className="text-xs text-gray-500 mt-1">{step.date}</span>
+                      <span className="text-xs text-gray-500 mt-1">{dateText(step.date)}</span>
                     )}
                   </div>
                   {index < progressSteps.length - 1 && (
                     <div
-                      className={`h-1 flex-1 mx-2 mb-8 ${step.status === 'completed' ? 'bg-green-500' : 'bg-gray-300'
+                      className={`h-1 flex-1 mx-2 mb-2 ${step.status === 'completed' ? 'bg-green-500' : 'bg-gray-300'
                         }`}
                     ></div>
                   )}
@@ -801,10 +767,10 @@ const GRNViewPage = () => {
 
           {/* Discrepancy Alerts */}
           {(grnData.qty_variance !== 0 || grnData.total_rejected_qty > 0 || grnData.price_variance !== 0) && (
-            <div className="mt-4 space-y-2">
+            <div className="mt-3 space-y-2">
               {grnData.qty_variance < 0 && (
-                <div className="bg-yellow-50 border-l-4 border-yellow-400 p-3 rounded flex items-start gap-2">
-                  <AlertTriangle className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
+                <div className="bg-yellow-50 border border-yellow-200 p-3 rounded flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 text-yellow-600 flex-shrink-0 mt-0.5" />
                   <div>
                     <p className="text-sm font-medium text-yellow-800">Quantity Variance</p>
                     <p className="text-xs text-yellow-700">
@@ -815,8 +781,8 @@ const GRNViewPage = () => {
                 </div>
               )}
               {grnData.total_rejected_qty > 0 && (
-                <div className="bg-red-50 border-l-4 border-red-400 p-3 rounded flex items-start gap-2">
-                  <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+                <div className="bg-red-50 border border-red-200 p-3 rounded flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
                   <div>
                     <p className="text-sm font-medium text-red-800">Quality Issues Detected</p>
                     <p className="text-xs text-red-700">
@@ -827,8 +793,8 @@ const GRNViewPage = () => {
                 </div>
               )}
               {grnData.price_variance !== 0 && (
-                <div className="bg-orange-50 border-l-4 border-orange-400 p-3 rounded flex items-start gap-2">
-                  <Info className="w-5 h-5 text-orange-600 flex-shrink-0 mt-0.5" />
+                <div className="bg-orange-50 border border-orange-200 p-3 rounded flex items-start gap-2">
+                  <Info className="w-4 h-4 text-orange-600 flex-shrink-0 mt-0.5" />
                   <div>
                     <p className="text-sm font-medium text-orange-800">Price Variance</p>
                     <p className="text-xs text-orange-700">
@@ -842,9 +808,9 @@ const GRNViewPage = () => {
         </div>
 
         {/* Tabs */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+        <div className="bg-white rounded-lg border border-gray-200">
           <div className="border-b border-gray-200">
-            <div className="flex gap-3 px-6">
+            <div className="flex gap-3 px-3">
               <button
                 onClick={() => setActiveTab('overview')}
                 className={`py-4 px-2 font-medium text-sm border-b-2 transition-colors ${activeTab === 'overview'
@@ -876,14 +842,13 @@ const GRNViewPage = () => {
           </div>
 
           {/* Tab Content */}
-          <div className="p-6">
+          <div className="p-3">
             {/* Overview Tab */}
             {activeTab === 'overview' && (
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {/* Vendor Details */}
                 <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                    <Building2 className="w-5 h-5 text-blue-600" />
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                     Vendor Details
                   </h3>
                   <div className="grid grid-cols-3 gap-2">
@@ -930,7 +895,7 @@ const GRNViewPage = () => {
                           {[1, 2, 3, 4, 5].map((star) => (
                             <span
                               key={star}
-                              className={`text-lg ${star <= grnData.vendor.rating ? 'text-yellow-400' : 'text-gray-300'
+                              className={`text-base ${star <= grnData.vendor.rating ? 'text-yellow-400' : 'text-gray-300'
                                 }`}
                             >
                               ★
@@ -946,13 +911,12 @@ const GRNViewPage = () => {
                 </div>
 
                 {/* Receipt Details */}
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-2">
                   <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-                    <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                      <Package className="w-5 h-5 text-green-600" />
+                    <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                       Receipt Details
                     </h3>
-                    <div className="space-y-3">
+                    <div className="space-y-2">
                       <div className="flex justify-between">
                         <span className="text-sm text-gray-600">PO Reference</span>
                         <button
@@ -989,11 +953,10 @@ const GRNViewPage = () => {
                   </div>
 
                   <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-                    <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                      <Receipt className="w-5 h-5 text-purple-600" />
+                    <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                       Invoice Details
                     </h3>
-                    <div className="space-y-3">
+                    <div className="space-y-2">
                       <div className="flex justify-between">
                         <span className="text-sm text-gray-600">Invoice Number</span>
                         <span className="text-sm font-medium text-gray-900">{grnData.invoice_number}</span>
@@ -1016,7 +979,7 @@ const GRNViewPage = () => {
                       </div>
                       <div className="flex justify-between pt-2 border-t border-gray-300">
                         <span className="text-sm font-semibold text-gray-700">Grand Total</span>
-                        <span className="text-sm font-bold text-gray-900">
+                        <span className="text-sm font-semibold text-gray-900">
                           {grnData.currency} {(grnData.grand_total ?? 0).toLocaleString()}
                         </span>
                       </div>
@@ -1032,8 +995,7 @@ const GRNViewPage = () => {
 
                 {/* Transporter Details */}
                 <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                    <Truck className="w-5 h-5 text-orange-600" />
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                     Transporter Details
                   </h3>
                   <div className="grid grid-cols-3 gap-2">
@@ -1082,30 +1044,30 @@ const GRNViewPage = () => {
 
                 {/* Inspection Details */}
                 <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                    <ShieldCheck className="w-5 h-5 text-blue-600" />
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                    <ShieldCheck className="w-4 h-4 text-blue-600" />
                     Inspection Summary
                   </h3>
                   <div className="grid grid-cols-4 gap-2">
                     <div>
                       <label className="text-xs font-medium text-gray-500">Total Items</label>
-                      <p className="text-2xl font-bold text-gray-900">{(grnData.line_items ?? []).length}</p>
+                      <p className="text-xl font-semibold text-gray-900">{(grnData.line_items ?? []).length}</p>
                     </div>
                     <div>
                       <label className="text-xs font-medium text-gray-500">QC Completed</label>
-                      <p className="text-2xl font-bold text-green-600">
+                      <p className="text-xl font-semibold text-green-600">
                         {(grnData.quality_inspections ?? []).filter(q => q.sign_off_status).length}
                       </p>
                     </div>
                     <div>
                       <label className="text-xs font-medium text-gray-500">QC Pending</label>
-                      <p className="text-2xl font-bold text-yellow-600">
+                      <p className="text-xl font-semibold text-yellow-600">
                         {(grnData.quality_inspections ?? []).filter(q => !q.sign_off_status).length}
                       </p>
                     </div>
                     <div>
                       <label className="text-xs font-medium text-gray-500">Posted to Inventory</label>
-                      <p className={`text-2xl font-bold ${grnData.posted_to_inventory ? 'text-green-600' : 'text-gray-400'}`}>
+                      <p className={`text-xl font-semibold ${grnData.posted_to_inventory ? 'text-green-600' : 'text-gray-400'}`}>
                         {grnData.posted_to_inventory ? 'Yes' : 'No'}
                       </p>
                     </div>
@@ -1114,15 +1076,14 @@ const GRNViewPage = () => {
 
                 {/* Documents Section */}
                 <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                    <FileImage className="w-5 h-5 text-indigo-600" />
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                     Documents & Photos
                   </h3>
                   <div className="grid grid-cols-2 gap-2">
                     {(grnData.documents ?? []).map((doc) => (
                       <div
                         key={doc.id}
-                        className="flex items-center gap-3 p-3 bg-white rounded-lg border border-gray-200 hover:shadow-md transition-shadow"
+                        className="flex items-center gap-3 p-3 bg-white rounded-lg border border-gray-200"
                       >
                         <div className={`p-2 rounded-lg ${doc.document_type === 'photo' ? 'bg-purple-100' :
                             doc.document_type === 'invoice' ? 'bg-green-100' :
@@ -1130,9 +1091,9 @@ const GRNViewPage = () => {
                                 'bg-gray-100'
                           }`}>
                           {doc.document_type === 'photo' ? (
-                            <ImageIcon className="w-5 h-5 text-purple-600" />
+                            <ImageIcon className="w-4 h-4 text-purple-600" />
                           ) : (
-                            <FileText className="w-5 h-5 text-gray-600" />
+                            <FileText className="w-4 h-4 text-gray-600" />
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
@@ -1143,12 +1104,13 @@ const GRNViewPage = () => {
                             <span className="text-xs text-gray-500">{doc.uploaded_at}</span>
                           </div>
                         </div>
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => openUrl(doc.document_url, '_blank')}
-                          className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                         >
-                          <Eye className="w-4 h-4" />
-                        </button>
+                          <Eye />
+                        </Button>
                       </div>
                     ))}
                   </div>
@@ -1171,37 +1133,37 @@ const GRNViewPage = () => {
             {activeTab === 'line_items' && (
               <div className="space-y-2">
                 <div className="overflow-x-auto">
-                  <table className="w-full border-collapse">
+                  <DataGrid>
                     <thead>
                       <tr className="bg-gray-100">
-                        <th className="text-left text-xs font-semibold text-gray-700 p-3 border-b border-gray-300">
+                        <th className="border-gray-300">
                           Item Code
                         </th>
-                        <th className="text-left text-xs font-semibold text-gray-700 p-3 border-b border-gray-300">
+                        <th className="border-gray-300">
                           Description
                         </th>
-                        <th className="text-center text-xs font-semibold text-gray-700 p-3 border-b border-gray-300">
+                        <th className="text-center border-gray-300">
                           Unit
                         </th>
-                        <th className="text-right text-xs font-semibold text-gray-700 p-3 border-b border-gray-300">
+                        <th className="text-right border-gray-300">
                           PO Qty
                         </th>
-                        <th className="text-right text-xs font-semibold text-gray-700 p-3 border-b border-gray-300">
+                        <th className="text-right border-gray-300">
                           Received
                         </th>
-                        <th className="text-right text-xs font-semibold text-gray-700 p-3 border-b border-gray-300">
+                        <th className="text-right border-gray-300">
                           Accepted
                         </th>
-                        <th className="text-right text-xs font-semibold text-gray-700 p-3 border-b border-gray-300">
+                        <th className="text-right border-gray-300">
                           Rejected
                         </th>
-                        <th className="text-right text-xs font-semibold text-gray-700 p-3 border-b border-gray-300">
+                        <th className="text-right border-gray-300">
                           Variance
                         </th>
-                        <th className="text-center text-xs font-semibold text-gray-700 p-3 border-b border-gray-300">
+                        <th className="text-center border-gray-300">
                           QC Status
                         </th>
-                        <th className="text-left text-xs font-semibold text-gray-700 p-3 border-b border-gray-300">
+                        <th className="border-gray-300">
                           Storage Location
                         </th>
                       </tr>
@@ -1212,44 +1174,44 @@ const GRNViewPage = () => {
                           key={item.id}
                           className={`${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'} hover:bg-blue-50 transition-colors`}
                         >
-                          <td className="p-3 border-b border-gray-200">
+                          <td>
                             <div>
-                              <p className="text-sm font-medium text-gray-900">{item.item_code}</p>
+                              <p className="font-medium text-gray-900">{item.item_code}</p>
                               {item.batch_number && (
                                 <p className="text-xs text-gray-500">Batch: {item.batch_number}</p>
                               )}
                             </div>
                           </td>
-                          <td className="p-3 border-b border-gray-200">
+                          <td>
                             <div>
-                              <p className="text-sm font-medium text-gray-900">{item.item_name}</p>
+                              <p className="font-medium text-gray-900">{item.item_name}</p>
                               <p className="text-xs text-gray-500">{item.description}</p>
                             </div>
                           </td>
-                          <td className="p-3 border-b border-gray-200 text-center">
-                            <span className="text-sm text-gray-700">{item.unit}</span>
+                          <td className="text-center">
+                            <span className="text-gray-700">{item.unit}</span>
                           </td>
-                          <td className="p-3 border-b border-gray-200 text-right">
-                            <span className="text-sm font-medium text-gray-900">
+                          <td className="text-right">
+                            <span className="font-medium text-gray-900">
                               {(item.po_quantity ?? 0).toLocaleString()}
                             </span>
                           </td>
-                          <td className="p-3 border-b border-gray-200 text-right">
-                            <span className="text-sm font-semibold text-blue-600">
+                          <td className="text-right">
+                            <span className="font-semibold text-blue-600">
                               {(item.received_quantity ?? 0).toLocaleString()}
                             </span>
                           </td>
-                          <td className="p-3 border-b border-gray-200 text-right">
-                            <span className="text-sm font-semibold text-green-600">
+                          <td className="text-right">
+                            <span className="font-semibold text-green-600">
                               {(item.accepted_quantity ?? 0).toLocaleString()}
                             </span>
                           </td>
-                          <td className="p-3 border-b border-gray-200 text-right">
-                            <span className="text-sm font-semibold text-red-600">
+                          <td className="text-right">
+                            <span className="font-semibold text-red-600">
                               {(item.rejected_quantity ?? 0).toLocaleString()}
                             </span>
                           </td>
-                          <td className="p-3 border-b border-gray-200 text-right">
+                          <td className="text-right">
                             <div className="flex items-center justify-end gap-1">
                               {item.variance !== 0 && (
                                 <>
@@ -1260,7 +1222,7 @@ const GRNViewPage = () => {
                                   )}
                                 </>
                               )}
-                              <span className={`text-sm font-medium ${item.variance < 0 ? 'text-red-600' : item.variance > 0 ? 'text-green-600' : 'text-gray-600'
+                              <span className={`font-medium ${item.variance < 0 ? 'text-red-600' : item.variance > 0 ? 'text-green-600' : 'text-gray-600'
                                 }`}>
                                 {item.variance > 0 ? '+' : ''}{item.variance}
                               </span>
@@ -1269,9 +1231,9 @@ const GRNViewPage = () => {
                               </span>
                             </div>
                           </td>
-                          <td className="p-3 border-b border-gray-200 text-center">
+                          <td className="text-center">
                             {item.qc_status && (
-                              <span className={`inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full ${item.qc_status === 'pass' ? 'bg-green-100 text-green-700' :
+                              <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 text-xs font-medium rounded ${item.qc_status === 'pass' ? 'bg-green-100 text-green-700' :
                                   item.qc_status === 'fail' ? 'bg-red-100 text-red-700' :
                                     'bg-yellow-100 text-yellow-700'
                                 }`}>
@@ -1282,8 +1244,8 @@ const GRNViewPage = () => {
                               </span>
                             )}
                           </td>
-                          <td className="p-3 border-b border-gray-200">
-                            <div className="flex items-center gap-1 text-sm text-gray-700">
+                          <td>
+                            <div className="flex items-center gap-1 text-gray-700">
                               <MapPin className="w-3 h-3 text-gray-400" />
                               <span className="text-xs">{item.storage_location}</span>
                             </div>
@@ -1293,34 +1255,34 @@ const GRNViewPage = () => {
                     </tbody>
                     <tfoot className="bg-gray-100 font-semibold">
                       <tr>
-                        <td colSpan={3} className="p-3 border-t-2 border-gray-300 text-sm text-gray-900">
+                        <td colSpan={3} className="border-t-2 border-gray-300 text-gray-900">
                           TOTAL
                         </td>
-                        <td className="p-3 border-t-2 border-gray-300 text-right text-sm text-gray-900">
+                        <td className="border-t-2 border-gray-300 text-right text-gray-900">
                           {(grnData.total_ordered_qty ?? 0).toLocaleString()}
                         </td>
-                        <td className="p-3 border-t-2 border-gray-300 text-right text-sm text-blue-700">
+                        <td className="border-t-2 border-gray-300 text-right text-blue-700">
                           {(grnData.total_received_qty ?? 0).toLocaleString()}
                         </td>
-                        <td className="p-3 border-t-2 border-gray-300 text-right text-sm text-green-700">
+                        <td className="border-t-2 border-gray-300 text-right text-green-700">
                           {(grnData.total_accepted_qty ?? 0).toLocaleString()}
                         </td>
-                        <td className="p-3 border-t-2 border-gray-300 text-right text-sm text-red-700">
+                        <td className="border-t-2 border-gray-300 text-right text-red-700">
                           {(grnData.total_rejected_qty ?? 0).toLocaleString()}
                         </td>
-                        <td className="p-3 border-t-2 border-gray-300 text-right text-sm text-gray-900">
+                        <td className="border-t-2 border-gray-300 text-right text-gray-900">
                           {grnData.qty_variance > 0 ? '+' : ''}{grnData.qty_variance}
                         </td>
-                        <td colSpan={2} className="p-3 border-t-2 border-gray-300"></td>
+                        <td colSpan={2} className="border-t-2 border-gray-300"></td>
                       </tr>
                     </tfoot>
-                  </table>
+                  </DataGrid>
                 </div>
 
                 {/* Rejection Reasons */}
                 {(grnData.line_items ?? []).some(item => item.rejected_quantity > 0) && (
                   <div className="bg-red-50 rounded-lg p-3 border border-red-200">
-                    <h4 className="text-sm font-semibold text-red-900 mb-3 flex items-center gap-2">
+                    <h4 className="text-sm font-semibold text-red-900 mb-2 flex items-center gap-2">
                       <AlertCircle className="w-4 h-4" />
                       Rejection Details
                     </h4>
@@ -1341,28 +1303,28 @@ const GRNViewPage = () => {
 
                 {/* Variance Analysis */}
                 <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
-                  <h4 className="text-sm font-semibold text-blue-900 mb-3 flex items-center gap-2">
+                  <h4 className="text-sm font-semibold text-blue-900 mb-2 flex items-center gap-2">
                     <BarChart3 className="w-4 h-4" />
                     Variance Analysis
                   </h4>
                   <div className="grid grid-cols-3 gap-2">
                     <div>
                       <label className="text-xs font-medium text-blue-700">Total Variance</label>
-                      <p className={`text-lg font-bold ${grnData.qty_variance < 0 ? 'text-red-600' : 'text-green-600'
+                      <p className={`text-base font-semibold ${grnData.qty_variance < 0 ? 'text-red-600' : 'text-green-600'
                         }`}>
                         {grnData.qty_variance > 0 ? '+' : ''}{grnData.qty_variance} units
                       </p>
                     </div>
                     <div>
                       <label className="text-xs font-medium text-blue-700">Variance Percentage</label>
-                      <p className={`text-lg font-bold ${grnData.qty_variance < 0 ? 'text-red-600' : 'text-green-600'
+                      <p className={`text-base font-semibold ${grnData.qty_variance < 0 ? 'text-red-600' : 'text-green-600'
                         }`}>
                         {percentText(grnData.qty_variance, grnData.total_ordered_qty, 2)}%
                       </p>
                     </div>
                     <div>
                       <label className="text-xs font-medium text-blue-700">Acceptance Rate</label>
-                      <p className="text-lg font-bold text-green-600">
+                      <p className="text-base font-semibold text-green-600">
                         {percentText(grnData.total_accepted_qty, grnData.total_received_qty, 2)}%
                       </p>
                     </div>
@@ -1373,18 +1335,18 @@ const GRNViewPage = () => {
 
             {/* Quality Inspection Tab */}
             {activeTab === 'quality_inspection' && (
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {(grnData.quality_inspections ?? []).map((inspection) => (
                   <div
                     key={inspection.id}
                     className="bg-white rounded-lg border border-gray-300 overflow-hidden"
                   >
-                    <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-3 border-b border-gray-300">
+                    <div className="bg-white p-3 border-b border-gray-300">
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
                           <div className="flex items-center gap-3 mb-2">
-                            <h3 className="text-lg font-semibold text-gray-900">{inspection.item_name}</h3>
-                            <span className={`px-3 py-1 text-xs font-bold rounded-full ${getQCStatusColor(inspection.overall_status)}`}>
+                            <h3 className="text-sm font-semibold text-gray-900">{inspection.item_name}</h3>
+                            <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${getQCStatusColor(inspection.overall_status)}`}>
                               {(inspection.overall_status ?? '').toUpperCase()}
                             </span>
                           </div>
@@ -1408,10 +1370,10 @@ const GRNViewPage = () => {
                       </div>
                     </div>
 
-                    <div className="p-4">
+                    <div className="p-3">
                       {/* Quality Parameters */}
                       <div className="mb-2">
-                        <h4 className="text-sm font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                        <h4 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                           <Target className="w-4 h-4 text-blue-600" />
                           Test Parameters & Results
                         </h4>
@@ -1426,17 +1388,17 @@ const GRNViewPage = () => {
                             >
                               <div className="flex-shrink-0">
                                 {param.status === 'pass' ? (
-                                  <CheckCircle className="w-5 h-5 text-green-600" />
+                                  <CheckCircle className="w-4 h-4 text-green-600" />
                                 ) : param.status === 'fail' ? (
-                                  <XCircle className="w-5 h-5 text-red-600" />
+                                  <XCircle className="w-4 h-4 text-red-600" />
                                 ) : (
-                                  <Clock className="w-5 h-5 text-yellow-600" />
+                                  <Clock className="w-4 h-4 text-yellow-600" />
                                 )}
                               </div>
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center justify-between mb-1">
                                   <p className="text-sm font-semibold text-gray-900">{param.parameter_name}</p>
-                                  <span className={`text-xs font-bold px-2 py-0.5 rounded ${param.status === 'pass' ? 'bg-green-200 text-green-800' :
+                                  <span className={`text-xs font-semibold px-2 py-0.5 rounded ${param.status === 'pass' ? 'bg-green-200 text-green-800' :
                                       param.status === 'fail' ? 'bg-red-200 text-red-800' :
                                         'bg-yellow-200 text-yellow-800'
                                     }`}>
@@ -1494,7 +1456,7 @@ const GRNViewPage = () => {
                       <div className="flex items-center justify-between">
                         <div>
                           <label className="text-xs font-medium text-gray-500">Disposition</label>
-                          <p className={`text-sm font-bold capitalize ${inspection.disposition === 'accept' ? 'text-green-600' :
+                          <p className={`text-sm font-semibold capitalize ${inspection.disposition === 'accept' ? 'text-green-600' :
                               inspection.disposition === 'reject' ? 'text-red-600' :
                                 'text-yellow-600'
                             }`}>
@@ -1502,19 +1464,18 @@ const GRNViewPage = () => {
                           </p>
                         </div>
                         {inspection.qc_report_url && (
-                          <button
+                          <Button
                             onClick={() => openUrl(inspection.qc_report_url, '_blank')}
-                            className="flex items-center gap-2 px-3 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                           >
-                            <Download className="w-4 h-4" />
+                            <Download />
                             Download QC Report
-                          </button>
+                          </Button>
                         )}
                       </div>
 
                       {/* Remarks */}
                       {inspection.remarks && (
-                        <div className="mt-4 bg-gray-50 rounded-lg p-3 border border-gray-200">
+                        <div className="mt-3 bg-gray-50 rounded-lg p-3 border border-gray-200">
                           <h5 className="text-xs font-semibold text-gray-700 mb-1">Inspector Remarks</h5>
                           <p className="text-sm text-gray-800">{inspection.remarks}</p>
                         </div>
@@ -1522,9 +1483,9 @@ const GRNViewPage = () => {
 
                       {/* Sign-off Status */}
                       {inspection.sign_off_status && (
-                        <div className="mt-4 flex items-center justify-between p-3 bg-green-50 rounded-lg border border-green-200">
+                        <div className="mt-3 flex items-center justify-between p-3 bg-green-50 rounded-lg border border-green-200">
                           <div className="flex items-center gap-2">
-                            <CheckCircle className="w-5 h-5 text-green-600" />
+                            <CheckCircle className="w-4 h-4 text-green-600" />
                             <div>
                               <p className="text-sm font-semibold text-green-900">Inspection Signed Off</p>
                               <p className="text-xs text-green-700">
@@ -1532,7 +1493,7 @@ const GRNViewPage = () => {
                               </p>
                             </div>
                           </div>
-                          <span className="px-3 py-1 bg-green-600 text-white text-xs font-bold rounded-full">
+                          <span className="px-1.5 py-0.5 bg-green-600 text-white text-xs font-semibold rounded">
                             APPROVED
                           </span>
                         </div>
@@ -1542,31 +1503,30 @@ const GRNViewPage = () => {
                 ))}
 
                 {/* Overall QC Summary */}
-                <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-3 border border-blue-200">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                    <Activity className="w-5 h-5 text-blue-600" />
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                     Quality Inspection Summary
                   </h3>
                   <div className="grid grid-cols-4 gap-2">
                     <div className="bg-white rounded-lg p-3 border border-gray-200">
                       <label className="text-xs font-medium text-gray-600">Total Inspections</label>
-                      <p className="text-2xl font-bold text-gray-900">{(grnData.quality_inspections ?? []).length}</p>
+                      <p className="text-xl font-semibold text-gray-900">{(grnData.quality_inspections ?? []).length}</p>
                     </div>
-                    <div className="bg-green-50 rounded-lg p-3 border border-green-200">
-                      <label className="text-xs font-medium text-green-700">Passed</label>
-                      <p className="text-2xl font-bold text-green-600">
+                    <div className="bg-gray-100 rounded-lg p-3 border border-gray-200">
+                      <label className="text-xs font-medium text-gray-600">Passed</label>
+                      <p className="text-xl font-semibold text-gray-900">
                         {(grnData.quality_inspections ?? []).filter(q => q.overall_status === 'pass').length}
                       </p>
                     </div>
-                    <div className="bg-red-50 rounded-lg p-3 border border-red-200">
-                      <label className="text-xs font-medium text-red-700">Failed</label>
-                      <p className="text-2xl font-bold text-red-600">
+                    <div className="bg-gray-100 rounded-lg p-3 border border-gray-200">
+                      <label className="text-xs font-medium text-gray-600">Failed</label>
+                      <p className="text-xl font-semibold text-gray-900">
                         {(grnData.quality_inspections ?? []).filter(q => q.overall_status === 'fail').length}
                       </p>
                     </div>
-                    <div className="bg-yellow-50 rounded-lg p-3 border border-yellow-200">
-                      <label className="text-xs font-medium text-yellow-700">Pending</label>
-                      <p className="text-2xl font-bold text-yellow-600">
+                    <div className="bg-gray-100 rounded-lg p-3 border border-gray-200">
+                      <label className="text-xs font-medium text-gray-600">Pending</label>
+                      <p className="text-xl font-semibold text-gray-900">
                         {(grnData.quality_inspections ?? []).filter(q => q.overall_status === 'pending').length}
                       </p>
                     </div>
@@ -1579,22 +1539,22 @@ const GRNViewPage = () => {
       </div>
 
       {matchModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-md">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900">Match GRN to Invoice</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="bg-white rounded-lg w-full max-w-md">
+            <div className="flex items-center justify-between px-3 py-3 border-b border-gray-200">
+              <h3 className="text-sm font-semibold text-gray-900">Match GRN to Invoice</h3>
               <button
                 type="button"
                 onClick={() => setMatchModalOpen(false)}
                 className="text-gray-400 hover:text-gray-600"
                 aria-label="Close"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="px-6 py-4 space-y-4">
+            <div className="px-3 py-3 space-y-3">
               {matchError && (
-                <div className="rounded-lg bg-red-50 border border-red-200 px-4 py-2 text-sm text-red-700">
+                <div className="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">
                   {matchError}
                 </div>
               )}
@@ -1608,28 +1568,27 @@ const GRNViewPage = () => {
                   value={matchInvoiceNumber}
                   onChange={(e) => setMatchInvoiceNumber(e.target.value)}
                   placeholder="Enter internal or vendor invoice number"
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
-            <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200">
-              <button
+            <div className="flex items-center justify-end gap-3 px-3 py-3 border-t border-gray-200">
+              <Button
+                variant="outline"
                 type="button"
                 onClick={() => setMatchModalOpen(false)}
                 disabled={matchSubmitting}
-                className="px-4 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 onClick={confirmMatchInvoice}
                 disabled={matchSubmitting}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium disabled:opacity-50"
               >
                 {matchSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
                 Match Invoice
-              </button>
+              </Button>
             </div>
           </div>
         </div>

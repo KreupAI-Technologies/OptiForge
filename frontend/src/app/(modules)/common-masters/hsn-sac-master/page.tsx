@@ -1,7 +1,21 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useMemo, useEffect } from 'react';
-import { Plus, Search, Download, Filter, X, Receipt, TrendingUp, FileText, Package, Percent, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
+import {
+  Plus,
+  Search,
+  Download,
+  Filter,
+  X,
+  TrendingUp,
+  FileText,
+  Package,
+  Percent,
+  CheckCircle,
+  XCircle,
+  AlertCircle,
+} from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { HSNSAC, getHSNSACStats } from '@/data/common-masters/hsn-sac';
@@ -216,7 +230,7 @@ export default function HSNSACMasterPage() {
       sortable: true,
       render: (value, row) => (
         <div>
-          <div className="font-mono font-semibold text-lg text-blue-600">{value}</div>
+          <div className="font-mono font-semibold text-base text-blue-600">{value}</div>
           <div className="mt-1">
             <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${getCodeTypeColor(row.codeType)}`}>
               {row.codeType} Code
@@ -251,7 +265,7 @@ export default function HSNSACMasterPage() {
       sortable: true,
       render: (value, row) => (
         <div className="text-sm">
-          <div className={`font-bold ${getGSTRateColor(value)}`}>
+          <div className={`font-semibold ${getGSTRateColor(value)}`}>
             {value}% Total GST
           </div>
           <div className="text-xs text-gray-600 mt-1 space-y-0.5">
@@ -275,7 +289,7 @@ export default function HSNSACMasterPage() {
           <div className="font-medium text-gray-900 capitalize flex items-center gap-1">
             {value === 'goods' && <Package className="w-4 h-4 text-blue-600" />}
             {value === 'services' && <FileText className="w-4 h-4 text-purple-600" />}
-            {value === 'both' && <span className="text-gray-600">📦 + 📄</span>}
+            {value === 'both' && <span className="text-gray-600">+ </span>}
             {value}
           </div>
         </div>
@@ -313,7 +327,7 @@ export default function HSNSACMasterPage() {
             <div className="text-blue-600 font-medium">✓ Nil Rated</div>
           )}
           {row.isReverseCharge && (
-            <div className="text-orange-600 font-medium">⚠ Reverse Charge</div>
+            <div className="text-orange-600 font-medium">Reverse Charge</div>
           )}
           {!row.isExempted && !row.isNilRated && !row.isReverseCharge && (
             <div className="text-gray-400">Standard</div>
@@ -388,92 +402,90 @@ export default function HSNSACMasterPage() {
   const stats = useMemo(() => getHSNSACStats(hsnSacRecords), [hsnSacRecords]);
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-gradient-to-br from-gray-50 via-yellow-50 to-amber-50">
+    <div className="h-screen flex flex-col overflow-hidden bg-white border border-gray-200">
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed top-4 right-4 z-50 flex items-center gap-2 bg-white px-4 py-3 rounded-lg shadow-lg border-l-4 animate-slide-in"
+        <div className="fixed top-4 right-4 z-50 flex items-center gap-2 bg-white px-3 py-2 rounded-lg shadow-xl border animate-slide-in"
              style={{ 
-               borderLeftColor: toast.type === 'success' ? '#10b981' : toast.type === 'error' ? '#ef4444' : '#3b82f6',
+               borderLeftColor: toast.type === 'success' ? 'var(--chart-4)' : toast.type === 'error' ? 'var(--chart-6)' : 'var(--chart-1)',
                minWidth: '300px'
              }}>
-          {toast.type === 'success' && <CheckCircle className="w-5 h-5 text-green-500" />}
-          {toast.type === 'error' && <XCircle className="w-5 h-5 text-red-500" />}
-          {toast.type === 'info' && <AlertCircle className="w-5 h-5 text-blue-500" />}
+          {toast.type === 'success' && <CheckCircle className="w-4 h-4 text-green-500" />}
+          {toast.type === 'error' && <XCircle className="w-4 h-4 text-red-500" />}
+          {toast.type === 'info' && <AlertCircle className="w-4 h-4 text-blue-500" />}
           <span className="text-sm text-gray-700">{toast.message}</span>
         </div>
       )}
       
-      <div className="flex-none p-3 pb-4 space-y-2">
+      <div className="flex-none p-3 pb-3 space-y-2">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-              <Receipt className="w-7 h-7 text-amber-600" />
+            <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
               HSN/SAC Code Master
             </h1>
             <p className="text-gray-600 mt-1">Manage HSN and SAC codes for GST compliance and taxation</p>
           </div>
           <div className="flex items-center gap-3">
-            <button
+            <Button
+              variant="outline"
               onClick={handleExport}
-              className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
-              <Download className="w-4 h-4" />
+              <Download />
               <span>Export</span>
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleAddHSNSAC}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors"
             >
-              <Plus className="w-4 h-4" />
+              <Plus />
               <span>Add Code</span>
-            </button>
+            </Button>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-6 gap-2">
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1">Total Codes</div>
-            <div className="text-2xl font-bold text-gray-900">{stats.total}</div>
+            <div className="text-xl font-semibold text-gray-900">{stats.total}</div>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1">HSN Codes</div>
-            <div className="text-2xl font-bold text-green-600">{stats.hsnCount}</div>
+            <div className="text-xl font-semibold text-green-600">{stats.hsnCount}</div>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1">SAC Codes</div>
-            <div className="text-2xl font-bold text-purple-600">{stats.sacCount}</div>
+            <div className="text-xl font-semibold text-gray-900">{stats.sacCount}</div>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1">Total Items</div>
-            <div className="text-2xl font-bold text-amber-600">{stats.totalItems}</div>
+            <div className="text-xl font-semibold text-amber-600">{stats.totalItems}</div>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
               <TrendingUp className="w-3 h-3" /> Taxable
             </div>
-            <div className="text-2xl font-bold text-orange-600">₹{((Number(stats.totalTaxableAmount) || 0) / 10000000).toFixed(1)}Cr</div>
+            <div className="text-xl font-semibold text-orange-600">₹{((Number(stats.totalTaxableAmount) || 0) / 10000000).toFixed(1)}Cr</div>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
               <Percent className="w-3 h-3" /> Tax Collected
             </div>
-            <div className="text-2xl font-bold text-red-600">₹{((Number(stats.totalTaxCollected) || 0) / 10000000).toFixed(1)}Cr</div>
+            <div className="text-xl font-semibold text-red-600">₹{((Number(stats.totalTaxCollected) || 0) / 10000000).toFixed(1)}Cr</div>
           </div>
         </div>
       </div>
 
-      <div className="flex-1 overflow-hidden px-6">
+      <div className="flex-1 overflow-hidden px-3">
         <div className="h-full flex flex-col bg-white rounded-lg border border-gray-200 overflow-hidden">
           <div className="flex-none p-3 border-b border-gray-200">
             <div className="flex items-center gap-2">
               <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
                   type="text"
                   placeholder="Search by HSN/SAC code, description, or category..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <button
@@ -485,7 +497,7 @@ export default function HSNSACMasterPage() {
                 <Filter className="w-4 h-4" />
                 <span>Filters</span>
                 {activeFilterCount > 0 && (
-                  <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-amber-600 rounded-full">
+                  <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-semibold text-white bg-amber-600 rounded-full">
                     {activeFilterCount}
                   </span>
                 )}
@@ -501,7 +513,7 @@ export default function HSNSACMasterPage() {
               )}
             </div>
         {showFilters && (
-          <div className="mt-4 pt-4 border-t border-gray-200 grid grid-cols-1 md:grid-cols-2 gap-2">
+          <div className="mt-3 pt-3 border-t border-gray-200 grid grid-cols-1 md:grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Code Type
@@ -509,7 +521,7 @@ export default function HSNSACMasterPage() {
               <select
                 value={filterCodeType}
                 onChange={(e) => setFilterCodeType(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Types</option>
                 <option value="HSN">HSN - Goods</option>
@@ -523,7 +535,7 @@ export default function HSNSACMasterPage() {
               <select
                 value={filterApplicableFor}
                 onChange={(e) => setFilterApplicableFor(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Categories</option>
                 <option value="goods">Goods Only</option>
@@ -536,25 +548,26 @@ export default function HSNSACMasterPage() {
           </div>
 
           {isLoading && (
-            <div className="mx-4 mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+            <div className="mx-3 mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
               <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
               Loading HSN/SAC codes…
             </div>
           )}
           {loadError && !isLoading && (
-            <div className="mx-4 mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <div className="mx-3 mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
               <AlertCircle className="h-4 w-4" />
               {loadError}
             </div>
           )}
           {!isLoading && !loadError && hsnSacRecords.length === 0 && (
-            <div className="mx-4 mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+            <div className="mx-3 mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
               No HSN/SAC codes found.
             </div>
           )}
 
           <div className="flex-1 overflow-auto">
             <DataTable
+          importer="hsn-sacs"
               data={filteredData}
               columns={columns}
               pagination={{
@@ -569,24 +582,6 @@ export default function HSNSACMasterPage() {
               emptyDescription="Try adjusting your search or filters to find what you're looking for."
             />
           </div>
-        </div>
-      </div>
-
-      <div className="flex-none p-3 pt-4">
-        <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
-          <h3 className="font-semibold text-amber-900 mb-2 flex items-center gap-2">
-            <Receipt className="w-5 h-5" />
-            HSN/SAC Code Management Guidelines
-          </h3>
-          <ul className="text-sm text-amber-800 space-y-1 ml-7">
-            <li>✓ <strong>HSN Codes:</strong> Harmonized System of Nomenclature for goods classification (6-8 digit codes)</li>
-            <li>✓ <strong>SAC Codes:</strong> Services Accounting Code for service classification (6 digit codes)</li>
-            <li>✓ <strong>GST Structure:</strong> CGST + SGST for intra-state, IGST for inter-state transactions</li>
-            <li>✓ <strong>Tax Slabs:</strong> 0%, 5%, 12%, 18%, 28% with additional cess on certain items</li>
-            <li>✓ <strong>Special Cases:</strong> Exempted goods/services, nil-rated items, reverse charge mechanism</li>
-            <li>✓ <strong>Compliance:</strong> Accurate HSN/SAC codes essential for GST filing and tax calculation</li>
-            <li>✓ <strong>Analytics:</strong> Track taxable turnover and tax collected for each HSN/SAC code</li>
-          </ul>
         </div>
       </div>
     </div>

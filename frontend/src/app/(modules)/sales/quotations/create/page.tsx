@@ -1,8 +1,9 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Calculator, Download, Eye, FileText, Package, Save, Send, Upload, User, X } from 'lucide-react';
+import { ArrowLeft, Download, Eye, Save, Send, Upload, X } from 'lucide-react';
 import { quotationService } from '@/services/quotation.service';
 import { exportToCsv } from '@/lib/export';
 import CustomerPicker from '@/components/sales/document/CustomerPicker';
@@ -161,25 +162,25 @@ export default function CreateQuotationPage() {
   const margin = totals.margin;
 
   return (
-    <div className="w-full h-full px-4 py-2 space-y-3">
+    <div className="p-3 space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg" aria-label="Back">
-          <ArrowLeft className="w-5 h-5 text-gray-700" />
-        </button>
-        <h1 className="text-xl font-bold text-gray-900 mr-auto">New quotation</h1>
-        <button onClick={preview} className="flex items-center gap-2 px-4 py-2 border border-gray-300 bg-white rounded-lg hover:bg-gray-50 text-sm">
-          <Eye className="w-4 h-4" /> Preview
-        </button>
-        <button onClick={() => save('draft')} disabled={saving !== null} className="flex items-center gap-2 px-4 py-2 border border-gray-300 bg-white rounded-lg hover:bg-gray-50 text-sm disabled:opacity-50">
-          <Save className="w-4 h-4" /> {saving === 'draft' ? 'Saving…' : 'Save as Draft'}
-        </button>
-        <button onClick={() => save('send')} disabled={saving !== null} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm disabled:opacity-50">
-          <Send className="w-4 h-4" /> {saving === 'send' ? 'Sending…' : 'Save & Send'}
-        </button>
+        <Button variant="ghost" size="icon" onClick={() => router.back()} aria-label="Back">
+          <ArrowLeft />
+        </Button>
+        <h1 className="text-xl font-semibold text-gray-900 mr-auto">New quotation</h1>
+        <Button variant="outline" onClick={preview}>
+          <Eye /> Preview
+        </Button>
+        <Button variant="outline" onClick={() => save('draft')} disabled={saving !== null}>
+          <Save /> {saving === 'draft' ? 'Saving…' : 'Save as Draft'}
+        </Button>
+        <Button onClick={() => save('send')} disabled={saving !== null}>
+          <Send /> {saving === 'send' ? 'Sending…' : 'Save & Send'}
+        </Button>
       </div>
 
       {(errors.length > 0 || (masters.errors ?? []).length > 0) && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 flex justify-between gap-2">
+        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 flex justify-between gap-2">
           <ul className="list-disc pl-4">
             {[...errors, ...masters.errors].map((e) => (
               <li key={e}>{e}</li>
@@ -191,11 +192,11 @@ export default function CreateQuotationPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-2">
         <div className="xl:col-span-2 space-y-3">
           <section className="bg-white rounded-lg border border-gray-200 p-3">
             <h2 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <FileText className="w-4 h-4 text-blue-600" /> Quotation details
+               Quotation details
             </h2>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
               <label>
@@ -253,7 +254,7 @@ export default function CreateQuotationPage() {
 
           <section className="bg-white rounded-lg border border-gray-200 p-3">
             <h2 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <User className="w-4 h-4 text-blue-600" /> Customer
+               Customer
             </h2>
             <CustomerPicker customers={masters.customers} value={customer} onChange={pickCustomer} />
             {customer && (
@@ -266,7 +267,7 @@ export default function CreateQuotationPage() {
 
           <section className="bg-white rounded-lg border border-gray-200 p-3">
             <h2 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Package className="w-4 h-4 text-blue-600" /> Lines
+               Lines
             </h2>
             <SalesLinesEditor
               lines={lines}
@@ -293,15 +294,15 @@ export default function CreateQuotationPage() {
         </div>
 
         <div className="space-y-3">
-          <section className="bg-white rounded-lg border border-gray-200 p-4">
-            <h2 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-              <Calculator className="w-4 h-4 text-blue-600" /> Summary
+          <section className="bg-white rounded-lg border border-gray-200 p-3">
+            <h2 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+               Summary
             </h2>
             <dl className="space-y-2 text-sm">
               <div className="flex justify-between"><dt className="text-gray-500">Subtotal</dt><dd>{currency.symbol}{money(totals.gross)}</dd></div>
               <div className="flex justify-between"><dt className="text-gray-500">Discount</dt><dd className="text-orange-600">-{currency.symbol}{money(totals.discount)}</dd></div>
               <div className="flex justify-between"><dt className="text-gray-500">Tax</dt><dd>{currency.symbol}{money(totals.tax)}</dd></div>
-              <div className="flex justify-between border-t pt-2 text-base font-bold"><dt>Total</dt><dd className="text-blue-700">{currency.symbol}{money(totals.total)}</dd></div>
+              <div className="flex justify-between border-t pt-2 text-base font-semibold"><dt>Total</dt><dd className="text-blue-700">{currency.symbol}{money(totals.total)}</dd></div>
               <div className="flex justify-between border-t pt-2">
                 <dt className="text-gray-500">Gross margin</dt>
                 <dd className={margin === undefined ? 'text-gray-400' : margin < 15 ? 'text-red-600 font-semibold' : margin < 25 ? 'text-orange-600' : 'text-green-700'}>
@@ -315,7 +316,7 @@ export default function CreateQuotationPage() {
           </section>
 
           <section className="bg-white rounded-lg border border-gray-200 p-3 space-y-2">
-            <h3 className="text-xs font-bold text-gray-500 uppercase">Tools</h3>
+            <h3 className="text-sm font-semibold text-gray-500">Tools</h3>
             <div className="flex gap-2">
               <select className={`${input} flex-1`} value={template} onChange={(e) => setTemplate(e.target.value)} aria-label="Terms template">
                 <option value="">Terms template…</option>
@@ -325,17 +326,18 @@ export default function CreateQuotationPage() {
                   </option>
                 ))}
               </select>
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 disabled={!template}
                 onClick={() => {
                   const t = (masters.termsTemplates ?? []).find((x) => x.id === template);
                   if (t) setTerms((cur) => (cur.trim() ? `${cur.trim()}\n\n${t.content ?? ''}` : t.content ?? ''));
                 }}
-                className="px-3 py-2 border border-gray-300 rounded-lg text-xs hover:bg-gray-50 disabled:opacity-50"
               >
                 Template
-              </button>
+              </Button>
             </div>
             <input
               ref={fileRef}

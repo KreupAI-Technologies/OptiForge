@@ -1,26 +1,12 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { LogisticsService } from '@/services/logistics.service';
 import { logisticsInsightsService } from '@/services/logistics-insights.service';
 import { EMPTY_CARRIER_FORM, carrierPayload, type CarrierForm } from '@/components/logistics/carrier-form';
-import {
-  ArrowLeft,
-  Save,
-  X,
-  Truck,
-  Phone,
-  Mail,
-  MapPin,
-  Globe,
-  FileText,
-  CheckCircle2,
-  Building2,
-  User,
-  AlertTriangle,
-} from 'lucide-react';
-
+import { ArrowLeft, Save, X } from 'lucide-react';
 
 export default function AddCarrierPage() {
   const router = useRouter();
@@ -67,7 +53,6 @@ export default function AddCarrierPage() {
       setErrors(prev => ({ ...prev, [field]: '' }));
     }
   };
-
 
   const handleServiceTypeToggle = (serviceType: string) => {
     setFormData(prev => ({
@@ -166,36 +151,36 @@ export default function AddCarrierPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-3">
+    <div className="p-3">
       <div className="w-full">
         {/* Header */}
-        <div className="mb-3 flex items-center justify-between">
+        <div className="mb-2 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={handleCancel}
-              className="p-2 hover:bg-white rounded-lg transition-colors"
             >
-              <ArrowLeft className="w-5 h-5" />
-            </button>
+              <ArrowLeft />
+            </Button>
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Add New Carrier</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Add New Carrier</h1>
               <p className="text-gray-600 mt-1">Register a new carrier for logistics operations</p>
               {errors.submit && <p className="mt-1 text-sm text-red-600">{errors.submit}</p>}
             </div>
           </div>
           <div className="flex gap-3">
-            <button
+            <Button
+              variant="ghost"
               type="button"
               onClick={handleCancel}
-              className="px-6 py-2.5 border-2 border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium transition-colors flex items-center gap-2"
             >
-              <X className="w-4 h-4" />
+              <X />
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleSubmit}
               disabled={isLoading}
-              className="px-6 py-2.5 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg hover:from-blue-700 hover:to-blue-800 font-medium transition-all flex items-center gap-2 disabled:opacity-50"
             >
               {isLoading ? (
                 <>
@@ -208,19 +193,16 @@ export default function AddCarrierPage() {
                   Create Carrier
                 </>
               )}
-            </button>
+            </Button>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3">
+        <form onSubmit={handleSubmit} className="space-y-2">
           {/* Basic Information */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                <Truck className="w-5 h-5 text-blue-600" />
-              </div>
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <div className="flex items-center gap-3 mb-2">
               <div>
-                <h2 className="text-xl font-bold text-gray-900">Basic Information</h2>
+                <h2 className="text-base font-semibold text-gray-900">Basic Information</h2>
                 <p className="text-sm text-gray-600">Carrier details and identification</p>
               </div>
             </div>
@@ -235,7 +217,7 @@ export default function AddCarrierPage() {
                     type="text"
                     value={formData.carrierCode}
                     onChange={(e) => handleInputChange('carrierCode', e.target.value.toUpperCase())}
-                    className={`flex-1 px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent uppercase ${errors.carrierCode ? 'border-red-500' : 'border-gray-300'
+                    className={`flex-1 px-4 py-2.5 border rounded-lg uppercase ${errors.carrierCode ? 'border-red-500' : 'border-gray-300'
                       }`}
                     placeholder="Leave blank to number automatically (CAR-00001)"
                   />
@@ -252,7 +234,7 @@ export default function AddCarrierPage() {
                 <select
                   value={formData.status}
                   onChange={(e) => handleInputChange('status', e.target.value)}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="active">Active</option>
                   <option value="inactive">Inactive</option>
@@ -267,7 +249,7 @@ export default function AddCarrierPage() {
                   type="text"
                   value={formData.carrierName}
                   onChange={(e) => handleInputChange('carrierName', e.target.value)}
-                  className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.carrierName ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full px-4 py-2.5 border rounded-lg ${errors.carrierName ? 'border-red-500' : 'border-gray-300'
                     }`}
                   placeholder="Enter carrier name"
                 />
@@ -283,7 +265,7 @@ export default function AddCarrierPage() {
                 <select
                   value={formData.carrierType}
                   onChange={(e) => handleInputChange('carrierType', e.target.value)}
-                  className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.carrierType ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full px-4 py-2.5 border rounded-lg ${errors.carrierType ? 'border-red-500' : 'border-gray-300'
                     }`}
                 >
                   <option value="">Select carrier type</option>
@@ -299,13 +281,10 @@ export default function AddCarrierPage() {
           </div>
 
           {/* Contact Information */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
-                <User className="w-5 h-5 text-purple-600" />
-              </div>
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <div className="flex items-center gap-3 mb-2">
               <div>
-                <h2 className="text-xl font-bold text-gray-900">Contact Information</h2>
+                <h2 className="text-base font-semibold text-gray-900">Contact Information</h2>
                 <p className="text-sm text-gray-600">Primary contact details</p>
               </div>
             </div>
@@ -319,7 +298,7 @@ export default function AddCarrierPage() {
                   type="text"
                   value={formData.contactPerson}
                   onChange={(e) => handleInputChange('contactPerson', e.target.value)}
-                  className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.contactPerson ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full px-4 py-2.5 border rounded-lg ${errors.contactPerson ? 'border-red-500' : 'border-gray-300'
                     }`}
                   placeholder="Enter contact person name"
                 />
@@ -336,7 +315,7 @@ export default function AddCarrierPage() {
                   type="email"
                   value={formData.email}
                   onChange={(e) => handleInputChange('email', e.target.value)}
-                  className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.email ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full px-4 py-2.5 border rounded-lg ${errors.email ? 'border-red-500' : 'border-gray-300'
                     }`}
                   placeholder="contact@carrier.com"
                 />
@@ -353,7 +332,7 @@ export default function AddCarrierPage() {
                   type="tel"
                   value={formData.phone}
                   onChange={(e) => handleInputChange('phone', e.target.value)}
-                  className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.phone ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full px-4 py-2.5 border rounded-lg ${errors.phone ? 'border-red-500' : 'border-gray-300'
                     }`}
                   placeholder="+91 98765 43210"
                 />
@@ -370,7 +349,7 @@ export default function AddCarrierPage() {
                   type="text"
                   value={formData.website}
                   onChange={(e) => handleInputChange('website', e.target.value)}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="www.carrier.com"
                 />
               </div>
@@ -378,13 +357,10 @@ export default function AddCarrierPage() {
           </div>
 
           {/* Address Information */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-                <MapPin className="w-5 h-5 text-green-600" />
-              </div>
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <div className="flex items-center gap-3 mb-2">
               <div>
-                <h2 className="text-xl font-bold text-gray-900">Address Information</h2>
+                <h2 className="text-base font-semibold text-gray-900">Address Information</h2>
                 <p className="text-sm text-gray-600">Carrier location details</p>
               </div>
             </div>
@@ -398,7 +374,7 @@ export default function AddCarrierPage() {
                   value={formData.address}
                   onChange={(e) => handleInputChange('address', e.target.value)}
                   rows={2}
-                  className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.address ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full px-4 py-2.5 border rounded-lg ${errors.address ? 'border-red-500' : 'border-gray-300'
                     }`}
                   placeholder="Enter full address"
                 />
@@ -416,7 +392,7 @@ export default function AddCarrierPage() {
                     type="text"
                     value={formData.city}
                     onChange={(e) => handleInputChange('city', e.target.value)}
-                    className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.city ? 'border-red-500' : 'border-gray-300'
+                    className={`w-full px-4 py-2.5 border rounded-lg ${errors.city ? 'border-red-500' : 'border-gray-300'
                       }`}
                     placeholder="Enter city"
                   />
@@ -432,7 +408,7 @@ export default function AddCarrierPage() {
                   <select
                     value={formData.state}
                     onChange={(e) => handleInputChange('state', e.target.value)}
-                    className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.state ? 'border-red-500' : 'border-gray-300'
+                    className={`w-full px-4 py-2.5 border rounded-lg ${errors.state ? 'border-red-500' : 'border-gray-300'
                       }`}
                   >
                     <option value="">Select state</option>
@@ -453,7 +429,7 @@ export default function AddCarrierPage() {
                     type="text"
                     value={formData.pincode}
                     onChange={(e) => handleInputChange('pincode', e.target.value)}
-                    className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.pincode ? 'border-red-500' : 'border-gray-300'
+                    className={`w-full px-4 py-2.5 border rounded-lg ${errors.pincode ? 'border-red-500' : 'border-gray-300'
                       }`}
                     placeholder="110003"
                     maxLength={6}
@@ -471,7 +447,7 @@ export default function AddCarrierPage() {
                     type="text"
                     value={formData.country}
                     onChange={(e) => handleInputChange('country', e.target.value)}
-                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="India"
                   />
                 </div>
@@ -480,13 +456,10 @@ export default function AddCarrierPage() {
           </div>
 
           {/* Service Information */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center">
-                <Truck className="w-5 h-5 text-indigo-600" />
-              </div>
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <div className="flex items-center gap-3 mb-2">
               <div>
-                <h2 className="text-xl font-bold text-gray-900">Service Information</h2>
+                <h2 className="text-base font-semibold text-gray-900">Service Information</h2>
                 <p className="text-sm text-gray-600">Services offered and coverage</p>
               </div>
             </div>
@@ -496,13 +469,13 @@ export default function AddCarrierPage() {
                 <label className="block text-sm font-medium text-gray-700 mb-3">
                   Service Types <span className="text-red-500">*</span>
                 </label>
-                <div className="grid grid-cols-4 gap-3">
+                <div className="grid grid-cols-4 gap-2">
                   {allServiceTypes.map(service => (
                     <button
                       key={service}
                       type="button"
                       onClick={() => handleServiceTypeToggle(service)}
-                      className={`px-4 py-2.5 rounded-lg border-2 font-medium transition-all ${formData.serviceTypes.includes(service)
+                      className={`px-4 py-2.5 rounded-lg border-2 font-medium ${formData.serviceTypes.includes(service)
                           ? 'bg-blue-50 border-blue-500 text-blue-700'
                           : 'bg-white border-gray-300 text-gray-700 hover:border-gray-400'
                         }`}
@@ -520,13 +493,13 @@ export default function AddCarrierPage() {
                 <label className="block text-sm font-medium text-gray-700 mb-3">
                   Transport Modes <span className="text-red-500">*</span>
                 </label>
-                <div className="grid grid-cols-5 gap-3">
+                <div className="grid grid-cols-5 gap-2">
                   {allTransportModes.map(mode => (
                     <button
                       key={mode}
                       type="button"
                       onClick={() => handleTransportModeToggle(mode)}
-                      className={`px-4 py-2.5 rounded-lg border-2 font-medium transition-all ${formData.transportModes.includes(mode)
+                      className={`px-4 py-2.5 rounded-lg border-2 font-medium ${formData.transportModes.includes(mode)
                           ? 'bg-green-50 border-green-500 text-green-700'
                           : 'bg-white border-gray-300 text-gray-700 hover:border-gray-400'
                         }`}
@@ -548,7 +521,7 @@ export default function AddCarrierPage() {
                   type="text"
                   value={formData.coverageArea}
                   onChange={(e) => handleInputChange('coverageArea', e.target.value)}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="e.g., Pan India, Regional, International"
                 />
               </div>
@@ -556,13 +529,10 @@ export default function AddCarrierPage() {
           </div>
 
           {/* Tax Information */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                <FileText className="w-5 h-5 text-orange-600" />
-              </div>
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <div className="flex items-center gap-3 mb-2">
               <div>
-                <h2 className="text-xl font-bold text-gray-900">Tax Information</h2>
+                <h2 className="text-base font-semibold text-gray-900">Tax Information</h2>
                 <p className="text-sm text-gray-600">GST and PAN details (Optional)</p>
               </div>
             </div>
@@ -576,7 +546,7 @@ export default function AddCarrierPage() {
                   type="text"
                   value={formData.gstNumber}
                   onChange={(e) => handleInputChange('gstNumber', e.target.value.toUpperCase())}
-                  className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent uppercase font-mono ${errors.gstNumber ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full px-4 py-2.5 border rounded-lg uppercase font-mono ${errors.gstNumber ? 'border-red-500' : 'border-gray-300'
                     }`}
                   placeholder="07AAACB1234F1Z5"
                   maxLength={15}
@@ -594,7 +564,7 @@ export default function AddCarrierPage() {
                   type="text"
                   value={formData.panNumber}
                   onChange={(e) => handleInputChange('panNumber', e.target.value.toUpperCase())}
-                  className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent uppercase font-mono ${errors.panNumber ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full px-4 py-2.5 border rounded-lg uppercase font-mono ${errors.panNumber ? 'border-red-500' : 'border-gray-300'
                     }`}
                   placeholder="AAACB1234F"
                   maxLength={10}
@@ -607,13 +577,10 @@ export default function AddCarrierPage() {
           </div>
 
           {/* Bank Information */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
-                <Building2 className="w-5 h-5 text-purple-600" />
-              </div>
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <div className="flex items-center gap-3 mb-2">
               <div>
-                <h2 className="text-xl font-bold text-gray-900">Bank Information</h2>
+                <h2 className="text-base font-semibold text-gray-900">Bank Information</h2>
                 <p className="text-sm text-gray-600">Payment and banking details (Optional)</p>
               </div>
             </div>
@@ -627,7 +594,7 @@ export default function AddCarrierPage() {
                   type="text"
                   value={formData.bankName}
                   onChange={(e) => handleInputChange('bankName', e.target.value)}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Enter bank name"
                 />
               </div>
@@ -640,7 +607,7 @@ export default function AddCarrierPage() {
                   type="text"
                   value={formData.accountNumber}
                   onChange={(e) => handleInputChange('accountNumber', e.target.value)}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono"
+                  className="h-8 w-full font-mono rounded border border-gray-300 px-2 text-sm"
                   placeholder="12345678901234"
                 />
               </div>
@@ -653,7 +620,7 @@ export default function AddCarrierPage() {
                   type="text"
                   value={formData.ifscCode}
                   onChange={(e) => handleInputChange('ifscCode', e.target.value.toUpperCase())}
-                  className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent uppercase font-mono ${errors.ifscCode ? 'border-red-500' : 'border-gray-300'
+                  className={`w-full px-4 py-2.5 border rounded-lg uppercase font-mono ${errors.ifscCode ? 'border-red-500' : 'border-gray-300'
                     }`}
                   placeholder="HDFC0001234"
                   maxLength={11}
@@ -666,13 +633,10 @@ export default function AddCarrierPage() {
           </div>
 
           {/* Additional Information */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center">
-                <FileText className="w-5 h-5 text-gray-600" />
-              </div>
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <div className="flex items-center gap-3 mb-2">
               <div>
-                <h2 className="text-xl font-bold text-gray-900">Additional Information</h2>
+                <h2 className="text-base font-semibold text-gray-900">Additional Information</h2>
                 <p className="text-sm text-gray-600">Notes and remarks</p>
               </div>
             </div>
@@ -685,7 +649,7 @@ export default function AddCarrierPage() {
                 value={formData.remarks}
                 onChange={(e) => handleInputChange('remarks', e.target.value)}
                 rows={4}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="Any additional notes or remarks about this carrier"
               />
             </div>
@@ -693,17 +657,16 @@ export default function AddCarrierPage() {
 
           {/* Form Actions */}
           <div className="flex justify-end gap-3">
-            <button
+            <Button
+              variant="ghost"
               type="button"
               onClick={handleCancel}
-              className="px-8 py-3 border-2 border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               disabled={isLoading}
-              className="px-8 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg hover:from-blue-700 hover:to-blue-800 font-medium transition-all disabled:opacity-50 flex items-center gap-2"
             >
               {isLoading ? (
                 <>
@@ -712,11 +675,11 @@ export default function AddCarrierPage() {
                 </>
               ) : (
                 <>
-                  <Save className="w-5 h-5" />
+                  <Save className="w-4 h-4" />
                   Create Carrier
                 </>
               )}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

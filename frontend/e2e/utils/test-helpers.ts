@@ -64,7 +64,7 @@ export async function logout(page: Page): Promise<void> {
  * 'networkidle': one slow picture or prefetch would hold up the test.
  */
 export async function waitForPageLoad(page: Page): Promise<void> {
-  const content = page.locator('main > div + *').first();
+  const content = page.locator('main .of-page-body').first();
   await expect(content).toContainText(/\w+\s+\w+/, { timeout: 20000 });
   await expect(page.getByText(/something went wrong|application error/i)).toHaveCount(0);
 }

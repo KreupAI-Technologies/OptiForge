@@ -64,12 +64,12 @@ export default function ResourceLeveling() {
       emptyText="No resource allocations recorded yet."
       onRetry={retry}
     >
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
         <StatCard label="Resources booked" value={loads.length} />
         <StatCard label="Over-allocated (peak)" value={over.length} tone={over.length ? 'text-red-600' : 'text-green-600'} />
         <StatCard label="Busy today" value={loads.filter((l) => l.current > 0).length} tone="text-blue-600" />
       </div>
-      <div className="space-y-2 rounded-lg bg-white p-3 shadow-sm">
+      <div className="space-y-2 rounded-lg bg-white p-3">
         {loads.map((l) => (
           <div key={l.name}>
             <div className="flex justify-between text-sm">

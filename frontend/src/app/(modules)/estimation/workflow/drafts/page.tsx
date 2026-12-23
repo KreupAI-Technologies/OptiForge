@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { dateText, dateTimeText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
@@ -10,13 +11,10 @@ import {
   Trash2,
   Send,
   Copy,
-  ArrowLeft,
-  Search,
-  Filter,
   Plus,
   Calendar,
   User,
-  DollarSign
+  DollarSign,
 } from 'lucide-react'
 
 const companyId = 'default-company-id'
@@ -129,92 +127,91 @@ export default function EstimateWorkflowDraftsPage() {
   const nearComplete = drafts.filter(d => d.completionPercent >= 80).length
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {/* Action Buttons */}
-      <div className="mb-3 flex justify-end">
+      <div className="mb-2 flex justify-end">
         <div className="flex items-center gap-3">
-          <button
+          <Button
             onClick={handleNewDraft}
-            className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2"
           >
-            <Plus className="h-4 w-4" />
+            <Plus />
             New Draft
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total Drafts</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{totalDrafts}</p>
-              <p className="text-xs text-blue-700 mt-1">In progress</p>
+              <p className="text-sm font-medium text-gray-600">Total Drafts</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{totalDrafts}</p>
+              <p className="text-xs text-gray-600 mt-1">In progress</p>
             </div>
-            <FileText className="h-10 w-10 text-blue-600" />
+            <FileText className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-5 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Total Value</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">₹{(totalValue / 10000000).toFixed(2)}Cr</p>
-              <p className="text-xs text-green-700 mt-1">Estimated pipeline</p>
+              <p className="text-sm font-medium text-gray-600">Total Value</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">₹{(totalValue / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xs text-gray-600 mt-1">Estimated pipeline</p>
             </div>
-            <DollarSign className="h-10 w-10 text-green-600" />
+            <DollarSign className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-5 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Avg Completion</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{avgCompletion.toFixed(0)}%</p>
-              <p className="text-xs text-purple-700 mt-1">Overall progress</p>
+              <p className="text-sm font-medium text-gray-600">Avg Completion</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{avgCompletion.toFixed(0)}%</p>
+              <p className="text-xs text-gray-600 mt-1">Overall progress</p>
             </div>
-            <div className="h-10 w-10 rounded-full border-4 border-purple-600 flex items-center justify-center">
-              <span className="text-xs font-bold text-purple-600">{avgCompletion.toFixed(0)}%</span>
+            <div className="h-10 w-10 rounded-full border-4 border-gray-200 flex items-center justify-center">
+              <span className="text-xs font-semibold text-gray-600">{avgCompletion.toFixed(0)}%</span>
             </div>
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-5 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Near Complete</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">{nearComplete}</p>
-              <p className="text-xs text-orange-700 mt-1">≥80% complete</p>
+              <p className="text-sm font-medium text-gray-600">Near Complete</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{nearComplete}</p>
+              <p className="text-xs text-gray-600 mt-1">≥80% complete</p>
             </div>
-            <Send className="h-10 w-10 text-orange-600" />
+            <Send className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* States */}
       {loading && (
-        <div className="rounded-xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-500">
+        <div className="rounded-lg border border-gray-200 bg-white p-3 text-center text-sm text-gray-500">
           Loading drafts...
         </div>
       )}
       {!loading && error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-8 text-center text-sm text-red-600">
+        <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-center text-sm text-red-600">
           {error}
         </div>
       )}
       {!loading && !error && drafts.length === 0 && (
-        <div className="rounded-xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-500">
+        <div className="rounded-lg border border-gray-200 bg-white p-3 text-center text-sm text-gray-500">
           No draft estimates found.
         </div>
       )}
 
       {/* Drafts Grid */}
       {!loading && !error && drafts.length > 0 && (
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         {drafts.map((draft) => (
-          <div key={draft.id} className="bg-white rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
-            <div className="p-6">
+          <div key={draft.id} className="bg-white rounded-lg border border-gray-200">
+            <div className="p-3">
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-2">
@@ -225,12 +222,12 @@ export default function EstimateWorkflowDraftsPage() {
                       {draft.completionPercent}% Complete
                     </span>
                   </div>
-                  <h3 className="font-semibold text-gray-900 text-lg">{draft.projectName}</h3>
+                  <h3 className="font-semibold text-gray-900 text-sm">{draft.projectName}</h3>
                   <p className="text-sm text-gray-600 mt-1">{draft.category}</p>
                 </div>
               </div>
 
-              <div className="space-y-3 mb-2">
+              <div className="space-y-2 mb-2">
                 <div className="flex items-center gap-2 text-sm">
                   <User className="h-4 w-4 text-gray-400" />
                   <span className="text-gray-900 font-medium">{draft.customerName}</span>
@@ -279,35 +276,35 @@ export default function EstimateWorkflowDraftsPage() {
 
               {/* Actions */}
               <div className="flex items-center gap-2">
-                <button
+                <Button
                   onClick={() => handleEditDraft(draft.id)}
-                  className="flex-1 px-3 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center justify-center gap-2 text-sm"
+                  className="flex-1"
                 >
-                  <Edit2 className="h-4 w-4" />
+                  <Edit2 />
                   Continue Editing
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
                   onClick={() => handleCopyDraft(draft.id)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                 >
-                  <Copy className="h-4 w-4 text-gray-600" />
+                  <Copy />
                   <span className="text-gray-700">Copy</span>
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
                   onClick={() => handleDeleteDraft(draft.id, draft.projectName)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-sm"
                 >
-                  <Trash2 className="h-4 w-4 text-red-600" />
+                  <Trash2 />
                   <span className="text-red-600">Delete</span>
-                </button>
+                </Button>
                 {draft.completionPercent >= 80 && (
-                  <button
+                  <Button
+                    variant="outline"
                     onClick={() => handleSendDraft(draft.id)}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 border border-green-300 rounded-lg hover:bg-green-100 text-sm"
                   >
-                    <Send className="h-4 w-4 text-green-600" />
+                    <Send />
                     <span className="text-green-600">Send</span>
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>

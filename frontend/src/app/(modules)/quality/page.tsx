@@ -6,8 +6,8 @@ import { Badge } from '@/components/ui/badge';
 import { ClipboardCheck, AlertTriangle, CheckCircle2, Clock, Activity, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { InspectionService, InspectionStatus } from '@/services/inspection.service';
-import { NCRService, NCRStatus } from '@/services/ncr.service';
-import { CAPAService, CAPAStatus } from '@/services/capa.service';
+import { NCRService } from '@/services/ncr.service';
+import { CAPAService } from '@/services/capa.service';
 
 interface QualityStats {
     totalInspections: number;
@@ -118,7 +118,7 @@ export default function QualityDashboard() {
         return (
             <div className="w-full p-3 flex items-center justify-center min-h-[400px]">
                 <div className="flex flex-col items-center gap-2">
-                    <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+                    <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
                     <p className="text-gray-600">Loading quality dashboard...</p>
                 </div>
             </div>
@@ -142,22 +142,22 @@ export default function QualityDashboard() {
     }
 
     return (
-        <div className="w-full p-3">
+        <div className="p-3">
             {/* Header */}
-            <div className="mb-3">
-                <h1 className="text-3xl font-bold mb-2">Quality Management Dashboard</h1>
+            <div className="mb-2">
+                <h1 className="text-xl font-semibold mb-2">Quality Management Dashboard</h1>
                 <p className="text-gray-600">Monitor quality metrics and performance</p>
             </div>
 
             {/* KPI Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mb-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 mb-2">
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
                         <CardTitle className="text-sm font-medium text-gray-600">Pending Inspections</CardTitle>
                         <Clock className="h-4 w-4 text-orange-600" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-orange-600">{stats.pendingInspections}</div>
+                        <div className="text-xl font-semibold text-orange-600">{stats.pendingInspections}</div>
                         <p className="text-xs text-gray-500 mt-1">Require attention</p>
                         <Link href="/quality/inspections?status=pending" className="text-xs text-blue-600 hover:underline mt-2 inline-block">
                             View pending →
@@ -171,7 +171,7 @@ export default function QualityDashboard() {
                         <AlertTriangle className="h-4 w-4 text-red-600" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-red-600">{stats.openNCRs}</div>
+                        <div className="text-xl font-semibold text-red-600">{stats.openNCRs}</div>
                         <p className="text-xs text-gray-500 mt-1">Non-conformances</p>
                         <Link href="/quality/ncr?status=open" className="text-xs text-blue-600 hover:underline mt-2 inline-block">
                             View NCRs →
@@ -185,7 +185,7 @@ export default function QualityDashboard() {
                         <Activity className="h-4 w-4 text-blue-600" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-blue-600">{stats.activeCAPAs}</div>
+                        <div className="text-xl font-semibold text-gray-900">{stats.activeCAPAs}</div>
                         <p className="text-xs text-gray-500 mt-1">In progress</p>
                         <Link href="/quality/capa?status=active" className="text-xs text-blue-600 hover:underline mt-2 inline-block">
                             View CAPAs →
@@ -199,7 +199,7 @@ export default function QualityDashboard() {
                         <CheckCircle2 className="h-4 w-4 text-green-600" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-green-600">{stats.passRate}%</div>
+                        <div className="text-xl font-semibold text-green-600">{stats.passRate}%</div>
                         <p className="text-xs text-gray-500 mt-1">Of inspections with a recorded result</p>
                     </CardContent>
                 </Card>
@@ -210,7 +210,7 @@ export default function QualityDashboard() {
                         <ClipboardCheck className="h-4 w-4 text-purple-600" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-purple-600">{stats.complianceRate}%</div>
+                        <div className="text-xl font-semibold text-gray-900">{stats.complianceRate}%</div>
                         <p className="text-xs text-gray-500 mt-1">Verified CAPAs judged effective</p>
                     </CardContent>
                 </Card>
@@ -221,39 +221,39 @@ export default function QualityDashboard() {
                         <ClipboardCheck className="h-4 w-4 text-blue-600" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{stats.totalInspections}</div>
+                        <div className="text-xl font-semibold">{stats.totalInspections}</div>
                         <p className="text-xs text-gray-500 mt-1">This month</p>
                     </CardContent>
                 </Card>
             </div>
 
             {/* Quick Actions */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
-                <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
+                <Card className="cursor-pointer">
                     <Link href="/quality/inspections/new">
-                        <CardContent className="pt-6">
-                            <ClipboardCheck className="h-8 w-8 text-blue-600 mb-3" />
-                            <h3 className="font-semibold text-lg mb-2">Schedule Inspection</h3>
+                        <CardContent className="pt-3">
+                            <ClipboardCheck className="h-5 w-5 text-blue-600 mb-3" />
+                            <h3 className="font-semibold text-sm mb-2">Schedule Inspection</h3>
                             <p className="text-sm text-gray-600">Create new quality inspection</p>
                         </CardContent>
                     </Link>
                 </Card>
 
-                <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+                <Card className="cursor-pointer">
                     <Link href="/quality/ncr/new">
-                        <CardContent className="pt-6">
-                            <AlertTriangle className="h-8 w-8 text-red-600 mb-3" />
-                            <h3 className="font-semibold text-lg mb-2">Report NCR</h3>
+                        <CardContent className="pt-3">
+                            <AlertTriangle className="h-5 w-5 text-red-600 mb-3" />
+                            <h3 className="font-semibold text-sm mb-2">Report NCR</h3>
                             <p className="text-sm text-gray-600">Create non-conformance report</p>
                         </CardContent>
                     </Link>
                 </Card>
 
-                <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+                <Card className="cursor-pointer">
                     <Link href="/quality/capa/new">
-                        <CardContent className="pt-6">
-                            <Activity className="h-8 w-8 text-green-600 mb-3" />
-                            <h3 className="font-semibold text-lg mb-2">Create CAPA</h3>
+                        <CardContent className="pt-3">
+                            <Activity className="h-5 w-5 text-green-600 mb-3" />
+                            <h3 className="font-semibold text-sm mb-2">Create CAPA</h3>
                             <p className="text-sm text-gray-600">Corrective/Preventive action</p>
                         </CardContent>
                     </Link>
@@ -266,10 +266,10 @@ export default function QualityDashboard() {
                     <CardTitle>Recent Quality Alerts</CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <div className="space-y-3">
+                    <div className="space-y-2">
                         {alerts.length === 0 ? (
-                            <div className="text-center py-4 text-gray-500">
-                                <CheckCircle2 className="h-8 w-8 mb-2 text-green-500" />
+                            <div className="text-center py-3 text-gray-500">
+                                <CheckCircle2 className="h-5 w-5 mb-2 text-green-500" />
                                 <p>No quality alerts at this time</p>
                             </div>
                         ) : (

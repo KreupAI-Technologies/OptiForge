@@ -1,13 +1,14 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { FinanceService } from '@/services/finance.service';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Download, Printer, FileText, AlertCircle } from 'lucide-react';
-import { exportToCsv, printCurrentView } from '@/lib/export';
+import { ArrowLeft, Printer, FileText, AlertCircle } from 'lucide-react';
+import { printCurrentView } from '@/lib/export';
 
 export default function JournalEntryDetailPage() {
     const params = useParams();
@@ -70,20 +71,20 @@ export default function JournalEntryDetailPage() {
     };
 
     return (
-        <div className="w-full p-3">
+        <div className="p-3">
             {isLoading && (
-                <div className="mb-3 bg-blue-50 border border-blue-200 rounded-lg p-2 text-sm text-blue-700">
+                <div className="mb-2 bg-blue-50 border border-blue-200 rounded-lg p-2 text-sm text-blue-700">
                     Loading…
                 </div>
             )}
             {loadError && !isLoading && (
-                <div className="mb-3 bg-red-50 border border-red-200 rounded-lg p-2 text-sm text-red-700 flex items-center">
+                <div className="mb-2 bg-red-50 border border-red-200 rounded-lg p-2 text-sm text-red-700 flex items-center">
                     <AlertCircle className="h-4 w-4 mr-1" />
                     {loadError}
                 </div>
             )}
             {/* Header */}
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between mb-2">
                 <div>
                     <Button
                         variant="ghost"
@@ -94,7 +95,7 @@ export default function JournalEntryDetailPage() {
                         Back
                     </Button>
                     <div className="flex items-center gap-3">
-                        <h1 className="text-3xl font-bold">Journal Entry {journal.number}</h1>
+                        <h1 className="text-xl font-semibold">Journal Entry {journal.number}</h1>
                         <Badge className="bg-green-600">{journal.status}</Badge>
                     </div>
                     <p className="text-gray-600 mt-1">
@@ -107,24 +108,11 @@ export default function JournalEntryDetailPage() {
                         <Printer className="mr-2 h-4 w-4" />
                         Print
                     </Button>
-                    <Button
-                        variant="outline"
-                        disabled={(journal.lines ?? []).length === 0}
-                        onClick={() =>
-                            exportToCsv(
-                                `journal-entry-${journal.number}`,
-                                journal.lines as unknown as Record<string, unknown>[],
-                            )
-                        }
-                    >
-                        <Download className="mr-2 h-4 w-4" />
-                        Export
-                    </Button>
                 </div>
             </div>
 
             {/* Journal Content */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
                 {/* Main Entry Details */}
                 <div className="lg:col-span-2">
                     <Card>
@@ -132,47 +120,47 @@ export default function JournalEntryDetailPage() {
                             <CardTitle>Entry Details</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <div className="mb-3">
+                            <div className="mb-2">
                                 <h3 className="text-sm font-medium text-gray-500 mb-1">Description</h3>
-                                <p className="text-lg">{journal.description}</p>
+                                <p className="text-base">{journal.description}</p>
                             </div>
 
                             {/* Lines Table */}
-                            <table className="w-full mb-3 border rounded-lg overflow-hidden">
-                                <thead className="bg-gray-50">
+                            <DataGrid className="mb-3 rounded-lg overflow-hidden">
+                                <thead>
                                     <tr>
-                                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Account</th>
-                                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Description</th>
-                                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Debit</th>
-                                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Credit</th>
+                                        <th>Account</th>
+                                        <th>Description</th>
+                                        <th className="text-right">Debit</th>
+                                        <th className="text-right">Credit</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y">
+                                <tbody>
                                     {(journal.lines ?? []).map((line: any, idx: number) => (
                                         <tr key={idx}>
-                                            <td className="px-4 py-3 text-sm font-medium">{line.account}</td>
-                                            <td className="px-4 py-3 text-sm text-gray-600">{line.description}</td>
-                                            <td className="px-4 py-3 text-right text-sm">
+                                            <td className="font-medium">{line.account}</td>
+                                            <td className="text-gray-600">{line.description}</td>
+                                            <td className="text-right">
                                                 {line.debit > 0 ? `₹${(line.debit ?? 0).toLocaleString()}` : '-'}
                                             </td>
-                                            <td className="px-4 py-3 text-right text-sm">
+                                            <td className="text-right">
                                                 {line.credit > 0 ? `₹${(line.credit ?? 0).toLocaleString()}` : '-'}
                                             </td>
                                         </tr>
                                     ))}
-                                    <tr className="bg-gray-50 font-bold">
-                                        <td className="px-4 py-3" colSpan={2}>Total</td>
-                                        <td className="px-4 py-3 text-right">₹{(journal.total ?? 0).toLocaleString()}</td>
-                                        <td className="px-4 py-3 text-right">₹{(journal.total ?? 0).toLocaleString()}</td>
+                                    <tr className="bg-gray-50 font-semibold">
+                                        <td colSpan={2}>Total</td>
+                                        <td className="text-right">₹{(journal.total ?? 0).toLocaleString()}</td>
+                                        <td className="text-right">₹{(journal.total ?? 0).toLocaleString()}</td>
                                     </tr>
                                 </tbody>
-                            </table>
+                            </DataGrid>
                         </CardContent>
                     </Card>
                 </div>
 
                 {/* Sidebar */}
-                <div className="space-y-3">
+                <div className="space-y-2">
                     <Card>
                         <CardHeader>
                             <CardTitle>Entry Info</CardTitle>

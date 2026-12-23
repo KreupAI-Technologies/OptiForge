@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
@@ -363,14 +365,14 @@ function BankReconciliationInner() {
   const s = ws?.summary;
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="p-3 space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Bank Reconciliation</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Bank Reconciliation</h1>
           <p className="text-sm text-gray-600">Match the bank statement to the entries posted to the bank&apos;s ledger account</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <select value={accountId} onChange={(e) => { setRecId(null); setAccountId(e.target.value); }} className="px-3 py-2 border rounded-lg text-sm">
+          <select value={accountId} onChange={(e) => { setRecId(null); setAccountId(e.target.value); }} className="h-8 rounded border border-gray-300 px-2 text-sm">
             {accounts.length === 0 && <option value="">No bank accounts</option>}
             {accounts.map((a) => (
               <option key={a.id} value={a.id}>{a.accountName} ({a.accountNumber})</option>
@@ -380,9 +382,9 @@ function BankReconciliationInner() {
             <Upload className="h-4 w-4" /> Import Statement
             <input type="file" accept=".csv,text/csv" onChange={onFile} className="hidden" />
           </label>
-          <button onClick={openStart} disabled={!accountId || !!account?.openReconciliationId || busy} className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 disabled:opacity-50">
-            <Play className="h-4 w-4" /> New Reconciliation
-          </button>
+          <Button onClick={openStart} disabled={!accountId || !!account?.openReconciliationId || busy}>
+            <Play /> New Reconciliation
+          </Button>
         </div>
       </div>
 
@@ -406,7 +408,7 @@ function BankReconciliationInner() {
       )}
 
       {!ws && !loading && accountId && (
-        <div className="p-6 bg-white border rounded-lg text-sm text-gray-600">
+        <div className="p-3 bg-white border rounded-lg text-sm text-gray-600">
           No reconciliation yet. Import the bank statement, then start a reconciliation for its period.
         </div>
       )}
@@ -423,24 +425,24 @@ function BankReconciliationInner() {
             <div className="flex flex-wrap gap-2">
               {editable && (
                 <>
-                  <button disabled={busy} onClick={() => run(async () => { const r = await FinanceBankingService.autoMatch(rec.id); setNotice(`Auto-matched ${r.matched} line(s)`); })} className="flex items-center gap-1 px-3 py-1.5 border rounded-lg text-sm hover:bg-gray-50 disabled:opacity-50"><Wand2 className="h-4 w-4" />Auto-match</button>
-                  <button disabled={busy || s.difference !== 0 || s.unmatchedStatementLines > 0 || !s.statementAddsUp} title={s.difference !== 0 ? 'The reconciliation must balance first' : undefined} onClick={() => run(() => FinanceBankingService.complete(rec.id), 'Reconciliation completed; another user approves it')} className="flex items-center gap-1 px-3 py-1.5 bg-green-600 text-white rounded-lg text-sm hover:bg-green-700 disabled:opacity-50"><CheckCircle className="h-4 w-4" />Complete</button>
-                  <button disabled={busy} onClick={() => window.confirm('Discard this reconciliation and release its matches?') && run(async () => { await FinanceBankingService.cancelReconciliation(rec.id); setRecId(null); }, 'Reconciliation discarded')} className="flex items-center gap-1 px-3 py-1.5 border border-red-300 text-red-700 rounded-lg text-sm hover:bg-red-50 disabled:opacity-50"><Trash2 className="h-4 w-4" />Discard</button>
+                  <Button variant="outline" size="sm" disabled={busy} onClick={() => run(async () => { const r = await FinanceBankingService.autoMatch(rec.id); setNotice(`Auto-matched ${r.matched} line(s)`); })}><Wand2 />Auto-match</Button>
+                  <Button size="sm" disabled={busy || s.difference !== 0 || s.unmatchedStatementLines > 0 || !s.statementAddsUp} title={s.difference !== 0 ? 'The reconciliation must balance first' : undefined} onClick={() => run(() => FinanceBankingService.complete(rec.id), 'Reconciliation completed; another user approves it')}><CheckCircle />Complete</Button>
+                  <Button variant="outline" size="sm" disabled={busy} onClick={() => window.confirm('Discard this reconciliation and release its matches?') && run(async () => { await FinanceBankingService.cancelReconciliation(rec.id); setRecId(null); }, 'Reconciliation discarded')} className="text-red-700"><Trash2 />Discard</Button>
                 </>
               )}
               {rec.status === 'Completed' && (
                 <>
-                  <button disabled={busy} onClick={() => run(() => FinanceBankingService.approve(rec.id), 'Reconciliation approved')} className="flex items-center gap-1 px-3 py-1.5 bg-green-600 text-white rounded-lg text-sm hover:bg-green-700 disabled:opacity-50"><CheckCircle className="h-4 w-4" />Approve</button>
-                  <button disabled={busy} onClick={() => run(() => FinanceBankingService.reopen(rec.id), 'Reopened for correction')} className="flex items-center gap-1 px-3 py-1.5 border rounded-lg text-sm hover:bg-gray-50 disabled:opacity-50"><Undo2 className="h-4 w-4" />Reopen</button>
+                  <Button size="sm" disabled={busy} onClick={() => run(() => FinanceBankingService.approve(rec.id), 'Reconciliation approved')}><CheckCircle />Approve</Button>
+                  <Button variant="outline" size="sm" disabled={busy} onClick={() => run(() => FinanceBankingService.reopen(rec.id), 'Reopened for correction')}><Undo2 />Reopen</Button>
                 </>
               )}
-              <button onClick={exportCsv} className="flex items-center gap-1 px-3 py-1.5 border rounded-lg text-sm hover:bg-gray-50"><Download className="h-4 w-4" />Export</button>
-              <button onClick={() => window.print()} className="flex items-center gap-1 px-3 py-1.5 border rounded-lg text-sm hover:bg-gray-50"><Printer className="h-4 w-4" />Print</button>
-              <button onClick={loadWorkspace} className="flex items-center gap-1 px-3 py-1.5 border rounded-lg text-sm hover:bg-gray-50"><RefreshCw className="h-4 w-4" /></button>
+              <Button variant="outline" size="sm" onClick={exportCsv}><Download />Export</Button>
+              <Button variant="outline" size="sm" onClick={() => window.print()}><Printer />Print</Button>
+              <Button variant="ghost" size="sm" onClick={loadWorkspace}><RefreshCw /></Button>
             </div>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-3">
+          <div className="grid md:grid-cols-2 gap-2">
             <div className="bg-white border rounded-lg p-3 text-sm space-y-1">
               <h3 className="font-semibold mb-1">Bank side</h3>
               <Row label="Balance per statement" value={money(s.bankBalance)} />
@@ -466,7 +468,7 @@ function BankReconciliationInner() {
             {editable && (
               <>
                 <span className="text-gray-600">Selected: statement {money(pickedBank)} · books {money(pickedBook)}</span>
-                <button disabled={!canMatch || busy} onClick={() => run(() => FinanceBankingService.match(rec.id, [...pickS], [...pickL]), 'Matched')} className="flex items-center gap-1 px-3 py-1.5 bg-blue-600 text-white rounded-lg disabled:opacity-50"><Link2 className="h-4 w-4" />Match selected</button>
+                <Button size="sm" disabled={!canMatch || busy} onClick={() => run(() => FinanceBankingService.match(rec.id, [...pickS], [...pickL]), 'Matched')}><Link2 />Match selected</Button>
               </>
             )}
           </div>
@@ -474,17 +476,17 @@ function BankReconciliationInner() {
           <div className="grid lg:grid-cols-2 gap-3">
             <div className="bg-white border rounded-lg overflow-x-auto">
               <h3 className="px-3 py-2 font-semibold text-sm border-b">Bank statement ({s.unmatchedStatementLines} unmatched)</h3>
-              <table className="w-full text-xs">
-                <thead className="bg-gray-50 text-gray-600"><tr><th className="p-2"></th><th className="p-2 text-left">Date</th><th className="p-2 text-left">Description</th><th className="p-2 text-right">Amount</th><th className="p-2"></th></tr></thead>
+              <DataGrid>
+                <thead className="text-gray-600"><tr><th></th><th>Date</th><th>Description</th><th className="text-right">Amount</th><th></th></tr></thead>
                 <tbody>
-                  {statementRows.length === 0 && <tr><td colSpan={5} className="p-4 text-center text-gray-500">No statement lines</td></tr>}
+                  {statementRows.length === 0 && <tr><td colSpan={5} className="text-center text-gray-500">No statement lines</td></tr>}
                   {statementRows.map((l) => (
                     <tr key={l.id} className={`border-t ${l.isMatched ? 'bg-green-50' : ''}`}>
-                      <td className="p-2">{editable && !l.isMatched && <input type="checkbox" checked={pickS.has(l.id)} onChange={() => toggle(pickS, l.id, setPickS)} />}</td>
-                      <td className="p-2 whitespace-nowrap">{isoDay(l.transactionDate)}</td>
-                      <td className="p-2">{l.description}<div className="text-gray-500">{[l.referenceNumber, l.chequeNumber].filter(Boolean).join(' · ')}</div></td>
+                      <td>{editable && !l.isMatched && <input type="checkbox" checked={pickS.has(l.id)} onChange={() => toggle(pickS, l.id, setPickS)} />}</td>
+                      <td>{isoDay(l.transactionDate)}</td>
+                      <td>{l.description}<div className="text-gray-500">{[l.referenceNumber, l.chequeNumber].filter(Boolean).join(' · ')}</div></td>
                       <td className={`p-2 text-right whitespace-nowrap ${amountOf(l) < 0 ? 'text-red-700' : 'text-green-700'}`}>{money(amountOf(l))}</td>
-                      <td className="p-2 whitespace-nowrap text-right">
+                      <td className="text-right">
                         {editable && l.isMatched && matchGroupOf.byS.get(l.id) && (
                           <button onClick={() => run(() => FinanceBankingService.unmatch(rec.id, matchGroupOf.byS.get(l.id)!), 'Unmatched')} className="text-blue-700 hover:underline">Unmatch</button>
                         )}
@@ -498,21 +500,21 @@ function BankReconciliationInner() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
             <div className="bg-white border rounded-lg overflow-x-auto">
               <h3 className="px-3 py-2 font-semibold text-sm border-b">Books: {ws.bankAccount.accountName} ledger ({s.unmatchedBookLines} open)</h3>
-              <table className="w-full text-xs">
-                <thead className="bg-gray-50 text-gray-600"><tr><th className="p-2"></th><th className="p-2 text-left">Date</th><th className="p-2 text-left">Entry</th><th className="p-2 text-right">Amount</th><th className="p-2"></th></tr></thead>
+              <DataGrid>
+                <thead className="text-gray-600"><tr><th></th><th>Date</th><th>Entry</th><th className="text-right">Amount</th><th></th></tr></thead>
                 <tbody>
-                  {ledgerRows.length === 0 && <tr><td colSpan={5} className="p-4 text-center text-gray-500">No open ledger lines</td></tr>}
+                  {ledgerRows.length === 0 && <tr><td colSpan={5} className="text-center text-gray-500">No open ledger lines</td></tr>}
                   {ledgerRows.map((l) => (
                     <tr key={l.id} className={`border-t ${l.isReconciled ? 'bg-green-50' : ''}`}>
-                      <td className="p-2">{editable && !l.isReconciled && <input type="checkbox" checked={pickL.has(l.id)} onChange={() => toggle(pickL, l.id, setPickL)} />}</td>
-                      <td className="p-2 whitespace-nowrap">{isoDay(l.postingDate)}</td>
-                      <td className="p-2">{l.description}<div className="text-gray-500">{[l.referenceType, l.referenceNumber, l.partyName].filter(Boolean).join(' · ')}</div></td>
+                      <td>{editable && !l.isReconciled && <input type="checkbox" checked={pickL.has(l.id)} onChange={() => toggle(pickL, l.id, setPickL)} />}</td>
+                      <td>{isoDay(l.postingDate)}</td>
+                      <td>{l.description}<div className="text-gray-500">{[l.referenceType, l.referenceNumber, l.partyName].filter(Boolean).join(' · ')}</div></td>
                       <td className={`p-2 text-right whitespace-nowrap ${l.debitAmount - l.creditAmount < 0 ? 'text-red-700' : 'text-green-700'}`}>{money(l.debitAmount - l.creditAmount)}</td>
-                      <td className="p-2 text-right">
+                      <td className="text-right">
                         {editable && l.isReconciled && matchGroupOf.byL.get(l.id) && (
                           <button onClick={() => run(() => FinanceBankingService.unmatch(rec.id, matchGroupOf.byL.get(l.id)!), 'Unmatched')} className="text-blue-700 hover:underline">Unmatch</button>
                         )}
@@ -520,7 +522,7 @@ function BankReconciliationInner() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           </div>
         </>
@@ -545,14 +547,14 @@ function BankReconciliationInner() {
               {importing.errors.slice(0, 10).map((e) => <li key={e}>{e}</li>)}
             </ul>
           )}
-          <table className="w-full text-xs">
-            <thead className="text-gray-600"><tr><th className="text-left p-1">Date</th><th className="text-left p-1">Description</th><th className="text-right p-1">Debit</th><th className="text-right p-1">Credit</th></tr></thead>
+          <DataGrid emptyText={null}>
+            <thead className="text-gray-600"><tr><th>Date</th><th>Description</th><th className="text-right">Debit</th><th className="text-right">Credit</th></tr></thead>
             <tbody>
               {importing.lines.slice(0, 50).map((l, i) => (
-                <tr key={i} className="border-t"><td className="p-1">{l.transactionDate}</td><td className="p-1">{l.description}</td><td className="p-1 text-right">{l.debitAmount ? money(l.debitAmount) : ''}</td><td className="p-1 text-right">{l.creditAmount ? money(l.creditAmount) : ''}</td></tr>
+                <tr key={i} className="border-t"><td>{l.transactionDate}</td><td>{l.description}</td><td className="text-right">{l.debitAmount ? money(l.debitAmount) : ''}</td><td className="text-right">{l.creditAmount ? money(l.creditAmount) : ''}</td></tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
           {(importing.lines ?? []).length > 50 && <p className="text-xs text-gray-500">and {(importing.lines ?? []).length - 50} more</p>}
           <p className="text-xs text-gray-500">Lines already imported are skipped.</p>
         </Shell>
@@ -585,7 +587,7 @@ function Row({ label, value, bold, warn }: { label: string; value: string; bold?
 
 export default function BankReconciliationPage() {
   return (
-    <Suspense fallback={<div className="p-6 text-sm text-gray-500">Loading…</div>}>
+    <Suspense fallback={<div className="p-3 text-sm text-gray-500">Loading…</div>}>
       <BankReconciliationInner />
     </Suspense>
   );

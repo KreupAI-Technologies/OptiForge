@@ -23,7 +23,7 @@ function CompanyInfoStep() {
   return (
     <div className="space-y-3">
       <div>
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Company Information</h3>
+        <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">Company Information</h3>
         <p className="text-sm text-gray-600 dark:text-gray-400">Enter basic company details.</p>
       </div>
 
@@ -37,7 +37,7 @@ function CompanyInfoStep() {
             type="text"
             value={(formData.companyName as string) || ''}
             onChange={(e) => setFormData(prev => ({ ...prev, companyName: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700"
+            className="h-8 w-full dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
             placeholder="Acme Corporation"
           />
         </div>
@@ -50,7 +50,7 @@ function CompanyInfoStep() {
           <select
             value={(formData.industry as string) || ''}
             onChange={(e) => setFormData(prev => ({ ...prev, industry: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700"
+            className="h-8 w-full dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="">Select industry...</option>
             <option value="manufacturing">Manufacturing</option>
@@ -67,7 +67,7 @@ function CompanyInfoStep() {
             type="url"
             value={(formData.website as string) || ''}
             onChange={(e) => setFormData(prev => ({ ...prev, website: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700"
+            className="h-8 w-full dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
             placeholder="https://www.example.com"
           />
         </div>
@@ -77,7 +77,7 @@ function CompanyInfoStep() {
           <select
             value={(formData.employeeCount as string) || ''}
             onChange={(e) => setFormData(prev => ({ ...prev, employeeCount: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700"
+            className="h-8 w-full dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="">Select range...</option>
             <option value="1-50">1-50</option>
@@ -97,7 +97,7 @@ function ContactStep() {
   return (
     <div className="space-y-3">
       <div>
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Primary Contact</h3>
+        <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">Primary Contact</h3>
         <p className="text-sm text-gray-600 dark:text-gray-400">Main point of contact at this organization.</p>
       </div>
 
@@ -108,7 +108,7 @@ function ContactStep() {
             type="text"
             value={(formData.firstName as string) || ''}
             onChange={(e) => setFormData(prev => ({ ...prev, firstName: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700"
+            className="h-8 w-full dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
 
@@ -118,7 +118,7 @@ function ContactStep() {
             type="text"
             value={(formData.lastName as string) || ''}
             onChange={(e) => setFormData(prev => ({ ...prev, lastName: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700"
+            className="h-8 w-full dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
 
@@ -131,7 +131,7 @@ function ContactStep() {
             type="email"
             value={(formData.email as string) || ''}
             onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700"
+            className="h-8 w-full dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
 
@@ -141,7 +141,7 @@ function ContactStep() {
             type="tel"
             value={(formData.phone as string) || ''}
             onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700"
+            className="h-8 w-full dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
       </div>
@@ -155,7 +155,7 @@ function AddressStep() {
   return (
     <div className="space-y-3">
       <div>
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Business Address</h3>
+        <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">Business Address</h3>
         <p className="text-sm text-gray-600 dark:text-gray-400">Primary address for shipping and correspondence.</p>
       </div>
 
@@ -166,7 +166,7 @@ function AddressStep() {
             type="text"
             value={(formData.address as string) || ''}
             onChange={(e) => setFormData(prev => ({ ...prev, address: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700"
+            className="h-8 w-full dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
 
@@ -176,7 +176,7 @@ function AddressStep() {
             type="text"
             value={(formData.city as string) || ''}
             onChange={(e) => setFormData(prev => ({ ...prev, city: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700"
+            className="h-8 w-full dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
 
@@ -186,7 +186,7 @@ function AddressStep() {
             type="text"
             value={(formData.state as string) || ''}
             onChange={(e) => setFormData(prev => ({ ...prev, state: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700"
+            className="h-8 w-full dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
 
@@ -196,7 +196,7 @@ function AddressStep() {
             type="text"
             value={(formData.postalCode as string) || ''}
             onChange={(e) => setFormData(prev => ({ ...prev, postalCode: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700"
+            className="h-8 w-full dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
 
@@ -205,7 +205,7 @@ function AddressStep() {
           <select
             value={(formData.country as string) || ''}
             onChange={(e) => setFormData(prev => ({ ...prev, country: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700"
+            className="h-8 w-full dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="">Select...</option>
             <option value="US">United States</option>
@@ -226,7 +226,7 @@ function BillingStep() {
   return (
     <div className="space-y-3">
       <div>
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Billing & Payment</h3>
+        <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">Billing & Payment</h3>
         <p className="text-sm text-gray-600 dark:text-gray-400">Configure billing preferences. (Optional)</p>
       </div>
 
@@ -239,7 +239,7 @@ function BillingStep() {
           <select
             value={(formData.paymentTerms as string) || 'net30'}
             onChange={(e) => setFormData(prev => ({ ...prev, paymentTerms: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700"
+            className="h-8 w-full dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="due_on_receipt">Due on Receipt</option>
             <option value="net15">Net 15</option>
@@ -258,7 +258,7 @@ function BillingStep() {
             type="number"
             value={(formData.creditLimit as number) || 0}
             onChange={(e) => setFormData(prev => ({ ...prev, creditLimit: parseFloat(e.target.value) || 0 }))}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700"
+            className="h-8 w-full dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
             min="0"
           />
         </div>
@@ -268,7 +268,7 @@ function BillingStep() {
           <select
             value={(formData.currency as string) || 'USD'}
             onChange={(e) => setFormData(prev => ({ ...prev, currency: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700"
+            className="h-8 w-full dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="USD">USD - US Dollar</option>
             <option value="EUR">EUR - Euro</option>
@@ -283,7 +283,7 @@ function BillingStep() {
             type="text"
             value={(formData.taxId as string) || ''}
             onChange={(e) => setFormData(prev => ({ ...prev, taxId: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700"
+            className="h-8 w-full dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
             placeholder="XX-XXXXXXX"
           />
         </div>
@@ -299,7 +299,7 @@ function ClassificationStep() {
   return (
     <div className="space-y-3">
       <div>
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Classification</h3>
+        <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">Classification</h3>
         <p className="text-sm text-gray-600 dark:text-gray-400">Categorize for proper management.</p>
       </div>
 
@@ -309,7 +309,7 @@ function ClassificationStep() {
           <select
             value={(formData.customerType as string) || ''}
             onChange={(e) => setFormData(prev => ({ ...prev, customerType: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700"
+            className="h-8 w-full dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="">Select...</option>
             <option value="direct">Direct Customer</option>
@@ -324,7 +324,7 @@ function ClassificationStep() {
           <select
             value={(formData.segment as string) || ''}
             onChange={(e) => setFormData(prev => ({ ...prev, segment: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700"
+            className="h-8 w-full dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="">Select...</option>
             <option value="enterprise">Enterprise</option>
@@ -347,7 +347,7 @@ function ClassificationStep() {
                     tags: current.includes(tag) ? current.filter(t => t !== tag) : [...current, tag]
                   }));
                 }}
-                className={`px-3 py-1.5 rounded-full text-sm ${
+                className={`px-1.5 py-0.5 rounded text-xs ${
                   ((formData.tags as string[]) || []).includes(tag)
                     ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30'
                     : 'bg-gray-100 text-gray-600 dark:bg-gray-700'
@@ -417,17 +417,17 @@ export default function AddCustomerEnhancedPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen dark:bg-gray-900">
       <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-3 py-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <button onClick={() => router.back()} className="flex items-center gap-2 text-gray-600 hover:text-gray-900">
-              <ArrowLeft className="h-5 w-5" />
+              <ArrowLeft className="h-4 w-4" />
               Back
             </button>
             <div className="h-6 w-px bg-gray-300" />
             <div>
-              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Add Customer (Enhanced)</h1>
+              <h1 className="text-xl font-semibold text-gray-900 dark:text-white">Add Customer (Enhanced)</h1>
               <p className="text-sm text-gray-600">With FormUX: Auto-save, Progress, Field Help</p>
             </div>
           </div>
@@ -435,7 +435,7 @@ export default function AddCustomerEnhancedPage() {
         </div>
       </div>
 
-      <div className="w-full p-3 space-y-3">
+      <div className="w-full p-3 space-y-2">
         <DraftRecoveryBanner
           hasDraft={showDraftBanner}
           onRestore={() => { const d = restoreDraft(); if (d) setFormData(d); setShowDraftBanner(false); }}

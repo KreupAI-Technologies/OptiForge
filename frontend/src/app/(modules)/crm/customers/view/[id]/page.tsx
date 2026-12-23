@@ -10,7 +10,7 @@ export default function CustomerViewPage() {
   const params = useParams();
   const id = String(params?.id ?? '');
   return (
-    <div className="p-4 bg-gray-50 min-h-screen space-y-3">
+    <div className="p-3 space-y-2">
       <Link href="/crm/customers" className="inline-flex items-center gap-1 text-sm text-gray-600 hover:text-gray-900">
         <ArrowLeft className="h-4 w-4" /> Customers
       </Link>

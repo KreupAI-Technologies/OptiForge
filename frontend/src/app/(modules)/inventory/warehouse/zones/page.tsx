@@ -1,12 +1,14 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { cn } from '@/lib/utils';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { AlertCircle, ArrowLeft, Download, Grid, Layers, Package, Plus, Search, TrendingUp, X } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Grid, Layers, Package, Plus, Search, TrendingUp, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { exportToCsv } from '@/lib/export';
 import {
   groupBy,
   num,
@@ -136,41 +138,24 @@ export default function WarehouseZonesPage() {
     }
   };
 
-  const handleExport = () =>
-    exportToCsv(
-      'warehouse-zones',
-      filtered.map((z) => ({
-        warehouse: warehouseName(z.warehouseId),
-        zone: z.zone,
-        locations: (z.locations ?? []).length,
-        emptyLocations: z.freeLocations,
-        capacity: z.capacity,
-        used: z.used,
-        available: z.available,
-        utilization: z.utilization,
-      })),
-    );
 
   const totalCap = filtered.reduce((s, z) => s + (Number(z.capacity) || 0), 0);
   const totalUsed = filtered.reduce((s, z) => s + (Number(z.used) || 0), 0);
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2">
-      <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+    <div className="p-3">
+      <div className="mb-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="flex items-center gap-2">
-          <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={() => router.back()}>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Warehouse Zones</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Warehouse Zones</h1>
             <p className="text-sm text-gray-500 mt-1">Storage locations grouped by zone, with capacity</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={handleExport} className="px-4 py-2 border border-gray-300 bg-white rounded-lg hover:bg-gray-50 flex items-center gap-2">
-            <Download className="w-4 h-4" /> Export
-          </button>
-          <button
+          <Button
             onClick={() =>
               setBinForm({
                 warehouseId: filterWarehouse !== 'all' ? filterWarehouse : warehouses[0]?.id ?? '',
@@ -180,14 +165,13 @@ export default function WarehouseZonesPage() {
                 maxCapacity: '',
               })
             }
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
           >
-            <Plus className="w-4 h-4" /> Add Zone
-          </button>
+            <Plus /> Add Zone
+          </Button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
         {[
           { label: 'Zones', value: filtered.length, icon: Grid, c: 'blue' },
           { label: 'Storage Locations', value: filtered.reduce((s, z) => s + (z.locations ?? []).length, 0), icon: Package, c: 'green' },
@@ -206,26 +190,26 @@ export default function WarehouseZonesPage() {
         ))}
       </div>
 
-      {isLoading && <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">Loading zones…</div>}
+      {isLoading && <div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading zones…</div>}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-gray-200 p-3 mb-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
         <div className="relative">
-          <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search zones..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg"
+            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
-        <select value={filterWarehouse} onChange={(e) => setFilterWarehouse(e.target.value)} className="px-4 py-2 border border-gray-300 rounded-lg">
+        <select value={filterWarehouse} onChange={(e) => setFilterWarehouse(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
           <option value="all">All Warehouses</option>
           {warehouses.map((w) => (
             <option key={w.id} value={w.id}>
@@ -235,12 +219,12 @@ export default function WarehouseZonesPage() {
         </select>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
         {filtered.map((zone) => (
-          <div key={zone.key} onClick={() => handleZoneClick(zone)} className="bg-white rounded-xl border border-gray-200 p-3 hover:shadow-md cursor-pointer">
+          <div key={zone.key} onClick={() => handleZoneClick(zone)} className="bg-white rounded-lg border border-gray-200 p-3 cursor-pointer">
             <div className="flex items-start justify-between mb-2">
               <div>
-                <h3 className="text-lg font-bold text-gray-900">Zone {zone.zone}</h3>
+                <h3 className="text-sm font-semibold text-gray-900">Zone {zone.zone}</h3>
                 <p className="text-sm text-gray-500">{warehouseName(zone.warehouseId)}</p>
               </div>
               <span className="text-sm font-semibold text-gray-700">{zone.utilization}%</span>
@@ -268,19 +252,20 @@ export default function WarehouseZonesPage() {
               </div>
             </div>
             <div className="mt-3 flex gap-2">
-              <button
+              <Button
+                variant="outline"
                 onClick={(e) => {
                   e.stopPropagation();
                   setBinForm({ warehouseId: zone.warehouseId, zone: zone.zone === NO_ZONE ? '' : zone.zone, codes: '', type: 'Bin', maxCapacity: '' });
                 }}
-                className="flex-1 px-3 py-2 border border-blue-300 text-blue-700 rounded-lg hover:bg-blue-50 text-sm"
+                className="flex-1"
               >
                 Add Bins
-              </button>
+              </Button>
               <Link
                 href="/inventory/warehouse/locations"
                 onClick={(e) => e.stopPropagation()}
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm text-center"
+                className={cn(buttonVariants({ variant: 'outline' }), 'flex-1')}
               >
                 Manage Locations
               </Link>
@@ -289,23 +274,23 @@ export default function WarehouseZonesPage() {
         ))}
       </div>
       {!isLoading && filtered.length === 0 && (
-        <div className="text-center py-12 text-gray-500">No zones yet. Add a zone with its bins to start.</div>
+        <div className="text-center py-6 text-gray-500">No zones yet. Add a zone with its bins to start.</div>
       )}
 
       {selected && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3" onClick={() => setSelected(null)}>
-          <div className="w-full max-w-lg rounded-xl bg-white p-4 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-lg font-bold">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" onClick={() => setSelected(null)}>
+          <div className="w-full max-w-lg rounded-lg bg-white p-3 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="mb-2 flex items-center justify-between">
+              <h2 className="text-base font-semibold">
                 Zone {selected.zone} <span className="text-sm font-normal text-gray-500">{warehouseName(selected.warehouseId)}</span>
               </h2>
               <button onClick={() => setSelected(null)} aria-label="Close">
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
-            <table className="w-full text-sm">
+            <DataGrid search={false} emptyText={null}>
               <thead>
-                <tr className="text-left text-gray-500">
+                <tr className="text-gray-500">
                   <th>Location</th>
                   <th>Type</th>
                   <th className="text-right">Used / Cap.</th>
@@ -315,7 +300,7 @@ export default function WarehouseZonesPage() {
               <tbody>
                 {(selected.locations ?? []).map((l) => (
                   <tr key={l.id} className="border-t">
-                    <td className="py-1 font-mono">{l.locationCode}</td>
+                    <td className="font-mono">{l.locationCode}</td>
                     <td>{l.locationType}</td>
                     <td className="text-right">
                       {num(l.currentCapacity)} / {l.maxCapacity == null ? '-' : num(l.maxCapacity)}
@@ -324,24 +309,24 @@ export default function WarehouseZonesPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         </div>
       )}
 
       {binForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3">
-          <form onSubmit={handleCreateBins} className="w-full max-w-lg rounded-xl bg-white p-4">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-lg font-bold">Add locations to a zone</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <form onSubmit={handleCreateBins} className="w-full max-w-lg rounded-lg bg-white p-3">
+            <div className="mb-2 flex items-center justify-between">
+              <h2 className="text-base font-semibold">Add locations to a zone</h2>
               <button type="button" onClick={() => setBinForm(null)} aria-label="Close">
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
             <div className="space-y-3">
               <label className="block text-sm">
                 Warehouse
-                <select value={binForm.warehouseId} onChange={(e) => setBinForm({ ...binForm, warehouseId: e.target.value })} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2">
+                <select value={binForm.warehouseId} onChange={(e) => setBinForm({ ...binForm, warehouseId: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm">
                   <option value="">Choose warehouse</option>
                   {warehouses.map((w) => (
                     <option key={w.id} value={w.id}>
@@ -352,16 +337,16 @@ export default function WarehouseZonesPage() {
               </label>
               <label className="block text-sm">
                 Zone
-                <input value={binForm.zone} onChange={(e) => setBinForm({ ...binForm, zone: e.target.value })} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" placeholder="e.g. A" />
+                <input value={binForm.zone} onChange={(e) => setBinForm({ ...binForm, zone: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" placeholder="e.g. A" />
               </label>
               <label className="block text-sm">
                 Location codes (separated by spaces or commas)
-                <textarea value={binForm.codes} onChange={(e) => setBinForm({ ...binForm, codes: e.target.value })} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" rows={3} placeholder="A-01-01 A-01-02 A-01-03" />
+                <textarea value={binForm.codes} onChange={(e) => setBinForm({ ...binForm, codes: e.target.value })} className="py-1.5 mt-1 w-full rounded border border-gray-300 px-2 text-sm" rows={3} placeholder="A-01-01 A-01-02 A-01-03" />
               </label>
               <div className="grid grid-cols-2 gap-2">
                 <label className="block text-sm">
                   Type
-                  <select value={binForm.type} onChange={(e) => setBinForm({ ...binForm, type: e.target.value as StockLocationType })} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2">
+                  <select value={binForm.type} onChange={(e) => setBinForm({ ...binForm, type: e.target.value as StockLocationType })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm">
                     {STORAGE_LOCATION_TYPES.map((t) => (
                       <option key={t} value={t}>
                         {t}
@@ -371,17 +356,17 @@ export default function WarehouseZonesPage() {
                 </label>
                 <label className="block text-sm">
                   Max capacity each
-                  <input type="number" min="0" value={binForm.maxCapacity} onChange={(e) => setBinForm({ ...binForm, maxCapacity: e.target.value })} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" placeholder="blank = unlimited" />
+                  <input type="number" min="0" value={binForm.maxCapacity} onChange={(e) => setBinForm({ ...binForm, maxCapacity: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" placeholder="blank = unlimited" />
                 </label>
               </div>
             </div>
-            <div className="mt-4 flex justify-end gap-2">
-              <button type="button" onClick={() => setBinForm(null)} className="px-4 py-2 border border-gray-300 rounded-lg">
+            <div className="mt-3 flex justify-end gap-2">
+              <Button variant="outline" type="button" onClick={() => setBinForm(null)}>
                 Cancel
-              </button>
-              <button type="submit" disabled={saving} className="px-4 py-2 bg-blue-600 text-white rounded-lg disabled:opacity-50">
+              </Button>
+              <Button type="submit" disabled={saving}>
                 {saving ? 'Adding…' : 'Add'}
-              </button>
+              </Button>
             </div>
           </form>
         </div>

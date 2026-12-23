@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { X, Save, Eye, Edit3, Plus, Calendar, TrendingUp, TrendingDown, Minus, FileText, CheckCircle, Clock, User, AlertCircle, Copy } from 'lucide-react';
 
@@ -60,38 +61,38 @@ export const ViewVersionDetailsModal: React.FC<ViewVersionDetailsModalProps> = (
     : 0;
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full  max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-3 py-2 flex items-center justify-between">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Eye className="h-6 w-6" />
+            <Eye className="h-4 w-4" />
             <div>
-              <h2 className="text-xl font-bold">BOM Version Details</h2>
+              <h2 className="text-base font-semibold">BOM Version Details</h2>
               <p className="text-sm opacity-90">{version.productName}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 rounded p-1">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 rounded p-1">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-3 space-y-2">
           {/* Version Information */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Version Information</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Version Information</h3>
             <div className="grid grid-cols-3 gap-2">
-              <div className="p-4 bg-indigo-50 rounded-lg border border-indigo-200">
-                <p className="text-xs text-indigo-600 mb-1">Version Number</p>
-                <p className="text-xl font-bold text-indigo-900">{version.versionNumber}</p>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-xs text-gray-600 mb-1">Version Number</p>
+                <p className="text-xl font-semibold text-gray-900">{version.versionNumber}</p>
               </div>
-              <div className="p-4 bg-purple-50 rounded-lg border border-purple-200">
-                <p className="text-xs text-purple-600 mb-1">Revision Number</p>
-                <p className="text-xl font-bold text-purple-900">{version.revisionNumber}</p>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-xs text-gray-600 mb-1">Revision Number</p>
+                <p className="text-xl font-semibold text-gray-900">{version.revisionNumber}</p>
               </div>
-              <div className="p-4 bg-white rounded-lg border-2">
+              <div className="p-3 bg-white rounded-lg border-2">
                 <p className="text-xs text-gray-600 mb-2">Status</p>
-                <span className={`inline-flex px-3 py-1 rounded-full text-sm font-semibold border ${getStatusColor(version.status)}`}>
+                <span className={`inline-flex px-1.5 py-0.5 rounded text-xs font-semibold border ${getStatusColor(version.status)}`}>
                   {(version.status ?? '').toUpperCase()}
                 </span>
               </div>
@@ -100,10 +101,10 @@ export const ViewVersionDetailsModal: React.FC<ViewVersionDetailsModalProps> = (
 
           {/* Change Information */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Change Information</h3>
-            <div className="bg-gray-50 rounded-lg border border-gray-200 p-3 space-y-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Change Information</h3>
+            <div className="bg-gray-50 rounded-lg border border-gray-200 p-3 space-y-2">
               <div className="flex items-start space-x-2">
-                <User className="h-5 w-5 text-gray-600 mt-0.5" />
+                <User className="h-4 w-4 text-gray-600 mt-0.5" />
                 <div className="flex-1">
                   <p className="text-sm text-gray-600">Changed By</p>
                   <p className="text-sm font-semibold text-gray-900">{version.changedBy}</p>
@@ -114,7 +115,7 @@ export const ViewVersionDetailsModal: React.FC<ViewVersionDetailsModalProps> = (
                 </div>
               </div>
               <div className="flex items-start space-x-2">
-                <FileText className="h-5 w-5 text-gray-600 mt-0.5" />
+                <FileText className="h-4 w-4 text-gray-600 mt-0.5" />
                 <div className="flex-1">
                   <p className="text-sm text-gray-600">Change Reason</p>
                   <p className="text-sm font-medium text-gray-900">{version.changeReason}</p>
@@ -125,19 +126,19 @@ export const ViewVersionDetailsModal: React.FC<ViewVersionDetailsModalProps> = (
 
           {/* Cost Comparison */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Cost Comparison</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Cost Comparison</h3>
             <div className="grid grid-cols-3 gap-2">
-              <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
-                <p className="text-xs text-blue-600 mb-1">Current Total Cost</p>
-                <p className="text-xl font-bold text-blue-900">₹{(version.totalCost ?? 0).toLocaleString()}</p>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-xs text-gray-600 mb-1">Current Total Cost</p>
+                <p className="text-xl font-semibold text-gray-900">₹{(version.totalCost ?? 0).toLocaleString()}</p>
               </div>
               {version.previousCost && (
                 <>
-                  <div className="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                  <div className="p-3 bg-gray-50 rounded-lg border border-gray-200">
                     <p className="text-xs text-gray-600 mb-1">Previous Total Cost</p>
-                    <p className="text-xl font-bold text-gray-900">₹{(version.previousCost ?? 0).toLocaleString()}</p>
+                    <p className="text-xl font-semibold text-gray-900">₹{(version.previousCost ?? 0).toLocaleString()}</p>
                   </div>
-                  <div className={`p-4 rounded-lg border ${
+                  <div className={`p-3 rounded-lg border ${
                     costChange > 0 ? 'bg-red-50 border-red-200' :
                     costChange < 0 ? 'bg-green-50 border-green-200' :
                     'bg-gray-50 border-gray-200'
@@ -149,13 +150,13 @@ export const ViewVersionDetailsModal: React.FC<ViewVersionDetailsModalProps> = (
                     }`}>Cost Change</p>
                     <div className="flex items-center space-x-2">
                       {costChange > 0 ? (
-                        <TrendingUp className="h-5 w-5 text-red-600" />
+                        <TrendingUp className="h-4 w-4 text-red-600" />
                       ) : costChange < 0 ? (
-                        <TrendingDown className="h-5 w-5 text-green-600" />
+                        <TrendingDown className="h-4 w-4 text-green-600" />
                       ) : (
-                        <Minus className="h-5 w-5 text-gray-600" />
+                        <Minus className="h-4 w-4 text-gray-600" />
                       )}
-                      <p className={`text-xl font-bold ${
+                      <p className={`text-xl font-semibold ${
                         costChange > 0 ? 'text-red-900' :
                         costChange < 0 ? 'text-green-900' :
                         'text-gray-900'
@@ -171,17 +172,17 @@ export const ViewVersionDetailsModal: React.FC<ViewVersionDetailsModalProps> = (
 
           {/* Effective Dates */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Effective Dates</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Effective Dates</h3>
             <div className="grid grid-cols-2 gap-2">
               <div className="flex items-start space-x-3 p-3 bg-green-50 rounded-lg border border-green-200">
-                <Calendar className="h-5 w-5 text-green-600 mt-0.5" />
+                <Calendar className="h-4 w-4 text-green-600 mt-0.5" />
                 <div>
                   <p className="text-xs text-green-600 mb-1">Effective From</p>
                   <p className="text-sm font-semibold text-green-900">{version.effectiveFrom}</p>
                 </div>
               </div>
               <div className="flex items-start space-x-3 p-3 bg-orange-50 rounded-lg border border-orange-200">
-                <Calendar className="h-5 w-5 text-orange-600 mt-0.5" />
+                <Calendar className="h-4 w-4 text-orange-600 mt-0.5" />
                 <div>
                   <p className="text-xs text-orange-600 mb-1">Effective Until</p>
                   <p className="text-sm font-semibold text-orange-900">
@@ -195,9 +196,9 @@ export const ViewVersionDetailsModal: React.FC<ViewVersionDetailsModalProps> = (
           {/* Approval Information */}
           {version.approvedBy && (
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Approval Information</h3>
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Approval Information</h3>
               <div className="flex items-start space-x-3 p-3 bg-green-50 rounded-lg border border-green-200">
-                <CheckCircle className="h-5 w-5 text-green-600 mt-0.5" />
+                <CheckCircle className="h-4 w-4 text-green-600 mt-0.5" />
                 <div className="flex-1 grid grid-cols-2 gap-2">
                   <div>
                     <p className="text-xs text-green-600 mb-1">Approved By</p>
@@ -214,28 +215,28 @@ export const ViewVersionDetailsModal: React.FC<ViewVersionDetailsModalProps> = (
 
           {/* Component Changes Summary */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Component Changes Summary</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Component Changes Summary</h3>
             <div className="grid grid-cols-4 gap-2">
-              <div className="p-4 bg-blue-50 rounded-lg border border-blue-200 text-center">
-                <p className="text-xs text-blue-600 mb-1">Total Components</p>
-                <p className="text-2xl font-bold text-blue-900">{version.componentCount}</p>
+              <div className="rounded-lg text-center px-3 py-2 bg-white border border-gray-200">
+                <p className="text-xs text-gray-600 mb-1">Total Components</p>
+                <p className="text-xl font-semibold text-gray-900">{version.componentCount}</p>
               </div>
               {version.componentsAdded !== undefined && (
-                <div className="p-4 bg-green-50 rounded-lg border border-green-200 text-center">
-                  <p className="text-xs text-green-600 mb-1">Added</p>
-                  <p className="text-2xl font-bold text-green-900">+{version.componentsAdded}</p>
+                <div className="rounded-lg text-center px-3 py-2 bg-white border border-gray-200">
+                  <p className="text-xs text-gray-600 mb-1">Added</p>
+                  <p className="text-xl font-semibold text-gray-900">+{version.componentsAdded}</p>
                 </div>
               )}
               {version.componentsRemoved !== undefined && (
-                <div className="p-4 bg-red-50 rounded-lg border border-red-200 text-center">
-                  <p className="text-xs text-red-600 mb-1">Removed</p>
-                  <p className="text-2xl font-bold text-red-900">-{version.componentsRemoved}</p>
+                <div className="rounded-lg text-center px-3 py-2 bg-white border border-gray-200">
+                  <p className="text-xs text-gray-600 mb-1">Removed</p>
+                  <p className="text-xl font-semibold text-gray-900">-{version.componentsRemoved}</p>
                 </div>
               )}
               {version.componentsModified !== undefined && (
-                <div className="p-4 bg-orange-50 rounded-lg border border-orange-200 text-center">
-                  <p className="text-xs text-orange-600 mb-1">Modified</p>
-                  <p className="text-2xl font-bold text-orange-900">{version.componentsModified}</p>
+                <div className="rounded-lg text-center px-3 py-2 bg-white border border-gray-200">
+                  <p className="text-xs text-gray-600 mb-1">Modified</p>
+                  <p className="text-xl font-semibold text-gray-900">{version.componentsModified}</p>
                 </div>
               )}
             </div>
@@ -244,32 +245,31 @@ export const ViewVersionDetailsModal: React.FC<ViewVersionDetailsModalProps> = (
           {/* Notes */}
           {version.notes && (
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Notes</h3>
-              <div className="p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Notes</h3>
+              <div className="p-3 bg-yellow-50 rounded-lg border border-yellow-200">
                 <p className="text-sm text-gray-700 whitespace-pre-wrap">{version.notes}</p>
               </div>
             </div>
           )}
 
           {/* Footer */}
-          <div className="flex items-center justify-end space-x-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex items-center justify-end space-x-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               onClick={onClose}
-              className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Close
-            </button>
+            </Button>
             {onEdit && (
-              <button
+              <Button
                 onClick={() => {
                   onEdit(version);
                   onClose();
                 }}
-                className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors flex items-center space-x-2"
               >
-                <Edit3 className="h-4 w-4" />
+                <Edit3 />
                 <span>Edit Version</span>
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -358,23 +358,23 @@ export const EditVersionModal: React.FC<EditVersionModalProps> = ({
   if (!isOpen || !version) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-3 py-2 flex items-center justify-between">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Edit3 className="h-6 w-6" />
+            <Edit3 className="h-4 w-4" />
             <div>
-              <h2 className="text-xl font-bold">Edit Version Metadata</h2>
+              <h2 className="text-base font-semibold">Edit Version Metadata</h2>
               <p className="text-sm opacity-90">Version {version.versionNumber} - Rev {version.revisionNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 rounded p-1">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 rounded p-1">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           {/* Status Change */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -383,7 +383,7 @@ export const EditVersionModal: React.FC<EditVersionModalProps> = ({
             <select
               value={formData.status}
               onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
-              className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+              className={`w-full px-4 py-2 border rounded-lg ${
                 errors.status ? 'border-red-500' : 'border-gray-300'
               }`}
             >
@@ -404,7 +404,7 @@ export const EditVersionModal: React.FC<EditVersionModalProps> = ({
 
           {/* Effective Dates */}
           <div>
-            <h3 className="text-sm font-semibold text-gray-900 mb-3">Effective Dates</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Effective Dates</h3>
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -414,7 +414,7 @@ export const EditVersionModal: React.FC<EditVersionModalProps> = ({
                   type="date"
                   value={formData.effectiveFrom}
                   onChange={(e) => setFormData({ ...formData, effectiveFrom: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -425,7 +425,7 @@ export const EditVersionModal: React.FC<EditVersionModalProps> = ({
                   type="date"
                   value={formData.effectiveUntil}
                   onChange={(e) => setFormData({ ...formData, effectiveUntil: e.target.value })}
-                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.effectiveUntil ? 'border-red-500' : 'border-gray-300'
                   }`}
                 />
@@ -447,7 +447,7 @@ export const EditVersionModal: React.FC<EditVersionModalProps> = ({
             <textarea
               value={formData.changeReason}
               onChange={(e) => setFormData({ ...formData, changeReason: e.target.value })}
-              className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+              className={`w-full px-4 py-2 border rounded-lg ${
                 errors.changeReason ? 'border-red-500' : 'border-gray-300'
               }`}
               rows={3}
@@ -469,28 +469,27 @@ export const EditVersionModal: React.FC<EditVersionModalProps> = ({
             <textarea
               value={formData.notes}
               onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               rows={4}
               placeholder="Additional notes about this version..."
             />
           </div>
 
           {/* Footer */}
-          <div className="flex items-center justify-end space-x-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex items-center justify-end space-x-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
             >
-              <Save className="h-4 w-4" />
+              <Save />
               <span>Save Changes</span>
-            </button>
+            </Button>
           </div>
         </form>
       </div>
@@ -587,37 +586,37 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({
   if (!isOpen || !sourceVersion) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-green-600 to-emerald-600 text-white px-3 py-2 flex items-center justify-between">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
-            <Plus className="h-6 w-6" />
+            <Plus className="h-4 w-4" />
             <div>
-              <h2 className="text-xl font-bold">Create New Version</h2>
+              <h2 className="text-base font-semibold">Create New Version</h2>
               <p className="text-sm opacity-90">{sourceVersion.productName}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 rounded p-1">
-            <X className="h-5 w-5" />
+          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 rounded p-1">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           {/* Source Version Display */}
           <div>
-            <h3 className="text-sm font-semibold text-gray-900 mb-3">Source Version</h3>
-            <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Source Version</h3>
+            <div className="p-3 bg-blue-50 rounded-lg border border-blue-200">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-blue-600">Current Version</p>
-                  <p className="text-lg font-bold text-blue-900">
+                  <p className="text-base font-semibold text-blue-900">
                     Version {sourceVersion.versionNumber} - Rev {sourceVersion.revisionNumber}
                   </p>
                 </div>
                 <div className="text-right">
                   <p className="text-sm text-blue-600">Components</p>
-                  <p className="text-lg font-bold text-blue-900">{sourceVersion.componentCount}</p>
+                  <p className="text-base font-semibold text-blue-900">{sourceVersion.componentCount}</p>
                 </div>
               </div>
             </div>
@@ -625,7 +624,7 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({
 
           {/* New Version Details */}
           <div>
-            <h3 className="text-sm font-semibold text-gray-900 mb-3">New Version Details</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">New Version Details</h3>
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -635,7 +634,7 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({
                   type="text"
                   value={formData.versionNumber}
                   onChange={(e) => setFormData({ ...formData, versionNumber: e.target.value })}
-                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.versionNumber ? 'border-red-500' : 'border-gray-300'
                   }`}
                   placeholder="2.0"
@@ -656,7 +655,7 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({
                   type="text"
                   value={formData.revisionNumber}
                   onChange={(e) => setFormData({ ...formData, revisionNumber: e.target.value })}
-                  className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.revisionNumber ? 'border-red-500' : 'border-gray-300'
                   }`}
                   placeholder="A"
@@ -680,7 +679,7 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({
             <textarea
               value={formData.changeReason}
               onChange={(e) => setFormData({ ...formData, changeReason: e.target.value })}
-              className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 ${
+              className={`w-full px-4 py-2 border rounded-lg ${
                 errors.changeReason ? 'border-red-500' : 'border-gray-300'
               }`}
               rows={3}
@@ -697,7 +696,7 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({
 
           {/* Copy Options */}
           <div>
-            <h3 className="text-sm font-semibold text-gray-900 mb-3">Copy Options</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Copy Options</h3>
             <div className="space-y-3">
               <label className="flex items-start space-x-3 p-3 bg-green-50 rounded-lg border-2 border-green-200 cursor-pointer hover:bg-green-100 transition-colors">
                 <input
@@ -705,7 +704,7 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({
                   name="copyOption"
                   checked={formData.copyComponents}
                   onChange={() => setFormData({ ...formData, copyComponents: true })}
-                  className="mt-0.5 h-4 w-4 text-green-600 focus:ring-green-500"
+                  className="mt-0.5 h-4 w-4 text-green-600"
                 />
                 <div className="flex-1">
                   <div className="flex items-center space-x-2">
@@ -723,7 +722,7 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({
                   name="copyOption"
                   checked={!formData.copyComponents}
                   onChange={() => setFormData({ ...formData, copyComponents: false })}
-                  className="mt-0.5 h-4 w-4 text-gray-600 focus:ring-gray-500"
+                  className="mt-0.5 h-4 w-4 text-gray-600"
                 />
                 <div className="flex-1">
                   <div className="flex items-center space-x-2">
@@ -748,7 +747,7 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({
                 type="date"
                 value={formData.effectiveFrom}
                 onChange={(e) => setFormData({ ...formData, effectiveFrom: e.target.value })}
-                className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 ${
+                className={`w-full px-4 py-2 border rounded-lg ${
                   errors.effectiveFrom ? 'border-red-500' : 'border-gray-300'
                 }`}
                 required
@@ -767,21 +766,20 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({
           </div>
 
           {/* Footer */}
-          <div className="flex items-center justify-end space-x-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex items-center justify-end space-x-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center space-x-2"
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               <span>Create Version</span>
-            </button>
+            </Button>
           </div>
         </form>
       </div>

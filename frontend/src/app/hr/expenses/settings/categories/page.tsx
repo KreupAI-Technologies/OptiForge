@@ -1,7 +1,9 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useCallback, useEffect, useState } from 'react';
-import { List, Plus, Edit2, Trash2, X, AlertCircle } from 'lucide-react';
+import { Plus, Edit2, Trash2, X, AlertCircle } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import {
   amountOrNull,
@@ -127,28 +129,27 @@ export default function ExpenseCategoriesPage() {
         min={0}
         value={form[key] ?? ''}
         onChange={(e) => setForm({ ...form, [key]: e.target.value === '' ? null : Number(e.target.value) })}
-        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
         placeholder={hint}
       />
     </div>
   );
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="p-3 space-y-3">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <List className="h-6 w-6 text-purple-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             Expense Categories
           </h1>
           <p className="text-sm text-gray-600 mt-1">
             Claims pick one of these categories. Submitting a claim checks its cap, receipt rule and submission window.
           </p>
         </div>
-        <button onClick={openAdd} className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700">
-          <Plus className="h-4 w-4" />
+        <Button onClick={openAdd}>
+          <Plus />
           Add Category
-        </button>
+        </Button>
       </div>
 
       {loadError && (
@@ -158,33 +159,33 @@ export default function ExpenseCategoriesPage() {
         </div>
       )}
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-x-auto">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
+        <DataGrid>
+          <thead>
             <tr>
               {['Category', 'Description', 'Cap per claim', 'Receipt', 'Submit within', 'Claims', 'Status', 'Actions'].map((h) => (
-                <th key={h} className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">{h}</th>
+                <th key={h}>{h}</th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200">
+          <tbody>
             {isLoading && (
-              <tr><td colSpan={8} className="px-3 py-6 text-center text-sm text-gray-500">Loading…</td></tr>
+              <tr><td colSpan={8} className="text-center text-gray-500">Loading…</td></tr>
             )}
             {!isLoading && categories.length === 0 && !loadError && (
-              <tr><td colSpan={8} className="px-3 py-6 text-center text-sm text-gray-500">No categories yet. Claims without a configured category are not policy-checked.</td></tr>
+              <tr><td colSpan={8} className="text-center text-gray-500">No categories yet. Claims without a configured category are not policy-checked.</td></tr>
             )}
             {categories.map((c) => (
-              <tr key={c.id} className="hover:bg-gray-50">
-                <td className="px-3 py-2 text-sm font-medium text-gray-900">{c.name}</td>
-                <td className="px-3 py-2 text-sm text-gray-700 max-w-xs truncate">{c.description}</td>
-                <td className="px-3 py-2 text-sm text-gray-900">{money(c.maxAmount)}</td>
-                <td className="px-3 py-2 text-sm text-gray-700">
+              <tr key={c.id}>
+                <td className="font-medium text-gray-900">{c.name}</td>
+                <td className="text-gray-700 max-w-xs truncate">{c.description}</td>
+                <td className="text-gray-900">{money(c.maxAmount)}</td>
+                <td className="text-gray-700">
                   {!c.requiresReceipt ? 'Not needed' : amountOrNull(c.receiptThreshold) === null ? 'Always' : `Above ${money(c.receiptThreshold)}`}
                 </td>
-                <td className="px-3 py-2 text-sm text-gray-700">{c.submissionWindowDays == null ? 'No limit' : `${c.submissionWindowDays} days`}</td>
-                <td className="px-3 py-2 text-sm text-gray-700">{c.usageCount ?? 0}</td>
-                <td className="px-3 py-2">
+                <td className="text-gray-700">{c.submissionWindowDays == null ? 'No limit' : `${c.submissionWindowDays} days`}</td>
+                <td className="text-gray-700">{c.usageCount ?? 0}</td>
+                <td>
                   <button
                     onClick={() => toggleActive(c)}
                     className={`px-2 py-1 text-xs font-semibold rounded ${c.isActive ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}`}
@@ -192,36 +193,36 @@ export default function ExpenseCategoriesPage() {
                     {c.isActive ? 'Active' : 'Inactive'}
                   </button>
                 </td>
-                <td className="px-3 py-2">
+                <td>
                   <div className="flex gap-2">
-                    <button onClick={() => openEdit(c)} className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg" title="Edit">
-                      <Edit2 className="h-4 w-4" />
-                    </button>
-                    <button onClick={() => setDeleting(c)} className="p-2 text-red-600 hover:bg-red-50 rounded-lg" title="Delete">
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                    <Button variant="ghost" size="icon" onClick={() => openEdit(c)} className="h-7 w-7" title="Edit">
+                      <Edit2 />
+                    </Button>
+                    <Button variant="ghost" size="icon" onClick={() => setDeleting(c)} className="text-red-700 h-7 w-7" title="Delete">
+                      <Trash2 />
+                    </Button>
                   </div>
                 </td>
               </tr>
             ))}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
 
       {formOpen && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-lg">
-            <div className="flex items-center justify-between px-4 py-3 border-b">
-              <h2 className="text-lg font-semibold">{editing ? 'Edit Category' : 'Add Category'}</h2>
-              <button onClick={() => setFormOpen(false)} className="p-1 hover:bg-gray-100 rounded"><X className="h-5 w-5" /></button>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-w-lg">
+            <div className="flex items-center justify-between px-3 py-2 border-b">
+              <h2 className="text-base font-semibold">{editing ? 'Edit Category' : 'Add Category'}</h2>
+              <Button variant="ghost" size="icon" onClick={() => setFormOpen(false)}><X /></Button>
             </div>
-            <div className="p-4 space-y-3">
+            <div className="p-3 space-y-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Name *</label>
                 <input
                   value={form.name ?? ''}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="Travel"
                 />
               </div>
@@ -231,10 +232,10 @@ export default function ExpenseCategoriesPage() {
                   value={form.description ?? ''}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                   rows={2}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2">
                 {numberInput('maxAmount', 'Cap per claim (₹)', 'No limit')}
                 {numberInput('submissionWindowDays', 'Submit within (days of bill)', 'No limit')}
               </div>
@@ -253,26 +254,26 @@ export default function ExpenseCategoriesPage() {
               </label>
               {formError && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</div>}
             </div>
-            <div className="flex justify-end gap-2 px-4 py-3 border-t">
-              <button onClick={() => setFormOpen(false)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
-              <button onClick={save} disabled={saving} className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50">
+            <div className="flex justify-end gap-2 px-3 py-2 border-t">
+              <Button variant="outline" onClick={() => setFormOpen(false)}>Cancel</Button>
+              <Button onClick={save} disabled={saving}>
                 {saving ? 'Saving…' : 'Save'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
       )}
 
       {deleting && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-4 space-y-3">
-            <h2 className="text-lg font-semibold">Delete {deleting.name}?</h2>
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-w-md p-3 space-y-2">
+            <h2 className="text-base font-semibold">Delete {deleting.name}?</h2>
             <p className="text-sm text-gray-600">
               A category that claims already use can't be deleted; deactivate it instead.
             </p>
             <div className="flex justify-end gap-2">
-              <button onClick={() => setDeleting(null)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
-              <button onClick={confirmDelete} className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">Delete</button>
+              <Button variant="outline" onClick={() => setDeleting(null)}>Cancel</Button>
+              <Button variant="destructive" onClick={confirmDelete}>Delete</Button>
             </div>
           </div>
         </div>

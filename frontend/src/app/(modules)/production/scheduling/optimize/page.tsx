@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
@@ -11,12 +12,9 @@ import {
   TrendingDown,
   Clock,
   IndianRupee,
-  Calendar,
-  Target,
   Play,
   BarChart3,
-  Settings,
-  CheckCircle2
+  CheckCircle2,
 } from 'lucide-react';
 
 interface OptimizationScenario {
@@ -172,41 +170,41 @@ export default function ScheduleOptimizationPage() {
   };
 
   return (
-    <div className="w-full px-3 py-2">
-      {isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
-      {loadError && !isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</div>)}
-      <div className="mb-3 flex items-center justify-between">
+    <div className="p-3">
+      {isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
+      {loadError && !isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
+      <div className="mb-2 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <button onClick={() => router.back()} className="flex items-center gap-2 text-gray-600 hover:text-gray-900">
-            <ArrowLeft className="h-5 w-5" />
+            <ArrowLeft className="h-4 w-4" />
             <span>Back</span>
           </button>
           <div className="h-6 w-px bg-gray-300" />
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Schedule Optimization</h1>
-            <p className="text-sm text-gray-600">AI-powered production schedule optimization</p>
+            <h1 className="text-xl font-semibold text-gray-900">Schedule Optimization</h1>
+            <p className="text-sm text-gray-600">Production schedule optimization</p>
           </div>
         </div>
-        <button onClick={runOptimization} disabled={busy || !selected} className="flex items-center gap-2 bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 disabled:opacity-50">
-          <Play className="h-4 w-4" />
+        <Button onClick={runOptimization} disabled={busy || !selected}>
+          <Play />
           Run Optimization
-        </button>
+        </Button>
       </div>
 
       {notice && (
-        <div className="flex items-center justify-between rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="flex items-center justify-between rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <span>{notice}</span>
           <button onClick={() => setNotice(null)} className="text-blue-500 hover:text-blue-800">Dismiss</button>
         </div>
       )}
 
       {/* Scenario Selection */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
         {scenarios.map((scenario) => (
           <button
             key={scenario.id}
             onClick={() => setSelectedScenario(scenario.id)}
-            className={`p-4 rounded-lg border-2 text-left transition-all ${
+            className={`p-4 rounded-lg border-2 text-left ${
               selectedScenario === scenario.id
                 ? 'border-blue-500 bg-blue-50'
                 : 'border-gray-200 bg-white hover:border-gray-300'
@@ -230,21 +228,21 @@ export default function ScheduleOptimizationPage() {
 
       {/* Selected Scenario Details */}
       {selected && (
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex items-center gap-3 mb-2">
-          <Zap className="h-6 w-6 text-purple-600" />
+          <Zap className="h-4 w-4 text-purple-600" />
           <div>
-            <h2 className="text-xl font-bold text-gray-900">{selected.scenarioName}</h2>
+            <h2 className="text-base font-semibold text-gray-900">{selected.scenarioName}</h2>
             <p className="text-sm text-gray-600">{selected.objective}</p>
           </div>
         </div>
 
         {/* Comparison Metrics */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
           {/* Current State */}
           <div>
-            <h3 className="text-sm font-medium text-gray-700 mb-3">Current Schedule</h3>
-            <div className="space-y-3">
+            <h3 className="text-sm font-medium text-gray-700 mb-2">Current Schedule</h3>
+            <div className="space-y-2">
               <div className="flex items-center justify-between p-3 bg-gray-50 rounded">
                 <span className="text-sm text-gray-700">Total Duration</span>
                 <span className="font-semibold text-gray-900">{selected.currentMetrics.totalDuration} days</span>
@@ -270,8 +268,8 @@ export default function ScheduleOptimizationPage() {
 
           {/* Optimized State */}
           <div>
-            <h3 className="text-sm font-medium text-gray-700 mb-3">Optimized Schedule</h3>
-            <div className="space-y-3">
+            <h3 className="text-sm font-medium text-gray-700 mb-2">Optimized Schedule</h3>
+            <div className="space-y-2">
               <div className="flex items-center justify-between p-3 bg-blue-50 rounded">
                 <span className="text-sm text-gray-700">Total Duration</span>
                 <div className="flex items-center gap-2">
@@ -335,16 +333,15 @@ export default function ScheduleOptimizationPage() {
         </div>
 
         {/* Parameters */}
-        <div className="border-t pt-4">
-          <h3 className="text-sm font-medium text-gray-700 mb-3 flex items-center gap-2">
-            <Settings className="h-4 w-4" />
+        <div className="border-t pt-3">
+          <h3 className="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
             Optimization Parameters
           </h3>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
             {(selected.parameters ?? []).map((param, idx) => (
               <div key={idx} className="p-3 bg-purple-50 rounded">
                 <div className="text-xs text-purple-700 mb-1">{param.name}</div>
-                <div className="text-lg font-bold text-purple-900">{param.value}{param.unit}</div>
+                <div className="text-base font-semibold text-purple-900">{param.value}{param.unit}</div>
               </div>
             ))}
           </div>
@@ -354,18 +351,18 @@ export default function ScheduleOptimizationPage() {
 
       {/* Action Buttons */}
       <div className="flex items-center justify-end gap-3">
-        <button
+        <Button
+          variant="outline"
           onClick={() => selected && router.push(`/production/scheduling/view/${selected.id}`)}
           disabled={!selected}
-          className="flex items-center gap-2 bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 disabled:opacity-50"
         >
-          <BarChart3 className="h-4 w-4" />
+          <BarChart3 />
           View Details
-        </button>
-        <button onClick={applyOptimization} disabled={busy || !selected} className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50">
-          <CheckCircle2 className="h-4 w-4" />
+        </Button>
+        <Button onClick={applyOptimization} disabled={busy || !selected}>
+          <CheckCircle2 />
           Apply Optimization
-        </button>
+        </Button>
       </div>
     </div>
   );

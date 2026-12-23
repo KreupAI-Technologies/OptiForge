@@ -1,7 +1,8 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import React from 'react'
-import { Clock, User, AlertCircle, TrendingUp, TrendingDown } from 'lucide-react'
+import { Clock, User, AlertCircle } from 'lucide-react'
 import type { Channel } from './ChannelSelector'
 
 export interface QueueItem {
@@ -86,35 +87,35 @@ export const QueueManager: React.FC<QueueManagerProps> = ({
     <div className={`space-y-2 ${className}`}>
       {/* Stats */}
       {showStats && stats && (
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <p className="text-sm text-gray-600">Total in Queue</p>
-            <p className="text-2xl font-bold text-gray-900 mt-1">{stats.total}</p>
+            <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <p className="text-sm text-gray-600">Waiting</p>
-            <p className="text-2xl font-bold text-orange-600 mt-1">{stats.waiting}</p>
+            <p className="text-xl font-semibold text-orange-600 mt-1">{stats.waiting}</p>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <p className="text-sm text-gray-600">Assigned</p>
-            <p className="text-2xl font-bold text-blue-600 mt-1">{stats.assigned}</p>
+            <p className="text-xl font-semibold text-gray-900 mt-1">{stats.assigned}</p>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <p className="text-sm text-gray-600">Avg Wait Time</p>
-            <p className="text-2xl font-bold text-gray-900 mt-1">{formatWaitTime(stats.avgWaitTime)}</p>
+            <p className="text-xl font-semibold text-gray-900 mt-1">{formatWaitTime(stats.avgWaitTime)}</p>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <p className="text-sm text-gray-600">Longest Wait</p>
-            <p className="text-2xl font-bold text-red-600 mt-1">{formatWaitTime(stats.longestWait)}</p>
+            <p className="text-xl font-semibold text-red-600 mt-1">{formatWaitTime(stats.longestWait)}</p>
           </div>
         </div>
       )}
 
       {/* Queue List */}
       <div className="bg-white rounded-lg border border-gray-200">
-        <div className="p-4 border-b border-gray-200">
+        <div className="p-3 border-b border-gray-200">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-gray-900">Active Queue</h3>
+            <h3 className="text-sm font-semibold text-gray-900">Active Queue</h3>
             <div className="flex items-center gap-2 text-sm text-gray-600">
               <Clock className="h-4 w-4" />
               <span>Real-time</span>
@@ -124,7 +125,7 @@ export const QueueManager: React.FC<QueueManagerProps> = ({
 
         <div className="divide-y divide-gray-200">
           {items.length === 0 ? (
-            <div className="p-8 text-center">
+            <div className="p-3 text-center">
               <p className="text-gray-500">No items in queue</p>
             </div>
           ) : (
@@ -132,7 +133,7 @@ export const QueueManager: React.FC<QueueManagerProps> = ({
               <div
                 key={item.id}
                 onClick={() => onItemClick?.(item)}
-                className="p-4 hover:bg-gray-50 transition-colors cursor-pointer"
+                className="p-3 hover:bg-gray-50 transition-colors cursor-pointer"
               >
                 <div className="flex items-start gap-2">
                   {/* Wait Time Indicator */}
@@ -149,18 +150,18 @@ export const QueueManager: React.FC<QueueManagerProps> = ({
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-1">
                           <h4 className="font-semibold text-gray-900 truncate">{item.title}</h4>
-                          <span className={`px-2 py-0.5 text-xs font-semibold rounded-full border ${getPriorityColor(item.priority)}`}>
+                          <span className={`px-1.5 py-0.5 text-xs font-semibold rounded border ${getPriorityColor(item.priority)}`}>
                             {(item.priority ?? '').toUpperCase()}
                           </span>
                         </div>
                         <p className="text-sm text-gray-600">{item.customer}</p>
                       </div>
-                      <span className={`px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(item.status)}`}>
+                      <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${getStatusColor(item.status)}`}>
                         {(item.status ?? '').replace('_', ' ').toUpperCase()}
                       </span>
                     </div>
 
-                    <p className="text-sm text-gray-700 mb-3 line-clamp-2">{item.preview}</p>
+                    <p className="text-sm text-gray-700 mb-2 line-clamp-2">{item.preview}</p>
 
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2 text-xs text-gray-500">
@@ -178,15 +179,15 @@ export const QueueManager: React.FC<QueueManagerProps> = ({
 
                   {/* Actions */}
                   {item.status === 'waiting' && onAssign && (
-                    <button
+                    <Button
+                      size="sm"
                       onClick={(e) => {
                         e.stopPropagation()
                         onAssign(item.id, 'current-agent')
                       }}
-                      className="px-3 py-1.5 text-xs font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors"
                     >
                       Assign to Me
-                    </button>
+                    </Button>
                   )}
                 </div>
 

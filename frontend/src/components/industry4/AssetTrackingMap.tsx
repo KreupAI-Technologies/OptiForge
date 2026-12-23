@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useMemo, useState } from 'react';
 import {
   MapPin,
@@ -13,8 +14,6 @@ import {
   Search,
   Filter,
   ChevronRight,
-  RefreshCw,
-  AlertTriangle,
   CheckCircle,
   XCircle,
   Layers,
@@ -317,22 +316,20 @@ function AssetListItem({
   return (
     <div
       onClick={onClick}
-      className={`
-        p-3 rounded-lg cursor-pointer transition-all
-        ${isSelected
-          ? 'bg-blue-50 border-2 border-blue-500 dark:bg-blue-900/30'
-          : 'bg-gray-50 dark:bg-gray-700/50 hover:bg-gray-100 dark:hover:bg-gray-700 border-2 border-transparent'
+      className={`p-3 rounded-lg cursor-pointer ${isSelected
+          ? 'bg-blue-50 border-2 border-blue-500 '
+          : 'bg-gray-50  hover:bg-gray-100  border-2 border-transparent'
         }
       `}
     >
       <div className="flex items-center gap-3">
-        <div className={`w-10 h-10 rounded-lg ${config.bgColor} flex items-center justify-center`}>
-          <Icon className="w-5 h-5 text-white" />
+        <div className="flex-shrink-0 text-gray-600">
+          <Icon className="h-4 w-4" />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <p className="font-medium text-gray-900 dark:text-white truncate">{asset.name}</p>
-            <TrackingIcon className="w-3.5 h-3.5 text-gray-400" />
+            <p className="font-medium text-gray-900  truncate">{asset.name}</p>
+            <TrackingIcon className="w-3.5 h-3.5 text-gray-600" />
           </div>
           <div className="flex items-center gap-2 text-xs text-gray-500">
             <span>{asset.trackingId}</span>
@@ -342,9 +339,9 @@ function AssetListItem({
         </div>
         <div className="text-right">
           <p className="text-xs text-gray-500">{asset.location.zone}</p>
-          <p className="text-xs text-gray-400">{timeSince()}</p>
+          <p className="text-xs text-gray-600">{timeSince()}</p>
         </div>
-        <ChevronRight className="w-4 h-4 text-gray-400" />
+        <ChevronRight className="w-4 h-4 text-gray-600" />
       </div>
     </div>
   );
@@ -367,36 +364,37 @@ function AssetDetailPanel({
   const TrackingIcon = lookup(trackingMethodIcons, asset.trackingMethod);
 
   return (
-    <div className="absolute top-4 right-4 w-80 bg-white dark:bg-gray-800 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden z-10">
-      <div className={`px-4 py-3 ${config.bgColor}`}>
+    <div className="absolute top-4 right-4 w-80 bg-white  rounded-lg shadow-xl border border-gray-200  overflow-hidden z-10">
+      <div className={`px-3 py-2 ${config.bgColor}`}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Icon className="w-6 h-6 text-white" />
+            <Icon className="w-4 h-4 text-gray-900" />
             <div>
-              <h3 className="font-semibold text-white">{asset.name}</h3>
+              <h3 className="font-semibold text-gray-900">{asset.name}</h3>
               <p className="text-xs text-white/80">{config.label}</p>
             </div>
           </div>
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={onClose}
-            className="p-1 hover:bg-white/20 rounded transition-colors"
           >
-            <XCircle className="w-5 h-5 text-white" />
-          </button>
+            <XCircle />
+          </Button>
         </div>
       </div>
 
-      <div className="p-4 space-y-2">
+      <div className="p-3 space-y-2">
         {/* Tracking Info */}
-        <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+        <div className="flex items-center justify-between p-3 bg-gray-50  rounded-lg">
           <div className="flex items-center gap-2">
-            <TrackingIcon className="w-5 h-5 text-gray-400" />
+            <TrackingIcon className="w-4 h-4 text-gray-600" />
             <div>
               <p className="text-xs text-gray-500">Tracking ID</p>
-              <p className="text-sm font-mono font-medium text-gray-900 dark:text-white">{asset.trackingId}</p>
+              <p className="text-sm font-mono font-medium text-gray-900 ">{asset.trackingId}</p>
             </div>
           </div>
-          <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${status.color} bg-gray-100 dark:bg-gray-600`}>
+          <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${status.color} bg-gray-100`}>
             {status.label}
           </span>
         </div>
@@ -407,7 +405,7 @@ function AssetDetailPanel({
             <MapPin className="w-3.5 h-3.5" />
             Current Location
           </p>
-          <p className="font-medium text-gray-900 dark:text-white">{asset.location.zone}</p>
+          <p className="font-medium text-gray-900 ">{asset.location.zone}</p>
           {asset.location.coordinates && (
             <p className="text-xs text-gray-500">Coordinates: ({asset.location.coordinates.x}, {asset.location.coordinates.y})</p>
           )}
@@ -420,7 +418,7 @@ function AssetDetailPanel({
               <Navigation className="w-3.5 h-3.5" />
               Destination
             </p>
-            <p className="font-medium text-gray-900 dark:text-white">{asset.destination}</p>
+            <p className="font-medium text-gray-900 ">{asset.destination}</p>
           </div>
         )}
 
@@ -434,7 +432,7 @@ function AssetDetailPanel({
             {asset.quantity && (
               <div className="text-right">
                 <p className="text-xs text-gray-500">Quantity</p>
-                <p className="font-medium text-gray-900 dark:text-white">
+                <p className="font-medium text-gray-900 ">
                   {asset.quantity} {asset.unit || 'units'}
                 </p>
               </div>
@@ -452,10 +450,10 @@ function AssetDetailPanel({
             {asset.history.slice(-5).reverse().map((point, index) => (
               <div
                 key={index}
-                className="flex items-center justify-between text-xs p-2 bg-gray-50 dark:bg-gray-700/50 rounded"
+                className="flex items-center justify-between text-xs p-2 bg-gray-50  rounded"
               >
-                <span className="text-gray-700 dark:text-gray-300">{point.zone}</span>
-                <span className="text-gray-400">
+                <span className="text-gray-700 ">{point.zone}</span>
+                <span className="text-gray-600">
                   {point.timestamp.toLocaleTimeString()}
                 </span>
               </div>
@@ -464,7 +462,7 @@ function AssetDetailPanel({
         </div>
 
         {/* Last Update */}
-        <div className="pt-3 border-t border-gray-200 dark:border-gray-700 flex items-center justify-between text-xs text-gray-500">
+        <div className="pt-3 border-t border-gray-200  flex items-center justify-between text-xs text-gray-500">
           <span className="flex items-center gap-1">
             <Clock className="w-3.5 h-3.5" />
             Last updated
@@ -476,7 +474,7 @@ function AssetDetailPanel({
   );
 }
 
-const ZONE_COLOURS = ['#3b82f6', '#8b5cf6', '#f97316', '#22c55e', '#eab308', '#06b6d4', '#ef4444', '#6b7280'];
+const ZONE_COLOURS = ['var(--chart-1)', 'var(--chart-3)', 'var(--chart-2)', 'var(--chart-4)', 'var(--chart-2)', 'var(--chart-7)', 'var(--chart-6)', 'var(--chart-5)'];
 
 /**
  * Schematic layout: one rectangle per zone the trackers report, assets
@@ -558,22 +556,19 @@ export function AssetTrackingMap({
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+    <div className="bg-white  rounded-lg border border-gray-200  overflow-hidden">
       {/* Header */}
-      <div className="px-3 py-2 bg-gradient-to-r from-cyan-600 to-blue-600 text-white">
+      <div className="px-3 py-2 bg-white border-b border-gray-200 text-gray-900">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-              <MapPin className="w-6 h-6" />
-            </div>
             <div>
-              <h2 className="text-lg font-semibold">Asset Tracking Map</h2>
-              <p className="text-sm text-cyan-100">{assets.length} assets tracked · positions by reported zone</p>
+              <h2 className="text-base font-semibold">Asset Tracking Map</h2>
+              <p className="text-sm text-gray-600">{assets.length} assets tracked · positions by reported zone</p>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 bg-white/10 rounded-lg px-3 py-1.5">
+            <div className="flex items-center gap-2 bg-gray-100 rounded-lg px-3 py-1.5">
               <Wifi className="w-4 h-4" />
               <span className="text-sm">{zones.length} zone{zones.length === 1 ? '' : 's'}</span>
             </div>
@@ -582,27 +577,27 @@ export function AssetTrackingMap({
       </div>
 
       {/* Toolbar */}
-      <div className="px-4 py-3 bg-gray-50 dark:bg-gray-700/50 border-b border-gray-200 dark:border-gray-700">
+      <div className="px-3 py-2 bg-gray-50  border-b border-gray-200 ">
         <div className="flex flex-wrap items-center gap-2">
           {/* Search */}
           <div className="relative flex-1 min-w-[200px]">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600" />
             <input
               type="text"
               placeholder="Search by name or tracking ID..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-sm"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
           {/* Type Filter */}
           <div className="flex items-center gap-2">
-            <Filter className="w-4 h-4 text-gray-400" />
+            <Filter className="w-4 h-4 text-gray-600" />
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value as AssetType | 'all')}
-              className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-sm"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Types</option>
               {(Object.keys(assetTypeConfig) as AssetType[]).map(type => (
@@ -616,8 +611,8 @@ export function AssetTrackingMap({
             onClick={() => setShowTrails(!showTrails)}
             className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${
               showTrails
-                ? 'bg-blue-100 text-blue-600 dark:bg-blue-900/30'
-                : 'bg-gray-200 text-gray-600 dark:bg-gray-600 dark:text-gray-300'
+                ? 'bg-blue-100 text-blue-600 '
+                : 'bg-gray-200 text-gray-600  '
             }`}
           >
             <Layers className="w-4 h-4" />
@@ -628,7 +623,7 @@ export function AssetTrackingMap({
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-0">
         {/* Map View */}
-        <div className="lg:col-span-3 relative h-[500px] bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-900 dark:to-gray-800">
+        <div className="lg:col-span-3 relative h-[500px] bg-white border border-gray-200">
           {assets.length === 0 && (
             <div className="absolute inset-0 z-10 flex items-center justify-center text-sm text-gray-500 dark:text-gray-400">
               No asset trackers registered yet.
@@ -675,9 +670,9 @@ export function AssetTrackingMap({
         </div>
 
         {/* Asset List */}
-        <div className="border-l border-gray-200 dark:border-gray-700 overflow-hidden">
-          <div className="px-4 py-3 bg-gray-50 dark:bg-gray-700/50 border-b border-gray-200 dark:border-gray-700">
-            <h3 className="font-medium text-gray-900 dark:text-white">
+        <div className="border-l border-gray-200  overflow-hidden">
+          <div className="px-3 py-2 bg-gray-50  border-b border-gray-200 ">
+            <h3 className="font-medium text-gray-900 ">
               Tracked Assets ({filteredAssets.length})
             </h3>
           </div>
@@ -691,8 +686,8 @@ export function AssetTrackingMap({
               />
             ))}
             {filteredAssets.length === 0 && (
-              <div className="text-center py-8 text-gray-500">
-                <Package className="w-10 h-10 mb-2 text-gray-300" />
+              <div className="text-center py-3 text-gray-500">
+                <Package className="w-4 h-4 mb-2 text-gray-700" />
                 <p className="text-sm">No assets match your filter</p>
               </div>
             )}
@@ -701,12 +696,12 @@ export function AssetTrackingMap({
       </div>
 
       {/* Legend */}
-      <div className="px-3 py-2 bg-gray-50 dark:bg-gray-700/50 border-t border-gray-200 dark:border-gray-700">
+      <div className="px-3 py-2 bg-gray-50  border-t border-gray-200 ">
         <div className="flex flex-wrap items-center justify-center gap-3 text-sm">
           {(Object.entries(assetTypeConfig) as [AssetType, typeof assetTypeConfig.material][]).map(([type, config]) => (
             <div key={type} className="flex items-center gap-2">
               <div className={`w-4 h-4 rounded-full ${config.bgColor}`} />
-              <span className="text-gray-600 dark:text-gray-400">{config.label}</span>
+              <span className="text-gray-600 ">{config.label}</span>
             </div>
           ))}
         </div>

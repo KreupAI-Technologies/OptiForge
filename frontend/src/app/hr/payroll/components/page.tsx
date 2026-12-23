@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useMemo, useEffect } from 'react';
 import { DollarSign, Plus, Search, Filter, Edit, Trash2, AlertCircle } from 'lucide-react';
 import DataTable from '@/components/DataTable';
@@ -144,14 +145,14 @@ export default function ComponentsPage() {
     },
     { key: 'type', label: 'Type', sortable: true,
       render: (v: string) => (
-        <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getTypeColor(v)}`}>
+        <span className={`px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded ${getTypeColor(v)}`}>
           {v.charAt(0).toUpperCase() + v.slice(1)}
         </span>
       )
     },
     { key: 'category', label: 'Category', sortable: true,
       render: (v: string) => (
-        <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getCategoryColor(v)}`}>
+        <span className={`px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded ${getCategoryColor(v)}`}>
           {v.charAt(0).toUpperCase() + v.slice(1)}
         </span>
       )
@@ -186,105 +187,107 @@ export default function ComponentsPage() {
     { key: 'id', label: 'Actions', sortable: false,
       render: (_: any, row: SalaryComponent) => (
         <div className="flex gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => handleEdit(row)}
-            className="p-2 text-blue-600 hover:bg-blue-50 rounded transition-colors"
             title="Edit Component"
           >
-            <Edit className="h-4 w-4" />
-          </button>
-          <button
+            <Edit />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => handleDelete(row.id)}
-            className="p-2 text-red-600 hover:bg-red-50 rounded transition-colors"
+            className="text-red-700"
             title="Delete Component"
           >
-            <Trash2 className="h-4 w-4" />
-          </button>
+            <Trash2 />
+          </Button>
         </div>
       )
     }
   ];
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <DollarSign className="h-8 w-8 text-yellow-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Salary Components Master
         </h1>
         <p className="text-gray-600 mt-2">Configure salary components for payroll processing</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading salary components…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {saveError && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {saveError}
         </div>
       )}
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Components</p>
-              <p className="text-2xl font-bold text-blue-600">{stats.total}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.total}</p>
             </div>
-            <DollarSign className="h-10 w-10 text-blue-400" />
+            <DollarSign className="h-5 w-5 text-blue-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-green-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Earnings</p>
-              <p className="text-2xl font-bold text-green-600">{stats.earnings}</p>
+              <p className="text-xl font-semibold text-green-600">{stats.earnings}</p>
             </div>
-            <DollarSign className="h-10 w-10 text-green-400" />
+            <DollarSign className="h-5 w-5 text-green-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-red-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Deductions</p>
-              <p className="text-2xl font-bold text-red-600">{stats.deductions}</p>
+              <p className="text-xl font-semibold text-red-600">{stats.deductions}</p>
             </div>
-            <DollarSign className="h-10 w-10 text-red-400" />
+            <DollarSign className="h-5 w-5 text-red-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-orange-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Statutory</p>
-              <p className="text-2xl font-bold text-orange-600">{stats.statutory}</p>
+              <p className="text-xl font-semibold text-orange-600">{stats.statutory}</p>
             </div>
-            <DollarSign className="h-10 w-10 text-orange-400" />
+            <DollarSign className="h-5 w-5 text-orange-400" />
           </div>
         </div>
       </div>
 
       {/* Action Bar */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
             <input
               type="text"
               placeholder="Search components..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <button
@@ -296,23 +299,22 @@ export default function ComponentsPage() {
             <Filter className="h-4 w-4" />
             Filters
           </button>
-          <button
+          <Button
             onClick={handleAdd}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
           >
-            <Plus className="h-4 w-4" />
+            <Plus />
             Add Component
-          </button>
+          </Button>
         </div>
 
         {showFilters && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-4 pt-4 border-t">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3 pt-3 border-t">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Type</label>
               <select
                 value={selectedType}
                 onChange={(e) => setSelectedType(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Types</option>
                 <option value="earning">Earnings</option>
@@ -324,7 +326,7 @@ export default function ComponentsPage() {
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Categories</option>
                 <option value="fixed">Fixed</option>
@@ -337,22 +339,11 @@ export default function ComponentsPage() {
       </div>
 
       {/* Components Table */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="px-3 py-2 border-b border-gray-200 bg-gray-50">
-          <h3 className="text-lg font-semibold text-gray-900">Salary Components</h3>
+          <h3 className="text-sm font-semibold text-gray-900">Salary Components</h3>
         </div>
         <DataTable data={filteredData} columns={columns} />
-      </div>
-
-      {/* Info Box */}
-      <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-blue-900 mb-2">Component Types</h3>
-        <ul className="text-sm text-blue-800 space-y-1">
-          <li>• <strong>Fixed:</strong> Standard components with consistent values (Basic, HRA, DA)</li>
-          <li>• <strong>Variable:</strong> Components that vary each month (Bonus, OT, Incentives)</li>
-          <li>• <strong>Statutory:</strong> Mandatory deductions as per law (PF, ESI, PT, TDS)</li>
-          <li>• <strong>Calculation Types:</strong> Flat (fixed amount), Percentage (% of base), Formula (custom calculation)</li>
-        </ul>
       </div>
 
       {/* Add/Edit Modal */}
@@ -406,20 +397,20 @@ function ComponentModal({
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
         {/* Modal Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-3 rounded-t-lg">
-          <h2 className="text-2xl font-bold">
+        <div className="sticky top-0 p-3 rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
+          <h2 className="text-base font-semibold">
             {component ? 'Edit' : 'Add New'} Salary Component
           </h2>
-          <p className="text-blue-100 mt-1">
+          <p className="text-gray-600 mt-1">
             {component ? `Editing: ${component.name}` : 'Create a new salary component'}
           </p>
         </div>
 
         {/* Modal Content */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-3">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           {/* Component Code and Name */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
             <div>
@@ -430,7 +421,7 @@ function ComponentModal({
                 type="text"
                 value={formData.code}
                 onChange={(e) => handleChange('code', e.target.value.toUpperCase())}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="e.g., BASIC, HRA"
                 required
                 maxLength={10}
@@ -444,7 +435,7 @@ function ComponentModal({
                 type="text"
                 value={formData.name}
                 onChange={(e) => handleChange('name', e.target.value)}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 placeholder="e.g., Basic Salary"
                 required
               />
@@ -460,7 +451,7 @@ function ComponentModal({
               <select
                 value={formData.type}
                 onChange={(e) => handleChange('type', e.target.value)}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 required
               >
                 <option value="earning">Earning</option>
@@ -474,7 +465,7 @@ function ComponentModal({
               <select
                 value={formData.category}
                 onChange={(e) => handleChange('category', e.target.value)}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 required
               >
                 <option value="fixed">Fixed</option>
@@ -489,7 +480,7 @@ function ComponentModal({
               <select
                 value={formData.calculationType}
                 onChange={(e) => handleChange('calculationType', e.target.value)}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 required
               >
                 <option value="flat">Flat Amount</option>
@@ -507,7 +498,7 @@ function ComponentModal({
                   type="checkbox"
                   checked={formData.taxable}
                   onChange={(e) => handleChange('taxable', e.target.checked)}
-                  className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  className="w-5 h-5 text-blue-600 border-gray-300 rounded"
                 />
                 <span className="text-sm font-medium text-gray-700">Taxable</span>
               </label>
@@ -516,7 +507,7 @@ function ComponentModal({
                   type="checkbox"
                   checked={formData.pfApplicable}
                   onChange={(e) => handleChange('pfApplicable', e.target.checked)}
-                  className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  className="w-5 h-5 text-blue-600 border-gray-300 rounded"
                 />
                 <span className="text-sm font-medium text-gray-700">PF Applicable</span>
               </label>
@@ -527,7 +518,7 @@ function ComponentModal({
                   type="checkbox"
                   checked={formData.esiApplicable}
                   onChange={(e) => handleChange('esiApplicable', e.target.checked)}
-                  className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  className="w-5 h-5 text-blue-600 border-gray-300 rounded"
                 />
                 <span className="text-sm font-medium text-gray-700">ESI Applicable</span>
               </label>
@@ -544,7 +535,7 @@ function ComponentModal({
                 type="number"
                 value={formData.displayOrder}
                 onChange={(e) => handleChange('displayOrder', parseInt(e.target.value))}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 min="1"
                 required
               />
@@ -556,7 +547,7 @@ function ComponentModal({
               <select
                 value={formData.status}
                 onChange={(e) => handleChange('status', e.target.value)}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 required
               >
                 <option value="active">Active</option>
@@ -566,20 +557,20 @@ function ComponentModal({
           </div>
 
           {/* Action Buttons */}
-          <div className="flex items-center gap-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex items-center gap-3 pt-3 border-t border-gray-200">
+            <Button
               type="submit"
-              className="flex-1 px-4 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium transition-colors"
+              className="flex-1"
             >
               {component ? 'Update' : 'Create'} Component
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 font-medium transition-colors"
             >
               Cancel
-            </button>
+            </Button>
           </div>
         </form>
       </div>

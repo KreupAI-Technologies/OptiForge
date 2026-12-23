@@ -1,9 +1,11 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { cn } from '@/lib/utils';
 import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import Link from 'next/link';
@@ -102,7 +104,7 @@ export default function PurchaseOrderDetailPage() {
     if (loading) {
         return (
             <div className="w-full p-3">
-                <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+                <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
                     <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
                     Loading purchase order…
                 </div>
@@ -117,7 +119,7 @@ export default function PurchaseOrderDetailPage() {
                     <ArrowLeft className="mr-2 h-4 w-4" />
                     Back
                 </Button>
-                <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                     <AlertCircle className="h-4 w-4" />
                     {loadError ?? 'Purchase order not found.'}
                 </div>
@@ -141,16 +143,16 @@ export default function PurchaseOrderDetailPage() {
     const receivable = ['Approved', 'Sent to Vendor', 'Partially Received'].includes(order.status);
 
     return (
-        <div className="w-full p-3">
+        <div className="p-3">
             {/* Header */}
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between mb-2">
                 <div>
                     <Button variant="ghost" onClick={() => router.back()} className="mb-2">
                         <ArrowLeft className="mr-2 h-4 w-4" />
                         Back
                     </Button>
                     <div className="flex items-center gap-3">
-                        <h1 className="text-3xl font-bold">Purchase Order {order.poNumber}</h1>
+                        <h1 className="text-xl font-semibold">Purchase Order {order.poNumber}</h1>
                         <Badge className={statusColor}>{order.status}</Badge>
                     </div>
                     <p className="text-gray-600 mt-1">
@@ -163,7 +165,7 @@ export default function PurchaseOrderDetailPage() {
                         <Button
                             onClick={handleSubmitForApproval}
                             disabled={busyAction !== null}
-                            className="bg-green-600 hover:bg-green-700"
+                            
                         >
                             {busyAction === 'submit' ? 'Submitting…' : order.status === 'Draft' ? 'Submit for Approval' : 'Resubmit'}
                         </Button>
@@ -173,7 +175,7 @@ export default function PurchaseOrderDetailPage() {
                             <Button
                                 onClick={handleApprove}
                                 disabled={busyAction !== null}
-                                className="bg-green-600 hover:bg-green-700"
+                                
                             >
                                 {busyAction === 'approve' ? 'Approving…' : 'Approve'}
                             </Button>
@@ -199,17 +201,17 @@ export default function PurchaseOrderDetailPage() {
                     </Button>
                     <a
                         href={emailHref()}
-                        className="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium hover:bg-gray-50"
+                        className={buttonVariants({ variant: 'outline' })}
                     >
-                        <Mail className="mr-2 h-4 w-4" />
+                        <Mail />
                         Email Vendor
                     </a>
                     {receivable && (
                         <Link
                             href="/procurement/grn/add"
-                            className="inline-flex items-center rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+                            className={buttonVariants({ variant: 'outline' })}
                         >
-                            <Truck className="mr-2 h-4 w-4" />
+                            <Truck />
                             Receive Goods
                         </Link>
                     )}
@@ -217,36 +219,36 @@ export default function PurchaseOrderDetailPage() {
             </div>
 
             {actionError && (
-                <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                     <XCircle className="h-4 w-4" />
                     {actionError}
                 </div>
             )}
             {successMessage && (
-                <div className="mb-3 flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+                <div className="mb-2 flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">
                     <CheckCircle className="h-4 w-4" />
                     {successMessage}
                 </div>
             )}
 
             {order.infoRequested && order.infoRequestMessage && (
-                <div className="mb-3 rounded-lg border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm text-yellow-800">
+                <div className="mb-2 rounded-lg border border-yellow-200 bg-yellow-50 px-3 py-2 text-sm text-yellow-800">
                     The approver asked: {order.infoRequestMessage}. Update the order if needed and resubmit it.
                 </div>
             )}
             {order.status === 'Rejected' && order.rejectionReason && (
-                <div className="mb-3 rounded-lg border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-800">
+                <div className="mb-2 rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-sm text-orange-800">
                     Rejected: {order.rejectionReason}. Edit the order (it reopens as a draft) or resubmit it.
                 </div>
             )}
             {order.status === 'Cancelled' && order.cancellationReason && (
-                <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                     Cancelled: {order.cancellationReason}
                 </div>
             )}
 
             {/* Order Content */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
                 {/* Main Order Details */}
                 <div className="lg:col-span-2">
                     <Tabs defaultValue="details">
@@ -261,7 +263,7 @@ export default function PurchaseOrderDetailPage() {
                                 </CardHeader>
                                 <CardContent>
                                     {/* Vendor Info */}
-                                    <div className="mb-3 pb-6 border-b">
+                                    <div className="mb-2 pb-3 border-b">
                                         {order.prReference && (
                                             <p className="mb-2 text-sm text-gray-600">
                                                 Raised from requisition{' '}
@@ -282,26 +284,26 @@ export default function PurchaseOrderDetailPage() {
                                     </div>
 
                                     {/* Line Items */}
-                                    <table className="w-full mb-3">
-                                        <thead className="bg-gray-50">
+                                    <DataGrid className="mb-3">
+                                        <thead>
                                             <tr>
-                                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Description</th>
-                                                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500">Qty</th>
-                                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Rate</th>
-                                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Amount</th>
+                                                <th>Description</th>
+                                                <th className="text-center">Qty</th>
+                                                <th className="text-right">Rate</th>
+                                                <th className="text-right">Amount</th>
                                             </tr>
                                         </thead>
-                                        <tbody className="divide-y">
+                                        <tbody>
                                             {(order.items ?? []).map((item, idx) => (
                                                 <tr key={item.id || idx}>
-                                                    <td className="px-4 py-3 text-sm">{item.itemName || item.description}</td>
-                                                    <td className="px-4 py-3 text-center text-sm">{item.quantity}</td>
-                                                    <td className="px-4 py-3 text-right text-sm">₹{(item.unitPrice ?? 0).toLocaleString()}</td>
-                                                    <td className="px-4 py-3 text-right text-sm font-semibold">₹{(item.totalAmount ?? 0).toLocaleString()}</td>
+                                                    <td>{item.itemName || item.description}</td>
+                                                    <td className="text-center">{item.quantity}</td>
+                                                    <td className="text-right">₹{(item.unitPrice ?? 0).toLocaleString()}</td>
+                                                    <td className="text-right font-semibold">₹{(item.totalAmount ?? 0).toLocaleString()}</td>
                                                 </tr>
                                             ))}
                                         </tbody>
-                                    </table>
+                                    </DataGrid>
 
                                     {/* Totals */}
                                     <div className="flex justify-end">
@@ -314,9 +316,9 @@ export default function PurchaseOrderDetailPage() {
                                                 <span className="text-gray-600">Tax:</span>
                                                 <span className="font-semibold">₹{(order.taxAmount ?? 0).toLocaleString()}</span>
                                             </div>
-                                            <div className="flex justify-between py-3 border-t-2 border-gray-300">
-                                                <span className="text-lg font-bold">Total:</span>
-                                                <span className="text-lg font-bold text-blue-600">₹{(order.totalAmount ?? 0).toLocaleString()}</span>
+                                            <div className="flex justify-between py-2 border-t-2 border-gray-300">
+                                                <span className="text-base font-semibold">Total:</span>
+                                                <span className="text-base font-semibold text-blue-600">₹{(order.totalAmount ?? 0).toLocaleString()}</span>
                                             </div>
                                         </div>
                                     </div>
@@ -327,7 +329,7 @@ export default function PurchaseOrderDetailPage() {
                 </div>
 
                 {/* Sidebar */}
-                <div className="space-y-3">
+                <div className="space-y-2">
                     {/* Status Cards */}
                     <Card>
                         <CardHeader>
@@ -335,7 +337,7 @@ export default function PurchaseOrderDetailPage() {
                         </CardHeader>
                         <CardContent>
                             <div className="flex items-center gap-2 mb-2">
-                                <Truck className="h-5 w-5 text-orange-600" />
+                                <Truck className="h-4 w-4 text-orange-600" />
                                 <span className="font-semibold text-orange-600">{order.status}</span>
                             </div>
                             <div className="text-sm text-gray-600">
@@ -350,13 +352,13 @@ export default function PurchaseOrderDetailPage() {
                         </CardHeader>
                         <CardContent>
                             <div className="flex items-center gap-2 mb-2">
-                                <CheckCircle className="h-5 w-5 text-gray-400" />
+                                <CheckCircle className="h-4 w-4 text-gray-400" />
                                 <span className="font-semibold text-gray-600">{order.paymentTerms}</span>
                             </div>
                             {['Partially Received', 'Fully Received', 'Sent to Vendor', 'Closed'].includes(order.status) && (
                                 <Link
                                     href="/procurement/invoices"
-                                    className="block w-full rounded-md border border-gray-300 px-3 py-2 text-center text-sm hover:bg-gray-50"
+                                    className={cn(buttonVariants({ variant: 'outline' }), 'block w-full')}
                                 >
                                     Record Bill
                                 </Link>
@@ -407,7 +409,7 @@ export default function PurchaseOrderDetailPage() {
                             {receivable && (
                                 <Link
                                     href="/procurement/grn/add"
-                                    className="block w-full rounded-md border border-gray-300 px-3 py-2 text-center text-sm hover:bg-gray-50"
+                                    className={cn(buttonVariants({ variant: 'outline' }), 'block w-full')}
                                 >
                                     Create GRN
                                 </Link>
@@ -450,12 +452,12 @@ export default function PurchaseOrderDetailPage() {
 
             {/* Cancel Purchase Order Modal */}
             {showCancelModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-                    <div className="bg-white rounded-xl shadow-xl w-full max-w-md">
-                        <div className="px-6 py-4 border-b">
-                            <h2 className="text-lg font-semibold">Cancel Purchase Order</h2>
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+                    <div className="bg-white rounded-lg w-full max-w-md">
+                        <div className="px-3 py-3 border-b">
+                            <h2 className="text-base font-semibold">Cancel Purchase Order</h2>
                         </div>
-                        <div className="px-6 py-4">
+                        <div className="px-3 py-3">
                             <label htmlFor="cancel-reason" className="block text-sm font-medium text-gray-700 mb-1">
                                 Reason (optional)
                             </label>
@@ -464,11 +466,11 @@ export default function PurchaseOrderDetailPage() {
                                 value={cancelReason}
                                 onChange={(e) => setCancelReason(e.target.value)}
                                 rows={4}
-                                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                                 placeholder="Reason for cancelling this purchase order…"
                             />
                         </div>
-                        <div className="px-6 py-4 border-t flex justify-end gap-2">
+                        <div className="px-3 py-3 border-t flex justify-end gap-2">
                             <Button
                                 variant="outline"
                                 onClick={() => setShowCancelModal(false)}
@@ -479,7 +481,7 @@ export default function PurchaseOrderDetailPage() {
                             <Button
                                 onClick={confirmCancel}
                                 disabled={busyAction === 'cancel'}
-                                className="bg-red-600 hover:bg-red-700 text-white"
+                                
                             >
                                 {busyAction === 'cancel' && (
                                     <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-white/50 border-t-white" />

@@ -1,24 +1,11 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { exportToCsv } from '@/lib/export'
 import { costEstimateService } from '@/services/estimation-cost-estimate.service'
-import {
-  CheckCircle2,
-  Eye,
-  FileText,
-  TrendingUp,
-  ExternalLink,
-  ArrowLeft,
-  Search,
-  Filter,
-  Download,
-  User,
-  DollarSign,
-  Calendar,
-  Award
-} from 'lucide-react'
+import { CheckCircle2, Eye, FileText, TrendingUp, ExternalLink, Search, Filter, DollarSign, Calendar } from 'lucide-react';
 
 interface ConvertedEstimate {
   id: string
@@ -120,9 +107,6 @@ export default function EstimateWorkflowConvertedPage() {
     }
   }
 
-  const handleExport = () => {
-    exportToCsv('converted-estimates', filteredEstimates)
-  }
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -164,9 +148,9 @@ export default function EstimateWorkflowConvertedPage() {
   const conversionRate = totalEstimatedValue > 0 ? ((totalOrderValue - totalEstimatedValue) / totalEstimatedValue) * 100 : 0
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {/* Action Buttons */}
-      <div className="mb-3 flex justify-end">
+      <div className="mb-2 flex justify-end">
         <div className="flex items-center gap-3">
           <button
             onClick={() => setShowFilters((v) => !v)}
@@ -179,23 +163,16 @@ export default function EstimateWorkflowConvertedPage() {
             <Filter className="h-4 w-4" />
             Filter
           </button>
-          <button
-            onClick={handleExport}
-            className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2"
-          >
-            <Download className="h-4 w-4" />
-            Export
-          </button>
         </div>
       </div>
 
       {showFilters && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-white px-4 py-3 flex items-center gap-3">
+        <div className="mb-3 rounded-lg border border-gray-200 bg-white px-3 py-2 flex items-center gap-3">
           <label className="text-sm font-medium text-gray-700">Status</label>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All</option>
             <option value="order-confirmed">Order Confirmed</option>
@@ -207,127 +184,127 @@ export default function EstimateWorkflowConvertedPage() {
       )}
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-5 border border-green-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Converted Orders</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{totalConverted}</p>
-              <p className="text-xs text-green-700 mt-1">This month</p>
+              <p className="text-sm font-medium text-gray-600">Converted Orders</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{totalConverted}</p>
+              <p className="text-xs text-gray-600 mt-1">This month</p>
             </div>
-            <CheckCircle2 className="h-10 w-10 text-green-600" />
+            <CheckCircle2 className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Order Value</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">₹{(totalOrderValue / 10000000).toFixed(2)}Cr</p>
-              <p className="text-xs text-blue-700 mt-1">Total revenue</p>
+              <p className="text-sm font-medium text-gray-600">Order Value</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">₹{(totalOrderValue / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xs text-gray-600 mt-1">Total revenue</p>
             </div>
-            <DollarSign className="h-10 w-10 text-blue-600" />
+            <DollarSign className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-5 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Value Uplift</p>
-              <p className={`text-2xl font-bold mt-1 ${getVarianceColor(conversionRate)}`}>
+              <p className="text-sm font-medium text-gray-600">Value Uplift</p>
+              <p className={`text-xl font-semibold mt-1 ${getVarianceColor(conversionRate)}`}>
                 {conversionRate > 0 ? '+' : ''}{conversionRate.toFixed(1)}%
               </p>
-              <p className="text-xs text-purple-700 mt-1">vs estimates</p>
+              <p className="text-xs text-gray-600 mt-1">vs estimates</p>
             </div>
-            <TrendingUp className="h-10 w-10 text-purple-600" />
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-5 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Avg Conversion Time</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">{avgConversionTime.toFixed(0)}</p>
-              <p className="text-xs text-orange-700 mt-1">days</p>
+              <p className="text-sm font-medium text-gray-600">Avg Conversion Time</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{avgConversionTime.toFixed(0)}</p>
+              <p className="text-xs text-gray-600 mt-1">days</p>
             </div>
-            <Calendar className="h-10 w-10 text-orange-600" />
+            <Calendar className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Converted Estimates Table */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-        <div className="p-6 border-b border-gray-200">
+      <div className="bg-white rounded-lg border border-gray-200">
+        <div className="p-3 border-b border-gray-200">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-gray-900">Converted Estimates</h2>
+            <h2 className="text-base font-semibold text-gray-900">Converted Estimates</h2>
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search orders..."
-                className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Estimate → Order</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Customer</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Estimate Value</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Order Value</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Variance</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Conversion</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                <th>Estimate → Order</th>
+                <th>Customer</th>
+                <th>Estimate Value</th>
+                <th>Order Value</th>
+                <th>Variance</th>
+                <th>Conversion</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={8} className="px-3 py-8 text-center text-sm text-gray-500">
+                  <td colSpan={8} className="text-center text-gray-500">
                     Loading converted estimates...
                   </td>
                 </tr>
               ) : filteredEstimates.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-3 py-8 text-center text-sm text-gray-500">
+                  <td colSpan={8} className="text-center text-gray-500">
                     No converted estimates found.
                   </td>
                 </tr>
               ) : (
                 filteredEstimates.map((estimate) => (
-                <tr key={estimate.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+                <tr key={estimate.id}>
+                  <td>
                     <div>
                       <div className="flex items-center gap-2">
-                        <p className="font-medium text-blue-600 text-sm">{estimate.estimateNumber}</p>
+                        <p className="font-medium text-blue-600">{estimate.estimateNumber}</p>
                         <span className="text-gray-400">→</span>
-                        <p className="font-medium text-green-600 text-sm">{estimate.orderNumber}</p>
+                        <p className="font-medium text-green-600">{estimate.orderNumber}</p>
                       </div>
-                      <p className="text-sm text-gray-900 mt-1">{estimate.projectName}</p>
+                      <p className="text-gray-900 mt-1">{estimate.projectName}</p>
                       <p className="text-xs text-gray-600 mt-1">{estimate.category} • {estimate.items} items</p>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div>
-                      <p className="text-sm font-medium text-gray-900">{estimate.customerName}</p>
+                      <p className="font-medium text-gray-900">{estimate.customerName}</p>
                       <p className="text-xs text-gray-600 mt-1">{estimate.contactPerson}</p>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm font-medium text-gray-600">₹{((Number(estimate.estimatedValue) || 0) / 100000).toFixed(2)}L</p>
+                  <td>
+                    <p className="font-medium text-gray-600">₹{((Number(estimate.estimatedValue) || 0) / 100000).toFixed(2)}L</p>
                   </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm font-bold text-green-600">₹{((Number(estimate.finalOrderValue) || 0) / 100000).toFixed(2)}L</p>
+                  <td>
+                    <p className="font-semibold text-green-600">₹{((Number(estimate.finalOrderValue) || 0) / 100000).toFixed(2)}L</p>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div>
-                      <p className={`text-sm font-semibold ${getVarianceColor(estimate.variance)}`}>
+                      <p className={`font-semibold ${getVarianceColor(estimate.variance)}`}>
                         {estimate.variance > 0 ? '+' : ''}₹{(Math.abs(estimate.variance) / 1000).toFixed(0)}K
                       </p>
                       <p className={`text-xs ${getVarianceColor(estimate.variance)}`}>
@@ -335,48 +312,54 @@ export default function EstimateWorkflowConvertedPage() {
                       </p>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="flex items-center gap-1 text-sm">
+                  <td>
+                    <div className="flex items-center gap-1">
                       <Calendar className="h-4 w-4 text-gray-400" />
                       <span className="text-gray-900">{estimate.conversionTime} days</span>
                     </div>
                     <p className="text-xs text-gray-600 mt-1">{estimate.convertedDate}</p>
                   </td>
-                  <td className="px-3 py-2">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(estimate.status)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(estimate.status)}`}>
                       {(estimate.status ?? '').toUpperCase().replace('-', ' ')}
                     </span>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex items-center gap-2">
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handleView(estimate.id)}
-                        className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg"
+                        className="h-7 w-7"
                         title="View Details"
                       >
-                        <Eye className="h-4 w-4" />
-                      </button>
-                      <button
+                        <Eye />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handleView(estimate.id)}
-                        className="p-2 text-green-600 hover:bg-green-50 rounded-lg"
+                        className="h-7 w-7"
                         title="Open Order"
                       >
-                        <ExternalLink className="h-4 w-4" />
-                      </button>
-                      <button
+                        <ExternalLink />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handleExportRow(estimate.id)}
-                        className="p-2 text-gray-600 hover:bg-gray-50 rounded-lg"
+                        className="h-7 w-7"
                         title="Export PDF"
                       >
-                        <FileText className="h-4 w-4" />
-                      </button>
+                        <FileText />
+                      </Button>
                     </div>
                   </td>
                 </tr>
                 ))
               )}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
     </div>

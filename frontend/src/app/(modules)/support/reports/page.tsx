@@ -1,8 +1,9 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
-import { FileText, Download, Calendar, BarChart3, Filter, Plus, Play, Settings, Eye, TrendingUp, Trash2, Loader2 } from 'lucide-react'
+import { FileText, Download, Calendar, BarChart3, Plus, Play, Settings, Eye, TrendingUp, Trash2, Loader2 } from 'lucide-react'
 import { supportPagesService } from '@/services/support-pages.service'
 import EmptyState from '@/components/ui/EmptyState'
 import { supportAnalytics, isoDay, daysAgo, REPORT_DATASETS, type ReportTemplateRecord } from '@/services/support-analytics.service'
@@ -373,17 +374,17 @@ export default function SupportReports() {
   }
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Support Reports</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Support Reports</h1>
           <p className="text-gray-600 mt-1">Generate, schedule, and manage support analytics reports</p>
         </div>
-        <button onClick={() => setActiveTab('custom')} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
-          <Plus className="h-4 w-4" />
+        <Button onClick={() => setActiveTab('custom')}>
+          <Plus />
           Create Custom Report
-        </button>
+        </Button>
       </div>
 
       {actionError && <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{actionError}</div>}
@@ -411,14 +412,14 @@ export default function SupportReports() {
             gray: 'bg-gray-500'
           }
           return (
-            <div key={index} className="bg-white rounded-lg shadow-sm border p-3">
+            <div key={index} className="bg-white rounded-lg border p-3">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-gray-600 text-sm">{stat.label}</span>
-                <div className={`${colorClasses[stat.color as keyof typeof colorClasses]} p-2 rounded-lg`}>
-                  <Icon className="h-4 w-4 text-white" />
+                <div className="flex-shrink-0 text-gray-400">
+                  <Icon className="h-4 w-4" />
                 </div>
               </div>
-              <div className="text-2xl font-bold text-gray-900">{stat.value}</div>
+              <div className="text-xl font-semibold text-gray-900">{stat.value}</div>
               <div className="text-xs text-gray-500 mt-1">{stat.change}</div>
             </div>
           )
@@ -426,7 +427,7 @@ export default function SupportReports() {
       </div>
 
       {/* Tabs */}
-      <div className="bg-white rounded-lg shadow-sm border">
+      <div className="bg-white rounded-lg border">
         <div className="border-b">
           <nav className="flex">
             <button
@@ -473,7 +474,7 @@ export default function SupportReports() {
 
         {/* Report Templates Tab */}
         {activeTab === 'templates' && (
-          <div className="p-6 space-y-2">
+          <div className="p-3 space-y-2">
             {/* Category Filter */}
             <div className="flex flex-wrap gap-2">
               {categories.map(category => (
@@ -507,8 +508,8 @@ export default function SupportReports() {
             )}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
               {filteredReports.map((report) => (
-                <div key={report.id} className="bg-gray-50 rounded-lg p-3 border border-gray-200 hover:shadow-md transition-shadow">
-                  <div className="flex items-start justify-between mb-3">
+                <div key={report.id} className="bg-gray-50 rounded-lg p-3 border border-gray-200">
+                  <div className="flex items-start justify-between mb-2">
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-2">
                         <span className={`px-3 py-1 rounded text-xs font-medium ${getCategoryColor(report.category)}`}>
@@ -523,12 +524,12 @@ export default function SupportReports() {
                           </span>
                         )}
                       </div>
-                      <h3 className="text-lg font-semibold text-gray-900 mb-1">{report.name}</h3>
-                      <p className="text-sm text-gray-600 mb-3">{report.description}</p>
+                      <h3 className="text-sm font-semibold text-gray-900 mb-1">{report.name}</h3>
+                      <p className="text-sm text-gray-600 mb-2">{report.description}</p>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3 mb-2 pb-4 border-b border-gray-300">
+                  <div className="grid grid-cols-2 gap-2 mb-2 pb-3 border-b border-gray-300">
                     <div>
                       <div className="text-xs text-gray-500">Last Generated</div>
                       <div className="text-sm font-medium text-gray-900">{report.lastGenerated}</div>
@@ -562,18 +563,18 @@ export default function SupportReports() {
                   </div>
 
                   <div className="flex gap-2">
-                    <button onClick={() => generateNow(report.id)} disabled={busyId === report.id} title="Download the last 30 days as CSV" className="flex-1 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center justify-center gap-2 text-sm disabled:opacity-50">
+                    <Button onClick={() => generateNow(report.id)} disabled={busyId === report.id} title="Download the last 30 days as CSV" className="flex-1">
                       {busyId === report.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
                       Generate Now
-                    </button>
-                    <button onClick={() => setViewing(templateOf(report.id))} className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                      <Eye className="h-4 w-4 text-gray-600" />
+                    </Button>
+                    <Button variant="outline" onClick={() => setViewing(templateOf(report.id))}>
+                      <Eye />
                       <span className="text-gray-700">View</span>
-                    </button>
-                    <button onClick={() => setEditing(templateOf(report.id))} className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                      <Settings className="h-4 w-4 text-gray-600" />
+                    </Button>
+                    <Button variant="outline" onClick={() => setEditing(templateOf(report.id))}>
+                      <Settings />
                       <span className="text-gray-700">Settings</span>
-                    </button>
+                    </Button>
                   </div>
                 </div>
               ))}
@@ -583,16 +584,15 @@ export default function SupportReports() {
 
         {/* Scheduled Reports Tab */}
         {activeTab === 'scheduled' && (
-          <div className="p-6 space-y-2">
+          <div className="p-3 space-y-2">
             <div className="flex justify-between items-center">
               <div className="text-sm text-gray-600">Automated report delivery schedules</div>
-              <button
+              <Button
                 onClick={() => setShowSchedForm((s) => !s)}
-                className="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm flex items-center gap-2"
               >
-                <Plus className="h-4 w-4" />
+                <Plus />
                 {showSchedForm ? 'Cancel' : 'New Schedule'}
-              </button>
+              </Button>
             </div>
 
             {schedError && (
@@ -610,7 +610,7 @@ export default function SupportReports() {
                     value={schedForm.reportName}
                     onChange={(e) => setSchedForm({ ...schedForm, reportName: e.target.value })}
                     required
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="e.g. Weekly SLA Compliance"
                   />
                 </div>
@@ -619,7 +619,7 @@ export default function SupportReports() {
                   <select
                     value={schedForm.reportType}
                     onChange={(e) => setSchedForm({ ...schedForm, reportType: e.target.value })}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <optgroup label="Ticket analytics">
                       {REPORT_DATASETS.map(([k, v]) => <option key={k} value={k}>{v}</option>)}
@@ -636,7 +636,7 @@ export default function SupportReports() {
                   <select
                     value={schedForm.frequency}
                     onChange={(e) => setSchedForm({ ...schedForm, frequency: e.target.value })}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="daily">Daily</option>
                     <option value="weekly">Weekly</option>
@@ -649,7 +649,7 @@ export default function SupportReports() {
                   <select
                     value={schedForm.format}
                     onChange={(e) => setSchedForm({ ...schedForm, format: e.target.value })}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="pdf">PDF</option>
                     <option value="excel">Excel</option>
@@ -662,7 +662,7 @@ export default function SupportReports() {
                     <select
                       value={schedForm.dayOfWeek}
                       onChange={(e) => setSchedForm({ ...schedForm, dayOfWeek: e.target.value })}
-                      className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm capitalize"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       {WEEKDAYS.map((d) => <option key={d} value={d}>{d}</option>)}
                     </select>
@@ -675,7 +675,7 @@ export default function SupportReports() {
                     value={schedForm.time}
                     onChange={(e) => setSchedForm({ ...schedForm, time: e.target.value })}
                     required
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
@@ -683,19 +683,18 @@ export default function SupportReports() {
                   <input
                     value={schedForm.recipients}
                     onChange={(e) => setSchedForm({ ...schedForm, recipients: e.target.value })}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="a@co.com, b@co.com"
                   />
                 </div>
                 <div className="md:col-span-2">
-                  <button
+                  <Button
                     type="submit"
                     disabled={schedSaving}
-                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm flex items-center gap-2 disabled:opacity-60"
                   >
                     {schedSaving && <Loader2 className="h-4 w-4 animate-spin" />}
                     Create Schedule
-                  </button>
+                  </Button>
                 </div>
               </form>
             )}
@@ -719,8 +718,8 @@ export default function SupportReports() {
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
-                      <h3 className="text-lg font-semibold text-gray-900">{scheduled.reportName}</h3>
-                      <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                      <h3 className="text-sm font-semibold text-gray-900">{scheduled.reportName}</h3>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${
                         scheduled.isActive ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'
                       }`}>
                         {scheduled.isActive ? 'Active' : 'Paused'}
@@ -731,27 +730,27 @@ export default function SupportReports() {
                     </div>
                   </div>
                   <div className="flex gap-2">
-                    <button
+                    <Button
+                      variant="outline"
                       onClick={() => handleRunSchedule(scheduled)}
                       disabled={runningId === scheduled.id}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-blue-300 rounded-lg hover:bg-blue-50 text-sm disabled:opacity-60"
                     >
                       {runningId === scheduled.id ? <Loader2 className="h-4 w-4 animate-spin text-blue-600" /> : <Play className="h-4 w-4 text-blue-600" />}
                       <span className="text-blue-700">Run now</span>
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="outline"
                       onClick={() => handleToggleSchedule(scheduled)}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                     >
                       <span className="text-gray-700">{scheduled.isActive ? 'Pause' : 'Activate'}</span>
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="outline"
                       onClick={() => handleDeleteSchedule(scheduled.id)}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-red-300 rounded-lg hover:bg-red-50 text-sm"
                     >
-                      <Trash2 className="h-4 w-4 text-red-600" />
+                      <Trash2 />
                       <span className="text-red-700">Delete</span>
-                    </button>
+                    </Button>
                   </div>
                 </div>
 
@@ -765,7 +764,7 @@ export default function SupportReports() {
                     <div className="text-sm text-gray-900 flex items-center gap-2 flex-wrap">
                       {fmtWhen(scheduled.lastRunAt)}
                       {scheduled.lastRunStatus && (
-                        <span className={`px-2 py-0.5 rounded-full text-xs font-medium capitalize ${RUN_STATUS[scheduled.lastRunStatus] ?? 'bg-gray-100 text-gray-600'}`}>
+                        <span className={`px-1.5 py-0.5 rounded text-xs font-medium capitalize ${RUN_STATUS[scheduled.lastRunStatus] ?? 'bg-gray-100 text-gray-600'}`}>
                           {scheduled.lastRunStatus}
                         </span>
                       )}
@@ -779,7 +778,7 @@ export default function SupportReports() {
                   </div>
                   <div>
                     <div className="text-xs text-gray-500 mb-1">Format</div>
-                    <div className="text-sm font-medium text-gray-900 uppercase">{scheduled.format}</div>
+                    <div className="text-sm font-medium text-gray-900 capitalize">{scheduled.format}</div>
                   </div>
                   <div>
                     <div className="text-xs text-gray-500 mb-1">Recipients ({(scheduled.recipients ?? []).length})</div>
@@ -797,11 +796,11 @@ export default function SupportReports() {
 
         {/* Custom Report Builder Tab */}
         {activeTab === 'custom' && (
-          <div className="p-6 grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="p-3 grid grid-cols-1 lg:grid-cols-2 gap-3">
             {/* Builder form */}
-            <form onSubmit={handleCreateCustomReport} className="bg-gray-50 border border-gray-200 rounded-lg p-4 space-y-3">
-              <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                <Settings className="h-5 w-5 text-blue-600" /> Build a Report
+            <form onSubmit={handleCreateCustomReport} className="bg-gray-50 border border-gray-200 rounded-lg p-3 space-y-3">
+              <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+                 Build a Report
               </h3>
               {customError && (
                 <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-700">{customError}</div>
@@ -812,7 +811,7 @@ export default function SupportReports() {
                   value={customForm.name}
                   onChange={(e) => setCustomForm({ ...customForm, name: e.target.value })}
                   required
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="e.g. High-priority ticket trend"
                 />
               </div>
@@ -821,7 +820,7 @@ export default function SupportReports() {
                 <select
                   value={customForm.dataSource}
                   onChange={(e) => setCustomForm({ ...customForm, dataSource: e.target.value })}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="tickets">Tickets</option>
                   <option value="sla">SLA</option>
@@ -835,7 +834,7 @@ export default function SupportReports() {
                 <input
                   value={customForm.columns}
                   onChange={(e) => setCustomForm({ ...customForm, columns: e.target.value })}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   placeholder="priority, status, createdAt"
                 />
               </div>
@@ -844,7 +843,7 @@ export default function SupportReports() {
                 <select
                   value={customForm.chartType}
                   onChange={(e) => setCustomForm({ ...customForm, chartType: e.target.value })}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="bar">Bar</option>
                   <option value="line">Line</option>
@@ -852,19 +851,18 @@ export default function SupportReports() {
                   <option value="table">Table</option>
                 </select>
               </div>
-              <button
+              <Button
                 type="submit"
                 disabled={customSaving}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm flex items-center gap-2 disabled:opacity-60"
               >
                 {customSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
                 Save Report
-              </button>
+              </Button>
             </form>
 
             {/* Saved reports */}
             <div className="space-y-2">
-              <h3 className="text-lg font-semibold text-gray-900">Saved Reports</h3>
+              <h3 className="text-sm font-semibold text-gray-900">Saved Reports</h3>
               {customLoading && (
                 <div className="text-sm text-gray-500 flex items-center gap-2">
                   <Loader2 className="h-4 w-4 animate-spin" /> Loading…
@@ -895,12 +893,12 @@ export default function SupportReports() {
                         </div>
                       )}
                     </div>
-                    <button
+                    <Button
+                      variant="ghost"
                       onClick={() => handleDeleteCustomReport(cr.id)}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-red-300 rounded-lg hover:bg-red-50 text-sm"
                     >
-                      <Trash2 className="h-4 w-4 text-red-600" />
-                    </button>
+                      <Trash2 />
+                    </Button>
                   </div>
                 </div>
               ))}
@@ -911,23 +909,22 @@ export default function SupportReports() {
 
       {/* Quick Actions */}
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="font-semibold text-blue-900 mb-3 flex items-center gap-2">
-          <BarChart3 className="h-5 w-5" />
+        <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
           Quick Report Actions
         </h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <button onClick={exportAll} disabled={busyId === 'export-all'} className="bg-white border border-blue-200 rounded-lg p-3 text-left hover:bg-blue-50 transition-colors disabled:opacity-50">
-            {busyId === 'export-all' ? <Loader2 className="h-5 w-5 text-blue-600 mb-2 animate-spin" /> : <Download className="h-5 w-5 text-blue-600 mb-2" />}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+          <button onClick={exportAll} disabled={busyId === 'export-all'} className="bg-white border border-gray-200 rounded-lg p-3 text-left hover:bg-blue-50 transition-colors disabled:opacity-50">
+            {busyId === 'export-all' ? <Loader2 className="h-4 w-4 text-blue-600 mb-2 animate-spin" /> : <Download className="h-4 w-4 text-blue-600 mb-2" />}
             <div className="font-semibold text-blue-900">Export All Data</div>
             <div className="text-xs text-blue-700">Every ticket with its timings, as CSV</div>
           </button>
-          <button onClick={() => { setActiveTab('scheduled'); setShowSchedForm(true) }} className="bg-white border border-blue-200 rounded-lg p-3 text-left hover:bg-blue-50 transition-colors">
-            <Calendar className="h-5 w-5 text-blue-600 mb-2" />
+          <button onClick={() => { setActiveTab('scheduled'); setShowSchedForm(true) }} className="bg-white border border-gray-200 rounded-lg p-3 text-left hover:bg-blue-50 transition-colors">
+            <Calendar className="h-4 w-4 text-blue-600 mb-2" />
             <div className="font-semibold text-blue-900">Schedule Report</div>
             <div className="text-xs text-blue-700">Set up automated delivery</div>
           </button>
-          <button onClick={() => setEditing('new')} className="bg-white border border-blue-200 rounded-lg p-3 text-left hover:bg-blue-50 transition-colors">
-            <FileText className="h-5 w-5 text-blue-600 mb-2" />
+          <button onClick={() => setEditing('new')} className="bg-white border border-gray-200 rounded-lg p-3 text-left hover:bg-blue-50 transition-colors">
+            <FileText className="h-4 w-4 text-blue-600 mb-2" />
             <div className="font-semibold text-blue-900">Save Template</div>
             <div className="text-xs text-blue-700">Create reusable report</div>
           </button>

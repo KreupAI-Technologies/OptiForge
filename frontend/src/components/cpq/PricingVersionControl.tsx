@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText, dateTimeText } from '@/lib/date-text';
 import React, { useState } from 'react';
 import {
@@ -17,14 +18,9 @@ import {
   User,
   Calendar,
   Edit,
-  Save,
   Tag,
   TrendingUp,
-  DollarSign,
-  Percent,
-  ArrowRight,
   Download,
-  Upload,
 } from 'lucide-react';
 
 export type VersionStatus = 'draft' | 'active' | 'scheduled' | 'archived' | 'superseded';
@@ -150,35 +146,35 @@ export const PricingVersionControl: React.FC<PricingVersionControlProps> = ({
   };
 
   return (
-    <div className={`space-y-3 ${className}`}>
+    <div className={`space-y-2 ${className}`}>
       {/* Stats Bar */}
       <div className="grid grid-cols-5 gap-2">
-        <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Total Versions</p>
-          <p className="text-3xl font-bold">{stats.total}</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Total Versions</p>
+          <p className="text-xl font-semibold">{stats.total}</p>
         </div>
-        <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Active</p>
-          <p className="text-3xl font-bold">{stats.active}</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Active</p>
+          <p className="text-xl font-semibold">{stats.active}</p>
         </div>
-        <div className="bg-gradient-to-br from-gray-500 to-gray-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Draft</p>
-          <p className="text-3xl font-bold">{stats.draft}</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Draft</p>
+          <p className="text-xl font-semibold">{stats.draft}</p>
         </div>
-        <div className="bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Scheduled</p>
-          <p className="text-3xl font-bold">{stats.scheduled}</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Scheduled</p>
+          <p className="text-xl font-semibold">{stats.scheduled}</p>
         </div>
-        <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Archived</p>
-          <p className="text-3xl font-bold">{stats.archived}</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Archived</p>
+          <p className="text-xl font-semibold">{stats.archived}</p>
         </div>
       </div>
 
       {/* Toolbar */}
       <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-3">
             {/* Filter */}
             <div className="flex items-center space-x-2">
               {['all', 'active', 'draft', 'scheduled', 'archived'].map((f) => (
@@ -198,25 +194,23 @@ export const PricingVersionControl: React.FC<PricingVersionControlProps> = ({
 
             {/* Compare Button */}
             {selectedVersions.length === 2 && onCompareVersions && (
-              <button
+              <Button
                 onClick={handleCompare}
-                className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors flex items-center space-x-2"
               >
-                <GitBranch className="h-4 w-4" />
+                <GitBranch />
                 <span>Compare Selected</span>
-              </button>
+              </Button>
             )}
           </div>
 
           {/* Create Button */}
           {onCreateVersion && (
-            <button
+            <Button
               onClick={onCreateVersion}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
             >
-              <Tag className="h-4 w-4" />
+              <Tag />
               <span>New Version</span>
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -227,7 +221,7 @@ export const PricingVersionControl: React.FC<PricingVersionControlProps> = ({
         <div className="absolute left-8 top-0 bottom-0 w-0.5 bg-gray-200" />
 
         {/* Versions */}
-        <div className="space-y-3">
+        <div className="space-y-2">
           {filteredVersions.map((version, index) => {
             const statusConfig = getStatusConfig(version.status);
             const changeTypeConfig = getChangeTypeConfig(version.changeType);
@@ -247,13 +241,13 @@ export const PricingVersionControl: React.FC<PricingVersionControlProps> = ({
                 {/* Version Card */}
                 <div
                   className={`bg-white rounded-lg border-2 ${
-                    isCurrentVersion ? 'border-green-400 shadow-lg' : 'border-gray-200 hover:border-blue-400'
-                  } hover:shadow-lg transition-all p-3`}
+                    isCurrentVersion ? 'border-green-400' : 'border-gray-200 hover:border-blue-400'
+                  } p-3`}
                 >
                   {/* Current Version Badge */}
                   {isCurrentVersion && (
                     <div className="absolute top-0 right-0 -mt-3 -mr-3">
-                      <span className="px-3 py-1 bg-green-500 text-white text-xs font-bold rounded-full shadow-lg flex items-center space-x-1">
+                      <span className="px-1.5 py-0.5 bg-green-500 text-white text-xs font-semibold rounded flex items-center space-x-1">
                         <Check className="h-3 w-3" />
                         <span>CURRENT</span>
                       </span>
@@ -270,33 +264,33 @@ export const PricingVersionControl: React.FC<PricingVersionControlProps> = ({
                             type="checkbox"
                             checked={selectedVersions.includes(version.id)}
                             onChange={() => toggleVersionSelection(version.id)}
-                            className="h-4 w-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
+                            className="h-4 w-4 text-blue-600 rounded border-gray-300"
                           />
                         )}
 
-                        <h3 className="text-lg font-bold text-gray-900">
+                        <h3 className="text-sm font-semibold text-gray-900">
                           {version.version} - {version.name}
                         </h3>
 
                         <span
-                          className={`px-2 py-1 rounded-full text-xs font-semibold border ${statusConfig.bg} ${statusConfig.color} ${statusConfig.border}`}
+                          className={`px-1.5 py-0.5 rounded text-xs font-semibold border ${statusConfig.bg} ${statusConfig.color} ${statusConfig.border}`}
                         >
                           {statusConfig.label}
                         </span>
 
                         <span
-                          className={`px-2 py-1 rounded-full text-xs font-semibold ${changeTypeConfig.bg} ${changeTypeConfig.color}`}
+                          className={`px-1.5 py-0.5 rounded text-xs font-semibold ${changeTypeConfig.bg} ${changeTypeConfig.color}`}
                         >
                           {changeTypeConfig.label}
                         </span>
                       </div>
 
                       {version.description && (
-                        <p className="text-sm text-gray-600 mb-3">{version.description}</p>
+                        <p className="text-sm text-gray-600 mb-2">{version.description}</p>
                       )}
 
                       {/* Version Metadata */}
-                      <div className="grid grid-cols-2 gap-2 mb-3">
+                      <div className="grid grid-cols-2 gap-2 mb-2">
                         <div className="flex items-center text-sm text-gray-600">
                           <User className="h-4 w-4 mr-2" />
                           Created by {version.createdBy}
@@ -320,16 +314,16 @@ export const PricingVersionControl: React.FC<PricingVersionControlProps> = ({
                       </div>
 
                       {/* Price Changes Summary */}
-                      <div className="bg-gray-50 rounded-lg p-3 mb-3">
+                      <div className="bg-gray-50 rounded-lg p-3 mb-2">
                         <div className="grid grid-cols-3 gap-2">
                           <div>
                             <p className="text-xs text-gray-500">Total Changes</p>
-                            <p className="text-lg font-bold text-gray-900">{version.totalItems}</p>
+                            <p className="text-base font-semibold text-gray-900">{version.totalItems}</p>
                           </div>
                           <div>
                             <p className="text-xs text-gray-500">Avg Price Change</p>
                             <p
-                              className={`text-lg font-bold ${
+                              className={`text-base font-semibold ${
                                 version.avgPriceChange > 0
                                   ? 'text-red-600'
                                   : version.avgPriceChange < 0
@@ -381,58 +375,64 @@ export const PricingVersionControl: React.FC<PricingVersionControlProps> = ({
                     {/* Action Buttons */}
                     <div className="flex items-center space-x-2 ml-4">
                       {onViewVersion && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => onViewVersion(version.id)}
-                          className="p-2 text-blue-600 hover:bg-blue-50 rounded transition-colors"
                           title="View Details"
                         >
-                          <Eye className="h-4 w-4" />
-                        </button>
+                          <Eye />
+                        </Button>
                       )}
                       {onExportVersion && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => onExportVersion(version.id)}
-                          className="p-2 text-purple-600 hover:bg-purple-50 rounded transition-colors"
                           title="Export"
                         >
-                          <Download className="h-4 w-4" />
-                        </button>
+                          <Download />
+                        </Button>
                       )}
                       {onDuplicateVersion && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => onDuplicateVersion(version.id)}
-                          className="p-2 text-indigo-600 hover:bg-indigo-50 rounded transition-colors"
                           title="Duplicate"
                         >
-                          <Copy className="h-4 w-4" />
-                        </button>
+                          <Copy />
+                        </Button>
                       )}
                       {onRollbackVersion && version.status === 'archived' && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => onRollbackVersion(version.id)}
-                          className="p-2 text-orange-600 hover:bg-orange-50 rounded transition-colors"
                           title="Rollback"
                         >
-                          <RotateCcw className="h-4 w-4" />
-                        </button>
+                          <RotateCcw />
+                        </Button>
                       )}
                       {onActivateVersion && version.status === 'draft' && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => onActivateVersion(version.id)}
-                          className="p-2 text-green-600 hover:bg-green-50 rounded transition-colors"
                           title="Activate"
                         >
-                          <CheckCircle className="h-4 w-4" />
-                        </button>
+                          <CheckCircle />
+                        </Button>
                       )}
                       {onArchiveVersion && version.status === 'active' && (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => onArchiveVersion(version.id)}
-                          className="p-2 text-gray-600 hover:bg-gray-50 rounded transition-colors"
                           title="Archive"
                         >
-                          <Archive className="h-4 w-4" />
-                        </button>
+                          <Archive />
+                        </Button>
                       )}
                     </div>
                   </div>
@@ -444,16 +444,16 @@ export const PricingVersionControl: React.FC<PricingVersionControlProps> = ({
       </div>
 
       {filteredVersions.length === 0 && (
-        <div className="text-center py-12 bg-white rounded-lg border border-gray-200">
-          <GitBranch className="h-12 w-12 text-gray-400 mb-3" />
+        <div className="text-center py-6 bg-white rounded-lg border border-gray-200">
+          <GitBranch className="h-5 w-5 text-gray-400 mb-3" />
           <p className="text-gray-600">No pricing versions found</p>
           {onCreateVersion && (
-            <button
+            <Button
               onClick={onCreateVersion}
-              className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              className="mt-3"
             >
               Create First Version
-            </button>
+            </Button>
           )}
         </div>
       )}

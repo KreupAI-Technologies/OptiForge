@@ -2,7 +2,7 @@
 
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
-import { Award, Search, Calendar, Users, DollarSign, TrendingUp, Star, CheckCircle } from 'lucide-react';
+import { Search, Calendar, Users, DollarSign, TrendingUp, Star, CheckCircle } from 'lucide-react';
 import { HrPayrollService } from '@/services/hr-payroll.service';
 
 interface PerformanceIncrement {
@@ -134,18 +134,18 @@ export default function PerformanceIncrementPage() {
   }, [filteredIncrements]);
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900">Performance Increment</h1>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Performance Increment</h1>
         <p className="text-sm text-gray-600 mt-1">Quarterly performance-based salary increment</p>
         {isLoading && <div className="text-sm text-gray-500">Loading...</div>}
         {loadError && <div className="text-sm text-red-600">{loadError}</div>}
       </div>
 
-      <div className="bg-gradient-to-r from-purple-50 to-indigo-50 rounded-lg shadow-sm border border-purple-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex items-start justify-between mb-2">
           <div>
-            <h2 className="text-xl font-bold text-gray-900">Q3 2025-26 (Oct-Dec 2025)</h2>
+            <h2 className="text-base font-semibold text-gray-900">Q3 2025-26 (Oct-Dec 2025)</h2>
             <p className="text-sm text-gray-600 mt-1">Performance Increment for Q3</p>
             <p className="text-xs text-gray-500 mt-1">Effective Date: 01-Jan-2026</p>
           </div>
@@ -156,9 +156,9 @@ export default function PerformanceIncrementPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-medium text-gray-600">Total Employees</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">{totalStats.employees}</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{totalStats.employees}</p>
               </div>
-              <Users className="h-6 w-6 text-blue-600" />
+              <Users className="h-4 w-4 text-blue-600" />
             </div>
           </div>
 
@@ -166,9 +166,9 @@ export default function PerformanceIncrementPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-medium text-gray-600">Current CTC</p>
-                <p className="text-lg font-bold text-gray-900 mt-1">{formatCurrency(totalStats.totalCurrent)}</p>
+                <p className="text-base font-semibold text-gray-900 mt-1">{formatCurrency(totalStats.totalCurrent)}</p>
               </div>
-              <DollarSign className="h-6 w-6 text-gray-600" />
+              <DollarSign className="h-4 w-4 text-gray-600" />
             </div>
           </div>
 
@@ -176,9 +176,9 @@ export default function PerformanceIncrementPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-medium text-gray-600">Total Increment</p>
-                <p className="text-lg font-bold text-gray-900 mt-1">{formatCurrency(totalStats.totalIncrement)}</p>
+                <p className="text-base font-semibold text-gray-900 mt-1">{formatCurrency(totalStats.totalIncrement)}</p>
               </div>
-              <TrendingUp className="h-6 w-6 text-green-600" />
+              <TrendingUp className="h-4 w-4 text-green-600" />
             </div>
           </div>
 
@@ -186,9 +186,9 @@ export default function PerformanceIncrementPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-medium text-gray-600">Revised CTC</p>
-                <p className="text-lg font-bold text-gray-900 mt-1">{formatCurrency(totalStats.totalRevised)}</p>
+                <p className="text-base font-semibold text-gray-900 mt-1">{formatCurrency(totalStats.totalRevised)}</p>
               </div>
-              <DollarSign className="h-6 w-6 text-blue-600" />
+              <DollarSign className="h-4 w-4 text-blue-600" />
             </div>
           </div>
 
@@ -196,9 +196,9 @@ export default function PerformanceIncrementPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-medium text-gray-600">Avg Increment</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">{Number(totalStats.avgPercentage ?? 0).toFixed(1)}%</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{Number(totalStats.avgPercentage ?? 0).toFixed(1)}%</p>
               </div>
-              <Star className="h-6 w-6 text-yellow-600" />
+              <Star className="h-4 w-4 text-yellow-600" />
             </div>
           </div>
 
@@ -206,30 +206,30 @@ export default function PerformanceIncrementPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-medium text-gray-600">Approved</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">{totalStats.approved}</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{totalStats.approved}</p>
               </div>
-              <CheckCircle className="h-6 w-6 text-green-600" />
+              <CheckCircle className="h-4 w-4 text-green-600" />
             </div>
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
             <input
               type="text"
               placeholder="Search by employee name or ID..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <select
             value={selectedDepartment}
             onChange={(e) => setSelectedDepartment(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             {departments.map(dept => (
               <option key={dept} value={dept}>
@@ -240,7 +240,7 @@ export default function PerformanceIncrementPage() {
           <select
             value={selectedRating}
             onChange={(e) => setSelectedRating(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             {ratings.map(rating => (
               <option key={rating} value={rating}>
@@ -251,7 +251,7 @@ export default function PerformanceIncrementPage() {
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             {statuses.map(status => (
               <option key={status} value={status}>
@@ -264,18 +264,18 @@ export default function PerformanceIncrementPage() {
 
       <div className="space-y-2">
         {filteredIncrements.map(inc => (
-          <div key={inc.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div key={inc.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
-                  <h3 className="text-lg font-bold text-gray-900">{inc.employeeName}</h3>
-                  <span className="px-3 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-700">
+                  <h3 className="text-sm font-semibold text-gray-900">{inc.employeeName}</h3>
+                  <span className="px-1.5 py-0.5 text-xs font-semibold rounded bg-gray-100 text-gray-700">
                     {inc.employeeId}
                   </span>
-                  <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[inc.status]}`}>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[inc.status]}`}>
                     {(inc.status ?? '').toUpperCase()}
                   </span>
-                  <span className={`px-3 py-1 text-xs font-semibold rounded-full ${ratingColors[inc.performanceRating]}`}>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${ratingColors[inc.performanceRating]}`}>
                     {(inc.performanceRating ?? '').toUpperCase()}
                   </span>
                 </div>
@@ -289,14 +289,14 @@ export default function PerformanceIncrementPage() {
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-500 mb-1">Increment</p>
-                <p className="text-2xl font-bold text-green-600">{inc.incrementPercentage}%</p>
+                <p className="text-xl font-semibold text-green-600">{inc.incrementPercentage}%</p>
                 <p className="text-sm font-semibold text-green-600">{formatCurrency(inc.incrementAmount)}</p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
               <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-                <h4 className="text-xs font-semibold text-gray-700 mb-3">Current Salary</h4>
+                <h4 className="text-sm font-semibold text-gray-700 mb-2">Current Salary</h4>
                 <div className="space-y-2">
                   <div className="flex justify-between text-xs">
                     <span className="text-gray-600">Basic Salary</span>
@@ -310,11 +310,11 @@ export default function PerformanceIncrementPage() {
               </div>
 
               <div className="bg-yellow-50 rounded-lg p-3 border border-yellow-200">
-                <h4 className="text-xs font-semibold text-yellow-900 mb-3">Performance</h4>
+                <h4 className="text-sm font-semibold text-yellow-900 mb-2">Performance</h4>
                 <div className="space-y-2">
                   <div className="flex justify-between text-xs">
                     <span className="text-yellow-700">Rating</span>
-                    <span className="font-medium text-yellow-900 uppercase">{inc.performanceRating}</span>
+                    <span className="font-medium text-yellow-900 capitalize">{inc.performanceRating}</span>
                   </div>
                   <div className="flex justify-between text-xs">
                     <span className="text-yellow-700">Score</span>
@@ -328,7 +328,7 @@ export default function PerformanceIncrementPage() {
               </div>
 
               <div className="bg-green-50 rounded-lg p-3 border border-green-200">
-                <h4 className="text-xs font-semibold text-green-900 mb-3">Increment Details</h4>
+                <h4 className="text-sm font-semibold text-green-900 mb-2">Increment Details</h4>
                 <div className="space-y-2">
                   <div className="flex justify-between text-xs">
                     <span className="text-green-700">Percentage</span>
@@ -346,7 +346,7 @@ export default function PerformanceIncrementPage() {
               </div>
 
               <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
-                <h4 className="text-xs font-semibold text-blue-900 mb-3">Revised Salary</h4>
+                <h4 className="text-sm font-semibold text-blue-900 mb-2">Revised Salary</h4>
                 <div className="space-y-2">
                   <div className="flex justify-between text-xs">
                     <span className="text-blue-700">New Basic</span>
@@ -365,7 +365,7 @@ export default function PerformanceIncrementPage() {
             </div>
 
             {inc.approvedBy && (
-              <div className="mt-4 pt-4 border-t border-gray-200">
+              <div className="mt-3 pt-3 border-t border-gray-200">
                 <div className="flex items-center justify-between text-xs text-gray-600">
                   <div>
                     <span className="font-semibold">Approved by:</span> {inc.approvedBy} on {inc.approvedDate && dateText(inc.approvedDate, 'en-IN')}
@@ -380,11 +380,11 @@ export default function PerformanceIncrementPage() {
         ))}
       </div>
 
-      <div className="mt-6 bg-purple-50 border border-purple-200 rounded-lg p-3">
+      <div className="mt-3 bg-purple-50 border border-purple-200 rounded-lg p-3">
         <h3 className="text-sm font-semibold text-purple-900 mb-2">Performance Increment Guidelines</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           <div>
-            <h4 className="text-xs font-bold text-purple-800 mb-2">Increment Criteria (Performance-based):</h4>
+            <h4 className="text-sm font-semibold text-purple-800 mb-2">Increment Criteria (Performance-based):</h4>
             <ul className="text-sm text-purple-800 space-y-1">
               <li>• <strong>Outstanding (90%+):</strong> 7-10% increment</li>
               <li>• <strong>Excellent (80-89%):</strong> 5-7% increment</li>
@@ -394,7 +394,7 @@ export default function PerformanceIncrementPage() {
             </ul>
           </div>
           <div>
-            <h4 className="text-xs font-bold text-purple-800 mb-2">Important Points:</h4>
+            <h4 className="text-sm font-semibold text-purple-800 mb-2">Important Points:</h4>
             <ul className="text-sm text-purple-800 space-y-1">
               <li>• <strong>Frequency:</strong> Quarterly performance review (every 3 months)</li>
               <li>• <strong>Eligibility:</strong> Employees completing 6 months service</li>

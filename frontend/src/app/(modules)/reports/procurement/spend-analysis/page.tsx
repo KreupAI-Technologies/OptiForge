@@ -55,10 +55,10 @@ export default function SpendAnalysisReport() {
     }, []);
 
     return (
-        <div className="w-full p-3">
-            <div className="flex justify-between items-center mb-3">
+        <div className="p-3">
+            <div className="flex justify-between items-center mb-2">
                 <div>
-                    <h1 className="text-3xl font-bold mb-2">Spend Analysis</h1>
+                    <h1 className="text-xl font-semibold mb-2">Spend Analysis</h1>
                     <p className="text-gray-600">Analyze procurement costs and budget</p>
                 </div>
                 <Button variant="outline" onClick={() => exportReport('Spend Analysis', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
@@ -67,7 +67,7 @@ export default function SpendAnalysisReport() {
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
             {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
                 <ClickableKPICard
                     title="Total Spend"
                     value={`₹${((Number(data.totalSpend) || 0) / 100000).toFixed(1)}L`}
@@ -92,13 +92,13 @@ export default function SpendAnalysisReport() {
                 />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => router.push('/reports/procurement/spend-analysis/category')}>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <Card className="cursor-pointer" onClick={() => router.push('/reports/procurement/spend-analysis/category')}>
                     <CardHeader><CardTitle>Category Breakdown</CardTitle></CardHeader>
                     <CardContent>
                         <div className="flex items-center justify-center h-40 bg-blue-50 rounded-lg border border-dashed border-blue-200">
                             <div className="text-center">
-                                <PieChart className="w-8 h-8 text-blue-500 mb-2" />
+                                <PieChart className="w-5 h-5 text-blue-500 mb-2" />
                                 <p className="text-blue-700 font-medium">View Spend by Category</p>
                                 <p className="text-sm text-blue-600">Click to analyze distribution</p>
                             </div>
@@ -106,12 +106,12 @@ export default function SpendAnalysisReport() {
                     </CardContent>
                 </Card>
 
-                <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => router.push('/reports/procurement/po/status?status=All')}>
+                <Card className="cursor-pointer" onClick={() => router.push('/reports/procurement/po/status?status=All')}>
                     <CardHeader><CardTitle>Transaction History</CardTitle></CardHeader>
                     <CardContent>
                         <div className="flex items-center justify-center h-40 bg-gray-50 rounded-lg border border-dashed border-gray-300">
                             <div className="text-center">
-                                <DollarSign className="w-8 h-8 text-gray-500 mb-2" />
+                                <DollarSign className="w-5 h-5 text-gray-500 mb-2" />
                                 <p className="text-gray-700 font-medium">View All Transactions</p>
                                 <p className="text-sm text-gray-600">Click to see PO list</p>
                             </div>

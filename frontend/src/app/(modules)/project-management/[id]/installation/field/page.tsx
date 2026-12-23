@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
     CheckCircle2,
@@ -226,113 +227,114 @@ export default function FieldAgentInstallerUI() {
     const doneCount = tasks.filter((t) => t.status === 'done').length;
 
     return (
-        <div className="w-full max-w-2xl mx-auto space-y-4 px-3 py-4 pb-28 bg-slate-50 min-h-screen">
+        <div className="p-3 max-w-2xl space-y-2 bg-slate-50">
             <input ref={fileInputRef} type="file" accept="image/*" capture="environment" multiple className="hidden" onChange={onEvidenceChosen} />
 
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center justify-between mb-2">
                 <div>
-                    <h1 className="text-xl font-black text-slate-900 leading-none italic uppercase tracking-tighter">Installation Feed</h1>
-                    <p className="text-[10px] text-indigo-600 font-bold uppercase tracking-widest mt-1">
+                    <h1 className="text-xl font-semibold text-slate-900 leading-none">Installation Feed</h1>
+                    <p className="text-xs text-indigo-600 font-semibold mt-1 capitalize">
                         Field Terminal | {doneCount}/{tasks.length} tasks done
                     </p>
                 </div>
                 <button
                     onClick={() => openDialog(() => setNewTaskOpen(true))}
-                    className="flex items-center gap-1 px-3 py-1.5 bg-white rounded-full border border-slate-200 text-[9px] font-black uppercase text-slate-600"
+                    className="flex items-center gap-1 px-1.5 py-0.5 bg-white rounded border border-slate-200 text-xs font-semibold text-slate-600 capitalize"
                 >
                     <Plus className="w-3 h-3" /> Add Task
                 </button>
             </div>
 
             {isLoading && (
-                <div className="flex items-center gap-2 text-slate-400 text-xs font-black uppercase tracking-widest py-8 justify-center">
+                <div className="flex items-center gap-2 text-slate-400 text-xs font-semibold py-6 justify-center capitalize">
                     <Loader2 className="w-4 h-4 animate-spin" /> Loading tasks...
                 </div>
             )}
             {loadError && !isLoading && (
-                <div className="bg-rose-50 border border-rose-100 text-rose-600 rounded-2xl p-4 text-[10px] font-black uppercase tracking-widest">
+                <div className="bg-rose-50 border border-rose-100 text-rose-600 rounded-lg p-3 text-xs font-semibold capitalize">
                     {loadError}
                 </div>
             )}
             {!isLoading && !loadError && tasks.length === 0 && (
-                <div className="bg-white border border-gray-100 text-slate-400 rounded-2xl p-6 text-center text-[10px] font-black uppercase tracking-widest">
+                <div className="bg-white border border-gray-100 text-slate-400 rounded-lg p-3 text-center text-xs font-semibold">
                     No installation tasks found
                 </div>
             )}
 
             {/* Task Stream */}
-            <div className="space-y-3">
+            <div className="space-y-2">
                 {tasks.map((task) => {
                     const open = expanded === task.id;
                     const busy = busyTask === task.id;
                     return (
-                        <div key={task.id} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden group">
-                            <div className="p-4 flex items-center justify-between">
-                                <div className="flex items-center gap-4">
-                                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors ${task.status === 'done' ? 'bg-emerald-50 text-emerald-600' : task.status === 'blocked' ? 'bg-rose-50 text-rose-600' : 'bg-slate-50 text-slate-400 group-hover:bg-indigo-50 group-hover:text-indigo-600'}`}>
-                                        {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : <ListTodo className="w-5 h-5" />}
+                        <div key={task.id} className="bg-white rounded-lg border border-gray-100 overflow-hidden group">
+                            <div className="p-3 flex items-center justify-between">
+                                <div className="flex items-center gap-3">
+                                    <div className={`w-10 h-10 rounded-lg flex items-center justify-center transition-colors ${task.status === 'done' ? 'bg-emerald-50 text-emerald-600' : task.status === 'blocked' ? 'bg-rose-50 text-rose-600' : 'bg-slate-50 text-slate-700 group-hover:bg-indigo-50 group-hover:text-indigo-600'}`}>
+                                        {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <ListTodo className="w-4 h-4" />}
                                     </div>
                                     <div>
-                                        <h3 className="text-xs font-black text-slate-900 uppercase tracking-tight">{task.name}</h3>
+                                        <h3 className="text-sm font-semibold text-slate-900 capitalize">{task.name}</h3>
                                         <div className="flex items-center gap-2 mt-0.5">
                                             <div className="w-24 h-1 bg-gray-100 rounded-full overflow-hidden">
                                                 <div className="h-full bg-indigo-600" style={{ width: `${task.progress}%` }}></div>
                                             </div>
-                                            <span className="text-[8px] font-black text-slate-400 italic">{task.progress}%</span>
-                                            <span className="text-[8px] font-black text-slate-500 uppercase">{STATUS_LABEL[task.status] ?? task.status}</span>
+                                            <span className="text-xs font-semibold text-slate-400 italic">{task.progress}%</span>
+                                            <span className="text-xs font-semibold text-slate-500 capitalize">{STATUS_LABEL[task.status] ?? task.status}</span>
                                             {(task.photos ?? []).length > 0 && (
-                                                <span className="text-[8px] font-black text-indigo-500 uppercase flex items-center gap-0.5">
+                                                <span className="text-xs font-semibold text-indigo-500 flex items-center gap-0.5 capitalize">
                                                     <Camera className="w-2.5 h-2.5" /> {(task.photos ?? []).length}
                                                 </span>
                                             )}
                                         </div>
                                     </div>
                                 </div>
-                                <button
+                                <Button
+                                    variant="ghost"
                                     onClick={() => setExpanded(open ? null : task.id)}
                                     aria-label={open ? 'Hide task actions' : 'Show task actions'}
-                                    className="p-2 hover:bg-slate-50 rounded-lg transition-all text-slate-300"
                                 >
                                     {open ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
-                                </button>
+                                </Button>
                             </div>
 
                             {(open || task.status === 'in_progress') && (
-                                <div className="px-4 pb-4 space-y-2">
+                                <div className="px-3 pb-3 space-y-2">
                                     {task.snagNotes && (
-                                        <p className="text-[10px] text-rose-600 font-bold whitespace-pre-line">{task.snagNotes}</p>
+                                        <p className="text-xs text-rose-600 font-semibold whitespace-pre-line">{task.snagNotes}</p>
                                     )}
                                     <div className="flex gap-2">
                                         <button
                                             disabled={busy}
                                             onClick={() => pickEvidence(task)}
-                                            className="flex-1 py-2 bg-slate-900 text-white rounded-xl text-[8px] font-black uppercase tracking-widest flex items-center justify-center gap-2 disabled:opacity-50"
+                                            className="flex-1 py-2 bg-slate-900 text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-2 disabled:opacity-50 capitalize"
                                         >
                                             <Camera className="w-3.5 h-3.5" /> Log Evidence
                                         </button>
-                                        <button
+                                        <Button
+                                            variant="outline"
                                             disabled={busy}
                                             onClick={() => openDialog(() => { setProgressTask(task); setProgressValue(task.progress); })}
-                                            className="px-4 py-2 bg-slate-50 text-indigo-600 rounded-xl text-[8px] font-black uppercase tracking-widest disabled:opacity-50"
                                         >
                                             Update %
-                                        </button>
+                                        </Button>
                                         {task.status === 'blocked' ? (
-                                            <button
+                                            <Button
+                                                variant="outline"
                                                 disabled={busy}
                                                 onClick={() => updateTask(task, { status: 'in_progress' }, 'Task resumed')}
-                                                className="px-3 py-2 bg-emerald-50 text-emerald-600 rounded-xl text-[8px] font-black uppercase flex items-center gap-1 disabled:opacity-50"
                                             >
-                                                <Play className="w-3 h-3" /> Resume
-                                            </button>
+                                                <Play /> Resume
+                                            </Button>
                                         ) : task.status !== 'done' && (
-                                            <button
+                                            <Button
+                                                variant="outline"
                                                 disabled={busy}
                                                 onClick={() => updateTask(task, { status: 'blocked' }, 'Task blocked')}
-                                                className="px-3 py-2 bg-rose-50 text-rose-600 rounded-xl text-[8px] font-black uppercase flex items-center gap-1 disabled:opacity-50"
+                                                className="text-red-700"
                                             >
-                                                <Ban className="w-3 h-3" /> Block
-                                            </button>
+                                                <Ban /> Block
+                                            </Button>
                                         )}
                                     </div>
                                 </div>
@@ -343,17 +345,17 @@ export default function FieldAgentInstallerUI() {
             </div>
 
             {/* Quick Actions */}
-            <div className="grid grid-cols-2 gap-3 fixed bottom-6 left-3 right-3 max-w-2xl mx-auto">
+            <div className="grid grid-cols-2 gap-2 fixed bottom-6 left-3 right-3 max-w-2xl mx-auto">
                 <button
                     onClick={() => openDialog(() => setSnagOpen(true))}
-                    className="py-4 bg-rose-50 text-rose-600 border border-rose-100 rounded-2xl text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 shadow-lg shadow-rose-100"
+                    className="py-4 bg-rose-50 text-rose-600 border border-rose-100 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 capitalize"
                 >
                     <AlertCircle className="w-4 h-4" /> Log Snag
                 </button>
                 <button
                     onClick={() => openDialog(() => setCompleteOpen(true))}
                     disabled={tasks.length === 0}
-                    className="py-4 bg-slate-900 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 shadow-lg shadow-slate-200 disabled:opacity-50"
+                    className="py-4 bg-slate-900 text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-2 disabled:opacity-50 capitalize"
                 >
                     <CheckCircle2 className="w-4 h-4" /> Complete Site
                 </button>
@@ -400,7 +402,7 @@ export default function FieldAgentInstallerUI() {
                         <select
                             value={snag.taskId}
                             onChange={(e) => setSnag({ ...snag, taskId: e.target.value })}
-                            className="mt-1 w-full border rounded-lg px-3 py-2 text-sm"
+                            className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
                         >
                             <option value="">Whole site</option>
                             {tasks.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
@@ -411,7 +413,7 @@ export default function FieldAgentInstallerUI() {
                         <input
                             value={snag.title}
                             onChange={(e) => setSnag({ ...snag, title: e.target.value })}
-                            className="mt-1 w-full border rounded-lg px-3 py-2 text-sm"
+                            className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
                             placeholder="e.g. Sink cabinet door misaligned"
                             required
                         />
@@ -421,7 +423,7 @@ export default function FieldAgentInstallerUI() {
                         <select
                             value={snag.severity}
                             onChange={(e) => setSnag({ ...snag, severity: e.target.value })}
-                            className="mt-1 w-full border rounded-lg px-3 py-2 text-sm"
+                            className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
                         >
                             {['Low', 'Medium', 'High', 'Critical'].map((s) => <option key={s}>{s}</option>)}
                         </select>
@@ -432,7 +434,7 @@ export default function FieldAgentInstallerUI() {
                             value={snag.description}
                             onChange={(e) => setSnag({ ...snag, description: e.target.value })}
                             rows={3}
-                            className="mt-1 w-full border rounded-lg px-3 py-2 text-sm"
+                            className="py-1.5 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
                         />
                     </label>
                 </Shell>
@@ -452,7 +454,7 @@ export default function FieldAgentInstallerUI() {
                         <input
                             value={newTaskName}
                             onChange={(e) => setNewTaskName(e.target.value)}
-                            className="mt-1 w-full border rounded-lg px-3 py-2 text-sm"
+                            className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
                             placeholder="e.g. Chimney ducting"
                             required
                         />
@@ -479,7 +481,7 @@ export default function FieldAgentInstallerUI() {
                             value={completeNotes}
                             onChange={(e) => setCompleteNotes(e.target.value)}
                             rows={3}
-                            className="mt-1 w-full border rounded-lg px-3 py-2 text-sm"
+                            className="py-1.5 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
                         />
                     </label>
                 </Shell>

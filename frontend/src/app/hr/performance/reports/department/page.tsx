@@ -1,12 +1,13 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, Building, Target, TrendingUp } from 'lucide-react';
+import { AlertCircle, Building, Target } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { HrPagesService, type PerformanceAnalytics } from '@/services/hr-pages.service';
 
 const thisYear = new Date().getFullYear();
-const LINE_COLOURS = ['#9333ea', '#10b981', '#3b82f6', '#f59e0b', '#ef4444'];
+const LINE_COLOURS = ['var(--chart-3)', 'var(--chart-4)', 'var(--chart-1)', 'var(--chart-2)', 'var(--chart-6)'];
 
 const scoreColour = (score: number | null) =>
   score == null ? 'bg-gray-100 text-gray-500' : score >= 4.2 ? 'bg-green-100 text-green-800' : score >= 3.5 ? 'bg-purple-100 text-purple-800' : 'bg-amber-100 text-amber-800';
@@ -48,16 +49,15 @@ export default function DepartmentPerformancePage() {
   );
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-3">
       <div className="flex justify-between items-start">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Building className="h-8 w-8 text-purple-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             Department Performance
           </h1>
           <p className="text-gray-500 mt-1">Completed reviews by department, ratings out of 5.</p>
         </div>
-        <select className="px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white" value={year} onChange={(e) => setYear(Number(e.target.value))}>
+        <select className="h-8 rounded border border-gray-300 px-2 text-sm" value={year} onChange={(e) => setYear(Number(e.target.value))}>
           {[thisYear, thisYear - 1, thisYear - 2].map((y) => (
             <option key={y} value={y}>
               {y}
@@ -68,7 +68,7 @@ export default function DepartmentPerformancePage() {
 
       {isLoading && <p className="text-sm text-gray-500">Loading department data…</p>}
       {loadError && !isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
@@ -77,9 +77,9 @@ export default function DepartmentPerformancePage() {
 
       {departments.length > 0 && (
         <>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-            <div className="bg-white p-3 rounded-xl shadow-sm border border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900 mb-3">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+            <div className="bg-white p-3 rounded-lg border border-gray-200">
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">
                 Average rating, {year} vs {year - 1}
               </h3>
               <div className="h-80">
@@ -90,24 +90,23 @@ export default function DepartmentPerformancePage() {
                     <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} width={110} />
                     <Tooltip />
                     <Legend />
-                    <Bar dataKey="avgScore" name={String(year)} fill="#9333ea" radius={[0, 4, 4, 0]} barSize={20} />
+                    <Bar dataKey="avgScore" name={String(year)} fill="var(--chart-3)" radius={[0, 4, 4, 0]} barSize={20} />
                     <Bar dataKey="prevScore" name={String(year - 1)} fill="#e5e7eb" radius={[0, 4, 4, 0]} barSize={20} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
             </div>
 
-            <div className="bg-white p-3 rounded-xl shadow-sm border border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                <TrendingUp className="h-5 w-5 text-gray-500" />
+            <div className="bg-white p-3 rounded-lg border border-gray-200">
+              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 Monthly average (departments with most reviews)
               </h3>
               <div className="h-80">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={trend}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
-                    <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#6b7280' }} />
-                    <YAxis domain={[0, 5]} axisLine={false} tickLine={false} tick={{ fill: '#6b7280' }} />
+                    <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: 'var(--chart-5)' }} />
+                    <YAxis domain={[0, 5]} axisLine={false} tickLine={false} tick={{ fill: 'var(--chart-5)' }} />
                     <Tooltip />
                     <Legend />
                     {top.map((d, i) => (
@@ -119,46 +118,46 @@ export default function DepartmentPerformancePage() {
             </div>
           </div>
 
-          <div className="bg-white p-3 rounded-xl shadow-sm border border-gray-200">
-            <h3 className="text-lg font-semibold text-gray-900 mb-3">Department KPIs ({year})</h3>
+          <div className="bg-white p-3 rounded-lg border border-gray-200">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Department KPIs ({year})</h3>
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <DataGrid emptyText={null}>
                 <thead>
-                  <tr className="border-b border-gray-100 text-left text-sm text-gray-500">
-                    <th className="pb-4 font-medium pl-4">Department</th>
-                    <th className="pb-4 font-medium">Avg rating</th>
-                    <th className="pb-4 font-medium">Review completion</th>
-                    <th className="pb-4 font-medium">Active PIPs</th>
-                    <th className="pb-4 font-medium">Recommended for promotion</th>
+                  <tr className="text-gray-500">
+                    <th className="pb-3 pl-4">Department</th>
+                    <th className="pb-3">Avg rating</th>
+                    <th className="pb-3">Review completion</th>
+                    <th className="pb-3">Active PIPs</th>
+                    <th className="pb-3">Recommended for promotion</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody>
                   {departments.map((d) => (
-                    <tr key={d.name} className="hover:bg-gray-50">
-                      <td className="py-4 pl-4 font-medium text-gray-900">
+                    <tr key={d.name}>
+                      <td className="pl-4 font-medium text-gray-900">
                         <span className="flex items-center gap-2">
                           <Building className="h-4 w-4 text-gray-400" />
                           {d.name}
                         </span>
                       </td>
-                      <td className="py-4">
-                        <span className={`px-2.5 py-1 rounded-lg text-sm font-medium ${scoreColour(d.avgScore)}`}>{d.avgScore ?? '—'}</span>
+                      <td>
+                        <span className={`px-2.5 py-1 rounded-lg font-medium ${scoreColour(d.avgScore)}`}>{d.avgScore ?? '—'}</span>
                       </td>
-                      <td className="py-4">
+                      <td>
                         <div className="flex items-center gap-2">
                           <div className="w-24 h-1.5 bg-gray-100 rounded-full overflow-hidden">
                             <div className="h-full bg-blue-500 rounded-full" style={{ width: `${d.completionRate ?? 0}%` }} />
                           </div>
-                          <span className="text-sm text-gray-600">
+                          <span className="text-gray-600">
                             {d.completionRate == null ? '—' : `${d.completionRate}%`} ({d.completed} of {d.reviews})
                           </span>
                         </div>
                       </td>
-                      <td className="py-4">
-                        <span className={`text-sm ${d.activePips > 0 ? 'text-red-600 font-medium' : 'text-gray-600'}`}>{d.activePips}</span>
+                      <td>
+                        <span className={` ${d.activePips > 0 ? 'text-red-600 font-medium' : 'text-gray-600'}`}>{d.activePips}</span>
                       </td>
-                      <td className="py-4">
-                        <span className="flex items-center gap-1 text-purple-600 font-medium text-sm">
+                      <td>
+                        <span className="flex items-center gap-1 text-purple-600 font-medium">
                           <Target className="h-4 w-4" />
                           {d.promotionReady}
                         </span>
@@ -166,7 +165,7 @@ export default function DepartmentPerformancePage() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           </div>
         </>

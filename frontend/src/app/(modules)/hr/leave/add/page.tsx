@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { EmployeeService } from '@/services/employee.service';
@@ -7,8 +8,6 @@ import { LeaveService } from '@/services/leave.service';
 import {
   ArrowLeft,
   Save,
-  Calendar,
-  User,
   Mail,
   Phone,
   FileText,
@@ -18,7 +17,6 @@ import {
   AlertCircle,
   Search,
   Building2,
-  Briefcase,
   ChevronDown,
 } from 'lucide-react';
 
@@ -304,32 +302,32 @@ export default function AddLeavePage() {
   const leaveBalance = getLeaveBalance();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-3">
+    <div className="p-3">
       <div className="w-full">
-        {isLoading && (<div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">Loading…</div>)}
-        {loadError && !isLoading && (<div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</div>)}
-        {submitError && (<div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{submitError}</div>)}
+        {isLoading && (<div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading…</div>)}
+        {loadError && !isLoading && (<div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
+        {submitError && (<div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{submitError}</div>)}
         {/* Header */}
-        <div className="mb-3 flex items-center justify-between">
+        <div className="mb-2 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => router.back()}
-              className="p-2 hover:bg-white rounded-lg transition-colors"
             >
-              <ArrowLeft className="w-5 h-5" />
-            </button>
+              <ArrowLeft />
+            </Button>
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">New Leave Request</h1>
+              <h1 className="text-xl font-semibold text-gray-900">New Leave Request</h1>
               <p className="text-gray-600 mt-1">Submit a new leave application</p>
             </div>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3">
+        <form onSubmit={handleSubmit} className="space-y-2">
           {/* Employee Selection */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <User className="w-5 h-5 text-blue-600" />
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Employee Information
             </h3>
 
@@ -358,20 +356,20 @@ export default function AddLeavePage() {
                     ) : (
                       <span className="text-gray-500">Click to select employee</span>
                     )}
-                    <ChevronDown className="w-5 h-5 text-gray-400" />
+                    <ChevronDown className="w-4 h-4 text-gray-400" />
                   </button>
 
                   {showEmployeeSearch && (
-                    <div className="absolute z-10 w-full mt-2 bg-white border border-gray-300 rounded-lg shadow-lg">
+                    <div className="absolute z-10 w-full mt-2 bg-white border border-gray-300 rounded-lg shadow-xl">
                       <div className="p-3 border-b border-gray-200">
                         <div className="relative">
-                          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                           <input
                             type="text"
                             value={employeeSearchQuery}
                             onChange={(e) => setEmployeeSearchQuery(e.target.value)}
                             placeholder="Search by name, ID, or department..."
-                            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                           />
                         </div>
                       </div>
@@ -437,9 +435,8 @@ export default function AddLeavePage() {
           </div>
 
           {/* Leave Details */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Calendar className="w-5 h-5 text-blue-600" />
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Leave Details
             </h3>
 
@@ -451,7 +448,7 @@ export default function AddLeavePage() {
                 <select
                   value={formData.leaveType}
                   onChange={(e) => handleInputChange('leaveType', e.target.value)}
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.leaveType ? 'border-red-500' : 'border-gray-300'
                   }`}
                 >
@@ -477,7 +474,7 @@ export default function AddLeavePage() {
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Leave Balance
                 </label>
-                <div className={`px-4 py-2 rounded-lg font-semibold ${
+                <div className={`px-3 py-2 rounded-lg font-semibold ${
                   leaveBalance !== null
                     ? leaveBalance > 5
                       ? 'bg-green-50 text-green-700 border border-green-200'
@@ -497,7 +494,7 @@ export default function AddLeavePage() {
                   value={formData.startDate}
                   onChange={(e) => handleInputChange('startDate', e.target.value)}
                   min={new Date().toISOString().split('T')[0]}
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.startDate ? 'border-red-500' : 'border-gray-300'
                   }`}
                 />
@@ -518,7 +515,7 @@ export default function AddLeavePage() {
                   value={formData.endDate}
                   onChange={(e) => handleInputChange('endDate', e.target.value)}
                   min={formData.startDate || new Date().toISOString().split('T')[0]}
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.endDate ? 'border-red-500' : 'border-gray-300'
                   }`}
                 />
@@ -539,11 +536,11 @@ export default function AddLeavePage() {
                     <span className={`text-sm font-semibold ${
                       totalDays <= leaveBalance ? 'text-green-600' : 'text-red-600'
                     }`}>
-                      {totalDays <= leaveBalance ? '✓ Within balance' : '⚠ Exceeds balance'}
+                      {totalDays <= leaveBalance ? '✓ Within balance' : 'Exceeds balance'}
                     </span>
                   )}
                 </div>
-                <div className="px-4 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-lg font-bold text-lg">
+                <div className="px-3 py-2 bg-primary-600 text-white rounded-lg font-semibold text-base">
                   {totalDays} {totalDays === 1 ? 'day' : 'days'}
                 </div>
               </div>
@@ -557,7 +554,7 @@ export default function AddLeavePage() {
                   onChange={(e) => handleInputChange('reason', e.target.value)}
                   rows={4}
                   placeholder="Please provide a detailed reason for your leave request"
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.reason ? 'border-red-500' : 'border-gray-300'
                   }`}
                 />
@@ -572,9 +569,8 @@ export default function AddLeavePage() {
           </div>
 
           {/* Contact Information */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Phone className="w-5 h-5 text-blue-600" />
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Contact Information
             </h3>
 
@@ -588,7 +584,7 @@ export default function AddLeavePage() {
                   value={formData.contactDuringLeave}
                   onChange={(e) => handleInputChange('contactDuringLeave', e.target.value)}
                   placeholder="+91 98765 43210"
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.contactDuringLeave ? 'border-red-500' : 'border-gray-300'
                   }`}
                 />
@@ -609,7 +605,7 @@ export default function AddLeavePage() {
                   value={formData.emergencyContact}
                   onChange={(e) => handleInputChange('emergencyContact', e.target.value)}
                   placeholder="Emergency contact person"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -622,7 +618,7 @@ export default function AddLeavePage() {
                   value={formData.emergencyPhone}
                   onChange={(e) => handleInputChange('emergencyPhone', e.target.value)}
                   placeholder="+91 98765 43211"
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.emergencyPhone ? 'border-red-500' : 'border-gray-300'
                   }`}
                 />
@@ -637,9 +633,9 @@ export default function AddLeavePage() {
           </div>
 
           {/* Handover Details */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <UserCheck className="w-5 h-5 text-blue-600" />
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
+              <UserCheck className="w-4 h-4 text-blue-600" />
               Handover Details
             </h3>
 
@@ -653,7 +649,7 @@ export default function AddLeavePage() {
                   value={formData.handoverTo}
                   onChange={(e) => handleInputChange('handoverTo', e.target.value)}
                   placeholder="Employee name to handover responsibilities"
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                  className={`w-full px-4 py-2 border rounded-lg ${
                     errors.handoverTo ? 'border-red-500' : 'border-gray-300'
                   }`}
                 />
@@ -674,16 +670,15 @@ export default function AddLeavePage() {
                   onChange={(e) => handleInputChange('handoverNotes', e.target.value)}
                   rows={4}
                   placeholder="Provide detailed handover instructions and pending tasks"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
           </div>
 
           {/* Supporting Documents */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <FileText className="w-5 h-5 text-blue-600" />
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Supporting Documents
             </h3>
 
@@ -696,7 +691,7 @@ export default function AddLeavePage() {
                       className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200"
                     >
                       <div className="flex items-center gap-3">
-                        <FileText className="w-5 h-5 text-blue-600" />
+                        <FileText className="w-4 h-4 text-blue-600" />
                         <div>
                           <span className="text-sm font-medium text-gray-900">{file.name}</span>
                           <p className="text-xs text-gray-500">
@@ -704,13 +699,14 @@ export default function AddLeavePage() {
                           </p>
                         </div>
                       </div>
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         type="button"
                         onClick={() => handleRemoveAttachment(index)}
-                        className="p-1 hover:bg-red-100 rounded transition-colors"
                       >
-                        <X className="w-4 h-4 text-red-600" />
-                      </button>
+                        <X />
+                      </Button>
                     </div>
                   ))}
                 </div>
@@ -725,8 +721,8 @@ export default function AddLeavePage() {
                   className="hidden"
                   id="file-upload"
                 />
-                <div className="w-full px-4 py-3 border-2 border-dashed border-gray-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors flex items-center justify-center gap-2 text-gray-600 hover:text-blue-600 cursor-pointer">
-                  <Upload className="w-5 h-5" />
+                <div className="w-full px-3 py-2 border-2 border-dashed border-gray-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors flex items-center justify-center gap-2 text-gray-600 hover:text-blue-600 cursor-pointer">
+                  <Upload className="w-4 h-4" />
                   Upload Document
                 </div>
               </label>
@@ -738,21 +734,20 @@ export default function AddLeavePage() {
 
           {/* Action Buttons */}
           <div className="flex gap-2 justify-end">
-            <button
+            <Button
+              variant="outline"
               type="button"
               onClick={() => router.back()}
-              className="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               disabled={isSubmitting}
-              className="px-6 py-2.5 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg hover:from-blue-700 hover:to-blue-800 font-medium transition-all flex items-center gap-2 shadow-lg shadow-blue-500/30 disabled:opacity-60"
             >
-              <Save className="w-4 h-4" />
+              <Save />
               {isSubmitting ? 'Submitting…' : 'Submit Leave Request'}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

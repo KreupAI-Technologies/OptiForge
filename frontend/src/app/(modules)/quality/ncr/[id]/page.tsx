@@ -79,7 +79,7 @@ export default function NCRDetailPage() {
             <Button variant="outline" onClick={() => router.push(`/quality/capa/new?ncrId=${n.id}`)}>
               <Shield className="w-4 h-4 mr-1" /> Create CAPA
             </Button>
-            <Button className="bg-green-600 hover:bg-green-700" onClick={() => { setMode('close'); setText(''); }}>
+            <Button onClick={() => { setMode('close'); setText(''); }}>
               <CheckCircle className="w-4 h-4 mr-1" /> Close
             </Button>
             <Button variant="outline" className="text-red-600 border-red-300" onClick={() => { setMode('reject'); setText(''); }}>
@@ -110,7 +110,7 @@ export default function NCRDetailPage() {
     >
       {mode && (
         <Card>
-          <CardContent className="pt-4 space-y-2">
+          <CardContent className="pt-3 space-y-2">
             <p className="text-sm font-medium">{mode === 'close' ? 'Closure notes' : 'Reason for rejection *'}</p>
             <Textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} />
             <div className="flex justify-end gap-2">

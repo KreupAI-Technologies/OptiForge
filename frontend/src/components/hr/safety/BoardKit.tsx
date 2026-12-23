@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React from 'react';
 import { Download, Plus, RefreshCw, Search } from 'lucide-react';
 
@@ -35,7 +37,7 @@ export const TONE: Record<string, string> = {
 
 export function Pill({ value }: { value?: string | null }) {
   if (!value) return <span className="text-gray-400">—</span>;
-  return <span className={`px-2 py-0.5 rounded-full text-xs whitespace-nowrap ${TONE[value] ?? 'bg-gray-100 text-gray-700'}`}>{value}</span>;
+  return <span className={`px-1.5 py-0.5 rounded text-xs whitespace-nowrap ${TONE[value] ?? 'bg-gray-100 text-gray-700'}`}>{value}</span>;
 }
 
 export function BoardHeader({
@@ -58,24 +60,24 @@ export function BoardHeader({
   return (
     <div className="flex flex-wrap items-start justify-between gap-2">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+        <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
           {icon} {title}
         </h1>
         <p className="text-sm text-gray-600">{subtitle}</p>
       </div>
       <div className="flex gap-2">
-        <button onClick={onRefresh} className="px-3 py-2 text-sm border rounded-lg flex items-center gap-1">
-          <RefreshCw className="h-4 w-4" /> Refresh
-        </button>
+        <Button variant="outline" onClick={onRefresh}>
+          <RefreshCw /> Refresh
+        </Button>
         {onExport && (
-          <button onClick={onExport} className="px-3 py-2 text-sm border rounded-lg flex items-center gap-1">
-            <Download className="h-4 w-4" /> Export
-          </button>
+          <Button variant="outline" onClick={onExport}>
+            <Download /> Export
+          </Button>
         )}
         {actionLabel && onAction && (
-          <button onClick={onAction} className="px-3 py-2 text-sm rounded-lg bg-blue-600 text-white flex items-center gap-1">
-            <Plus className="h-4 w-4" /> {actionLabel}
-          </button>
+          <Button onClick={onAction}>
+            <Plus /> {actionLabel}
+          </Button>
         )}
       </div>
     </div>
@@ -99,7 +101,7 @@ export function SearchBox({ value, onChange }: { value: string; onChange: (v: st
   return (
     <div className="relative w-80">
       <Search className="h-4 w-4 absolute left-2 top-2.5 text-gray-400" />
-      <input className="pl-8 pr-3 py-2 border rounded-lg text-sm w-full" placeholder="Search" value={value} onChange={(e) => onChange(e.target.value)} />
+      <input className="h-8 pl-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder="Search" value={value} onChange={(e) => onChange(e.target.value)} />
     </div>
   );
 }
@@ -117,11 +119,11 @@ export function TableShell({ head, loading, empty, cols, children }: { head: str
   const span = cols ?? head.length;
   return (
     <div className="bg-white border rounded-lg overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead className="bg-gray-50 text-left text-gray-600">
+      <DataGrid search={false}>
+        <thead className="text-gray-600">
           <tr>
             {head.map((h) => (
-              <th key={h} className="px-3 py-2">
+              <th key={h}>
                 {h}
               </th>
             ))}
@@ -130,17 +132,17 @@ export function TableShell({ head, loading, empty, cols, children }: { head: str
         <tbody>
           {loading && (
             <tr>
-              <td colSpan={span} className="px-3 py-6 text-center text-gray-500">Loading…</td>
+              <td colSpan={span} className="text-center text-gray-500">Loading…</td>
             </tr>
           )}
           {!loading && empty && (
             <tr>
-              <td colSpan={span} className="px-3 py-6 text-center text-gray-500">Nothing here yet.</td>
+              <td colSpan={span} className="text-center text-gray-500">Nothing here yet.</td>
             </tr>
           )}
           {children}
         </tbody>
-      </table>
+      </DataGrid>
     </div>
   );
 }

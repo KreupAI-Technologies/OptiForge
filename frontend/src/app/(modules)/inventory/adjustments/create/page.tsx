@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { WarehouseOptions } from '@/components/ui/MasterOptions';
 import { ItemPicker, type PickedItem } from '@/components/inventory/StockPickers';
@@ -11,11 +12,10 @@ import {
   TrendingUp,
   TrendingDown,
   Calendar,
-  FileText,
   AlertCircle,
   Save,
   Send,
-  X
+  X,
 } from 'lucide-react';
 
 interface AdjustmentItem {
@@ -178,69 +178,67 @@ export default function CreateAdjustmentPage() {
   };
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
-            <Plus className="w-8 h-8 text-blue-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
             <span>Create Inventory Adjustment</span>
           </h1>
           <p className="text-gray-600 mt-1">Record inventory quantity or value adjustments</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button
+          <Button
+            variant="outline"
             onClick={handleSaveDraft}
             disabled={submitting}
-            className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2 disabled:opacity-50"
           >
-            <Save className="w-4 h-4" />
+            <Save />
             <span>{submitting ? 'Saving…' : 'Save Draft'}</span>
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
             disabled={submitting}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2 disabled:opacity-50"
           >
-            <Send className="w-4 h-4" />
+            <Send />
             <span>{submitting ? 'Submitting…' : 'Submit for Approval'}</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Package className="w-8 h-8 text-blue-600" />
-            <span className="text-2xl font-bold text-blue-900">{totalItems}</span>
+            <Package className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{totalItems}</span>
           </div>
-          <div className="text-sm font-medium text-blue-700">Total Items</div>
-          <div className="text-xs text-blue-600 mt-1">In Adjustment</div>
+          <div className="text-sm font-medium text-gray-600">Total Items</div>
+          <div className="text-xs text-gray-600 mt-1">In Adjustment</div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <TrendingUp className="w-8 h-8 text-green-600" />
-            <span className="text-2xl font-bold text-green-900">{positiveAdjustments}</span>
+            <TrendingUp className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{positiveAdjustments}</span>
           </div>
-          <div className="text-sm font-medium text-green-700">Increases</div>
-          <div className="text-xs text-green-600 mt-1">Positive Adjustments</div>
+          <div className="text-sm font-medium text-gray-600">Increases</div>
+          <div className="text-xs text-gray-600 mt-1">Positive Adjustments</div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <TrendingDown className="w-8 h-8 text-red-600" />
-            <span className="text-2xl font-bold text-red-900">{negativeAdjustments}</span>
+            <TrendingDown className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{negativeAdjustments}</span>
           </div>
-          <div className="text-sm font-medium text-red-700">Decreases</div>
-          <div className="text-xs text-red-600 mt-1">Negative Adjustments</div>
+          <div className="text-sm font-medium text-gray-600">Decreases</div>
+          <div className="text-xs text-gray-600 mt-1">Negative Adjustments</div>
         </div>
 
-        <div className={`bg-gradient-to-br ${totalValueImpact >= 0 ? 'from-purple-50 to-purple-100 border-purple-200' : 'from-orange-50 to-orange-100 border-orange-200'} rounded-lg p-3 border`}>
+        <div className={` ${totalValueImpact >= 0 ? 'bg-primary-50 border-purple-200' : 'bg-orange-50 border-orange-200'} rounded-lg p-3 border`}>
           <div className="flex items-center justify-between mb-2">
-            {totalValueImpact >= 0 ? <TrendingUp className="w-8 h-8 text-purple-600" /> : <TrendingDown className="w-8 h-8 text-orange-600" />}
-            <span className={`text-2xl font-bold ${totalValueImpact >= 0 ? 'text-purple-900' : 'text-orange-900'}`}>
+            {totalValueImpact >= 0 ? <TrendingUp className="w-5 h-5 text-purple-600" /> : <TrendingDown className="w-5 h-5 text-orange-600" />}
+            <span className={`text-xl font-semibold ${totalValueImpact >= 0 ? 'text-purple-900' : 'text-orange-900'}`}>
               ₹{Math.abs(totalValueImpact / 1000).toFixed(1)}K
             </span>
           </div>
@@ -252,19 +250,19 @@ export default function CreateAdjustmentPage() {
       </div>
 
       {/* Adjustment Form */}
-      <div className="bg-white rounded-lg shadow p-3 space-y-3">
-        <h3 className="text-lg font-semibold">Adjustment Details</h3>
+      <div className="bg-white rounded-lg p-3 space-y-3">
+        <h3 className="text-sm font-semibold">Adjustment Details</h3>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Adjustment Date</label>
             <div className="relative">
-              <Calendar className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Calendar className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="date"
                 value={adjustmentDate}
                 onChange={(e) => setAdjustmentDate(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
@@ -274,7 +272,7 @@ export default function CreateAdjustmentPage() {
             <select
               value={warehouse}
               onChange={(e) => setWarehouse(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="">Select Warehouse</option>
               <WarehouseOptions />
@@ -286,7 +284,7 @@ export default function CreateAdjustmentPage() {
             <select
               value={adjustmentType}
               onChange={(e) => setAdjustmentType(e.target.value as 'quantity' | 'value' | 'write-off')}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="quantity">Quantity Adjustment</option>
               <option value="value">Value Adjustment</option>
@@ -301,7 +299,7 @@ export default function CreateAdjustmentPage() {
             <select
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="">Select Reason</option>
               {reasons.map((r) => (
@@ -317,7 +315,7 @@ export default function CreateAdjustmentPage() {
               value={referenceNumber}
               onChange={(e) => setReferenceNumber(e.target.value)}
               placeholder="PO/Transfer/Cycle Count Number"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
           </div>
         </div>
@@ -329,103 +327,102 @@ export default function CreateAdjustmentPage() {
             onChange={(e) => setNotes(e.target.value)}
             rows={3}
             placeholder="Additional notes or comments..."
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
           />
         </div>
       </div>
 
       {/* Adjustment Items */}
-      <div className="bg-white rounded-lg shadow p-3 space-y-2">
+      <div className="bg-white rounded-lg p-3 space-y-2">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold">Adjustment Items</h3>
-          <button
+          <h3 className="text-sm font-semibold">Adjustment Items</h3>
+          <Button
             onClick={addAdjustmentItem}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2"
           >
-            <Plus className="w-4 h-4" />
+            <Plus />
             <span>Add Item</span>
-          </button>
+          </Button>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <table className="of-table">
+            <thead>
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Item</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Current Qty</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Adjusted Qty</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Adjustment</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Unit Value</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Value Impact</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Reason</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Batch #</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Action</th>
+                <th>Item</th>
+                <th>Current Qty</th>
+                <th>Adjusted Qty</th>
+                <th>Adjustment</th>
+                <th>Unit Value</th>
+                <th>Value Impact</th>
+                <th>Reason</th>
+                <th>Batch #</th>
+                <th>Action</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {adjustmentItems.map((item) => (
                 <tr key={item.id}>
-                  <td className="px-4 py-3">
+                  <td>
                     <ItemPicker value={item.item} onPick={(picked) => pickItem(item.id, picked)} className="w-64" />
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <input
                       type="number"
                       value={item.currentQty}
                       onChange={(e) => updateAdjustmentItem(item.id, { currentQty: Number(e.target.value) })}
-                      className="w-24 px-2 py-1 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-24 rounded border border-gray-300 px-2 text-sm"
                     />
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <input
                       type="number"
                       value={item.adjustedQty}
                       onChange={(e) => updateAdjustmentItem(item.id, { adjustedQty: Number(e.target.value) })}
-                      className="w-24 px-2 py-1 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-24 rounded border border-gray-300 px-2 text-sm"
                     />
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <span className={`font-medium ${item.adjustment >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                       {item.adjustment >= 0 ? '+' : ''}{item.adjustment}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <input
                       type="number"
                       value={item.unitValue}
                       onChange={(e) => updateAdjustmentItem(item.id, { unitValue: Number(e.target.value) })}
-                      className="w-28 px-2 py-1 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-28 rounded border border-gray-300 px-2 text-sm"
                     />
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <span className={`font-medium ${item.valueImpact >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                       ₹{Math.abs(item.valueImpact).toLocaleString()}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <input
                       type="text"
                       value={item.reason}
                       onChange={(e) => updateAdjustmentItem(item.id, { reason: e.target.value })}
                       placeholder="Reason"
-                      className="w-full px-2 py-1 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <input
                       type="text"
                       value={item.batchNumber}
                       onChange={(e) => updateAdjustmentItem(item.id, { batchNumber: e.target.value })}
                       placeholder="Batch #"
-                      className="w-32 px-2 py-1 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-32 rounded border border-gray-300 px-2 text-sm"
                     />
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <button
                       onClick={() => removeAdjustmentItem(item.id)}
                       className="text-red-600 hover:text-red-800"
                     >
-                      <X className="w-5 h-5" />
+                      <X className="w-4 h-4" />
                     </button>
                   </td>
                 </tr>
@@ -438,7 +435,7 @@ export default function CreateAdjustmentPage() {
       {/* Validation Warnings */}
       {totalValueImpact < -50000 && (
         <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 flex items-start space-x-3">
-          <AlertCircle className="w-5 h-5 text-yellow-600 mt-0.5" />
+          <AlertCircle className="w-4 h-4 text-yellow-600 mt-0.5" />
           <div>
             <h4 className="text-sm font-medium text-yellow-900">High Value Adjustment Warning</h4>
             <p className="text-sm text-yellow-700 mt-1">

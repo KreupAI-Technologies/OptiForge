@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Save, Shield, Search, Users, CheckCircle, AlertTriangle } from 'lucide-react';
@@ -67,20 +68,20 @@ export default function RolePermissionsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-3 py-2">
-      <div className="mb-3 flex items-center gap-2">
-        <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg" aria-label="Back">
-          <ArrowLeft className="w-5 h-5 text-gray-600" />
-        </button>
+    <div className="p-3">
+      <div className="mb-2 flex items-center gap-2">
+        <Button variant="ghost" size="icon" onClick={() => router.back()} aria-label="Back">
+          <ArrowLeft />
+        </Button>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Role Permissions</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Role Permissions</h1>
           <p className="text-sm text-gray-500 mt-1">Grant and revoke what each role can do</p>
         </div>
       </div>
 
       {message && (
         <div
-          className={`mb-3 flex items-center gap-2 rounded-lg border p-3 text-sm ${
+          className={`mb-2 flex items-center gap-2 rounded-lg border p-3 text-sm ${
             message.type === 'success' ? 'border-green-200 bg-green-50 text-green-800' : 'border-red-200 bg-red-50 text-red-700'
           }`}
         >
@@ -115,12 +116,12 @@ export default function RolePermissionsPage() {
             ))}
           </div>
 
-          <div className="rounded-lg border border-gray-200 bg-white p-4 lg:col-span-3">
+          <div className="rounded-lg border border-gray-200 bg-white p-3 lg:col-span-3">
             {current && (
               <>
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h2 className="text-lg font-bold text-gray-900">{current.name}</h2>
+                    <h2 className="text-base font-semibold text-gray-900">{current.name}</h2>
                     <p className="text-sm text-gray-500">{current.description}</p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -130,23 +131,22 @@ export default function RolePermissionsPage() {
                         value={filter}
                         onChange={(e) => setFilter(e.target.value)}
                         placeholder="Filter modules"
-                        className="rounded-lg border border-gray-300 py-1.5 pl-8 pr-3 text-sm"
+                        className="h-8 pl-8 rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     {!current.isSystemRole && (
-                      <button
+                      <Button
                         onClick={save}
                         disabled={saving}
-                        className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
                       >
-                        <Save className="h-4 w-4" />
+                        <Save />
                         {saving ? 'Saving…' : 'Save'}
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </div>
                 {current.isSystemRole && (
-                  <p className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-2 text-sm text-amber-800">
+                  <p className="mb-2 rounded-lg border border-amber-200 bg-amber-50 p-2 text-sm text-amber-800">
                     System roles are managed by the platform and cannot be changed.
                   </p>
                 )}

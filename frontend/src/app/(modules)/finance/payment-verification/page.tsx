@@ -5,19 +5,16 @@ export const dynamic = 'force-dynamic';
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
-    DollarSign,
-    CheckCircle,
-    XCircle,
-    Clock,
-    User,
-    Calendar,
-    ArrowLeft,
-    FileText,
-    AlertTriangle,
-    Search,
-    FolderKanban,
-    Building2,
-    Loader2,
+  DollarSign,
+  CheckCircle,
+  XCircle,
+  Clock,
+  FileText,
+  AlertTriangle,
+  Search,
+  FolderKanban,
+  Building2,
+  Loader2,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -224,14 +221,11 @@ export default function PaymentVerificationPage() {
     if (!selectedProject) {
         return (
             <div className="w-full h-screen overflow-y-auto bg-gray-50">
-                <div className="px-4 py-4 space-y-4">
-                    <div className="bg-white rounded-lg border p-4">
+                <div className="px-3 py-3 space-y-3">
+                    <div className="bg-white rounded-lg border p-3">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                                <DollarSign className="h-5 w-5 text-blue-600" />
-                            </div>
                             <div>
-                                <h1 className="text-2xl font-bold text-gray-900">Payment Verification Gate</h1>
+                                <h1 className="text-xl font-semibold text-gray-900">Payment Verification Gate</h1>
                                 <p className="text-sm text-gray-600">Select a project to view payment verifications</p>
                             </div>
                         </div>
@@ -244,23 +238,23 @@ export default function PaymentVerificationPage() {
                             placeholder="Search projects..."
                             value={projectSearch}
                             onChange={(e) => setProjectSearch(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                         />
                     </div>
 
                     {isLoadingProjects ? (
-                        <div className="flex items-center justify-center py-12">
-                            <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+                        <div className="flex items-center justify-center py-6">
+                            <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
                             <span className="ml-2 text-gray-600">Loading projects...</span>
                         </div>
                     ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                             {filteredProjects.map((project) => (
-                                <Card key={project.id} className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => handleProjectSelect(project)}>
+                                <Card key={project.id} className="cursor-pointer" onClick={() => handleProjectSelect(project)}>
                                     <CardHeader className="pb-2">
                                         <div className="flex items-start justify-between">
                                             <div className="flex items-center gap-2">
-                                                <FolderKanban className="h-5 w-5 text-blue-600" />
+                                                <FolderKanban className="h-4 w-4 text-blue-600" />
                                                 <CardTitle className="text-base">{project.name}</CardTitle>
                                             </div>
                                             <Badge variant="outline" className="capitalize">{project.status}</Badge>
@@ -273,7 +267,7 @@ export default function PaymentVerificationPage() {
                                         </div>
                                     </CardContent>
                                     <CardFooter>
-                                        <Button className="w-full bg-blue-600 hover:bg-blue-700" onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }}>Select Project</Button>
+                                        <Button className="w-full" onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }}>Select Project</Button>
                                     </CardFooter>
                                 </Card>
                             ))}
@@ -286,17 +280,14 @@ export default function PaymentVerificationPage() {
 
     // Main Content View
     return (
-        <div className="w-full h-screen overflow-y-auto bg-gray-50">
-            <div className="px-3 py-2 space-y-3">
+        <div className="w-full h-screen overflow-y-auto">
+            <div className="px-3 py-2 space-y-2">
                 {/* Header */}
                 <div className="bg-white rounded-lg border p-3">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                            <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                                <DollarSign className="w-5 h-5 text-blue-600" />
-                            </div>
                             <div>
-                                <h1 className="text-xl font-bold text-gray-900">Payment Verification Gate</h1>
+                                <h1 className="text-xl font-semibold text-gray-900">Payment Verification Gate</h1>
                                 <p className="text-sm text-gray-600">{selectedProject.name} • {selectedProject.clientName}</p>
                             </div>
                         </div>
@@ -310,27 +301,27 @@ export default function PaymentVerificationPage() {
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-gray-600">Total Orders</p>
-                                <p className="text-2xl font-bold">{stats.total}</p>
+                                <p className="text-xl font-semibold">{stats.total}</p>
                             </div>
-                            <FileText className="w-8 h-8 text-gray-600" />
+                            <FileText className="w-5 h-5 text-gray-600" />
                         </div>
                     </div>
                     <div className="bg-white p-3 rounded-lg border">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-green-600">Verified</p>
-                                <p className="text-2xl font-bold text-green-900">{stats.verified}</p>
+                                <p className="text-xl font-semibold text-green-900">{stats.verified}</p>
                             </div>
-                            <CheckCircle className="w-8 h-8 text-green-600" />
+                            <CheckCircle className="w-5 h-5 text-green-600" />
                         </div>
                     </div>
                     <div className="bg-white p-3 rounded-lg border">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-yellow-600">Pending</p>
-                                <p className="text-2xl font-bold text-yellow-900">{stats.pending}</p>
+                                <p className="text-xl font-semibold text-yellow-900">{stats.pending}</p>
                             </div>
-                            <Clock className="w-8 h-8 text-yellow-600" />
+                            <Clock className="w-5 h-5 text-yellow-600" />
                         </div>
                     </div>
                 </div>
@@ -340,7 +331,7 @@ export default function PaymentVerificationPage() {
                     <select
                         value={filterStatus}
                         onChange={(e) => setFilterStatus(e.target.value)}
-                        className="px-4 py-2 border rounded-lg"
+                        className="h-8 rounded border border-gray-300 px-2 text-sm"
                     >
                         <option value="all">All Status</option>
                         <option value="Pending Verification">Pending Verification</option>
@@ -353,38 +344,38 @@ export default function PaymentVerificationPage() {
                 {/* Verifications List */}
                 <div className="grid gap-2">
                     {filteredVerifications.map((ver) => {
-                        const paymentPercentage = (ver.paidAmount / ver.totalAmount) * 100;
+                        const paymentPercentage = (ver.paidAmount / (ver.totalAmount || 1)) * 100;
 
                         return (
-                            <div key={ver.id} className="bg-white rounded-lg border p-3 hover:shadow-lg transition">
+                            <div key={ver.id} className="bg-white rounded-lg border p-3 transition">
                                 <div className="flex items-start gap-2">
                                     <div className={`w-16 h-16 rounded-lg ${ver.status === 'Verified' ? 'bg-green-500' : 'bg-yellow-500'} flex items-center justify-center`}>
-                                        <DollarSign className="w-8 h-8 text-white" />
+                                        <DollarSign className="w-5 h-5 text-white" />
                                     </div>
                                     <div className="flex-1">
-                                        <div className="flex items-start justify-between mb-3">
+                                        <div className="flex items-start justify-between mb-2">
                                             <div>
-                                                <h3 className="text-xl font-bold">{ver.customerName}</h3>
+                                                <h3 className="text-sm font-semibold">{ver.customerName}</h3>
                                                 <p className="text-sm text-gray-600">{ver.woNumber}</p>
                                             </div>
                                             <div className="flex gap-2">
-                                                <span className={`px-3 py-1 text-xs font-medium rounded-full ${getPaymentStatusColor(ver.paymentStatus)}`}>
+                                                <span className={`px-1.5 py-0.5 text-xs font-medium rounded ${getPaymentStatusColor(ver.paymentStatus)}`}>
                                                     {ver.paymentStatus}
                                                 </span>
-                                                <span className={`px-3 py-1 text-xs font-medium rounded-full border ${getStatusColor(ver.status)}`}>
+                                                <span className={`px-1.5 py-0.5 text-xs font-medium rounded border ${getStatusColor(ver.status)}`}>
                                                     {ver.status}
                                                 </span>
                                             </div>
                                         </div>
 
-                                        <div className="grid grid-cols-4 gap-2 mb-3 text-sm">
+                                        <div className="grid grid-cols-4 gap-2 mb-2 text-sm">
                                             <div>
                                                 <p className="text-xs text-gray-500">Total Amount</p>
-                                                <p className="font-bold text-gray-900">₹{(ver.totalAmount ?? 0).toLocaleString()}</p>
+                                                <p className="font-semibold text-gray-900">₹{(ver.totalAmount ?? 0).toLocaleString()}</p>
                                             </div>
                                             <div>
                                                 <p className="text-xs text-gray-500">Paid Amount</p>
-                                                <p className="font-bold text-green-600">₹{(ver.paidAmount ?? 0).toLocaleString()}</p>
+                                                <p className="font-semibold text-green-600">₹{(ver.paidAmount ?? 0).toLocaleString()}</p>
                                             </div>
                                             <div>
                                                 <p className="text-xs text-gray-500">Payment Method</p>
@@ -397,7 +388,7 @@ export default function PaymentVerificationPage() {
                                         </div>
 
                                         {/* Payment Progress */}
-                                        <div className="mb-3">
+                                        <div className="mb-2">
                                             <div className="flex items-center justify-between text-xs mb-1">
                                                 <span className="font-semibold text-gray-700">
                                                     Payment: ₹{(ver.paidAmount ?? 0).toLocaleString()} / ₹{(ver.totalAmount ?? 0).toLocaleString()} ({paymentPercentage.toFixed(0)}%)
@@ -444,7 +435,7 @@ export default function PaymentVerificationPage() {
                                             <div className="flex gap-2 mt-3">
                                                 <Button
                                                     size="sm"
-                                                    className="bg-green-600 hover:bg-green-700"
+                                                    
                                                     disabled={actionId === ver.id}
                                                     onClick={() => handleVerify(ver.id)}
                                                 >
@@ -458,7 +449,7 @@ export default function PaymentVerificationPage() {
                                                 <Button
                                                     size="sm"
                                                     variant="outline"
-                                                    className="border-red-300 text-red-700 hover:bg-red-50"
+                                                    className="border-red-300 text-red-700"
                                                     disabled={actionId === ver.id}
                                                     onClick={() => openRejectModal(ver.id)}
                                                 >
@@ -474,14 +465,14 @@ export default function PaymentVerificationPage() {
                     })}
 
                     {loadError && (
-                        <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-sm text-red-700 flex items-center gap-2">
+                        <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-700 flex items-center gap-2">
                             <AlertTriangle className="w-4 h-4" />
                             {loadError}
                         </div>
                     )}
 
                     {!loadError && filteredVerifications.length === 0 && (
-                        <div className="bg-white border rounded-lg p-8 text-center text-gray-500">
+                        <div className="bg-white border rounded-lg p-3 text-center text-gray-500">
                             No payment verifications found.
                         </div>
                     )}
@@ -490,22 +481,22 @@ export default function PaymentVerificationPage() {
 
             {/* Reject / Bounce Reason Modal */}
             {rejectId && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-                    <div className="w-full max-w-md rounded-lg bg-white shadow-xl">
-                        <div className="border-b px-5 py-3">
-                            <h3 className="text-lg font-semibold">Reject / Mark Payment as Bounced</h3>
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+                    <div className="w-full max-w-md rounded-lg bg-white">
+                        <div className="border-b px-3 py-2">
+                            <h3 className="text-sm font-semibold">Reject / Mark Payment as Bounced</h3>
                         </div>
-                        <div className="px-5 py-4 space-y-3">
+                        <div className="px-3 py-3 space-y-3">
                             <label className="block text-sm font-medium text-gray-700">Reason (optional)</label>
                             <textarea
                                 value={rejectReason}
                                 onChange={(e) => setRejectReason(e.target.value)}
                                 rows={4}
                                 placeholder="Enter the reason for rejecting or bouncing this payment…"
-                                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+                                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                             />
                         </div>
-                        <div className="flex justify-end gap-2 border-t px-5 py-3">
+                        <div className="flex justify-end gap-2 border-t px-3 py-2">
                             <Button
                                 variant="outline"
                                 onClick={() => { setRejectId(null); setRejectReason(''); }}

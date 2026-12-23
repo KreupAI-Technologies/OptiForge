@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AlertCircle, ArrowLeft, Save, Loader2 } from 'lucide-react';
@@ -149,27 +150,27 @@ export default function EditLeadEntry() {
   if (!leadId) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center p-3">
-        <div className="bg-white rounded-lg shadow-lg p-8 max-w-md w-full text-center">
+        <div className="bg-white rounded-lg p-3 max-w-md w-full text-center">
           <div className="flex justify-center mb-2">
-            <div className="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center">
-              <AlertCircle className="h-8 w-8 text-yellow-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <AlertCircle className="h-4 w-4" />
             </div>
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Lead ID Required</h1>
-          <p className="text-gray-600 mb-3">
+          <h1 className="text-xl font-semibold text-gray-900 mb-2">Lead ID Required</h1>
+          <p className="text-gray-600 mb-2">
             You need to specify which lead to edit. Please select a lead from the list.
           </p>
-          <div className="space-y-3">
-            <button
+          <div className="space-y-2">
+            <Button
               onClick={() => router.push('/crm/leads')}
-              className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              className="w-full"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <ArrowLeft />
               Go to Leads List
-            </button>
+            </Button>
             <p className="text-sm text-gray-500">Redirecting automatically in 3 seconds...</p>
           </div>
-          <div className="mt-6 p-3 bg-blue-50 rounded-lg text-left">
+          <div className="mt-3 p-3 bg-blue-50 rounded-lg text-left">
             <p className="text-sm text-gray-700">
               <strong>Tip:</strong> To edit a specific lead, append{' '}
               <code className="bg-white px-2 py-1 rounded text-xs">?id=&lt;leadId&gt;</code> to this URL,
@@ -184,29 +185,30 @@ export default function EditLeadEntry() {
 
   // ---- With id: real edit form (GET + PATCH) ----
   return (
-    <div className="min-h-screen bg-gray-50 p-3">
+    <div className="p-3">
       <div className="max-w-3xl mx-auto">
-        <div className="mb-3 flex items-center gap-3">
-          <button
+        <div className="mb-2 flex items-center gap-3">
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="h-5 w-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Edit Lead</h1>
-            <p className="text-sm text-gray-600">Update lead information — ID: {leadId}</p>
+            <h1 className="text-xl font-semibold text-gray-900">Edit Lead</h1>
+            <p className="text-sm text-gray-600">Update lead information</p>
           </div>
         </div>
 
         {isLoading && (
-          <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+          <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
             <Loader2 className="h-4 w-4 animate-spin" />
             Loading lead…
           </div>
         )}
         {loadError && !isLoading && (
-          <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             <AlertCircle className="h-4 w-4" />
             {loadError}
           </div>
@@ -229,7 +231,7 @@ export default function EditLeadEntry() {
                 <select
                   value={form.status}
                   onChange={e => update('status', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="new">New</option>
                   <option value="contacted">Contacted</option>
@@ -246,7 +248,7 @@ export default function EditLeadEntry() {
                 <select
                   value={form.rating}
                   onChange={e => update('rating', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="hot">Hot</option>
                   <option value="warm">Warm</option>
@@ -275,25 +277,24 @@ export default function EditLeadEntry() {
                 value={form.description}
                 onChange={e => update('description', e.target.value)}
                 rows={4}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
             <div className="flex items-center justify-between border-t border-gray-200 pt-3">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => router.push('/crm/leads')}
-                className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSubmit}
                 disabled={isSubmitting}
-                className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <Save className="h-5 w-5" />
+                <Save />
                 {isSubmitting ? 'Updating…' : 'Update Lead'}
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -320,7 +321,7 @@ function Field({
         type={type}
         value={value}
         onChange={e => onChange(e.target.value)}
-        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       />
     </div>
   );

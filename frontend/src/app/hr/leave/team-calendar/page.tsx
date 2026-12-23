@@ -1,9 +1,9 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
-import { CalendarDays, ChevronLeft, ChevronRight, Users, Filter, X, Clock, Calendar, AlertCircle } from 'lucide-react';
-import { StatusBadge } from '@/components/ui/StatusBadge';
+import { ChevronLeft, ChevronRight, Filter, X, Clock, AlertCircle } from 'lucide-react';
 import { HrPagesService } from '@/services/hr-pages.service';
 
 interface TeamLeave {
@@ -206,23 +206,22 @@ export default function TeamCalendarPage() {
   }, [todaysLeaves, filteredLeaves, upcomingLeaves, currentDate]);
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading team leaves…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <CalendarDays className="w-7 h-7 text-blue-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             Team Leave Calendar
           </h1>
           <p className="text-gray-600 mt-1">View team availability and plan resources</p>
@@ -234,15 +233,15 @@ export default function TeamCalendarPage() {
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
             <Clock className="w-4 h-4" /> On Leave Today
           </div>
-          <div className="text-2xl font-bold text-orange-600">{stats.totalOnLeave}</div>
+          <div className="text-xl font-semibold text-orange-600">{stats.totalOnLeave}</div>
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Leaves This Month</div>
-          <div className="text-2xl font-bold text-blue-600">{stats.thisMonth}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.thisMonth}</div>
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Upcoming (Next 7 Days)</div>
-          <div className="text-2xl font-bold text-purple-600">{stats.upcoming}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.upcoming}</div>
         </div>
       </div>
 
@@ -251,7 +250,7 @@ export default function TeamCalendarPage() {
           <button onClick={() => setShowFilters(!showFilters)} className={`inline-flex items-center gap-2 px-4 py-2 border rounded-lg ${showFilters ? 'bg-blue-50 border-blue-300 text-blue-700' : 'border-gray-300 hover:bg-gray-50'}`}>
             <Filter className="w-4 h-4" />
             Filters
-            {activeFilterCount > 0 && <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-blue-600 rounded-full">{activeFilterCount}</span>}
+            {activeFilterCount > 0 && <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-semibold text-white bg-blue-600 rounded-full">{activeFilterCount}</span>}
           </button>
           {activeFilterCount > 0 && (
             <button onClick={clearFilters} className="inline-flex items-center gap-2 px-4 py-2 text-gray-600 hover:text-gray-900">
@@ -261,16 +260,16 @@ export default function TeamCalendarPage() {
           )}
         </div>
         {showFilters && (
-          <div className="pt-4 border-t grid md:grid-cols-2 gap-2">
+          <div className="pt-3 border-t grid md:grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Department</label>
-              <select value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="w-full px-3 py-2 border rounded-lg">
+              <select value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                 {departments.map(dept => <option key={dept} value={dept}>{dept}</option>)}
               </select>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Leave Type</label>
-              <select value={selectedLeaveType} onChange={(e) => setSelectedLeaveType(e.target.value)} className="w-full px-3 py-2 border rounded-lg">
+              <select value={selectedLeaveType} onChange={(e) => setSelectedLeaveType(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                 {leaveTypes.map(type => <option key={type.code} value={type.code}>{type.name}</option>)}
               </select>
             </div>
@@ -280,15 +279,15 @@ export default function TeamCalendarPage() {
 
       <div className="bg-white rounded-lg border overflow-hidden">
         <div className="bg-gray-50 border-b px-3 py-2 flex items-center justify-between">
-          <button onClick={previousMonth} className="p-2 hover:bg-gray-200 rounded-lg">
-            <ChevronLeft className="w-5 h-5 text-gray-600" />
-          </button>
-          <h2 className="text-xl font-bold text-gray-900">
+          <Button variant="ghost" size="icon" onClick={previousMonth}>
+            <ChevronLeft />
+          </Button>
+          <h2 className="text-base font-semibold text-gray-900">
             {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
           </h2>
-          <button onClick={nextMonth} className="p-2 hover:bg-gray-200 rounded-lg">
-            <ChevronRight className="w-5 h-5 text-gray-600" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={nextMonth}>
+            <ChevronRight />
+          </Button>
         </div>
         <div className="grid grid-cols-7 bg-gray-100 border-b">
           {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
@@ -302,10 +301,9 @@ export default function TeamCalendarPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         <div className="bg-white rounded-lg border p-3">
-          <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-            <Users className="w-5 h-5 text-orange-600" />
+          <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
             Who's Out Today ({todaysLeaves.length})
           </h3>
           {todaysLeaves.length > 0 ? (
@@ -326,13 +324,12 @@ export default function TeamCalendarPage() {
               ))}
             </div>
           ) : (
-            <p className="text-gray-500 text-sm">Everyone is available today!</p>
+            <p className="text-gray-500 text-sm">Everyone is available today</p>
           )}
         </div>
 
         <div className="bg-white rounded-lg border p-3">
-          <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-            <Calendar className="w-5 h-5 text-purple-600" />
+          <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
             Upcoming Leaves (Next 7 Days)
           </h3>
           {upcomingLeaves.length > 0 ? (
@@ -359,8 +356,8 @@ export default function TeamCalendarPage() {
       </div>
 
       <div className="bg-white rounded-lg border p-3">
-        <h3 className="font-semibold text-gray-900 mb-3">Leave Type Legend</h3>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <h3 className="font-semibold text-gray-900 mb-2">Leave Type Legend</h3>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
           {leaveTypes.filter(t => t.code !== 'ALL').map(type => (
             <div key={type.code} className="flex items-center gap-2">
               <div className={`w-4 h-4 rounded ${type.color}`}></div>
@@ -371,21 +368,6 @@ export default function TeamCalendarPage() {
             </div>
           ))}
         </div>
-      </div>
-
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="font-semibold text-blue-900 mb-2">
-          <CalendarDays className="w-5 h-5 inline mr-2" />
-          Team Calendar Features
-        </h3>
-        <ul className="text-sm text-blue-800 space-y-1 ml-7">
-          <li>✓ Visual monthly calendar showing all team member leaves at a glance</li>
-          <li>✓ Color-coded leave types for quick identification and planning</li>
-          <li>✓ "Who's Out Today" widget for daily resource availability check</li>
-          <li>✓ Upcoming leaves view for proactive workload management</li>
-          <li>✓ Department and leave type filters for focused team planning</li>
-          <li>✓ Half-day leave indicators (AM/PM) for precise scheduling</li>
-        </ul>
       </div>
     </div>
   );

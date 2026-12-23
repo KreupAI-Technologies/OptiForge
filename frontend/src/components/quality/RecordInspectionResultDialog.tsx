@@ -96,7 +96,7 @@ export function RecordInspectionResultDialog({ inspection, onClose, onRecorded }
             <Label htmlFor="ir-result">Result</Label>
             <select
               id="ir-result"
-              className="w-full px-3 py-2 border rounded-md text-sm"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               value={result}
               onChange={(e) => setResult(e.target.value as InspectionResult)}
             >
@@ -137,7 +137,7 @@ export function RecordInspectionResultDialog({ inspection, onClose, onRecorded }
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={saving}>Cancel</Button>
-          <Button className="bg-blue-600 hover:bg-blue-700" onClick={save} disabled={saving || over}>
+          <Button onClick={save} disabled={saving || over}>
             {saving && <Loader2 className="w-4 h-4 mr-1 animate-spin" />}
             Record Result
           </Button>

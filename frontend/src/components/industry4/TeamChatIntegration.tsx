@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useRef } from 'react';
 
 // Types
@@ -82,7 +83,7 @@ interface TeamChatIntegrationProps {
   onChannelOpen?: (channel: ChatChannel, unread: ChatMessage[]) => Promise<void>;
 }
 
-const QUICK_EMOJIS = ['👍', '✅', '👀', '⚠️', '🔧', '🎉'];
+const QUICK_EMOJIS = ['', '✅', '', '⚠️', '', ''];
 
 const TeamChatIntegration: React.FC<TeamChatIntegrationProps> = ({
   className = '',
@@ -136,15 +137,6 @@ const TeamChatIntegration: React.FC<TeamChatIntegrationProps> = ({
     }
   };
 
-  const getChannelIcon = (type: ChannelType): string => {
-    switch (type) {
-      case 'project': return '📁';
-      case 'work_order': return '📋';
-      case 'team': return '👥';
-      case 'direct': return '💬';
-      case 'announcement': return '📢';
-    }
-  };
 
   const formatTime = (date: Date): string => {
     const now = new Date();
@@ -186,15 +178,15 @@ const TeamChatIntegration: React.FC<TeamChatIntegrationProps> = ({
       {showChannelList && (
         <div className="w-72 bg-white border-r border-gray-200 flex flex-col">
           {/* Header */}
-          <div className="p-4 border-b border-gray-200">
-            <h2 className="text-lg font-bold text-gray-800 mb-3">Messages</h2>
+          <div className="p-3 border-b border-gray-200">
+            <h2 className="text-base font-semibold text-gray-800 mb-2">Messages</h2>
             <div className="relative">
               <input
                 type="text"
                 placeholder="Search channels..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full px-3 py-2 pl-9 bg-gray-100 border-0 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 pl-9 bg-gray-100 border-0 rounded-lg text-sm"
               />
               <svg className="absolute left-3 top-2.5 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -206,7 +198,7 @@ const TeamChatIntegration: React.FC<TeamChatIntegrationProps> = ({
           <div className="flex-1 overflow-y-auto">
             {pinnedChannels.length > 0 && (
               <div className="px-3 py-2">
-                <div className="text-xs font-semibold text-gray-500 uppercase mb-2">📌 Pinned</div>
+                <div className="text-xs font-semibold text-gray-500 mb-2">Pinned</div>
                 {pinnedChannels.map(channel => (
                   <button
                     key={channel.id}
@@ -218,12 +210,11 @@ const TeamChatIntegration: React.FC<TeamChatIntegrationProps> = ({
                     }`}
                   >
                     <div className="flex items-center gap-2">
-                      <span className="text-lg">{getChannelIcon(channel.type)}</span>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between">
                           <span className="font-medium text-sm text-gray-800 truncate">{channel.name}</span>
                           {channel.unreadCount > 0 && (
-                            <span className="bg-blue-600 text-white text-xs px-1.5 py-0.5 rounded-full">
+                            <span className="bg-blue-600 text-white text-xs px-1.5 py-0.5 rounded">
                               {channel.unreadCount}
                             </span>
                           )}
@@ -241,7 +232,7 @@ const TeamChatIntegration: React.FC<TeamChatIntegrationProps> = ({
             )}
 
             <div className="px-3 py-2">
-              <div className="text-xs font-semibold text-gray-500 uppercase mb-2">Channels</div>
+              <div className="text-xs font-semibold text-gray-500 mb-2">Channels</div>
               {otherChannels.map(channel => (
                 <button
                   key={channel.id}
@@ -253,12 +244,11 @@ const TeamChatIntegration: React.FC<TeamChatIntegrationProps> = ({
                   }`}
                 >
                   <div className="flex items-center gap-2">
-                    <span className="text-lg">{getChannelIcon(channel.type)}</span>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between">
                         <span className="font-medium text-sm text-gray-800 truncate">{channel.name}</span>
                         {channel.unreadCount > 0 && (
-                          <span className="bg-blue-600 text-white text-xs px-1.5 py-0.5 rounded-full">
+                          <span className="bg-blue-600 text-white text-xs px-1.5 py-0.5 rounded">
                             {channel.unreadCount}
                           </span>
                         )}
@@ -282,17 +272,17 @@ const TeamChatIntegration: React.FC<TeamChatIntegrationProps> = ({
         {selectedChannel ? (
           <>
             {/* Chat Header */}
-            <div className="p-4 bg-white border-b border-gray-200 flex items-center justify-between">
+            <div className="p-3 bg-white border-b border-gray-200 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <button
+                <Button
+                  variant="ghost"
                   onClick={() => setShowChannelList(!showChannelList)}
-                  className="p-1 hover:bg-gray-100 rounded lg:hidden"
+                  className="lg:hidden"
                 >
                   <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
                   </svg>
-                </button>
-                <span className="text-xl">{getChannelIcon(selectedChannel.type)}</span>
+                </Button>
                 <div>
                   <h3 className="font-semibold text-gray-800">{selectedChannel.name}</h3>
                   <p className="text-xs text-gray-500">
@@ -316,30 +306,30 @@ const TeamChatIntegration: React.FC<TeamChatIntegrationProps> = ({
                   title={pinnedOnly ? 'Show all messages' : 'Show pinned messages only'}
                   className={`p-2 rounded-lg transition-colors text-sm ${pinnedOnly ? 'bg-amber-50' : 'hover:bg-gray-100'}`}
                 >
-                  📌
+                  
                 </button>
               </div>
             </div>
             {showMessageSearch && (
-              <div className="px-4 py-2 bg-white border-b border-gray-200">
+              <div className="px-3 py-2 bg-white border-b border-gray-200">
                 <input
                   type="text"
                   autoFocus
                   value={messageQuery}
                   onChange={(e) => setMessageQuery(e.target.value)}
                   placeholder="Search in this channel..."
-                  className="w-full px-3 py-1.5 bg-gray-100 border-0 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-1.5 bg-gray-100 border-0 rounded-lg text-sm"
                 />
               </div>
             )}
             {error && (
-              <div className="px-4 py-2 bg-red-50 text-red-700 text-sm border-b border-red-200">{error}</div>
+              <div className="px-3 py-2 bg-red-50 text-red-700 text-sm border-b border-red-200">{error}</div>
             )}
 
             {/* Messages */}
             <div className="flex-1 overflow-y-auto p-3 space-y-2 bg-gray-50">
               {messages.length === 0 && (
-                <p className="text-sm text-gray-400 text-center py-8">
+                <p className="text-sm text-gray-400 text-center py-6">
                   {pinnedOnly || messageQuery ? 'No matching messages.' : 'No messages in this channel yet.'}
                 </p>
               )}
@@ -354,7 +344,7 @@ const TeamChatIntegration: React.FC<TeamChatIntegrationProps> = ({
                   >
                     {showAvatar ? (
                       <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-medium flex-shrink-0 ${
-                        isCurrentUser ? 'bg-blue-500' : 'bg-gradient-to-br from-gray-400 to-gray-600'
+                        isCurrentUser ? 'bg-blue-500' : 'bg-gray-600'
                       }`}>
                         {message.senderAvatar}
                       </div>
@@ -397,7 +387,7 @@ const TeamChatIntegration: React.FC<TeamChatIntegrationProps> = ({
                                   isCurrentUser ? 'bg-blue-500 hover:bg-blue-400' : 'bg-gray-50 hover:bg-gray-100'
                                 }`}
                               >
-                                <span>📎</span>
+                                <span></span>
                                 <div className="flex-1 min-w-0">
                                   <div className="text-xs font-medium truncate">{att.name}</div>
                                   <div className={`text-xs ${isCurrentUser ? 'text-blue-200' : 'text-gray-400'}`}>
@@ -425,13 +415,13 @@ const TeamChatIntegration: React.FC<TeamChatIntegrationProps> = ({
                             </button>
                           );
                         })}
-                        {onToggleReaction && !(message.reactions ?? []).some(r => r.emoji === '👍') && (
+                        {onToggleReaction && !(message.reactions ?? []).some(r => r.emoji === '') && (
                           <button
-                            onClick={() => run(() => onToggleReaction(message, '👍', false))}
+                            onClick={() => run(() => onToggleReaction(message, '', false))}
                             title="React"
                             className="px-1.5 py-0.5 text-xs text-gray-400 hover:text-gray-700"
                           >
-                            👍+
+                            +
                           </button>
                         )}
                         <button
@@ -445,7 +435,7 @@ const TeamChatIntegration: React.FC<TeamChatIntegrationProps> = ({
                             onClick={() => run(() => onTogglePin(message))}
                             className={`px-1.5 py-0.5 text-xs ${message.isPinned ? 'text-amber-600' : 'text-gray-400 hover:text-gray-700'}`}
                           >
-                            {message.isPinned ? '📌 Unpin' : 'Pin'}
+                            {message.isPinned ? 'Unpin' : 'Pin'}
                           </button>
                         )}
                       </div>
@@ -457,7 +447,7 @@ const TeamChatIntegration: React.FC<TeamChatIntegrationProps> = ({
             </div>
 
             {/* Message Input */}
-            <div className="p-4 bg-white border-t border-gray-200 relative">
+            <div className="p-3 bg-white border-t border-gray-200 relative">
               {replyTo && (
                 <div className="mb-2 flex items-center justify-between p-2 bg-gray-50 border-l-2 border-blue-400 rounded text-xs text-gray-600">
                   <span className="truncate">Replying to <span className="font-medium">{replyTo.senderName}</span>: {replyTo.content}</span>
@@ -465,15 +455,15 @@ const TeamChatIntegration: React.FC<TeamChatIntegrationProps> = ({
                 </div>
               )}
               {showEmoji && (
-                <div className="absolute bottom-16 right-16 bg-white border border-gray-200 rounded-lg shadow-lg p-2 flex gap-1">
+                <div className="absolute bottom-16 right-16 bg-white border border-gray-200 rounded-lg shadow-xl p-2 flex gap-1">
                   {QUICK_EMOJIS.map(emoji => (
-                    <button
+                    <Button
+                      variant="ghost"
                       key={emoji}
                       onClick={() => { setNewMessage(prev => prev + emoji); setShowEmoji(false); }}
-                      className="p-1 text-lg hover:bg-gray-100 rounded"
                     >
                       {emoji}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               )}
@@ -484,34 +474,33 @@ const TeamChatIntegration: React.FC<TeamChatIntegrationProps> = ({
                   onChange={(e) => setNewMessage(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
                   placeholder={`Message ${selectedChannel.name}...`}
-                  className="flex-1 px-4 py-2 bg-gray-100 border-0 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+                  className="flex-1 px-4 py-2 bg-gray-100 border-0 rounded-lg text-sm"
                 />
-                <button
+                <Button
+                  variant="ghost"
                   onClick={() => setShowEmoji(v => !v)}
                   title="Insert emoji"
-                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
                 >
                   <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={handleSendMessage}
                   disabled={!newMessage.trim() || sending || !onSendMessage}
-                  className="p-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
                   </svg>
-                </button>
+                </Button>
               </div>
             </div>
           </>
         ) : (
           <div className="flex-1 flex items-center justify-center bg-gray-50">
             <div className="text-center">
-              <div className="text-4xl mb-2">💬</div>
-              <h3 className="text-lg font-medium text-gray-800">No channels yet</h3>
+              <div className="text-xl mb-2"></div>
+              <h3 className="text-sm font-medium text-gray-800">No channels yet</h3>
               <p className="text-sm text-gray-500">Messages sent to a channel appear here</p>
             </div>
           </div>

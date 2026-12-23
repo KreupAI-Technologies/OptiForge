@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
+import Image from 'next/image';
 import { useAuth } from '@/context/AuthContext';
 
 type Step =
@@ -13,9 +14,9 @@ type Step =
     | { kind: 'recovery'; codes: string[]; user: any };
 
 const inputClass =
-    'appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm';
+    'block h-9 w-full rounded border border-gray-300 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-400';
 const buttonClass =
-    'group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50';
+    'flex h-9 w-full items-center justify-center rounded bg-primary-600 px-3 text-sm font-medium text-white hover:bg-primary-700 disabled:opacity-50';
 
 export default function LoginPage() {
     const [username, setUsername] = useState('');
@@ -140,43 +141,40 @@ export default function LoginPage() {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-3">
-            <div className="max-w-md w-full space-y-8">
-                <div>
-                    <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-                        Sign in to OptiForge
-                    </h2>
-                </div>
+        <div className="flex min-h-screen items-center justify-center bg-gray-50 px-3 py-8">
+            <div className="w-full max-w-sm rounded-lg border border-gray-200 bg-white p-6">
+                <Image src="/optiforge-wordmark.png" alt="OptiForge" width={96} height={56} priority />
+                <h1 className="mb-4 mt-5 text-lg font-semibold text-gray-900">Sign in to OptiForge</h1>
 
                 {step.kind === 'password' && (
-                    <form className="mt-8 space-y-3" onSubmit={submitPassword}>
-                        <div className="rounded-md shadow-sm -space-y-px">
-                            <div>
+                    <form className="space-y-3" onSubmit={submitPassword}>
+                        <div className="space-y-3">
+                            <label className="block text-sm font-medium text-gray-700">
+                                Username
                                 <input
                                     type="text"
                                     name="username"
                                     autoComplete="username"
                                     required
-                                    className={`${inputClass} rounded-none rounded-t-md`}
-                                    placeholder="Username"
+                                    className={`${inputClass} mt-1`}
                                     value={username}
                                     onChange={(e) => setUsername(e.target.value)}
                                 />
-                            </div>
-                            <div>
+                            </label>
+                            <label className="block text-sm font-medium text-gray-700">
+                                Password
                                 <input
                                     type="password"
                                     name="password"
                                     autoComplete="current-password"
                                     required
-                                    className={`${inputClass} rounded-none rounded-b-md`}
-                                    placeholder="Password"
+                                    className={`${inputClass} mt-1`}
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
                                 />
-                            </div>
+                            </label>
                         </div>
-                        {error && <div className="text-red-500 text-sm text-center">{error}</div>}
+                        {error && <div className="text-sm text-red-700" role="alert">{error}</div>}
                         <button type="submit" disabled={busy} className={buttonClass}>
                             Sign in
                         </button>
@@ -186,7 +184,7 @@ export default function LoginPage() {
                                 setError('');
                                 setStep({ kind: 'sso' });
                             }}
-                            className="w-full text-sm text-indigo-600 hover:underline"
+                            className="w-full text-sm text-primary-700 hover:underline"
                         >
                             Sign in with SSO
                         </button>
@@ -194,7 +192,7 @@ export default function LoginPage() {
                 )}
 
                 {step.kind === 'sso' && (
-                    <form className="mt-8 space-y-3" onSubmit={startSso}>
+                    <form className="space-y-3" onSubmit={startSso}>
                         <p className="text-sm text-gray-700">
                             Enter your work email. You will continue at your company&apos;s sign-in page.
                         </p>
@@ -203,12 +201,12 @@ export default function LoginPage() {
                             name="email"
                             autoComplete="email"
                             required
-                            className={`${inputClass} rounded-md`}
+                            className={inputClass}
                             placeholder="you@company.com"
                             value={ssoEmail}
                             onChange={(e) => setSsoEmail(e.target.value)}
                         />
-                        {error && <div className="text-red-500 text-sm text-center">{error}</div>}
+                        {error && <div className="text-sm text-red-700" role="alert">{error}</div>}
                         <button type="submit" className={buttonClass}>
                             Continue
                         </button>
@@ -226,7 +224,7 @@ export default function LoginPage() {
                 )}
 
                 {step.kind === 'code' && (
-                    <form className="mt-8 space-y-3" onSubmit={submitCode}>
+                    <form className="space-y-3" onSubmit={submitCode}>
                         <p className="text-sm text-gray-700 text-center">
                             Enter the 6-digit code from your authenticator app, or one of your recovery codes.
                         </p>
@@ -243,7 +241,7 @@ export default function LoginPage() {
                             value={code}
                             onChange={(e) => setCode(e.target.value)}
                         />
-                        {error && <div className="text-red-500 text-sm text-center">{error}</div>}
+                        {error && <div className="text-sm text-red-700" role="alert">{error}</div>}
                         <button type="submit" disabled={busy} className={buttonClass}>
                             Verify
                         </button>
@@ -254,12 +252,12 @@ export default function LoginPage() {
                 )}
 
                 {step.kind === 'enrol' && (
-                    <form className="mt-8 space-y-3" onSubmit={startEnrol}>
+                    <form className="space-y-3" onSubmit={startEnrol}>
                         <p className="text-sm text-gray-700">
                             Your account has administrator rights, so it needs two-factor sign-in. You will need an
                             authenticator app such as Google Authenticator, Microsoft Authenticator or 1Password.
                         </p>
-                        {error && <div className="text-red-500 text-sm text-center">{error}</div>}
+                        {error && <div className="text-sm text-red-700" role="alert">{error}</div>}
                         <button type="submit" disabled={busy} className={buttonClass}>
                             Set up two-factor sign-in
                         </button>
@@ -270,7 +268,7 @@ export default function LoginPage() {
                 )}
 
                 {step.kind === 'scan' && (
-                    <form className="mt-8 space-y-3" onSubmit={finishEnrol}>
+                    <form className="space-y-3" onSubmit={finishEnrol}>
                         <p className="text-sm text-gray-700">
                             Scan this code with your authenticator app, then enter the 6-digit code it shows.
                         </p>
@@ -293,7 +291,7 @@ export default function LoginPage() {
                             value={code}
                             onChange={(e) => setCode(e.target.value)}
                         />
-                        {error && <div className="text-red-500 text-sm text-center">{error}</div>}
+                        {error && <div className="text-sm text-red-700" role="alert">{error}</div>}
                         <button type="submit" disabled={busy} className={buttonClass}>
                             Turn on two-factor sign-in
                         </button>
@@ -304,7 +302,7 @@ export default function LoginPage() {
                 )}
 
                 {step.kind === 'recovery' && (
-                    <div className="mt-8 space-y-3">
+                    <div className="space-y-3">
                         <p className="text-sm text-gray-700">
                             Two-factor sign-in is on. Save these recovery codes somewhere safe. Each one works once if
                             you lose your phone. They will not be shown again.

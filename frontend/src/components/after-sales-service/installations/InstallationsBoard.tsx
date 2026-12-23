@@ -1,8 +1,10 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { CalendarDays, Download, Plus, RefreshCw, Search } from 'lucide-react';
+import { CalendarDays, Plus, RefreshCw, Search } from 'lucide-react';
 import {
   Installation,
   installations,
@@ -10,7 +12,7 @@ import {
   INSTALL_STATUS_LABEL,
   INSTALL_STATUS_TONE,
 } from '@/services/installation.service';
-import { downloadCsv, fmtDate } from '@/services/warranty.service';
+import { fmtDate } from '@/services/warranty.service';
 import { INSTALL_ACTION_LABEL, InstallAction, InstallationActionDialog, installActions } from './InstallationDialogs';
 
 export type InstallPreset = 'all' | 'pending' | 'completed';
@@ -74,49 +76,27 @@ export function InstallationsBoard({ preset = 'all' }: { preset?: InstallPreset 
     : [];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex flex-wrap justify-between items-center gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">{p.title}</h1>
+          <h1 className="text-xl font-semibold text-gray-900">{p.title}</h1>
           <p className="text-sm text-gray-500">{p.subtitle}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href="/after-sales-service/installations/calendar" className="px-3 py-2 text-sm rounded-lg border bg-white flex items-center gap-1">
-            <CalendarDays className="w-4 h-4" /> Calendar
+          <Link href="/after-sales-service/installations/calendar" className={buttonVariants({ variant: 'outline' })}>
+            <CalendarDays /> Calendar
           </Link>
-          <button
-            onClick={() =>
-              downloadCsv(
-                'installations',
-                ['Installation', 'Customer', 'Address', 'Units', 'Scheduled', 'Slot', 'Lead', 'Status', 'Progress %'],
-                rows.map((r) => [
-                  r.installationNumber,
-                  r.customerName,
-                  r.installationAddress,
-                  r.totalItems,
-                  r.scheduledDate?.slice(0, 10) ?? '',
-                  r.scheduledTimeSlot ?? '',
-                  r.leadTechnician ?? '',
-                  r.status,
-                  r.completionPercentage,
-                ]),
-              )
-            }
-            className="px-3 py-2 text-sm rounded-lg border bg-white flex items-center gap-1"
-          >
-            <Download className="w-4 h-4" /> Export
-          </button>
-          <button onClick={load} className="px-3 py-2 text-sm rounded-lg border bg-white flex items-center gap-1">
-            <RefreshCw className="w-4 h-4" /> Refresh
-          </button>
-          <Link href="/after-sales-service/installations/add" className="px-3 py-2 text-sm rounded-lg bg-blue-600 text-white flex items-center gap-1">
-            <Plus className="w-4 h-4" /> New installation
+          <Button variant="outline" onClick={load}>
+            <RefreshCw /> Refresh
+          </Button>
+          <Link href="/after-sales-service/installations/add" className={buttonVariants()}>
+            <Plus /> New installation
           </Link>
         </div>
       </div>
 
       {stats && (
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-2">
           {cards.map(([label, v]) => (
             <div key={label} className="bg-white rounded-lg border p-3">
               <p className="text-xs text-gray-500">{label}</p>
@@ -130,13 +110,13 @@ export function InstallationsBoard({ preset = 'all' }: { preset?: InstallPreset 
         <div className="relative">
           <Search className="w-4 h-4 absolute left-2 top-2.5 text-gray-400" />
           <input
-            className="pl-8 pr-3 py-2 border rounded-lg text-sm w-72"
+            className="h-8 pl-8 w-72 rounded border border-gray-300 px-2 text-sm"
             placeholder="Number, customer, address, order…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <select className="border rounded-lg px-3 py-2 text-sm" value={status} onChange={(e) => setStatus(e.target.value)}>
+        <select className="h-8 rounded border border-gray-300 px-2 text-sm" value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">All statuses</option>
           {statuses.map((s) => (
             <option key={s} value={s}>
@@ -148,48 +128,48 @@ export function InstallationsBoard({ preset = 'all' }: { preset?: InstallPreset 
 
       {error && <p className="text-red-600 text-sm">{error}</p>}
       <div className="bg-white rounded-lg border overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-left text-gray-600">
+        <DataGrid>
+          <thead className="text-gray-600">
             <tr>
-              <th className="px-3 py-2">Installation</th>
-              <th className="px-3 py-2">Customer / site</th>
-              <th className="px-3 py-2">Units</th>
-              <th className="px-3 py-2">Schedule</th>
-              <th className="px-3 py-2">Lead</th>
-              <th className="px-3 py-2">Progress</th>
-              <th className="px-3 py-2">Status</th>
-              <th className="px-3 py-2">Actions</th>
+              <th>Installation</th>
+              <th>Customer / site</th>
+              <th>Units</th>
+              <th>Schedule</th>
+              <th>Lead</th>
+              <th>Progress</th>
+              <th>Status</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody>
             {loading && (
               <tr>
-                <td colSpan={8} className="px-3 py-6 text-center text-gray-500">Loading…</td>
+                <td colSpan={8} className="text-center text-gray-500">Loading…</td>
               </tr>
             )}
             {!loading && rows.length === 0 && (
               <tr>
-                <td colSpan={8} className="px-3 py-6 text-center text-gray-500">No installations</td>
+                <td colSpan={8} className="text-center text-gray-500">No installations</td>
               </tr>
             )}
             {!loading &&
               rows.map((r) => (
                 <tr key={r.id} className="border-t align-top">
-                  <td className="px-3 py-2">
+                  <td>
                     <Link href={`/after-sales-service/installations/view/${r.id}`} className="text-blue-600 font-medium">
                       {r.installationNumber}
                     </Link>
                     {r.salesOrderNumber && <div className="text-xs text-gray-500">SO {r.salesOrderNumber}</div>}
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="font-medium">{r.customerName}</div>
                     <div className="text-xs text-gray-500">{r.installationAddress}</div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     {r.totalItems}
                     <div className="text-xs text-gray-500">{(r.equipmentItems ?? []).map((i) => i.productName).join(', ')}</div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     {r.scheduledDate ? fmtDate(r.scheduledDate) : <span className="text-gray-400">Not scheduled</span>}
                     {r.scheduledTimeSlot && <div className="text-xs text-gray-500">{r.scheduledTimeSlot}</div>}
                     {r.overdue && <div className="text-xs text-red-600">Overdue</div>}
@@ -199,18 +179,18 @@ export function InstallationsBoard({ preset = 'all' }: { preset?: InstallPreset 
                       </div>
                     )}
                   </td>
-                  <td className="px-3 py-2">{r.leadTechnician ?? '-'}</td>
-                  <td className="px-3 py-2 w-32">
+                  <td>{r.leadTechnician ?? '-'}</td>
+                  <td className="w-32">
                     <div className="h-2 bg-gray-100 rounded">
                       <div className="h-2 bg-blue-500 rounded" style={{ width: `${r.completionPercentage}%` }} />
                     </div>
                     <span className="text-xs text-gray-500">{r.completionPercentage}%</span>
                     {r.hasIssues && <div className="text-xs text-red-600">Issue on site</div>}
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <span className={`px-2 py-0.5 rounded text-xs ${INSTALL_STATUS_TONE[r.status]}`}>{INSTALL_STATUS_LABEL[r.status]}</span>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex flex-wrap gap-1">
                       {installActions(r).map((a) => (
                         <button
@@ -226,7 +206,7 @@ export function InstallationsBoard({ preset = 'all' }: { preset?: InstallPreset 
                 </tr>
               ))}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
 
       {dialog && (

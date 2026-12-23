@@ -1,8 +1,9 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Globe, ChevronLeft, Loader2, AlertCircle, CheckCircle } from 'lucide-react';
+import { ChevronLeft, Loader2, AlertCircle, CheckCircle } from 'lucide-react';
 import { ItAdminService } from '@/services/it-admin.service';
 
 interface LocalizationPrefs {
@@ -100,31 +101,28 @@ export default function LocalizationSettingsPage() {
     'w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent';
 
   return (
-    <div className="min-h-screen bg-gray-50 p-3">
+    <div className="p-3">
       <div className="w-full max-w-2xl">
         <Link href="/settings" className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 mb-2">
           <ChevronLeft className="w-4 h-4" /> Back to Settings
         </Link>
-        <div className="flex items-center gap-3 mb-8">
-          <div className="p-2 bg-indigo-100 rounded-lg">
-            <Globe className="w-6 h-6 text-indigo-600" />
-          </div>
+        <div className="flex items-center gap-3 mb-2">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Localization</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Localization</h1>
             <p className="text-gray-600">Language, timezone, and regional formats</p>
           </div>
         </div>
 
         {error && (
-          <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             <AlertCircle className="w-4 h-4" />
             <span>{error}</span>
           </div>
         )}
 
-        <div className="bg-white rounded-lg shadow border border-gray-200 p-6 space-y-4">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 space-y-3">
           {loading ? (
-            <div className="flex items-center gap-2 text-gray-500 py-4">
+            <div className="flex items-center gap-2 text-gray-500 py-3">
               <Loader2 className="w-4 h-4 animate-spin" />
               <span className="text-sm">Loading settings…</span>
             </div>
@@ -166,15 +164,14 @@ export default function LocalizationSettingsPage() {
           )}
         </div>
 
-        <div className="mt-6 flex items-center gap-3">
-          <button
+        <div className="mt-3 flex items-center gap-3">
+          <Button
             onClick={handleSave}
             disabled={saving || loading}
-            className="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 flex items-center gap-2"
           >
             {saving && <Loader2 className="w-4 h-4 animate-spin" />}
             Save Settings
-          </button>
+          </Button>
           {saved && (
             <span className="inline-flex items-center gap-1 text-sm text-green-700">
               <CheckCircle className="w-4 h-4" /> Settings saved

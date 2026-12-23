@@ -1,10 +1,11 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertCircle, Download, Edit, Plus, Printer, RefreshCw, Search } from 'lucide-react';
+import { AlertCircle, Edit, Plus, Printer, RefreshCw, Search } from 'lucide-react';
 import apiClient from '@/lib/api-client';
 import { Shell } from '@/components/sales/DialogShell';
-import { exportToCsv } from '@/lib/export';
 import { money } from '@/services/finance-banking.service';
 
 interface Performance {
@@ -152,62 +153,43 @@ export default function ProfitCentersPage() {
     }
   };
 
-  const exportCsv = () =>
-    exportToCsv(
-      `profit-centers-${from}-to-${to}.csv`,
-      filtered.map((r) => ({
-        code: r.code,
-        name: r.name,
-        manager: r.managerName ?? '',
-        costCenters: (r.costCenters ?? []).join(' '),
-        revenue: r.revenue,
-        directCosts: r.directCosts,
-        grossProfit: r.grossProfit,
-        grossMarginPercent: r.grossMargin,
-        operatingCosts: r.operatingCosts,
-        netProfit: r.netProfit,
-        netMarginPercent: r.netMargin,
-        active: r.isActive ? 'yes' : 'no',
-      })),
-    );
 
   const set = (patch: Partial<CenterForm>) => setEditing((e) => (e ? { ...e, form: { ...e.form, ...patch } } : e));
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="p-3 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Profit Centers</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Profit Centers</h1>
           <p className="text-sm text-gray-600">Results from posted income and expense tagged with each profit center or its cost centers</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={load} className="flex items-center gap-2 px-3 py-2 border rounded-lg text-sm hover:bg-gray-50"><RefreshCw className="h-4 w-4" />Refresh</button>
-          <button onClick={exportCsv} className="flex items-center gap-2 px-3 py-2 border rounded-lg text-sm hover:bg-gray-50"><Download className="h-4 w-4" />Export</button>
-          <button onClick={() => openEdit(null)} className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700"><Plus className="h-4 w-4" />Add Profit Center</button>
+          <Button variant="outline" onClick={load}><RefreshCw />Refresh</Button>
+          <Button onClick={() => openEdit(null)}><Plus />Add Profit Center</Button>
         </div>
       </div>
 
       {error && <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700"><AlertCircle className="h-4 w-4" />{error}</div>}
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
         {[
           ['Revenue', money(totals.revenue)],
           ['Gross profit', money(totals.gross)],
           ['Net profit', money(totals.net)],
           ['Net margin', `${Number(totals.margin ?? 0).toFixed(1)}%`],
         ].map(([k, v]) => (
-          <div key={k} className="bg-white border rounded-lg p-3"><div className="text-xs text-gray-500">{k}</div><div className="text-lg font-semibold">{v}</div></div>
+          <div key={k} className="bg-white border rounded-lg p-3"><div className="text-xs text-gray-500">{k}</div><div className="text-base font-semibold">{v}</div></div>
         ))}
       </div>
 
       <div className="flex flex-wrap gap-2 items-center text-sm">
         <div className="relative flex-1 min-w-[200px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search code, name, manager" className="w-full pl-9 pr-3 py-2 border rounded-lg" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search code, name, manager" className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm" />
         </div>
-        <label className="flex items-center gap-1">From<input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="px-2 py-1.5 border rounded-lg" /></label>
-        <label className="flex items-center gap-1">To<input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="px-2 py-1.5 border rounded-lg" /></label>
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="px-3 py-2 border rounded-lg">
+        <label className="flex items-center gap-1">From<input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm" /></label>
+        <label className="flex items-center gap-1">To<input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm" /></label>
+        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
           <option value="all">All</option>
           <option value="active">Active</option>
           <option value="inactive">Inactive</option>
@@ -215,39 +197,39 @@ export default function ProfitCentersPage() {
       </div>
 
       <div className="bg-white border rounded-lg overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-gray-600 text-left">
+        <DataGrid search={false}>
+          <thead className="text-gray-600">
             <tr>
-              <th className="px-3 py-2">Profit center</th>
-              <th className="px-3 py-2 text-right">Revenue</th>
-              <th className="px-3 py-2 text-right">Direct costs</th>
-              <th className="px-3 py-2 text-right">Gross profit</th>
-              <th className="px-3 py-2 text-right">Operating costs</th>
-              <th className="px-3 py-2 text-right">Net profit</th>
-              <th className="px-3 py-2 text-right">Net margin</th>
-              <th className="px-3 py-2"></th>
+              <th>Profit center</th>
+              <th className="text-right">Revenue</th>
+              <th className="text-right">Direct costs</th>
+              <th className="text-right">Gross profit</th>
+              <th className="text-right">Operating costs</th>
+              <th className="text-right">Net profit</th>
+              <th className="text-right">Net margin</th>
+              <th></th>
             </tr>
           </thead>
           <tbody>
-            {loading && <tr><td colSpan={8} className="px-3 py-6 text-center text-gray-500">Loading…</td></tr>}
-            {!loading && filtered.length === 0 && <tr><td colSpan={8} className="px-3 py-6 text-center text-gray-500">No profit centers. Mark a cost center as a profit center, or add one.</td></tr>}
+            {loading && <tr><td colSpan={8} className="text-center text-gray-500">Loading…</td></tr>}
+            {!loading && filtered.length === 0 && <tr><td colSpan={8} className="text-center text-gray-500">No profit centers. Mark a cost center as a profit center, or add one.</td></tr>}
             {filtered.map((r) => (
               <tr key={r.id} className="border-t">
-                <td className="px-3 py-2"><div className="font-medium">{r.name}{!r.isActive && <span className="ml-2 text-xs text-gray-500">(inactive)</span>}</div><div className="text-xs text-gray-500">{[r.code, r.managerName].filter(Boolean).join(' · ')}</div></td>
-                <td className="px-3 py-2 text-right">{money(r.revenue)}</td>
-                <td className="px-3 py-2 text-right">{money(r.directCosts)}</td>
-                <td className="px-3 py-2 text-right">{money(r.grossProfit)}<div className="text-xs text-gray-500">{Number(r.grossMargin ?? 0).toFixed(1)}%</div></td>
-                <td className="px-3 py-2 text-right">{money(r.operatingCosts)}</td>
+                <td><div className="font-medium">{r.name}{!r.isActive && <span className="ml-2 text-xs text-gray-500">(inactive)</span>}</div><div className="text-xs text-gray-500">{[r.code, r.managerName].filter(Boolean).join(' · ')}</div></td>
+                <td className="text-right">{money(r.revenue)}</td>
+                <td className="text-right">{money(r.directCosts)}</td>
+                <td className="text-right">{money(r.grossProfit)}<div className="text-xs text-gray-500">{Number(r.grossMargin ?? 0).toFixed(1)}%</div></td>
+                <td className="text-right">{money(r.operatingCosts)}</td>
                 <td className={`px-3 py-2 text-right font-medium ${r.netProfit < 0 ? 'text-red-700' : 'text-green-700'}`}>{money(r.netProfit)}</td>
-                <td className="px-3 py-2 text-right">{Number(r.netMargin ?? 0).toFixed(1)}%</td>
-                <td className="px-3 py-2 text-right whitespace-nowrap">
+                <td className="text-right">{Number(r.netMargin ?? 0).toFixed(1)}%</td>
+                <td className="text-right">
                   <button onClick={() => setDetail(r)} className="text-blue-700 hover:underline mr-3">Report</button>
-                  <button onClick={() => openEdit(r)} title="Edit" className="p-1 rounded hover:bg-gray-100"><Edit className="h-4 w-4" /></button>
+                  <Button variant="ghost" size="icon" onClick={() => openEdit(r)} title="Edit" className="h-7 w-7"><Edit /></Button>
                 </td>
               </tr>
             ))}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
 
       {detail && (
@@ -279,7 +261,7 @@ export default function ProfitCentersPage() {
             <label>Manager<input value={editing.form.managerName} onChange={(e) => set({ managerName: e.target.value })} className={INPUT} /></label>
             <label>Department<input value={editing.form.department} onChange={(e) => set({ department: e.target.value })} className={INPUT} /></label>
             <label>Location<input value={editing.form.location} onChange={(e) => set({ location: e.target.value })} className={INPUT} /></label>
-            <label className="flex items-center gap-2 mt-6"><input type="checkbox" checked={editing.form.isActive} onChange={(e) => set({ isActive: e.target.checked })} />Active</label>
+            <label className="flex items-center gap-2 mt-3"><input type="checkbox" checked={editing.form.isActive} onChange={(e) => set({ isActive: e.target.checked })} />Active</label>
             <label className="col-span-2">Description<textarea value={editing.form.description} onChange={(e) => set({ description: e.target.value })} className={INPUT} rows={2} /></label>
             <p className="col-span-2 text-xs text-gray-500">Tag journal lines with this code (or a child cost center&apos;s) to report them here.</p>
           </div>

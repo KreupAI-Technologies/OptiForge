@@ -1,25 +1,12 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
+import { useNames } from '@/lib/names';
 import React, { useState, useEffect } from 'react';
 import { inventoryService } from '@/services/InventoryService';
-import {
-  ClipboardList,
-  Calendar,
-  TrendingUp,
-  AlertTriangle,
-  CheckCircle,
-  Clock,
-  Users,
-  Package,
-  Search,
-  Filter,
-  Download,
-  Plus,
-  RefreshCw,
-  BarChart3,
-  Play
-} from 'lucide-react';
+import { ClipboardList, Calendar, TrendingUp, AlertTriangle, CheckCircle, Clock, Users, Search, Plus, RefreshCw, Play } from 'lucide-react';
 import {
   CreateScheduleModal,
   StartSessionModal,
@@ -31,7 +18,6 @@ import {
   CycleCountVarianceAnalysis,
   CycleCountItem
 } from '@/components/inventory/InventoryCycleCountModals';
-import { exportToCsv } from '@/lib/export';
 
 interface CycleCount {
   id: string;
@@ -49,6 +35,7 @@ interface CycleCount {
 }
 
 export default function CycleCountPage() {
+  const nameOf = useNames();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [selectedType, setSelectedType] = useState('all');
@@ -153,7 +140,7 @@ export default function CycleCountPage() {
   const completedCount = cycleCounts.filter(c => c.status === 'completed').length;
   const totalVariances = cycleCounts.reduce((sum, c) => sum + (Number(c.variancesFound) || 0), 0);
   const avgAccuracy = cycleCounts.filter(c => c.accuracy > 0).reduce((sum, c) => sum + (Number(c.accuracy) || 0), 0) / 
-                       cycleCounts.filter(c => c.accuracy > 0).length;
+                       (cycleCounts.filter(c => c.accuracy > 0).length || 1);
 
   const filteredCounts = cycleCounts.filter(count => {
     const matchesSearch = (count.countNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -397,168 +384,160 @@ export default function CycleCountPage() {
   const inProgressSession = cycleCounts.find(c => c.status === 'in-progress');
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
-            <ClipboardList className="w-8 h-8 text-blue-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
             <span>Cycle Count Dashboard</span>
           </h1>
           <p className="text-gray-600 mt-1">Manage and track inventory cycle counting activities</p>
         </div>
         <div className="flex items-center space-x-3">
           {inProgressSession && (
-            <button
+            <Button
               type="button"
               onClick={() => handlePerformCount(inProgressSession)}
               title="Record physical counts for the in-progress session"
-              className="px-4 py-2 bg-cyan-600 text-white rounded-lg flex items-center space-x-2 hover:bg-cyan-700"
             >
-              <ClipboardList className="w-4 h-4" />
+              <ClipboardList />
               <span>Perform Count</span>
-            </button>
+            </Button>
           )}
-          <button
+          <Button
+            variant="outline"
             onClick={fetchCycleCounts}
             disabled={loading}
-            className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2 disabled:opacity-50"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
-          </button>
-          <button onClick={() => exportToCsv('cycle-counts', filteredCounts)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
-            <Download className="w-4 h-4" />
-            <span>Export</span>
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             onClick={() => setIsStartSessionModalOpen(true)}
             title="Start a counting session for a scheduled plan"
-            className="px-4 py-2 bg-indigo-600 text-white rounded-lg flex items-center space-x-2 hover:bg-indigo-700"
           >
-            <Play className="w-4 h-4" />
+            <Play />
             <span>Start Session</span>
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             onClick={() => setIsCreateScheduleModalOpen(true)}
             title="Schedule a new cycle count"
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg flex items-center space-x-2 hover:bg-blue-700"
           >
-            <Plus className="w-4 h-4" />
+            <Plus />
             <span>Schedule Count</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {actionError && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {actionError}
         </div>
       )}
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Calendar className="w-8 h-8 text-blue-600" />
-            <span className="text-2xl font-bold text-blue-900">{scheduledCount}</span>
+            <Calendar className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{scheduledCount}</span>
           </div>
-          <div className="text-sm font-medium text-blue-700">Scheduled</div>
-          <div className="text-xs text-blue-600 mt-1">Upcoming Counts</div>
+          <div className="text-sm font-medium text-gray-600">Scheduled</div>
+          <div className="text-xs text-gray-600 mt-1">Upcoming Counts</div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Clock className="w-8 h-8 text-yellow-600" />
-            <span className="text-2xl font-bold text-yellow-900">{inProgressCount}</span>
+            <Clock className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{inProgressCount}</span>
           </div>
-          <div className="text-sm font-medium text-yellow-700">In Progress</div>
-          <div className="text-xs text-yellow-600 mt-1">Active Counts</div>
+          <div className="text-sm font-medium text-gray-600">In Progress</div>
+          <div className="text-xs text-gray-600 mt-1">Active Counts</div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <CheckCircle className="w-8 h-8 text-green-600" />
-            <span className="text-2xl font-bold text-green-900">{completedCount}</span>
+            <CheckCircle className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{completedCount}</span>
           </div>
-          <div className="text-sm font-medium text-green-700">Completed</div>
-          <div className="text-xs text-green-600 mt-1">This Month</div>
+          <div className="text-sm font-medium text-gray-600">Completed</div>
+          <div className="text-xs text-gray-600 mt-1">This Month</div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <AlertTriangle className="w-8 h-8 text-red-600" />
-            <span className="text-2xl font-bold text-red-900">{totalVariances}</span>
+            <AlertTriangle className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{totalVariances}</span>
           </div>
-          <div className="text-sm font-medium text-red-700">Total Variances</div>
-          <div className="text-xs text-red-600 mt-1">Needs Review</div>
+          <div className="text-sm font-medium text-gray-600">Total Variances</div>
+          <div className="text-xs text-gray-600 mt-1">Needs Review</div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <TrendingUp className="w-8 h-8 text-purple-600" />
-            <span className="text-2xl font-bold text-purple-900">{avgAccuracy.toFixed(1)}%</span>
+            <TrendingUp className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{avgAccuracy.toFixed(1)}%</span>
           </div>
-          <div className="text-sm font-medium text-purple-700">Avg Accuracy</div>
-          <div className="text-xs text-purple-600 mt-1">Overall Performance</div>
+          <div className="text-sm font-medium text-gray-600">Avg Accuracy</div>
+          <div className="text-xs text-gray-600 mt-1">Overall Performance</div>
         </div>
       </div>
 
       {/* Count Type Distribution */}
-      <div className="bg-white rounded-lg shadow p-3">
-        <h3 className="text-lg font-semibold text-gray-900 mb-2">Count Type Distribution</h3>
+      <div className="bg-white rounded-lg p-3">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Count Type Distribution</h3>
         <div className="grid grid-cols-4 gap-2">
-          <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
-            <div className="text-2xl font-bold text-purple-900">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <div className="text-xl font-semibold text-gray-900">
               {cycleCounts.filter(c => c.countType === 'ABC').length}
             </div>
-            <div className="text-sm text-purple-700 font-medium mt-1">ABC Analysis</div>
-            <div className="text-xs text-purple-600 mt-1">High-value items</div>
+            <div className="text-sm text-gray-600 font-medium mt-1">ABC Analysis</div>
+            <div className="text-xs text-gray-600 mt-1">High-value items</div>
           </div>
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-            <div className="text-2xl font-bold text-blue-900">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <div className="text-xl font-semibold text-gray-900">
               {cycleCounts.filter(c => c.countType === 'Random').length}
             </div>
-            <div className="text-sm text-blue-700 font-medium mt-1">Random Sample</div>
-            <div className="text-xs text-blue-600 mt-1">Statistical sampling</div>
+            <div className="text-sm text-gray-600 font-medium mt-1">Random Sample</div>
+            <div className="text-xs text-gray-600 mt-1">Statistical sampling</div>
           </div>
-          <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
-            <div className="text-2xl font-bold text-orange-900">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <div className="text-xl font-semibold text-gray-900">
               {cycleCounts.filter(c => c.countType === 'Full').length}
             </div>
-            <div className="text-sm text-orange-700 font-medium mt-1">Full Count</div>
-            <div className="text-xs text-orange-600 mt-1">Complete inventory</div>
+            <div className="text-sm text-gray-600 font-medium mt-1">Full Count</div>
+            <div className="text-xs text-gray-600 mt-1">Complete inventory</div>
           </div>
-          <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-            <div className="text-2xl font-bold text-green-900">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <div className="text-xl font-semibold text-gray-900">
               {cycleCounts.filter(c => c.countType === 'Spot').length}
             </div>
-            <div className="text-sm text-green-700 font-medium mt-1">Spot Check</div>
-            <div className="text-xs text-green-600 mt-1">Ad-hoc verification</div>
+            <div className="text-sm text-gray-600 font-medium mt-1">Spot Check</div>
+            <div className="text-xs text-gray-600 mt-1">Ad-hoc verification</div>
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow p-3">
+      <div className="bg-white rounded-lg p-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div className="relative">
-            <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search counts..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="scheduled">Scheduled</option>
@@ -570,7 +549,7 @@ export default function CycleCountPage() {
           <select
             value={selectedType}
             onChange={(e) => setSelectedType(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Types</option>
             <option value="ABC">ABC Analysis</option>
@@ -582,57 +561,57 @@ export default function CycleCountPage() {
       </div>
 
       {/* Cycle Counts Table */}
-      <div className="bg-white rounded-lg shadow overflow-hidden">
+      <div className="bg-white rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid search={false} emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Count #</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Warehouse / Zone</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Scheduled Date</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Assigned To</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Progress</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Variances</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Accuracy</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                <th>Count #</th>
+                <th>Warehouse / Zone</th>
+                <th>Type</th>
+                <th>Scheduled Date</th>
+                <th>Assigned To</th>
+                <th>Progress</th>
+                <th>Variances</th>
+                <th>Accuracy</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredCounts.map((count) => (
                 <tr
                   key={count.id}
-                  className="hover:bg-gray-50 cursor-pointer"
+                  className="cursor-pointer"
                   onClick={() => handleViewDetails(count)}
                 >
-                  <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                  <td className="font-medium text-gray-900">
                     {count.countNumber}
                   </td>
-                  <td className="px-3 py-2 text-sm text-gray-900">
+                  <td className="text-gray-900">
                     <div className="font-medium">{count.warehouse}</div>
                     <div className="text-xs text-gray-500">{count.zone}</div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${getTypeColor(count.countType)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getTypeColor(count.countType)}`}>
                       {count.countType}
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">
+                  <td className="text-gray-600">
                     {count.scheduledDate}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                  <td className="text-gray-900">
                     <div className="flex items-center space-x-2">
                       <Users className="w-4 h-4 text-gray-400" />
-                      <span>{count.assignedTo}</span>
+                      <span>{nameOf(count.assignedTo)}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     <div className="flex items-center space-x-2">
                       <div className="w-32 bg-gray-200 rounded-full h-2">
                         <div
                           className="bg-blue-600 h-2 rounded-full"
-                          style={{ width: `${(count.itemsCounted / count.itemsToCount) * 100}%` }}
+                          style={{ width: `${(count.itemsCounted / (count.itemsToCount || 1)) * 100}%` }}
                         ></div>
                       </div>
                       <span className="text-xs text-gray-600">
@@ -641,36 +620,35 @@ export default function CycleCountPage() {
                     </div>
                   </td>
                   <td
-                    className="px-3 py-2 whitespace-nowrap"
                     onClick={(e) => {
                       e.stopPropagation();
                       handleVarianceClick(count);
                     }}
                   >
                     {count.variancesFound > 0 ? (
-                      <span className="text-sm font-semibold text-red-600 hover:text-red-800 cursor-pointer underline">
+                      <span className="font-semibold text-red-600 hover:text-red-800 cursor-pointer underline">
                         {count.variancesFound}
                       </span>
                     ) : (
-                      <span className="text-sm text-gray-500">-</span>
+                      <span className="text-gray-500">-</span>
                     )}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td>
                     {count.accuracy > 0 ? (
-                      <span className={`text-sm font-semibold ${count.accuracy >= 95 ? 'text-green-600' : count.accuracy >= 90 ? 'text-yellow-600' : 'text-red-600'}`}>
+                      <span className={`font-semibold ${count.accuracy >= 95 ? 'text-green-600' : count.accuracy >= 90 ? 'text-yellow-600' : 'text-red-600'}`}>
                         {Number(count.accuracy ?? 0).toFixed(1)}%
                       </span>
                     ) : (
-                      <span className="text-sm text-gray-500">-</span>
+                      <span className="text-gray-500">-</span>
                     )}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium border flex items-center space-x-1 w-fit ${getStatusColor(count.status)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border flex items-center space-x-1 w-fit ${getStatusColor(count.status)}`}>
                       {getStatusIcon(count.status)}
                       <span className="capitalize">{(count.status ?? '').replace('-', ' ')}</span>
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm">
+                  <td>
                     <div className="flex items-center gap-3">
                       <button
                         onClick={(e) => {
@@ -715,32 +693,33 @@ export default function CycleCountPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         {loading && (
-          <div className="text-center py-12">
-            <RefreshCw className="w-8 h-8 text-blue-500 mb-2 mx-auto animate-spin" />
+          <div className="text-center py-6">
+            <RefreshCw className="w-5 h-5 text-blue-500 mb-2 mx-auto animate-spin" />
             <p className="text-gray-500">Loading cycle counts...</p>
           </div>
         )}
 
         {!loading && error && (
-          <div className="text-center py-12">
-            <AlertTriangle className="w-12 h-12 text-red-400 mb-2 mx-auto" />
+          <div className="text-center py-6">
+            <AlertTriangle className="w-5 h-5 text-red-400 mb-2 mx-auto" />
             <p className="text-red-600">{error}</p>
-            <button
+            <Button
+              variant="outline"
               onClick={fetchCycleCounts}
-              className="mt-3 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
+              className="mt-3"
             >
               Retry
-            </button>
+            </Button>
           </div>
         )}
 
         {!loading && !error && filteredCounts.length === 0 && (
-          <div className="text-center py-12">
-            <ClipboardList className="w-12 h-12 text-gray-400 mb-2 mx-auto" />
+          <div className="text-center py-6">
+            <ClipboardList className="w-5 h-5 text-gray-400 mb-2 mx-auto" />
             <p className="text-gray-500">No cycle counts found matching your filters</p>
           </div>
         )}

@@ -60,7 +60,7 @@ export default function ELearningLibraryPage() {
           rating: Number(r.rating ?? 0),
           reviews: Number(r.reviews ?? 0),
           instructor: r.instructor ?? '',
-          thumbnail: r.thumbnail ?? '📘',
+          thumbnail: r.thumbnail ?? '',
           certification: Boolean(r.certification),
           language: r.language ?? '',
           status: r.status === 'coming_soon' ? 'coming_soon' : 'active',
@@ -134,94 +134,93 @@ export default function ELearningLibraryPage() {
   };
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <Library className="h-8 w-8 text-blue-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           E-Learning Course Library
         </h1>
         <p className="text-gray-600 mt-2">Browse and enroll in self-paced online courses</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading courses…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {enrollError && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {enrollError}
         </div>
       )}
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-3">
-        <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Active Courses</p>
-              <p className="text-2xl font-bold text-blue-600">{stats.total}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.total}</p>
             </div>
-            <Library className="h-10 w-10 text-blue-400" />
+            <Library className="h-5 w-5 text-blue-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-purple-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Enrolled</p>
-              <p className="text-2xl font-bold text-purple-600">{stats.totalEnrolled}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.totalEnrolled}</p>
             </div>
-            <Users className="h-10 w-10 text-purple-400" />
+            <Users className="h-5 w-5 text-purple-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-yellow-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Avg Rating</p>
-              <p className="text-2xl font-bold text-yellow-600">{stats.avgRating}★</p>
+              <p className="text-xl font-semibold text-yellow-600">{stats.avgRating}★</p>
             </div>
-            <Star className="h-10 w-10 text-yellow-400" />
+            <Star className="h-5 w-5 text-yellow-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-orange-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Certifications</p>
-              <p className="text-2xl font-bold text-orange-600">{stats.withCertification}</p>
+              <p className="text-xl font-semibold text-orange-600">{stats.withCertification}</p>
             </div>
-            <Award className="h-10 w-10 text-orange-400" />
+            <Award className="h-5 w-5 text-orange-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-green-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Hours</p>
-              <p className="text-2xl font-bold text-green-600">{stats.totalHours}h</p>
+              <p className="text-xl font-semibold text-green-600">{stats.totalHours}h</p>
             </div>
-            <Clock className="h-10 w-10 text-green-400" />
+            <Clock className="h-5 w-5 text-green-400" />
           </div>
         </div>
       </div>
 
       {/* Search and Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
             <input
               type="text"
               placeholder="Search courses..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <button
@@ -236,13 +235,13 @@ export default function ELearningLibraryPage() {
         </div>
 
         {showFilters && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-4 pt-4 border-t">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3 pt-3 border-t">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Category</label>
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Categories</option>
                 <option value="technical">Technical</option>
@@ -258,7 +257,7 @@ export default function ELearningLibraryPage() {
               <select
                 value={selectedLevel}
                 onChange={(e) => setSelectedLevel(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Levels</option>
                 <option value="beginner">Beginner</option>
@@ -271,22 +270,22 @@ export default function ELearningLibraryPage() {
       </div>
 
       {/* Courses Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
         {filteredCourses.map(course => (
-          <div key={course.id} className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow">
+          <div key={course.id} className="bg-white rounded-lg border border-gray-200 overflow-hidden">
             {/* Thumbnail */}
-            <div className="bg-gradient-to-br from-blue-500 to-purple-600 h-32 flex items-center justify-center text-6xl">
+            <div className="bg-primary-600 h-32 flex items-center justify-center text-xl">
               {course.thumbnail}
             </div>
 
-            <div className="p-5">
+            <div className="p-3">
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
-                  <h3 className="font-semibold text-gray-900 text-lg mb-1">{course.title}</h3>
+                  <h3 className="font-semibold text-gray-900 text-sm mb-1">{course.title}</h3>
                   <p className="text-xs text-gray-500">{course.code}</p>
                 </div>
                 {course.status === 'coming_soon' && (
-                  <span className="px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">
+                  <span className="px-1.5 py-0.5 text-xs font-semibold rounded bg-gray-100 text-gray-800">
                     Coming Soon
                   </span>
                 )}
@@ -296,10 +295,10 @@ export default function ELearningLibraryPage() {
 
               <div className="space-y-2 mb-2">
                 <div className="flex items-center gap-2">
-                  <span className={`px-2 py-1 text-xs font-semibold rounded-full ${getCategoryColor(course.category)}`}>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${getCategoryColor(course.category)}`}>
                     {(course.category ?? '').replace('_', ' ').toUpperCase()}
                   </span>
-                  <span className={`px-2 py-1 text-xs font-semibold rounded-full ${getLevelBadge(course.level).color}`}>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${getLevelBadge(course.level).color}`}>
                     {getLevelBadge(course.level).label}
                   </span>
                 </div>
@@ -344,7 +343,7 @@ export default function ELearningLibraryPage() {
                 onClick={() => handleEnroll(course.id)}
                 className={`w-full px-4 py-2 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 ${
                   course.status === 'coming_soon'
-                    ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                    ? 'bg-gray-100 text-gray-700 cursor-not-allowed'
                     : enrolledIds.has(course.id)
                     ? 'bg-green-600 text-white hover:bg-green-700'
                     : 'bg-blue-600 text-white hover:bg-blue-700'
@@ -370,24 +369,11 @@ export default function ELearningLibraryPage() {
       </div>
 
       {filteredCourses.length === 0 && (
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center">
-          <Library className="h-12 w-12 text-gray-400 mb-2" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3 text-center">
+          <Library className="h-5 w-5 text-gray-400 mb-2" />
           <p className="text-gray-600">No courses found matching your criteria</p>
         </div>
       )}
-
-      {/* Info Box */}
-      <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-blue-900 mb-2">E-Learning Benefits</h3>
-        <ul className="text-sm text-blue-800 space-y-1">
-          <li>• Learn at your own pace with 24/7 access to course materials</li>
-          <li>• Track your progress through interactive modules and assessments</li>
-          <li>• Earn certificates upon successful course completion</li>
-          <li>• Access courses from any device - desktop, tablet, or mobile</li>
-          <li>• Bilingual content available for most courses (English/Hindi)</li>
-          <li>• Get support from instructors through discussion forums</li>
-        </ul>
-      </div>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { exportToCsv } from '@/lib/export';
 import { useRouter } from 'next/navigation';
@@ -11,12 +12,10 @@ import {
   ChevronRight,
   Download,
   Filter,
-  ZoomIn,
-  ZoomOut,
   Maximize2,
   Package,
   Clock,
-  Users
+  Users,
 } from 'lucide-react';
 
 interface GanttTask {
@@ -111,8 +110,8 @@ export default function GanttChartPage() {
     const startOffset = (taskStart.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24);
     const duration = (taskEnd.getTime() - taskStart.getTime()) / (1000 * 60 * 60 * 24);
 
-    const left = (startOffset / totalDays) * 100;
-    const width = (duration / totalDays) * 100;
+    const left = (startOffset / (totalDays || 1)) * 100;
+    const width = (duration / (totalDays || 1)) * 100;
 
     return { left: `${Math.max(0, left)}%`, width: `${Math.min(100 - left, width)}%` };
   };
@@ -129,10 +128,10 @@ export default function GanttChartPage() {
 
   const getPriorityColor = (priority: string) => {
     const colors = {
-      urgent: 'border-l-4 border-red-500',
-      high: 'border-l-4 border-orange-500',
-      medium: 'border-l-4 border-blue-500',
-      low: 'border-l-4 border-gray-400'
+      urgent: 'border border-gray-200',
+      high: 'border border-gray-200',
+      medium: 'border border-gray-200',
+      low: 'border border-gray-200'
     };
     return colors[priority as keyof typeof colors] || '';
   };
@@ -170,94 +169,93 @@ export default function GanttChartPage() {
   const totalTasks = tasks.length;
   const inProgress = tasks.filter(t => t.status === 'in-progress').length;
   const delayed = tasks.filter(t => t.status === 'delayed').length;
-  const avgProgress = tasks.reduce((sum, t) => sum + (Number(t.progress) || 0), 0) / totalTasks;
+  const avgProgress = tasks.reduce((sum, t) => sum + (Number(t.progress) || 0), 0) / (totalTasks || 1);
 
   return (
-    <div className="w-full px-3 py-2">
-      {isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
-      {loadError && !isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</div>)}
+    <div className="p-3">
+      {isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
+      {loadError && !isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
       {/* Inline Header */}
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-2 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <button
             onClick={() => router.back()}
             className="flex items-center gap-2 text-gray-600 hover:text-gray-900"
           >
-            <ArrowLeft className="h-5 w-5" />
+            <ArrowLeft className="h-4 w-4" />
             <span>Back</span>
           </button>
           <div className="h-6 w-px bg-gray-300" />
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Production Gantt Chart</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Production Gantt Chart</h1>
             <p className="text-sm text-gray-600">Visual timeline of work order schedules</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="outline"
             onClick={handleFullScreen}
-            className="flex items-center gap-2 bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200"
           >
-            <Maximize2 className="h-4 w-4" />
+            <Maximize2 />
             Full Screen
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleExport}
-            className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
           >
-            <Download className="h-4 w-4" />
+            <Download />
             Export
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-blue-900">Total Tasks</span>
-            <Package className="h-5 w-5 text-blue-600" />
+            <span className="text-sm font-medium text-gray-600">Total Tasks</span>
+            <Package className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-blue-900">{totalTasks}</div>
-          <div className="text-xs text-blue-700 mt-1">Scheduled</div>
+          <div className="text-xl font-semibold text-gray-900">{totalTasks}</div>
+          <div className="text-xs text-gray-600 mt-1">Scheduled</div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-green-900">In Progress</span>
-            <Clock className="h-5 w-5 text-green-600" />
+            <span className="text-sm font-medium text-gray-600">In Progress</span>
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-green-900">{inProgress}</div>
-          <div className="text-xs text-green-700 mt-1">Active now</div>
+          <div className="text-xl font-semibold text-gray-900">{inProgress}</div>
+          <div className="text-xs text-gray-600 mt-1">Active now</div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-red-900">Delayed</span>
-            <Calendar className="h-5 w-5 text-red-600" />
+            <span className="text-sm font-medium text-gray-600">Delayed</span>
+            <Calendar className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-red-900">{delayed}</div>
-          <div className="text-xs text-red-700 mt-1">Need attention</div>
+          <div className="text-xl font-semibold text-gray-900">{delayed}</div>
+          <div className="text-xs text-gray-600 mt-1">Need attention</div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-purple-900">Avg Progress</span>
-            <Users className="h-5 w-5 text-purple-600" />
+            <span className="text-sm font-medium text-gray-600">Avg Progress</span>
+            <Users className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-2xl font-bold text-purple-900">{avgProgress.toFixed(0)}%</div>
-          <div className="text-xs text-purple-700 mt-1">Overall</div>
+          <div className="text-xl font-semibold text-gray-900">{avgProgress.toFixed(0)}%</div>
+          <div className="text-xs text-gray-600 mt-1">Overall</div>
         </div>
       </div>
 
       {/* Controls */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col sm:flex-row gap-2 items-start sm:items-center justify-between">
           <div className="flex items-center gap-2">
             <Filter className="h-4 w-4 text-gray-600" />
             <select
               value={filterStation}
               onChange={(e) => setFilterStation(e.target.value)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               {stations.map(station => (
                 <option key={station} value={station}>
@@ -268,21 +266,23 @@ export default function GanttChartPage() {
           </div>
 
           <div className="flex items-center gap-2">
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => navigateDate('prev')}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
             >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
+              <ChevronLeft />
+            </Button>
             <span className="text-sm font-medium text-gray-700 px-4">
               {currentDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
             </span>
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => navigateDate('next')}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
             >
-              <ChevronRight className="h-4 w-4" />
-            </button>
+              <ChevronRight />
+            </Button>
           </div>
 
           <div className="flex items-center gap-2">
@@ -309,7 +309,7 @@ export default function GanttChartPage() {
       </div>
 
       {/* Gantt Chart */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
           <div className="min-w-[1200px]">
             {/* Timeline Header */}
@@ -374,7 +374,7 @@ export default function GanttChartPage() {
                         className="absolute top-0 bottom-0 w-0.5 bg-red-500 z-10"
                         style={{ left: '50%' }}
                       >
-                        <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-red-500 text-white text-xs px-2 py-0.5 rounded">
+                        <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-red-500 text-white text-xs px-2 py-0.5 rounded">
                           Today
                         </div>
                       </div>
@@ -388,8 +388,8 @@ export default function GanttChartPage() {
       </div>
 
       {/* Legend */}
-      <div className="mt-6 bg-gray-50 rounded-lg p-3">
-        <h3 className="text-sm font-medium text-gray-700 mb-3">Legend</h3>
+      <div className="mt-3 bg-gray-50 rounded-lg p-3">
+        <h3 className="text-sm font-medium text-gray-700 mb-2">Legend</h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
           <div className="flex items-center gap-2">
             <div className="w-4 h-4 rounded bg-gray-400"></div>
@@ -429,7 +429,7 @@ export default function GanttChartPage() {
       </div>
 
       {/* Footer Info */}
-      <div className="mt-4 text-sm text-gray-600">
+      <div className="mt-3 text-sm text-gray-600">
         Showing {filteredTasks.length} of {totalTasks} tasks • Red line indicates today
       </div>
     </div>

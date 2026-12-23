@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import {
   fetchSavedReportItems,
@@ -15,28 +17,16 @@ import {
   Plus,
   Save,
   Download,
-  Upload,
-  Eye,
   Trash2,
   Copy,
   Play,
-  Settings,
-  Filter,
-  Calendar,
-  FileText,
   BarChart3,
   PieChart,
   LineChart,
   Table,
-  Code,
   Database,
-  Layers,
-  ChevronDown,
-  ChevronRight,
   X,
   Check,
-  AlertCircle,
-  Clock,
   TrendingUp,
   Users,
   Package,
@@ -45,8 +35,6 @@ import {
   Grid,
   List,
   Star,
-  Share2,
-  Bookmark,
 } from 'lucide-react';
 
 interface CustomReport {
@@ -139,11 +127,11 @@ export default function CustomReportsPage() {
   ];
 
   const chartTypes = [
-    { id: 'table', name: 'Table', icon: <Table className="w-5 h-5" /> },
-    { id: 'bar', name: 'Bar Chart', icon: <BarChart3 className="w-5 h-5" /> },
-    { id: 'line', name: 'Line Chart', icon: <LineChart className="w-5 h-5" /> },
-    { id: 'pie', name: 'Pie Chart', icon: <PieChart className="w-5 h-5" /> },
-    { id: 'area', name: 'Area Chart', icon: <TrendingUp className="w-5 h-5" /> },
+    { id: 'table', name: 'Table', icon: <Table className="w-4 h-4" /> },
+    { id: 'bar', name: 'Bar Chart', icon: <BarChart3 className="w-4 h-4" /> },
+    { id: 'line', name: 'Line Chart', icon: <LineChart className="w-4 h-4" /> },
+    { id: 'pie', name: 'Pie Chart', icon: <PieChart className="w-4 h-4" /> },
+    { id: 'area', name: 'Area Chart', icon: <TrendingUp className="w-4 h-4" /> },
   ];
 
   const dataSources: DataSource[] = [
@@ -178,28 +166,28 @@ export default function CustomReportsPage() {
       id: 'sales-summary',
       name: 'Sales Summary',
       description: 'Overview of sales performance and trends',
-      icon: <DollarSign className="w-6 h-6" />,
+      icon: <DollarSign className="w-4 h-4" />,
       category: 'Sales',
     },
     {
       id: 'inventory-status',
       name: 'Inventory Status',
       description: 'Current stock levels and movements',
-      icon: <Package className="w-6 h-6" />,
+      icon: <Package className="w-4 h-4" />,
       category: 'Inventory',
     },
     {
       id: 'production-output',
       name: 'Production Output',
       description: 'Manufacturing output and efficiency metrics',
-      icon: <BarChart3 className="w-6 h-6" />,
+      icon: <BarChart3 className="w-4 h-4" />,
       category: 'Production',
     },
     {
       id: 'customer-analysis',
       name: 'Customer Analysis',
       description: 'Customer behavior and segmentation',
-      icon: <Users className="w-6 h-6" />,
+      icon: <Users className="w-4 h-4" />,
       category: 'Sales',
     },
   ];
@@ -451,21 +439,21 @@ export default function CustomReportsPage() {
 
   const renderReportBuilder = () => {
     return (
-      <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-        <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden">
+      <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+        <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden">
           {/* Header */}
-          <div className="bg-blue-600 text-white p-3">
+          <div className="p-3 bg-white border-b border-gray-200 text-gray-900">
             <div className="flex justify-between items-center">
-              <h2 className="text-2xl font-bold">Create Custom Report</h2>
+              <h2 className="text-base font-semibold">Create Custom Report</h2>
               <button
                 onClick={() => setIsCreating(false)}
-                className="text-white hover:bg-blue-700 p-2 rounded-lg"
+                className="text-gray-900 hover:bg-blue-700 p-2 rounded-lg"
               >
-                <X className="w-6 h-6" />
+                <X className="w-4 h-4" />
               </button>
             </div>
             {/* Steps */}
-            <div className="flex gap-2 mt-6">
+            <div className="flex gap-2 mt-3">
               {['Basic Info', 'Data Source', 'Columns', 'Filters', 'Preview'].map(
                 (step, index) => (
                   <div
@@ -475,14 +463,14 @@ export default function CustomReportsPage() {
                   >
                     <div
                       className={`w-8 h-8 rounded-full flex items-center justify-center ${currentStep > index
-                          ? 'bg-green-500'
+                          ? 'bg-gray-100'
                           : currentStep === index + 1
                             ? 'bg-white text-blue-600'
-                            : 'bg-blue-500'
+                            : 'bg-gray-100'
                         }`}
                     >
                       {currentStep > index ? (
-                        <Check className="w-5 h-5" />
+                        <Check className="w-4 h-4" />
                       ) : (
                         <span>{index + 1}</span>
                       )}
@@ -495,7 +483,7 @@ export default function CustomReportsPage() {
           </div>
 
           {/* Content */}
-          <div className="p-6 overflow-y-auto" style={{ maxHeight: 'calc(90vh - 200px)' }}>
+          <div className="p-3 overflow-y-auto" style={{ maxHeight: 'calc(90vh - 200px)' }}>
             {currentStep === 1 && (
               <div className="space-y-2">
                 <div>
@@ -506,7 +494,7 @@ export default function CustomReportsPage() {
                     type="text"
                     value={reportName}
                     onChange={(e) => setReportName(e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     placeholder="Enter report name"
                   />
                 </div>
@@ -517,7 +505,7 @@ export default function CustomReportsPage() {
                   <textarea
                     value={reportDescription}
                     onChange={(e) => setReportDescription(e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                     rows={3}
                     placeholder="Describe your report"
                   />
@@ -529,7 +517,7 @@ export default function CustomReportsPage() {
                   <select
                     value={reportCategory}
                     onChange={(e) => setReportCategory(e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="">Select category</option>
                     {categories.slice(1).map((cat) => (
@@ -543,7 +531,7 @@ export default function CustomReportsPage() {
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Chart Type
                   </label>
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-3 gap-2">
                     {chartTypes.map((type) => (
                       <button
                         key={type.id}
@@ -579,7 +567,7 @@ export default function CustomReportsPage() {
                           }`}
                       >
                         <div className="flex items-center gap-2 mb-2">
-                          <Database className="w-5 h-5" />
+                          <Database className="w-4 h-4" />
                           <span className="font-semibold">{source.name}</span>
                         </div>
                         <div className="text-sm text-gray-600">
@@ -598,14 +586,13 @@ export default function CustomReportsPage() {
             {currentStep === 3 && (
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
-                  <h3 className="text-lg font-semibold">Configure Columns</h3>
-                  <button
+                  <h3 className="text-sm font-semibold">Configure Columns</h3>
+                  <Button
                     onClick={handleAddColumn}
-                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
                   >
-                    <Plus className="w-4 h-4" />
+                    <Plus />
                     Add Column
-                  </button>
+                  </Button>
                 </div>
                 <div className="space-y-3">
                   {columns.map((column, index) => (
@@ -618,19 +605,19 @@ export default function CustomReportsPage() {
                         placeholder="Field name"
                         value={column.field}
                         onChange={(e) => setColumn(column.id, { field: e.target.value })}
-                        className="flex-1 px-3 py-2 border border-gray-300 rounded-lg"
+                        className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                       />
                       <input
                         type="text"
                         placeholder="Label"
                         value={column.label}
                         onChange={(e) => setColumn(column.id, { label: e.target.value })}
-                        className="flex-1 px-3 py-2 border border-gray-300 rounded-lg"
+                        className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                       />
                       <select
                         value={column.aggregation}
                         onChange={(e) => setColumn(column.id, { aggregation: e.target.value })}
-                        className="px-3 py-2 border border-gray-300 rounded-lg"
+                        className="h-8 rounded border border-gray-300 px-2 text-sm"
                       >
                         {aggregations.map((agg) => (
                           <option key={agg.value} value={agg.value}>
@@ -638,12 +625,14 @@ export default function CustomReportsPage() {
                           </option>
                         ))}
                       </select>
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handleRemoveColumn(column.id)}
-                        className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                        className="text-red-700"
                       >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                        <Trash2 />
+                      </Button>
                     </div>
                   ))}
                 </div>
@@ -653,14 +642,13 @@ export default function CustomReportsPage() {
             {currentStep === 4 && (
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
-                  <h3 className="text-lg font-semibold">Apply Filters</h3>
-                  <button
+                  <h3 className="text-sm font-semibold">Apply Filters</h3>
+                  <Button
                     onClick={handleAddFilter}
-                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
                   >
-                    <Plus className="w-4 h-4" />
+                    <Plus />
                     Add Filter
-                  </button>
+                  </Button>
                 </div>
                 <div className="space-y-3">
                   {filters.map((filter) => (
@@ -673,12 +661,12 @@ export default function CustomReportsPage() {
                         placeholder="Field"
                         value={filter.field}
                         onChange={(e) => setFilter(filter.id, { field: e.target.value })}
-                        className="flex-1 px-3 py-2 border border-gray-300 rounded-lg"
+                        className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                       />
                       <select
                         value={filter.operator}
                         onChange={(e) => setFilter(filter.id, { operator: e.target.value })}
-                        className="px-3 py-2 border border-gray-300 rounded-lg"
+                        className="h-8 rounded border border-gray-300 px-2 text-sm"
                       >
                         {operators.map((op) => (
                           <option key={op.value} value={op.value}>
@@ -691,14 +679,16 @@ export default function CustomReportsPage() {
                         placeholder="Value"
                         value={filter.value}
                         onChange={(e) => setFilter(filter.id, { value: e.target.value })}
-                        className="flex-1 px-3 py-2 border border-gray-300 rounded-lg"
+                        className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                       />
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handleRemoveFilter(filter.id)}
-                        className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                        className="text-red-700"
                       >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                        <Trash2 />
+                      </Button>
                     </div>
                   ))}
                 </div>
@@ -709,7 +699,7 @@ export default function CustomReportsPage() {
               <div className="space-y-2">
                 <div className="bg-green-50 border border-green-200 rounded-lg p-3">
                   <div className="flex items-center gap-2 text-green-800">
-                    <Check className="w-5 h-5" />
+                    <Check className="w-4 h-4" />
                     <span className="font-semibold">Report Configuration Complete</span>
                   </div>
                 </div>
@@ -739,30 +729,28 @@ export default function CustomReportsPage() {
 
           {/* Footer */}
           <div className="border-t border-gray-200 p-3 flex justify-between">
-            <button
+            <Button
+              variant="outline"
               onClick={() => setCurrentStep(Math.max(1, currentStep - 1))}
               disabled={currentStep === 1}
-              className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
             >
               Previous
-            </button>
+            </Button>
             <div className="flex gap-3">
               {currentStep < 5 ? (
-                <button
+                <Button
                   onClick={() => setCurrentStep(currentStep + 1)}
-                  className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                 >
                   Next
-                </button>
+                </Button>
               ) : (
-                <button
+                <Button
                   onClick={handleSaveReport}
                   disabled={isSaving}
-                  className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-2 disabled:opacity-50"
                 >
-                  <Save className="w-4 h-4" />
+                  <Save />
                   {isSaving ? 'Saving…' : 'Save Report'}
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -772,10 +760,10 @@ export default function CustomReportsPage() {
   };
 
   return (
-    <div className="w-full min-h-screen px-3 py-2">
-      <div className="w-full space-y-3">
+    <div className="p-3">
+      <div className="w-full space-y-2">
         {actionError && (
-          <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 flex justify-between items-center">
+          <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 flex justify-between items-center">
             <span>{actionError}</span>
             <button onClick={() => setActionError(null)} className="text-red-500 hover:text-red-700">
               <X className="w-4 h-4" />
@@ -783,7 +771,7 @@ export default function CustomReportsPage() {
           </div>
         )}
         {notice && (
-          <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700 flex justify-between items-center">
+          <div className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700 flex justify-between items-center">
             <span>{notice}</span>
             <button onClick={() => setNotice(null)} className="text-green-500 hover:text-green-700">
               <X className="w-4 h-4" />
@@ -791,8 +779,8 @@ export default function CustomReportsPage() {
           </div>
         )}
         {runResult && (
-          <div className="rounded-lg border border-blue-200 bg-white shadow-sm">
-            <div className="flex items-center justify-between border-b border-gray-100 px-4 py-2">
+          <div className="rounded-lg border border-blue-200 bg-white">
+            <div className="flex items-center justify-between border-b border-gray-100 px-3 py-2">
               <div className="text-sm font-semibold text-gray-900">
                 {runResult.reportName} — {runResult.rowCount} row(s)
               </div>
@@ -805,11 +793,11 @@ export default function CustomReportsPage() {
             </div>
             {(runResult.rows ?? []).length > 0 ? (
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead className="bg-gray-50 text-gray-600">
+                <DataGrid search={false} emptyText={null}>
+                  <thead className="text-gray-600">
                     <tr>
                       {(runResult.columns ?? []).map((c) => (
-                        <th key={c.key} className="px-3 py-2 text-left font-medium">
+                        <th key={c.key}>
                           {c.header}
                         </th>
                       ))}
@@ -817,54 +805,53 @@ export default function CustomReportsPage() {
                   </thead>
                   <tbody>
                     {runResult.rows.slice(0, 50).map((row, i) => (
-                      <tr key={i} className="border-t border-gray-100">
+                      <tr key={i} className="border-t">
                         {(runResult.columns ?? []).map((c) => (
-                          <td key={c.key} className="px-3 py-2 text-gray-700">
+                          <td key={c.key} className="text-gray-700">
                             {String(row[c.key] ?? '')}
                           </td>
                         ))}
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </DataGrid>
               </div>
             ) : (
-              <div className="px-4 py-6 text-center text-sm text-gray-500">
+              <div className="px-3 py-3 text-center text-sm text-gray-500">
                 No data returned for this report.
               </div>
             )}
           </div>
         )}
         {/* Header */}
-        <div className="bg-white rounded-lg shadow-sm p-3">
+        <div className="bg-white rounded-lg p-3">
           <div className="flex justify-end items-start gap-2 mb-2">
-            <button
+            <Button
               onClick={handleCreateReport}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
             >
-              <Plus className="w-5 h-5" />
+              <Plus />
               Create Report
-            </button>
+            </Button>
           </div>
 
           {/* Search and Filters */}
           <div className="flex flex-wrap gap-2">
             <div className="flex-1 min-w-[300px]">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search reports..."
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               {categories.map((cat) => (
                 <option key={cat} value={cat.toLowerCase().replace(' ', '')}>
@@ -878,28 +865,28 @@ export default function CustomReportsPage() {
                 className={`p-2 rounded-lg ${viewMode === 'grid' ? 'bg-blue-100 text-blue-600' : 'bg-gray-100'
                   }`}
               >
-                <Grid className="w-5 h-5" />
+                <Grid className="w-4 h-4" />
               </button>
               <button
                 onClick={() => setViewMode('list')}
                 className={`p-2 rounded-lg ${viewMode === 'list' ? 'bg-blue-100 text-blue-600' : 'bg-gray-100'
                   }`}
               >
-                <List className="w-5 h-5" />
+                <List className="w-4 h-4" />
               </button>
             </div>
           </div>
         </div>
 
         {/* Report Templates */}
-        <div className="bg-white rounded-lg shadow-sm p-3">
-          <h2 id="templates" className="text-xl font-bold text-gray-900 mb-2">Quick Start Templates</h2>
+        <div className="bg-white rounded-lg p-3">
+          <h2 id="templates" className="text-base font-semibold text-gray-900 mb-2">Quick Start Templates</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
             {reportTemplates.map((template) => (
               <button
                 key={template.id}
                 onClick={() => handleUseTemplate(template)}
-                className="p-4 border-2 border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-all text-left"
+                className="p-4 border-2 border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 text-left"
               >
                 <div className="flex items-center gap-3 mb-2">
                   <div className="p-2 bg-blue-100 text-blue-600 rounded-lg">
@@ -914,8 +901,8 @@ export default function CustomReportsPage() {
         </div>
 
         {/* Reports Grid/List */}
-        <div className="bg-white rounded-lg shadow-sm p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-2">
+        <div className="bg-white rounded-lg p-3">
+          <h2 className="text-base font-semibold text-gray-900 mb-2">
             My Reports ({filteredReports.length})
           </h2>
           {viewMode === 'grid' ? (
@@ -923,9 +910,9 @@ export default function CustomReportsPage() {
               {filteredReports.map((report) => (
                 <div
                   key={report.id}
-                  className="border border-gray-200 rounded-lg p-3 hover:shadow-md transition-shadow"
+                  className="border border-gray-200 rounded-lg p-3"
                 >
-                  <div className="flex justify-between items-start mb-3">
+                  <div className="flex justify-between items-start mb-2">
                     <div className="flex-1">
                       <h3 className="font-semibold text-gray-900">{report.name}</h3>
                       <p className="text-sm text-gray-600 mt-1">{report.description}</p>
@@ -935,12 +922,12 @@ export default function CustomReportsPage() {
                       className="text-yellow-500 hover:text-yellow-600"
                     >
                       <Star
-                        className="w-5 h-5"
+                        className="w-4 h-4"
                         fill={report.isFavorite ? 'currentColor' : 'none'}
                       />
                     </button>
                   </div>
-                  <div className="flex flex-wrap gap-2 mb-3">
+                  <div className="flex flex-wrap gap-2 mb-2">
                     <span className="px-2 py-1 bg-blue-100 text-blue-600 text-xs rounded">
                       {report.category}
                     </span>
@@ -953,47 +940,50 @@ export default function CustomReportsPage() {
                       </span>
                     )}
                   </div>
-                  <div className="text-xs text-gray-500 mb-3">
+                  <div className="text-xs text-gray-500 mb-2">
                     Last run: {report.lastRun}
                   </div>
                   <div className="flex gap-2">
-                    <button
+                    <Button
                       onClick={() => handleRunReport(report)}
                       disabled={runningId === report.id}
-                      className="flex-1 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center justify-center gap-1 disabled:opacity-60"
+                      className="flex-1"
                     >
-                      <Play className="w-4 h-4" />
+                      <Play />
                       {runningId === report.id ? 'Running…' : 'Run'}
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="outline"
                       onClick={() => handleExportReport(report, 'pdf')}
                       disabled={exportingId === report.id}
                       title="Download PDF"
-                      className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm disabled:opacity-60"
                     >
-                      <Download className="w-4 h-4 text-gray-600" />
+                      <Download />
                       <span className="text-gray-700">PDF</span>
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="outline"
                       onClick={() => handleExportReport(report, 'excel')}
                       disabled={exportingId === report.id}
                       title="Download Excel"
-                      className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm disabled:opacity-60"
                     >
                       <span className="text-gray-700">Excel</span>
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={() => handleDuplicateReport(report)}
-                      className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
                     >
-                      <Copy className="w-4 h-4" />
-                    </button>
-                    <button
+                      <Copy />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={() => handleDeleteReport(report.id)}
-                      className="p-2 border border-gray-300 rounded-lg hover:bg-red-50 text-red-600"
+                      className="text-red-700"
                     >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                      <Trash2 />
+                    </Button>
                   </div>
                 </div>
               ))}
@@ -1011,7 +1001,7 @@ export default function CustomReportsPage() {
                       className="text-yellow-500"
                     >
                       <Star
-                        className="w-5 h-5"
+                        className="w-4 h-4"
                         fill={report.isFavorite ? 'currentColor' : 'none'}
                       />
                     </button>
@@ -1027,42 +1017,44 @@ export default function CustomReportsPage() {
                     </span>
                   </div>
                   <div className="flex gap-2">
-                    <button
+                    <Button
                       onClick={() => handleRunReport(report)}
                       disabled={runningId === report.id}
-                      className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60"
                     >
                       {runningId === report.id ? 'Running…' : 'Run'}
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="outline"
                       onClick={() => handleExportReport(report, 'pdf')}
                       disabled={exportingId === report.id}
                       title="Download PDF"
-                      className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm disabled:opacity-60"
                     >
-                      <Download className="w-4 h-4 text-gray-600" />
+                      <Download />
                       <span className="text-gray-700">PDF</span>
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="outline"
                       onClick={() => handleExportReport(report, 'excel')}
                       disabled={exportingId === report.id}
                       title="Download Excel"
-                      className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm disabled:opacity-60"
                     >
                       <span className="text-gray-700">Excel</span>
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={() => handleDuplicateReport(report)}
-                      className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
                     >
-                      <Copy className="w-4 h-4" />
-                    </button>
-                    <button
+                      <Copy />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={() => handleDeleteReport(report.id)}
-                      className="p-2 border border-gray-300 rounded-lg hover:bg-red-50 text-red-600"
+                      className="text-red-700"
                     >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                      <Trash2 />
+                    </Button>
                   </div>
                 </div>
               ))}

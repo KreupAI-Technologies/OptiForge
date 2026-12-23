@@ -1,7 +1,8 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect, useRef } from 'react'
-import { X, Search, Link2, Building2, Users, TrendingUp, Target, ArrowLeftRight } from 'lucide-react'
+import { X, Search, Building2, Users, TrendingUp, Target, ArrowLeftRight } from 'lucide-react';
 import { lookup } from '@/lib/lookup';
 
 export interface AccountLink {
@@ -181,29 +182,29 @@ export default function AccountLinkModal({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3" onClick={onClose}>
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3" onClick={onClose}>
       <div
-        className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-xl"
+        className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
       >
         {/* Header */}
         <div className="sticky top-0 bg-white border-b border-gray-200 px-3 py-2 flex items-center justify-between z-10">
-          <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-            <Link2 className="w-6 h-6 text-blue-600" />
+          <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
             {mode === 'edit' ? 'Edit Account Link' : 'Link Account'}
           </h2>
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
             type="button"
           >
-            <X className="w-5 h-5 text-gray-500" />
-          </button>
+            <X />
+          </Button>
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+        <form onSubmit={handleSubmit} className="p-3 space-y-3">
           {/* Account Search */}
           <div ref={searchRef} className="relative">
             <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
@@ -215,7 +216,7 @@ export default function AccountLinkModal({
               value={searchQuery}
               onChange={(e) => handleSearchChange(e.target.value)}
               onFocus={() => setShowDropdown(true)}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+              className={`w-full px-3 py-2 border rounded-lg ${
                 errors.targetAccountId ? 'border-red-500' : 'border-gray-300'
               }`}
               placeholder="Search by account name or industry..."
@@ -227,7 +228,7 @@ export default function AccountLinkModal({
 
             {/* Autocomplete Dropdown */}
             {showDropdown && filteredAccounts.length > 0 && (
-              <div className="absolute z-20 mt-1 w-full bg-white border border-gray-300 rounded-lg shadow-lg max-h-64 overflow-y-auto">
+              <div className="absolute z-20 mt-1 w-full bg-white border border-gray-300 rounded-lg shadow-xl max-h-64 overflow-y-auto">
                 {filteredAccounts.map((account) => (
                   <button
                     key={account.id}
@@ -247,7 +248,7 @@ export default function AccountLinkModal({
             )}
 
             {showDropdown && filteredAccounts.length === 0 && searchQuery.trim() !== '' && (
-              <div className="absolute z-20 mt-1 w-full bg-white border border-gray-300 rounded-lg shadow-lg p-3 text-center text-gray-500">
+              <div className="absolute z-20 mt-1 w-full bg-white border border-gray-300 rounded-lg shadow-xl p-3 text-center text-gray-500">
                 No accounts found matching "{searchQuery}"
               </div>
             )}
@@ -255,9 +256,9 @@ export default function AccountLinkModal({
 
           {/* Selected Account Info */}
           {formData.targetAccountId && (
-            <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+            <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
               <div className="flex items-start gap-3">
-                <Building2 className="w-5 h-5 text-blue-600 mt-0.5" />
+                <Building2 className="w-4 h-4 text-blue-600 mt-0.5" />
                 <div>
                   <div className="font-medium text-blue-900">Selected Account</div>
                   <div className="text-sm text-blue-700">{formData.targetAccountName}</div>
@@ -271,7 +272,7 @@ export default function AccountLinkModal({
             <label className="block text-sm font-medium text-gray-700 mb-3">
               Relationship Type <span className="text-red-500">*</span>
             </label>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-2">
               {(Object.keys(relationshipConfig) as Array<keyof typeof relationshipConfig>).map((type) => {
                 const config = lookup(relationshipConfig, type)
                 const Icon = config.icon
@@ -280,14 +281,14 @@ export default function AccountLinkModal({
                     key={type}
                     type="button"
                     onClick={() => handleChange('relationshipType', type)}
-                    className={`p-4 rounded-lg border-2 text-left transition-all ${
+                    className={`p-4 rounded-lg border-2 text-left ${
                       formData.relationshipType === type
                         ? config.color
                         : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'
                     }`}
                   >
                     <div className="flex items-center gap-3 mb-2">
-                      <Icon className="w-5 h-5" />
+                      <Icon className="w-4 h-4" />
                       <span className="font-medium">{config.label}</span>
                     </div>
                     <p className="text-xs leading-relaxed opacity-90">
@@ -306,7 +307,7 @@ export default function AccountLinkModal({
                 type="checkbox"
                 checked={formData.bidirectional}
                 onChange={(e) => handleChange('bidirectional', e.target.checked)}
-                className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+                className="w-5 h-5 text-blue-600 border-gray-300 rounded"
               />
               <div className="flex-1">
                 <div className="flex items-center gap-2 font-medium text-gray-900">
@@ -335,20 +336,19 @@ export default function AccountLinkModal({
           )}
 
           {/* Actions */}
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-            <button
+          <div className="flex justify-end gap-3 pt-3 border-t border-gray-200">
+            <Button
+              variant="outline"
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
             >
               {mode === 'edit' ? 'Save Changes' : 'Link Account'}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

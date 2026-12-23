@@ -49,9 +49,7 @@ export function Skeleton({
   return (
     <>
       <div
-        className={`
-          bg-gray-200 dark:bg-gray-700
-          ${roundedClasses[rounded]}
+        className={`bg-gray-200 dark:bg-gray-700 ${roundedClasses[rounded]}
           ${animationClass}
           ${className}
         `}
@@ -229,7 +227,7 @@ export function SkeletonCard({
 }: SkeletonCardProps) {
   return (
     <div
-      className={`bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden ${className}`}
+      className={`bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden ${className}`}
     >
       {/* Image */}
       {showImage && (
@@ -242,7 +240,7 @@ export function SkeletonCard({
       )}
 
       {/* Content */}
-      <div className="p-4 space-y-3">
+      <div className="p-3 space-y-2">
         {/* Title */}
         {showTitle && (
           <Skeleton
@@ -291,12 +289,12 @@ export function SkeletonTable({
 }: SkeletonTableProps) {
   return (
     <div className={`overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700 ${className}`}>
-      <table className="w-full">
+      <table className="of-table">
         {showHeader && (
-          <thead className="bg-gray-50 dark:bg-gray-800">
+          <thead className="dark:bg-gray-800">
             <tr>
               {Array.from({ length: columns }).map((_, i) => (
-                <th key={i} className="px-4 py-3">
+                <th key={i}>
                   <Skeleton
                     width={`${60 + Math.random() * 40}%`}
                     height="1rem"
@@ -307,11 +305,11 @@ export function SkeletonTable({
             </tr>
           </thead>
         )}
-        <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+        <tbody className="dark:divide-gray-700">
           {Array.from({ length: rows }).map((_, rowIndex) => (
             <tr key={rowIndex}>
               {Array.from({ length: columns }).map((_, colIndex) => (
-                <td key={colIndex} className="px-4 py-3">
+                <td key={colIndex}>
                   <Skeleton
                     width={`${50 + Math.random() * 50}%`}
                     height="1rem"
@@ -446,7 +444,7 @@ export function SkeletonForm({
         <SkeletonFormField key={i} animation={animation} />
       ))}
       {showSubmitButton && (
-        <div className="pt-4">
+        <div className="pt-3">
           <SkeletonButton size="lg" width="120px" animation={animation} />
         </div>
       )}
@@ -476,14 +474,14 @@ export function SkeletonDashboard({
   className = '',
 }: SkeletonDashboardProps) {
   return (
-    <div className={`space-y-3 ${className}`}>
+    <div className={`space-y-2 ${className}`}>
       {/* Stats row */}
       {showStats && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
           {Array.from({ length: statsCount }).map((_, i) => (
             <div
               key={i}
-              className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 p-3"
+              className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-3"
             >
               <Skeleton width="40%" height="0.875rem" animation={animation} className="mb-2" />
               <Skeleton width="60%" height="2rem" animation={animation} />
@@ -494,7 +492,7 @@ export function SkeletonDashboard({
 
       {/* Chart */}
       {showChart && (
-        <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 p-3">
+        <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-3">
           <Skeleton width="30%" height="1.5rem" animation={animation} className="mb-2" />
           <Skeleton width="100%" height="300px" rounded="lg" animation={animation} />
         </div>
@@ -531,7 +529,7 @@ export function SkeletonPage({
     <div className={`min-h-screen bg-gray-100 dark:bg-gray-950 ${className}`}>
       {/* Header */}
       {showHeader && (
-        <header className="h-16 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 px-4 flex items-center justify-between">
+        <header className="h-16 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 px-3 flex items-center justify-between">
           <Skeleton width="150px" height="2rem" animation={animation} />
           <div className="flex items-center gap-2">
             <Skeleton width="200px" height="2.5rem" rounded="lg" animation={animation} />

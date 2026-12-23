@@ -1,36 +1,32 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
-import Link from 'next/link'
 import {
   Clock,
   CheckCircle,
   XCircle,
-  AlertCircle,
   User,
   Calendar,
   DollarSign,
   FileText,
   MessageSquare,
   ChevronRight,
-  Filter,
   Search,
   Download,
   Eye,
   ThumbsUp,
   ThumbsDown,
   RotateCcw,
-  Send,
   UserCheck,
   Users,
-  ArrowRight,
   AlertTriangle,
   Timer,
   TrendingUp,
   Package,
   Building2,
   Hash,
-  Zap
+  Zap,
 } from 'lucide-react'
 import { io } from 'socket.io-client'
 
@@ -262,37 +258,35 @@ export default function ApprovalsPage() {
   }
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex justify-between items-start">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Approval Workflow</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Approval Workflow</h1>
           <p className="text-gray-500 mt-1">Manage and track approval requests across procurement</p>
         </div>
         <div className="flex gap-3">
           {selectedApprovals.length > 0 && (
-            <button
+            <Button
               onClick={handleBulkActions}
-              className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 flex items-center gap-2"
             >
-              <Zap className="h-4 w-4" />
+              <Zap />
               Bulk Actions ({selectedApprovals.length})
-            </button>
+            </Button>
           )}
-          <button
+          <Button
+            variant="outline"
             onClick={handleDelegate}
-            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
           >
-            <UserCheck className="h-4 w-4" />
+            <UserCheck />
             Delegate
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleExport}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
           >
-            <Download className="h-4 w-4" />
+            <Download />
             Export
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -300,55 +294,55 @@ export default function ApprovalsPage() {
       <div className="grid grid-cols-1 md:grid-cols-6 gap-2">
         <div className="bg-white p-3 rounded-lg border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Clock className="h-8 w-8 text-yellow-500" />
+            <Clock className="h-5 w-5 text-yellow-500" />
             <span className={`text-xs font-medium ${stats.pending > 0 ? 'text-yellow-600' : 'text-gray-400'}`}>
               Action Required
             </span>
           </div>
-          <p className="text-2xl font-bold text-gray-900">{stats.pending}</p>
+          <p className="text-xl font-semibold text-gray-900">{stats.pending}</p>
           <p className="text-sm text-gray-500 mt-1">Pending</p>
         </div>
 
         <div className="bg-white p-3 rounded-lg border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <CheckCircle className="h-8 w-8 text-green-500" />
+            <CheckCircle className="h-5 w-5 text-green-500" />
           </div>
-          <p className="text-2xl font-bold text-gray-900">{stats.approved}</p>
+          <p className="text-xl font-semibold text-gray-900">{stats.approved}</p>
           <p className="text-sm text-gray-500 mt-1">Approved</p>
         </div>
 
         <div className="bg-white p-3 rounded-lg border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <XCircle className="h-8 w-8 text-red-500" />
+            <XCircle className="h-5 w-5 text-red-500" />
           </div>
-          <p className="text-2xl font-bold text-gray-900">{stats.rejected}</p>
+          <p className="text-xl font-semibold text-gray-900">{stats.rejected}</p>
           <p className="text-sm text-gray-500 mt-1">Rejected</p>
         </div>
 
         <div className="bg-white p-3 rounded-lg border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Timer className="h-8 w-8 text-blue-500" />
+            <Timer className="h-5 w-5 text-blue-500" />
           </div>
-          <p className="text-2xl font-bold text-gray-900">{stats.avgApprovalTime}d</p>
+          <p className="text-xl font-semibold text-gray-900">{stats.avgApprovalTime}d</p>
           <p className="text-sm text-gray-500 mt-1">Avg Time</p>
         </div>
 
         <div className="bg-white p-3 rounded-lg border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <AlertTriangle className="h-8 w-8 text-orange-500" />
+            <AlertTriangle className="h-5 w-5 text-orange-500" />
             {stats.overdueCount > 0 && (
               <Zap className="h-4 w-4 text-orange-600 animate-pulse" />
             )}
           </div>
-          <p className="text-2xl font-bold text-orange-600">{stats.overdueCount}</p>
+          <p className="text-xl font-semibold text-orange-600">{stats.overdueCount}</p>
           <p className="text-sm text-gray-500 mt-1">Overdue</p>
         </div>
 
         <div className="bg-white p-3 rounded-lg border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <TrendingUp className="h-8 w-8 text-purple-500" />
+            <TrendingUp className="h-5 w-5 text-purple-500" />
           </div>
-          <p className="text-2xl font-bold text-purple-600">{stats.escalatedCount}</p>
+          <p className="text-xl font-semibold text-gray-900">{stats.escalatedCount}</p>
           <p className="text-sm text-gray-500 mt-1">Escalated</p>
         </div>
       </div>
@@ -366,7 +360,7 @@ export default function ApprovalsPage() {
             >
               My Approvals
               {stats.pending > 0 && (
-                <span className="ml-2 px-2 py-0.5 bg-yellow-100 text-yellow-800 rounded-full text-xs">
+                <span className="ml-2 px-1.5 py-0.5 bg-yellow-100 text-yellow-800 rounded text-xs">
                   {stats.pending}
                 </span>
               )}
@@ -402,7 +396,7 @@ export default function ApprovalsPage() {
         </div>
 
         {/* Filters */}
-        <div className="p-4 border-b bg-gray-50">
+        <div className="p-3 border-b bg-gray-50">
           <div className="flex flex-col lg:flex-row gap-2">
             <div className="flex items-center gap-3">
               <label className="flex items-center gap-2 cursor-pointer">
@@ -410,26 +404,26 @@ export default function ApprovalsPage() {
                   type="checkbox"
                   checked={selectedApprovals.length === filteredRequests.length && filteredRequests.length > 0}
                   onChange={toggleSelectAll}
-                  className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                  className="w-4 h-4 text-blue-600 rounded"
                 />
                 <span className="text-sm font-medium text-gray-700">Select All</span>
               </label>
             </div>
             <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
                 type="text"
                 placeholder="Search by document number, title, or requester..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div className="flex gap-2">
               <select
                 value={selectedStatus}
                 onChange={(e) => setSelectedStatus(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Status</option>
                 <option value="pending">Pending</option>
@@ -441,7 +435,7 @@ export default function ApprovalsPage() {
               <select
                 value={selectedType}
                 onChange={(e) => setSelectedType(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Types</option>
                 <option value="requisition">Requisition</option>
@@ -454,7 +448,7 @@ export default function ApprovalsPage() {
               <select
                 value={selectedPriority}
                 onChange={(e) => setSelectedPriority(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Priority</option>
                 <option value="low">Low</option>
@@ -469,7 +463,7 @@ export default function ApprovalsPage() {
         {/* Approval Requests List */}
         <div className="divide-y divide-gray-200">
           {filteredRequests.map((request) => (
-            <div key={request.id} className="p-4 hover:bg-gray-50">
+            <div key={request.id} className="p-3 hover:bg-gray-50">
               <div className="flex items-start gap-2">
                 {/* Checkbox */}
                 <div className="pt-2">
@@ -477,24 +471,24 @@ export default function ApprovalsPage() {
                     type="checkbox"
                     checked={selectedApprovals.includes(request.id)}
                     onChange={() => toggleSelectApproval(request.id)}
-                    className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                    className="w-4 h-4 text-blue-600 rounded"
                   />
                 </div>
 
                 <div className="flex-1">
                   {/* Document Header */}
-                  <div className="flex items-start gap-2 mb-3">
+                  <div className="flex items-start gap-2 mb-2">
                     <div className={`p-2 rounded-lg ${getPriorityColor(request.priority)}`}>
                       {getDocumentIcon(request.documentType)}
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-1">
                         <h3 className="font-semibold text-gray-900">{request.title}</h3>
-                        <span className={`px-2 py-0.5 rounded-full text-xs font-medium border ${getStatusColor(request.status)}`}>
+                        <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(request.status)}`}>
                           {request.status}
                         </span>
                         {request.delegatedFrom && (
-                          <span className="px-2 py-0.5 bg-purple-100 text-purple-700 rounded-full text-xs">
+                          <span className="px-1.5 py-0.5 bg-purple-100 text-purple-700 rounded text-xs">
                             Delegated
                           </span>
                         )}
@@ -523,7 +517,7 @@ export default function ApprovalsPage() {
                   </div>
 
                   {/* Approval Progress */}
-                  <div className="ml-14 mb-3">
+                  <div className="ml-14 mb-2">
                     <div className="flex items-center gap-3">
                       <div className="flex-1">
                         <div className="flex items-center justify-between text-xs text-gray-500 mb-1">
@@ -532,8 +526,8 @@ export default function ApprovalsPage() {
                         </div>
                         <div className="w-full bg-gray-200 rounded-full h-2">
                           <div
-                            className="bg-blue-600 h-2 rounded-full transition-all"
-                            style={{ width: `${(request.approvalLevel / request.totalLevels) * 100}%` }}
+                            className="bg-blue-600 h-2 rounded-full"
+                            style={{ width: `${(request.approvalLevel / (request.totalLevels || 1)) * 100}%` }}
                           />
                         </div>
                       </div>
@@ -591,8 +585,8 @@ export default function ApprovalsPage() {
                           <div className="flex items-center gap-1">
                             {(request.nextApprovers ?? []).map((approver, index) => (
                               <div key={index} className="flex items-center">
-                                <div className="p-1.5 rounded-full bg-gray-100">
-                                  <User className="h-4 w-4 text-gray-400" />
+                                <div className="flex-shrink-0 text-gray-400">
+                                  <User className="h-4 w-4" />
                                 </div>
                                 {index < (request.nextApprovers ?? []).length - 1 && (
                                   <ChevronRight className="h-3 w-3 text-gray-400 mx-1" />
@@ -636,36 +630,39 @@ export default function ApprovalsPage() {
                 <div className="ml-4">
                   {request.status === 'pending' ? (
                     <div className="flex flex-col gap-2">
-                      <button
+                      <Button
+                        size="sm"
                         onClick={() => handleApprove(request)}
-                        className="px-3 py-1.5 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm flex items-center gap-1"
                       >
-                        <ThumbsUp className="h-4 w-4" />
+                        <ThumbsUp />
                         Approve
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="destructive"
+                        size="sm"
                         onClick={() => handleReject(request)}
-                        className="px-3 py-1.5 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm flex items-center gap-1"
                       >
-                        <ThumbsDown className="h-4 w-4" />
+                        <ThumbsDown />
                         Reject
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         onClick={() => handleViewDetails(request)}
-                        className="px-3 py-1.5 text-gray-600 hover:bg-gray-100 rounded-lg text-sm flex items-center gap-1"
                       >
-                        <Eye className="h-4 w-4" />
+                        <Eye />
                         Details
-                      </button>
+                      </Button>
                     </div>
                   ) : (
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       onClick={() => handleViewHistory(request)}
-                      className="px-3 py-1.5 text-blue-600 hover:bg-blue-50 rounded-lg text-sm flex items-center gap-1"
                     >
-                      <Clock className="h-4 w-4" />
+                      <Clock />
                       History
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>

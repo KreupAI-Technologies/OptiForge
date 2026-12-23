@@ -1,8 +1,9 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Download, LogOut, Plus, RefreshCw, Search } from 'lucide-react';
-import { exportToCsv } from '@/lib/export';
+import { Plus, RefreshCw, Search } from 'lucide-react';
 import {
   Exit,
   ExitDepartment,
@@ -108,36 +109,24 @@ export default function ExitsBoard({
   };
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="p-3 space-y-3">
       <div className="flex flex-wrap justify-between items-center gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2"><LogOut className="h-6 w-6 text-blue-600" /> {title}</h1>
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2"> {title}</h1>
           {subtitle && <p className="text-sm text-gray-500">{subtitle}</p>}
         </div>
         <div className="flex gap-2">
-          <button onClick={() => load()} className="px-3 py-2 rounded-lg border text-sm flex items-center gap-1"><RefreshCw className="h-4 w-4" /> Refresh</button>
-          <button
-            onClick={() =>
-              exportToCsv('exits', shown.map((r) => ({
-                Number: r.resignationNumber, Employee: r.employeeName, Code: r.employeeCode, Resigned: day(r.resignationDate),
-                'Last day': day(r.lastWorkingDay), Reason: RESIGNATION_REASONS[r.resignationReason] ?? r.resignationReason,
-                Stage: STAGE_LABEL[r.stage], 'Net settlement': r.settlement?.netPayable ?? '',
-              })))
-            }
-            className="px-3 py-2 rounded-lg border text-sm flex items-center gap-1"
-          >
-            <Download className="h-4 w-4" /> Export
-          </button>
+          <Button variant="outline" onClick={() => load()}><RefreshCw /> Refresh</Button>
           {allowNew && (
-            <button onClick={() => setAdding(true)} className="px-3 py-2 rounded-lg bg-blue-600 text-white text-sm flex items-center gap-1">
-              <Plus className="h-4 w-4" /> Record resignation
-            </button>
+            <Button onClick={() => setAdding(true)}>
+              <Plus /> Record resignation
+            </Button>
           )}
         </div>
       </div>
 
       {summary && (
-        <div className="grid grid-cols-2 md:grid-cols-7 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-7 gap-2">
           {[
             ['Awaiting acceptance', summary.pendingAcceptance, 'submitted'],
             ['Early release requests', summary.earlyReleaseRequests, 'early_release_requested'],
@@ -149,7 +138,7 @@ export default function ExitsBoard({
           ].map(([l, v, st]) => (
             <button key={l as string} onClick={() => setStageFilter(st as string)} className="bg-white border rounded-lg p-3 text-left hover:border-blue-400">
               <p className="text-xs text-gray-500">{l}</p>
-              <p className="text-2xl font-semibold text-gray-900">{v}</p>
+              <p className="text-xl font-semibold text-gray-900">{v}</p>
             </button>
           ))}
         </div>
@@ -167,36 +156,36 @@ export default function ExitsBoard({
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
 
-      <div className="flex gap-4 items-start">
+      <div className="flex gap-3 items-start">
         <div className="flex-1 bg-white border rounded-lg overflow-x-auto">
-          <table className="min-w-full text-sm">
-            <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500">
+          <DataGrid search={false}>
+            <thead className="text-gray-500">
               <tr>
-                <th className="px-3 py-2">Employee</th>
-                <th className="px-3 py-2">Resigned</th>
-                <th className="px-3 py-2">Last day</th>
-                <th className="px-3 py-2">{focus === 'resignation' ? 'Reason' : 'Progress'}</th>
-                <th className="px-3 py-2">Stage</th>
+                <th>Employee</th>
+                <th>Resigned</th>
+                <th>Last day</th>
+                <th>{focus === 'resignation' ? 'Reason' : 'Progress'}</th>
+                <th>Stage</th>
               </tr>
             </thead>
-            <tbody className="divide-y">
+            <tbody>
               {loading && !rows.length ? (
-                <tr><td colSpan={5} className="px-3 py-6 text-center text-gray-500">Loading…</td></tr>
+                <tr><td colSpan={5} className="text-center text-gray-500">Loading…</td></tr>
               ) : !shown.length ? (
-                <tr><td colSpan={5} className="px-3 py-6 text-center text-gray-500">No exits at this step.</td></tr>
+                <tr><td colSpan={5} className="text-center text-gray-500">No exits at this step.</td></tr>
               ) : (
                 shown.map((r) => (
                   <tr key={r.id} onClick={() => open(r)} className={`cursor-pointer hover:bg-blue-50 ${selected?.id === r.id ? 'bg-blue-50' : ''}`}>
-                    <td className="px-3 py-2"><p className="font-medium text-gray-900">{r.employeeName}</p><p className="text-xs text-gray-500">{r.employeeCode} · {r.resignationNumber}</p></td>
-                    <td className="px-3 py-2">{day(r.resignationDate)}</td>
-                    <td className="px-3 py-2">{day(r.lastWorkingDay)}{['accepted', 'early_release_requested', 'submitted'].includes(r.status) && <p className="text-xs text-gray-500">{r.daysToLastDay >= 0 ? `in ${r.daysToLastDay} days` : `${-r.daysToLastDay} days ago`}</p>}</td>
-                    <td className="px-3 py-2 text-xs">{extra(r)}</td>
-                    <td className="px-3 py-2"><StageBadge stage={r.stage} /></td>
+                    <td><p className="font-medium text-gray-900">{r.employeeName}</p><p className="text-xs text-gray-500">{r.employeeCode} · {r.resignationNumber}</p></td>
+                    <td>{day(r.resignationDate)}</td>
+                    <td>{day(r.lastWorkingDay)}{['accepted', 'early_release_requested', 'submitted'].includes(r.status) && <p className="text-xs text-gray-500">{r.daysToLastDay >= 0 ? `in ${r.daysToLastDay} days` : `${-r.daysToLastDay} days ago`}</p>}</td>
+                    <td>{extra(r)}</td>
+                    <td><StageBadge stage={r.stage} /></td>
                   </tr>
                 ))
               )}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
         {selected && (
           <ExitDetail key={`${selected.id}-${focus}`} x={selected} focus={focus} department={department} onChange={changed} onClose={() => setSelected(null)} />

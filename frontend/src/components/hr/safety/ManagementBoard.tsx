@@ -148,9 +148,9 @@ export default function ManagementBoard({ view, title, subtitle }: { view: Manag
   const shownActions = showAllActions ? actions : actions.filter((a) => a.status === 'open');
 
   return (
-    <div className="w-full h-full px-3 py-2 space-y-3">
+    <div className="w-full h-full px-3 py-2 space-y-2">
       <BoardHeader
-        icon={<ClipboardList className="h-6 w-6 text-orange-600" />}
+        icon={<ClipboardList className="h-4 w-4 text-orange-600" />}
         title={title}
         subtitle={subtitle}
         onRefresh={load}
@@ -166,24 +166,24 @@ export default function ManagementBoard({ view, title, subtitle }: { view: Manag
         <TableShell head={['Policy', 'Category', 'Version', 'Effective / review', 'Acknowledged', 'Status', 'Actions']} loading={loading} empty={!shown.length}>
           {shown.map((r) => (
             <tr key={r.id} className="border-t align-top">
-              <td className="px-3 py-2 max-w-sm">
+              <td className="max-w-sm">
                 <div className="font-medium">{r.title}</div>
                 <div className="text-xs text-gray-500">
                   {r.code} · owner {r.owner}
                 </div>
                 {r.status === 'draft' && r.meta?.changeNote && <div className="text-xs text-amber-700">Change: {r.meta.changeNote}</div>}
               </td>
-              <td className="px-3 py-2">{r.category}</td>
-              <td className="px-3 py-2">v{r.version}</td>
-              <td className="px-3 py-2">
+              <td>{r.category}</td>
+              <td>v{r.version}</td>
+              <td>
                 {r.effectiveDate ?? '—'}
                 {r.reviewDate && <div className={`text-xs ${r.status === 'active' && r.reviewDate < today() ? 'text-red-600' : 'text-gray-500'}`}>review {r.reviewDate}</div>}
               </td>
-              <td className="px-3 py-2">{r.status === 'active' ? `${(r.meta?.acknowledgements ?? []).length} people` : '—'}</td>
-              <td className="px-3 py-2">
+              <td>{r.status === 'active' ? `${(r.meta?.acknowledgements ?? []).length} people` : '—'}</td>
+              <td>
                 <Pill value={r.status} />
               </td>
-              <td className="px-3 py-2">
+              <td>
                 <div className="flex flex-wrap gap-1">
                   <button className={btn} onClick={() => downloadPolicy(r)}>
                     Download
@@ -229,19 +229,19 @@ export default function ManagementBoard({ view, title, subtitle }: { view: Manag
         <TableShell head={['Employee', 'Training', 'Trainer', 'Date', 'Result / valid until', 'Status', 'Actions']} loading={loading} empty={!shown.length}>
           {shown.map((r) => (
             <tr key={r.id} className="border-t align-top">
-              <td className="px-3 py-2">
+              <td>
                 {r.memberName}
                 {r.department && <div className="text-xs text-gray-500">{r.department}</div>}
               </td>
-              <td className="px-3 py-2">
+              <td>
                 <div className="font-medium">{r.title}</div>
                 <div className="text-xs text-gray-500">
                   {r.code} · {r.category}
                 </div>
               </td>
-              <td className="px-3 py-2">{r.trainer}</td>
-              <td className="px-3 py-2">{r.completedDate ?? r.scheduledDate}</td>
-              <td className="px-3 py-2">
+              <td>{r.trainer}</td>
+              <td>{r.completedDate ?? r.scheduledDate}</td>
+              <td>
                 {r.compliancePercent != null && r.compliancePercent !== '' ? `${Number(r.compliancePercent)}%` : '—'}
                 {r.reviewDate && (
                   <div className={`text-xs ${expired(r) ? 'text-red-600 font-medium' : soon(r) ? 'text-amber-700' : 'text-gray-500'}`}>
@@ -249,10 +249,10 @@ export default function ManagementBoard({ view, title, subtitle }: { view: Manag
                   </div>
                 )}
               </td>
-              <td className="px-3 py-2">
+              <td>
                 <Pill value={expired(r) ? 'expired' : r.status} />
               </td>
-              <td className="px-3 py-2">
+              <td>
                 <div className="flex flex-wrap gap-1">
                   {r.status === 'scheduled' && (
                     <>
@@ -292,19 +292,19 @@ export default function ManagementBoard({ view, title, subtitle }: { view: Manag
           <TableShell head={['Member', 'Role', 'Department', 'Term', 'Status', 'Actions']} loading={loading} empty={!shown.length}>
             {shown.map((r) => (
               <tr key={r.id} className="border-t align-top">
-                <td className="px-3 py-2">
+                <td>
                   {r.memberName}
                   <div className="text-xs text-gray-500">{r.code}</div>
                 </td>
-                <td className="px-3 py-2">{r.role}</td>
-                <td className="px-3 py-2">{r.department ?? '—'}</td>
-                <td className="px-3 py-2">
+                <td>{r.role}</td>
+                <td>{r.department ?? '—'}</td>
+                <td>
                   {r.effectiveDate} → {r.reviewDate}
                 </td>
-                <td className="px-3 py-2">
+                <td>
                   <Pill value={r.status} />
                 </td>
-                <td className="px-3 py-2">
+                <td>
                   {r.status === 'active' && (
                     <button className={btn} onClick={() => setDialog({ kind: 'text', action: 'end-term', row: r })}>
                       End term
@@ -319,23 +319,23 @@ export default function ManagementBoard({ view, title, subtitle }: { view: Manag
           <TableShell head={['Meeting', 'When / where', 'Minutes', 'Status', 'Actions']} loading={loading} empty={!meetings.length}>
             {meetings.map((m) => (
               <tr key={m.id} className="border-t align-top">
-                <td className="px-3 py-2">
+                <td>
                   <div className="font-medium">{m.title}</div>
                   <div className="text-xs text-gray-500">{m.code}</div>
                   {m.description && <div className="text-xs text-gray-500 max-w-xs">Agenda: {m.description}</div>}
                 </td>
-                <td className="px-3 py-2">
+                <td>
                   {m.scheduledDate} {m.meta?.time ?? ''}
                   {m.meta?.room && <div className="text-xs text-gray-500">{m.meta.room}</div>}
                 </td>
-                <td className="px-3 py-2 text-xs max-w-sm">
+                <td className="max-w-sm">
                   {m.meta?.minutes ?? '—'}
                   {m.meta?.attendees && <div className="text-gray-500">{(m.meta.attendees ?? []).length} attended · {m.meta.actionCount ?? 0} action(s)</div>}
                 </td>
-                <td className="px-3 py-2">
+                <td>
                   <Pill value={m.status} />
                 </td>
-                <td className="px-3 py-2">
+                <td>
                   {m.status === 'scheduled' && (
                     <div className="flex gap-1">
                       <button className={btnGood} disabled={(m.scheduledDate ?? '') > today()} title={(m.scheduledDate ?? '') > today() ? 'After the meeting' : ''} onClick={() => setDialog({ kind: 'minutes', row: m })}>
@@ -360,21 +360,21 @@ export default function ManagementBoard({ view, title, subtitle }: { view: Manag
           <TableShell head={['Action', 'Owner', 'Due', 'Priority', 'Status', '']} loading={loading} empty={!shownActions.length}>
             {shownActions.map((a) => (
               <tr key={a.id} className="border-t align-top">
-                <td className="px-3 py-2">
+                <td>
                   {a.title}
                   <div className="text-xs text-gray-500">
                     {a.code} {a.meta?.note ? `· ${a.meta.note}` : ''}
                   </div>
                 </td>
-                <td className="px-3 py-2">{a.owner}</td>
+                <td>{a.owner}</td>
                 <td className={`px-3 py-2 ${a.status === 'open' && (a.reviewDate ?? '9') < today() ? 'text-red-600' : ''}`}>{a.reviewDate}</td>
-                <td className="px-3 py-2">
+                <td>
                   <Pill value={a.meta?.priority} />
                 </td>
-                <td className="px-3 py-2">
+                <td>
                   <Pill value={a.status} />
                 </td>
-                <td className="px-3 py-2">
+                <td>
                   {a.status === 'open' && (
                     <button className={btnGood} onClick={() => setDialog({ kind: 'text', action: 'action-done', row: a })}>
                       Done

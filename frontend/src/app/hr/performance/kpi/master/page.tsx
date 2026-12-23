@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useMemo, useEffect } from 'react';
 import { Target, Plus, Search, Filter, Edit, Trash2, TrendingUp } from 'lucide-react';
 import DataTable from '@/components/DataTable';
@@ -211,7 +212,7 @@ export default function KPIMasterPage() {
     },
     { key: 'category', label: 'Category', sortable: true,
       render: (v: string) => (
-        <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getCategoryColor(v)}`}>
+        <span className={`px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded ${getCategoryColor(v)}`}>
           {v.charAt(0).toUpperCase() + v.slice(1)}
         </span>
       )
@@ -223,7 +224,7 @@ export default function KPIMasterPage() {
     },
     { key: 'frequency', label: 'Frequency', sortable: true,
       render: (v: string) => (
-        <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getFrequencyColor(v)}`}>
+        <span className={`px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded ${getFrequencyColor(v)}`}>
           {v.charAt(0).toUpperCase() + v.slice(1)}
         </span>
       )
@@ -237,117 +238,119 @@ export default function KPIMasterPage() {
     { key: 'id', label: 'Actions', sortable: false,
       render: (_v: string, row: KPI) => (
         <div className="flex gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => openEdit(row)}
-            className="p-2 text-blue-600 hover:bg-blue-50 rounded transition-colors"
             title="Edit KPI"
           >
-            <Edit className="h-4 w-4" />
-          </button>
-          <button
+            <Edit />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => handleDelete(row)}
             disabled={deletingId === row.id}
-            className="p-2 text-red-600 hover:bg-red-50 rounded transition-colors disabled:opacity-50"
+            className="text-red-700"
             title="Delete KPI"
           >
-            <Trash2 className="h-4 w-4" />
-          </button>
+            <Trash2 />
+          </Button>
         </div>
       )
     }
   ];
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-          <Target className="h-8 w-8 text-emerald-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           KPI Master
         </h1>
         <p className="text-gray-600 mt-2">Define and manage key performance indicators</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-3">
-        <div className="bg-white border-2 border-emerald-200 rounded-lg p-3">
+      <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total KPIs</p>
-              <p className="text-2xl font-bold text-emerald-600">{stats.total}</p>
+              <p className="text-xl font-semibold text-emerald-600">{stats.total}</p>
             </div>
-            <Target className="h-10 w-10 text-emerald-400" />
+            <Target className="h-5 w-5 text-emerald-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Production</p>
-              <p className="text-2xl font-bold text-blue-600">{stats.production}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.production}</p>
             </div>
-            <TrendingUp className="h-10 w-10 text-blue-400" />
+            <TrendingUp className="h-5 w-5 text-blue-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-green-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Quality</p>
-              <p className="text-2xl font-bold text-green-600">{stats.quality}</p>
+              <p className="text-xl font-semibold text-green-600">{stats.quality}</p>
             </div>
-            <Target className="h-10 w-10 text-green-400" />
+            <Target className="h-5 w-5 text-green-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-red-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Safety</p>
-              <p className="text-2xl font-bold text-red-600">{stats.safety}</p>
+              <p className="text-xl font-semibold text-red-600">{stats.safety}</p>
             </div>
-            <Target className="h-10 w-10 text-red-400" />
+            <Target className="h-5 w-5 text-red-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-purple-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Efficiency</p>
-              <p className="text-2xl font-bold text-purple-600">{stats.efficiency}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.efficiency}</p>
             </div>
-            <TrendingUp className="h-10 w-10 text-purple-400" />
+            <TrendingUp className="h-5 w-5 text-purple-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-indigo-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Active</p>
-              <p className="text-2xl font-bold text-indigo-600">{stats.active}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.active}</p>
             </div>
-            <Target className="h-10 w-10 text-indigo-400" />
+            <Target className="h-5 w-5 text-indigo-400" />
           </div>
         </div>
       </div>
 
       {/* Action Bar */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
             <input
               type="text"
               placeholder="Search KPIs..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <button
@@ -359,23 +362,22 @@ export default function KPIMasterPage() {
             <Filter className="h-4 w-4" />
             Filters
           </button>
-          <button
+          <Button
             onClick={openAdd}
-            className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700"
           >
-            <Plus className="h-4 w-4" />
+            <Plus />
             Add KPI
-          </button>
+          </Button>
         </div>
 
         {showFilters && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-4 pt-4 border-t">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3 pt-3 border-t">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Category</label>
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Categories</option>
                 <option value="production">Production</option>
@@ -391,7 +393,7 @@ export default function KPIMasterPage() {
               <select
                 value={selectedDepartment}
                 onChange={(e) => setSelectedDepartment(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 {departments.map(dept => (
                   <option key={dept} value={dept}>
@@ -405,50 +407,37 @@ export default function KPIMasterPage() {
       </div>
 
       {/* KPI Table */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="px-3 py-2 border-b border-gray-200 bg-gray-50">
-          <h3 className="text-lg font-semibold text-gray-900">Key Performance Indicators</h3>
+          <h3 className="text-sm font-semibold text-gray-900">Key Performance Indicators</h3>
         </div>
         <DataTable data={filteredKPIs} columns={columns} />
       </div>
 
-      {/* Info Box */}
-      <div className="mt-6 bg-emerald-50 border border-emerald-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-emerald-900 mb-2">KPI Categories</h3>
-        <ul className="text-sm text-emerald-800 space-y-1">
-          <li>• <strong>Production:</strong> Metrics related to manufacturing output and cycle times</li>
-          <li>• <strong>Quality:</strong> Measures of product quality, defects, and customer satisfaction</li>
-          <li>• <strong>Safety:</strong> Safety incidents, compliance, and workplace hazard tracking</li>
-          <li>• <strong>Efficiency:</strong> Equipment effectiveness, downtime, and resource utilization</li>
-          <li>• <strong>Customer:</strong> Delivery performance, complaints, and service levels</li>
-          <li>• <strong>Financial:</strong> Cost metrics, profitability, and budget performance</li>
-        </ul>
-      </div>
-
       {/* Add / Edit KPI Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setShowModal(false)}>
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-lg p-5 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <div className="flex justify-between items-center mb-3">
-              <h2 className="text-xl font-bold text-gray-900">{editingId ? 'Edit KPI' : 'Add KPI'}</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" onClick={() => setShowModal(false)}>
+          <div className="bg-white rounded-lg w-full max-w-lg p-3 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="flex justify-between items-center mb-2">
+              <h2 className="text-base font-semibold text-gray-900">{editingId ? 'Edit KPI' : 'Add KPI'}</h2>
               <button onClick={() => setShowModal(false)} className="text-gray-400 hover:text-gray-600">&times;</button>
             </div>
             {submitError && (
-              <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{submitError}</div>
+              <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{submitError}</div>
             )}
             <div className="space-y-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">KPI Name</label>
-                <input type="text" value={form.kpiName} onChange={(e) => setForm({ ...form, kpiName: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500" />
+                <input type="text" value={form.kpiName} onChange={(e) => setForm({ ...form, kpiName: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
-                <textarea rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500" />
+                <textarea rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-                  <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500">
+                  <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                     <option value="production">Production</option>
                     <option value="quality">Quality</option>
                     <option value="safety">Safety</option>
@@ -459,7 +448,7 @@ export default function KPIMasterPage() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Measurement Unit</label>
-                  <select value={form.measurementUnit} onChange={(e) => setForm({ ...form, measurementUnit: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500">
+                  <select value={form.measurementUnit} onChange={(e) => setForm({ ...form, measurementUnit: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                     <option value="number">Number</option>
                     <option value="percentage">Percentage</option>
                     <option value="currency">Currency</option>
@@ -470,7 +459,7 @@ export default function KPIMasterPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Frequency</label>
-                  <select value={form.measurementFrequency} onChange={(e) => setForm({ ...form, measurementFrequency: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500">
+                  <select value={form.measurementFrequency} onChange={(e) => setForm({ ...form, measurementFrequency: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                     <option value="daily">Daily</option>
                     <option value="weekly">Weekly</option>
                     <option value="monthly">Monthly</option>
@@ -480,17 +469,17 @@ export default function KPIMasterPage() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Target</label>
-                  <input type="number" value={form.defaultTarget} onChange={(e) => setForm({ ...form, defaultTarget: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500" />
+                  <input type="number" value={form.defaultTarget} onChange={(e) => setForm({ ...form, defaultTarget: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>
-                <input type="text" value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500" />
+                <input type="text" value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
             </div>
-            <div className="mt-5 flex justify-end gap-3">
-              <button onClick={() => setShowModal(false)} disabled={submitting} className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50">Cancel</button>
-              <button onClick={handleSubmit} disabled={submitting} className="px-4 py-2 bg-emerald-600 rounded-lg text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60">{submitting ? 'Saving…' : editingId ? 'Save Changes' : 'Add KPI'}</button>
+            <div className="mt-3 flex justify-end gap-3">
+              <Button variant="outline" onClick={() => setShowModal(false)} disabled={submitting}>Cancel</Button>
+              <Button onClick={handleSubmit} disabled={submitting}>{submitting ? 'Saving…' : editingId ? 'Save Changes' : 'Add KPI'}</Button>
             </div>
           </div>
         </div>

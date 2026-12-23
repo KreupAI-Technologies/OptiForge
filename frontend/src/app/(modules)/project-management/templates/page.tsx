@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React from 'react';
 import { exportTemplatesJson, importTemplatesJson } from '@/components/project-management/template-transfer';
@@ -9,25 +10,24 @@ import { exportToCsv } from '@/lib/export';
 import { projectPortfolioService } from '@/services/project-portfolio.service';
 import { projectManagementService, PmTemplate } from '@/services/ProjectManagementService';
 import {
- Layers,
- Plus,
- Edit,
- Copy,
- Trash2,
- Eye,
- CheckCircle,
- Clock,
- Users,
- Calendar,
- DollarSign,
- FileText,
- Settings,
- Star,
- TrendingUp,
- Share2,
- Download,
- Upload,
- Archive,
+  Layers,
+  Plus,
+  Edit,
+  Copy,
+  Trash2,
+  Eye,
+  CheckCircle,
+  Clock,
+  Users,
+  DollarSign,
+  FileText,
+  Settings,
+  Star,
+  TrendingUp,
+  Share2,
+  Download,
+  Upload,
+  Archive,
 } from 'lucide-react';
 import {
  CreateTemplateModal,
@@ -432,95 +432,94 @@ export default function ProjectTemplatesPage() {
    <div className="flex-1 overflow-y-auto overflow-x-hidden">
     <div className="px-3 py-2">
      {isLoading && (
-      <div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">Loading templates…</div>
+      <div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading templates…</div>
      )}
      {loadError && !isLoading && (
-      <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{loadError}</div>
+      <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>
      )}
      {actionError && (
-      <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{actionError}</div>
+      <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>
      )}
      {actionSuccess && (
-      <div className="mb-2 rounded-lg border border-green-200 bg-green-50 px-4 py-2 text-sm text-green-700">{actionSuccess}</div>
+      <div className="mb-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{actionSuccess}</div>
      )}
      {/* Action Bar */}
-     <div className="mb-3">
+     <div className="mb-2">
       <div className="flex items-center justify-end gap-3 mb-2">
-       <button
+       <Button
+        variant="outline"
         onClick={() => setShowImportModal(true)}
-        className="flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
        >
-        <Upload className="w-4 h-4" />
+        <Upload />
         Import Template
-       </button>
-       <button
+       </Button>
+       <Button
         onClick={() => setShowCreateModal(true)}
         disabled={submitting}
-        className="flex items-center gap-2 px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 disabled:opacity-60"
        >
-        <Plus className="w-4 h-4" />
+        <Plus />
         {submitting ? 'Saving…' : 'Create Template'}
-       </button>
+       </Button>
       </div>
 
       {/* Quick Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-     <div className="bg-white p-3 rounded-lg shadow-sm border border-gray-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+     <div className="bg-white p-3 rounded-lg border border-gray-200">
       <div className="flex items-center justify-between">
        <div>
         <p className="text-sm text-gray-600">Total Templates</p>
-        <p className="text-2xl font-bold text-gray-900 mt-1">{templates.length}</p>
+        <p className="text-xl font-semibold text-gray-900 mt-1">{templates.length}</p>
         <p className="text-xs text-green-600 mt-1">{templates.filter(t => t.isActive).length} active</p>
        </div>
-       <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-        <Layers className="w-6 h-6 text-blue-600" />
+       <div className="flex-shrink-0 text-gray-400">
+        <Layers className="h-4 w-4" />
        </div>
       </div>
      </div>
 
-     <div className="bg-white p-3 rounded-lg shadow-sm border border-gray-200">
+     <div className="bg-white p-3 rounded-lg border border-gray-200">
       <div className="flex items-center justify-between">
        <div>
         <p className="text-sm text-gray-600">Most Used</p>
-        <p className="text-lg font-bold text-gray-900 mt-1 truncate">
+        <p className="text-base font-semibold text-gray-900 mt-1 truncate">
          {[...templates].sort((a, b) => b.usageCount - a.usageCount)[0]?.templateName.split('-')[0]}
         </p>
         <p className="text-xs text-gray-500 mt-1">
          {[...templates].sort((a, b) => b.usageCount - a.usageCount)[0]?.usageCount} times
         </p>
        </div>
-       <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-        <TrendingUp className="w-6 h-6 text-green-600" />
+       <div className="flex-shrink-0 text-gray-400">
+        <TrendingUp className="h-4 w-4" />
        </div>
       </div>
      </div>
 
-     <div className="bg-white p-3 rounded-lg shadow-sm border border-gray-200">
+     <div className="bg-white p-3 rounded-lg border border-gray-200">
       <div className="flex items-center justify-between">
        <div>
         <p className="text-sm text-gray-600">Favorites</p>
-        <p className="text-2xl font-bold text-gray-900 mt-1">
+        <p className="text-xl font-semibold text-gray-900 mt-1">
          {templates.filter(t => t.isFavorite).length}
         </p>
         <p className="text-xs text-yellow-600 mt-1">Marked as favorite</p>
        </div>
-       <div className="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
-        <Star className="w-6 h-6 text-yellow-600" />
+       <div className="flex-shrink-0 text-gray-400">
+        <Star className="h-4 w-4" />
        </div>
       </div>
      </div>
 
-     <div className="bg-white p-3 rounded-lg shadow-sm border border-gray-200">
+     <div className="bg-white p-3 rounded-lg border border-gray-200">
       <div className="flex items-center justify-between">
        <div>
         <p className="text-sm text-gray-600">Total Usage</p>
-        <p className="text-2xl font-bold text-gray-900 mt-1">
+        <p className="text-xl font-semibold text-gray-900 mt-1">
          {templates.reduce((sum, t) => sum + (Number(t.usageCount) || 0), 0)}
         </p>
         <p className="text-xs text-gray-500 mt-1">Projects created</p>
        </div>
-       <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-        <FileText className="w-6 h-6 text-purple-600" />
+       <div className="flex-shrink-0 text-gray-400">
+        <FileText className="h-4 w-4" />
        </div>
       </div>
      </div>
@@ -528,7 +527,7 @@ export default function ProjectTemplatesPage() {
    </div>
 
    {/* Filters */}
-   <div className="bg-white p-3 rounded-lg shadow-sm border border-gray-200 mb-3">
+   <div className="bg-white p-3 rounded-lg border border-gray-200 mb-3">
     <div className="flex flex-col md:flex-row gap-2">
      <div className="flex-1">
       <input
@@ -536,13 +535,13 @@ export default function ProjectTemplatesPage() {
        placeholder="Search templates by name, description, or tags..."
        value={searchTerm}
        onChange={(e) => setSearchTerm(e.target.value)}
-       className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
+       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       />
      </div>
      <select
       value={categoryFilter}
       onChange={(e) => setCategoryFilter(e.target.value)}
-      className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
+      className="h-8 rounded border border-gray-300 px-2 text-sm"
      >
       <option value="all">All Categories</option>
       <option value="Standard">Standard</option>
@@ -552,7 +551,7 @@ export default function ProjectTemplatesPage() {
      <select
       value={complexityFilter}
       onChange={(e) => setComplexityFilter(e.target.value)}
-      className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
+      className="h-8 rounded border border-gray-300 px-2 text-sm"
      >
       <option value="all">All Complexity</option>
       <option value="Simple">Simple</option>
@@ -563,16 +562,16 @@ export default function ProjectTemplatesPage() {
    </div>
 
    {/* Templates Grid */}
-   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
     {filteredTemplates.map((template) => (
      <div
       key={template.id}
-      className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 hover:shadow-md transition-shadow"
+      className="bg-white rounded-lg border border-gray-200 p-3"
      >
       <div className="flex items-start justify-between mb-2">
        <div className="flex-1">
         <div className="flex items-center gap-2 mb-2">
-         <h3 className="text-lg font-semibold text-gray-900">{template.templateName}</h3>
+         <h3 className="text-sm font-semibold text-gray-900">{template.templateName}</h3>
          {template.isFavorite && <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />}
         </div>
         <p className="text-sm text-gray-600">{template.projectType}</p>
@@ -610,20 +609,20 @@ export default function ProjectTemplatesPage() {
 
       <div className="grid grid-cols-3 gap-2 mb-2 text-center">
        <div className="bg-blue-50 rounded-lg p-2">
-        <p className="text-lg font-bold text-blue-600">{(template.phases ?? []).length}</p>
+        <p className="text-base font-semibold text-blue-600">{(template.phases ?? []).length}</p>
         <p className="text-xs text-gray-600">Phases</p>
        </div>
        <div className="bg-green-50 rounded-lg p-2">
-        <p className="text-lg font-bold text-green-600">{template.milestones}</p>
+        <p className="text-base font-semibold text-green-600">{template.milestones}</p>
         <p className="text-xs text-gray-600">Milestones</p>
        </div>
        <div className="bg-purple-50 rounded-lg p-2">
-        <p className="text-lg font-bold text-purple-600">{template.tasks}</p>
+        <p className="text-base font-semibold text-purple-600">{template.tasks}</p>
         <p className="text-xs text-gray-600">Tasks</p>
        </div>
       </div>
 
-      <div className="border-t border-gray-200 pt-4 mb-2">
+      <div className="border-t border-gray-200 pt-3 mb-2">
        <p className="text-xs text-gray-500 mb-2">
         Used {template.usageCount} times • Last used {dateText(template.lastUsed, 'en-IN')}
        </p>
@@ -641,75 +640,87 @@ export default function ProjectTemplatesPage() {
 
       <div className="space-y-2">
        <div className="flex gap-2">
-        <button
+        <Button
+         variant="outline"
          onClick={() => {
           setSelectedTemplate(template);
           setShowDetailModal(true);
          }}
-         className="flex-1 flex items-center justify-center gap-2 px-3 py-2 border border-cyan-600 text-cyan-600 rounded-lg hover:bg-cyan-50 text-sm"
+         className="flex-1"
         >
-         <Eye className="w-4 h-4" />
+         <Eye />
          View Details
-        </button>
-        <button
+        </Button>
+        <Button
          onClick={() => handleDuplicate(template)}
-         className="inline-flex items-center gap-1.5 px-3 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 text-sm"
         >
-         <Copy className="w-4 h-4" />
-        </button>
-        <button
+         <Copy />
+        </Button>
+        <Button
+         variant="ghost"
          onClick={() => handleEdit(template)}
-         className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
         >
-         <Edit className="w-4 h-4 text-gray-600" />
-        </button>
+         <Edit />
+        </Button>
        </div>
 
        <div className="flex gap-2">
-        <button
+        <Button
+         variant="outline"
+         size="sm"
          onClick={() => handleShare(template)}
-         className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 text-xs"
+         className="flex-1"
          title="Share"
         >
-         <Share2 className="w-3.5 h-3.5 text-gray-600" />
+         <Share2 />
          <span className="text-gray-700">Share</span>
-        </button>
-        <button
+        </Button>
+        <Button
+         variant="outline"
+         size="sm"
          onClick={() => handleExport(template)}
-         className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 text-xs"
+         className="flex-1"
          title="Export"
         >
-         <Download className="w-3.5 h-3.5 text-gray-600" />
+         <Download />
          <span className="text-gray-700">Export</span>
-        </button>
-        <button
+        </Button>
+        <Button
+         variant="ghost"
+         size="sm"
          onClick={() => handleSettings(template)}
-         className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 text-xs"
+         className="flex-1"
          title="Settings"
         >
-         <Settings className="w-3.5 h-3.5 text-gray-600" />
-        </button>
-        <button
+         <Settings />
+        </Button>
+        <Button
+         variant="ghost"
+         size="sm"
          onClick={() => handleFavorite(template)}
-         className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 text-xs"
+         className="flex-1"
          title="Favorite"
         >
          <Star className={`w-3.5 h-3.5 ${template.isFavorite ? 'text-yellow-500 fill-yellow-500' : 'text-gray-600'}`} />
-        </button>
-        <button
+        </Button>
+        <Button
+         variant="ghost"
+         size="sm"
          onClick={() => handleArchive(template)}
-         className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 text-xs"
+         className="flex-1"
          title="Archive"
         >
-         <Archive className="w-3.5 h-3.5 text-gray-600" />
-        </button>
-        <button
+         <Archive />
+        </Button>
+        <Button
+         variant="ghost"
+         size="sm"
          onClick={() => handleDelete(template)}
-         className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 border border-red-300 rounded-lg hover:bg-red-50 text-xs"
+         className="flex-1"
          title="Delete"
         >
-         <Trash2 className="w-3.5 h-3.5 text-red-600" />
-        </button>
+         <Trash2 />
+        </Button>
        </div>
       </div>
      </div>
@@ -718,12 +729,12 @@ export default function ProjectTemplatesPage() {
 
    {/* Template Detail Modal */}
    {showDetailModal && selectedTemplate && (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-     <div className="bg-white rounded-lg shadow-xl  w-full max-h-[90vh] overflow-y-auto">
-      <div className="p-6 border-b border-gray-200">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+     <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+      <div className="p-3 border-b border-gray-200">
        <div className="flex items-start justify-between">
         <div>
-         <h2 className="text-2xl font-bold text-gray-900">{selectedTemplate.templateName}</h2>
+         <h2 className="text-base font-semibold text-gray-900">{selectedTemplate.templateName}</h2>
          <p className="text-gray-600 mt-1">{selectedTemplate.description}</p>
         </div>
         <button
@@ -738,10 +749,10 @@ export default function ProjectTemplatesPage() {
        </div>
       </div>
 
-      <div className="p-6 space-y-3">
+      <div className="p-3 space-y-2">
        {/* Overview */}
        <div>
-        <h3 className="text-lg font-semibold text-gray-900 mb-3">Overview</h3>
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Overview</h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
          <div>
           <p className="text-sm text-gray-600">Project Type</p>
@@ -766,8 +777,8 @@ export default function ProjectTemplatesPage() {
 
        {/* Phases */}
        <div>
-        <h3 className="text-lg font-semibold text-gray-900 mb-3">Project Phases</h3>
-        <div className="space-y-3">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Project Phases</h3>
+        <div className="space-y-2">
          {(selectedTemplate.phases ?? []).map((phase, idx) => (
           <div key={idx} className="bg-gray-50 rounded-lg p-3">
            <div className="flex items-start justify-between mb-2">
@@ -786,10 +797,10 @@ export default function ProjectTemplatesPage() {
 
        {/* Resources */}
        <div>
-        <h3 className="text-lg font-semibold text-gray-900 mb-3">Required Resources</h3>
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Required Resources</h3>
         <div className="flex flex-wrap gap-2">
          {(selectedTemplate.resources ?? []).map((resource, idx) => (
-          <span key={idx} className="inline-flex items-center px-3 py-1 rounded-full text-sm bg-blue-50 text-blue-700">
+          <span key={idx} className="inline-flex items-center px-1.5 py-0.5 rounded text-xs bg-blue-50 text-blue-700">
            <Users className="w-3 h-3 mr-1" />
            {resource}
           </span>
@@ -799,7 +810,7 @@ export default function ProjectTemplatesPage() {
 
        {/* Deliverables */}
        <div>
-        <h3 className="text-lg font-semibold text-gray-900 mb-3">Key Deliverables</h3>
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Key Deliverables</h3>
         <div className="grid grid-cols-2 gap-2">
          {(selectedTemplate.deliverables ?? []).map((deliverable, idx) => (
           <div key={idx} className="flex items-center gap-2 text-sm text-gray-700">
@@ -811,23 +822,22 @@ export default function ProjectTemplatesPage() {
        </div>
       </div>
 
-      <div className="p-6 border-t border-gray-200 flex justify-end gap-3">
-       <button
+      <div className="p-3 border-t border-gray-200 flex justify-end gap-3">
+       <Button
+        variant="outline"
         onClick={() => {
          setShowDetailModal(false);
          setSelectedTemplate(null);
         }}
-        className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
        >
         Close
-       </button>
-       <button
+       </Button>
+       <Button
         onClick={() => selectedTemplate && handleUseTemplate(selectedTemplate)}
         disabled={usingTemplate}
-        className="px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 disabled:opacity-50"
        >
         {usingTemplate ? 'Creating project…' : 'Use This Template'}
-       </button>
+       </Button>
       </div>
      </div>
     </div>

@@ -1,8 +1,9 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { MapPin, Navigation, RefreshCw, Route } from 'lucide-react';
+import { MapPin, RefreshCw, Route } from 'lucide-react';
 import {
   DayRoute,
   FIELD_STATUS_LABEL,
@@ -60,20 +61,20 @@ export function RoutePlanner({ initialTechnician, initialDate }: { initialTechni
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex flex-wrap justify-between items-center gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2"><Navigation className="h-6 w-6" /> Technician Tracking and Routes</h1>
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2"> Technician Tracking and Routes</h1>
           <p className="text-sm text-gray-500">Where technicians are and the order of their visits</p>
         </div>
-        <button onClick={loadTechs} className="px-3 py-2 text-sm border rounded-lg bg-white inline-flex items-center gap-1"><RefreshCw className="h-4 w-4" /> Refresh</button>
+        <Button variant="outline" onClick={loadTechs}><RefreshCw /> Refresh</Button>
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
-      <div className="grid lg:grid-cols-3 gap-4">
+      <div className="grid lg:grid-cols-3 gap-3">
         <div className="bg-white border rounded-lg divide-y">
           <h2 className="font-semibold px-4 py-3">Technicians ({techs.length})</h2>
           {techs.length === 0 && (
-            <p className="p-4 text-sm text-gray-500">
+            <p className="p-3 text-sm text-gray-500">
               No technicians yet. <Link className="text-blue-600" href="/after-sales-service/field-service/schedule">Add technicians</Link>
             </p>
           )}
@@ -90,15 +91,15 @@ export function RoutePlanner({ initialTechnician, initialDate }: { initialTechni
           ))}
         </div>
         <div className="lg:col-span-2 bg-white border rounded-lg">
-          <div className="flex flex-wrap items-center gap-2 px-4 py-3 border-b">
+          <div className="flex flex-wrap items-center gap-2 px-3 py-2 border-b">
             <h2 className="font-semibold flex-1">{route ? `${route.technician.technicianName}'s route` : 'Route'}</h2>
-            <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} className="px-2 py-1.5 text-sm border rounded-lg" />
-            <button disabled={!techId || busy} onClick={optimise} className="px-3 py-1.5 text-sm rounded-lg bg-blue-600 text-white disabled:opacity-50 inline-flex items-center gap-1">
-              <Route className="h-4 w-4" /> {busy ? 'Planning…' : 'Plan and save route'}
-            </button>
+            <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm" />
+            <Button size="sm" disabled={!techId || busy} onClick={optimise}>
+              <Route /> {busy ? 'Planning…' : 'Plan and save route'}
+            </Button>
           </div>
           {route && (
-            <div className="p-4 space-y-3">
+            <div className="p-3 space-y-2">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
                 <div className="bg-gray-50 rounded p-2"><p className="text-xs text-gray-500">Stops</p><b>{(route.stops ?? []).length}</b></div>
                 <div className="bg-gray-50 rounded p-2"><p className="text-xs text-gray-500">Distance</p><b>{route.totalKm} km</b></div>

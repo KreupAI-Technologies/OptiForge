@@ -7,15 +7,12 @@ import {
   XCircle,
   TrendingUp,
   TrendingDown,
-  Clock,
   Package,
   DollarSign,
   Shield,
-  Filter,
   Download,
   RefreshCw,
   ChevronRight,
-  Star,
   AlertCircle,
   FileCheck,
   Truck,
@@ -159,7 +156,7 @@ function HeatmapCell({
       className={`relative w-16 h-16 ${getHeatColor(score.score)} rounded-lg flex items-center justify-center cursor-pointer hover:opacity-80 transition-opacity group`}
       onClick={onClick}
     >
-      <span className="text-white font-bold text-lg">{score.score}</span>
+      <span className="text-white font-semibold text-base">{score.score}</span>
       {TrendIcon && (
         <TrendIcon className={`absolute top-1 right-1 w-3 h-3 ${
           score.trend === 'improving' ? 'text-green-200' : 'text-red-200'
@@ -191,7 +188,7 @@ function VendorRow({
   onAlertClick?: (vendor: Vendor, alert: string) => void;
 }) {
   return (
-    <div className={`p-4 rounded-lg border ${getRiskBgColor(vendor.overallRisk)} border-gray-200 dark:border-gray-700`}>
+    <div className={`p-3 rounded-lg border ${getRiskBgColor(vendor.overallRisk)} border-gray-200 dark:border-gray-700`}>
       <div className="flex items-start gap-2">
         {/* Vendor Info */}
         <div className="flex-shrink-0 w-48">
@@ -217,7 +214,7 @@ function VendorRow({
         {/* Overall Risk Score */}
         <div className="flex-shrink-0 w-20 text-center">
           <div className={`w-14 h-14 rounded-full ${getRiskColor(vendor.overallRisk)} flex items-center justify-center`}>
-            <span className="text-white font-bold text-xl">{vendor.riskScore}</span>
+            <span className="text-white font-semibold text-xl">{vendor.riskScore}</span>
           </div>
           <p className="text-xs text-gray-500 mt-1">Overall</p>
         </div>
@@ -233,7 +230,7 @@ function VendorRow({
         </div>
 
         {/* Quick Stats */}
-        <div className="flex-1 grid grid-cols-4 gap-3 text-sm">
+        <div className="flex-1 grid grid-cols-4 gap-2 text-sm">
           <div className="text-center">
             <p className="text-gray-500 text-xs">Orders</p>
             <p className="font-semibold">{vendor.activeOrders}</p>
@@ -273,14 +270,16 @@ function VendorRow({
         <div className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
           <div className="flex flex-wrap gap-2">
             {(vendor.alerts ?? []).map((alert, index) => (
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 key={index}
-                className="flex items-center gap-1 px-2 py-1 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded text-xs hover:bg-red-200 transition-colors"
+                className="text-red-700"
                 onClick={() => onAlertClick?.(vendor, alert)}
               >
-                <AlertTriangle className="w-3 h-3" />
+                <AlertTriangle />
                 {alert}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
@@ -308,15 +307,15 @@ function RiskSummary({ vendors }: { vendors: Vendor[] }) {
   }, [vendors]);
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-6 gap-2 mb-3">
+    <div className="grid grid-cols-2 lg:grid-cols-6 gap-2 mb-2">
       <Card>
-        <CardContent className="pt-4">
+        <CardContent className="pt-3">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-green-100 dark:bg-green-900/30">
-              <CheckCircle className="w-5 h-5 text-green-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <CheckCircle className="h-4 w-4" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-green-600">{summary.byRisk.low}</p>
+              <p className="text-xl font-semibold text-green-600">{summary.byRisk.low}</p>
               <p className="text-xs text-gray-500">Low Risk</p>
             </div>
           </div>
@@ -324,13 +323,13 @@ function RiskSummary({ vendors }: { vendors: Vendor[] }) {
       </Card>
 
       <Card>
-        <CardContent className="pt-4">
+        <CardContent className="pt-3">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-yellow-100 dark:bg-yellow-900/30">
-              <AlertCircle className="w-5 h-5 text-yellow-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <AlertCircle className="h-4 w-4" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-yellow-600">{summary.byRisk.medium}</p>
+              <p className="text-xl font-semibold text-yellow-600">{summary.byRisk.medium}</p>
               <p className="text-xs text-gray-500">Medium Risk</p>
             </div>
           </div>
@@ -338,13 +337,13 @@ function RiskSummary({ vendors }: { vendors: Vendor[] }) {
       </Card>
 
       <Card>
-        <CardContent className="pt-4">
+        <CardContent className="pt-3">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-orange-100 dark:bg-orange-900/30">
-              <AlertTriangle className="w-5 h-5 text-orange-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <AlertTriangle className="h-4 w-4" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-orange-600">{summary.byRisk.high}</p>
+              <p className="text-xl font-semibold text-orange-600">{summary.byRisk.high}</p>
               <p className="text-xs text-gray-500">High Risk</p>
             </div>
           </div>
@@ -352,13 +351,13 @@ function RiskSummary({ vendors }: { vendors: Vendor[] }) {
       </Card>
 
       <Card>
-        <CardContent className="pt-4">
+        <CardContent className="pt-3">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-red-100 dark:bg-red-900/30">
-              <XCircle className="w-5 h-5 text-red-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <XCircle className="h-4 w-4" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-red-600">{summary.byRisk.critical}</p>
+              <p className="text-xl font-semibold text-red-600">{summary.byRisk.critical}</p>
               <p className="text-xs text-gray-500">Critical Risk</p>
             </div>
           </div>
@@ -366,13 +365,13 @@ function RiskSummary({ vendors }: { vendors: Vendor[] }) {
       </Card>
 
       <Card>
-        <CardContent className="pt-4">
+        <CardContent className="pt-3">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-purple-100 dark:bg-purple-900/30">
-              <Shield className="w-5 h-5 text-purple-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Shield className="h-4 w-4" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-purple-600">{summary.avgRiskScore}</p>
+              <p className="text-xl font-semibold text-gray-900">{summary.avgRiskScore}</p>
               <p className="text-xs text-gray-500">Avg Risk Score</p>
             </div>
           </div>
@@ -380,13 +379,13 @@ function RiskSummary({ vendors }: { vendors: Vendor[] }) {
       </Card>
 
       <Card>
-        <CardContent className="pt-4">
+        <CardContent className="pt-3">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-amber-100 dark:bg-amber-900/30">
-              <AlertTriangle className="w-5 h-5 text-amber-600" />
+            <div className="flex-shrink-0 text-gray-400">
+              <AlertTriangle className="h-4 w-4" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-amber-600">{summary.totalAlerts}</p>
+              <p className="text-xl font-semibold text-amber-600">{summary.totalAlerts}</p>
               <p className="text-xs text-gray-500">Active Alerts</p>
             </div>
           </div>
@@ -446,7 +445,7 @@ export function VendorRiskHeatmap({
     return (
       <Card>
         <CardContent className="h-[400px] flex items-center justify-center">
-          <RefreshCw className="w-8 h-8 animate-spin text-gray-400" />
+          <RefreshCw className="w-5 h-5 animate-spin text-gray-400" />
         </CardContent>
       </Card>
     );
@@ -458,7 +457,7 @@ export function VendorRiskHeatmap({
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <CardTitle className="flex items-center gap-2">
-              <Shield className="w-5 h-5 text-purple-600" />
+              <Shield className="w-4 h-4 text-purple-600" />
               Vendor Risk Heatmap
             </CardTitle>
 
@@ -466,7 +465,7 @@ export function VendorRiskHeatmap({
               <select
                 value={filterRisk}
                 onChange={e => setFilterRisk(e.target.value as RiskLevel | 'all')}
-                className="px-3 py-1.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-sm"
+                className="h-8 dark:bg-gray-800 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Risk Levels</option>
                 <option value="critical">Critical</option>
@@ -478,7 +477,7 @@ export function VendorRiskHeatmap({
               <select
                 value={filterTier}
                 onChange={e => setFilterTier(e.target.value as VendorTier | 'all')}
-                className="px-3 py-1.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-sm"
+                className="h-8 dark:bg-gray-800 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Tiers</option>
                 <option value="strategic">Strategic</option>
@@ -490,7 +489,7 @@ export function VendorRiskHeatmap({
               <select
                 value={sortBy}
                 onChange={e => setSortBy(e.target.value as 'risk' | 'name' | 'spend')}
-                className="px-3 py-1.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-sm"
+                className="h-8 dark:bg-gray-800 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="risk">Sort by Risk</option>
                 <option value="name">Sort by Name</option>
@@ -521,7 +520,7 @@ export function VendorRiskHeatmap({
           <RiskSummary vendors={vendors} />
 
           {/* Legend */}
-          <div className="flex items-center gap-3 mb-3 text-sm">
+          <div className="flex items-center gap-3 mb-2 text-sm">
             <span className="text-gray-500 font-medium">Risk Score:</span>
             <div className="flex items-center gap-1">
               <div className="w-4 h-4 rounded bg-green-500" />
@@ -555,7 +554,7 @@ export function VendorRiskHeatmap({
           </div>
 
           {/* Vendor Rows */}
-          <div className="space-y-3">
+          <div className="space-y-2">
             {filteredVendors.map(vendor => (
               <VendorRow
                 key={vendor.id}
@@ -567,7 +566,7 @@ export function VendorRiskHeatmap({
           </div>
 
           {filteredVendors.length === 0 && (
-            <div className="text-center py-12 text-gray-500">
+            <div className="text-center py-6 text-gray-500">
               No vendors match the selected filters
             </div>
           )}

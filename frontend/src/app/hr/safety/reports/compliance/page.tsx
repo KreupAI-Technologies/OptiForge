@@ -1,46 +1,26 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { exportToCsv } from '@/lib/export';
 import { InspectionRecord, SafetyInspectionsService } from '@/services/safety-incidents.service';
 import {
   FileCheck,
-  Shield,
   AlertTriangle,
   CheckCircle2,
   XCircle,
-  Clock,
   Calendar,
   Download,
   ChevronRight,
-  ArrowUpRight,
-  Filter,
-  Search,
-  FileText,
-  Building2,
-  Scale,
-  BookOpen,
   ClipboardCheck,
   AlertCircle,
   RefreshCcw,
   ExternalLink,
-  Info
+  Info,
 } from 'lucide-react';
-import {
-  RadialBarChart,
-  RadialBar,
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip
-} from 'recharts';
+import { RadialBarChart, RadialBar, ResponsiveContainer } from 'recharts';
 import {
   HrSafetyService,
   SafetyReport,
@@ -91,7 +71,7 @@ export default function ComplianceReportsPage() {
 
   // derived from complianceStats.overallScore
   const complianceGaugeData = [
-    { name: 'Score', value: complianceStats.overallScore, fill: '#22c55e' },
+    { name: 'Score', value: complianceStats.overallScore, fill: 'var(--chart-4)' },
   ];
 
   const load = useCallback(async (isCancelled: () => boolean = () => false) => {
@@ -172,151 +152,146 @@ export default function ComplianceReportsPage() {
   };
 
   return (
-    <div className="p-6 space-y-3 text-sm font-medium">
+    <div className="p-3 space-y-2 text-sm font-medium">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <FileCheck className="h-8 w-8 text-orange-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             Compliance Reports & Regulatory Tracking
           </h1>
-          <p className="text-gray-500 mt-1 uppercase text-[10px] font-black tracking-widest leading-none">
+          <p className="text-gray-500 mt-1 text-xs font-semibold leading-none">
             Monitor regulatory compliance status and audit readiness
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={() => load()}
             disabled={isLoading}
             title={syncedAt ? `Last synced ${syncedAt}` : undefined}
-            className="px-4 py-2 border border-blue-100 bg-blue-50 text-blue-600 rounded-lg font-black uppercase text-[10px] tracking-widest hover:bg-blue-100 transition-colors flex items-center gap-2 disabled:opacity-50"
           >
-            <RefreshCcw className="w-4 h-4" /> Sync Status
-          </button>
-          <button
+            <RefreshCcw /> Sync Status
+          </Button>
+          <Button
             onClick={handleExport}
             disabled={nonComplianceItems.length === 0}
-            className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 flex items-center gap-2 shadow-md font-black uppercase text-[10px] tracking-widest disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <Download className="w-4 h-4" /> Export Report
-          </button>
+            <Download /> Export Report
+          </Button>
         </div>
       </div>
 
       {isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading compliance items…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
       {/* Compliance Overview Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
         {/* Compliance Score Gauge */}
-        <div className="md:col-span-2 bg-white p-3 rounded-2xl border border-gray-100 shadow-sm">
+        <div className="md:col-span-2 bg-white p-3 rounded-lg border border-gray-100">
           <div className="flex items-center justify-between mb-2">
             <div>
-              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Overall Compliance Score</p>
-              <p className="text-4xl font-black text-green-600 mt-2 italic tracking-tighter leading-none">{complianceStats.overallScore}%</p>
+              <p className="text-xs font-semibold text-gray-400">Overall Compliance Score</p>
+              <p className="text-xl font-semibold text-green-600 mt-2 italic leading-none">{complianceStats.overallScore}%</p>
             </div>
             <div className="w-24 h-24">
               <ResponsiveContainer width="100%" height="100%">
                 <RadialBarChart cx="50%" cy="50%" innerRadius="70%" outerRadius="100%" data={complianceGaugeData} startAngle={90} endAngle={-270}>
-                  <RadialBar dataKey="value" fill="#22c55e" />
+                  <RadialBar dataKey="value" fill="var(--chart-4)" />
                 </RadialBarChart>
               </ResponsiveContainer>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-green-500" />
-            <span className="text-[11px] text-gray-600 font-bold">All critical requirements met</span>
+            <span className="text-xs text-gray-600 font-semibold">All critical requirements met</span>
           </div>
         </div>
 
-        <div className="bg-white p-3 rounded-2xl border border-gray-100 shadow-sm">
+        <div className="bg-white p-3 rounded-lg border border-gray-100">
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Compliant</p>
-              <p className="text-3xl font-black text-green-600 mt-1 italic tracking-tighter leading-none">{complianceStats.compliant}</p>
+              <p className="text-xs font-semibold text-gray-400">Compliant</p>
+              <p className="text-xl font-semibold text-green-600 mt-1 italic leading-none">{complianceStats.compliant}</p>
             </div>
-            <div className="p-3 bg-green-50 rounded-xl text-green-600">
-              <CheckCircle2 className="w-5 h-5" />
+            <div className="flex-shrink-0 text-gray-400">
+              <CheckCircle2 className="h-4 w-4" />
             </div>
           </div>
-          <p className="text-[10px] text-gray-400 mt-4 font-bold">of {complianceStats.totalRequirements} requirements</p>
+          <p className="text-xs text-gray-400 mt-3 font-semibold">of {complianceStats.totalRequirements} requirements</p>
         </div>
 
-        <div className="bg-white p-3 rounded-2xl border border-red-100 shadow-sm">
+        <div className="bg-white p-3 rounded-lg border border-gray-200">
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-[10px] font-black text-red-400 uppercase tracking-widest">Non-Compliant</p>
-              <p className="text-3xl font-black text-red-600 mt-1 italic tracking-tighter leading-none">{complianceStats.nonCompliant}</p>
+              <p className="text-xs font-semibold text-red-400">Non-Compliant</p>
+              <p className="text-xl font-semibold text-red-600 mt-1 italic leading-none">{complianceStats.nonCompliant}</p>
             </div>
-            <div className="p-3 bg-red-50 rounded-xl text-red-600">
-              <XCircle className="w-5 h-5" />
+            <div className="flex-shrink-0 text-gray-400">
+              <XCircle className="h-4 w-4" />
             </div>
           </div>
-          <p className="text-[10px] text-red-600 mt-4 font-black uppercase tracking-widest">Action Required</p>
+          <p className="text-xs text-red-600 mt-3 font-semibold">Action Required</p>
         </div>
 
-        <div className="bg-gray-900 p-3 rounded-2xl text-white shadow-xl relative overflow-hidden">
+        <div className="p-3 rounded-lg relative overflow-hidden border border-gray-200 bg-white">
           <div className="relative z-10 flex justify-between items-start">
             <div>
-              <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest">Upcoming Deadlines</p>
-              <p className="text-3xl font-black text-white mt-1 italic tracking-tighter leading-none">{complianceStats.upcomingDeadlines}</p>
+              <p className="text-xs font-semibold text-gray-500">Upcoming Deadlines</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1 italic leading-none">{complianceStats.upcomingDeadlines}</p>
             </div>
-            <div className="p-3 bg-gray-800 rounded-xl text-orange-500">
-              <Calendar className="w-5 h-5" />
+            <div className="flex-shrink-0 text-gray-400">
+              <Calendar className="h-4 w-4" />
             </div>
           </div>
-          <p className="text-[10px] text-orange-500 mt-4 font-black uppercase tracking-widest">Next 60 days</p>
-          <FileCheck className="absolute -bottom-4 -right-4 w-20 h-20 text-white opacity-5" />
+          <p className="text-xs text-orange-500 mt-3 font-semibold">Next 60 days</p>
+          <FileCheck className="absolute -bottom-4 -right-4 w-5 h-5 text-gray-400" />
         </div>
       </div>
 
       {/* Regulatory Frameworks & Category Compliance */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
         {/* Regulatory Frameworks */}
-        <div className="lg:col-span-2 bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-          <div className="p-4 border-b border-gray-50 flex items-center justify-between">
-            <h3 className="text-xs font-black text-gray-900 uppercase tracking-widest italic flex items-center gap-2">
-              <Scale className="w-4 h-4 text-orange-600" /> Regulatory Framework Status
+        <div className="lg:col-span-2 bg-white rounded-lg border border-gray-100 overflow-hidden">
+          <div className="p-3 border-b border-gray-50 flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2 capitalize">
+               Regulatory Framework Status
             </h3>
-            <Link href="/hr/safety/audits/findings" className="text-[10px] font-black text-orange-600 hover:text-orange-700 uppercase tracking-widest transition-colors flex items-center gap-1">
+            <Link href="/hr/safety/audits/findings" className="text-xs font-semibold text-orange-600 hover:text-orange-700 transition-colors flex items-center gap-1 capitalize">
               View Details <ChevronRight className="w-3 h-3" />
             </Link>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-left">
-              <thead className="bg-gray-50 text-[10px] uppercase font-black text-gray-400 border-b border-gray-100">
+            <DataGrid>
+              <thead className="font-semibold text-gray-400">
                 <tr>
-                  <th className="px-3 py-2">Framework</th>
-                  <th className="px-3 py-2 text-center">Requirements</th>
-                  <th className="px-3 py-2 text-center">Compliant</th>
-                  <th className="px-3 py-2 text-center">Score</th>
-                  <th className="px-3 py-2 text-right">Status</th>
+                  <th>Framework</th>
+                  <th className="text-center">Requirements</th>
+                  <th className="text-center">Compliant</th>
+                  <th className="text-center">Score</th>
+                  <th className="text-right">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-50">
+              <tbody>
                 {regulatoryFrameworks.map((framework) => (
-                  <tr key={framework.name} className="hover:bg-gray-50 transition-colors group cursor-pointer">
-                    <td className="px-3 py-2">
+                  <tr key={framework.name} className="group cursor-pointer">
+                    <td>
                       <div className="flex items-center gap-3">
-                        <div className="p-2 bg-blue-50 rounded-lg text-blue-600 group-hover:bg-blue-100 transition-colors">
-                          <BookOpen className="w-4 h-4" />
-                        </div>
-                        <span className="font-bold text-gray-900 group-hover:text-orange-600 transition-colors">{framework.name}</span>
+                        <span className="font-semibold text-gray-900 group-hover:text-orange-600 transition-colors">{framework.name}</span>
                       </div>
                     </td>
-                    <td className="px-3 py-2 text-center text-gray-600 font-bold">{framework.total}</td>
-                    <td className="px-3 py-2 text-center text-green-600 font-black">{framework.compliant}</td>
-                    <td className="px-3 py-2 text-center">
+                    <td className="text-center text-gray-600 font-semibold">{framework.total}</td>
+                    <td className="text-center text-green-600 font-semibold">{framework.compliant}</td>
+                    <td className="text-center">
                       <div className="flex items-center justify-center gap-2">
                         <div className="w-16 bg-gray-100 h-1.5 rounded-full overflow-hidden">
                           <div
@@ -324,11 +299,11 @@ export default function ComplianceReportsPage() {
                             style={{ width: `${framework.score}%` }}
                           ></div>
                         </div>
-                        <span className="text-[10px] font-black text-gray-600">{framework.score}%</span>
+                        <span className="text-xs font-semibold text-gray-600">{framework.score}%</span>
                       </div>
                     </td>
-                    <td className="px-3 py-2 text-right">
-                      <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-widest ${framework.status === 'Compliant' ? 'bg-green-50 text-green-600' :
+                    <td className="text-right">
+                      <span className={`inline-block px-2 py-0.5 rounded text-xs font-semibold uppercase ${framework.status === 'Compliant' ? 'bg-green-50 text-green-600' :
                           framework.status === 'Minor Issues' ? 'bg-yellow-50 text-yellow-600' : 'bg-red-50 text-red-600'
                         }`}>
                         {framework.status}
@@ -337,27 +312,27 @@ export default function ComplianceReportsPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         </div>
 
         {/* Compliance by Category */}
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-3">
-          <h3 className="text-xs font-black text-gray-900 uppercase tracking-widest italic flex items-center gap-2 mb-3">
+        <div className="bg-white rounded-lg border border-gray-100 p-3">
+          <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2 mb-2 capitalize">
             <ClipboardCheck className="w-4 h-4 text-orange-600" /> By Safety Category
           </h3>
           <div className="space-y-2">
             {complianceByCategory.map((cat, i) => (
               <div key={i}>
                 <div className="flex justify-between items-center mb-1">
-                  <span className="text-[10px] text-gray-600 font-bold">{cat.category}</span>
-                  <span className={`text-[10px] font-black ${cat.compliant >= 95 ? 'text-green-600' : cat.compliant >= 90 ? 'text-yellow-600' : 'text-red-600'}`}>
+                  <span className="text-xs text-gray-600 font-semibold">{cat.category}</span>
+                  <span className={`text-xs font-semibold ${cat.compliant >= 95 ? 'text-green-600' : cat.compliant >= 90 ? 'text-yellow-600' : 'text-red-600'}`}>
                     {cat.compliant}%
                   </span>
                 </div>
                 <div className="w-full bg-gray-100 h-2 rounded-full overflow-hidden">
                   <div
-                    className={`h-full rounded-full transition-all ${cat.compliant >= 95 ? 'bg-green-500' : cat.compliant >= 90 ? 'bg-yellow-500' : 'bg-red-500'}`}
+                    className={`h-full rounded-full ${cat.compliant >= 95 ? 'bg-green-500' : cat.compliant >= 90 ? 'bg-yellow-500' : 'bg-red-500'}`}
                     style={{ width: `${cat.compliant}%` }}
                   ></div>
                 </div>
@@ -368,33 +343,33 @@ export default function ComplianceReportsPage() {
       </div>
 
       {/* Upcoming Deadlines & Non-Compliance Issues */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         {/* Upcoming Deadlines */}
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-          <div className="p-4 border-b border-gray-50 flex items-center justify-between">
-            <h3 className="text-xs font-black text-gray-900 uppercase tracking-widest italic flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-orange-600" /> Upcoming Compliance Deadlines
+        <div className="bg-white rounded-lg border border-gray-100 overflow-hidden">
+          <div className="p-3 border-b border-gray-50 flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2 capitalize">
+               Upcoming Compliance Deadlines
             </h3>
           </div>
           <div className="divide-y divide-gray-50">
             {upcomingDeadlines.map((deadline) => (
-              <div key={deadline.id} className="p-4 hover:bg-gray-50 transition-colors cursor-pointer group">
+              <div key={deadline.id} className="p-3 hover:bg-gray-50 transition-colors cursor-pointer group">
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-[10px] text-gray-400 font-bold">{deadline.id}</span>
-                      <span className="text-[9px] px-1.5 py-0.5 bg-blue-50 text-blue-600 rounded font-bold">{deadline.framework}</span>
+                      <span className="text-xs text-gray-400 font-semibold">{deadline.id}</span>
+                      <span className="text-xs px-1.5 py-0.5 bg-blue-50 text-blue-600 rounded font-semibold">{deadline.framework}</span>
                     </div>
-                    <p className="text-[11px] font-bold text-gray-900 group-hover:text-orange-600 transition-colors">{deadline.requirement}</p>
-                    <p className="text-[10px] text-gray-500 mt-1">Due: {deadline.dueDate}</p>
+                    <p className="text-xs font-semibold text-gray-900 group-hover:text-orange-600 transition-colors">{deadline.requirement}</p>
+                    <p className="text-xs text-gray-500 mt-1">Due: {deadline.dueDate}</p>
                   </div>
                   <div className="text-right">
-                    <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-black uppercase ${deadline.priority === 'High' ? 'bg-red-50 text-red-600' :
+                    <span className={`inline-block px-2 py-0.5 rounded text-xs font-semibold uppercase ${deadline.priority === 'High' ? 'bg-red-50 text-red-600' :
                         deadline.priority === 'Medium' ? 'bg-yellow-50 text-yellow-600' : 'bg-gray-50 text-gray-600'
                       }`}>
                       {deadline.priority}
                     </span>
-                    <p className={`text-[10px] font-black mt-2 ${deadline.daysLeft <= 30 ? 'text-red-600' : 'text-gray-500'}`}>
+                    <p className={`text-xs font-semibold mt-2 ${deadline.daysLeft <= 30 ? 'text-red-600' : 'text-gray-500'}`}>
                       {deadline.daysLeft} days left
                     </p>
                   </div>
@@ -405,38 +380,38 @@ export default function ComplianceReportsPage() {
         </div>
 
         {/* Non-Compliance Items */}
-        <div className="bg-white rounded-2xl border border-red-100 shadow-sm overflow-hidden">
-          <div className="p-4 border-b border-red-50 bg-red-50 flex items-center justify-between">
-            <h3 className="text-xs font-black text-red-800 uppercase tracking-widest italic flex items-center gap-2">
+        <div className="bg-white rounded-lg border border-red-100 overflow-hidden">
+          <div className="p-3 border-b border-red-50 bg-red-50 flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-red-800 flex items-center gap-2 capitalize">
               <AlertTriangle className="w-4 h-4" /> Active Non-Compliance Items
             </h3>
-            <span className="text-[10px] font-black text-red-600 bg-red-100 px-2 py-0.5 rounded-full">{nonComplianceItems.length} Open</span>
+            <span className="text-xs font-semibold text-red-600 bg-red-100 px-1.5 py-0.5 rounded">{nonComplianceItems.length} Open</span>
           </div>
           <div className="divide-y divide-gray-50">
             {nonComplianceItems.map((item) => (
-              <div key={item.id} className="p-4 hover:bg-gray-50 transition-colors cursor-pointer group">
+              <div key={item.id} className="p-3 hover:bg-gray-50 transition-colors cursor-pointer group">
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-[10px] text-gray-400 font-bold">{item.id}</span>
-                      <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold ${item.severity === 'High' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700'
+                      <span className="text-xs text-gray-400 font-semibold">{item.id}</span>
+                      <span className={`text-xs px-1.5 py-0.5 rounded font-semibold ${item.severity === 'High' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700'
                         }`}>
                         {item.severity}
                       </span>
                     </div>
-                    <p className="text-[11px] font-bold text-gray-900 group-hover:text-orange-600 transition-colors">{item.requirement}</p>
+                    <p className="text-xs font-semibold text-gray-900 group-hover:text-orange-600 transition-colors">{item.requirement}</p>
                     <div className="flex items-center gap-3 mt-2">
-                      <span className="text-[10px] text-gray-500">Framework: {item.framework}</span>
-                      <span className="text-[10px] text-gray-500">Owner: {item.owner}</span>
+                      <span className="text-xs text-gray-500">Framework: {item.framework}</span>
+                      <span className="text-xs text-gray-500">Owner: {item.owner}</span>
                     </div>
                   </div>
                   <div className="text-right">
-                    <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-black uppercase ${item.status === 'Open' ? 'bg-red-50 text-red-600' :
+                    <span className={`inline-block px-2 py-0.5 rounded text-xs font-semibold uppercase ${item.status === 'Open' ? 'bg-red-50 text-red-600' :
                         item.status === 'In Progress' ? 'bg-blue-50 text-blue-600' : 'bg-yellow-50 text-yellow-600'
                       }`}>
                       {item.status}
                     </span>
-                    <p className="text-[10px] text-gray-400 mt-2">Since: {item.identified}</p>
+                    <p className="text-xs text-gray-400 mt-2">Since: {item.identified}</p>
                   </div>
                 </div>
               </div>
@@ -446,78 +421,79 @@ export default function ComplianceReportsPage() {
       </div>
 
       {/* Audit History */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-        <div className="p-4 border-b border-gray-50 flex items-center justify-between">
-          <h3 className="text-xs font-black text-gray-900 uppercase tracking-widest italic flex items-center gap-2">
-            <FileText className="w-4 h-4 text-orange-600" /> Recent Audit History
+      <div className="bg-white rounded-lg border border-gray-100 overflow-hidden">
+        <div className="p-3 border-b border-gray-50 flex items-center justify-between">
+          <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2 capitalize">
+             Recent Audit History
           </h3>
-          <Link href="/hr/safety/audits/inspections" className="text-[10px] font-black text-orange-600 hover:text-orange-700 uppercase tracking-widest transition-colors flex items-center gap-1">
+          <Link href="/hr/safety/audits/inspections" className="text-xs font-semibold text-orange-600 hover:text-orange-700 transition-colors flex items-center gap-1 capitalize">
             View All Audits <ChevronRight className="w-3 h-3" />
           </Link>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-left">
-            <thead className="bg-gray-50 text-[10px] uppercase font-black text-gray-400 border-b border-gray-100">
+          <DataGrid>
+            <thead className="font-semibold text-gray-400">
               <tr>
-                <th className="px-3 py-2">Date</th>
-                <th className="px-3 py-2">Audit Type</th>
-                <th className="px-3 py-2">Scope</th>
-                <th className="px-3 py-2 text-center">Score</th>
-                <th className="px-3 py-2 text-center">Findings</th>
-                <th className="px-3 py-2 text-right">Status</th>
+                <th>Date</th>
+                <th>Audit Type</th>
+                <th>Scope</th>
+                <th className="text-center">Score</th>
+                <th className="text-center">Findings</th>
+                <th className="text-right">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-50">
+            <tbody>
               {auditHistory.map((audit, i) => (
-                <tr key={i} className="hover:bg-gray-50 transition-colors group cursor-pointer">
-                  <td className="px-3 py-2 text-[11px] text-gray-600 font-bold">{audit.date}</td>
-                  <td className="px-3 py-2">
-                    <span className="font-bold text-gray-900 group-hover:text-orange-600 transition-colors">{audit.type}</span>
+                <tr key={i} className="group cursor-pointer">
+                  <td className="text-gray-600 font-semibold">{audit.date}</td>
+                  <td>
+                    <span className="font-semibold text-gray-900 group-hover:text-orange-600 transition-colors">{audit.type}</span>
                   </td>
-                  <td className="px-3 py-2 text-[11px] text-gray-600">{audit.scope}</td>
-                  <td className="px-3 py-2 text-center">
-                    <span className={`text-sm font-black ${audit.score >= 95 ? 'text-green-600' : audit.score >= 90 ? 'text-yellow-600' : 'text-red-600'}`}>
+                  <td className="text-gray-600">{audit.scope}</td>
+                  <td className="text-center">
+                    <span className={`font-semibold ${audit.score >= 95 ? 'text-green-600' : audit.score >= 90 ? 'text-yellow-600' : 'text-red-600'}`}>
                       {audit.score}%
                     </span>
                   </td>
-                  <td className="px-3 py-2 text-center">
-                    <span className="text-[11px] font-bold text-gray-600">{audit.findings}</span>
+                  <td className="text-center">
+                    <span className="text-xs font-semibold text-gray-600">{audit.findings}</span>
                   </td>
-                  <td className="px-3 py-2 text-right">
-                    <span className="inline-block px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-widest bg-green-50 text-green-600">
+                  <td className="text-right">
+                    <span className="inline-block px-2 py-0.5 rounded text-xs font-semibold bg-green-50 text-green-600 capitalize">
                       {audit.status}
                     </span>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {/* Compliance Notice */}
-      <div className="bg-blue-50 p-3 rounded-2xl border border-blue-100 flex items-start gap-2">
-        <div className="p-2 bg-blue-100 rounded-xl text-blue-600">
-          <Info className="w-5 h-5" />
+      <div className="bg-blue-50 p-3 rounded-lg border border-blue-100 flex items-start gap-2">
+        <div className="flex-shrink-0 text-gray-400">
+          <Info className="h-4 w-4" />
         </div>
         <div>
-          <p className="text-[11px] font-bold text-blue-900">
+          <p className="text-xs font-semibold text-blue-900">
             {nextInspection
               ? `Next scheduled inspection: ${nextInspection.scheduledDate} · ${nextInspection.title}`
               : 'No inspection is scheduled'}
           </p>
-          <p className="text-[10px] text-blue-700 mt-1">
+          <p className="text-xs text-blue-700 mt-1">
             {nextInspection
               ? `${nextInspection.auditType ?? 'Inspection'} of ${nextInspection.area ?? 'the site'} by ${nextInspection.auditor ?? 'the auditor'}. Close open non-compliances and corrective actions before it.`
               : 'Schedule inspections under Safety > Audits.'}
           </p>
         </div>
-        <button
+        <Button
+          size="sm"
           onClick={handlePrepareChecklist}
-          className="ml-auto px-3 py-1.5 bg-blue-600 text-white rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-blue-700 transition-colors flex items-center gap-1 whitespace-nowrap"
+          className="ml-auto whitespace-nowrap"
         >
-          Prepare Checklist <ExternalLink className="w-3 h-3" />
-        </button>
+          Prepare Checklist <ExternalLink />
+        </Button>
       </div>
     </div>
   );

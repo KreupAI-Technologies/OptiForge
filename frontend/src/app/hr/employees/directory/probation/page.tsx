@@ -1,9 +1,12 @@
 'use client';
 
+import { cn } from '@/lib/utils';
+import { loadNames } from '@/lib/names';
+import { buttonVariants } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
-import { Clock, Search, Filter, AlertCircle, CheckCircle, XCircle, Calendar, TrendingUp, Users } from 'lucide-react';
+import { Clock, Search, Filter, AlertCircle, CheckCircle, Users } from 'lucide-react';
 import DataTable from '@/components/DataTable';
 import StatusBadge, { BadgeStatus } from '@/components/StatusBadge';
 import { HrPagesService } from '@/services/hr-pages.service';
@@ -50,6 +53,7 @@ export default function ProbationEmployeesPage() {
           const s = String(e.status ?? '').toLowerCase();
           return Boolean(e.probationEndDate) || s.includes('probation');
         });
+        const nameOf = await loadNames();
         const mapped: ProbationEmployee[] = onProbation.map((e) => {
           const fullName = e.fullName || `${e.firstName ?? ''} ${e.lastName ?? ''}`.trim();
           const endDate = e.probationEndDate ?? '';
@@ -68,15 +72,15 @@ export default function ProbationEmployeesPage() {
             id: String(e.id ?? ''),
             employeeCode: e.employeeCode ?? '',
             name: fullName || (e.employeeCode ?? ''),
-            designation: e.designationId ? String(e.designationId) : '',
-            department: e.departmentId ? String(e.departmentId) : '',
+            designation: nameOf(e.designationId),
+            department: nameOf(e.departmentId),
             joiningDate: e.joiningDate ?? '',
             probationPeriod: Number(e.probationPeriod ?? 6),
             probationEndDate: endDate,
             daysRemaining,
             reviewScheduled: Boolean(e.reviewScheduled ?? false),
             reviewDate: e.reviewDate ?? undefined,
-            supervisor: e.reportingManagerId ? String(e.reportingManagerId) : '',
+            supervisor: nameOf(e.reportingManagerId),
             performanceScore: Number(e.performanceScore ?? 0),
             feedback: e.feedback ?? '',
             recommendation: (e.recommendation as ProbationEmployee['recommendation']) ?? 'pending',
@@ -159,7 +163,7 @@ export default function ProbationEmployeesPage() {
       render: (v: number, row: ProbationEmployee) => (
         <div className="text-sm"><div className="font-medium text-gray-900">{v} / {row.totalTrainings}</div>
         <div className="w-full bg-gray-200 rounded-full h-1.5 mt-1">
-          <div className="bg-blue-500 h-1.5 rounded-full" style={{ width: `${(v / row.totalTrainings) * 100}%` }}></div>
+          <div className="bg-blue-500 h-1.5 rounded-full" style={{ width: `${(v / (row.totalTrainings || 1)) * 100}%` }}></div>
         </div></div>
       )
     },
@@ -167,7 +171,7 @@ export default function ProbationEmployeesPage() {
       key: 'recommendation', label: 'Recommendation', sortable: true,
       render: (v: string) => {
         const colors = { pending: 'bg-gray-100 text-gray-700', confirm: 'bg-green-100 text-green-700', extend: 'bg-orange-100 text-orange-700', terminate: 'bg-red-100 text-red-700' };
-        return <span className={`px-2 py-1 rounded-full text-xs font-medium ${colors[v as keyof typeof colors]}`}>{v.toUpperCase()}</span>;
+        return <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${colors[v as keyof typeof colors]}`}>{v.toUpperCase()}</span>;
       }
     },
     {
@@ -177,74 +181,74 @@ export default function ProbationEmployeesPage() {
   ];
 
   return (
-    <div className="p-6">
-      <div className="mb-3">
-        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2"><Clock className="h-8 w-8 text-orange-600" />Employees on Probation</h1>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">Employees on Probation</h1>
         <p className="text-gray-600 mt-2">Track and manage probation period employees</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
           Loading probation employees…
         </div>
       )}
       {loadError && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
-        <div className="bg-white border-2 border-orange-200 rounded-lg p-3">
-          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Total on Probation</p><p className="text-2xl font-bold text-orange-600">{stats.total}</p></div>
-          <Users className="w-8 h-8 text-orange-400" /></div>
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
+          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Total on Probation</p><p className="text-xl font-semibold text-orange-600">{stats.total}</p></div>
+          <Users className="w-5 h-5 text-orange-400" /></div>
         </div>
-        <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
-          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Ongoing</p><p className="text-2xl font-bold text-blue-600">{stats.ongoing}</p></div>
-          <Clock className="w-8 h-8 text-blue-400" /></div>
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
+          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Ongoing</p><p className="text-xl font-semibold text-gray-900">{stats.ongoing}</p></div>
+          <Clock className="w-5 h-5 text-blue-400" /></div>
         </div>
-        <div className="bg-white border-2 border-yellow-200 rounded-lg p-3">
-          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Review Due</p><p className="text-2xl font-bold text-yellow-600">{stats.reviewDue}</p></div>
-          <AlertCircle className="w-8 h-8 text-yellow-400" /></div>
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
+          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Review Due</p><p className="text-xl font-semibold text-yellow-600">{stats.reviewDue}</p></div>
+          <AlertCircle className="w-5 h-5 text-yellow-400" /></div>
         </div>
-        <div className="bg-white border-2 border-green-200 rounded-lg p-3">
-          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Confirmed</p><p className="text-2xl font-bold text-green-600">{stats.confirmed}</p></div>
-          <CheckCircle className="w-8 h-8 text-green-400" /></div>
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
+          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Confirmed</p><p className="text-xl font-semibold text-green-600">{stats.confirmed}</p></div>
+          <CheckCircle className="w-5 h-5 text-green-400" /></div>
         </div>
       </div>
 
       {stats.reviewDue > 0 && (
-        <div className="bg-yellow-50 border-l-4 border-yellow-500 rounded-lg p-3 mb-3">
-          <div className="flex items-center gap-3"><AlertCircle className="w-6 h-6 text-yellow-600" />
+        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-2">
+          <div className="flex items-center gap-3"><AlertCircle className="w-4 h-4 text-yellow-600" />
             <div><h3 className="font-semibold text-yellow-900">Probation Reviews Due</h3>
             <p className="text-sm text-yellow-700">{stats.reviewDue} employee{stats.reviewDue > 1 ? 's are' : ' is'} due for probation review. Schedule review meetings immediately.</p></div>
-            <Link href="/hr/probation/reviews" className="ml-auto px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 text-sm">Schedule Reviews</Link>
+            <Link href="/hr/probation/reviews" className={cn(buttonVariants(), 'ml-auto')}>Schedule Reviews</Link>
           </div>
         </div>
       )}
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2">
-          <div className="flex-1 relative"><Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+          <div className="flex-1 relative"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
             <input type="text" placeholder="Search by name or code..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent" />
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm" />
           </div>
           <button onClick={() => setShowFilters(!showFilters)}
             className={`flex items-center gap-2 px-4 py-2 border rounded-lg transition-colors ${showFilters ? 'bg-orange-50 border-orange-300 text-orange-700' : 'border-gray-300 text-gray-700 hover:bg-gray-50'}`}>
-            <Filter className="w-5 h-5" />Filters
+            <Filter className="w-4 h-4" />Filters
           </button>
         </div>
 
         {showFilters && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-4 pt-4 border-t">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3 pt-3 border-t">
             <div><label className="block text-sm font-medium text-gray-700 mb-2">Department</label>
-              <select value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500">
+              <select value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                 {departments.map(dept => <option key={dept} value={dept}>{dept === 'all' ? 'All Departments' : dept}</option>)}
               </select>
             </div>
             <div><label className="block text-sm font-medium text-gray-700 mb-2">Status</label>
-              <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500">
+              <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                 <option value="all">All Status</option><option value="ongoing">Ongoing</option><option value="review_due">Review Due</option><option value="confirmed">Confirmed</option>
               </select>
             </div>

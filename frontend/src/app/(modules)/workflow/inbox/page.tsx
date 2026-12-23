@@ -1,30 +1,29 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import {
-    Inbox,
-    CheckCircle2,
-    Clock,
-    AlertTriangle,
-    ChevronRight,
-    Search,
-    Filter,
-    RefreshCw,
-    FileText,
-    ShoppingCart,
-    Truck,
-    Users,
-    DollarSign,
-    Package,
-    ClipboardCheck,
-    Calendar,
-    User,
-    MoreVertical,
-    Eye,
-    CheckSquare,
-    XCircle,
-    ArrowUpRight,
-    Zap
+  Inbox,
+  CheckCircle2,
+  Clock,
+  AlertTriangle,
+  ChevronRight,
+  Search,
+  RefreshCw,
+  FileText,
+  ShoppingCart,
+  Truck,
+  Users,
+  DollarSign,
+  Package,
+  ClipboardCheck,
+  Calendar,
+  User,
+  Eye,
+  CheckSquare,
+  XCircle,
+  ArrowUpRight,
+  Zap,
 } from 'lucide-react';
 import Link from 'next/link';
 import { WorkflowService } from '@/services/workflow.service';
@@ -188,11 +187,11 @@ export default function TaskInbox() {
         if (!slaStatus) return null;
         switch (slaStatus) {
             case 'on-track':
-                return <span className="flex items-center gap-1 text-[10px] font-bold text-green-600"><CheckCircle2 className="w-3 h-3" /> On Track</span>;
+                return <span className="flex items-center gap-1 text-xs font-semibold text-green-600"><CheckCircle2 className="w-3 h-3" /> On Track</span>;
             case 'warning':
-                return <span className="flex items-center gap-1 text-[10px] font-bold text-yellow-600"><Clock className="w-3 h-3" /> Due Soon</span>;
+                return <span className="flex items-center gap-1 text-xs font-semibold text-yellow-600"><Clock className="w-3 h-3" /> Due Soon</span>;
             case 'breached':
-                return <span className="flex items-center gap-1 text-[10px] font-bold text-red-600"><AlertTriangle className="w-3 h-3" /> Overdue</span>;
+                return <span className="flex items-center gap-1 text-xs font-semibold text-red-600"><AlertTriangle className="w-3 h-3" /> Overdue</span>;
             default:
                 return null;
         }
@@ -209,112 +208,110 @@ export default function TaskInbox() {
     const dueTodayCount = tasks.filter((t) => t.status !== 'completed' && isDueToday(t.dueDate)).length;
 
     return (
-        <div className="h-[calc(100vh-64px)] flex flex-col overflow-hidden bg-gray-50">
+        <div className="h-[calc(100vh-64px)] flex flex-col overflow-hidden">
             {/* Header */}
             <div className="px-3 py-2 bg-white border-b border-gray-200 flex-shrink-0">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl flex items-center justify-center shadow-lg">
-                            <Inbox className="w-5 h-5 text-white" />
-                        </div>
                         <div>
-                            <h1 className="text-2xl font-bold text-gray-900">My Task Inbox</h1>
-                            <p className="text-gray-500 uppercase text-[10px] font-black tracking-widest leading-none">
+                            <h1 className="text-xl font-semibold text-gray-900">My Task Inbox</h1>
+                            <p className="text-gray-500 text-xs font-semibold leading-none">
                                 Manage pending tasks and approvals
                             </p>
                         </div>
                     </div>
                     <div className="flex items-center gap-3">
-                        <button
+                        <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => setReloadKey((k) => k + 1)}
                             title="Refresh"
-                            className="p-2 hover:bg-gray-100 rounded-lg transition-colors text-gray-500"
                         >
                             <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
-                        </button>
+                        </Button>
                     </div>
                 </div>
             </div>
 
             {/* Main Content */}
-            <div className="flex-1 overflow-y-auto p-3 space-y-3">
+            <div className="flex-1 overflow-y-auto p-3 space-y-2">
                 {isLoading && (
-                    <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+                    <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
                         <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
                         Loading task inbox…
                     </div>
                 )}
                 {loadError && !isLoading && (
-                    <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                         <AlertTriangle className="w-4 h-4" />
                         {loadError}
                     </div>
                 )}
                 {/* Stats Cards */}
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
-                    <div className="bg-white p-3 rounded-xl border border-gray-100 shadow-sm">
+                    <div className="bg-white p-3 rounded-lg border border-gray-100">
                         <div className="flex justify-between items-start">
                             <div>
-                                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Total Tasks</p>
-                                <p className="text-3xl font-black text-gray-900 mt-1 italic tracking-tighter">{counts.total}</p>
+                                <p className="text-xs font-semibold text-gray-400">Total Tasks</p>
+                                <p className="text-xl font-semibold text-gray-900 mt-1 italic">{counts.total}</p>
                             </div>
-                            <div className="p-2 bg-gray-100 rounded-lg">
-                                <Inbox className="w-5 h-5 text-gray-600" />
+                            <div className="flex-shrink-0 text-gray-400">
+                                <Inbox className="h-4 w-4" />
                             </div>
                         </div>
                     </div>
 
-                    <div className="bg-white p-3 rounded-xl border border-blue-100 shadow-sm">
+                    <div className="bg-white p-3 rounded-lg border border-gray-200">
                         <div className="flex justify-between items-start">
                             <div>
-                                <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest">Pending</p>
-                                <p className="text-3xl font-black text-blue-600 mt-1 italic tracking-tighter">{counts.pending}</p>
+                                <p className="text-xs font-semibold text-blue-600">Pending</p>
+                                <p className="text-xl font-semibold text-gray-900 mt-1 italic">{counts.pending}</p>
                             </div>
-                            <div className="p-2 bg-blue-50 rounded-lg">
-                                <Clock className="w-5 h-5 text-blue-600" />
+                            <div className="flex-shrink-0 text-gray-400">
+                                <Clock className="h-4 w-4" />
                             </div>
                         </div>
                     </div>
 
-                    <div className="bg-white p-3 rounded-xl border border-yellow-100 shadow-sm">
+                    <div className="bg-white p-3 rounded-lg border border-gray-200">
                         <div className="flex justify-between items-start">
                             <div>
-                                <p className="text-[10px] font-black text-yellow-600 uppercase tracking-widest">In Progress</p>
-                                <p className="text-3xl font-black text-yellow-600 mt-1 italic tracking-tighter">{counts.inProgress}</p>
+                                <p className="text-xs font-semibold text-yellow-600">In Progress</p>
+                                <p className="text-xl font-semibold text-yellow-600 mt-1 italic">{counts.inProgress}</p>
                             </div>
-                            <div className="p-2 bg-yellow-50 rounded-lg">
-                                <RefreshCw className="w-5 h-5 text-yellow-600" />
+                            <div className="flex-shrink-0 text-gray-400">
+                                <RefreshCw className="h-4 w-4" />
                             </div>
                         </div>
                     </div>
 
-                    <div className="bg-white p-3 rounded-xl border border-red-100 shadow-sm">
+                    <div className="bg-white p-3 rounded-lg border border-gray-200">
                         <div className="flex justify-between items-start">
                             <div>
-                                <p className="text-[10px] font-black text-red-600 uppercase tracking-widest">Overdue</p>
-                                <p className="text-3xl font-black text-red-600 mt-1 italic tracking-tighter">{counts.overdue}</p>
+                                <p className="text-xs font-semibold text-red-600">Overdue</p>
+                                <p className="text-xl font-semibold text-red-600 mt-1 italic">{counts.overdue}</p>
                             </div>
-                            <div className="p-2 bg-red-50 rounded-lg">
-                                <AlertTriangle className="w-5 h-5 text-red-600" />
+                            <div className="flex-shrink-0 text-gray-400">
+                                <AlertTriangle className="h-4 w-4" />
                             </div>
                         </div>
                     </div>
 
-                    <div className="bg-gray-900 p-3 rounded-xl text-white shadow-xl">
+                    <div className="p-3 rounded-lg border border-gray-200 bg-white">
                         <div className="flex justify-between items-start">
                             <div>
-                                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Critical</p>
-                                <p className="text-3xl font-black text-white mt-1 italic tracking-tighter">{counts.critical}</p>
+                                <p className="text-xs font-semibold text-gray-400">Critical</p>
+                                <p className="text-xl font-semibold text-gray-900 mt-1 italic">{counts.critical}</p>
                             </div>
-                            <div className="p-2 bg-gray-800 rounded-lg">
-                                <Zap className="w-5 h-5 text-orange-500" />
+                            <div className="flex-shrink-0 text-gray-400">
+                                <Zap className="h-4 w-4" />
                             </div>
                         </div>
                     </div>
                 </div>
 
                 {/* Filters & Search */}
-                <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-3">
+                <div className="bg-white rounded-lg border border-gray-100 p-3">
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
                         <div className="flex items-center gap-2 flex-wrap">
                             {[
@@ -326,13 +323,13 @@ export default function TaskInbox() {
                                 <button
                                     key={tab.id}
                                     onClick={() => setActiveTab(tab.id)}
-                                    className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-colors flex items-center gap-2 ${activeTab === tab.id
+                                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold uppercase transition-colors flex items-center gap-2 ${activeTab === tab.id
                                             ? 'bg-orange-600 text-white'
                                             : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                                         }`}
                                 >
                                     {tab.label}
-                                    <span className={`px-1.5 py-0.5 rounded text-[9px] ${activeTab === tab.id ? 'bg-orange-500' : 'bg-gray-200'}`}>
+                                    <span className={`px-1.5 py-0.5 rounded text-xs ${activeTab === tab.id ? 'bg-orange-500' : 'bg-gray-200'}`}>
                                         {tab.count}
                                     </span>
                                 </button>
@@ -345,20 +342,20 @@ export default function TaskInbox() {
                                 placeholder="Search tasks..."
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-xs"
+                                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                             />
                         </div>
                     </div>
                 </div>
 
                 {/* Task List */}
-                <div className="space-y-3">
+                <div className="space-y-2">
                     {filteredTasks.length === 0 ? (
-                        <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-12 text-center">
-                            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-2">
-                                <CheckCircle2 className="w-8 h-8 text-green-600" />
+                        <div className="bg-white rounded-lg border border-gray-100 p-3 text-center">
+                            <div className="flex-shrink-0 text-gray-400">
+                                <CheckCircle2 className="h-4 w-4" />
                             </div>
-                            <p className="text-gray-900 font-bold text-lg mb-1">You're all caught up! 🎉</p>
+                            <p className="text-gray-900 font-semibold text-base mb-1">Nothing is waiting for you. </p>
                             <p className="text-gray-500 text-sm">No tasks found in this category</p>
                         </div>
                     ) : (
@@ -366,40 +363,40 @@ export default function TaskInbox() {
                             const ModuleIcon = task.moduleIcon;
                             return (
                                 <Link key={task.id} href={task.moduleUrl} className="block">
-                                    <div className={`bg-white rounded-xl border shadow-sm hover:shadow-md transition-all cursor-pointer group ${task.slaStatus === 'breached' ? 'border-red-200 bg-red-50/30' :
+                                    <div className={`bg-white rounded-lg border cursor-pointer group ${task.slaStatus === 'breached' ? 'border-red-200 bg-red-50/30' :
                                             task.priority === 'critical' ? 'border-orange-200' : 'border-gray-100'
                                         }`}>
-                                        <div className="p-4">
+                                        <div className="p-3">
                                             <div className="flex items-start gap-2">
                                                 {/* Module Icon */}
-                                                <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${task.priority === 'critical' ? 'bg-red-100 text-red-600' :
+                                                <div className={`w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0 ${task.priority === 'critical' ? 'bg-red-100 text-red-600' :
                                                         task.priority === 'high' ? 'bg-orange-100 text-orange-600' :
                                                             'bg-gray-100 text-gray-600'
                                                     }`}>
-                                                    <ModuleIcon className="w-6 h-6" />
+                                                    <ModuleIcon className="w-4 h-4" />
                                                 </div>
 
                                                 {/* Content */}
                                                 <div className="flex-1 min-w-0">
                                                     <div className="flex items-center gap-2 flex-wrap mb-1">
-                                                        <span className={`inline-flex items-center px-2 py-0.5 rounded text-[9px] font-black uppercase border ${getPriorityStyles(task.priority)}`}>
+                                                        <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold uppercase border ${getPriorityStyles(task.priority)}`}>
                                                             {task.priority}
                                                         </span>
-                                                        <span className={`inline-flex items-center px-2 py-0.5 rounded text-[9px] font-black uppercase border ${getTaskTypeStyles(task.taskType)}`}>
+                                                        <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold uppercase border ${getTaskTypeStyles(task.taskType)}`}>
                                                             {task.taskType}
                                                         </span>
-                                                        <span className="px-2 py-0.5 rounded text-[9px] font-bold bg-gray-100 text-gray-600">
+                                                        <span className="px-2 py-0.5 rounded text-xs font-semibold bg-gray-100 text-gray-600">
                                                             {task.module}
                                                         </span>
                                                         {getSLAIndicator(task.slaStatus)}
                                                     </div>
 
-                                                    <h3 className="font-bold text-gray-900 text-sm group-hover:text-orange-600 transition-colors">
+                                                    <h3 className="font-semibold text-gray-900 text-sm group-hover:text-orange-600 transition-colors">
                                                         {task.title}
                                                     </h3>
-                                                    <p className="text-gray-500 text-[11px] mt-0.5 line-clamp-1">{task.description}</p>
+                                                    <p className="text-gray-500 text-xs mt-0.5 line-clamp-1">{task.description}</p>
 
-                                                    <div className="flex items-center gap-2 mt-2 text-[10px] text-gray-400">
+                                                    <div className="flex items-center gap-2 mt-2 text-xs text-gray-400">
                                                         <span className="flex items-center gap-1">
                                                             <FileText className="w-3 h-3" /> {task.referenceNumber}
                                                         </span>
@@ -407,7 +404,7 @@ export default function TaskInbox() {
                                                             <User className="w-3 h-3" /> {task.requester}
                                                         </span>
                                                         {task.dueDate && (
-                                                            <span className={`flex items-center gap-1 ${task.slaStatus === 'breached' ? 'text-red-500 font-bold' : ''}`}>
+                                                            <span className={`flex items-center gap-1 ${task.slaStatus === 'breached' ? 'text-red-500 font-semibold' : ''}`}>
                                                                 <Calendar className="w-3 h-3" /> Due: {task.dueDate}
                                                             </span>
                                                         )}
@@ -420,25 +417,25 @@ export default function TaskInbox() {
                                                 {/* Amount & Actions */}
                                                 <div className="text-right flex-shrink-0">
                                                     {task.amount && (
-                                                        <p className="text-lg font-black text-gray-900 italic tracking-tighter">
+                                                        <p className="text-base font-semibold text-gray-900 italic">
                                                             ${(task.amount ?? 0).toLocaleString()}
                                                         </p>
                                                     )}
                                                     <div className="flex items-center gap-1 mt-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                        <button className="p-1.5 bg-green-100 rounded-lg text-green-600 hover:bg-green-200" onClick={(e) => e.preventDefault()}>
-                                                            <CheckSquare className="w-3 h-3" />
-                                                        </button>
-                                                        <button className="p-1.5 bg-gray-100 rounded-lg text-gray-500 hover:bg-gray-200" onClick={(e) => e.preventDefault()}>
-                                                            <Eye className="w-3 h-3" />
-                                                        </button>
-                                                        <button className="p-1.5 bg-red-100 rounded-lg text-red-600 hover:bg-red-200" onClick={(e) => e.preventDefault()}>
-                                                            <XCircle className="w-3 h-3" />
-                                                        </button>
+                                                        <Button variant="ghost" size="icon" onClick={(e) => e.preventDefault()}>
+                                                            <CheckSquare />
+                                                        </Button>
+                                                        <Button variant="ghost" size="icon" onClick={(e) => e.preventDefault()}>
+                                                            <Eye />
+                                                        </Button>
+                                                        <Button variant="ghost" size="icon" className="text-red-700" onClick={(e) => e.preventDefault()}>
+                                                            <XCircle />
+                                                        </Button>
                                                     </div>
                                                 </div>
 
                                                 {/* Chevron */}
-                                                <ChevronRight className="w-5 h-5 text-gray-300 group-hover:text-orange-500 transition-colors flex-shrink-0" />
+                                                <ChevronRight className="w-4 h-4 text-gray-300 group-hover:text-orange-500 transition-colors flex-shrink-0" />
                                             </div>
                                         </div>
                                     </div>
@@ -450,26 +447,26 @@ export default function TaskInbox() {
 
                 {/* Quick Actions */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                    <div className="bg-orange-50 p-3 rounded-xl border border-orange-100">
-                        <h4 className="text-xs font-black text-orange-800 uppercase tracking-widest mb-2 flex items-center gap-2">
+                    <div className="bg-orange-50 p-3 rounded-lg border border-orange-100">
+                        <h4 className="text-sm font-semibold text-orange-800 mb-2 flex items-center gap-2 capitalize">
                             <AlertTriangle className="w-4 h-4" /> Urgent Attention
                         </h4>
-                        <p className="text-[11px] text-orange-700">
+                        <p className="text-xs text-orange-700">
                             {overdueCount} task{overdueCount === 1 ? ' is' : 's are'} past their SLA and need immediate attention.
                         </p>
-                        <button onClick={() => setActiveTab('overdue')} className="mt-3 text-[10px] font-black text-orange-800 uppercase tracking-widest flex items-center gap-1 hover:text-orange-900">
+                        <button onClick={() => setActiveTab('overdue')} className="mt-3 text-xs font-semibold text-orange-800 flex items-center gap-1 hover:text-orange-900 capitalize">
                             View Overdue Tasks <ArrowUpRight className="w-3 h-3" />
                         </button>
                     </div>
 
-                    <div className="bg-blue-50 p-3 rounded-xl border border-blue-100">
-                        <h4 className="text-xs font-black text-blue-800 uppercase tracking-widest mb-2 flex items-center gap-2">
+                    <div className="bg-blue-50 p-3 rounded-lg border border-blue-100">
+                        <h4 className="text-sm font-semibold text-blue-800 mb-2 flex items-center gap-2 capitalize">
                             <Clock className="w-4 h-4" /> Due Today
                         </h4>
-                        <p className="text-[11px] text-blue-700">
+                        <p className="text-xs text-blue-700">
                             {dueTodayCount} task{dueTodayCount === 1 ? ' is' : 's are'} due today. Process them before end of business to keep within SLA.
                         </p>
-                        <button onClick={() => setActiveTab('today')} className="mt-3 text-[10px] font-black text-blue-800 uppercase tracking-widest flex items-center gap-1 hover:text-blue-900">
+                        <button onClick={() => setActiveTab('today')} className="mt-3 text-xs font-semibold text-blue-800 flex items-center gap-1 hover:text-blue-900 capitalize">
                             View Today's Tasks <ArrowUpRight className="w-3 h-3" />
                         </button>
                     </div>

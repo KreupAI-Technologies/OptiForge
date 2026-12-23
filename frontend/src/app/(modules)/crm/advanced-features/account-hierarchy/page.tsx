@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { PageToolbar, ConfirmDialog } from '@/components/ui';
 import { AccountHierarchyTree } from '@/components/crm';
 import type { AccountNode } from '@/components/crm';
 import { AccountLinkModal, type AccountLink, type LinkableAccount } from '@/components/modals';
@@ -218,7 +217,7 @@ export default function AccountHierarchyPage() {
   };
 
   return (
-    <div className="w-full h-full flex flex-col bg-gray-50">
+    <div className="w-full h-full flex flex-col">
 
       <div className="flex-1 px-3 py-2 overflow-auto">
         <button
@@ -230,24 +229,24 @@ export default function AccountHierarchyPage() {
         </button>
 
         {isLoading && (
-          <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+          <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
             <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
             Loading…
           </div>
         )}
         {loadError && !isLoading && (
-          <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             {loadError}
           </div>
         )}
         {isSaving && (
-          <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+          <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
             <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
             Saving link…
           </div>
         )}
         {actionError && (
-          <div className="mb-3 flex items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             <span>{actionError}</span>
             <button onClick={() => setActionError(null)} className="text-red-500 hover:text-red-700">
               ×
@@ -256,7 +255,7 @@ export default function AccountHierarchyPage() {
         )}
 
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-2">Account Hierarchy Visualization</h2>
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Account Hierarchy Visualization</h2>
           <p className="text-gray-600 mb-2">
             Visual representation of parent companies, subsidiaries, branches, and divisions with full
             contact and financial details.
@@ -273,7 +272,7 @@ export default function AccountHierarchyPage() {
             />
           ) : (
             !isLoading && (
-              <div className="py-8 text-center text-sm text-gray-500">No account hierarchy data available.</div>
+              <div className="py-6 text-center text-sm text-gray-500">No account hierarchy data available.</div>
             )
           )}
         </div>

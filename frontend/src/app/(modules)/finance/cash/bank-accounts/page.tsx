@@ -1,23 +1,12 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { cn } from '@/lib/utils';
+import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import {
-  AlertCircle,
-  Building2,
-  CheckCircle,
-  Download,
-  Edit,
-  Eye,
-  Plus,
-  RefreshCw,
-  Scale,
-  Search,
-  Star,
-  Trash2,
-} from 'lucide-react';
+import { AlertCircle, Building2, CheckCircle, Edit, Eye, Plus, RefreshCw, Scale, Search, Star, Trash2 } from 'lucide-react';
 import { Shell } from '@/components/sales/DialogShell';
-import { exportToCsv } from '@/lib/export';
 import {
   BANK_ACCOUNT_STATUSES,
   BANK_ACCOUNT_TYPES,
@@ -206,45 +195,24 @@ export default function BankAccountsPage() {
     }
   };
 
-  const exportCsv = () =>
-    exportToCsv(
-      `bank-accounts-${new Date().toISOString().slice(0, 10)}.csv`,
-      filtered.map((a) => ({
-        code: a.accountCode,
-        name: a.accountName,
-        bank: a.bankName,
-        branch: a.branchName,
-        accountNumber: a.accountNumber,
-        type: a.accountType,
-        currency: a.currency,
-        ledgerAccount: a.glAccountCode ? `${a.glAccountCode} ${a.glAccountName}` : '',
-        bookBalance: a.bookBalance ?? '',
-        statementBalance: a.currentBalance,
-        lastReconciled: isoDay(a.lastReconciledDate),
-        status: a.status,
-      })),
-    );
 
   const set = (patch: Partial<BankAccountInput>) =>
     setEditing((e) => (e ? { ...e, form: { ...e.form, ...patch } } : e));
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="p-3 space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Bank Accounts</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Bank Accounts</h1>
           <p className="text-sm text-gray-600">Book balances come from each account&apos;s ledger account</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={load} className="flex items-center gap-2 px-3 py-2 border rounded-lg text-sm hover:bg-gray-50">
-            <RefreshCw className="h-4 w-4" /> Refresh
-          </button>
-          <button onClick={exportCsv} className="flex items-center gap-2 px-3 py-2 border rounded-lg text-sm hover:bg-gray-50">
-            <Download className="h-4 w-4" /> Export
-          </button>
-          <button onClick={openCreate} className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700">
-            <Plus className="h-4 w-4" /> Add Account
-          </button>
+          <Button variant="outline" onClick={load}>
+            <RefreshCw /> Refresh
+          </Button>
+          <Button onClick={openCreate}>
+            <Plus /> Add Account
+          </Button>
         </div>
       </div>
 
@@ -254,7 +222,7 @@ export default function BankAccountsPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
         <Stat label="Active accounts" value={String(totals.active)} />
         <Stat label="Book balance (active)" value={money(totals.book)} />
         <Stat label="Not linked to a ledger account" value={String(totals.unlinked)} warn={totals.unlinked > 0} />
@@ -268,16 +236,16 @@ export default function BankAccountsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search code, name, bank, account number"
-            className="w-full pl-9 pr-3 py-2 border rounded-lg text-sm"
+            className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="px-3 py-2 border rounded-lg text-sm">
+        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
           <option value="all">All statuses</option>
           {BANK_ACCOUNT_STATUSES.map((s) => (
             <option key={s} value={s}>{s}</option>
           ))}
         </select>
-        <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="px-3 py-2 border rounded-lg text-sm">
+        <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
           <option value="all">All types</option>
           {BANK_ACCOUNT_TYPES.map((t) => (
             <option key={t} value={t}>{t}</option>
@@ -286,47 +254,47 @@ export default function BankAccountsPage() {
       </div>
 
       <div className="bg-white border rounded-lg overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-gray-600 text-left">
+        <DataGrid importer="bank-accounts" search={false}>
+          <thead className="text-gray-600">
             <tr>
-              <th className="px-3 py-2">Account</th>
-              <th className="px-3 py-2">Bank / number</th>
-              <th className="px-3 py-2">Ledger account</th>
-              <th className="px-3 py-2 text-right">Book balance</th>
-              <th className="px-3 py-2">Last reconciled</th>
-              <th className="px-3 py-2">Status</th>
-              <th className="px-3 py-2 text-right">Actions</th>
+              <th>Account</th>
+              <th>Bank / number</th>
+              <th>Ledger account</th>
+              <th className="text-right">Book balance</th>
+              <th>Last reconciled</th>
+              <th>Status</th>
+              <th className="text-right">Actions</th>
             </tr>
           </thead>
           <tbody>
             {loading && (
-              <tr><td colSpan={7} className="px-3 py-6 text-center text-gray-500">Loading…</td></tr>
+              <tr><td colSpan={7} className="text-center text-gray-500">Loading…</td></tr>
             )}
             {!loading && filtered.length === 0 && (
-              <tr><td colSpan={7} className="px-3 py-6 text-center text-gray-500">No bank accounts</td></tr>
+              <tr><td colSpan={7} className="text-center text-gray-500">No bank accounts</td></tr>
             )}
             {filtered.map((a) => (
-              <tr key={a.id} className="border-t hover:bg-gray-50">
-                <td className="px-3 py-2">
+              <tr key={a.id} className="border-t">
+                <td>
                   <div className="font-medium text-gray-900 flex items-center gap-1">
                     {a.accountName}
                     {a.isDefault && <Star className="h-3.5 w-3.5 text-amber-500 fill-amber-400" aria-label="Default" />}
                   </div>
                   <div className="text-xs text-gray-500">{a.accountCode} · {a.accountType} · {a.currency}</div>
                 </td>
-                <td className="px-3 py-2">
+                <td>
                   <div>{a.bankName}, {a.branchName}</div>
                   <div className="text-xs text-gray-500">{a.accountNumber}{a.ifscCode ? ` · ${a.ifscCode}` : ''}</div>
                 </td>
-                <td className="px-3 py-2">
+                <td>
                   {a.glAccountCode ? (
                     <span>{a.glAccountCode} {a.glAccountName}</span>
                   ) : (
                     <span className="text-amber-700 text-xs">Not linked: link it to reconcile and post payments</span>
                   )}
                 </td>
-                <td className="px-3 py-2 text-right font-medium">{a.bookBalance == null ? '—' : money(a.bookBalance, a.currency)}</td>
-                <td className="px-3 py-2">
+                <td className="text-right font-medium">{a.bookBalance == null ? '—' : money(a.bookBalance, a.currency)}</td>
+                <td>
                   {a.lastReconciledDate ? (
                     <span className="flex items-center gap-1"><CheckCircle className="h-3.5 w-3.5 text-green-600" />{isoDay(a.lastReconciledDate)}</span>
                   ) : (
@@ -336,26 +304,26 @@ export default function BankAccountsPage() {
                     <div className="text-xs text-amber-700">{a.unreconciledStatementLines} statement line(s) open</div>
                   )}
                 </td>
-                <td className="px-3 py-2">
-                  <span className={`px-2 py-0.5 rounded-full text-xs ${statusClass[a.status] ?? 'bg-gray-100'}`}>{a.status}</span>
+                <td>
+                  <span className={`px-1.5 py-0.5 rounded text-xs ${statusClass[a.status] ?? 'bg-gray-100'}`}>{a.status}</span>
                 </td>
-                <td className="px-3 py-2">
+                <td>
                   <div className="flex justify-end gap-1">
-                    <button onClick={() => setView(a)} title="View" className="p-1.5 rounded hover:bg-gray-100"><Eye className="h-4 w-4" /></button>
-                    <button onClick={() => openEdit(a)} title="Edit" className="p-1.5 rounded hover:bg-gray-100"><Edit className="h-4 w-4" /></button>
-                    <Link href={`/finance/cash/bank-reconciliation?bankAccountId=${a.id}`} title="Reconcile" className="p-1.5 rounded hover:bg-gray-100">
-                      <Scale className="h-4 w-4" />
+                    <Button variant="ghost" size="icon" onClick={() => setView(a)} title="View" className="h-7 w-7"><Eye /></Button>
+                    <Button variant="ghost" size="icon" onClick={() => openEdit(a)} title="Edit" className="h-7 w-7"><Edit /></Button>
+                    <Link href={`/finance/cash/bank-reconciliation?bankAccountId=${a.id}`} title="Reconcile" className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'h-7 w-7')}>
+                      <Scale />
                     </Link>
                     {!a.isDefault && a.status === 'Active' && (
-                      <button onClick={() => makeDefault(a)} title="Make default" className="p-1.5 rounded hover:bg-gray-100"><Star className="h-4 w-4" /></button>
+                      <Button variant="ghost" size="icon" onClick={() => makeDefault(a)} title="Make default" className="h-7 w-7"><Star /></Button>
                     )}
-                    <button onClick={() => remove(a)} title="Delete" className="p-1.5 rounded hover:bg-red-50 text-red-600"><Trash2 className="h-4 w-4" /></button>
+                    <Button variant="ghost" size="icon" onClick={() => remove(a)} title="Delete" className="text-red-700 h-7 w-7"><Trash2 /></Button>
                   </div>
                 </td>
               </tr>
             ))}
           </tbody>
-        </table>
+        </DataGrid>
       </div>
 
       {view && (
@@ -442,7 +410,7 @@ export default function BankAccountsPage() {
                 </select>
               </Field>
             )}
-            <label className="flex items-center gap-2 mt-6">
+            <label className="flex items-center gap-2 mt-3">
               <input type="checkbox" checked={!!editing.form.isDefault} onChange={(e) => set({ isDefault: e.target.checked })} />
               Default account for payments
             </label>
@@ -460,7 +428,7 @@ function Stat({ label, value, warn }: { label: string; value: string; warn?: boo
   return (
     <div className="bg-white border rounded-lg p-3">
       <div className="flex items-center gap-2 text-xs text-gray-500"><Building2 className="h-3.5 w-3.5" />{label}</div>
-      <div className={`text-lg font-semibold ${warn ? 'text-amber-700' : 'text-gray-900'}`}>{value}</div>
+      <div className={`text-base font-semibold ${warn ? 'text-amber-700' : 'text-gray-900'}`}>{value}</div>
     </div>
   );
 }

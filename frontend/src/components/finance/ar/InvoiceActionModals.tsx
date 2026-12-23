@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useEffect, useState } from 'react';
 import { DollarSign, Mail, X, XCircle } from 'lucide-react';
 import {
@@ -28,18 +29,18 @@ function Shell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3" role="dialog" aria-modal="true">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-xl max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3" role="dialog" aria-modal="true">
+      <div className="bg-white rounded-lg w-full max-w-xl max-h-[90vh] overflow-y-auto">
         <div className={`sticky top-0 ${tone} text-white px-3 py-2 flex justify-between items-center rounded-t-lg`}>
           <div className="flex items-center gap-3">
             <div className="p-2 bg-white/20 rounded-lg">{icon}</div>
             <div>
-              <h2 className="text-lg font-bold">{title}</h2>
+              <h2 className="text-base font-semibold">{title}</h2>
               {subtitle && <p className="text-white/80 text-sm">{subtitle}</p>}
             </div>
           </div>
           <button onClick={onClose} aria-label="Close" className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
         {children}
@@ -112,11 +113,11 @@ export function RecordPaymentModal({ isOpen, onClose, invoice, onRecorded }: Rec
     <Shell
       title="Record Payment"
       subtitle={`Invoice ${invoice.invoiceNumber} · ${invoice.partyName}`}
-      icon={<DollarSign className="w-5 h-5" />}
+      icon={<DollarSign className="w-4 h-4" />}
       tone="bg-gradient-to-r from-emerald-600 to-teal-600"
       onClose={onClose}
     >
-      <form onSubmit={submit} className="p-4 space-y-3">
+      <form onSubmit={submit} className="p-3 space-y-3">
         {!invoice.isPosted && (
           <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded p-2">
             This invoice is not posted yet. A payment can be recorded now, but it settles the invoice only once
@@ -126,15 +127,15 @@ export function RecordPaymentModal({ isOpen, onClose, invoice, onRecorded }: Rec
         <div className="grid grid-cols-3 gap-2 text-sm bg-emerald-50 border border-emerald-200 rounded-lg p-3">
           <div>
             <div className="text-emerald-700">Invoice total</div>
-            <div className="font-bold">{money(invoice.totalAmount, invoice.currency)}</div>
+            <div className="font-semibold">{money(invoice.totalAmount, invoice.currency)}</div>
           </div>
           <div>
             <div className="text-emerald-700">Still owed</div>
-            <div className="font-bold">{money(invoice.amountDue, invoice.currency)}</div>
+            <div className="font-semibold">{money(invoice.amountDue, invoice.currency)}</div>
           </div>
           <div>
             <div className="text-emerald-700">After this</div>
-            <div className={`font-bold ${after < 0 ? 'text-red-600' : after === 0 ? 'text-green-700' : 'text-orange-600'}`}>
+            <div className={`font-semibold ${after < 0 ? 'text-red-600' : after === 0 ? 'text-green-700' : 'text-orange-600'}`}>
               {money(after, invoice.currency)}
             </div>
           </div>
@@ -196,12 +197,12 @@ export function RecordPaymentModal({ isOpen, onClose, invoice, onRecorded }: Rec
         </p>
         {error && <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded p-2">{error}</p>}
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
+          <Button variant="outline" type="button" onClick={onClose}>
             Cancel
-          </button>
-          <button type="submit" disabled={saving || after < 0} className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 disabled:opacity-50">
+          </Button>
+          <Button type="submit" disabled={saving || after < 0}>
             {saving ? 'Saving…' : 'Record payment'}
-          </button>
+          </Button>
         </div>
       </form>
     </Shell>
@@ -268,11 +269,11 @@ export function SendInvoiceModal({ isOpen, onClose, invoice, defaultTo, onSent }
     <Shell
       title="Email Invoice"
       subtitle={`${invoice.invoiceNumber} · ${invoice.partyName}`}
-      icon={<Mail className="w-5 h-5" />}
+      icon={<Mail className="w-4 h-4" />}
       tone="bg-gradient-to-r from-blue-600 to-indigo-600"
       onClose={onClose}
     >
-      <form onSubmit={submit} className="p-4 space-y-3">
+      <form onSubmit={submit} className="p-3 space-y-3">
         {!invoice.isPosted && (
           <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded p-2">
             Only a posted invoice can be sent. Submit, approve and post it first.
@@ -298,12 +299,12 @@ export function SendInvoiceModal({ isOpen, onClose, invoice, defaultTo, onSent }
         </label>
         {error && <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded p-2">{error}</p>}
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
+          <Button variant="outline" type="button" onClick={onClose}>
             Cancel
-          </button>
-          <button type="submit" disabled={sending || !invoice.isPosted} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+          </Button>
+          <Button type="submit" disabled={sending || !invoice.isPosted}>
             {sending ? 'Sending…' : 'Send'}
-          </button>
+          </Button>
         </div>
       </form>
     </Shell>
@@ -355,11 +356,11 @@ export function VoidInvoiceModal({ isOpen, onClose, invoice, onVoided }: VoidInv
     <Shell
       title={invoice.isPosted ? 'Void Invoice' : 'Cancel Invoice'}
       subtitle={`${invoice.invoiceNumber} · ${money(invoice.totalAmount, invoice.currency)}`}
-      icon={<XCircle className="w-5 h-5" />}
+      icon={<XCircle className="w-4 h-4" />}
       tone="bg-gradient-to-r from-red-600 to-rose-600"
       onClose={onClose}
     >
-      <form onSubmit={submit} className="p-4 space-y-3">
+      <form onSubmit={submit} className="p-3 space-y-3">
         <p className="text-sm text-gray-700">
           {invoice.isPosted
             ? 'A credit note for the full amount will be posted against this invoice, and the invoice will show as Void with nothing owed. This cannot be undone.'
@@ -376,16 +377,16 @@ export function VoidInvoiceModal({ isOpen, onClose, invoice, onVoided }: VoidInv
         </label>
         {error && <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded p-2">{error}</p>}
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
+          <Button variant="outline" type="button" onClick={onClose}>
             Keep invoice
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="destructive"
             type="submit"
             disabled={busy || !reason.trim() || invoice.amountPaid > 0}
-            className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50"
           >
             {busy ? 'Working…' : invoice.isPosted ? 'Void invoice' : 'Cancel invoice'}
-          </button>
+          </Button>
         </div>
       </form>
     </Shell>

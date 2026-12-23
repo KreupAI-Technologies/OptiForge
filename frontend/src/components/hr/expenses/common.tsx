@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React from 'react';
 import { RefreshCw, Search } from 'lucide-react';
 
@@ -17,7 +18,7 @@ export const STATUS_TONE: Record<string, string> = {
 
 export function StatusPill({ status, label }: { status: string; label?: string }) {
   return (
-    <span className={`px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${STATUS_TONE[status] ?? 'bg-gray-100 text-gray-700'}`}>
+    <span className={`px-1.5 py-0.5 rounded text-xs font-medium whitespace-nowrap ${STATUS_TONE[status] ?? 'bg-gray-100 text-gray-700'}`}>
       {label ?? status}
     </span>
   );
@@ -25,7 +26,7 @@ export function StatusPill({ status, label }: { status: string; label?: string }
 
 export function Tiles({ items }: { items: { label: string; value: React.ReactNode; hint?: string }[] }) {
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2">
       {items.map((t) => (
         <div key={t.label} className="bg-white border border-gray-200 rounded-lg p-3">
           <div className="text-xs text-gray-500">{t.label}</div>
@@ -59,14 +60,14 @@ export function Toolbar({
       <div className="relative flex-1 min-w-[200px]">
         <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
         <input
-          className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm"
+          className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm"
           placeholder="Search by number, employee, purpose..."
           value={search}
           onChange={(e) => onSearch(e.target.value)}
         />
       </div>
       {statuses.length > 1 && (
-        <select className="border border-gray-300 rounded-lg px-3 py-2 text-sm" value={status} onChange={(e) => onStatus(e.target.value)}>
+        <select className="h-8 rounded border border-gray-300 px-2 text-sm" value={status} onChange={(e) => onStatus(e.target.value)}>
           <option value="">All statuses</option>
           {statuses.map((s) => (
             <option key={s.value} value={s.value}>
@@ -75,9 +76,9 @@ export function Toolbar({
           ))}
         </select>
       )}
-      <button type="button" onClick={onReload} className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50" title="Reload">
-        <RefreshCw className="h-4 w-4" />
-      </button>
+      <Button variant="ghost" size="icon" type="button" onClick={onReload} title="Reload">
+        <RefreshCw />
+      </Button>
       {children}
     </div>
   );

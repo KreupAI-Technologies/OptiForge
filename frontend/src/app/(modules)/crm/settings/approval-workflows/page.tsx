@@ -1,7 +1,8 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react'
-import { GitBranch, Plus, Edit2, Trash2, Play, Pause, CheckCircle, XCircle, Clock, Users, AlertTriangle } from 'lucide-react'
+import { Plus, Edit2, Trash2, Play, Pause, CheckCircle, XCircle, Clock, Users, AlertTriangle } from 'lucide-react';
 import { useToast } from '@/components/ui'
 import crmService from '@/services/crm.service'
 import { ApprovalWorkflowDialog, type ApprovalWorkflowInput } from '@/components/crm/ApprovalWorkflowDialog'
@@ -158,14 +159,6 @@ export default function ApprovalWorkflowsPage() {
     }
   }
 
-  const getTypeIcon = (type: ApprovalWorkflow['type']) => {
-    switch (type) {
-      case 'discount': return '💰'
-      case 'deal': return '🤝'
-      case 'contract': return '📄'
-      case 'custom': return '⚙️'
-    }
-  }
 
   const getTypeName = (type: ApprovalWorkflow['type']) => {
     switch (type) {
@@ -186,69 +179,65 @@ export default function ApprovalWorkflowsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading workflows…</div>)}
-      {loadError && !isLoading && (<div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</div>)}
+    <div className="min-h-screen">
+      {isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading workflows…</div>)}
+      {loadError && !isLoading && (<div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
       {/* Header */}
       <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
-        <div className="p-6">
+        <div className="p-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-purple-100 rounded-lg">
-                <GitBranch className="w-6 h-6 text-purple-600" />
-              </div>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">Approval Workflows</h1>
+                <h1 className="text-xl font-semibold text-gray-900">Approval Workflows</h1>
                 <p className="text-sm text-gray-600 mt-1">
                   Configure multi-stage approval processes for deals, discounts, and contracts
                 </p>
               </div>
             </div>
-            <button
+            <Button
               onClick={() => setShowCreateDialog(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
             >
-              <Plus className="w-4 h-4" />
+              <Plus />
               Create Workflow
-            </button>
+            </Button>
           </div>
 
           {/* Stats Summary */}
-          <div className="grid grid-cols-5 gap-2 mt-6">
-            <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
-              <div className="text-sm text-purple-600 font-medium">Total Workflows</div>
-              <div className="text-2xl font-bold text-purple-900 mt-1">{workflows.length}</div>
+          <div className="grid grid-cols-5 gap-2 mt-3">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <div className="text-sm text-gray-600 font-medium">Total Workflows</div>
+              <div className="text-xl font-semibold text-gray-900 mt-1">{workflows.length}</div>
             </div>
-            <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-              <div className="text-sm text-blue-600 font-medium">Active</div>
-              <div className="text-2xl font-bold text-blue-900 mt-1">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <div className="text-sm text-gray-600 font-medium">Active</div>
+              <div className="text-xl font-semibold text-gray-900 mt-1">
                 {workflows.filter(wf => wf.active).length}
               </div>
             </div>
-            <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
-              <div className="text-sm text-orange-600 font-medium flex items-center gap-1">
-                <Clock className="w-3 h-3" />
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <div className="text-sm text-gray-600 font-medium flex items-center gap-1">
+                <Clock className="h-4 w-4 text-gray-400" />
                 Pending
               </div>
-              <div className="text-2xl font-bold text-orange-900 mt-1">
+              <div className="text-xl font-semibold text-gray-900 mt-1">
                 {workflows.reduce((sum, wf) => sum + (Number(wf.pending) || 0), 0)}
               </div>
             </div>
-            <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
-              <div className="text-sm text-green-600 font-medium flex items-center gap-1">
-                <CheckCircle className="w-3 h-3" />
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <div className="text-sm text-gray-600 font-medium flex items-center gap-1">
+                <CheckCircle className="h-4 w-4 text-gray-400" />
                 Approved
               </div>
-              <div className="text-2xl font-bold text-green-900 mt-1">
+              <div className="text-xl font-semibold text-gray-900 mt-1">
                 {workflows.reduce((sum, wf) => sum + (Number(wf.approved) || 0), 0)}
               </div>
             </div>
-            <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
-              <div className="text-sm text-red-600 font-medium flex items-center gap-1">
-                <XCircle className="w-3 h-3" />
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <div className="text-sm text-gray-600 font-medium flex items-center gap-1">
+                <XCircle className="h-4 w-4 text-gray-400" />
                 Rejected
               </div>
-              <div className="text-2xl font-bold text-red-900 mt-1">
+              <div className="text-xl font-semibold text-gray-900 mt-1">
                 {workflows.reduce((sum, wf) => sum + (Number(wf.rejected) || 0), 0)}
               </div>
             </div>
@@ -257,26 +246,25 @@ export default function ApprovalWorkflowsPage() {
       </div>
 
       {/* Workflows Grid */}
-      <div className="p-6 grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div className="p-3 grid grid-cols-1 lg:grid-cols-2 gap-2">
         {workflows.map((workflow) => (
           <div
             key={workflow.id}
-            className={`bg-white rounded-lg border-2 transition-all cursor-pointer hover:shadow-lg ${
+            className={`bg-white rounded-lg border-2 cursor-pointer ${
               workflow.active ? 'border-green-200' : 'border-gray-200'
             } ${selectedWorkflow === workflow.id ? 'ring-2 ring-purple-500' : ''}`}
             onClick={() => setSelectedWorkflow(workflow.id === selectedWorkflow ? null : workflow.id)}
           >
             {/* Workflow Header */}
-            <div className="p-5">
+            <div className="p-3">
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-start gap-3">
-                  <span className="text-3xl">{getTypeIcon(workflow.type)}</span>
                   <div>
-                    <h3 className="font-bold text-gray-900 text-lg">{workflow.name}</h3>
+                    <h3 className="font-semibold text-gray-900 text-sm">{workflow.name}</h3>
                     <p className="text-sm text-gray-600 mt-1">{workflow.description}</p>
                   </div>
                 </div>
-                <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${
                   workflow.active
                     ? 'bg-green-100 text-green-700'
                     : 'bg-gray-100 text-gray-600'
@@ -292,12 +280,12 @@ export default function ApprovalWorkflowsPage() {
               </div>
 
               {/* Approval Stages */}
-              <div className="space-y-3 mb-2">
+              <div className="space-y-2 mb-2">
                 <div className="text-xs font-medium text-gray-700">Approval Stages:</div>
                 {(workflow.stages ?? []).map((stage, idx) => (
                   <div key={stage.id} className="flex items-start gap-3">
                     <div className="flex flex-col items-center">
-                      <div className="w-8 h-8 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center text-xs font-bold">
+                      <div className="w-8 h-8 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center text-xs font-semibold">
                         {idx + 1}
                       </div>
                       {idx < (workflow.stages ?? []).length - 1 && (
@@ -343,21 +331,21 @@ export default function ApprovalWorkflowsPage() {
               </div>
 
               {/* Stats */}
-              <div className="grid grid-cols-4 gap-3">
+              <div className="grid grid-cols-4 gap-2">
                 <div className="text-center p-2 bg-gray-50 rounded">
-                  <div className="text-lg font-bold text-gray-900">{workflow.totalApprovals}</div>
+                  <div className="text-base font-semibold text-gray-900">{workflow.totalApprovals}</div>
                   <div className="text-xs text-gray-600">Total</div>
                 </div>
                 <div className="text-center p-2 bg-orange-50 rounded">
-                  <div className="text-lg font-bold text-orange-600">{workflow.pending}</div>
+                  <div className="text-base font-semibold text-orange-600">{workflow.pending}</div>
                   <div className="text-xs text-orange-600">Pending</div>
                 </div>
                 <div className="text-center p-2 bg-green-50 rounded">
-                  <div className="text-lg font-bold text-green-600">{workflow.approved}</div>
+                  <div className="text-base font-semibold text-green-600">{workflow.approved}</div>
                   <div className="text-xs text-green-600">Approved</div>
                 </div>
                 <div className="text-center p-2 bg-red-50 rounded">
-                  <div className="text-lg font-bold text-red-600">{workflow.rejected}</div>
+                  <div className="text-base font-semibold text-red-600">{workflow.rejected}</div>
                   <div className="text-xs text-red-600">Rejected</div>
                 </div>
               </div>
@@ -387,26 +375,29 @@ export default function ApprovalWorkflowsPage() {
                     <Play className="w-4 h-4" />
                   )}
                 </button>
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={(e) => {
                     e.stopPropagation()
                     setEditing(workflow)
                   }}
-                  className="p-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200 transition-colors"
                   title="Edit Workflow"
                 >
-                  <Edit2 className="w-4 h-4" />
-                </button>
-                <button
+                  <Edit2 />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={(e) => {
                     e.stopPropagation()
                     deleteWorkflow(workflow.id)
                   }}
-                  className="p-2 bg-red-100 text-red-600 rounded-lg hover:bg-red-200 transition-colors"
+                  className="text-red-700"
                   title="Delete Workflow"
                 >
-                  <Trash2 className="w-4 h-4" />
-                </button>
+                  <Trash2 />
+                </Button>
               </div>
             </div>
           </div>

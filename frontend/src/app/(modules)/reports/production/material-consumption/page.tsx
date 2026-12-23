@@ -56,10 +56,10 @@ export default function MaterialConsumptionReport() {
     }, []);
 
     return (
-        <div className="w-full p-3">
-            <div className="flex justify-between items-center mb-3">
+        <div className="p-3">
+            <div className="flex justify-between items-center mb-2">
                 <div>
-                    <h1 className="text-3xl font-bold mb-2">Material Consumption</h1>
+                    <h1 className="text-xl font-semibold mb-2">Material Consumption</h1>
                     <p className="text-gray-600">Track material usage and variance</p>
                 </div>
                 <Button variant="outline" onClick={() => exportReport('Material Consumption', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
@@ -68,7 +68,7 @@ export default function MaterialConsumptionReport() {
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
             {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
                 <ClickableKPICard
                     title="Total Material Cost"
                     value={`₹${((Number(data.totalCost) || 0) / 1000).toFixed(0)}K`}
@@ -95,13 +95,13 @@ export default function MaterialConsumptionReport() {
                 />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => router.push('/reports/production/material-consumption/material')}>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <Card className="cursor-pointer" onClick={() => router.push('/reports/production/material-consumption/material')}>
                     <CardHeader><CardTitle>Material Breakdown</CardTitle></CardHeader>
                     <CardContent>
                         <div className="flex items-center justify-center h-40 bg-blue-50 rounded-lg border border-dashed border-blue-200">
                             <div className="text-center">
-                                <Package className="w-8 h-8 text-blue-500 mb-2" />
+                                <Package className="w-5 h-5 text-blue-500 mb-2" />
                                 <p className="text-blue-700 font-medium">View Consumption by Material</p>
                                 <p className="text-sm text-blue-600">Click to analyze usage</p>
                             </div>
@@ -109,12 +109,12 @@ export default function MaterialConsumptionReport() {
                     </CardContent>
                 </Card>
 
-                <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => router.push('/reports/production/material-consumption/wo')}>
+                <Card className="cursor-pointer" onClick={() => router.push('/reports/production/material-consumption/wo')}>
                     <CardHeader><CardTitle>Work Order Analysis</CardTitle></CardHeader>
                     <CardContent>
                         <div className="flex items-center justify-center h-40 bg-gray-50 rounded-lg border border-dashed border-gray-300">
                             <div className="text-center">
-                                <AlertCircle className="w-8 h-8 text-gray-500 mb-2" />
+                                <AlertCircle className="w-5 h-5 text-gray-500 mb-2" />
                                 <p className="text-gray-700 font-medium">View Cost by Work Order</p>
                                 <p className="text-sm text-gray-600">Click to identify high variance</p>
                             </div>

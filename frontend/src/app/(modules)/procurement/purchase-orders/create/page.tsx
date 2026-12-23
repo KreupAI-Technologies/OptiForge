@@ -1,5 +1,6 @@
 'use client'
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import { useState, useEffect, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
@@ -11,42 +12,19 @@ import { commonMastersService } from '@/services/common-masters.service'
 import { currentActorName } from '@/lib/current-actor'
 import {
   ArrowLeft,
-  ArrowRight,
   Save,
   Send,
   X,
   Plus,
-  Minus,
   Search,
   Upload,
   FileText,
   Package,
-  Building2,
-  Calendar,
-  DollarSign,
-  Truck,
   CreditCard,
-  User,
-  Mail,
-  Phone,
-  MapPin,
-  Hash,
-  Percent,
-  AlertCircle,
-  CheckCircle,
-  Info,
   Copy,
   Trash2,
-  Edit2,
-  ShoppingCart,
-  Calculator,
-  Globe,
-  Clock,
-  Briefcase,
   FileSpreadsheet,
-  Download,
-  Printer
-} from 'lucide-react'
+} from 'lucide-react';
 
 interface POItem {
   id: string
@@ -86,7 +64,7 @@ interface Vendor {
 /** useSearchParams needs a Suspense boundary in the App Router. */
 export default function CreatePurchaseOrderPage() {
   return (
-    <Suspense fallback={<div className="p-6 text-gray-500">Loading…</div>}>
+    <Suspense fallback={<div className="p-3 text-gray-500">Loading…</div>}>
       <CreatePurchaseOrderForm />
     </Suspense>
   )
@@ -428,44 +406,43 @@ function CreatePurchaseOrderForm() {
   }
 
   return (
-    <div className="p-6 w-full">
+    <div className="p-3 w-full">
       {/* Header */}
-      <div className="flex justify-between items-start mb-3">
+      <div className="flex justify-between items-start mb-2">
         <div>
           <div className="flex items-center gap-3 mb-2">
             <Link
               href="/procurement/purchase-orders"
-              className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+              className={buttonVariants({ variant: 'outline' })}
             >
-              <ArrowLeft className="h-5 w-5 text-gray-600" />
+              <ArrowLeft />
               <span className="text-gray-700">Back</span>
             </Link>
-            <h1 className="text-2xl font-bold text-gray-900">Create Purchase Order</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Create Purchase Order</h1>
           </div>
           <p className="text-gray-500 ml-11">Fill in the details to create a new purchase order</p>
         </div>
         <div className="flex gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={handleSaveDraft}
-            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
           >
-            <Save className="h-4 w-4" />
+            <Save />
             Save Draft
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
             disabled={!vendor || items.length === 0}
           >
-            <Send className="h-4 w-4" />
+            <Send />
             Submit PO
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-gray-200 mb-3">
-        <div className="flex gap-8">
+      <div className="border-b border-gray-200 mb-2">
+        <div className="flex gap-3">
           <button
             onClick={() => setActiveTab('details')}
             className={`pb-3 px-1 border-b-2 font-medium text-sm transition-colors ${activeTab === 'details'
@@ -519,11 +496,10 @@ function CreatePurchaseOrderForm() {
 
       {/* Tab Content */}
       {activeTab === 'details' && (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {/* Vendor Selection */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Building2 className="h-5 w-5 text-gray-400" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Vendor Information
             </h3>
 
@@ -552,32 +528,33 @@ function CreatePurchaseOrderForm() {
                       <p className="text-sm text-gray-500">Currency: {vendor.currency}</p>
                     </div>
                   </div>
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     onClick={() => setVendor(null)}
-                    className="p-1 hover:bg-blue-100 rounded"
                   >
-                    <X className="h-4 w-4 text-gray-500" />
-                  </button>
+                    <X />
+                  </Button>
                 </div>
               </div>
             ) : (
-              <button
+              <Button
+                variant="ghost"
                 onClick={() => setShowVendorSearch(true)}
-                className="w-full p-3 border-2 border-dashed border-gray-300 rounded-lg hover:border-blue-400 hover:bg-blue-50 transition-colors"
+                className="w-full h-auto py-2 whitespace-normal text-left"
               >
                 <div className="flex flex-col items-center gap-2">
-                  <Search className="h-8 w-8 text-gray-400" />
+                  <Search className="h-5 w-5 text-gray-400" />
                   <span className="text-gray-600 font-medium">Click to search and select vendor</span>
                   <span className="text-sm text-gray-500">Search from approved vendor list</span>
                 </div>
-              </button>
+              </Button>
             )}
           </div>
 
           {/* Order Information */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <FileText className="h-5 w-5 text-gray-400" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Order Information
             </h3>
 
@@ -589,7 +566,7 @@ function CreatePurchaseOrderForm() {
                 <select
                   value={formData.poType}
                   onChange={(e) => setFormData({ ...formData, poType: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="standard">Standard PO</option>
                   <option value="blanket">Blanket PO</option>
@@ -605,7 +582,7 @@ function CreatePurchaseOrderForm() {
                 <select
                   value={formData.priority}
                   onChange={(e) => setFormData({ ...formData, priority: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="low">Low</option>
                   <option value="medium">Medium</option>
@@ -624,7 +601,7 @@ function CreatePurchaseOrderForm() {
                     value={formData.requisitionNumber}
                     onChange={(e) => setFormData({ ...formData, requisitionNumber: e.target.value })}
                     placeholder="REQ-2024-XXX"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                   <button
                     type="button"
@@ -648,7 +625,7 @@ function CreatePurchaseOrderForm() {
                   value={formData.projectCode}
                   onChange={(e) => setFormData({ ...formData, projectCode: e.target.value })}
                   placeholder="PROJ-XXX"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -659,7 +636,7 @@ function CreatePurchaseOrderForm() {
                 <select
                   value={formData.department}
                   onChange={(e) => setFormData({ ...formData, department: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select Department</option>
                   <option value="it">IT</option>
@@ -678,7 +655,7 @@ function CreatePurchaseOrderForm() {
                 <select
                   value={formData.costCenter}
                   onChange={(e) => setFormData({ ...formData, costCenter: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select Cost Center</option>
                   <option value="cc001">CC001 - Administration</option>
@@ -689,7 +666,7 @@ function CreatePurchaseOrderForm() {
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 mt-4">
+            <div className="grid grid-cols-3 gap-2 mt-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Buyer Name
@@ -698,7 +675,7 @@ function CreatePurchaseOrderForm() {
                   type="text"
                   value={formData.buyer}
                   readOnly
-                  className="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg"
+                  className="h-8 w-full bg-gray-50 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -710,7 +687,7 @@ function CreatePurchaseOrderForm() {
                   type="email"
                   value={formData.buyerEmail}
                   readOnly
-                  className="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg"
+                  className="h-8 w-full bg-gray-50 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -722,12 +699,12 @@ function CreatePurchaseOrderForm() {
                   type="tel"
                   value={formData.buyerPhone}
                   readOnly
-                  className="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg"
+                  className="h-8 w-full bg-gray-50 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 mt-4">
+            <div className="grid grid-cols-2 gap-2 mt-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Vendor Notes
@@ -737,7 +714,7 @@ function CreatePurchaseOrderForm() {
                   onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                   placeholder="Notes visible to vendor..."
                   rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -750,7 +727,7 @@ function CreatePurchaseOrderForm() {
                   onChange={(e) => setFormData({ ...formData, internalNotes: e.target.value })}
                   placeholder="Internal notes (not visible to vendor)..."
                   rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -762,109 +739,109 @@ function CreatePurchaseOrderForm() {
         <div className="space-y-3">
           {/* Add Item Button */}
           <div className="flex justify-between items-center">
-            <h3 className="text-lg font-semibold text-gray-900">Order Items</h3>
-            <button
+            <h3 className="text-sm font-semibold text-gray-900">Order Items</h3>
+            <Button
               onClick={() => setShowItemCatalog(true)}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               Add Item
-            </button>
+            </Button>
           </div>
 
           {/* Items Table */}
           {items.length > 0 ? (
             <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-              <table className="min-w-full">
-                <thead className="bg-gray-50">
+              <table className="of-table">
+                <thead>
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Item</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Quantity</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Unit Price</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Discount</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tax</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Total</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                    <th>Item</th>
+                    <th>Quantity</th>
+                    <th>Unit Price</th>
+                    <th>Discount</th>
+                    <th>Tax</th>
+                    <th>Total</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
+                <tbody>
                   {items.map((item) => (
                     <tr key={item.id}>
-                      <td className="px-4 py-3">
+                      <td>
                         <div>
-                          <p className="text-sm font-medium text-gray-900">{item.itemName}</p>
+                          <p className="font-medium text-gray-900">{item.itemName}</p>
                           <p className="text-xs text-gray-500">{item.itemCode} • {item.category}</p>
                         </div>
                       </td>
-                      <td className="px-4 py-3">
+                      <td>
                         <div className="flex items-center gap-2">
                           <input
                             type="number"
                             value={item.quantity}
                             onChange={(e) => handleUpdateItem(item.id, 'quantity', parseInt(e.target.value))}
-                            className="w-20 px-2 py-1 border border-gray-300 rounded"
+                            className="h-8 w-20 rounded border border-gray-300 px-2 text-sm"
                             min="1"
                           />
-                          <span className="text-sm text-gray-500">{item.unit}</span>
+                          <span className="text-gray-500">{item.unit}</span>
                         </div>
                       </td>
-                      <td className="px-4 py-3">
+                      <td>
                         <input
                           type="number"
                           value={item.unitPrice}
                           onChange={(e) => handleUpdateItem(item.id, 'unitPrice', parseFloat(e.target.value))}
-                          className="w-24 px-2 py-1 border border-gray-300 rounded"
+                          className="h-8 w-24 rounded border border-gray-300 px-2 text-sm"
                           min="0"
                           step="0.01"
                         />
                       </td>
-                      <td className="px-4 py-3">
+                      <td>
                         <div className="flex items-center gap-1">
                           <input
                             type="number"
                             value={item.discount}
                             onChange={(e) => handleUpdateItem(item.id, 'discount', parseFloat(e.target.value))}
-                            className="w-16 px-2 py-1 border border-gray-300 rounded"
+                            className="h-8 w-16 rounded border border-gray-300 px-2 text-sm"
                             min="0"
                           />
                           <select
                             value={item.discountType}
                             onChange={(e) => handleUpdateItem(item.id, 'discountType', e.target.value)}
-                            className="px-1 py-1 border border-gray-300 rounded text-sm"
+                            className="h-8 rounded border border-gray-300 px-2 text-sm"
                           >
                             <option value="percentage">%</option>
                             <option value="fixed">$</option>
                           </select>
                         </div>
                       </td>
-                      <td className="px-4 py-3">
+                      <td>
                         <div className="flex items-center gap-1">
                           <input
                             type="number"
                             value={item.tax}
                             onChange={(e) => handleUpdateItem(item.id, 'tax', parseFloat(e.target.value))}
-                            className="w-16 px-2 py-1 border border-gray-300 rounded"
+                            className="h-8 w-16 rounded border border-gray-300 px-2 text-sm"
                             min="0"
                           />
-                          <span className="text-sm text-gray-500">%</span>
+                          <span className="text-gray-500">%</span>
                         </div>
                       </td>
-                      <td className="px-4 py-3">
-                        <p className="text-sm font-semibold text-gray-900">
+                      <td>
+                        <p className="font-semibold text-gray-900">
                           ₹{Number(item.totalPrice ?? 0).toFixed(2)}
                         </p>
                       </td>
-                      <td className="px-4 py-3">
+                      <td>
                         <div className="flex items-center gap-2">
-                          <button
+                          <Button
+                            variant="outline"
+                            size="sm"
                             type="button"
                             onClick={() => handleCopyItem(item.id)}
                             title="Duplicate this line (quantity, price, discount and tax are edited in the row)"
-                            className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                           >
-                            <Copy className="h-4 w-4 text-gray-600" />
+                            <Copy />
                             <span className="text-gray-700">Copy</span>
-                          </button>
+                          </Button>
                           <button
                             onClick={() => handleRemoveItem(item.id)}
                             className="text-red-600 hover:text-red-800"
@@ -890,7 +867,7 @@ function CreatePurchaseOrderForm() {
                       <span className="text-gray-600">Total Tax:</span>
                       <span className="font-medium">₹{Number(totals.totalTax ?? 0).toFixed(2)}</span>
                     </div>
-                    <div className="flex justify-between text-lg font-semibold pt-2 border-t">
+                    <div className="flex justify-between text-base font-semibold pt-2 border-t">
                       <span>Grand Total:</span>
                       <span className="text-blue-600">₹{Number(totals.total ?? 0).toFixed(2)}</span>
                     </div>
@@ -899,18 +876,17 @@ function CreatePurchaseOrderForm() {
               </div>
             </div>
           ) : (
-            <div className="bg-white rounded-lg border border-gray-200 p-12">
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="text-center">
-                <Package className="h-12 w-12 text-gray-400 mb-2" />
-                <h3 className="text-lg font-medium text-gray-900 mb-2">No items added</h3>
+                <Package className="h-5 w-5 text-gray-400 mb-2" />
+                <h3 className="text-sm font-medium text-gray-900 mb-2">No items added</h3>
                 <p className="text-gray-500 mb-2">Add items to this purchase order</p>
-                <button
+                <Button
                   onClick={() => setShowItemCatalog(true)}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 inline-flex items-center gap-2"
                 >
-                  <Plus className="h-4 w-4" />
+                  <Plus />
                   Add First Item
-                </button>
+                </Button>
               </div>
             </div>
           )}
@@ -918,11 +894,10 @@ function CreatePurchaseOrderForm() {
       )}
 
       {activeTab === 'terms' && (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {/* Delivery Details */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Truck className="h-5 w-5 text-gray-400" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Delivery Details
             </h3>
 
@@ -935,7 +910,7 @@ function CreatePurchaseOrderForm() {
                   type="date"
                   value={deliveryDetails.deliveryDate}
                   onChange={(e) => setDeliveryDetails({ ...deliveryDetails, deliveryDate: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -946,7 +921,7 @@ function CreatePurchaseOrderForm() {
                 <select
                   value={deliveryDetails.shippingMethod}
                   onChange={(e) => setDeliveryDetails({ ...deliveryDetails, shippingMethod: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="standard">Standard Shipping</option>
                   <option value="express">Express Shipping</option>
@@ -964,7 +939,7 @@ function CreatePurchaseOrderForm() {
                   type="text"
                   value={deliveryDetails.deliveryAddress}
                   onChange={(e) => setDeliveryDetails({ ...deliveryDetails, deliveryAddress: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -976,7 +951,7 @@ function CreatePurchaseOrderForm() {
                   type="text"
                   value={deliveryDetails.deliveryCity}
                   onChange={(e) => setDeliveryDetails({ ...deliveryDetails, deliveryCity: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -988,7 +963,7 @@ function CreatePurchaseOrderForm() {
                   type="text"
                   value={deliveryDetails.deliveryCountry}
                   onChange={(e) => setDeliveryDetails({ ...deliveryDetails, deliveryCountry: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -999,7 +974,7 @@ function CreatePurchaseOrderForm() {
                 <select
                   value={deliveryDetails.incoterms}
                   onChange={(e) => setDeliveryDetails({ ...deliveryDetails, incoterms: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="EXW">EXW - Ex Works</option>
                   <option value="FCA">FCA - Free Carrier</option>
@@ -1024,7 +999,7 @@ function CreatePurchaseOrderForm() {
                   onChange={(e) => setDeliveryDetails({ ...deliveryDetails, deliveryInstructions: e.target.value })}
                   placeholder="Special delivery instructions..."
                   rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -1044,8 +1019,7 @@ function CreatePurchaseOrderForm() {
 
           {/* Payment Terms */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <CreditCard className="h-5 w-5 text-gray-400" />
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Payment Terms
             </h3>
 
@@ -1057,7 +1031,7 @@ function CreatePurchaseOrderForm() {
                 <select
                   value={paymentTerms.paymentTerm}
                   onChange={(e) => setPaymentTerms({ ...paymentTerms, paymentTerm: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="immediate">Immediate</option>
                   <option value="net15">Net 15</option>
@@ -1076,7 +1050,7 @@ function CreatePurchaseOrderForm() {
                 <select
                   value={paymentTerms.paymentMethod}
                   onChange={(e) => setPaymentTerms({ ...paymentTerms, paymentMethod: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="bank_transfer">Bank Transfer</option>
                   <option value="credit_card">Credit Card</option>
@@ -1093,7 +1067,7 @@ function CreatePurchaseOrderForm() {
                 <select
                   value={paymentTerms.currency}
                   onChange={(e) => setPaymentTerms({ ...paymentTerms, currency: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="INR">INR - Indian Rupee</option>
                   <option value="USD">USD - US Dollar</option>
@@ -1112,7 +1086,7 @@ function CreatePurchaseOrderForm() {
                   type="number"
                   value={paymentTerms.downPayment}
                   onChange={(e) => setPaymentTerms({ ...paymentTerms, downPayment: parseInt(e.target.value) })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   min="0"
                   max="100"
                 />
@@ -1127,7 +1101,7 @@ function CreatePurchaseOrderForm() {
                   onChange={(e) => setPaymentTerms({ ...paymentTerms, bankDetails: e.target.value })}
                   placeholder="Bank account details for payment..."
                   rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -1140,7 +1114,7 @@ function CreatePurchaseOrderForm() {
                   onChange={(e) => setPaymentTerms({ ...paymentTerms, specialTerms: e.target.value })}
                   placeholder="Any special payment terms or conditions..."
                   rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -1150,11 +1124,11 @@ function CreatePurchaseOrderForm() {
 
       {activeTab === 'attachments' && (
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">Attachments</h3>
+          <h3 className="text-sm font-semibold text-gray-900 mb-2">Attachments</h3>
 
-          <div className="border-2 border-dashed border-gray-300 rounded-lg p-8">
+          <div className="border-2 border-dashed border-gray-300 rounded-lg p-3">
             <div className="text-center">
-              <Upload className="h-12 w-12 text-gray-400 mb-2" />
+              <Upload className="h-5 w-5 text-gray-400 mb-2" />
               <p className="text-gray-600 mb-2">Drop files here or click to upload</p>
               <p className="text-sm text-gray-500 mb-2">
                 Supported formats: PDF, DOC, DOCX, XLS, XLSX, PNG, JPG (Max 10MB)
@@ -1181,11 +1155,11 @@ function CreatePurchaseOrderForm() {
           </div>
 
           {attachments.length > 0 && (
-            <div className="mt-4 space-y-2">
+            <div className="mt-3 space-y-2">
               {attachments.map((file, index) => (
                 <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                   <div className="flex items-center gap-3">
-                    <FileText className="h-5 w-5 text-gray-400" />
+                    <FileText className="h-4 w-4 text-gray-400" />
                     <div>
                       <p className="text-sm font-medium text-gray-900">{file.name}</p>
                       <p className="text-xs text-gray-500">
@@ -1208,15 +1182,15 @@ function CreatePurchaseOrderForm() {
 
       {/* Vendor Search Modal */}
       {showVendorSearch && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-3 w-full max-w-2xl max-h-[80vh] overflow-y-auto">
             <div className="flex justify-between items-center mb-2">
-              <h3 className="text-lg font-semibold">Select Vendor</h3>
+              <h3 className="text-sm font-semibold">Select Vendor</h3>
               <button
                 onClick={() => setShowVendorSearch(false)}
                 className="text-gray-500 hover:text-gray-700"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
@@ -1226,13 +1200,13 @@ function CreatePurchaseOrderForm() {
                 placeholder="Search vendor..."
                 value={vendorTerm}
                 onChange={(e) => setVendorTerm(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
             <div className="space-y-2">
               {shownVendors.length === 0 && (
-                <p className="text-sm text-gray-400 text-center py-6">No vendors found.</p>
+                <p className="text-sm text-gray-400 text-center py-3">No vendors found.</p>
               )}
               {shownVendors.map((v) => (
                 <button
@@ -1248,7 +1222,7 @@ function CreatePurchaseOrderForm() {
                     </div>
                     <div className="text-right">
                       <p className="text-sm font-medium text-gray-900">{v.paymentTerms}</p>
-                      <p className="text-sm text-gray-500">⭐ {v.rating}</p>
+                      <p className="text-sm text-gray-500">{v.rating}</p>
                     </div>
                   </div>
                 </button>
@@ -1260,15 +1234,15 @@ function CreatePurchaseOrderForm() {
 
       {/* Item Catalog Modal */}
       {showItemCatalog && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-3 w-full max-w-3xl max-h-[80vh] overflow-y-auto">
             <div className="flex justify-between items-center mb-2">
-              <h3 className="text-lg font-semibold">Add Item from Catalog</h3>
+              <h3 className="text-sm font-semibold">Add Item from Catalog</h3>
               <button
                 onClick={() => setShowItemCatalog(false)}
                 className="text-gray-500 hover:text-gray-700"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
@@ -1278,18 +1252,18 @@ function CreatePurchaseOrderForm() {
                 placeholder="Search items..."
                 value={itemTerm}
                 onChange={(e) => setItemTerm(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
-            <div className="grid grid-cols-1 gap-3">
+            <div className="grid grid-cols-1 gap-2">
               {shownItems.length === 0 && (
-                <p className="text-sm text-gray-400 text-center py-6">No items found.</p>
+                <p className="text-sm text-gray-400 text-center py-3">No items found.</p>
               )}
               {shownItems.map((item) => (
                 <div
                   key={item.itemCode}
-                  className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50"
+                  className="p-3 border border-gray-200 rounded-lg hover:bg-gray-50"
                 >
                   <div className="flex justify-between items-center">
                     <div className="flex-1">
@@ -1299,12 +1273,12 @@ function CreatePurchaseOrderForm() {
                       </p>
                       <p className="text-sm text-gray-600 mt-1">{item.description}</p>
                     </div>
-                    <button
+                    <Button
+                      size="sm"
                       onClick={() => handleAddItem(item)}
-                      className="px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
                     >
                       Add
-                    </button>
+                    </Button>
                   </div>
                 </div>
               ))}

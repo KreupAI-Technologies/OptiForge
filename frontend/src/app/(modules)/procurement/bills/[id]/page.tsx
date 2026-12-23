@@ -1,11 +1,12 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Download, Printer, Calendar, DollarSign } from 'lucide-react';
+import { ArrowLeft, Download, Calendar, DollarSign } from 'lucide-react';
 import { procurementPurchaseInvoiceService } from '@/services/procurement-purchase-invoice.service';
 import { printCurrentView } from '@/lib/export';
 
@@ -103,12 +104,14 @@ export default function PurchaseBillDetailPage() {
             <div className="w-full p-3">
                 <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-700 flex items-center justify-between">
                     <span>{loadError}</span>
-                    <button
+                    <Button
+                        variant="destructive"
+                        size="sm"
                         onClick={() => setReloadKey((k) => k + 1)}
-                        className="ml-3 px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700"
+                        className="ml-3"
                     >
                         Retry
-                    </button>
+                    </Button>
                 </div>
             </div>
         );
@@ -127,9 +130,9 @@ export default function PurchaseBillDetailPage() {
     }
 
     return (
-        <div className="w-full p-3">
+        <div className="p-3">
             {/* Header */}
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between mb-2">
                 <div>
                     <Button
                         variant="ghost"
@@ -140,7 +143,7 @@ export default function PurchaseBillDetailPage() {
                         Back
                     </Button>
                     <div className="flex items-center gap-3">
-                        <h1 className="text-3xl font-bold">Bill {bill.number}</h1>
+                        <h1 className="text-xl font-semibold">Bill {bill.number}</h1>
                         <Badge className="bg-orange-600">{bill.status}</Badge>
                     </div>
                     <p className="text-gray-600 mt-1">
@@ -169,40 +172,39 @@ export default function PurchaseBillDetailPage() {
             </div>
 
             {/* Bill Content */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
                 <div className="lg:col-span-2">
                     <Card>
                         <CardHeader>
                             <CardTitle>Bill Details</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <div className="mb-3 pb-6 border-b">
+                            <div className="mb-2 pb-3 border-b">
                                 <h3 className="font-semibold mb-2">Vendor Details:</h3>
                                 <p className="font-medium">{bill.vendor.name}</p>
                                 <p className="text-sm text-gray-600">{bill.vendor.address}</p>
-                                <p className="text-sm text-gray-600">ID: {bill.vendor.id}</p>
                             </div>
 
-                            <table className="w-full mb-3">
-                                <thead className="bg-gray-50">
+                            <DataGrid className="mb-3">
+                                <thead>
                                     <tr>
-                                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Description</th>
-                                        <th className="px-4 py-3 text-center text-xs font-medium text-gray-500">Qty</th>
-                                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Rate</th>
-                                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Amount</th>
+                                        <th>Description</th>
+                                        <th className="text-center">Qty</th>
+                                        <th className="text-right">Rate</th>
+                                        <th className="text-right">Amount</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y">
+                                <tbody>
                                     {(bill.items ?? []).map((item, idx) => (
                                         <tr key={idx}>
-                                            <td className="px-4 py-3 text-sm">{item.description}</td>
-                                            <td className="px-4 py-3 text-center text-sm">{item.quantity}</td>
-                                            <td className="px-4 py-3 text-right text-sm">₹{(item.rate ?? 0).toLocaleString()}</td>
-                                            <td className="px-4 py-3 text-right text-sm font-semibold">₹{(item.amount ?? 0).toLocaleString()}</td>
+                                            <td>{item.description}</td>
+                                            <td className="text-center">{item.quantity}</td>
+                                            <td className="text-right">₹{(item.rate ?? 0).toLocaleString()}</td>
+                                            <td className="text-right font-semibold">₹{(item.amount ?? 0).toLocaleString()}</td>
                                         </tr>
                                     ))}
                                 </tbody>
-                            </table>
+                            </DataGrid>
 
                             <div className="flex justify-end">
                                 <div className="w-64">
@@ -214,9 +216,9 @@ export default function PurchaseBillDetailPage() {
                                         <span className="text-gray-600">Tax:</span>
                                         <span className="font-semibold">₹{(bill.tax ?? 0).toLocaleString()}</span>
                                     </div>
-                                    <div className="flex justify-between py-3 border-t-2 border-gray-300">
-                                        <span className="text-lg font-bold">Total:</span>
-                                        <span className="text-lg font-bold text-blue-600">₹{(bill.total ?? 0).toLocaleString()}</span>
+                                    <div className="flex justify-between py-2 border-t-2 border-gray-300">
+                                        <span className="text-base font-semibold">Total:</span>
+                                        <span className="text-base font-semibold text-blue-600">₹{(bill.total ?? 0).toLocaleString()}</span>
                                     </div>
                                 </div>
                             </div>
@@ -224,16 +226,16 @@ export default function PurchaseBillDetailPage() {
                     </Card>
                 </div>
 
-                <div className="space-y-3">
+                <div className="space-y-2">
                     <Card>
                         <CardHeader>
                             <CardTitle>Payment Status</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <div className="text-center py-4">
+                            <div className="text-center py-3">
                                 <p className="text-sm text-gray-600 mb-1">Balance Due</p>
-                                <p className="text-3xl font-bold text-red-600">₹{(bill.balanceDue ?? 0).toLocaleString()}</p>
-                                <div className="flex items-center justify-center gap-2 mt-4 text-sm text-orange-600">
+                                <p className="text-xl font-semibold text-red-600">₹{(bill.balanceDue ?? 0).toLocaleString()}</p>
+                                <div className="flex items-center justify-center gap-2 mt-3 text-sm text-orange-600">
                                     <Calendar className="w-4 h-4" />
                                     Due by {bill.dueDate}
                                 </div>

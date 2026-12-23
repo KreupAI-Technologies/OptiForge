@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import { dateText } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -8,11 +9,6 @@ import { projectManagementService } from '@/services/ProjectManagementService';
 import { EmployeeService } from '@/services/employee.service';
 import {
   Users,
-  Plus,
-  Save,
-  AlertCircle,
-  CheckCircle,
-  TrendingUp,
   Calendar,
   Search,
   Edit,
@@ -377,22 +373,22 @@ export default function AllocationMatrixPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="min-h-screen flex flex-col">
       {error && (
-        <div className="bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold px-4 py-2">{error}</div>
+        <div className="bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold px-3 py-2">{error}</div>
       )}
       {loading && (
-        <div className="bg-slate-50 border border-slate-200 text-slate-500 text-xs font-bold px-4 py-2">Loading allocations…</div>
+        <div className="bg-slate-50 border border-slate-200 text-slate-500 text-xs font-semibold px-3 py-2">Loading allocations…</div>
       )}
       {actionError && (
-        <div className="bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold px-4 py-2">{actionError}</div>
+        <div className="bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold px-3 py-2">{actionError}</div>
       )}
       {actionSuccess && (
-        <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold px-4 py-2">{actionSuccess}</div>
+        <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold px-3 py-2">{actionSuccess}</div>
       )}
       {/* Header */}
       <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
-        <div className=" px-3 py-4">
+        <div className="px-3 py-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Button variant="ghost" size="sm" onClick={() => router.back()}>
@@ -400,106 +396,102 @@ export default function AllocationMatrixPage() {
                 Back
               </Button>
               <div>
-                <h1 className="text-xl font-bold text-gray-900">Allocation Matrix</h1>
+                <h1 className="text-xl font-semibold text-gray-900">Allocation Matrix</h1>
                 <p className="text-sm text-gray-500">Detailed view of resource assignments and capacity</p>
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <button
+              <Button
                 onClick={() => setShowFilterModal(true)}
-                className="flex items-center gap-2 px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors"
               >
-                <Filter className="w-5 h-5" />
+                <Filter />
                 Filter
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() => setShowCapacityModal(true)}
-                className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
               >
-                <Settings className="w-5 h-5" />
+                <Settings />
                 Set Capacity
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() => setShowBulkAllocateModal(true)}
-                className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
               >
-                <Users className="w-5 h-5" />
+                <Users />
                 Bulk Allocate
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() => setShowExportModal(true)}
-                className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors"
               >
-                <Download className="w-5 h-5" />
+                <Download />
                 Export
-              </button>
+              </Button>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-3 sm:p-6 lg:p-8">
-        <div className=" space-y-3">
+      <div className="flex-1 overflow-y-auto p-3 sm:p-3 lg:p-3">
+        <div className="space-y-2">
           {/* Resource Availability Table */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-            <div className="p-6 border-b border-gray-200">
+          <div className="bg-white rounded-lg border border-gray-200">
+            <div className="p-3 border-b border-gray-200">
               <div className="flex items-center justify-between">
-                <h2 className="text-xl font-semibold text-gray-900">Resource Availability</h2>
+                <h2 className="text-base font-semibold text-gray-900">Resource Availability</h2>
                 <div className="relative w-64">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                   <input
                     type="text"
                     placeholder="Search resources..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50 border-b border-gray-200">
+              <DataGrid search={false} emptyText={null}>
+                <thead>
                   <tr>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th>
                       Resource
                     </th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th>
                       Role
                     </th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th>
                       Skills
                     </th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th>
                       Current Allocation
                     </th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th>
                       Availability
                     </th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th>
                       Cost Rate
                     </th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th>
                       Actions
                     </th>
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
+                <tbody>
                   {filteredResources.map((resource) => (
-                    <tr key={resource.id} className="hover:bg-gray-50">
-                      <td className="px-3 py-2">
+                    <tr key={resource.id}>
+                      <td>
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center text-white font-bold">
+                          <div className="w-10 h-10 rounded-lg flex items-center justify-center font-semibold bg-primary-100 text-primary-800">
                             {(resource.name ?? '').split(' ').map(n => n[0]).join('')}
                           </div>
                           <p className="font-medium text-gray-900">{resource.name}</p>
                         </div>
                       </td>
-                      <td className="px-3 py-2">
-                        <p className="text-sm text-gray-900">{resource.role}</p>
+                      <td>
+                        <p className="text-gray-900">{resource.role}</p>
                       </td>
-                      <td className="px-3 py-2">
+                      <td>
                         <div className="flex flex-wrap gap-1">
                           {(resource.skills ?? []).map((skill, idx) => (
                             <span key={idx} className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded">
@@ -508,7 +500,7 @@ export default function AllocationMatrixPage() {
                           ))}
                         </div>
                       </td>
-                      <td className="px-3 py-2">
+                      <td>
                         <div>
                           <div className="flex items-center gap-2 mb-1">
                             <div className="flex-1 w-24">
@@ -522,63 +514,63 @@ export default function AllocationMatrixPage() {
                                 ></div>
                               </div>
                             </div>
-                            <span className="text-sm font-medium text-gray-900">{resource.currentAllocation}%</span>
+                            <span className="font-medium text-gray-900">{resource.currentAllocation}%</span>
                           </div>
                         </div>
                       </td>
-                      <td className="px-3 py-2">
-                        <p className={`text-sm font-semibold ${getAvailabilityColor(resource.availability)}`}>
+                      <td>
+                        <p className={`font-semibold ${getAvailabilityColor(resource.availability)}`}>
                           {resource.availability}%
                         </p>
                       </td>
-                      <td className="px-3 py-2">
-                        <p className="text-sm text-gray-900">{formatCurrency(resource.costRate)}/day</p>
+                      <td>
+                        <p className="text-gray-900">{formatCurrency(resource.costRate)}/day</p>
                       </td>
-                      <td className="px-3 py-2">
+                      <td>
                         <div className="flex items-center gap-2">
-                          <button
+                          <Button
+                            size="sm"
                             onClick={() => openWorkloadModal(resource)}
-                            className="flex items-center gap-1 px-3 py-1.5 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-colors text-sm"
                           >
-                            <Activity className="w-4 h-4" />
+                            <Activity />
                             Workload
-                          </button>
-                          <button
+                          </Button>
+                          <Button
+                            size="sm"
                             onClick={() => openAllocateModalForResource(resource)}
-                            className="flex items-center gap-1 px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
                           >
-                            <UserCheck className="w-4 h-4" />
+                            <UserCheck />
                             Allocate
-                          </button>
+                          </Button>
                         </div>
                       </td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           </div>
 
           {/* Current Allocations */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-            <div className="p-6 border-b border-gray-200">
-              <h2 className="text-xl font-semibold text-gray-900">Current Allocations</h2>
+          <div className="bg-white rounded-lg border border-gray-200">
+            <div className="p-3 border-b border-gray-200">
+              <h2 className="text-base font-semibold text-gray-900">Current Allocations</h2>
             </div>
 
             <div className="divide-y divide-gray-200">
               {!loading && allocations.length === 0 && (
-                <div className="p-10 text-center text-sm font-bold text-gray-400">No allocations found.</div>
+                <div className="p-3 text-center text-sm font-semibold text-gray-400">No allocations found.</div>
               )}
               {allocations.map((allocation) => {
                 const resource = resources.find(r => r.id === allocation.resourceId);
                 const cost = resource ? calculateResourceCost(resource, allocation.allocatedHours) : 0;
 
                 return (
-                  <div key={allocation.id} className="p-6 hover:bg-gray-50 transition-colors">
+                  <div key={allocation.id} className="p-3 hover:bg-gray-50 transition-colors">
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
                         <div className="flex items-center gap-3 mb-2">
-                          <h3 className="text-lg font-semibold text-gray-900">{allocation.resourceName}</h3>
+                          <h3 className="text-sm font-semibold text-gray-900">{allocation.resourceName}</h3>
                           <span className="px-2 py-1 bg-gray-200 text-gray-700 rounded text-xs">
                             {allocation.role}
                           </span>
@@ -614,34 +606,35 @@ export default function AllocationMatrixPage() {
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <button
+                        <Button
+                          size="sm"
                           onClick={() => openEditModal(allocation)}
-                          className="flex items-center gap-1 px-3 py-1.5 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm"
                         >
-                          <Edit className="w-4 h-4" />
+                          <Edit />
                           Edit
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          size="sm"
                           onClick={() => openReassignModal(allocation)}
-                          className="flex items-center gap-1 px-3 py-1.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm"
                         >
-                          <RefreshCw className="w-4 h-4" />
+                          <RefreshCw />
                           Reassign
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          size="sm"
                           onClick={() => openDetailsModal(allocation)}
-                          className="flex items-center gap-1 px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
                         >
-                          <Eye className="w-4 h-4" />
+                          <Eye />
                           Details
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="destructive"
+                          size="sm"
                           onClick={() => openDeleteModal(allocation)}
-                          className="flex items-center gap-1 px-3 py-1.5 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm"
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <Trash2 />
                           Delete
-                        </button>
+                        </Button>
                       </div>
                     </div>
                   </div>

@@ -14,7 +14,7 @@ export default function EditWarrantyPage() {
     warrantyService.get(id).then(setW).catch((e) => setError(e.message));
   }, [id]);
   return (
-    <div className="p-4 bg-gray-50 min-h-screen">
+    <div className="p-3">
       {error && <p className="text-red-600">{error}</p>}
       {w && <WarrantyForm existing={w} />}
     </div>

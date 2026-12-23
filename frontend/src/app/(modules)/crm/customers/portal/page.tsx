@@ -1,10 +1,11 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { exportToCsv } from '@/lib/export';
 import crmService from '@/services/crm.service';
 import { useFormDraft } from '@/lib/form-draft';
-import { Globe, Users, Lock, Key, Settings, CheckCircle, XCircle, Clock, Activity, Download, Upload, Eye, Edit, Trash2, Plus, FileText, Package, DollarSign, BarChart3, AlertCircle, Shield, Monitor } from 'lucide-react';
+import { Globe, Users, Key, Settings, CheckCircle, XCircle, Clock, Activity, Download, Eye, Edit, Trash2, FileText, Package, DollarSign, BarChart3, AlertCircle, Shield, Monitor } from 'lucide-react';
 
 interface PortalUser {
   id: string;
@@ -281,71 +282,71 @@ export default function CustomerPortalPage() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2 ">
+    <div className="p-3">
       {isLoading && (
-        <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           Loading portal users…
         </div>
       )}
       {loadError && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
-      <div className="mb-8">
+      <div className="mb-2">
         {/* Statistics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-6 gap-3 mb-8">
-          <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-3 text-white">
+        <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Users className="w-8 h-8 opacity-80" />
+              <Users className="w-5 h-5" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.totalUsers}</div>
-            <div className="text-blue-100">Total Users</div>
+            <div className="text-xl font-semibold mb-1">{stats.totalUsers}</div>
+            <div className="text-gray-600">Total Users</div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <CheckCircle className="w-8 h-8 opacity-80" />
+              <CheckCircle className="w-5 h-5" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.activeUsers}</div>
-            <div className="text-green-100">Active Users</div>
+            <div className="text-xl font-semibold mb-1">{stats.activeUsers}</div>
+            <div className="text-gray-600">Active Users</div>
           </div>
 
-          <div className="bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Clock className="w-8 h-8 opacity-80" />
+              <Clock className="w-5 h-5" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.pendingUsers}</div>
-            <div className="text-yellow-100">Pending</div>
+            <div className="text-xl font-semibold mb-1">{stats.pendingUsers}</div>
+            <div className="text-gray-600">Pending</div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Activity className="w-8 h-8 opacity-80" />
+              <Activity className="w-5 h-5" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.totalLogins}</div>
-            <div className="text-purple-100">Total Logins</div>
+            <div className="text-xl font-semibold mb-1">{stats.totalLogins}</div>
+            <div className="text-gray-600">Total Logins</div>
           </div>
 
-          <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <BarChart3 className="w-8 h-8 opacity-80" />
+              <BarChart3 className="w-5 h-5" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.avgLoginsPerUser}</div>
-            <div className="text-orange-100">Avg Logins/User</div>
+            <div className="text-xl font-semibold mb-1">{stats.avgLoginsPerUser}</div>
+            <div className="text-gray-600">Avg Logins/User</div>
           </div>
 
-          <div className="bg-gradient-to-br from-teal-500 to-teal-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Shield className="w-8 h-8 opacity-80" />
+              <Shield className="w-5 h-5" />
             </div>
-            <div className="text-3xl font-bold mb-1">{stats.enabledFeatures}/{features.length}</div>
-            <div className="text-teal-100">Features Enabled</div>
+            <div className="text-xl font-semibold mb-1">{stats.enabledFeatures}/{features.length}</div>
+            <div className="text-gray-600">Features Enabled</div>
           </div>
         </div>
 
         {/* Tabs */}
-        <div className="bg-white rounded-lg border border-gray-200 mb-3">
+        <div className="bg-white rounded-lg border border-gray-200 mb-2">
           <div className="flex border-b border-gray-200">
             <button
               onClick={() => setActiveTab('users')}
@@ -398,13 +399,13 @@ export default function CustomerPortalPage() {
             <div className="flex flex-wrap gap-2">
               <div className="flex-1 min-w-[300px]">
                 <div className="relative">
-                  <Globe className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                  <Globe className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                   <input
                     type="text"
                     placeholder="Search users, companies..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
@@ -413,7 +414,7 @@ export default function CustomerPortalPage() {
                 <select
                   value={filterStatus}
                   onChange={(e) => setFilterStatus(e.target.value as any)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Status</option>
                   <option value="active">Active</option>
@@ -424,7 +425,7 @@ export default function CustomerPortalPage() {
                 <select
                   value={filterRole}
                   onChange={(e) => setFilterRole(e.target.value as any)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Roles</option>
                   <option value="admin">Admin</option>
@@ -432,13 +433,13 @@ export default function CustomerPortalPage() {
                   <option value="viewer">Viewer</option>
                 </select>
 
-                <button
+                <Button
+                  variant="outline"
                   onClick={handleExport}
-                  className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
                 >
-                  <Download className="w-4 h-4" />
+                  <Download />
                   Export
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -446,26 +447,26 @@ export default function CustomerPortalPage() {
           {/* Users List */}
           <div className="grid grid-cols-1 gap-2">
             {filteredUsers.map((user) => (
-              <div key={user.id} className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg transition-shadow">
+              <div key={user.id} className="bg-white rounded-lg border border-gray-200 p-3">
                 <div className="flex items-start justify-between">
                   <div className="flex items-start gap-2 flex-1">
-                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold text-lg">
+                    <div className="w-12 h-12 rounded-full flex items-center justify-center font-semibold text-base bg-primary-100 text-primary-800">
                       {(user.name ?? '').split(' ').map(n => n[0]).join('')}
                     </div>
 
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2">
-                        <h3 className="text-lg font-semibold text-gray-900">{user.name}</h3>
-                        <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getRoleColor(user.role)}`}>
+                        <h3 className="text-sm font-semibold text-gray-900">{user.name}</h3>
+                        <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getRoleColor(user.role)}`}>
                           {user.role}
                         </span>
-                        <span className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(user.status)}`}>
+                        <span className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(user.status)}`}>
                           {getStatusIcon(user.status)}
                           {user.status}
                         </span>
                       </div>
 
-                      <div className="text-sm text-gray-600 mb-3">
+                      <div className="text-sm text-gray-600 mb-2">
                         <div className="flex items-center gap-2">
                           <span className="flex items-center gap-1">
                             <Globe className="w-4 h-4" />
@@ -506,7 +507,7 @@ export default function CustomerPortalPage() {
                         </div>
                       </div>
 
-                      <div className="mb-3">
+                      <div className="mb-2">
                         <div className="text-xs text-gray-600 mb-2">Portal Access:</div>
                         <div className="flex flex-wrap gap-2">
                           {(user.permissions ?? []).map((permission) => (
@@ -520,27 +521,27 @@ export default function CustomerPortalPage() {
                   </div>
 
                   <div className="flex gap-2">
-                    <button
+                    <Button
+                      variant="outline"
                       onClick={() => handleViewUser(user)}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                     >
-                      <Eye className="w-4 h-4 text-gray-600" />
+                      <Eye />
                       <span>View</span>
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="outline"
                       onClick={() => handleEditUser(user)}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                     >
-                      <Edit className="w-4 h-4 text-gray-600" />
+                      <Edit />
                       <span>Edit</span>
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="outline"
                       onClick={() => handleDeleteUser(user)}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-sm"
                     >
-                      <Trash2 className="w-4 h-4 text-red-600" />
+                      <Trash2 />
                       <span className="text-red-600">Delete</span>
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </div>
@@ -555,14 +556,14 @@ export default function CustomerPortalPage() {
           {features.map((feature, index) => {
             const Icon = feature.icon;
             return (
-              <div key={index} className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg transition-shadow">
+              <div key={index} className="bg-white rounded-lg border border-gray-200 p-3">
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex items-start gap-2">
                     <div className={`p-3 rounded-lg ${feature.enabled ? 'bg-green-100' : 'bg-gray-100'}`}>
                       <Icon className={`w-6 h-6 ${feature.enabled ? 'text-green-600' : 'text-gray-400'}`} />
                     </div>
                     <div>
-                      <h3 className="text-lg font-semibold text-gray-900 mb-1">{feature.feature}</h3>
+                      <h3 className="text-sm font-semibold text-gray-900 mb-1">{feature.feature}</h3>
                       <p className="text-sm text-gray-600 mb-2">{feature.description}</p>
                       <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs">
                         {feature.category}
@@ -576,11 +577,11 @@ export default function CustomerPortalPage() {
                       readOnly
                       className="sr-only peer"
                     />
-                    <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                    <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 peer-checked:bg-blue-600"></div>
                   </label>
                 </div>
 
-                <div className="pt-4 border-t border-gray-100">
+                <div className="pt-3 border-t border-gray-100">
                   <div className="flex justify-between items-center text-sm">
                     <span className={`font-medium ${feature.enabled ? 'text-green-600' : 'text-gray-500'}`}>
                       {feature.enabled ? 'Enabled for all users' : 'Currently disabled'}
@@ -599,7 +600,7 @@ export default function CustomerPortalPage() {
           <div className="space-y-2">
             {users.filter(u => u.lastLogin).slice(0, 10).map((user) => (
               <div key={user.id} className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg">
-                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold">
+                <div className="w-10 h-10 rounded-full flex items-center justify-center font-semibold bg-primary-100 text-primary-800">
                   {(user.name ?? '').split(' ').map(n => n[0]).join('')}
                 </div>
                 <div className="flex-1">
@@ -615,25 +616,25 @@ export default function CustomerPortalPage() {
 
       {/* View User Modal */}
       {showViewModal && selectedUser && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
           <div className="bg-white rounded-lg p-3 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-start mb-2">
               <div>
-                <h3 className="text-xl font-bold">{selectedUser.name}</h3>
+                <h3 className="text-sm font-semibold">{selectedUser.name}</h3>
                 <p className="text-sm text-gray-500">{selectedUser.email}</p>
               </div>
               <button
                 onClick={() => setShowViewModal(false)}
                 className="text-gray-400 hover:text-gray-600"
               >
-                <XCircle className="h-5 w-5" />
+                <XCircle className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-2">
               {/* User Info */}
               <div>
-                <h4 className="text-sm font-semibold text-gray-700 mb-3">User Information</h4>
+                <h4 className="text-sm font-semibold text-gray-700 mb-2">User Information</h4>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <p className="text-xs text-gray-500">Company</p>
@@ -656,25 +657,25 @@ export default function CustomerPortalPage() {
 
               {/* Activity Stats */}
               <div>
-                <h4 className="text-sm font-semibold text-gray-700 mb-3">Activity Statistics</h4>
+                <h4 className="text-sm font-semibold text-gray-700 mb-2">Activity Statistics</h4>
                 <div className="grid grid-cols-2 gap-2">
                   <div className="bg-blue-50 p-3 rounded-lg">
                     <p className="text-xs text-blue-600">Total Logins</p>
-                    <p className="text-lg font-bold text-blue-700">{selectedUser.loginCount}</p>
+                    <p className="text-base font-semibold text-blue-700">{selectedUser.loginCount}</p>
                   </div>
                   <div className="bg-green-50 p-3 rounded-lg">
                     <p className="text-xs text-green-600">Last Login</p>
-                    <p className="text-lg font-bold text-green-700">{getTimeSince(selectedUser.lastLogin)}</p>
+                    <p className="text-base font-semibold text-green-700">{getTimeSince(selectedUser.lastLogin)}</p>
                   </div>
                 </div>
               </div>
 
               {/* Permissions */}
               <div>
-                <h4 className="text-sm font-semibold text-gray-700 mb-3">Portal Permissions</h4>
+                <h4 className="text-sm font-semibold text-gray-700 mb-2">Portal Permissions</h4>
                 <div className="flex flex-wrap gap-2">
                   {(selectedUser.permissions ?? []).map((permission) => (
-                    <span key={permission} className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm">
+                    <span key={permission} className="px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs">
                       {permission}
                     </span>
                   ))}
@@ -682,22 +683,21 @@ export default function CustomerPortalPage() {
               </div>
             </div>
 
-            <div className="mt-6 flex justify-end gap-2">
-              <button
+            <div className="mt-3 flex justify-end gap-2">
+              <Button
+                variant="outline"
                 onClick={() => setShowViewModal(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
               >
                 Close
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={() => {
                   setShowViewModal(false);
                   handleEditUser(selectedUser);
                 }}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
               >
                 Edit User
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -705,18 +705,18 @@ export default function CustomerPortalPage() {
 
       {/* Edit User Modal */}
       {showEditModal && selectedUser && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
           <div className="bg-white rounded-lg p-3 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-start mb-2">
               <div>
-                <h3 className="text-xl font-bold">Edit User</h3>
+                <h3 className="text-sm font-semibold">Edit User</h3>
                 <p className="text-sm text-gray-500">{selectedUser.email}</p>
               </div>
               <button
                 onClick={() => setShowEditModal(false)}
                 className="text-gray-400 hover:text-gray-600"
               >
-                <XCircle className="h-5 w-5" />
+                <XCircle className="h-4 w-4" />
               </button>
             </div>
 
@@ -728,7 +728,7 @@ export default function CustomerPortalPage() {
                   type="text"
                   data-field="name"
                   defaultValue={selectedUser.name}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -738,7 +738,7 @@ export default function CustomerPortalPage() {
                   type="email"
                   data-field="email"
                   defaultValue={selectedUser.email}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -748,7 +748,7 @@ export default function CustomerPortalPage() {
                   type="text"
                   data-field="company"
                   defaultValue={selectedUser.company}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -758,7 +758,7 @@ export default function CustomerPortalPage() {
                   <select
                     data-field="role"
                   defaultValue={selectedUser.role}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="admin">Admin</option>
                     <option value="user">User</option>
@@ -771,7 +771,7 @@ export default function CustomerPortalPage() {
                   <select
                     data-field="status"
                   defaultValue={selectedUser.status}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="active">Active</option>
                     <option value="inactive">Inactive</option>
@@ -799,20 +799,19 @@ export default function CustomerPortalPage() {
               </div>
             </div>
 
-            <div className="mt-6 flex justify-end gap-2">
-              <button
+            <div className="mt-3 flex justify-end gap-2">
+              <Button
+                variant="outline"
                 onClick={() => setShowEditModal(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSaveUser}
                 disabled={savingUser}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
               >
                 {savingUser ? 'Saving…' : 'Save Changes'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -820,36 +819,36 @@ export default function CustomerPortalPage() {
 
       {/* Delete Confirmation Modal */}
       {showDeleteModal && selectedUser && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
           <div className="bg-white rounded-lg p-3 max-w-md w-full">
             <div className="flex items-center gap-3 mb-2">
-              <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
-                <Trash2 className="w-6 h-6 text-red-600" />
+              <div className="flex-shrink-0 text-gray-400">
+                <Trash2 className="h-4 w-4" />
               </div>
               <div>
-                <h3 className="text-lg font-bold">Delete User</h3>
+                <h3 className="text-sm font-semibold">Delete User</h3>
                 <p className="text-sm text-gray-500">This action cannot be undone</p>
               </div>
             </div>
 
-            <p className="text-gray-700 mb-3">
+            <p className="text-gray-700 mb-2">
               Are you sure you want to delete <strong>{selectedUser.name}</strong> ({selectedUser.email})?
               This will remove their portal access and all associated data.
             </p>
 
             <div className="flex justify-end gap-2">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setShowDeleteModal(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="destructive"
                 onClick={confirmDelete}
-                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
               >
                 Delete User
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -857,7 +856,7 @@ export default function CustomerPortalPage() {
 
       {/* Toast Notification */}
       {showToast && (
-        <div className="fixed bottom-4 right-4 bg-green-600 text-white px-3 py-2 rounded-lg shadow-lg flex items-center gap-2 z-50">
+        <div className="fixed bottom-4 right-4 bg-green-600 text-white px-3 py-2 rounded-lg shadow-xl flex items-center gap-2 z-50">
           <CheckCircle className="h-4 w-4" />
           {toastMessage}
         </div>

@@ -1,8 +1,9 @@
 'use client';
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Building2, Users, User, Star, Mail, Phone, MapPin, Briefcase, Award, TrendingUp, Shield, AlertCircle } from 'lucide-react';
+import { Building2, Users, User, Star, Mail, Phone, MapPin, Award, TrendingUp, Shield, AlertCircle } from 'lucide-react';
 import { crmService, asArray } from '@/services/crm.service';
 import CrmDataState from './CrmDataState';
 
@@ -108,13 +109,12 @@ export default function AccountContactManagement() {
   };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       {/* Header */}
       <div>
-        <h2 className="text-2xl font-bold text-gray-900 flex items-center">
-          <Building2 className="h-8 w-8 text-indigo-600 mr-3" />
+        <h1 className="text-xl font-semibold text-gray-900">
           Account & Contact Management
-        </h2>
+        </h1>
         <p className="text-gray-600 mt-1">Hierarchical account relationships with decision-maker mapping and buying committee tracking</p>
       </div>
 
@@ -128,69 +128,69 @@ export default function AccountContactManagement() {
 
       {/* Statistics */}
       <div className="grid grid-cols-1 md:grid-cols-6 gap-2">
-        <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-lg p-3 border border-indigo-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-indigo-600">Total Accounts</p>
-              <p className="text-2xl font-bold text-indigo-900 mt-1">{stats.totalAccounts}</p>
+              <p className="text-sm font-medium text-gray-600">Total Accounts</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalAccounts}</p>
             </div>
-            <Building2 className="h-8 w-8 text-indigo-600" />
+            <Building2 className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Strategic</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{stats.strategicAccounts}</p>
+              <p className="text-sm font-medium text-gray-600">Strategic</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.strategicAccounts}</p>
             </div>
-            <Star className="h-8 w-8 text-purple-600" />
+            <Star className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Health Score</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{stats.avgHealthScore}</p>
+              <p className="text-sm font-medium text-gray-600">Health Score</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.avgHealthScore}</p>
             </div>
-            <TrendingUp className="h-8 w-8 text-blue-600" />
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Total Contacts</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{stats.totalContacts}</p>
+              <p className="text-sm font-medium text-gray-600">Total Contacts</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalContacts}</p>
             </div>
-            <Users className="h-8 w-8 text-green-600" />
+            <Users className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Deal Value</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">${((Number(stats.totalDealValue) || 0) / 1000000).toFixed(1)}M</p>
+              <p className="text-sm font-medium text-gray-600">Deal Value</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.totalDealValue) || 0) / 1000000).toFixed(1)}M</p>
             </div>
-            <Award className="h-8 w-8 text-orange-600" />
+            <Award className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-lg p-3 border border-emerald-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-emerald-600">Active</p>
-              <p className="text-2xl font-bold text-emerald-900 mt-1">{stats.activeAccounts}</p>
+              <p className="text-sm font-medium text-gray-600">Active</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.activeAccounts}</p>
             </div>
-            <Shield className="h-8 w-8 text-emerald-600" />
+            <Shield className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* View Mode Toggle */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="flex items-center space-x-2">
           <button
             onClick={() => setViewMode('hierarchy')}
@@ -216,25 +216,25 @@ export default function AccountContactManagement() {
       </div>
 
       {/* Accounts List */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
         {accounts.map((account) => (
           <div
             key={account.id}
-            className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 hover:shadow-md transition-shadow cursor-pointer"
+            className="bg-white rounded-lg border border-gray-200 p-3 cursor-pointer"
             onClick={() => setSelectedAccount(account)}
           >
             {/* Account Header */}
             <div className="flex items-start justify-between mb-2">
               <div className="flex items-start space-x-3">
-                <div className="h-12 w-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center">
-                  <Building2 className="h-6 w-6 text-white" />
+                <div className="flex-shrink-0 text-gray-400">
+                  <Building2 className="h-4 w-4" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-gray-900">{account.name}</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">{account.name}</h3>
                   <p className="text-sm text-gray-500">{account.industry}</p>
                 </div>
               </div>
-              <span className={`px-3 py-1 text-xs font-semibold rounded-full border capitalize ${tierColors[account.tier]}`}>
+              <span className={`px-1.5 py-0.5 text-xs font-semibold rounded border capitalize ${tierColors[account.tier]}`}>
                 {account.tier}
               </span>
             </div>
@@ -243,15 +243,15 @@ export default function AccountContactManagement() {
             <div className="grid grid-cols-2 gap-2 mb-2">
               <div className="bg-gray-50 rounded-lg p-3">
                 <p className="text-xs text-gray-500 mb-1">Revenue</p>
-                <p className="text-sm font-bold text-gray-900">${((Number(account.revenue) || 0) / 1000000).toFixed(0)}M</p>
+                <p className="text-sm font-semibold text-gray-900">${((Number(account.revenue) || 0) / 1000000).toFixed(0)}M</p>
               </div>
               <div className="bg-gray-50 rounded-lg p-3">
                 <p className="text-xs text-gray-500 mb-1">Employees</p>
-                <p className="text-sm font-bold text-gray-900">{(account.employees ?? 0).toLocaleString()}</p>
+                <p className="text-sm font-semibold text-gray-900">{(account.employees ?? 0).toLocaleString()}</p>
               </div>
               <div className="bg-gray-50 rounded-lg p-3">
                 <p className="text-xs text-gray-500 mb-1">Deal Value</p>
-                <p className="text-sm font-bold text-indigo-600">${((Number(account.dealValue) || 0) / 1000).toFixed(0)}K</p>
+                <p className="text-sm font-semibold text-indigo-600">${((Number(account.dealValue) || 0) / 1000).toFixed(0)}K</p>
               </div>
               <div className="bg-gray-50 rounded-lg p-3">
                 <p className="text-xs text-gray-500 mb-1">Health Score</p>
@@ -265,14 +265,14 @@ export default function AccountContactManagement() {
                       style={{ width: `${account.healthScore}%` }}
                     ></div>
                   </div>
-                  <span className="text-sm font-bold text-gray-900">{account.healthScore}</span>
+                  <span className="text-sm font-semibold text-gray-900">{account.healthScore}</span>
                 </div>
               </div>
             </div>
 
             {/* Contacts Preview */}
-            <div className="border-t border-gray-200 pt-4">
-              <p className="text-xs font-medium text-gray-500 uppercase mb-2">Key Contacts ({(account.contacts ?? []).length})</p>
+            <div className="border-t border-gray-200 pt-3">
+              <p className="text-xs font-medium text-gray-500 mb-2 capitalize">Key Contacts ({(account.contacts ?? []).length})</p>
               <div className="space-y-2">
                 {account.contacts.slice(0, 2).map((contact) => (
                   <div key={contact.id} className="flex items-center justify-between text-sm">
@@ -281,7 +281,7 @@ export default function AccountContactManagement() {
                       <span className="text-gray-900">{contact.name}</span>
                       {contact.isPrimary && <Star className="h-3 w-3 text-yellow-500 fill-yellow-500" />}
                     </div>
-                    <span className={`px-2 py-0.5 text-xs font-medium rounded-full border ${roleColors[contact.role]}`}>
+                    <span className={`px-1.5 py-0.5 text-xs font-medium rounded border ${roleColors[contact.role]}`}>
                       {(contact.role ?? '').replace('-', ' ')}
                     </span>
                   </div>
@@ -297,12 +297,12 @@ export default function AccountContactManagement() {
 
       {/* Selected Account Detail Modal */}
       {selectedAccount && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-xl shadow-2xl w-full  max-h-[90vh] overflow-y-auto">
-            <div className="p-6 border-b border-gray-200 bg-gradient-to-r from-indigo-50 to-purple-50">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-3 border-b border-gray-200 bg-white">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-2xl font-bold text-gray-900">{selectedAccount.name}</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">{selectedAccount.name}</h3>
                   <p className="text-gray-600">{selectedAccount.industry} • {(selectedAccount.employees ?? 0).toLocaleString()} employees</p>
                 </div>
                 <button
@@ -314,20 +314,20 @@ export default function AccountContactManagement() {
               </div>
             </div>
 
-            <div className="p-6">
+            <div className="p-3">
               {/* Account Information */}
-              <div className="mb-3">
-                <h4 className="text-lg font-bold text-gray-900 mb-2">Account Information</h4>
+              <div className="mb-2">
+                <h4 className="text-sm font-semibold text-gray-900 mb-2">Account Information</h4>
                 <div className="grid grid-cols-2 gap-2">
                   <div className="flex items-start space-x-3">
-                    <MapPin className="h-5 w-5 text-gray-400 mt-0.5" />
+                    <MapPin className="h-4 w-4 text-gray-400 mt-0.5" />
                     <div>
                       <p className="text-xs text-gray-500">Address</p>
                       <p className="text-sm text-gray-900">{selectedAccount.address}</p>
                     </div>
                   </div>
                   <div className="flex items-start space-x-3">
-                    <Mail className="h-5 w-5 text-gray-400 mt-0.5" />
+                    <Mail className="h-4 w-4 text-gray-400 mt-0.5" />
                     <div>
                       <p className="text-xs text-gray-500">Website</p>
                       <a href={`https://${selectedAccount.website}`} className="text-sm text-indigo-600 hover:underline">{selectedAccount.website}</a>
@@ -338,32 +338,32 @@ export default function AccountContactManagement() {
 
               {/* Buying Committee / Decision-Maker Map */}
               <div>
-                <h4 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                  <Users className="h-5 w-5 text-indigo-600 mr-2" />
+                <h4 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
+                  <Users className="h-4 w-4 text-indigo-600 mr-2" />
                   Buying Committee & Decision-Maker Map
                 </h4>
                 <div className="space-y-2">
                   {(selectedAccount.contacts ?? []).map((contact) => (
                     <div key={contact.id} className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-                      <div className="flex items-start justify-between mb-3">
+                      <div className="flex items-start justify-between mb-2">
                         <div className="flex items-start space-x-3">
-                          <div className="h-10 w-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full flex items-center justify-center">
-                            <User className="h-5 w-5 text-white" />
+                          <div className="flex-shrink-0 text-gray-400">
+                            <User className="h-4 w-4" />
                           </div>
                           <div>
                             <div className="flex items-center space-x-2">
-                              <span className="font-bold text-gray-900">{contact.name}</span>
+                              <span className="font-semibold text-gray-900">{contact.name}</span>
                               {contact.isPrimary && <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />}
                             </div>
                             <p className="text-sm text-gray-600">{contact.title}</p>
                             <p className="text-xs text-gray-500">{contact.department}</p>
                           </div>
                         </div>
-                        <span className={`px-3 py-1 text-xs font-semibold rounded-full border capitalize ${roleColors[contact.role]}`}>
+                        <span className={`px-1.5 py-0.5 text-xs font-semibold rounded border capitalize ${roleColors[contact.role]}`}>
                           {(contact.role ?? '').replace('-', ' ')}
                         </span>
                       </div>
-                      <div className="grid grid-cols-2 gap-3 text-sm">
+                      <div className="grid grid-cols-2 gap-2 text-sm">
                         <div className="flex items-center space-x-2">
                           <Mail className="h-4 w-4 text-gray-400" />
                           <a href={`mailto:${contact.email}`} className="text-indigo-600 hover:underline">{contact.email}</a>
@@ -379,16 +379,16 @@ export default function AccountContactManagement() {
               </div>
 
               {/* Actions */}
-              <div className="flex items-center justify-end space-x-3 mt-6 pt-6 border-t border-gray-200">
-                <button
+              <div className="flex items-center justify-end space-x-3 mt-3 pt-3 border-t border-gray-200">
+                <Button
+                  variant="outline"
                   onClick={() => setSelectedAccount(null)}
-                  className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
                 >
                   Close
-                </button>
+                </Button>
                 <Link
                   href={`/crm/customers/view/${selectedAccount.id}`}
-                  className="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
+                  className={buttonVariants()}
                 >
                   View Full Account
                 </Link>
@@ -401,7 +401,7 @@ export default function AccountContactManagement() {
       {/* Information Panel */}
       <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-3">
         <div className="flex items-start space-x-3">
-          <AlertCircle className="h-5 w-5 text-indigo-600 mt-0.5" />
+          <AlertCircle className="h-4 w-4 text-indigo-600 mt-0.5" />
           <div>
             <h4 className="font-semibold text-indigo-900 mb-1">Strategic Account Planning</h4>
             <p className="text-sm text-indigo-800">

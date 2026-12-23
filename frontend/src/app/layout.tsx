@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Roboto } from 'next/font/google'
+import { IBM_Plex_Mono, IBM_Plex_Sans } from 'next/font/google'
 import './globals.css'
 import { ToastBridge } from '@/components/ToastBridge'
 import { ToastProvider } from '@/components/ui/toast'
@@ -14,10 +14,21 @@ import { UserPreferenceProvider } from '@/contexts/UserPreferenceContext'
 // Forcing dynamic rendering at the root cascades to all routes.
 export const dynamic = 'force-dynamic'
 
-const roboto = Roboto({
+const sans = IBM_Plex_Sans({
   subsets: ['latin'],
-  weight: ['100', '300', '400', '500', '700', '900']
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-sans',
 })
+
+const mono = IBM_Plex_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  variable: '--font-mono',
+})
+
+// Sets the user's palette before the first paint, so the page never flashes
+// the default colours. Same key as APPEARANCE_STORAGE_KEY.
+const paletteScript = `try{var a=JSON.parse(localStorage.getItem('optiforge-appearance')||'{}');var d=document.documentElement.dataset;if(a.palette&&a.palette!=='company')d.palette=a.palette;d.density=a.density||'compact'}catch(e){}`
 
 export const metadata: Metadata = {
   title: 'OptiForge ERP',
@@ -40,10 +51,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#0f172a' },
-  ],
+  themeColor: '#091747',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
@@ -57,14 +65,15 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${mono.variable}`}>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: paletteScript }} />
         <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="mobile-web-app-capable" content="yes" />
       </head>
-      <body className={roboto.className}>
+      <body className="font-sans antialiased">
         <AuthProvider>
           <UserPreferenceProvider>
             <NotificationProvider>

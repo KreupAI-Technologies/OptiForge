@@ -1,5 +1,6 @@
 'use client'
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
@@ -73,12 +74,12 @@ const platformOf = (source: string): Platform | null => {
 
 const getPlatformIcon = (platform: string) => {
   switch (platform) {
-    case 'linkedin': return <Linkedin className="w-5 h-5" />
-    case 'twitter': return <Twitter className="w-5 h-5" />
-    case 'facebook': return <Facebook className="w-5 h-5" />
-    case 'instagram': return <Instagram className="w-5 h-5" />
-    case 'youtube': return <Youtube className="w-5 h-5" />
-    default: return <Share2 className="w-5 h-5" />
+    case 'linkedin': return <Linkedin className="w-4 h-4" />
+    case 'twitter': return <Twitter className="w-4 h-4" />
+    case 'facebook': return <Facebook className="w-4 h-4" />
+    case 'instagram': return <Instagram className="w-4 h-4" />
+    case 'youtube': return <Youtube className="w-4 h-4" />
+    default: return <Share2 className="w-4 h-4" />
   }
 }
 
@@ -169,60 +170,56 @@ export default function SocialMediaIntegrationPage() {
   const totalPosts = accounts.reduce((sum, acc) => sum + (Number(acc.posts) || 0), 0)
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading accounts…</div>)}
-      {(loadError || actionError) && !isLoading && (<div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{loadError || actionError}</div>)}
+    <div className="min-h-screen">
+      {isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading accounts…</div>)}
+      {(loadError || actionError) && !isLoading && (<div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError || actionError}</div>)}
       <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
-        <div className="p-6">
+        <div className="p-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg">
-                <Share2 className="w-6 h-6 text-white" />
-              </div>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">Social Media</h1>
+                <h1 className="text-xl font-semibold text-gray-900">Social Media</h1>
                 <p className="text-sm text-gray-600 mt-1">
                   Company social accounts and the leads they bring in. Audience figures are entered by hand; there is no live connection to the networks.
                 </p>
               </div>
             </div>
-            <button
+            <Button
               type="button"
               onClick={() => setDialog({ id: null })}
-              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg hover:from-blue-700 hover:to-purple-700 transition-all"
             >
-              <LinkIcon className="w-4 h-4" />
+              <LinkIcon />
               Add Account
-            </button>
+            </Button>
           </div>
-          <div className="grid grid-cols-4 gap-2 mt-6">
-            <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-              <div className="text-sm text-blue-600 font-medium flex items-center gap-1"><LinkIcon className="w-3 h-3" />Active Accounts</div>
-              <div className="text-2xl font-bold text-blue-900 mt-1">{activeAccounts} / {accounts.length}</div>
+          <div className="grid grid-cols-4 gap-2 mt-3">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <div className="text-sm text-gray-600 font-medium flex items-center gap-1"><LinkIcon className="h-4 w-4 text-gray-400" />Active Accounts</div>
+              <div className="text-xl font-semibold text-gray-900 mt-1">{activeAccounts} / {accounts.length}</div>
             </div>
-            <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
-              <div className="text-sm text-purple-600 font-medium flex items-center gap-1"><Users className="w-3 h-3" />Total Followers</div>
-              <div className="text-2xl font-bold text-purple-900 mt-1">{totalFollowers.toLocaleString()}</div>
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <div className="text-sm text-gray-600 font-medium flex items-center gap-1"><Users className="h-4 w-4 text-gray-400" />Total Followers</div>
+              <div className="text-xl font-semibold text-gray-900 mt-1">{totalFollowers.toLocaleString()}</div>
             </div>
-            <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
-              <div className="text-sm text-green-600 font-medium flex items-center gap-1"><Heart className="w-3 h-3" />Avg. Engagement</div>
-              <div className="text-2xl font-bold text-green-900 mt-1">{avgEngagement.toFixed(1)}%</div>
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <div className="text-sm text-gray-600 font-medium flex items-center gap-1"><Heart className="h-4 w-4 text-gray-400" />Avg. Engagement</div>
+              <div className="text-xl font-semibold text-gray-900 mt-1">{avgEngagement.toFixed(1)}%</div>
             </div>
-            <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
-              <div className="text-sm text-orange-600 font-medium flex items-center gap-1"><MessageCircle className="w-3 h-3" />Total Posts</div>
-              <div className="text-2xl font-bold text-orange-900 mt-1">{totalPosts}</div>
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <div className="text-sm text-gray-600 font-medium flex items-center gap-1"><MessageCircle className="h-4 w-4 text-gray-400" />Total Posts</div>
+              <div className="text-xl font-semibold text-gray-900 mt-1">{totalPosts}</div>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="p-6 space-y-3">
+      <div className="p-3 space-y-2">
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h2 className="text-lg font-bold text-gray-900 mb-2">Social Accounts</h2>
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Social Accounts</h2>
           {!isLoading && accounts.length === 0 && <p className="text-sm text-gray-500">No social accounts yet. Add the company&apos;s accounts to track them here.</p>}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
             {accounts.map((account) => (
-              <div key={account.id} className={`border-2 rounded-lg p-5 ${account.connected ? 'border-gray-200 bg-white' : 'border-gray-200 bg-gray-50 opacity-70'}`}>
+              <div key={account.id} className={`border-2 rounded-lg p-3 ${account.connected ? 'border-gray-200 bg-white' : 'border-gray-200 bg-gray-50 opacity-70'}`}>
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex items-center gap-3">
                     <div className={`p-2 rounded-lg ${platformClasses[account.platform]}`}>{getPlatformIcon(account.platform)}</div>
@@ -231,11 +228,11 @@ export default function SocialMediaIntegrationPage() {
                       <p className="text-sm text-gray-600 capitalize">{account.platform}</p>
                     </div>
                   </div>
-                  <span className={`px-3 py-1 rounded-full text-xs font-medium ${account.connected ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
+                  <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${account.connected ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
                     {account.connected ? '● Active' : '○ Inactive'}
                   </span>
                 </div>
-                <div className="grid grid-cols-4 gap-3 mb-2">
+                <div className="grid grid-cols-4 gap-2 mb-2">
                   {[
                     ['Followers', (account.followers ?? 0).toLocaleString()],
                     ['Posts', String(account.posts)],
@@ -243,12 +240,12 @@ export default function SocialMediaIntegrationPage() {
                     ['Leads', String(leadsFor(account.platform))],
                   ].map(([label, value]) => (
                     <div key={label} className="text-center p-2 bg-white rounded border border-gray-200">
-                      <div className="text-lg font-bold text-gray-900">{value}</div>
+                      <div className="text-base font-semibold text-gray-900">{value}</div>
                       <div className="text-xs text-gray-600">{label}</div>
                     </div>
                   ))}
                 </div>
-                <div className="text-xs text-gray-500 mb-3">
+                <div className="text-xs text-gray-500 mb-2">
                   Figures updated: {account.lastSync ? dateTimeText(account.lastSync) : 'never'}
                 </div>
                 <div className="flex gap-2">
@@ -259,24 +256,25 @@ export default function SocialMediaIntegrationPage() {
                   >
                     {account.connected ? 'Mark inactive' : 'Mark active'}
                   </button>
-                  <button
+                  <Button
+                    variant="ghost"
                     type="button"
                     onClick={() => setDialog({ id: account.id })}
-                    className="px-3 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200"
                     title="Edit account and figures"
                     aria-label="Edit account and figures"
                   >
-                    <Settings className="w-4 h-4" />
-                  </button>
-                  <button
+                    <Settings />
+                  </Button>
+                  <Button
+                    variant="ghost"
                     type="button"
                     onClick={() => removeAccount(account)}
-                    className="px-3 py-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100"
+                    className="text-red-700"
                     title="Remove account"
                     aria-label="Remove account"
                   >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                    <Trash2 />
+                  </Button>
                 </div>
               </div>
             ))}
@@ -285,8 +283,8 @@ export default function SocialMediaIntegrationPage() {
 
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
-            <h2 className="text-lg font-bold text-gray-900">Social Leads</h2>
-            <span className="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-sm font-medium">{socialLeads.length} leads from social sources</span>
+            <h2 className="text-base font-semibold text-gray-900">Social Leads</h2>
+            <span className="px-1.5 py-0.5 bg-purple-100 text-purple-700 rounded text-xs font-medium">{socialLeads.length} leads from social sources</span>
           </div>
           {!isLoading && socialLeads.length === 0 && (
             <p className="text-sm text-gray-500">No CRM leads have a social network (LinkedIn, Twitter, Facebook, Instagram, YouTube) as their source.</p>
@@ -306,8 +304,8 @@ export default function SocialMediaIntegrationPage() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700 capitalize">{lead.status}</span>
-                    <Link href={`/crm/leads/view/${lead.id}`} className="px-3 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">
+                    <span className="px-1.5 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-700 capitalize">{lead.status}</span>
+                    <Link href={`/crm/leads/view/${lead.id}`} className={buttonVariants({ size: 'sm' })}>
                       Open lead
                     </Link>
                   </div>

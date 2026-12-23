@@ -1,7 +1,19 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
-import { Clock, Users, CheckCircle, AlertTriangle, Calendar, TrendingUp, User, Briefcase, X, Eye, FileText, MessageSquare } from 'lucide-react';
+import {
+  Clock,
+  Users,
+  AlertTriangle,
+  TrendingUp,
+  User,
+  X,
+  Eye,
+  FileText,
+  MessageSquare,
+} from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { HrProbationService } from '@/services/hr-probation.service';
@@ -117,87 +129,87 @@ export default function Page() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900">Probation Tracking</h1>
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Probation Tracking</h1>
         <p className="text-sm text-gray-600 mt-1">Monitor and manage employee probation periods</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Total on Probation</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{stats.total}</p>
+              <p className="text-sm font-medium text-gray-600">Total on Probation</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
             </div>
-            <Users className="h-8 w-8 text-blue-600" />
+            <Users className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Ongoing</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{stats.ongoing}</p>
+              <p className="text-sm font-medium text-gray-600">Ongoing</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.ongoing}</p>
             </div>
-            <Clock className="h-8 w-8 text-green-600" />
+            <Clock className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-yellow-600">Due Soon</p>
-              <p className="text-2xl font-bold text-yellow-900 mt-1">{stats.dueSoon}</p>
+              <p className="text-sm font-medium text-gray-600">Due Soon</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.dueSoon}</p>
             </div>
-            <AlertTriangle className="h-8 w-8 text-yellow-600" />
+            <AlertTriangle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-red-600">Overdue</p>
-              <p className="text-2xl font-bold text-red-900 mt-1">{stats.overdue}</p>
+              <p className="text-sm font-medium text-gray-600">Overdue</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.overdue}</p>
             </div>
-            <AlertTriangle className="h-8 w-8 text-red-600" />
+            <AlertTriangle className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Avg Performance</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{stats.avgPerformance}%</p>
+              <p className="text-sm font-medium text-gray-600">Avg Performance</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.avgPerformance}%</p>
             </div>
-            <TrendingUp className="h-8 w-8 text-purple-600" />
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex flex-col md:flex-row gap-2">
           <div className="flex-1">
             <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Status</option>
               <option value="ongoing">Ongoing</option>
@@ -211,7 +223,7 @@ export default function Page() {
             <select
               value={selectedDepartment}
               onChange={(e) => setSelectedDepartment(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               {departments.map(dept => (
                 <option key={dept} value={dept}>
@@ -224,47 +236,47 @@ export default function Page() {
       </div>
 
       {/* Employees Table */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Employee
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Probation Period
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Progress
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Reviews
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Performance
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Status
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Action
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredEmployees.map(emp => (
-                <tr key={emp.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+                <tr key={emp.id}>
+                  <td>
                     <div>
                       <div className="font-semibold text-gray-900">{emp.name}</div>
-                      <div className="text-sm text-gray-600">{emp.designation}</div>
+                      <div className="text-gray-600">{emp.designation}</div>
                       <div className="text-xs text-gray-500">{emp.department} • {emp.employeeCode}</div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div>
-                      <div className="text-sm text-gray-900">
+                      <div className="text-gray-900">
                         {emp.probationPeriod} months
                       </div>
                       <div className="text-xs text-gray-600">
@@ -282,10 +294,10 @@ export default function Page() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div>
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-sm font-semibold text-gray-900">
+                        <span className="font-semibold text-gray-900">
                           {emp.completionPercentage}%
                         </span>
                       </div>
@@ -301,9 +313,9 @@ export default function Page() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div>
-                      <div className="text-sm font-semibold text-gray-900">
+                      <div className="font-semibold text-gray-900">
                         {emp.reviewsCompleted}/{emp.totalReviews} completed
                       </div>
                       {emp.lastReviewDate && (
@@ -318,8 +330,8 @@ export default function Page() {
                       )}
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className={`text-2xl font-bold ${getPerformanceColor(emp.performanceScore)}`}>
+                  <td>
+                    <div className={`text-xl font-semibold ${getPerformanceColor(emp.performanceScore)}`}>
                       {emp.performanceScore}
                     </div>
                     {emp.recommendation && (
@@ -330,17 +342,17 @@ export default function Page() {
                       </span>
                     )}
                   </td>
-                  <td className="px-3 py-2">
-                    <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[emp.status]}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[emp.status]}`}>
                       {emp.status === 'due_soon' ? 'Due Soon' :
                        emp.status === 'ongoing' ? 'Ongoing' :
                        (emp.status ?? '').charAt(0).toUpperCase() + (emp.status ?? '').slice(1)}
                     </span>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <button
                       onClick={() => handleViewDetails(emp)}
-                      className="text-blue-600 hover:text-blue-800 font-medium text-sm inline-flex items-center gap-1"
+                      className="text-blue-600 hover:text-blue-800 font-medium inline-flex items-center gap-1"
                     >
                       <Eye className="h-4 w-4" />
                       View Details
@@ -349,28 +361,28 @@ export default function Page() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {filteredEmployees.length === 0 && (
-        <div className="text-center py-12 bg-white rounded-lg shadow-sm border border-gray-200 mt-6">
-          <Users className="h-12 w-12 text-gray-400 mb-2" />
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">No employees found</h3>
+        <div className="text-center py-6 bg-white rounded-lg border border-gray-200 mt-3">
+          <Users className="h-5 w-5 text-gray-400 mb-2" />
+          <h3 className="text-sm font-semibold text-gray-900 mb-2">No employees found</h3>
           <p className="text-gray-600">No employees match the selected filters</p>
         </div>
       )}
 
       {/* Employee Details Modal */}
       {showDetailsModal && selectedEmployee && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg shadow-xl  w-full max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+          <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
             {/* Modal Header */}
             <div className="sticky top-0 bg-white border-b border-gray-200 px-3 py-2 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <User className="h-6 w-6 text-blue-600" />
+                <User className="h-4 w-4 text-blue-600" />
                 <div>
-                  <h2 className="text-xl font-bold text-gray-900">{selectedEmployee.name}</h2>
+                  <h2 className="text-base font-semibold text-gray-900">{selectedEmployee.name}</h2>
                   <p className="text-sm text-gray-600">{selectedEmployee.designation} • {selectedEmployee.department}</p>
                 </div>
               </div>
@@ -378,12 +390,12 @@ export default function Page() {
                 onClick={() => setShowDetailsModal(false)}
                 className="text-gray-400 hover:text-gray-600 transition-colors"
               >
-                <X className="h-6 w-6" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* Modal Content */}
-            <div className="p-6 space-y-3">
+            <div className="p-3 space-y-2">
               {/* Status Banner */}
               <div className={`rounded-lg p-3 ${
                 selectedEmployee.status === 'overdue' ? 'bg-red-50 border border-red-200' :
@@ -421,7 +433,7 @@ export default function Page() {
                       }
                     </p>
                   </div>
-                  <span className={`px-4 py-2 text-lg font-bold rounded-lg ${
+                  <span className={`px-4 py-2 text-base font-semibold rounded-lg ${
                     selectedEmployee.status === 'overdue' ? 'bg-red-100 text-red-700' :
                     selectedEmployee.status === 'due_soon' ? 'bg-yellow-100 text-yellow-700' :
                     selectedEmployee.status === 'completed' ? 'bg-green-100 text-green-700' :
@@ -435,8 +447,7 @@ export default function Page() {
 
               {/* Employee Information */}
               <div>
-                <h3 className="text-sm font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                  <Briefcase className="h-4 w-4 text-gray-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                   Employee Information
                 </h3>
                 <div className="grid grid-cols-2 gap-2 bg-gray-50 rounded-lg p-3">
@@ -461,8 +472,7 @@ export default function Page() {
 
               {/* Probation Timeline */}
               <div>
-                <h3 className="text-sm font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                  <Calendar className="h-4 w-4 text-gray-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                   Probation Timeline
                 </h3>
                 <div className="grid grid-cols-3 gap-2 bg-gray-50 rounded-lg p-3">
@@ -483,8 +493,7 @@ export default function Page() {
 
               {/* Performance Summary */}
               <div>
-                <h3 className="text-sm font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                  <TrendingUp className="h-4 w-4 text-gray-600" />
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                   Performance Summary
                 </h3>
                 <div className="bg-gray-50 rounded-lg p-3 space-y-2">
@@ -492,7 +501,7 @@ export default function Page() {
                     <div>
                       <p className="text-xs text-gray-600">Reviews Completed</p>
                       <div className="flex items-center gap-2 mt-1">
-                        <p className="text-2xl font-bold text-gray-900">
+                        <p className="text-xl font-semibold text-gray-900">
                           {selectedEmployee.reviewsCompleted}/{selectedEmployee.totalReviews}
                         </p>
                         <div className="flex-1 bg-gray-200 rounded-full h-2">
@@ -502,21 +511,21 @@ export default function Page() {
                               selectedEmployee.reviewsCompleted >= selectedEmployee.totalReviews * 0.66 ? 'bg-blue-600' :
                               'bg-yellow-600'
                             }`}
-                            style={{ width: `${(selectedEmployee.reviewsCompleted / selectedEmployee.totalReviews) * 100}%` }}
+                            style={{ width: `${(selectedEmployee.reviewsCompleted / (selectedEmployee.totalReviews || 1)) * 100}%` }}
                           />
                         </div>
                       </div>
                     </div>
                     <div>
                       <p className="text-xs text-gray-600">Performance Score</p>
-                      <p className={`text-2xl font-bold mt-1 ${getPerformanceColor(selectedEmployee.performanceScore)}`}>
+                      <p className={`text-xl font-semibold mt-1 ${getPerformanceColor(selectedEmployee.performanceScore)}`}>
                         {selectedEmployee.performanceScore}%
                       </p>
                     </div>
                   </div>
 
                   {selectedEmployee.lastReviewDate && (
-                    <div className="grid grid-cols-2 gap-2 pt-4 border-t border-gray-200">
+                    <div className="grid grid-cols-2 gap-2 pt-3 border-t border-gray-200">
                       <div>
                         <p className="text-xs text-gray-600">Last Review Date</p>
                         <p className="text-sm font-semibold text-gray-900">{selectedEmployee.lastReviewDate}</p>
@@ -531,13 +540,13 @@ export default function Page() {
                   )}
 
                   {selectedEmployee.recommendation && (
-                    <div className="pt-4 border-t border-gray-200">
+                    <div className="pt-3 border-t border-gray-200">
                       <p className="text-xs text-gray-600 mb-2">Recommendation</p>
                       <span className={`inline-block px-3 py-1.5 text-sm font-semibold rounded ${recommendationColors[selectedEmployee.recommendation]}`}>
                         {selectedEmployee.recommendation === 'confirm' ? '✓ Confirm Employment' :
-                         selectedEmployee.recommendation === 'extend' ? '⏱ Extend Probation' :
+                         selectedEmployee.recommendation === 'extend' ? 'Extend Probation' :
                          selectedEmployee.recommendation === 'terminate' ? '✗ Terminate' :
-                         '⏳ Pending Decision'}
+                         'Pending Decision'}
                       </span>
                     </div>
                   )}
@@ -545,33 +554,34 @@ export default function Page() {
               </div>
 
               {/* Action Buttons */}
-              <div className="flex gap-3 pt-4 border-t border-gray-200">
-                <button
+              <div className="flex gap-3 pt-3 border-t border-gray-200">
+                <Button
+                  variant="outline"
                   onClick={() => setShowDetailsModal(false)}
-                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 font-medium transition-colors"
+                  className="flex-1"
                 >
                   Close
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={() => {
                     setShowDetailsModal(false);
                     handleScheduleReview(selectedEmployee);
                   }}
-                  className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium transition-colors inline-flex items-center justify-center gap-2"
+                  className="flex-1"
                 >
-                  <FileText className="h-4 w-4" />
+                  <FileText />
                   Schedule Review
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={() => {
                     setShowDetailsModal(false);
                     handleRequestFeedback(selectedEmployee);
                   }}
-                  className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium transition-colors inline-flex items-center justify-center gap-2"
+                  className="flex-1"
                 >
-                  <MessageSquare className="h-4 w-4" />
+                  <MessageSquare />
                   Request Feedback
-                </button>
+                </Button>
               </div>
             </div>
           </div>

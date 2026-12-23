@@ -1,9 +1,10 @@
 'use client';
 
+import { Button, buttonVariants } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
-import { Headphones, Package, AlertCircle } from 'lucide-react';
+import { Headphones, AlertCircle } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
 
 interface AccessoryAsset {
@@ -145,49 +146,49 @@ export default function Page() {
   };
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900">IT Accessories</h1>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">IT Accessories</h1>
         <p className="text-sm text-gray-600 mt-1">Manage and track IT accessories inventory</p>
       </div>
 
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading accessories…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-          <p className="text-sm font-medium text-blue-600">Total Items</p>
-          <p className="text-2xl font-bold text-blue-900 mt-1">{stats.totalItems}</p>
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Total Items</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalItems}</p>
         </div>
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
-          <p className="text-sm font-medium text-orange-600">Allocated</p>
-          <p className="text-2xl font-bold text-orange-900 mt-1">{stats.allocated}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Allocated</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.allocated}</p>
         </div>
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
-          <p className="text-sm font-medium text-green-600">Available</p>
-          <p className="text-2xl font-bold text-green-900 mt-1">{stats.available}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Available</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.available}</p>
         </div>
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
-          <p className="text-sm font-medium text-red-600">Low Stock</p>
-          <p className="text-2xl font-bold text-red-900 mt-1">{stats.lowStock}</p>
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+          <p className="text-sm font-medium text-gray-600">Low Stock</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{stats.lowStock}</p>
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-            <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Categories</option>
               <option value="keyboard">Keyboard</option>
               <option value="mouse">Mouse</option>
@@ -197,24 +198,24 @@ export default function Page() {
             </select>
           </div>
           <div className="flex items-end">
-            <button onClick={() => setShowAdd(true)} className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
+            <Button onClick={() => setShowAdd(true)} className="w-full">
               Add Accessory
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       <div className="space-y-2">
         {filteredAccessories.map(accessory => (
-          <div key={accessory.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div key={accessory.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
-                  <div className="h-12 w-12 bg-purple-50 rounded-lg flex items-center justify-center">
-                    <Headphones className="h-6 w-6 text-purple-600" />
+                  <div className="flex-shrink-0 text-gray-400">
+                    <Headphones className="h-4 w-4" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-gray-900">{accessory.name}</h3>
+                    <h3 className="text-sm font-semibold text-gray-900">{accessory.name}</h3>
                     <p className="text-sm text-gray-600">Code: {accessory.assetCode} • {accessory.brand} {accessory.model}</p>
                   </div>
                 </div>
@@ -222,29 +223,29 @@ export default function Page() {
                   <span className={`px-2 py-1 text-xs font-semibold rounded ${categoryColors[accessory.category]}`}>
                     {(accessory.category ?? '').replace('_', ' ').charAt(0).toUpperCase() + (accessory.category ?? '').replace('_', ' ').slice(1)}
                   </span>
-                  <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[accessory.status]}`}>
+                  <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[accessory.status]}`}>
                     {accessory.status === 'in_stock' ? 'In Stock' : accessory.status === 'low_stock' ? 'Low Stock' : 'Out of Stock'}
                   </span>
                 </div>
               </div>
               <div className="text-right">
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Unit Cost</p>
-                <p className="text-2xl font-bold text-blue-600">₹{(accessory.unitCost ?? 0).toLocaleString('en-IN')}</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Unit Cost</p>
+                <p className="text-xl font-semibold text-gray-900">₹{(accessory.unitCost ?? 0).toLocaleString('en-IN')}</p>
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 mb-2 py-4 border-y border-gray-200">
+            <div className="grid grid-cols-3 gap-2 mb-2 py-3 border-y border-gray-200">
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Total Quantity</p>
-                <p className="text-2xl font-bold text-gray-900">{accessory.quantity}</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Total Quantity</p>
+                <p className="text-xl font-semibold text-gray-900">{accessory.quantity}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Allocated</p>
-                <p className="text-2xl font-bold text-orange-600">{accessory.allocated}</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Allocated</p>
+                <p className="text-xl font-semibold text-orange-600">{accessory.allocated}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-1">Available</p>
-                <p className="text-2xl font-bold text-green-600">{accessory.available}</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Available</p>
+                <p className="text-xl font-semibold text-green-600">{accessory.available}</p>
               </div>
             </div>
 
@@ -267,14 +268,14 @@ export default function Page() {
               <div className="flex gap-2">
                 <Link
                   href="/hr/assets/inventory/stock"
-                  className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm"
+                  className={buttonVariants({ variant: 'outline' })}
                 >
                   View Details
                 </Link>
                 {(accessory.status === 'low_stock' || accessory.status === 'out_of_stock') && (
                   <Link
                     href="/procurement/requisitions/add"
-                    className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 font-medium text-sm"
+                    className={buttonVariants()}
                     title="Raise a purchase requisition to restock"
                   >
                     Reorder
@@ -287,17 +288,17 @@ export default function Page() {
       </div>
 
       {showAdd && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setShowAdd(false)}>
-          <div className="bg-white rounded-lg shadow-xl max-w-lg w-full p-5 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <h2 className="text-lg font-bold text-gray-900 mb-3">Add Accessory</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" onClick={() => setShowAdd(false)}>
+          <div className="bg-white rounded-lg max-w-lg w-full p-3 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Add Accessory</h2>
             <div className="space-y-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
-                <input type="text" value={addForm.name} onChange={(e) => setAddForm({ ...addForm, name: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+                <input type="text" value={addForm.name} onChange={(e) => setAddForm({ ...addForm, name: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-                <select value={addForm.category} onChange={(e) => setAddForm({ ...addForm, category: e.target.value as AccessoryAsset['category'] })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                <select value={addForm.category} onChange={(e) => setAddForm({ ...addForm, category: e.target.value as AccessoryAsset['category'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                   <option value="keyboard">Keyboard</option>
                   <option value="mouse">Mouse</option>
                   <option value="headset">Headset</option>
@@ -308,28 +309,28 @@ export default function Page() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Brand</label>
-                <input type="text" value={addForm.brand} onChange={(e) => setAddForm({ ...addForm, brand: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+                <input type="text" value={addForm.brand} onChange={(e) => setAddForm({ ...addForm, brand: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Model</label>
-                <input type="text" value={addForm.model} onChange={(e) => setAddForm({ ...addForm, model: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+                <input type="text" value={addForm.model} onChange={(e) => setAddForm({ ...addForm, model: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Quantity</label>
-                <input type="number" value={addForm.quantity} onChange={(e) => setAddForm({ ...addForm, quantity: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+                <input type="number" value={addForm.quantity} onChange={(e) => setAddForm({ ...addForm, quantity: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Unit Cost</label>
-                <input type="number" value={addForm.unitCost} onChange={(e) => setAddForm({ ...addForm, unitCost: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+                <input type="number" value={addForm.unitCost} onChange={(e) => setAddForm({ ...addForm, unitCost: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Location</label>
-                <input type="text" value={addForm.location} onChange={(e) => setAddForm({ ...addForm, location: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+                <input type="text" value={addForm.location} onChange={(e) => setAddForm({ ...addForm, location: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
             </div>
-            <div className="flex justify-end gap-2 mt-4">
-              <button onClick={() => setShowAdd(false)} className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">Cancel</button>
-              <button onClick={handleAdd} disabled={saving} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm disabled:opacity-50">Save</button>
+            <div className="flex justify-end gap-2 mt-3">
+              <Button variant="outline" onClick={() => setShowAdd(false)}>Cancel</Button>
+              <Button onClick={handleAdd} disabled={saving}>Save</Button>
             </div>
           </div>
         </div>

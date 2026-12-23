@@ -1,24 +1,11 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  Clock,
-  CheckCircle,
-  XCircle,
-  Eye,
-  TruckIcon,
-  Package,
-  MapPin,
-  User,
-  Calendar,
-  Search,
-  Filter,
-  Download,
-  AlertCircle
-} from 'lucide-react';
+import { Clock, CheckCircle, XCircle, Eye, TruckIcon, Package, User, Calendar, Search, AlertCircle } from 'lucide-react';
 import { stockTransferService } from '@/services/stock-transfer.service';
-import { exportToCsv } from '@/lib/export';
 
 interface PendingTransfer {
   id: string;
@@ -198,106 +185,99 @@ export default function PendingTransfersPage() {
   });
 
   return (
-    <div className="p-6 space-y-3">
+    <div className="p-3 space-y-2">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
-            <Clock className="w-8 h-8 text-yellow-600" />
+          <h1 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
             <span>Pending Transfers</span>
           </h1>
           <p className="text-gray-600 mt-1">Monitor and manage active stock transfers</p>
         </div>
-        <div className="flex items-center space-x-3">
-          <button onClick={() => exportToCsv('pending-transfers', filteredTransfers)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
-            <Download className="w-4 h-4" />
-            <span>Export</span>
-          </button>
-        </div>
       </div>
 
       {isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading pending transfers…
         </div>
       )}
       {loadError && !isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {actionSuccess && (
-        <div className="flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+        <div className="flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">
           <CheckCircle className="h-4 w-4" />
           {actionSuccess}
         </div>
       )}
       {actionError && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {actionError}
         </div>
       )}
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <TruckIcon className="w-8 h-8 text-blue-600" />
-            <span className="text-2xl font-bold text-blue-900">{totalTransfers}</span>
+            <TruckIcon className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{totalTransfers}</span>
           </div>
-          <div className="text-sm font-medium text-blue-700">Total Pending</div>
-          <div className="text-xs text-blue-600 mt-1">Active Transfers</div>
+          <div className="text-sm font-medium text-gray-600">Total Pending</div>
+          <div className="text-xs text-gray-600 mt-1">Active Transfers</div>
         </div>
 
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Clock className="w-8 h-8 text-yellow-600" />
-            <span className="text-2xl font-bold text-yellow-900">{pendingApproval}</span>
+            <Clock className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{pendingApproval}</span>
           </div>
-          <div className="text-sm font-medium text-yellow-700">Pending Approval</div>
-          <div className="text-xs text-yellow-600 mt-1">Awaiting Review</div>
+          <div className="text-sm font-medium text-gray-600">Pending Approval</div>
+          <div className="text-xs text-gray-600 mt-1">Awaiting Review</div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <CheckCircle className="w-8 h-8 text-green-600" />
-            <span className="text-2xl font-bold text-green-900">{approved}</span>
+            <CheckCircle className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{approved}</span>
           </div>
-          <div className="text-sm font-medium text-green-700">Approved</div>
-          <div className="text-xs text-green-600 mt-1">Ready to Process</div>
+          <div className="text-sm font-medium text-gray-600">Approved</div>
+          <div className="text-xs text-gray-600 mt-1">Ready to Process</div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <TruckIcon className="w-8 h-8 text-purple-600" />
-            <span className="text-2xl font-bold text-purple-900">{inTransit}</span>
+            <TruckIcon className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{inTransit}</span>
           </div>
-          <div className="text-sm font-medium text-purple-700">In Transit</div>
-          <div className="text-xs text-purple-600 mt-1">On the Move</div>
+          <div className="text-sm font-medium text-gray-600">In Transit</div>
+          <div className="text-xs text-gray-600 mt-1">On the Move</div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow p-3">
+      <div className="bg-white rounded-lg p-3">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           <div className="relative">
-            <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search transfers..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
 
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Status</option>
             <option value="pending-approval">Pending Approval</option>
@@ -309,29 +289,29 @@ export default function PendingTransfersPage() {
       </div>
 
       {/* Pending Transfers Table */}
-      <div className="bg-white rounded-lg shadow overflow-hidden">
+      <div className="bg-white rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid search={false} emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Transfer #</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">From → To</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Requested By</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Items</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Priority</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Approver</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                <th>Transfer #</th>
+                <th>From → To</th>
+                <th>Requested By</th>
+                <th>Date</th>
+                <th>Items</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Approver</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredTransfers.map((transfer) => (
-                <tr key={transfer.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                <tr key={transfer.id}>
+                  <td className="font-medium text-gray-900">
                     {transfer.transferNumber}
                   </td>
-                  <td className="px-3 py-2 text-sm text-gray-900">
+                  <td className="text-gray-900">
                     <div className="flex items-center space-x-2">
                       <div>
                         <div className="font-medium">{transfer.fromWarehouse}</div>
@@ -340,40 +320,40 @@ export default function PendingTransfersPage() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                  <td className="text-gray-900">
                     <div className="flex items-center space-x-2">
                       <User className="w-4 h-4 text-gray-400" />
                       <span>{transfer.requestedBy}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">
+                  <td className="text-gray-600">
                     <div className="flex items-center space-x-1">
                       <Calendar className="w-4 h-4 text-gray-400" />
                       <span>{transfer.requestDate}</span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                  <td className="text-gray-900">
                     <div className="flex items-center space-x-2">
                       <Package className="w-4 h-4 text-gray-400" />
                       <span>{transfer.itemCount} items</span>
                     </div>
                     <div className="text-xs text-gray-500">{transfer.totalQuantity} units</div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getPriorityColor(transfer.priority)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getPriorityColor(transfer.priority)}`}>
                       <span className="capitalize">{transfer.priority}</span>
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium border flex items-center space-x-1 w-fit ${getStatusColor(transfer.status)}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border flex items-center space-x-1 w-fit ${getStatusColor(transfer.status)}`}>
                       {getStatusIcon(transfer.status)}
                       <span className="capitalize">{(transfer.status ?? '').replace('-', ' ')}</span>
                     </span>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">
+                  <td className="text-gray-600">
                     {transfer.approver}
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm">
+                  <td>
                     <div className="flex items-center space-x-2">
                       <button
                         type="button"
@@ -385,26 +365,28 @@ export default function PendingTransfersPage() {
                       </button>
                       {transfer.status === 'pending-approval' && (
                         <>
-                          <button
+                          <Button
+                            variant="outline"
+                            size="sm"
                             type="button"
                             onClick={() => handleApprove(transfer)}
                             disabled={actionId === transfer.id}
-                            className="inline-flex items-center gap-1.5 px-3 py-2 border border-green-300 rounded-lg hover:bg-green-50 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
                           >
-                            <CheckCircle className="w-4 h-4 text-green-600" />
+                            <CheckCircle />
                             <span className="text-green-600">
                               {actionId === transfer.id ? 'Approving…' : 'Approve'}
                             </span>
-                          </button>
-                          <button
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
                             type="button"
                             onClick={() => openReject(transfer)}
                             disabled={actionId === transfer.id}
-                            className="inline-flex items-center gap-1.5 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
                           >
-                            <XCircle className="w-4 h-4 text-red-600" />
+                            <XCircle />
                             <span className="text-red-600">Reject</span>
-                          </button>
+                          </Button>
                         </>
                       )}
                     </div>
@@ -412,12 +394,12 @@ export default function PendingTransfersPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         {!isLoading && !loadError && filteredTransfers.length === 0 && (
-          <div className="text-center py-12">
-            <Clock className="w-12 h-12 text-gray-400 mb-2 mx-auto" />
+          <div className="text-center py-6">
+            <Clock className="w-5 h-5 text-gray-400 mb-2 mx-auto" />
             <p className="text-gray-500">No pending transfers found matching your filters</p>
           </div>
         )}
@@ -425,13 +407,13 @@ export default function PendingTransfersPage() {
 
       {/* Reject Transfer Modal */}
       {rejectTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-lg bg-white shadow-xl">
-            <div className="flex items-center gap-2 border-b border-gray-200 px-5 py-4">
-              <XCircle className="h-5 w-5 text-red-600" />
-              <h2 className="text-lg font-semibold text-gray-900">Reject Transfer</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+          <div className="w-full max-w-md rounded-lg bg-white">
+            <div className="flex items-center gap-2 border-b border-gray-200 px-3 py-3">
+              <XCircle className="h-4 w-4 text-red-600" />
+              <h2 className="text-base font-semibold text-gray-900">Reject Transfer</h2>
             </div>
-            <div className="space-y-3 px-5 py-4">
+            <div className="space-y-3 px-3 py-3">
               <p className="text-sm text-gray-600">
                 Rejecting transfer{' '}
                 <span className="font-medium text-gray-900">{rejectTarget.transferNumber}</span>{' '}
@@ -446,7 +428,7 @@ export default function PendingTransfersPage() {
                   onChange={(e) => setRejectReason(e.target.value)}
                   rows={3}
                   placeholder="Optional — e.g. insufficient stock at source warehouse"
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-red-400 focus:outline-none focus:ring-1 focus:ring-red-400"
+                  className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               {actionError && (
@@ -456,27 +438,27 @@ export default function PendingTransfersPage() {
                 </div>
               )}
             </div>
-            <div className="flex items-center justify-end gap-2 border-t border-gray-200 px-5 py-4">
-              <button
+            <div className="flex items-center justify-end gap-2 border-t border-gray-200 px-3 py-3">
+              <Button
+                variant="outline"
                 type="button"
                 onClick={() => {
                   setRejectTarget(null);
                   setRejectReason('');
                 }}
                 disabled={rejectSubmitting}
-                className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="destructive"
                 type="button"
                 onClick={submitReject}
                 disabled={rejectSubmitting}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <XCircle className="h-4 w-4" />
+                <XCircle />
                 {rejectSubmitting ? 'Rejecting…' : 'Reject Transfer'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

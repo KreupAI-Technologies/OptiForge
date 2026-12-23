@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { Component, ReactNode } from 'react';
 import { Loader2, AlertCircle, RefreshCw, ChevronDown, ChevronUp } from 'lucide-react';
 
@@ -86,7 +87,7 @@ export class AsyncErrorBoundary extends Component<Props, State> {
       return (
         <div className="flex items-center justify-center min-h-[400px]">
           <div className="text-center">
-            <Loader2 className="w-12 h-12 text-blue-500 animate-spin mb-2" />
+            <Loader2 className="w-5 h-5 text-blue-500 animate-spin mb-2" />
             <p className="text-gray-600">Loading...</p>
           </div>
         </div>
@@ -100,24 +101,24 @@ export class AsyncErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-8 my-4">
+        <div className="bg-white border border-gray-200 rounded-lg p-3 my-3">
           <div className="max-w-2xl">
-            <div className="bg-white rounded-xl shadow-lg p-8 text-center">
+            <div className="bg-white rounded-lg p-3 text-center">
               {/* Error Icon */}
-              <div className="mb-3 relative">
+              <div className="mb-2 relative">
                 <div className="inline-block relative">
                   <div className="absolute inset-0 flex items-center justify-center">
                     <div className="w-20 h-20 bg-blue-100 rounded-full animate-ping opacity-20"></div>
                   </div>
                   <div className="relative z-10 flex items-center justify-center">
-                    <AlertCircle className="w-16 h-16 text-blue-600" />
+                    <AlertCircle className="w-5 h-5 text-blue-600" />
                   </div>
                 </div>
               </div>
 
               {/* Error Message */}
-              <div className="mb-3">
-                <h3 className="text-2xl font-bold text-gray-900 mb-2">
+              <div className="mb-2">
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">
                   Async Operation Failed
                 </h3>
                 <p className="text-gray-600 mb-1">
@@ -129,16 +130,16 @@ export class AsyncErrorBoundary extends Component<Props, State> {
               </div>
 
               {/* Retry Button */}
-              <button
+              <Button
                 onClick={this.handleRetry}
-                className="inline-flex items-center justify-center px-3 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold rounded-lg hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 mb-3"
+                className="mb-3"
               >
-                <RefreshCw className="w-5 h-5 mr-2" />
+                <RefreshCw />
                 Retry Operation
-              </button>
+              </Button>
 
               {/* Error Details Toggle */}
-              <div className="border-t border-gray-200 pt-6">
+              <div className="border-t border-gray-200 pt-3">
                 <button
                   onClick={this.toggleDetails}
                   className="inline-flex items-center text-sm text-gray-500 hover:text-gray-700 transition-colors"
@@ -153,8 +154,8 @@ export class AsyncErrorBoundary extends Component<Props, State> {
                 </button>
 
                 {showDetails && (
-                  <div className="mt-4 bg-gray-50 rounded-lg p-3 text-left border border-gray-200 animate-fadeIn">
-                    <h4 className="text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                  <div className="mt-3 bg-gray-50 rounded-lg p-3 text-left border border-gray-200 animate-fadeIn">
+                    <h4 className="text-sm font-semibold text-gray-700 mb-2 flex items-center">
                       <AlertCircle className="w-4 h-4 mr-2 text-blue-600" />
                       Async Exception Details
                     </h4>
@@ -178,19 +179,21 @@ export class AsyncErrorBoundary extends Component<Props, State> {
                       {error?.stack && (
                         <div className="flex flex-col">
                           <span className="text-gray-500 mb-2">Stack Trace:</span>
-                          <pre className="text-gray-800 bg-gray-100 p-3 rounded overflow-x-auto text-[10px] leading-relaxed max-h-32 overflow-y-auto">
+                          <pre className="text-gray-800 bg-gray-100 p-3 rounded overflow-x-auto text-xs leading-relaxed max-h-32 overflow-y-auto">
                             {error.stack}
                           </pre>
                         </div>
                       )}
                     </div>
 
-                    <button
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={this.copyErrorDetails}
-                      className="mt-4 w-full px-4 py-2 bg-blue-100 hover:bg-blue-200 text-blue-700 text-xs font-medium rounded transition-colors"
+                      className="mt-3 w-full"
                     >
                       Copy Exception Details
-                    </button>
+                    </Button>
                   </div>
                 )}
               </div>

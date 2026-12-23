@@ -1,23 +1,22 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { EmptyState } from '@/components/ui/EmptyState';
 import {
- FolderKanban,
- Plus,
- Edit,
- Trash2,
- Settings,
- ChevronRight,
- DollarSign,
- Clock,
- Users,
- FileText,
- CheckCircle,
- Tag,
- Copy,
- Eye,
+  FolderKanban,
+  Plus,
+  Edit,
+  Trash2,
+  Settings,
+  ChevronRight,
+  DollarSign,
+  Clock,
+  FileText,
+  Tag,
+  Copy,
+  Eye,
 } from 'lucide-react';
 import {
  CreateProjectTypeModal,
@@ -287,79 +286,78 @@ export default function ProjectTypesPage() {
  };
 
  return (
-  <div className="p-6">
+  <div className="p-3">
    {/* Header */}
-   <div className="mb-3">
+   <div className="mb-2">
     <div className="flex items-center justify-between mb-2">
      <div>
-      <h1 className="text-3xl font-bold text-gray-900">Project Types & Categories</h1>
+      <h1 className="text-xl font-semibold text-gray-900">Project Types & Categories</h1>
       <p className="text-gray-600 mt-1">Define and manage project types with custom workflows and fields</p>
      </div>
-     <button
+     <Button
       onClick={() => activeTab === 'types' ? setShowCreateTypeModal(true) : setShowCreateCategoryModal(true)}
-      className="flex items-center gap-2 px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700"
      >
-      <Plus className="w-4 h-4" />
+      <Plus />
       {activeTab === 'types' ? 'Create Project Type' : 'Create Category'}
-     </button>
+     </Button>
     </div>
 
     {/* Quick Stats */}
-    <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-     <div className="bg-white p-3 rounded-lg shadow-sm border border-gray-200">
+    <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+     <div className="bg-white p-3 rounded-lg border border-gray-200">
       <div className="flex items-center justify-between">
        <div>
         <p className="text-sm text-gray-600">Project Types</p>
-        <p className="text-2xl font-bold text-gray-900 mt-1">{projectTypes.length}</p>
+        <p className="text-xl font-semibold text-gray-900 mt-1">{projectTypes.length}</p>
         <p className="text-xs text-green-600 mt-1">{projectTypes.filter(t => t.isActive).length} active</p>
        </div>
-       <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-        <FolderKanban className="w-6 h-6 text-blue-600" />
+       <div className="flex-shrink-0 text-gray-400">
+        <FolderKanban className="h-4 w-4" />
        </div>
       </div>
      </div>
 
-     <div className="bg-white p-3 rounded-lg shadow-sm border border-gray-200">
+     <div className="bg-white p-3 rounded-lg border border-gray-200">
       <div className="flex items-center justify-between">
        <div>
         <p className="text-sm text-gray-600">Categories</p>
-        <p className="text-2xl font-bold text-gray-900 mt-1">{categories.length}</p>
+        <p className="text-xl font-semibold text-gray-900 mt-1">{categories.length}</p>
         <p className="text-xs text-green-600 mt-1">{categories.filter(c => c.isActive).length} active</p>
        </div>
-       <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-        <Tag className="w-6 h-6 text-purple-600" />
+       <div className="flex-shrink-0 text-gray-400">
+        <Tag className="h-4 w-4" />
        </div>
       </div>
      </div>
 
-     <div className="bg-white p-3 rounded-lg shadow-sm border border-gray-200">
+     <div className="bg-white p-3 rounded-lg border border-gray-200">
       <div className="flex items-center justify-between">
        <div>
         <p className="text-sm text-gray-600">Total Projects</p>
-        <p className="text-2xl font-bold text-gray-900 mt-1">
+        <p className="text-xl font-semibold text-gray-900 mt-1">
          {projectTypes.reduce((sum, t) => sum + (Number(t.projectCount) || 0), 0)}
         </p>
         <p className="text-xs text-blue-600 mt-1">
          {projectTypes.reduce((sum, t) => sum + (Number(t.activeProjects) || 0), 0)} active
         </p>
        </div>
-       <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-        <FileText className="w-6 h-6 text-green-600" />
+       <div className="flex-shrink-0 text-gray-400">
+        <FileText className="h-4 w-4" />
        </div>
       </div>
      </div>
 
-     <div className="bg-white p-3 rounded-lg shadow-sm border border-gray-200">
+     <div className="bg-white p-3 rounded-lg border border-gray-200">
       <div className="flex items-center justify-between">
        <div>
         <p className="text-sm text-gray-600">Total Revenue</p>
-        <p className="text-2xl font-bold text-gray-900 mt-1">
+        <p className="text-xl font-semibold text-gray-900 mt-1">
          ₹{(projectTypes.reduce((sum, t) => sum + (Number(t.totalRevenue) || 0), 0) / 10000000).toFixed(0)}Cr
         </p>
         <p className="text-xs text-green-600 mt-1">All time</p>
        </div>
-       <div className="w-12 h-12 bg-cyan-100 rounded-lg flex items-center justify-center">
-        <DollarSign className="w-6 h-6 text-cyan-600" />
+       <div className="flex-shrink-0 text-gray-400">
+        <DollarSign className="h-4 w-4" />
        </div>
       </div>
      </div>
@@ -367,7 +365,7 @@ export default function ProjectTypesPage() {
    </div>
 
    {/* Tabs */}
-   <div className="flex border-b border-gray-200 mb-3">
+   <div className="flex border-b border-gray-200 mb-2">
     <button
      onClick={() => setActiveTab('types')}
      className={`px-3 py-2 font-medium ${
@@ -391,7 +389,7 @@ export default function ProjectTypesPage() {
    </div>
 
    {/* Filters */}
-   <div className="bg-white p-3 rounded-lg shadow-sm border border-gray-200 mb-3">
+   <div className="bg-white p-3 rounded-lg border border-gray-200 mb-3">
     <div className="flex flex-col md:flex-row gap-2">
      <div className="flex-1">
       <input
@@ -399,14 +397,14 @@ export default function ProjectTypesPage() {
        placeholder={`Search ${activeTab === 'types' ? 'project types' : 'categories'}...`}
        value={searchTerm}
        onChange={(e) => setSearchTerm(e.target.value)}
-       className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
+       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       />
      </div>
      {activeTab === 'types' && (
       <select
        value={categoryFilter}
        onChange={(e) => setCategoryFilter(e.target.value)}
-       className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
+       className="h-8 rounded border border-gray-300 px-2 text-sm"
       >
        <option value="all">All Categories</option>
        <option value="Manufacturing">Manufacturing</option>
@@ -429,16 +427,16 @@ export default function ProjectTypesPage() {
     />
    )}
    {activeTab === 'types' && (filteredTypes.length > 0 || loadingTypes) && (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
      {filteredTypes.map((type) => (
-      <div key={type.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 hover:shadow-md transition-shadow">
+      <div key={type.id} className="bg-white rounded-lg border border-gray-200 p-3">
        <div className="flex items-start justify-between mb-2">
         <div className="flex-1">
          <div className="flex items-center gap-2 mb-2">
-          <h3 className="text-lg font-semibold text-gray-900">{type.typeName}</h3>
+          <h3 className="text-sm font-semibold text-gray-900">{type.typeName}</h3>
           <span className="text-xs font-mono text-gray-500">{type.typeCode}</span>
          </div>
-         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getCategoryColor(type.category)}`}>
+         <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getCategoryColor(type.category)}`}>
           {type.category}
          </span>
         </div>
@@ -468,20 +466,20 @@ export default function ProjectTypesPage() {
 
        <div className="grid grid-cols-3 gap-2 mb-2">
         <div className="text-center">
-         <p className="text-lg font-bold text-gray-900">{type.projectCount}</p>
+         <p className="text-base font-semibold text-gray-900">{type.projectCount}</p>
          <p className="text-xs text-gray-600">Total Projects</p>
         </div>
         <div className="text-center">
-         <p className="text-lg font-bold text-blue-600">{type.activeProjects}</p>
+         <p className="text-base font-semibold text-blue-600">{type.activeProjects}</p>
          <p className="text-xs text-gray-600">Active</p>
         </div>
         <div className="text-center">
-         <p className="text-lg font-bold text-green-600">{type.avgSuccessRate}%</p>
+         <p className="text-base font-semibold text-green-600">{type.avgSuccessRate}%</p>
          <p className="text-xs text-gray-600">Success Rate</p>
         </div>
        </div>
 
-       <div className="border-t border-gray-200 pt-4 mb-2">
+       <div className="border-t border-gray-200 pt-3 mb-2">
         <div className="flex items-center justify-between text-sm mb-2">
          <span className="text-gray-600">Total Revenue:</span>
          <span className="font-medium text-gray-900">₹{(Number(type.totalRevenue ?? 0) / 10000000).toFixed(1)}Cr</span>
@@ -494,41 +492,42 @@ export default function ProjectTypesPage() {
 
        {/* Action Buttons */}
        <div className="flex flex-wrap gap-2">
-        <button
+        <Button
+         variant="outline"
          onClick={() => handleViewDetails(type)}
-         className="flex-1 min-w-[120px] inline-flex items-center justify-center gap-2 px-3 py-2 border border-cyan-600 text-cyan-600 rounded-lg hover:bg-cyan-50 text-sm"
+         className="flex-1 min-w-[120px]"
         >
-         <Eye className="w-4 h-4" />
+         <Eye />
          View Details
-        </button>
-        <button
+        </Button>
+        <Button
+         variant="ghost"
          onClick={() => handleEditType(type)}
-         className="inline-flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
          title="Edit"
         >
-         <Edit className="w-4 h-4 text-gray-600" />
-        </button>
-        <button
+         <Edit />
+        </Button>
+        <Button
+         variant="ghost"
          onClick={() => handleDuplicateType(type)}
-         className="inline-flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
          title="Duplicate"
         >
-         <Copy className="w-4 h-4 text-gray-600" />
-        </button>
-        <button
+         <Copy />
+        </Button>
+        <Button
+         variant="ghost"
          onClick={() => handleManageFields(type)}
-         className="inline-flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
          title="Manage Fields"
         >
-         <Settings className="w-4 h-4 text-gray-600" />
-        </button>
-        <button
+         <Settings />
+        </Button>
+        <Button
+         variant="ghost"
          onClick={() => handleDeleteType(type)}
-         className="inline-flex items-center gap-2 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-sm"
          title="Delete"
         >
-         <Trash2 className="w-4 h-4 text-red-600" />
-        </button>
+         <Trash2 />
+        </Button>
        </div>
       </div>
      ))}
@@ -544,26 +543,26 @@ export default function ProjectTypesPage() {
     />
    )}
    {activeTab === 'categories' && filteredCategories.length > 0 && (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
      {filteredCategories.map((category) => (
       <div
        key={category.id}
-       className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 hover:shadow-md transition-shadow"
+       className="bg-white rounded-lg border border-gray-200 p-3"
        style={{ borderTopColor: category.color, borderTopWidth: '4px' }}
       >
        <div className="flex items-start justify-between mb-2">
         <div className="flex-1">
-         <h3 className="text-lg font-semibold text-gray-900 mb-1">{category.categoryName}</h3>
+         <h3 className="text-sm font-semibold text-gray-900 mb-1">{category.categoryName}</h3>
          <span className="text-xs font-mono text-gray-500">{category.categoryCode}</span>
         </div>
         <div className="flex gap-2">
-         <button
+         <Button
+          variant="outline"
           onClick={() => handleEditCategory(category)}
-          className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
          >
-          <Edit className="w-4 h-4 text-gray-600" />
+          <Edit />
           <span className="text-gray-700">Edit</span>
-         </button>
+         </Button>
         </div>
        </div>
 

@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { costEstimateService, CostEstimate } from '@/services/estimation-cost-estimate.service'
@@ -10,10 +11,8 @@ import {
   CheckCircle,
   Clock,
   DollarSign,
-  AlertCircle,
-  Users,
   ArrowUpRight,
-  BarChart3
+  BarChart3,
 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 
@@ -191,90 +190,90 @@ export default function EstimationDashboard() {
   }
 
   return (
-    <div className="w-full min-h-screen bg-gradient-to-br from-slate-50 via-teal-50 to-cyan-50 px-3 py-2">
-      <div className="w-full space-y-3">
+    <div className="p-3">
+      <div className="w-full space-y-2">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Estimation & Costing</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Estimation & Costing</h1>
             <p className="text-gray-600 mt-1">Project estimation, cost calculation, and quotation management</p>
           </div>
-          <button onClick={() => router.push('/estimation/costing/add')} className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-teal-600 to-cyan-600 text-white rounded-lg hover:from-teal-700 hover:to-cyan-700 transition-all shadow-md">
-            <Calculator className="h-5 w-5" />
+          <Button onClick={() => router.push('/estimation/costing/add')}>
+            <Calculator />
             New Estimate
-          </button>
+          </Button>
         </div>
 
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200 shadow-sm">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-blue-600">Pending Estimates</p>
-                <p className="text-2xl font-bold text-blue-900 mt-1">{stats.pendingEstimates}</p>
-                <p className="text-xs text-blue-700 mt-1">{stats.totalEstimates} total</p>
+                <p className="text-sm font-medium text-gray-600">Pending Estimates</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.pendingEstimates}</p>
+                <p className="text-xs text-gray-600 mt-1">{stats.totalEstimates} total</p>
               </div>
-              <Clock className="h-10 w-10 text-blue-600" />
+              <Clock className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-5 border border-green-200 shadow-sm">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-green-600">Total Est. Value</p>
-                <p className="text-2xl font-bold text-green-900 mt-1">₹{((Number(stats.totalEstimatedValue) || 0) / 10000000).toFixed(1)}Cr</p>
-                <p className="text-xs text-green-700 mt-1">Pipeline value</p>
+                <p className="text-sm font-medium text-gray-600">Total Est. Value</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(stats.totalEstimatedValue) || 0) / 10000000).toFixed(1)}Cr</p>
+                <p className="text-xs text-gray-600 mt-1">Pipeline value</p>
               </div>
-              <DollarSign className="h-10 w-10 text-green-600" />
+              <DollarSign className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-5 border border-purple-200 shadow-sm">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-purple-600">Conversion Rate</p>
-                <p className="text-2xl font-bold text-purple-900 mt-1">{stats.conversionRate}%</p>
-                <p className="text-xs text-purple-700 mt-1">{stats.convertedToOrders} converted</p>
+                <p className="text-sm font-medium text-gray-600">Conversion Rate</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.conversionRate}%</p>
+                <p className="text-xs text-gray-600 mt-1">{stats.convertedToOrders} converted</p>
               </div>
-              <TrendingUp className="h-10 w-10 text-purple-600" />
+              <TrendingUp className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-5 border border-orange-200 shadow-sm">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-orange-600">Win Rate</p>
-                <p className="text-2xl font-bold text-orange-900 mt-1">{stats.winRate}%</p>
-                <p className="text-xs text-orange-700 mt-1">Approved estimates</p>
+                <p className="text-sm font-medium text-gray-600">Win Rate</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.winRate}%</p>
+                <p className="text-xs text-gray-600 mt-1">Approved estimates</p>
               </div>
-              <CheckCircle className="h-10 w-10 text-orange-600" />
+              <CheckCircle className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>
 
         {/* Main Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
           {/* Recent Estimates */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-            <div className="p-6 border-b border-gray-200">
+          <div className="bg-white rounded-lg border border-gray-200">
+            <div className="p-3 border-b border-gray-200">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-gray-900">Recent Estimates</h2>
+                <h2 className="text-base font-semibold text-gray-900">Recent Estimates</h2>
                 <button onClick={() => router.push('/estimation/costing')} className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1">
                   View All
                   <ArrowUpRight className="h-4 w-4" />
                 </button>
               </div>
             </div>
-            <div className="p-6">
+            <div className="p-3">
               <div className="space-y-2">
                 {recentEstimates.map((estimate) => (
-                  <div key={estimate.id} className="p-4 rounded-lg border border-gray-200 hover:shadow-md transition-shadow">
-                    <div className="flex items-start justify-between mb-3">
+                  <div key={estimate.id} className="p-3 rounded-lg border border-gray-200">
+                    <div className="flex items-start justify-between mb-2">
                       <div>
                         <p className="font-semibold text-gray-900">{estimate.id}</p>
                         <p className="text-sm text-gray-600 mt-1">{estimate.customer}</p>
                       </div>
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(estimate.status)}`}>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(estimate.status)}`}>
                         {(estimate.status ?? '').replace('_', ' ').toUpperCase()}
                       </span>
                     </div>
@@ -301,22 +300,22 @@ export default function EstimationDashboard() {
           </div>
 
           {/* Recent Activities */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-            <div className="p-6 border-b border-gray-200">
+          <div className="bg-white rounded-lg border border-gray-200">
+            <div className="p-3 border-b border-gray-200">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-gray-900">Recent Activities</h2>
+                <h2 className="text-base font-semibold text-gray-900">Recent Activities</h2>
                 <button onClick={() => router.push('/estimation/costing')} className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1">
                   View All
                   <ArrowUpRight className="h-4 w-4" />
                 </button>
               </div>
             </div>
-            <div className="p-6">
+            <div className="p-3">
               <div className="space-y-2">
                 {recentActivities.map((activity) => (
                   <div key={activity.id} className="flex items-start gap-3 p-3 rounded-lg hover:bg-gray-50 transition-colors">
-                    <div className="p-2 bg-blue-100 rounded-full">
-                      <FileText className="h-4 w-4 text-blue-600" />
+                    <div className="flex-shrink-0 text-gray-400">
+                      <FileText className="h-4 w-4" />
                     </div>
                     <div className="flex-1">
                       <p className="text-sm font-medium text-gray-900">{activity.action}</p>
@@ -327,7 +326,7 @@ export default function EstimationDashboard() {
                         <span className="text-xs text-gray-500">{activity.timestamp}</span>
                       </div>
                     </div>
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(activity.status)}`}>
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(activity.status)}`}>
                       {(activity.status ?? '').replace('_', ' ').toUpperCase()}
                     </span>
                   </div>
@@ -339,41 +338,41 @@ export default function EstimationDashboard() {
 
         {/* Additional Stats */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-          <div className="bg-white rounded-lg p-5 border border-gray-200 shadow-sm">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Avg Estimate Value</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">₹{((Number(stats.avgEstimateValue) || 0) / 100000).toFixed(1)}L</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(stats.avgEstimateValue) || 0) / 100000).toFixed(1)}L</p>
                 <p className="text-xs text-green-600 mt-1">+12% from last month</p>
               </div>
-              <div className="p-3 bg-green-100 rounded-full">
-                <BarChart3 className="h-6 w-6 text-green-600" />
+              <div className="flex-shrink-0 text-gray-400">
+                <BarChart3 className="h-4 w-4" />
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg p-5 border border-gray-200 shadow-sm">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Avg Processing Time</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">{stats.avgProcessingTime} days</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.avgProcessingTime} days</p>
                 <p className="text-xs text-green-600 mt-1">-0.5 days improvement</p>
               </div>
-              <div className="p-3 bg-blue-100 rounded-full">
-                <Clock className="h-6 w-6 text-blue-600" />
+              <div className="flex-shrink-0 text-gray-400">
+                <Clock className="h-4 w-4" />
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg p-5 border border-gray-200 shadow-sm">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">This Month</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">{stats.estimatesThisMonth}</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.estimatesThisMonth}</p>
                 <p className="text-xs text-green-600 mt-1">+18% from last month</p>
               </div>
-              <div className="p-3 bg-purple-100 rounded-full">
-                <TrendingUp className="h-6 w-6 text-purple-600" />
+              <div className="flex-shrink-0 text-gray-400">
+                <TrendingUp className="h-4 w-4" />
               </div>
             </div>
           </div>

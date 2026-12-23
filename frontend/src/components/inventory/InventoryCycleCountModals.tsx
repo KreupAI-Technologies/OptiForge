@@ -1,7 +1,9 @@
 "use client"
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react'
-import { X, Plus, Trash2, Calendar, ClipboardList, CheckCircle, AlertCircle, Play, Pause, FileText, Download, TrendingUp } from 'lucide-react'
+import { X, Plus, Calendar, ClipboardList, CheckCircle, AlertCircle, Play, FileText, Download, TrendingUp } from 'lucide-react'
 import { inventoryService } from '@/services/InventoryService'
 import { exportToCsv } from '@/lib/export'
 import { WarehouseOptions } from '@/components/ui/MasterOptions'
@@ -165,20 +167,20 @@ export const CreateScheduleModal: React.FC<CreateScheduleModalProps> = ({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-green-500 to-emerald-500 text-white px-3 py-2 flex justify-between items-center">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Calendar className="w-6 h-6" />
+            <Calendar className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Create Cycle Count Schedule</h2>
+              <h2 className="text-base font-semibold">Create Cycle Count Schedule</h2>
               <p className="text-sm opacity-90">Automate regular inventory counting</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
@@ -193,7 +195,7 @@ export const CreateScheduleModal: React.FC<CreateScheduleModalProps> = ({
                 type="text"
                 value={formData.scheduleName}
                 onChange={(e) => setFormData({ ...formData, scheduleName: e.target.value })}
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
+                className={`w-full px-3 py-2 border rounded-lg ${
                   errors.scheduleName ? 'border-red-500' : 'border-gray-300'
                 }`}
                 placeholder="e.g., Weekly A-Class Count"
@@ -208,7 +210,7 @@ export const CreateScheduleModal: React.FC<CreateScheduleModalProps> = ({
               <select
                 value={formData.warehouse}
                 onChange={(e) => setFormData({ ...formData, warehouse: e.target.value })}
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
+                className={`w-full px-3 py-2 border rounded-lg ${
                   errors.warehouse ? 'border-red-500' : 'border-gray-300'
                 }`}
               >
@@ -225,7 +227,7 @@ export const CreateScheduleModal: React.FC<CreateScheduleModalProps> = ({
               <select
                 value={formData.assignedTo}
                 onChange={(e) => setFormData({ ...formData, assignedTo: e.target.value })}
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
+                className={`w-full px-3 py-2 border rounded-lg ${
                   errors.assignedTo ? 'border-red-500' : 'border-gray-300'
                 }`}
               >
@@ -244,7 +246,7 @@ export const CreateScheduleModal: React.FC<CreateScheduleModalProps> = ({
               <select
                 value={formData.countType}
                 onChange={(e) => setFormData({ ...formData, countType: e.target.value as any })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="abc-class">ABC Class Analysis</option>
                 <option value="location">Location-based</option>
@@ -260,7 +262,7 @@ export const CreateScheduleModal: React.FC<CreateScheduleModalProps> = ({
               <select
                 value={formData.frequency}
                 onChange={(e) => setFormData({ ...formData, frequency: e.target.value as any })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="daily">Daily</option>
                 <option value="weekly">Weekly</option>
@@ -277,7 +279,7 @@ export const CreateScheduleModal: React.FC<CreateScheduleModalProps> = ({
                 type="date"
                 value={formData.startDate}
                 onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
@@ -291,7 +293,7 @@ export const CreateScheduleModal: React.FC<CreateScheduleModalProps> = ({
               <select
                 value={selectedZone}
                 onChange={(e) => setSelectedZone(e.target.value)}
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select Zone</option>
                 <option value="Zone-A">Zone A</option>
@@ -299,20 +301,19 @@ export const CreateScheduleModal: React.FC<CreateScheduleModalProps> = ({
                 <option value="Zone-C">Zone C</option>
                 <option value="Zone-D">Zone D</option>
               </select>
-              <button
+              <Button
                 type="button"
                 onClick={addZone}
-                className="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition-colors flex items-center gap-2"
               >
-                <Plus className="w-4 h-4" />
+                <Plus />
                 Add
-              </button>
+              </Button>
             </div>
             <div className="flex flex-wrap gap-2">
               {(formData.zones ?? []).map((zone) => (
                 <span
                   key={zone}
-                  className="inline-flex items-center gap-2 bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm"
+                  className="inline-flex items-center gap-2 bg-green-100 text-green-700 px-1.5 py-0.5 rounded text-xs"
                 >
                   {zone}
                   <button
@@ -337,7 +338,7 @@ export const CreateScheduleModal: React.FC<CreateScheduleModalProps> = ({
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select Category</option>
                 <option value="Raw Materials">Raw Materials</option>
@@ -345,20 +346,19 @@ export const CreateScheduleModal: React.FC<CreateScheduleModalProps> = ({
                 <option value="Finished Goods">Finished Goods</option>
                 <option value="Spare Parts">Spare Parts</option>
               </select>
-              <button
+              <Button
                 type="button"
                 onClick={addCategory}
-                className="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition-colors flex items-center gap-2"
               >
-                <Plus className="w-4 h-4" />
+                <Plus />
                 Add
-              </button>
+              </Button>
             </div>
             <div className="flex flex-wrap gap-2">
               {(formData.itemCategories ?? []).map((category) => (
                 <span
                   key={category}
-                  className="inline-flex items-center gap-2 bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm"
+                  className="inline-flex items-center gap-2 bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded text-xs"
                 >
                   {category}
                   <button
@@ -376,7 +376,7 @@ export const CreateScheduleModal: React.FC<CreateScheduleModalProps> = ({
           {/* Info Box */}
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
             <div className="flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+              <AlertCircle className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
               <div>
                 <p className="text-sm font-medium text-blue-900 mb-1">Schedule Information</p>
                 <p className="text-sm text-blue-700">
@@ -390,19 +390,18 @@ export const CreateScheduleModal: React.FC<CreateScheduleModalProps> = ({
 
         {/* Footer */}
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-end gap-3">
-          <button
+          <Button
+            variant="outline"
             type="button"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="bg-gradient-to-r from-green-500 to-emerald-500 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all"
           >
             Create Schedule
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -511,20 +510,20 @@ export const StartSessionModal: React.FC<StartSessionModalProps> = ({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-500 to-indigo-500 text-white px-3 py-2 flex justify-between items-center">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <Play className="w-6 h-6" />
+            <Play className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Start Cycle Count Session</h2>
+              <h2 className="text-base font-semibold">Start Cycle Count Session</h2>
               <p className="text-sm opacity-90">{formData.sessionId}</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
@@ -539,7 +538,7 @@ export const StartSessionModal: React.FC<StartSessionModalProps> = ({
                 type="text"
                 value={formData.sessionName}
                 onChange={(e) => setFormData({ ...formData, sessionName: e.target.value })}
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                className={`w-full px-3 py-2 border rounded-lg ${
                   errors.sessionName ? 'border-red-500' : 'border-gray-300'
                 }`}
                 placeholder="e.g., Zone A Count - Jan 2025"
@@ -554,7 +553,7 @@ export const StartSessionModal: React.FC<StartSessionModalProps> = ({
               <select
                 value={formData.warehouse}
                 onChange={(e) => setFormData({ ...formData, warehouse: e.target.value })}
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                className={`w-full px-3 py-2 border rounded-lg ${
                   errors.warehouse ? 'border-red-500' : 'border-gray-300'
                 }`}
               >
@@ -572,7 +571,7 @@ export const StartSessionModal: React.FC<StartSessionModalProps> = ({
                 type="date"
                 value={formData.countDate}
                 onChange={(e) => setFormData({ ...formData, countDate: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
 
@@ -583,7 +582,7 @@ export const StartSessionModal: React.FC<StartSessionModalProps> = ({
               <select
                 value={formData.assignedTo}
                 onChange={(e) => setFormData({ ...formData, assignedTo: e.target.value })}
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                className={`w-full px-3 py-2 border rounded-lg ${
                   errors.assignedTo ? 'border-red-500' : 'border-gray-300'
                 }`}
               >
@@ -604,27 +603,26 @@ export const StartSessionModal: React.FC<StartSessionModalProps> = ({
               <select
                 value={selectedZone}
                 onChange={(e) => setSelectedZone(e.target.value)}
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select Zone</option>
                 <option value="Zone-A">Zone A</option>
                 <option value="Zone-B">Zone B</option>
                 <option value="Zone-C">Zone C</option>
               </select>
-              <button
+              <Button
                 type="button"
                 onClick={addZone}
-                className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors flex items-center gap-2"
               >
-                <Plus className="w-4 h-4" />
+                <Plus />
                 Add
-              </button>
+              </Button>
             </div>
             <div className="flex flex-wrap gap-2">
               {(formData.zones ?? []).map((zone) => (
                 <span
                   key={zone}
-                  className="inline-flex items-center gap-2 bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm"
+                  className="inline-flex items-center gap-2 bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded text-xs"
                 >
                   {zone}
                   <button
@@ -641,16 +639,16 @@ export const StartSessionModal: React.FC<StartSessionModalProps> = ({
           </div>
 
           {/* Generate Items */}
-          <div className="mb-3">
-            <button
+          <div className="mb-2">
+            <Button
               type="button"
               onClick={generateItems}
               disabled={(formData.zones ?? []).length === 0 || !formData.warehouse || isGenerating}
-              className="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white px-3 py-2 rounded-lg hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="w-full"
             >
-              <ClipboardList className="w-5 h-5" />
+              <ClipboardList />
               {isGenerating ? 'Generating…' : `Generate Count List (${formData.totalItems} items)`}
-            </button>
+            </Button>
             {generateError ? (
               <p className="text-sm text-red-500 mt-2 text-center">{generateError}</p>
             ) : (
@@ -669,7 +667,7 @@ export const StartSessionModal: React.FC<StartSessionModalProps> = ({
               value={formData.notes}
               onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
               rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="Any special instructions or notes..."
             />
           </div>
@@ -677,19 +675,18 @@ export const StartSessionModal: React.FC<StartSessionModalProps> = ({
 
         {/* Footer */}
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-end gap-3">
-          <button
+          <Button
+            variant="outline"
             type="button"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleSubmit}
-            className="bg-gradient-to-r from-blue-500 to-indigo-500 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all"
           >
             Start Session
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -748,56 +745,56 @@ export const PerformCountModal: React.FC<PerformCountModalProps> = ({
     : 0
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-w-2xl">
         {/* Header */}
-        <div className="bg-gradient-to-r from-cyan-500 to-blue-500 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+        <div className="px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <ClipboardList className="w-6 h-6" />
+            <ClipboardList className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Perform Count</h2>
+              <h2 className="text-base font-semibold">Perform Count</h2>
               <p className="text-sm opacity-90">
                 Item {currentIndex + 1} of {(session.items ?? []).length}
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Progress Bar */}
-        <div className="px-6 pt-4">
+        <div className="px-3 pt-3">
           <div className="w-full bg-gray-200 rounded-full h-2">
             <div
-              className="bg-gradient-to-r from-cyan-500 to-blue-500 h-2 rounded-full transition-all"
+              className="bg-primary-600 h-2 rounded-full"
               style={{ width: `${((currentIndex + 1) / (session.items ?? []).length) * 100}%` }}
             ></div>
           </div>
         </div>
 
         {/* Content */}
-        <div className="p-6">
+        <div className="p-3">
           {/* Item Details */}
-          <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 mb-3">
+          <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 mb-2">
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <p className="text-sm text-gray-600">Item Code</p>
-                <p className="text-lg font-bold text-gray-800">{currentItem.itemCode}</p>
+                <p className="text-base font-semibold text-gray-800">{currentItem.itemCode}</p>
               </div>
               <div>
                 <p className="text-sm text-gray-600">Item Name</p>
-                <p className="text-lg font-bold text-gray-800">{currentItem.itemName}</p>
+                <p className="text-base font-semibold text-gray-800">{currentItem.itemName}</p>
               </div>
               <div>
                 <p className="text-sm text-gray-600">Location</p>
-                <p className="text-lg font-semibold text-gray-700">
+                <p className="text-base font-semibold text-gray-700">
                   {currentItem.zone} - {currentItem.bin}
                 </p>
               </div>
               <div>
                 <p className="text-sm text-gray-600">Expected Quantity</p>
-                <p className="text-lg font-bold text-blue-600">{currentItem.expectedQuantity}</p>
+                <p className="text-base font-semibold text-blue-600">{currentItem.expectedQuantity}</p>
               </div>
             </div>
           </div>
@@ -811,7 +808,7 @@ export const PerformCountModal: React.FC<PerformCountModalProps> = ({
               type="number"
               value={countedQuantity}
               onChange={(e) => setCountedQuantity(parseFloat(e.target.value) || 0)}
-              className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent text-2xl font-bold text-center"
+              className="h-8 w-full text-center rounded border border-gray-300 px-2 text-sm"
               placeholder="Enter counted quantity"
               autoFocus
             />
@@ -819,7 +816,7 @@ export const PerformCountModal: React.FC<PerformCountModalProps> = ({
 
           {/* Variance Display */}
           {countedQuantity > 0 && (
-            <div className={`p-4 rounded-lg mb-3 ${
+            <div className={`p-3 rounded-lg mb-2 ${
               Math.abs(variancePercentage) > 5
                 ? 'bg-red-50 border border-red-200'
                 : variance !== 0
@@ -829,7 +826,7 @@ export const PerformCountModal: React.FC<PerformCountModalProps> = ({
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-gray-700">Variance</p>
-                  <p className={`text-2xl font-bold ${
+                  <p className={`text-xl font-semibold ${
                     variance > 0 ? 'text-green-600' : variance < 0 ? 'text-red-600' : 'text-gray-600'
                   }`}>
                     {variance > 0 ? '+' : ''}{variance}
@@ -837,7 +834,7 @@ export const PerformCountModal: React.FC<PerformCountModalProps> = ({
                 </div>
                 <div className="text-right">
                   <p className="text-sm font-medium text-gray-700">Variance %</p>
-                  <p className={`text-2xl font-bold ${
+                  <p className={`text-xl font-semibold ${
                     Math.abs(variancePercentage) > 5 ? 'text-red-600' : 'text-yellow-600'
                   }`}>
                     {variancePercentage > 0 ? '+' : ''}{variancePercentage.toFixed(2)}%
@@ -846,9 +843,9 @@ export const PerformCountModal: React.FC<PerformCountModalProps> = ({
               </div>
               {Math.abs(variancePercentage) > 5 && (
                 <div className="mt-3 flex items-start gap-2">
-                  <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+                  <AlertCircle className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
                   <p className="text-sm text-red-700">
-                    <strong>High variance detected!</strong> Please recount and add notes explaining the discrepancy.
+                    <strong>High variance</strong> Please recount and add notes explaining the discrepancy.
                   </p>
                 </div>
               )}
@@ -864,7 +861,7 @@ export const PerformCountModal: React.FC<PerformCountModalProps> = ({
               value={itemNotes}
               onChange={(e) => setItemNotes(e.target.value)}
               rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
+              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               placeholder="Add notes about this count (required for high variance)..."
             />
           </div>
@@ -872,27 +869,26 @@ export const PerformCountModal: React.FC<PerformCountModalProps> = ({
 
         {/* Footer */}
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-between rounded-b-lg">
-          <button
+          <Button
+            variant="outline"
             onClick={handlePrevious}
             disabled={!hasPrevious}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Previous
-          </button>
+          </Button>
           <div className="flex gap-3">
-            <button
+            <Button
+              variant="outline"
               onClick={onClose}
-              className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
             >
               Save & Exit
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={handleSaveAndNext}
               disabled={countedQuantity === 0 || (Math.abs(variancePercentage) > 5 && !itemNotes)}
-              className="bg-gradient-to-r from-cyan-500 to-blue-500 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {hasNext ? 'Save & Next' : 'Save & Complete'}
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -940,74 +936,74 @@ export const ViewSessionDetailsModal: React.FC<ViewSessionDetailsModalProps> = (
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white px-3 py-2 flex justify-between items-center">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <FileText className="w-6 h-6" />
+            <FileText className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Cycle Count Session Details</h2>
+              <h2 className="text-base font-semibold">Cycle Count Session Details</h2>
               <p className="text-sm opacity-90">{session.sessionId} - {session.sessionName}</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-3">
           {/* Summary Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-3">
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
               <p className="text-sm text-gray-600 mb-1">Status</p>
-              <span className={`inline-block px-3 py-1 rounded-full text-sm font-semibold ${getStatusColor(session.status)}`}>
+              <span className={`inline-block px-1.5 py-0.5 rounded text-xs font-semibold ${getStatusColor(session.status)}`}>
                 {(session.status ?? '').toUpperCase()}
               </span>
             </div>
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-              <p className="text-sm text-blue-600 font-medium">Total Items</p>
-              <p className="text-2xl font-bold text-blue-700">{session.totalItems}</p>
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <p className="text-sm text-gray-600 font-medium">Total Items</p>
+              <p className="text-xl font-semibold text-gray-900">{session.totalItems}</p>
             </div>
-            <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-              <p className="text-sm text-green-600 font-medium">Counted</p>
-              <p className="text-2xl font-bold text-green-700">{session.countedItems}</p>
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <p className="text-sm text-gray-600 font-medium">Counted</p>
+              <p className="text-xl font-semibold text-gray-900">{session.countedItems}</p>
             </div>
-            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-              <p className="text-sm text-yellow-600 font-medium">Discrepancies</p>
-              <p className="text-2xl font-bold text-yellow-700">{session.discrepancies}</p>
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <p className="text-sm text-gray-600 font-medium">Discrepancies</p>
+              <p className="text-xl font-semibold text-gray-900">{session.discrepancies}</p>
             </div>
-            <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
-              <p className="text-sm text-purple-600 font-medium">Progress</p>
-              <p className="text-2xl font-bold text-purple-700">{session.progress}%</p>
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <p className="text-sm text-gray-600 font-medium">Progress</p>
+              <p className="text-xl font-semibold text-gray-900">{session.progress}%</p>
             </div>
           </div>
 
           {/* Session Info */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-3">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
               <p className="text-sm text-gray-600 mb-1">Warehouse</p>
-              <p className="text-lg font-semibold text-gray-800">{session.warehouse}</p>
+              <p className="text-base font-semibold text-gray-800">{session.warehouse}</p>
             </div>
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
               <p className="text-sm text-gray-600 mb-1">Count Date</p>
-              <p className="text-lg font-semibold text-gray-800">{session.countDate}</p>
+              <p className="text-base font-semibold text-gray-800">{session.countDate}</p>
             </div>
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
               <p className="text-sm text-gray-600 mb-1">Assigned To</p>
-              <p className="text-lg font-semibold text-gray-800">{session.assignedTo}</p>
+              <p className="text-base font-semibold text-gray-800">{session.assignedTo}</p>
             </div>
           </div>
 
           {/* Zones */}
-          <div className="mb-3">
+          <div className="mb-2">
             <label className="block text-sm font-medium text-gray-700 mb-2">Zones</label>
             <div className="flex flex-wrap gap-2">
               {(session.zones ?? []).map((zone) => (
                 <span
                   key={zone}
-                  className="inline-flex items-center bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-sm font-medium"
+                  className="inline-flex items-center bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded text-xs font-medium"
                 >
                   {zone}
                 </span>
@@ -1016,43 +1012,43 @@ export const ViewSessionDetailsModal: React.FC<ViewSessionDetailsModalProps> = (
           </div>
 
           {/* Items Table */}
-          <div className="mb-3">
-            <h3 className="font-semibold text-gray-700 mb-3">Count Items</h3>
+          <div className="mb-2">
+            <h3 className="font-semibold text-gray-700 mb-2">Count Items</h3>
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse border border-gray-300">
-                <thead className="bg-gray-50">
+              <DataGrid>
+                <thead>
                   <tr>
-                    <th className="border border-gray-300 px-3 py-2 text-left text-sm font-semibold">Item Code</th>
-                    <th className="border border-gray-300 px-3 py-2 text-left text-sm font-semibold">Item Name</th>
-                    <th className="border border-gray-300 px-3 py-2 text-left text-sm font-semibold">Location</th>
-                    <th className="border border-gray-300 px-3 py-2 text-right text-sm font-semibold">Expected</th>
-                    <th className="border border-gray-300 px-3 py-2 text-right text-sm font-semibold">Counted</th>
-                    <th className="border border-gray-300 px-3 py-2 text-right text-sm font-semibold">Variance</th>
-                    <th className="border border-gray-300 px-3 py-2 text-center text-sm font-semibold">Status</th>
+                    <th className="border border-gray-300">Item Code</th>
+                    <th className="border border-gray-300">Item Name</th>
+                    <th className="border border-gray-300">Location</th>
+                    <th className="border border-gray-300 text-right">Expected</th>
+                    <th className="border border-gray-300 text-right">Counted</th>
+                    <th className="border border-gray-300 text-right">Variance</th>
+                    <th className="border border-gray-300 text-center">Status</th>
                   </tr>
                 </thead>
                 <tbody>
                   {(session.items ?? []).map((item, index) => (
-                    <tr key={index} className="hover:bg-gray-50">
-                      <td className="border border-gray-300 px-3 py-2 text-sm">{item.itemCode}</td>
-                      <td className="border border-gray-300 px-3 py-2 text-sm">{item.itemName}</td>
-                      <td className="border border-gray-300 px-3 py-2 text-sm">{item.zone}-{item.bin}</td>
-                      <td className="border border-gray-300 px-3 py-2 text-sm text-right">{item.expectedQuantity}</td>
-                      <td className="border border-gray-300 px-3 py-2 text-sm text-right">{item.countedQuantity}</td>
-                      <td className={`border border-gray-300 px-3 py-2 text-sm text-right font-semibold ${
+                    <tr key={index}>
+                      <td className="border border-gray-300">{item.itemCode}</td>
+                      <td className="border border-gray-300">{item.itemName}</td>
+                      <td className="border border-gray-300">{item.zone}-{item.bin}</td>
+                      <td className="border border-gray-300 text-right">{item.expectedQuantity}</td>
+                      <td className="border border-gray-300 text-right">{item.countedQuantity}</td>
+                      <td className={`border border-gray-300 px-3 py-2 text-right font-semibold ${
                         item.variance > 0 ? 'text-green-600' : item.variance < 0 ? 'text-red-600' : 'text-gray-600'
                       }`}>
                         {item.variance > 0 ? '+' : ''}{item.variance}
                       </td>
-                      <td className="border border-gray-300 px-3 py-2 text-center">
-                        <span className={`inline-block px-2 py-1 rounded-full text-xs font-semibold ${getItemStatusColor(item.status)}`}>
+                      <td className="border border-gray-300 text-center">
+                        <span className={`inline-block px-1.5 py-0.5 rounded text-xs font-semibold ${getItemStatusColor(item.status)}`}>
                           {item.status}
                         </span>
                       </td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           </div>
 
@@ -1069,30 +1065,28 @@ export const ViewSessionDetailsModal: React.FC<ViewSessionDetailsModalProps> = (
 
         {/* Footer */}
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-between">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
           >
             Close
-          </button>
+          </Button>
           <div className="flex gap-3">
             {onViewVariance && session.discrepancies > 0 && (
-              <button
+              <Button
                 onClick={onViewVariance}
-                className="px-6 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition-colors flex items-center gap-2"
               >
-                <TrendingUp className="w-4 h-4" />
+                <TrendingUp />
                 View Variance Analysis
-              </button>
+              </Button>
             )}
             {onComplete && session.status === 'in-progress' && (
-              <button
+              <Button
                 onClick={onComplete}
-                className="px-6 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors flex items-center gap-2"
               >
-                <CheckCircle className="w-4 h-4" />
+                <CheckCircle />
                 Complete Session
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -1117,81 +1111,81 @@ export const VarianceAnalysisModal: React.FC<VarianceAnalysisModalProps> = ({
   if (!isOpen || !analysis) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-orange-500 to-red-500 text-white px-3 py-2 flex justify-between items-center">
+        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <TrendingUp className="w-6 h-6" />
+            <TrendingUp className="w-4 h-4" />
             <div>
-              <h2 className="text-xl font-bold">Variance Analysis</h2>
+              <h2 className="text-base font-semibold">Variance Analysis</h2>
               <p className="text-sm opacity-90">Session {analysis.sessionId}</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-3">
           {/* Summary Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-3">
-            <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-              <p className="text-sm text-red-600 font-medium">Total Variance</p>
-              <p className="text-3xl font-bold text-red-700">{analysis.totalVariance}</p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <p className="text-sm text-gray-600 font-medium">Total Variance</p>
+              <p className="text-xl font-semibold text-gray-900">{analysis.totalVariance}</p>
             </div>
-            <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
-              <p className="text-sm text-orange-600 font-medium">Variance %</p>
-              <p className="text-3xl font-bold text-orange-700">{Number(analysis.variancePercentage ?? 0).toFixed(2)}%</p>
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <p className="text-sm text-gray-600 font-medium">Variance %</p>
+              <p className="text-xl font-semibold text-gray-900">{Number(analysis.variancePercentage ?? 0).toFixed(2)}%</p>
             </div>
-            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-              <p className="text-sm text-yellow-600 font-medium">Items with Variance</p>
-              <p className="text-3xl font-bold text-yellow-700">{analysis.itemsWithVariance}</p>
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+              <p className="text-sm text-gray-600 font-medium">Items with Variance</p>
+              <p className="text-xl font-semibold text-gray-900">{analysis.itemsWithVariance}</p>
             </div>
           </div>
 
           {/* High Variance Items */}
-          <div className="mb-3">
-            <h3 className="font-semibold text-gray-700 mb-3">High Variance Items</h3>
+          <div className="mb-2">
+            <h3 className="font-semibold text-gray-700 mb-2">High Variance Items</h3>
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse border border-gray-300">
-                <thead className="bg-gray-50">
+              <DataGrid>
+                <thead>
                   <tr>
-                    <th className="border border-gray-300 px-3 py-2 text-left text-sm font-semibold">Item Code</th>
-                    <th className="border border-gray-300 px-3 py-2 text-left text-sm font-semibold">Item Name</th>
-                    <th className="border border-gray-300 px-3 py-2 text-right text-sm font-semibold">Expected</th>
-                    <th className="border border-gray-300 px-3 py-2 text-right text-sm font-semibold">Counted</th>
-                    <th className="border border-gray-300 px-3 py-2 text-right text-sm font-semibold">Variance</th>
-                    <th className="border border-gray-300 px-3 py-2 text-right text-sm font-semibold">Variance %</th>
+                    <th className="border border-gray-300">Item Code</th>
+                    <th className="border border-gray-300">Item Name</th>
+                    <th className="border border-gray-300 text-right">Expected</th>
+                    <th className="border border-gray-300 text-right">Counted</th>
+                    <th className="border border-gray-300 text-right">Variance</th>
+                    <th className="border border-gray-300 text-right">Variance %</th>
                   </tr>
                 </thead>
                 <tbody>
                   {(analysis.highVarianceItems ?? []).map((item, index) => (
-                    <tr key={index} className="hover:bg-gray-50">
-                      <td className="border border-gray-300 px-3 py-2 text-sm">{item.itemCode}</td>
-                      <td className="border border-gray-300 px-3 py-2 text-sm">{item.itemName}</td>
-                      <td className="border border-gray-300 px-3 py-2 text-sm text-right">{item.expectedQuantity}</td>
-                      <td className="border border-gray-300 px-3 py-2 text-sm text-right">{item.countedQuantity}</td>
-                      <td className={`border border-gray-300 px-3 py-2 text-sm text-right font-semibold ${
+                    <tr key={index}>
+                      <td className="border border-gray-300">{item.itemCode}</td>
+                      <td className="border border-gray-300">{item.itemName}</td>
+                      <td className="border border-gray-300 text-right">{item.expectedQuantity}</td>
+                      <td className="border border-gray-300 text-right">{item.countedQuantity}</td>
+                      <td className={`border border-gray-300 px-3 py-2 text-right font-semibold ${
                         item.variance > 0 ? 'text-green-600' : 'text-red-600'
                       }`}>
                         {item.variance > 0 ? '+' : ''}{item.variance}
                       </td>
-                      <td className="border border-gray-300 px-3 py-2 text-sm text-right font-semibold text-red-600">
+                      <td className="border border-gray-300 text-right font-semibold text-red-600">
                         {Number(item.variancePercentage ?? 0).toFixed(2)}%
                       </td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           </div>
 
           {/* Variance by Category */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
             <div>
-              <h3 className="font-semibold text-gray-700 mb-3">Variance by Category</h3>
+              <h3 className="font-semibold text-gray-700 mb-2">Variance by Category</h3>
               <div className="space-y-2">
                 {(analysis.varianceByCategory ?? []).map((cat, index) => (
                   <div key={index} className="bg-gray-50 border border-gray-200 rounded-lg p-3">
@@ -1199,14 +1193,14 @@ export const VarianceAnalysisModal: React.FC<VarianceAnalysisModalProps> = ({
                       <span className="font-medium text-gray-700">{cat.category}</span>
                       <span className="text-sm text-gray-600">{cat.count} items</span>
                     </div>
-                    <div className="text-lg font-bold text-red-600">{cat.variance > 0 ? '+' : ''}{cat.variance}</div>
+                    <div className="text-base font-semibold text-red-600">{cat.variance > 0 ? '+' : ''}{cat.variance}</div>
                   </div>
                 ))}
               </div>
             </div>
 
             <div>
-              <h3 className="font-semibold text-gray-700 mb-3">Variance by Zone</h3>
+              <h3 className="font-semibold text-gray-700 mb-2">Variance by Zone</h3>
               <div className="space-y-2">
                 {(analysis.varianceByZone ?? []).map((zone, index) => (
                   <div key={index} className="bg-gray-50 border border-gray-200 rounded-lg p-3">
@@ -1214,7 +1208,7 @@ export const VarianceAnalysisModal: React.FC<VarianceAnalysisModalProps> = ({
                       <span className="font-medium text-gray-700">{zone.zone}</span>
                       <span className="text-sm text-gray-600">{zone.count} items</span>
                     </div>
-                    <div className="text-lg font-bold text-red-600">{zone.variance > 0 ? '+' : ''}{zone.variance}</div>
+                    <div className="text-base font-semibold text-red-600">{zone.variance > 0 ? '+' : ''}{zone.variance}</div>
                   </div>
                 ))}
               </div>
@@ -1223,12 +1217,12 @@ export const VarianceAnalysisModal: React.FC<VarianceAnalysisModalProps> = ({
 
           {/* Recommended Actions */}
           <div>
-            <h3 className="font-semibold text-gray-700 mb-3">Recommended Actions</h3>
+            <h3 className="font-semibold text-gray-700 mb-2">Recommended Actions</h3>
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
               <ul className="space-y-2">
                 {(analysis.recommendedActions ?? []).map((action, index) => (
                   <li key={index} className="flex items-start gap-2">
-                    <CheckCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                    <CheckCircle className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
                     <span className="text-gray-700">{action}</span>
                   </li>
                 ))}
@@ -1239,18 +1233,17 @@ export const VarianceAnalysisModal: React.FC<VarianceAnalysisModalProps> = ({
 
         {/* Footer */}
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-between">
-          <button
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
           >
             Close
-          </button>
-          <button onClick={() => exportToCsv(`variance-analysis-${analysis.sessionId}`, analysis.highVarianceItems)}
-            className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all flex items-center gap-2"
+          </Button>
+          <Button onClick={() => exportToCsv(`variance-analysis-${analysis.sessionId}`, analysis.highVarianceItems)}
           >
-            <Download className="w-4 h-4" />
+            <Download />
             Export Analysis
-          </button>
+          </Button>
         </div>
       </div>
     </div>

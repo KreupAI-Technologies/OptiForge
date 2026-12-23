@@ -1,9 +1,24 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Search, Eye, Edit, Trash2, Factory, Calendar, Package, TrendingUp, Activity, CheckCircle, AlertTriangle, ChevronLeft, ChevronRight, Download } from 'lucide-react';
+import {
+  Plus,
+  Search,
+  Eye,
+  Edit,
+  Trash2,
+  Calendar,
+  Package,
+  TrendingUp,
+  Activity,
+  CheckCircle,
+  AlertTriangle,
+  Download,
+} from 'lucide-react';
 import { PlanModal, ViewPlanModal, ExportModal } from '@/components/production/PPGModals';
 import { exportToCsv } from '@/lib/export';
 import { productionPlanService } from '@/services/production-plan.service';
@@ -145,8 +160,6 @@ export default function PPGPage() {
   }, []);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
 
   // Modal states
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -164,9 +177,6 @@ export default function PPGPage() {
     return matchesSearch && matchesStatus;
   });
 
-  const totalPages = Math.ceil(filteredPlans.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedPlans = filteredPlans.slice(startIndex, startIndex + itemsPerPage);
 
   const stats = {
     activePlans: plans.filter((p) => p.status === 'scheduled' || p.status === 'in_progress').length,
@@ -242,96 +252,96 @@ export default function PPGPage() {
   };
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading production plans…
         </div>
       )}
       {actionError && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>
       )}
       {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertTriangle className="h-4 w-4" />
           {loadError}
         </div>
       )}
       {!isLoading && !loadError && plans.length === 0 && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No production plans found.
         </div>
       )}
       {/* Stats */}
-      <div className="mb-3 flex items-start gap-2">
+      <div className="mb-2 flex items-start gap-2">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2 flex-1">
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-blue-600">Active Plans</p>
-                <p className="text-2xl font-bold text-blue-900 mt-1">{stats.activePlans}</p>
+                <p className="text-sm font-medium text-gray-600">Active Plans</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.activePlans}</p>
               </div>
-              <Calendar className="h-8 w-8 text-blue-600" />
+              <Calendar className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-purple-600">Capacity Used</p>
-                <p className="text-2xl font-bold text-purple-900 mt-1">{stats.avgCapacityUsed}%</p>
+                <p className="text-sm font-medium text-gray-600">Capacity Used</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.avgCapacityUsed}%</p>
               </div>
-              <TrendingUp className="h-8 w-8 text-purple-600" />
+              <TrendingUp className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-green-600">Materials Ready</p>
-                <p className="text-2xl font-bold text-green-900 mt-1">{stats.materialsReady}</p>
+                <p className="text-sm font-medium text-gray-600">Materials Ready</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.materialsReady}</p>
               </div>
-              <Package className="h-8 w-8 text-green-600" />
+              <Package className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
+          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-yellow-600">On Schedule</p>
-                <p className="text-2xl font-bold text-yellow-900 mt-1">{stats.onSchedule}</p>
+                <p className="text-sm font-medium text-gray-600">On Schedule</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.onSchedule}</p>
               </div>
-              <CheckCircle className="h-8 w-8 text-yellow-600" />
+              <CheckCircle className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>
 
-        <button
+        <Button
           onClick={() => setIsCreateModalOpen(true)}
-          className="flex items-center space-x-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors h-fit flex-shrink-0"
+          className="flex-shrink-0"
         >
-          <Plus className="h-5 w-5" />
+          <Plus />
           <span>Create Plan</span>
-        </button>
+        </Button>
       </div>
 
       {/* Filters */}
       <div className="flex gap-2 mb-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
           <input
             type="text"
             placeholder="Search production plans..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="h-8 rounded border border-gray-300 px-2 text-sm"
         >
           <option value="all">All Status</option>
           <option value="draft">Draft</option>
@@ -340,51 +350,48 @@ export default function PPGPage() {
           <option value="completed">Completed</option>
           <option value="cancelled">Cancelled</option>
         </select>
-        <button
+        <Button
+          variant="outline"
           onClick={() => setIsExportModalOpen(true)}
-          className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
         >
-          <Download className="h-4 w-4" />
+          <Download />
           <span>Export</span>
-        </button>
+        </Button>
       </div>
 
       {/* Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid search={false} emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Plan Details</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Product Line</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Schedule</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Capacity</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Materials</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Work Orders</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                <th>Plan Details</th>
+                <th>Product Line</th>
+                <th>Schedule</th>
+                <th>Capacity</th>
+                <th>Materials</th>
+                <th>Work Orders</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
-              {paginatedPlans.map((plan) => (
-                <tr key={plan.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+            <tbody>
+              {filteredPlans.map((plan) => (
+                <tr key={plan.id}>
+                  <td>
                     <div className="flex items-start space-x-3">
-                      <div className="h-10 w-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center flex-shrink-0">
-                        <Factory className="h-5 w-5 text-white" />
-                      </div>
                       <div>
                         <div className="font-semibold text-gray-900">{plan.planNumber}</div>
-                        <div className="text-sm text-gray-600">{plan.planName}</div>
+                        <div className="text-gray-600">{plan.planName}</div>
                         <div className="text-xs text-gray-500 mt-0.5">By {plan.planner}</div>
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="font-medium text-gray-900">{plan.productLine}</div>
-                    <div className="text-sm text-gray-500">{plan.shiftPlan}</div>
+                    <div className="text-gray-500">{plan.shiftPlan}</div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="space-y-1">
                       <div className="flex items-center text-xs text-gray-600">
                         <Calendar className="h-3 w-3 mr-1" />
@@ -400,13 +407,13 @@ export default function PPGPage() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="w-full">
                       <div className="flex items-center justify-between text-xs mb-1">
                         <span className="font-semibold text-gray-700">
                           {plan.usedCapacity}/{plan.totalCapacity} {plan.capacityUnit}
                         </span>
-                        <span className="font-bold text-blue-600">
+                        <span className="font-semibold text-blue-600">
                           {(plan.totalCapacity > 0 ? percentOf(plan.usedCapacity, plan.totalCapacity) : 0)}%
                         </span>
                       </div>
@@ -418,10 +425,10 @@ export default function PPGPage() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex items-center space-x-1">
                       <Package className="h-4 w-4 text-gray-400" />
-                      <span className="text-sm font-semibold text-gray-900">
+                      <span className="font-semibold text-gray-900">
                         {plan.materialsReady}/{plan.materialsRequired}
                       </span>
                     </div>
@@ -429,100 +436,64 @@ export default function PPGPage() {
                       {(plan.materialsRequired > 0 ? percentOf(plan.materialsReady, plan.materialsRequired) : 0)}% Ready
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm font-bold text-blue-900">
+                  <td>
+                    <div className="font-semibold text-gray-900">
                       {plan.workOrdersCompleted}/{plan.workOrdersTotal}
                     </div>
                     <div className="text-xs text-gray-500">
                       {(plan.workOrdersTotal > 0 ? percentOf(plan.workOrdersCompleted, plan.workOrdersTotal) : 0)}% Complete
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[plan.status]}`}>
+                  <td>
+                    <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[plan.status]}`}>
                       {statusLabels[plan.status]}
                     </span>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex items-center space-x-1">
-                      <button
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={(e) => {
                           e.stopPropagation();
                           handleViewPlan(plan);
                         }}
-                        className="flex items-center space-x-1 px-3 py-1.5 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors text-sm font-medium"
                       >
-                        <Eye className="h-4 w-4" />
+                        <Eye />
                         <span>View</span>
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={(e) => {
                           e.stopPropagation();
                           handleEditClick(plan);
                         }}
-                        className="flex items-center space-x-1 px-3 py-1.5 text-green-600 bg-green-50 hover:bg-green-100 rounded-lg transition-colors text-sm font-medium"
                       >
-                        <Edit className="h-4 w-4" />
+                        <Edit />
                         <span>Edit</span>
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={(e) => {
                           e.stopPropagation();
                           handleDelete(plan.id);
                         }}
-                        className="flex items-center space-x-1 px-3 py-1.5 text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors text-sm font-medium"
+                        className="text-red-700"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 />
                         <span>Delete</span>
-                      </button>
+                      </Button>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
 
         {/* Pagination */}
-        <div className="px-3 py-2 border-t border-gray-200 flex items-center justify-between">
-          <div className="text-sm text-gray-700">
-            Showing {startIndex + 1} to {Math.min(startIndex + itemsPerPage, filteredPlans.length)} of{' '}
-            {filteredPlans.length} items
-          </div>
-          <div className="flex items-center space-x-2">
-            <button
-              onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-              disabled={currentPage === 1}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <div className="flex items-center space-x-1">
-              {Array.from({ length: totalPages }, (_, i) => i + 1)
-                .filter((page) => {
-                  return page === 1 || page === totalPages || (page >= currentPage - 1 && page <= currentPage + 1);
-                })
-                .map((page, index, array) => (
-                  <div key={page} className="flex items-center">
-                    {index > 0 && array[index - 1] !== page - 1 && <span className="px-2 text-gray-400">...</span>}
-                    <button
-                      onClick={() => setCurrentPage(page)}
-                      className={`px-3 py-1 rounded-lg ${currentPage === page ? 'bg-blue-600 text-white' : 'border border-gray-300 hover:bg-gray-50'
-                        }`}
-                    >
-                      {page}
-                    </button>
-                  </div>
-                ))}
-            </div>
-            <button
-              onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-              disabled={currentPage === totalPages}
-              className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
       </div>
 
       {/* Modals */}

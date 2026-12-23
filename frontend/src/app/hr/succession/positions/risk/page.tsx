@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { AlertTriangle } from 'lucide-react';
 import { LEVEL_TONE, PageState, READINESS_LABEL, label, usePositions } from '@/components/hr/succession/PositionsKit';
 
 const bar = (n: number) => (n >= 75 ? 'bg-red-500' : n >= 55 ? 'bg-orange-500' : n >= 35 ? 'bg-yellow-500' : 'bg-green-500');
@@ -21,10 +20,9 @@ export default function Page() {
   const avg = rows.length ? Math.round(rows.reduce((s, r) => s + (Number(r.risk.score) || 0), 0) / (rows.length || 1)) : 0;
 
   return (
-    <div className="w-full h-full px-3 py-2">
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-          <AlertTriangle className="h-6 w-6 text-teal-600" />
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
           Succession Risk Assessment
         </h1>
         <p className="text-sm text-gray-600 mt-1">
@@ -35,32 +33,32 @@ export default function Page() {
 
       <PageState loading={loading} error={error} empty={!loading && !error && rows.length === 0} />
 
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mb-3">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mb-2">
         <div className="rounded-lg border border-gray-200 bg-white p-3">
           <p className="text-xs font-medium text-gray-600">Average score</p>
-          <p className="text-2xl font-bold text-gray-900">{avg}</p>
+          <p className="text-xl font-semibold text-gray-900">{avg}</p>
         </div>
         {(['critical', 'high', 'medium', 'low'] as const).map((l) => (
           <button key={l} type="button" onClick={() => setLevel(level === l ? 'all' : l)} className={`rounded-lg border p-3 text-left ${level === l ? 'border-teal-500 bg-teal-50' : 'border-gray-200 bg-white'}`}>
             <p className="text-xs font-medium text-gray-600 capitalize">{l}</p>
-            <p className="text-2xl font-bold text-gray-900">{rows.filter((r) => r.risk.level === l).length}</p>
+            <p className="text-xl font-semibold text-gray-900">{rows.filter((r) => r.risk.level === l).length}</p>
           </button>
         ))}
       </div>
 
       <div className="space-y-2">
         {shown.map((p) => (
-          <div key={p.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
+          <div key={p.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
-                <h3 className="text-lg font-bold text-gray-900">{p.positionTitle}</h3>
+                <h3 className="text-sm font-semibold text-gray-900">{p.positionTitle}</h3>
                 <p className="text-sm text-gray-600">
                   {p.department} · {p.currentHolder || 'vacant'} · nearest successor: {p.bestReadiness ? READINESS_LABEL[p.bestReadiness] : 'none'}
                 </p>
               </div>
               <div className="text-right">
-                <span className={`rounded-full px-2 py-0.5 text-xs font-semibold capitalize ${LEVEL_TONE[p.risk.level]}`}>{p.risk.level}</span>
-                <p className="text-2xl font-bold text-gray-900">{p.risk.score}</p>
+                <span className={`rounded px-1.5 py-0.5 text-xs font-semibold capitalize ${LEVEL_TONE[p.risk.level]}`}>{p.risk.level}</span>
+                <p className="text-xl font-semibold text-gray-900">{p.risk.score}</p>
               </div>
             </div>
             <div className="mt-2 grid grid-cols-2 md:grid-cols-4 gap-2">

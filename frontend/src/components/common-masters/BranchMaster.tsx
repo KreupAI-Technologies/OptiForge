@@ -1,12 +1,21 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
-  Building2, Plus, Search, Filter, Edit2, Trash2, MoreVertical,
-  MapPin, Phone, Mail, Globe, Users, Calendar, Clock,
-  TrendingUp, AlertTriangle, CheckCircle2, XCircle, AlertCircle,
-  DollarSign, Shield, FileText, Package, Truck, CreditCard
+  Plus,
+  Search,
+  Edit2,
+  Trash2,
+  MapPin,
+  Phone,
+  Mail,
+  Users,
+  CheckCircle2,
+  XCircle,
+  AlertCircle,
 } from 'lucide-react';
 import { commonMastersService, Branch as ApiBranch } from '@/services/common-masters.service';
 import { WarehouseOptions } from '@/components/ui/MasterOptions';
@@ -236,7 +245,7 @@ export default function BranchMaster() {
     const config = lookup(statusConfig, status);
     const Icon = config.icon;
     return (
-      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
+      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${config.bg} ${config.text}`}>
         <Icon className="h-3 w-3" />
         {status}
       </span>
@@ -253,7 +262,7 @@ export default function BranchMaster() {
     };
     const config = lookup(typeConfig, type);
     return (
-      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${config.bg} ${config.text}`}>
+      <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${config.bg} ${config.text}`}>
         {type}
       </span>
     );
@@ -271,14 +280,14 @@ export default function BranchMaster() {
   }, [branches, searchTerm, filterType, filterStatus]);
 
   return (
-    <div className="p-6 ">
-      <div className="mb-3">
-        <h2 className="text-2xl font-bold mb-2">Branch Master</h2>
+    <div className="p-3">
+      <div className="mb-2">
+        <h1 className="text-xl font-semibold text-gray-900">Branch Master</h1>
         <p className="text-gray-600">Manage branch offices and operational locations</p>
       </div>
 
-      <div className="bg-white rounded-lg shadow">
-        <div className="p-4 border-b border-gray-200">
+      <div className="bg-white rounded-lg">
+        <div className="p-3 border-b border-gray-200">
           <div className="flex flex-col sm:flex-row gap-2 items-start sm:items-center justify-between">
             <div className="flex flex-1 gap-2">
               <div className="relative flex-1 max-w-md">
@@ -288,13 +297,13 @@ export default function BranchMaster() {
                   placeholder="Search branches..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="h-8 pl-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <select
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Types</option>
                 <option value="Head Office">Head Office</option>
@@ -306,7 +315,7 @@ export default function BranchMaster() {
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Status</option>
                 <option value="Active">Active</option>
@@ -315,67 +324,66 @@ export default function BranchMaster() {
                 <option value="Closed">Closed</option>
               </select>
             </div>
-            <button
+            <Button
               onClick={() => {
                 setSelectedBranch(null); setDraft(toBranch({}));
                 setIsModalOpen(true);
                 setCurrentTab('basic');
               }}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               Add Branch
-            </button>
+            </Button>
           </div>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <DataGrid importer="branches" search={false}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Branch
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Type & Company
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Location
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Contact
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Operations
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Performance
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Status
                 </th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th>
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody>
               {filteredBranches.map((branch) => (
-                <tr key={branch.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2">
+                <tr key={branch.id}>
+                  <td>
                     <div>
-                      <div className="text-sm font-medium text-gray-900">{branch.name}</div>
-                      <div className="text-sm text-gray-500">{branch.code}</div>
+                      <div className="font-medium text-gray-900">{branch.name}</div>
+                      <div className="text-gray-500">{branch.code}</div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="space-y-1">
                       {getTypeBadge(branch.type)}
                       <div className="text-xs text-gray-600">{branch.companyName}</div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm">
+                  <td>
+                    <div>
                       <div className="flex items-center gap-1">
                         <MapPin className="h-3 w-3 text-gray-400" />
                         <span>{branch.address.city}, {branch.address.state}</span>
@@ -383,8 +391,8 @@ export default function BranchMaster() {
                       <div className="text-xs text-gray-500">{branch.address.country}</div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm">
+                  <td>
+                    <div>
                       <div className="flex items-center gap-1">
                         <Phone className="h-3 w-3 text-gray-400" />
                         <span className="text-xs">{branch.contact.phone}</span>
@@ -395,8 +403,8 @@ export default function BranchMaster() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <div className="text-sm">
+                  <td>
+                    <div>
                       <div className="flex items-center gap-1">
                         <Users className="h-3 w-3 text-gray-400" />
                         <span>{branch.operational.employees} employees</span>
@@ -406,9 +414,9 @@ export default function BranchMaster() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     {branch.performance?.revenue && (
-                      <div className="text-sm">
+                      <div>
                         <div className="font-medium">
                           ₹{((Number(branch.performance.revenue) || 0) / 1000000).toFixed(1)}M
                         </div>
@@ -419,10 +427,10 @@ export default function BranchMaster() {
                       </div>
                     )}
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     {getStatusBadge(branch.status)}
                   </td>
-                  <td className="px-3 py-2">
+                  <td>
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => handleEdit(branch)}
@@ -441,15 +449,15 @@ export default function BranchMaster() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg w-full  max-h-[90vh] overflow-hidden">
-            <div className="p-4 border-b border-gray-200">
-              <h3 className="text-lg font-semibold">
+            <div className="p-3 border-b border-gray-200">
+              <h3 className="text-sm font-semibold">
                 {selectedBranch ? 'Edit Branch' : 'Add New Branch'}
               </h3>
             </div>
@@ -470,7 +478,7 @@ export default function BranchMaster() {
               ))}
             </div>
 
-            <div className="p-6 overflow-y-auto max-h-[calc(90vh-180px)]" onChange={onFieldChange}>
+            <div className="p-3 overflow-y-auto max-h-[calc(90vh-180px)]" onChange={onFieldChange}>
               {currentTab === 'basic' && (
                 <div className="space-y-2">
                   <div className="grid grid-cols-2 gap-2">
@@ -482,7 +490,7 @@ export default function BranchMaster() {
                         type="text"
                         data-field="code"
                         defaultValue={draft?.code}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="BR-XXX-000"
                       />
                     </div>
@@ -494,7 +502,7 @@ export default function BranchMaster() {
                         type="text"
                         data-field="name"
                         defaultValue={draft?.name}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="Enter branch name"
                       />
                     </div>
@@ -506,7 +514,7 @@ export default function BranchMaster() {
                         Branch Type *
                       </label>
                       <select data-field="type" defaultValue={draft?.type || 'Branch'}
-                              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                              className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                         <option value="Head Office">Head Office</option>
                         <option value="Branch">Branch</option>
                         <option value="Regional Office">Regional Office</option>
@@ -525,7 +533,7 @@ export default function BranchMaster() {
                         type="text"
                         data-field="contact.phone"
                         defaultValue={draft?.contact.phone}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="+91-xx-xxxxxxxx"
                       />
                     </div>
@@ -537,7 +545,7 @@ export default function BranchMaster() {
                         type="email"
                         data-field="contact.email"
                         defaultValue={draft?.contact.email}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         placeholder="branch@company.com"
                       />
                     </div>
@@ -548,7 +556,7 @@ export default function BranchMaster() {
                       Status
                     </label>
                     <select data-field="status" defaultValue={draft?.status || 'Active'}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                       <option value="Active">Active</option>
                       <option value="Inactive">Inactive</option>
                       <option value="Under Setup">Under Setup</option>
@@ -568,7 +576,7 @@ export default function BranchMaster() {
                       type="text"
                       data-field="address.line1"
                       defaultValue={draft?.address.line1}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
 
@@ -580,7 +588,7 @@ export default function BranchMaster() {
                       type="text"
                       data-field="address.line2"
                       defaultValue={draft?.address.line2}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
 
@@ -593,7 +601,7 @@ export default function BranchMaster() {
                         type="text"
                         data-field="address.city"
                         defaultValue={draft?.address.city}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -604,7 +612,7 @@ export default function BranchMaster() {
                         type="text"
                         data-field="address.state"
                         defaultValue={draft?.address.state}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -618,7 +626,7 @@ export default function BranchMaster() {
                         type="text"
                         data-field="address.country"
                         defaultValue={draft?.address.country}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -629,7 +637,7 @@ export default function BranchMaster() {
                         type="text"
                         data-field="address.pincode"
                         defaultValue={draft?.address.pincode}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -642,7 +650,7 @@ export default function BranchMaster() {
                       type="text"
                       data-field="address.landmark"
                       defaultValue={draft?.address.landmark}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
@@ -659,7 +667,7 @@ export default function BranchMaster() {
                         type="text"
                         data-field="registration.gstNo"
                         defaultValue={draft?.registration.gstNo}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -670,7 +678,7 @@ export default function BranchMaster() {
                         type="text"
                         data-field="registration.panNo"
                         defaultValue={draft?.registration.panNo}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -684,7 +692,7 @@ export default function BranchMaster() {
                         type="text"
                         data-field="registration.tanNo"
                         defaultValue={draft?.registration.tanNo}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -695,7 +703,7 @@ export default function BranchMaster() {
                         type="text"
                         data-field="registration.cinNo"
                         defaultValue={draft?.registration.cinNo}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -709,7 +717,7 @@ export default function BranchMaster() {
                         type="text"
                         data-field="registration.licenseNo"
                         defaultValue={draft?.registration.licenseNo}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -720,7 +728,7 @@ export default function BranchMaster() {
                         type="text"
                         data-field="registration.registrationNo"
                         defaultValue={draft?.registration.registrationNo}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -738,7 +746,7 @@ export default function BranchMaster() {
                         type="text"
                         data-field="banking.bankName"
                         defaultValue={draft?.banking.bankName}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -749,7 +757,7 @@ export default function BranchMaster() {
                         type="text"
                         data-field="banking.accountNo"
                         defaultValue={draft?.banking.accountNo}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -762,7 +770,7 @@ export default function BranchMaster() {
                       type="text"
                       data-field="banking.accountName"
                       defaultValue={draft?.banking.accountName}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
 
@@ -775,7 +783,7 @@ export default function BranchMaster() {
                         type="text"
                         data-field="banking.ifscCode"
                         defaultValue={draft?.banking.ifscCode}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -786,7 +794,7 @@ export default function BranchMaster() {
                         type="text"
                         data-field="banking.swiftCode"
                         defaultValue={draft?.banking.swiftCode}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -798,7 +806,7 @@ export default function BranchMaster() {
                     <textarea
                       data-field="banking.branchAddress"
                       defaultValue={draft?.banking.branchAddress}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                       rows={2}
                     />
                   </div>
@@ -816,7 +824,7 @@ export default function BranchMaster() {
                         type="text"
                         data-field="operational.branchManager"
                         defaultValue={draft?.operational.branchManager}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -827,7 +835,7 @@ export default function BranchMaster() {
                         type="number"
                         data-field="operational.employees"
                         defaultValue={draft?.operational.employees}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -860,7 +868,7 @@ export default function BranchMaster() {
                         type="text"
                         data-field="operational.costCenter"
                         defaultValue={draft?.operational.costCenter}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -871,7 +879,7 @@ export default function BranchMaster() {
                         type="text"
                         data-field="operational.profitCenter"
                         defaultValue={draft?.operational.profitCenter}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -884,7 +892,7 @@ export default function BranchMaster() {
                       type="text"
                       data-field="operational.businessSegment"
                       defaultValue={draft?.operational.businessSegment}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   </div>
                 </div>
@@ -898,7 +906,7 @@ export default function BranchMaster() {
                         Currency *
                       </label>
                       <select data-field="accounting.currency" defaultValue={draft?.accounting.currency || 'INR'}
-                              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                              className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                         <option value="INR">INR - Indian Rupee</option>
                         <option value="USD">USD - US Dollar</option>
                         <option value="EUR">EUR - Euro</option>
@@ -910,7 +918,7 @@ export default function BranchMaster() {
                         Fiscal Year *
                       </label>
                       <select data-field="accounting.fiscalYear" defaultValue={draft?.accounting.fiscalYear || 'April-March'}
-                              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                              className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                         <option value="April-March">April - March</option>
                         <option value="January-December">January - December</option>
                         <option value="July-June">July - June</option>
@@ -927,7 +935,7 @@ export default function BranchMaster() {
                         type="text"
                         data-field="accounting.taxRegion"
                         defaultValue={draft?.accounting.taxRegion}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -938,7 +946,7 @@ export default function BranchMaster() {
                         type="text"
                         data-field="accounting.chartOfAccounts"
                         defaultValue={draft?.accounting.chartOfAccounts}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -952,7 +960,7 @@ export default function BranchMaster() {
                         type="text"
                         data-field="accounting.cashAccount"
                         defaultValue={draft?.accounting.cashAccount}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                     <div>
@@ -963,7 +971,7 @@ export default function BranchMaster() {
                         type="text"
                         data-field="accounting.bankAccount"
                         defaultValue={draft?.accounting.bankAccount}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
@@ -1040,7 +1048,7 @@ export default function BranchMaster() {
                     </label>
                     {/* Controlled: the warehouses load after the field shows. The form's own onChange stores the choice. */}
                     <select data-field="settings.warehouseLinked" value={draft?.settings.warehouseLinked ?? ''} onChange={() => undefined}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                       <option value="">None</option>
                       <WarehouseOptions />
                     </select>
@@ -1049,19 +1057,18 @@ export default function BranchMaster() {
               )}
             </div>
 
-            <div className="p-4 border-t border-gray-200 flex justify-end gap-2">
-              <button
+            <div className="p-3 border-t border-gray-200 flex justify-end gap-2">
+              <Button
+                variant="outline"
                 onClick={() => setIsModalOpen(false)}
-                className="px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSave}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
               >
                 {selectedBranch ? 'Update' : 'Create'} Branch
-              </button>
+              </Button>
             </div>
           </div>
         </div>

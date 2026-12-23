@@ -1,10 +1,10 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText, timeText } from '@/lib/date-text';
 import React, { useState } from 'react';
 import {
   Clock,
-  User,
   Mail,
   Phone,
   Video,
@@ -20,7 +20,6 @@ import {
   AtSign,
   Paperclip,
   Send,
-  MoreVertical,
 } from 'lucide-react';
 
 export interface TimelineUser {
@@ -196,17 +195,17 @@ const ActivityItem: React.FC<{
   );
 
   return (
-    <div className="relative pb-8">
+    <div className="relative pb-3">
       {/* Timeline line */}
       <div className="absolute left-4 top-8 bottom-0 w-0.5 bg-gray-200" />
 
-      <div className="relative flex items-start space-x-4">
+      <div className="relative flex items-start space-x-3">
         {/* Icon */}
         <ActivityIcon type={activity.type} status={activity.status} />
 
         {/* Content */}
-        <div className="flex-1 bg-white rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
-          <div className="p-4">
+        <div className="flex-1 bg-white rounded-lg border border-gray-200">
+          <div className="p-3">
             {/* Header */}
             <div className="flex items-start justify-between mb-2">
               <div className="flex items-center space-x-2 flex-1">
@@ -217,7 +216,7 @@ const ActivityItem: React.FC<{
                     className="w-6 h-6 rounded-full"
                   />
                 ) : (
-                  <div className="w-6 h-6 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-xs font-bold">
+                  <div className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold bg-primary-100 text-primary-800">
                     {activity.user.name
                       .split(' ')
                       .map((n) => n[0])
@@ -240,22 +239,24 @@ const ActivityItem: React.FC<{
               {showActions && (
                 <div className="flex items-center space-x-1 ml-2">
                   {onEdit && (
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={() => onEdit(activity.id)}
-                      className="p-1 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors"
                       title="Edit"
                     >
-                      <Edit className="h-4 w-4" />
-                    </button>
+                      <Edit />
+                    </Button>
                   )}
                   {onDelete && (
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={() => onDelete(activity.id)}
-                      className="p-1 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors"
                       title="Delete"
                     >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                      <Trash2 />
+                    </Button>
                   )}
                 </div>
               )}
@@ -264,12 +265,12 @@ const ActivityItem: React.FC<{
             {/* Title & Description */}
             <h4 className="font-medium text-gray-900 mb-1">{activity.title}</h4>
             {activity.description && (
-              <p className="text-sm text-gray-600 mb-3">{activity.description}</p>
+              <p className="text-sm text-gray-600 mb-2">{activity.description}</p>
             )}
 
             {/* Metadata */}
             {activity.metadata && (
-              <div className="mb-3 p-2 bg-gray-50 rounded text-xs text-gray-600 space-y-1">
+              <div className="mb-2 p-2 bg-gray-50 rounded text-xs text-gray-600 space-y-1">
                 {Object.entries(activity.metadata).map(([key, value]) => (
                   <div key={key}>
                     <span className="font-semibold capitalize">{key}:</span>{' '}
@@ -281,7 +282,7 @@ const ActivityItem: React.FC<{
 
             {/* Attachments */}
             {activity.attachments && (activity.attachments ?? []).length > 0 && (
-              <div className="mb-3 space-y-2">
+              <div className="mb-2 space-y-2">
                 {(activity.attachments ?? []).map((attachment, index) => (
                   <div
                     key={index}
@@ -298,7 +299,7 @@ const ActivityItem: React.FC<{
             )}
 
             {/* Interaction Bar */}
-            <div className="flex items-center space-x-4 pt-3 border-t border-gray-100">
+            <div className="flex items-center space-x-3 pt-3 border-t border-gray-100">
               <button
                 onClick={() => onLike && onLike(activity.id)}
                 className={`flex items-center space-x-1 text-sm ${
@@ -326,7 +327,7 @@ const ActivityItem: React.FC<{
 
             {/* Comments */}
             {showComments && activity.comments && (activity.comments ?? []).length > 0 && (
-              <div className="mt-4 pt-4 border-t border-gray-100 space-y-3">
+              <div className="mt-3 pt-3 border-t border-gray-100 space-y-2">
                 {(activity.comments ?? []).map((comment) => (
                   <div key={comment.id} className="flex space-x-2">
                     {comment.user.avatar ? (
@@ -336,7 +337,7 @@ const ActivityItem: React.FC<{
                         className="w-6 h-6 rounded-full flex-shrink-0"
                       />
                     ) : (
-                      <div className="w-6 h-6 rounded-full bg-gradient-to-br from-green-500 to-teal-600 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+                      <div className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold flex-shrink-0 bg-primary-100 text-primary-800">
                         {comment.user.name
                           .split(' ')
                           .map((n) => n[0])
@@ -359,7 +360,7 @@ const ActivityItem: React.FC<{
 
             {/* Comment Input */}
             {showComments && showCommentBox && (
-              <div className="mt-4 pt-4 border-t border-gray-100">
+              <div className="mt-3 pt-3 border-t border-gray-100">
                 <div className="flex space-x-2">
                   <div className="flex-1 relative">
                     <textarea
@@ -380,12 +381,12 @@ const ActivityItem: React.FC<{
                         }
                       }}
                       placeholder="Add a comment... Use @ to mention"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm resize-none"
+                      className="py-1.5 w-full resize-none rounded border border-gray-300 px-2 text-sm"
                       rows={2}
                     />
                     {/* Mentions Dropdown */}
                     {showMentions && filteredMembers.length > 0 && (
-                      <div className="absolute bottom-full left-0 mb-1 w-full bg-white rounded-lg border border-gray-200 shadow-lg max-h-40 overflow-y-auto z-10">
+                      <div className="absolute bottom-full left-0 mb-1 w-full bg-white rounded-lg border border-gray-200 shadow-xl max-h-40 overflow-y-auto z-10">
                         {filteredMembers.map((member) => (
                           <button
                             key={member.id}
@@ -402,14 +403,13 @@ const ActivityItem: React.FC<{
                       </div>
                     )}
                   </div>
-                  <button
+                  <Button
                     onClick={handleAddComment}
                     disabled={!commentText.trim()}
-                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors flex items-center space-x-1"
                   >
-                    <Send className="h-4 w-4" />
+                    <Send />
                     <span>Send</span>
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}
@@ -451,7 +451,7 @@ export const CollaborativeTimeline: React.FC<CollaborativeTimelineProps> = ({
   return (
     <div className={className}>
       {/* Filter Bar */}
-      <div className="mb-3 flex items-center space-x-2 overflow-x-auto pb-2">
+      <div className="mb-2 flex items-center space-x-2 overflow-x-auto pb-2">
         {activityTypes.map((type) => (
           <button
             key={type.value}
@@ -486,8 +486,8 @@ export const CollaborativeTimeline: React.FC<CollaborativeTimelineProps> = ({
             />
           ))
         ) : (
-          <div className="text-center py-12 bg-gray-50 rounded-lg border border-gray-200">
-            <MessageSquare className="h-12 w-12 text-gray-400 mb-3" />
+          <div className="text-center py-6 bg-gray-50 rounded-lg border border-gray-200">
+            <MessageSquare className="h-5 w-5 text-gray-400 mb-3" />
             <p className="text-gray-600">No activities found</p>
           </div>
         )}

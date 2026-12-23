@@ -1,8 +1,9 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
-import { FileText, Plus, Download, Eye, Edit, Trash2, Copy, Layout, Filter, BarChart3, PieChart, TrendingUp } from 'lucide-react'
+import { FileText, Plus, Download, Eye, Edit, Trash2, Copy, Layout, BarChart3, PieChart, TrendingUp } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
 
 interface ReportTemplate {
@@ -194,28 +195,27 @@ export default function ReportBuilderPage() {
 
   const getReportTypeIcon = (type: string) => {
     switch (type) {
-      case 'table': return <FileText className="h-5 w-5" />
-      case 'chart': return <BarChart3 className="h-5 w-5" />
-      case 'dashboard': return <Layout className="h-5 w-5" />
-      default: return <FileText className="h-5 w-5" />
+      case 'table': return <FileText className="h-4 w-4" />
+      case 'chart': return <BarChart3 className="h-4 w-4" />
+      case 'dashboard': return <Layout className="h-4 w-4" />
+      default: return <FileText className="h-4 w-4" />
     }
   }
 
   return (
-    <div className="w-full min-h-screen bg-gradient-to-br from-slate-50 via-sky-50 to-blue-50 px-3 py-2">
-      <div className="w-full space-y-3">
+    <div className="p-3">
+      <div className="w-full space-y-2">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Custom Report Builder</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Custom Report Builder</h1>
             <p className="text-gray-600 mt-1">Drag-and-drop report designer with advanced analytics</p>
           </div>
-          <button
+          <Button
             onClick={handleCreateReport}
-            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-sky-600 to-blue-600 text-white rounded-lg hover:from-sky-700 hover:to-blue-700"
           >
-            <Plus className="h-5 w-5" />
+            <Plus />
             Create Report
-          </button>
+          </Button>
         </div>
 
         {error && (
@@ -223,69 +223,69 @@ export default function ReportBuilderPage() {
         )}
 
         <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center gap-3 mb-2">
-              <FileText className="h-6 w-6 text-sky-600" />
+              <FileText className="h-4 w-4 text-sky-600" />
               <span className="text-sm text-gray-600">Total Reports</span>
             </div>
-            <p className="text-2xl font-bold text-gray-900">{stats.totalReports}</p>
+            <p className="text-xl font-semibold text-gray-900">{stats.totalReports}</p>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center gap-3 mb-2">
-              <Eye className="h-6 w-6 text-green-600" />
+              <Eye className="h-4 w-4 text-green-600" />
               <span className="text-sm text-gray-600">Published</span>
             </div>
-            <p className="text-2xl font-bold text-green-600">{stats.publishedReports}</p>
+            <p className="text-xl font-semibold text-green-600">{stats.publishedReports}</p>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center gap-3 mb-2">
-              <Edit className="h-6 w-6 text-yellow-600" />
+              <Edit className="h-4 w-4 text-yellow-600" />
               <span className="text-sm text-gray-600">Draft</span>
             </div>
-            <p className="text-2xl font-bold text-yellow-600">{stats.draftReports}</p>
+            <p className="text-xl font-semibold text-yellow-600">{stats.draftReports}</p>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center gap-3 mb-2">
-              <TrendingUp className="h-6 w-6 text-purple-600" />
+              <TrendingUp className="h-4 w-4 text-purple-600" />
               <span className="text-sm text-gray-600">Scheduled</span>
             </div>
-            <p className="text-2xl font-bold text-purple-600">{stats.scheduledReports}</p>
+            <p className="text-xl font-semibold text-gray-900">{stats.scheduledReports}</p>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center gap-3 mb-2">
-              <BarChart3 className="h-6 w-6 text-blue-600" />
+              <BarChart3 className="h-4 w-4 text-blue-600" />
               <span className="text-sm text-gray-600">Executions</span>
             </div>
-            <p className="text-2xl font-bold text-blue-600">{stats.executions}</p>
+            <p className="text-xl font-semibold text-gray-900">{stats.executions}</p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
           <div className="lg:col-span-2 space-y-2">
-            <h2 className="text-xl font-semibold text-gray-900">My Reports</h2>
+            <h2 className="text-base font-semibold text-gray-900">My Reports</h2>
             {reports.map((report) => (
-              <div key={report.id} className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+              <div key={report.id} className="bg-white rounded-lg border border-gray-200 p-3">
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
                       {getReportTypeIcon(report.reportType)}
-                      <h3 className="text-lg font-semibold text-gray-900">{report.name}</h3>
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${getCategoryColor(report.category)}`}>
+                      <h3 className="text-sm font-semibold text-gray-900">{report.name}</h3>
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getCategoryColor(report.category)}`}>
                         {(report.category ?? '').replace('_', ' ').toUpperCase()}
                       </span>
                       {report.scheduled && (
-                        <span className="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
+                        <span className="px-1.5 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-700">
                           SCHEDULED
                         </span>
                       )}
                     </div>
                     <p className="text-sm text-gray-600">{report.description}</p>
                   </div>
-                  <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                  <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${
                     report.status === 'published' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
                   }`}>
                     {(report.status ?? '').toUpperCase()}
@@ -315,7 +315,7 @@ export default function ReportBuilderPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-4 gap-2 pt-4 border-t border-gray-200 mb-2">
+                <div className="grid grid-cols-4 gap-2 pt-3 border-t border-gray-200 mb-2">
                   <div>
                     <p className="text-xs text-gray-600">Created By</p>
                     <p className="text-sm font-medium text-gray-900">{report.createdBy}</p>
@@ -335,49 +335,49 @@ export default function ReportBuilderPage() {
                 </div>
 
                 <div className="flex gap-2">
-                  <button
+                  <Button
                     onClick={() => setViewReport(report)}
-                    className="px-3 py-2 bg-sky-600 text-white rounded-lg hover:bg-sky-700 text-sm flex items-center gap-2"
                   >
-                    <Eye className="h-4 w-4" />
+                    <Eye />
                     Run Report
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="outline"
                     onClick={() => openEdit(report)}
-                    className="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm flex items-center gap-2"
                   >
-                    <Edit className="h-4 w-4" />
+                    <Edit />
                     Edit
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="outline"
                     onClick={() => handleDuplicateReport(report)}
-                    className="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm flex items-center gap-2"
                   >
-                    <Copy className="h-4 w-4" />
+                    <Copy />
                     Duplicate
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="outline"
                     onClick={() => handleExportReport(report)}
-                    className="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm flex items-center gap-2"
                   >
-                    <Download className="h-4 w-4" />
+                    <Download />
                     Export
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="outline"
                     onClick={() => handleDeleteReport(report.id)}
-                    className="px-3 py-2 border border-red-300 text-red-600 rounded-lg hover:bg-red-50 text-sm flex items-center gap-2"
+                    className="text-red-700"
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 />
                     Delete
-                  </button>
+                  </Button>
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="space-y-3">
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Available Data Sources</h3>
+          <div className="space-y-2">
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Available Data Sources</h3>
               <div className="space-y-2">
                 {dataSources.map((ds) => {
                   const IconComponent = ds.icon
@@ -398,57 +398,19 @@ export default function ReportBuilderPage() {
                 })}
               </div>
             </div>
-
-            <div className="bg-gradient-to-r from-sky-600 to-blue-600 rounded-xl shadow-sm p-3 text-white">
-              <h3 className="text-lg font-semibold mb-3">Report Builder Features</h3>
-              <ul className="space-y-2 text-sm">
-                <li className="flex items-start gap-2">
-                  <span className="text-sky-200">•</span>
-                  <span>Drag-and-drop interface for column selection</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-sky-200">•</span>
-                  <span>Advanced filtering and grouping options</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-sky-200">•</span>
-                  <span>Multiple output formats (PDF, Excel, CSV)</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-sky-200">•</span>
-                  <span>Scheduled report generation and email</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-sky-200">•</span>
-                  <span>Chart types: Bar, Line, Pie, Scatter, Heatmap</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-sky-200">•</span>
-                  <span>Formula builder for calculated fields</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-sky-200">•</span>
-                  <span>Cross-module data integration</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-sky-200">•</span>
-                  <span>Role-based access control for reports</span>
-                </li>
-              </ul>
-            </div>
           </div>
         </div>
       </div>
 
       {viewReport && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setViewReport(null)}>
-          <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" onClick={() => setViewReport(null)}>
+          <div className="w-full max-w-lg rounded-lg bg-white p-3" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between">
-              <h2 className="text-xl font-bold text-gray-900">{viewReport.name}</h2>
+              <h2 className="text-base font-semibold text-gray-900">{viewReport.name}</h2>
               <button onClick={() => setViewReport(null)} className="text-gray-400 hover:text-gray-600">✕</button>
             </div>
             <p className="mt-1 text-sm text-gray-600">{viewReport.description || 'No description'}</p>
-            <dl className="mt-4 space-y-2 text-sm">
+            <dl className="mt-3 space-y-2 text-sm">
               <div className="flex justify-between"><dt className="text-gray-500">Category</dt><dd className="text-gray-900">{viewReport.category}</dd></div>
               <div className="flex justify-between"><dt className="text-gray-500">Type</dt><dd className="text-gray-900">{viewReport.reportType}</dd></div>
               <div className="flex justify-between"><dt className="text-gray-500">Status</dt><dd className="text-gray-900">{viewReport.status}</dd></div>
@@ -457,27 +419,27 @@ export default function ReportBuilderPage() {
               <div className="flex justify-between"><dt className="text-gray-500">Filters</dt><dd className="text-gray-900">{(viewReport.filters ?? []).join(', ') || '—'}</dd></div>
               <div className="flex justify-between"><dt className="text-gray-500">Executions</dt><dd className="text-gray-900">{viewReport.executionCount}</dd></div>
             </dl>
-            <div className="mt-6 flex justify-end">
-              <button onClick={() => setViewReport(null)} className="rounded-lg border border-gray-300 px-4 py-2 hover:bg-gray-50">Close</button>
+            <div className="mt-3 flex justify-end">
+              <Button variant="outline" onClick={() => setViewReport(null)}>Close</Button>
             </div>
           </div>
         </div>
       )}
 
       {editReport && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setEditReport(null)}>
-          <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" onClick={() => setEditReport(null)}>
+          <div className="w-full max-w-lg rounded-lg bg-white p-3" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between">
-              <h2 className="text-xl font-bold text-gray-900">Edit Report</h2>
+              <h2 className="text-base font-semibold text-gray-900">Edit Report</h2>
               <button onClick={() => setEditReport(null)} className="text-gray-400 hover:text-gray-600">✕</button>
             </div>
-            <div className="mt-4 space-y-3">
+            <div className="mt-3 space-y-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700">Name</label>
                 <input
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -486,7 +448,7 @@ export default function ReportBuilderPage() {
                   value={editDescription}
                   onChange={(e) => setEditDescription(e.target.value)}
                   rows={3}
-                  className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  className="py-1.5 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
@@ -494,22 +456,21 @@ export default function ReportBuilderPage() {
                 <select
                   value={editStatus}
                   onChange={(e) => setEditStatus(e.target.value as ReportTemplate['status'])}
-                  className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="draft">Draft</option>
                   <option value="published">Published</option>
                 </select>
               </div>
             </div>
-            <div className="mt-6 flex justify-end gap-2">
-              <button onClick={() => setEditReport(null)} className="rounded-lg border border-gray-300 px-4 py-2 hover:bg-gray-50">Cancel</button>
-              <button
+            <div className="mt-3 flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setEditReport(null)}>Cancel</Button>
+              <Button
                 onClick={handleSaveEdit}
                 disabled={saving || !editName.trim()}
-                className="rounded-lg bg-sky-600 px-4 py-2 text-white hover:bg-sky-700 disabled:opacity-50"
               >
                 {saving ? 'Saving...' : 'Save'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { DocCustomer } from './useSalesMasters';
@@ -30,9 +31,9 @@ export default function CustomerPicker({
           <p className="text-xs text-gray-500">{[value.location, value.region].filter(Boolean).join(', ')}</p>
           {value.salesBlock && <p className="text-xs font-semibold text-red-600 mt-1">This customer is blocked for sales.</p>}
         </div>
-        <button type="button" onClick={() => onChange(null)} aria-label="Change customer" className="p-1 rounded hover:bg-white">
-          <X className="w-4 h-4 text-gray-500" />
-        </button>
+        <Button variant="ghost" size="icon" type="button" onClick={() => onChange(null)} aria-label="Change customer">
+          <X />
+        </Button>
       </div>
     );
   }
@@ -47,10 +48,10 @@ export default function CustomerPicker({
         }}
         onFocus={() => setOpen(true)}
         placeholder={customers.length ? 'Search customers…' : 'No customers yet: add them in CRM'}
-        className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm"
+        className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm"
       />
       {open && matches.length > 0 && (
-        <div className="absolute z-20 mt-1 w-full max-h-60 overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg">
+        <div className="absolute z-20 mt-1 w-full max-h-60 overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-xl">
           {matches.map((c) => (
             <button
               type="button"

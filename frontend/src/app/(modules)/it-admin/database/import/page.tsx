@@ -1,5 +1,7 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -120,13 +122,13 @@ export default function DatabaseImportPage() {
   const shownColumns = dataset ? (dataset.columns ?? []).map((c) => c.name).filter((c) => preview?.rows.some((r) => r[c] !== undefined)) : [];
 
   return (
-    <div className="w-full h-full px-3 py-2 space-y-4">
+    <div className="p-3 space-y-3">
       <div className="flex items-center gap-2">
-        <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg" aria-label="Back">
-          <ArrowLeft className="w-5 h-5" />
-        </button>
+        <Button variant="ghost" size="icon" onClick={() => router.back()} aria-label="Back">
+          <ArrowLeft />
+        </Button>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Import master data</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Import master data</h1>
           <p className="text-sm text-gray-600">
             Load customers, vendors or items from a .csv or .xlsx file. Every row is checked with the same rules as the
             entry screens before anything is saved.
@@ -141,7 +143,7 @@ export default function DatabaseImportPage() {
         </div>
       )}
 
-      <div className="bg-white rounded-lg border border-gray-200 p-4 space-y-4">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 space-y-3">
         <div className="flex flex-wrap items-end gap-3">
           <label className="text-sm">
             <span className="block font-medium text-gray-700 mb-1">What are you importing?</span>
@@ -151,7 +153,7 @@ export default function DatabaseImportPage() {
                 setDatasetKey(e.target.value);
                 reset(file);
               }}
-              className="px-3 py-2 border border-gray-300 rounded-lg min-w-[200px]"
+              className="h-8 min-w-[200px] rounded border border-gray-300 px-2 text-sm"
             >
               {datasets.map((d) => (
                 <option key={d.key} value={d.key}>
@@ -160,14 +162,14 @@ export default function DatabaseImportPage() {
               ))}
             </select>
           </label>
-          <button
+          <Button
+            variant="outline"
             onClick={downloadTemplate}
             disabled={!datasetKey || busy !== ''}
-            className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50 disabled:opacity-50"
           >
-            <Download className="w-4 h-4" />
+            <Download />
             {busy === 'template' ? 'Downloading…' : 'Download template'}
-          </button>
+          </Button>
         </div>
 
         {dataset && (
@@ -186,9 +188,9 @@ export default function DatabaseImportPage() {
           onDragOver={handleDrag}
           onDragLeave={handleDrag}
           onDrop={handleDrop}
-          className={`border-2 border-dashed rounded-lg p-6 text-center ${dragActive ? 'border-blue-500 bg-blue-50' : 'border-gray-300'}`}
+          className={`border-2 border-dashed rounded-lg p-3 text-center ${dragActive ? 'border-blue-500 bg-blue-50' : 'border-gray-300'}`}
         >
-          <Upload className="w-10 h-10 text-gray-400 mx-auto mb-2" />
+          <Upload className="w-5 h-5 text-gray-400 mx-auto mb-2" />
           {file ? (
             <p className="text-sm text-gray-900 flex items-center justify-center gap-2">
               <FileText className="w-4 h-4" />
@@ -212,20 +214,19 @@ export default function DatabaseImportPage() {
         </div>
 
         <div className="flex gap-2">
-          <button
+          <Button
+            variant="outline"
             onClick={runPreview}
             disabled={!file || busy !== ''}
-            className="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50 disabled:opacity-50"
           >
             {busy === 'preview' ? 'Checking…' : 'Check file'}
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={runImport}
             disabled={!canImport || busy !== ''}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 disabled:opacity-50"
           >
             {busy === 'import' ? 'Importing…' : preview ? `Import ${preview.total} rows` : 'Import'}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -245,8 +246,8 @@ export default function DatabaseImportPage() {
       )}
 
       {preview && (
-        <div className="bg-white rounded-lg border border-gray-200 p-4 space-y-3">
-          <div className="flex flex-wrap gap-4 text-sm">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 space-y-2">
+          <div className="flex flex-wrap gap-3 text-sm">
             <span>
               Rows: <strong>{preview.total}</strong>
             </span>
@@ -265,12 +266,12 @@ export default function DatabaseImportPage() {
           {shownColumns.length > 0 && (
             <div className="overflow-x-auto">
               <p className="text-xs text-gray-500 mb-1">First {(preview.rows ?? []).length} rows as they will be saved</p>
-              <table className="min-w-full text-xs border border-gray-200">
-                <thead className="bg-gray-50">
+              <DataGrid emptyText={null}>
+                <thead>
                   <tr>
-                    <th className="px-2 py-1 text-left">Row</th>
+                    <th>Row</th>
                     {shownColumns.map((c) => (
-                      <th key={c} className="px-2 py-1 text-left whitespace-nowrap">
+                      <th key={c}>
                         {c}
                       </th>
                     ))}
@@ -278,25 +279,25 @@ export default function DatabaseImportPage() {
                 </thead>
                 <tbody>
                   {(preview.rows ?? []).map((r, i) => (
-                    <tr key={i} className="border-t border-gray-100">
-                      <td className="px-2 py-1 text-gray-500">{i + 2}</td>
+                    <tr key={i} className="border-t">
+                      <td className="text-gray-500">{i + 2}</td>
                       {shownColumns.map((c) => (
-                        <td key={c} className="px-2 py-1 whitespace-nowrap">
+                        <td key={c}>
                           {r[c] === undefined ? '' : String(r[c])}
                         </td>
                       ))}
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </DataGrid>
             </div>
           )}
         </div>
       )}
 
       {rowErrors.length > 0 && (
-        <div className="bg-white rounded-lg border border-red-200 p-4">
-          <h2 className="text-sm font-semibold text-red-800 mb-2">Fix these rows, then check the file again</h2>
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h2 className="text-base font-semibold text-red-800 mb-2">Fix these rows, then check the file again</h2>
           <ul className="space-y-1 text-xs max-h-80 overflow-y-auto">
             {rowErrors.map((e) => (
               <li key={e.row}>
@@ -307,31 +308,31 @@ export default function DatabaseImportPage() {
         </div>
       )}
 
-      <div className="bg-white rounded-lg border border-gray-200 p-4">
-        <h2 className="text-sm font-semibold text-gray-900 mb-2">Import history</h2>
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
+        <h2 className="text-base font-semibold text-gray-900 mb-2">Import history</h2>
         {history.length === 0 ? (
           <p className="text-sm text-gray-500">No imports yet.</p>
         ) : (
-          <table className="min-w-full text-sm">
+          <DataGrid emptyText={null}>
             <thead>
-              <tr className="text-left text-xs text-gray-500">
-                <th className="py-1">File</th>
-                <th className="py-1">Status</th>
-                <th className="py-1">Rows</th>
-                <th className="py-1">Finished</th>
+              <tr className="text-gray-500">
+                <th>File</th>
+                <th>Status</th>
+                <th>Rows</th>
+                <th>Finished</th>
               </tr>
             </thead>
             <tbody>
               {history.map((h) => (
-                <tr key={h.id} className="border-t border-gray-100">
-                  <td className="py-1">{h.name}</td>
+                <tr key={h.id} className="border-t">
+                  <td>{h.name}</td>
                   <td className={`py-1 ${h.status === 'completed' ? 'text-green-700' : 'text-red-700'}`}>{h.status}</td>
-                  <td className="py-1">{h.size ?? ''}</td>
-                  <td className="py-1">{h.completedAt ? dateTimeText(h.completedAt) : ''}</td>
+                  <td>{h.size ?? ''}</td>
+                  <td>{h.completedAt ? dateTimeText(h.completedAt) : ''}</td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         )}
       </div>
     </div>

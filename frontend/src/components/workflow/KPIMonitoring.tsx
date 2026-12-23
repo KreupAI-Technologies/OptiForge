@@ -1,7 +1,9 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
-import { BarChart3, CheckCircle, Clock, RefreshCw, TrendingDown, TrendingUp, Activity, XCircle, Zap } from 'lucide-react'
+import { CheckCircle, Clock, RefreshCw, TrendingDown, TrendingUp, Activity, XCircle, Zap } from 'lucide-react';
 import apiClient from '@/lib/api-client'
 import { useLoader } from '@/components/ui/LiveTabShell'
 
@@ -59,10 +61,10 @@ export default function KPIMonitoring() {
     async () => (await apiClient.get<{ data: SystemMetrics }>('/api/workflow/analytics/metrics')).data.data,
   )
 
-  if (loading) return <div className="rounded-lg bg-white p-4 text-sm text-gray-500 shadow">Loading workflow metrics…</div>
+  if (loading) return <div className="rounded-lg bg-white p-3 text-sm text-gray-500">Loading workflow metrics…</div>
   if (error || !data) {
     return (
-      <div className="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+      <div className="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
         <span>{error ?? 'Workflow metrics are unavailable'}</span>
         <button onClick={retry} className="inline-flex items-center gap-1 font-medium hover:underline">
           <RefreshCw className="h-4 w-4" /> Retry
@@ -77,112 +79,111 @@ export default function KPIMonitoring() {
   const maxAvg = Math.max(1, ...kpis.map((k) => k.averageHours ?? 0))
 
   return (
-    <div className="space-y-3">
-      <div className="bg-white shadow-lg p-3">
+    <div className="space-y-2">
+      <div className="bg-white p-3">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
-              <BarChart3 className="h-8 w-8 text-purple-600" />
+            <h1 className="text-xl font-semibold text-gray-900">
               KPI Monitoring Dashboard
-            </h2>
+            </h1>
             <p className="text-gray-600 mt-1">Approval workflow performance from recorded approvals and their steps</p>
           </div>
-          <button onClick={retry} className="inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50">
-            <RefreshCw className="h-4 w-4" /> Refresh
-          </button>
+          <Button variant="outline" size="sm" onClick={retry}>
+            <RefreshCw /> Refresh
+          </Button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div className="bg-white shadow-lg border border-gray-200 rounded-lg p-3">
-          <div className="w-12 h-12 bg-blue-500/20 rounded-lg flex items-center justify-center mb-3">
-            <Zap className="h-6 w-6 text-blue-600" />
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+        <div className="bg-white border border-gray-200 rounded-lg p-3">
+          <div className="flex-shrink-0 text-gray-400">
+            <Zap className="h-4 w-4" />
           </div>
-          <div className="text-3xl font-bold text-gray-900 mb-1">{data.today.startedToday}</div>
+          <div className="text-xl font-semibold text-gray-900 mb-1">{data.today.startedToday}</div>
           <div className="text-sm text-gray-600">Started Today</div>
           <div className="text-xs text-gray-500 mt-2">
             {data.today.completedToday} finished today • {data.pendingWorkflows} pending overall
           </div>
         </div>
 
-        <div className="bg-white shadow-lg border border-gray-200 rounded-lg p-3">
-          <div className="w-12 h-12 bg-green-500/20 rounded-lg flex items-center justify-center mb-3">
-            <CheckCircle className="h-6 w-6 text-green-600" />
+        <div className="bg-white border border-gray-200 rounded-lg p-3">
+          <div className="flex-shrink-0 text-gray-400">
+            <CheckCircle className="h-4 w-4" />
           </div>
-          <div className={`text-3xl font-bold mb-1 ${rateColor(data.totalWorkflows ? data.slaComplianceRate : null)}`}>
+          <div className={`text-xl font-semibold mb-1 ${rateColor(data.totalWorkflows ? data.slaComplianceRate : null)}`}>
             {data.totalWorkflows ? pct(data.slaComplianceRate) : dash}
           </div>
           <div className="text-sm text-gray-600">SLA Compliance</div>
           <div className="text-xs text-gray-500 mt-2">{data.totalWorkflows} approvals measured</div>
         </div>
 
-        <div className="bg-white shadow-lg border border-gray-200 rounded-lg p-3">
-          <div className="w-12 h-12 bg-purple-500/20 rounded-lg flex items-center justify-center mb-3">
-            <Clock className="h-6 w-6 text-purple-600" />
+        <div className="bg-white border border-gray-200 rounded-lg p-3">
+          <div className="flex-shrink-0 text-gray-400">
+            <Clock className="h-4 w-4" />
           </div>
-          <div className="text-3xl font-bold text-gray-900 mb-1">{decided ? hours(data.averageCompletionTime) : dash}</div>
+          <div className="text-xl font-semibold text-gray-900 mb-1">{decided ? hours(data.averageCompletionTime) : dash}</div>
           <div className="text-sm text-gray-600">Avg Completion Time</div>
           <div className="text-xs text-gray-500 mt-2">Busiest hour today: {hourRange(data.today.busiestHour)}</div>
         </div>
 
-        <div className="bg-white shadow-lg border border-gray-200 rounded-lg p-3">
-          <div className="w-12 h-12 bg-red-500/20 rounded-lg flex items-center justify-center mb-3">
-            <XCircle className="h-6 w-6 text-red-600" />
+        <div className="bg-white border border-gray-200 rounded-lg p-3">
+          <div className="flex-shrink-0 text-gray-400">
+            <XCircle className="h-4 w-4" />
           </div>
-          <div className="text-3xl font-bold text-red-600 mb-1">{pct(rejectionRate)}</div>
+          <div className="text-xl font-semibold text-red-600 mb-1">{pct(rejectionRate)}</div>
           <div className="text-sm text-gray-600">Rejection Rate</div>
           <div className="text-xs text-gray-500 mt-2">{data.rejectedWorkflows} of {decided} decided approvals</div>
         </div>
       </div>
 
-      <div className="bg-white shadow-lg border border-gray-200 rounded-lg overflow-hidden">
-        <div className="p-6 bg-gradient-to-r from-purple-50 to-blue-50 border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900">Workflow Performance</h3>
+      <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+        <div className="p-3 bg-white border-b border-gray-200">
+          <h3 className="text-sm font-semibold text-gray-900">Workflow Performance</h3>
           <p className="text-sm text-gray-600 mt-1">Per approval type. Trend compares runs started in the last 7 days with the 7 days before.</p>
         </div>
 
         {kpis.length === 0 ? (
-          <div className="p-6 text-center text-sm text-gray-500">No approval workflows have run yet.</div>
+          <div className="p-3 text-center text-sm text-gray-500">No approval workflows have run yet.</div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50">
+            <DataGrid emptyText={null}>
+              <thead>
                 <tr>
                   {['Workflow Type', 'Runs', 'Approval Rate', 'Completion Time', 'SLA', 'Last Started', 'Trend'].map((h) => (
-                    <th key={h} className="px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">{h}</th>
+                    <th key={h}>{h}</th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody>
                 {kpis.map((kpi) => {
                   const trend = trendOf(kpi)
                   return (
-                    <tr key={kpi.workflowType} className="hover:bg-gray-50 transition-colors">
-                      <td className="px-3 py-2 whitespace-nowrap font-medium text-gray-900">{kpi.workflowType}</td>
-                      <td className="px-3 py-2 whitespace-nowrap">
+                    <tr key={kpi.workflowType}>
+                      <td className="font-medium text-gray-900">{kpi.workflowType}</td>
+                      <td>
                         <div className="font-medium text-gray-900">{(kpi.total ?? 0).toLocaleString()}</div>
                         <div className="text-xs text-gray-500">
                           {kpi.approved} approved • {kpi.rejected} rejected • {kpi.pending} pending
                         </div>
                       </td>
-                      <td className="px-3 py-2 whitespace-nowrap">
-                        <div className={`text-2xl font-bold ${rateColor(kpi.approvalRate)}`}>{pct(kpi.approvalRate)}</div>
+                      <td>
+                        <div className={`text-xl font-semibold ${rateColor(kpi.approvalRate)}`}>{pct(kpi.approvalRate)}</div>
                         <div className="w-full bg-gray-200 rounded-full h-2 mt-1">
                           <div className={`h-2 rounded-full ${rateBar(kpi.approvalRate)}`} style={{ width: `${kpi.approvalRate ?? 0}%` }} />
                         </div>
                       </td>
-                      <td className="px-3 py-2 whitespace-nowrap">
+                      <td>
                         <div className="font-medium text-gray-900">{hours(kpi.averageHours)}</div>
                         <div className="text-xs text-gray-500">
                           {kpi.minHours === null ? dash : `${hours(kpi.minHours)} - ${hours(kpi.maxHours)}`}
                         </div>
                       </td>
                       <td className={`px-3 py-2 whitespace-nowrap font-medium ${rateColor(kpi.slaComplianceRate)}`}>{pct(kpi.slaComplianceRate)}</td>
-                      <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">
+                      <td className="text-gray-600">
                         {kpi.lastStartedAt ? dateTimeText(kpi.lastStartedAt) : dash}
                       </td>
-                      <td className="px-3 py-2 whitespace-nowrap">
-                        <div className="flex items-center gap-1 text-sm text-gray-700">
+                      <td>
+                        <div className="flex items-center gap-1 text-gray-700">
                           {trend === 'up' ? <TrendingUp className="h-4 w-4 text-green-600" /> : trend === 'down' ? <TrendingDown className="h-4 w-4 text-red-600" /> : <Activity className="h-4 w-4 text-gray-600" />}
                           {kpi.startedLast7Days} vs {kpi.startedPrior7Days}
                         </div>
@@ -191,15 +192,15 @@ export default function KPIMonitoring() {
                   )
                 })}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         )}
       </div>
 
       {kpis.length > 0 && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-          <div className="bg-white shadow-lg border border-gray-200 rounded-lg p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">SLA Compliance by Type</h3>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+          <div className="bg-white border border-gray-200 rounded-lg p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">SLA Compliance by Type</h3>
             <div className="space-y-2">
               {kpis.slice(0, 5).map((kpi) => (
                 <div key={kpi.workflowType}>
@@ -215,8 +216,8 @@ export default function KPIMonitoring() {
             </div>
           </div>
 
-          <div className="bg-white shadow-lg border border-gray-200 rounded-lg p-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Completion Time Comparison</h3>
+          <div className="bg-white border border-gray-200 rounded-lg p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Completion Time Comparison</h3>
             <div className="space-y-2">
               {kpis.slice(0, 5).map((kpi) => (
                 <div key={kpi.workflowType}>
@@ -226,7 +227,7 @@ export default function KPIMonitoring() {
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-3">
                     <div
-                      className="h-3 rounded-full bg-gradient-to-r from-purple-500 to-purple-600"
+                      className="h-3 rounded-full bg-primary-600"
                       style={{ width: `${((kpi.averageHours ?? 0) / maxAvg) * 100}%` }}
                     />
                   </div>

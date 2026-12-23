@@ -40,29 +40,29 @@ export function EnergyConsumptionDashboard({ className = '' }: EnergyConsumption
   );
 
   return (
-    <div className={`space-y-3 ${className}`}>
+    <div className={`space-y-2 ${className}`}>
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold text-white">Energy consumption</h2>
-          <p className="text-sm text-gray-400">{loading ? 'Loading…' : `${v.records} readings recorded. Figures cover the last 30 days in kWh.`}</p>
+          <h2 className="text-base font-semibold text-gray-900">Energy consumption</h2>
+          <p className="text-sm text-gray-600">{loading ? 'Loading…' : `${v.records} readings recorded. Figures cover the last 30 days in kWh.`}</p>
         </div>
         {form}
       </div>
-      {error && <p className="rounded bg-red-950 p-2 text-sm text-red-300">{error}</p>}
+      {error && <p className="rounded bg-red-50 p-2 text-sm text-red-300">{error}</p>}
       {!loading && !error && v.records === 0 ? (
-        <Panel title="No readings yet"><p className="text-sm text-gray-400">Record meter readings (or import them through the API) to see consumption, cost and renewable share.</p></Panel>
+        <Panel title="No readings yet"><p className="text-sm text-gray-600">Record meter readings (or import them through the API) to see consumption, cost and renewable share.</p></Panel>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
             <Stat title="Electricity & renewables (30 d)" value={`${fmt(v.kwh30)} kWh`} hint={<Change value={v.kwhChange} />} />
             <Stat title="Energy cost (30 d)" value={fmt(v.cost30, 2)} hint={v.costPerKwh === null ? 'no kWh cost' : `${v.costPerKwh} per kWh`} />
-            <Stat title="Renewable share" value={v.renewableShare === null ? '—' : `${v.renewableShare}%`} tone="text-green-400" hint="solar, wind, other renewable" />
-            <Stat title="Peak demand (30 d)" value={v.peakDemand === null ? '—' : `${fmt(v.peakDemand)} kW`} tone="text-yellow-400" />
+            <Stat title="Renewable share" value={v.renewableShare === null ? '—' : `${v.renewableShare}%`} tone="text-green-700" hint="solar, wind, other renewable" />
+            <Stat title="Peak demand (30 d)" value={v.peakDemand === null ? '—' : `${fmt(v.peakDemand)} kW`} tone="text-yellow-700" />
             <Stat title="CO2e reported (30 d)" value={v.co2e30 ? fmt(v.co2e30) : '—'} hint="from reading efficiency data" />
           </div>
-          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
             <Panel title="Last 12 months (kWh)">
-              <Trend data={v.trend} bars={[{ key: 'kwh', name: 'Total kWh', color: '#f59e0b' }, { key: 'renewable', name: 'Renewable kWh', color: '#10b981' }]} />
+              <Trend data={v.trend} bars={[{ key: 'kwh', name: 'Total kWh', color: 'var(--chart-2)' }, { key: 'renewable', name: 'Renewable kWh', color: 'var(--chart-4)' }]} />
             </Panel>
             <Panel title="By zone (30 d, kWh)">
               <BarList rows={(v.zones ?? []).map((z) => ({ name: z.name, value: z.value, share: z.share, note: z.peak ? <span className="text-xs text-gray-500">peak {fmt(z.peak)} kW</span> : null }))} unit="kWh" />

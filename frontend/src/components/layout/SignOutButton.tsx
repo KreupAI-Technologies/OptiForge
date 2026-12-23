@@ -14,9 +14,9 @@ export default function SignOutButton() {
       onClick={logout}
       title="Sign out"
       aria-label="Sign out"
-      className="p-2 flex-shrink-0 text-gray-600 hover:bg-gray-50 rounded-xl transition-colors"
+      className="inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded text-gray-600 hover:bg-gray-100 hover:text-gray-900"
     >
-      <LogOut className="h-5 w-5" />
+      <LogOut className="h-[18px] w-[18px]" />
     </button>
   );
 }

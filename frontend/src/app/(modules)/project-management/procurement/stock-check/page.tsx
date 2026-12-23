@@ -122,51 +122,51 @@ export default function StockCheckPage() {
   // View 1: Project Selection
   if (!projectId) {
     return (
-      <div className="w-full py-2 space-y-6 px-3">
-        <div className="flex items-center gap-2 mb-3">
+      <div className="w-full py-2 space-y-2 px-3">
+        <div className="flex items-center gap-2 mb-2">
           <Button variant="ghost" onClick={() => router.back()} className="p-0 hover:bg-transparent">
-            <ArrowLeft className="w-6 h-6 text-gray-600" />
+            <ArrowLeft className="w-4 h-4 text-gray-600" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Select Project for Stock Check</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Select Project for Stock Check</h1>
             <p className="text-sm text-gray-500 font-medium">Step 4.2: Verify inventory levels against BOM</p>
           </div>
         </div>
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-20">
+          <div className="flex flex-col items-center justify-center py-6">
             <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
-            <p className="mt-4 text-gray-500 font-medium">Loading projects...</p>
+            <p className="mt-3 text-gray-500 font-medium">Loading projects...</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
             {projects.map((project) => (
-              <Card key={project.id} className="hover:shadow-md transition-shadow group border-none shadow-sm ring-1 ring-gray-200 overflow-hidden">
+              <Card key={project.id} className="group border-none ring-1 ring-gray-200 overflow-hidden">
                 <CardHeader className="pb-3 bg-gray-50/50 border-b">
                   <div className="flex justify-between items-start">
-                    <Badge variant="outline" className="mb-2 font-bold tracking-tighter bg-white">{project.projectCode}</Badge>
+                    <Badge variant="outline" className="mb-2 font-semibold bg-white">{project.projectCode}</Badge>
                     <Badge className={project.status === 'In Progress' ? 'bg-blue-100 text-blue-700' : ''}>
                       {project.status}
                     </Badge>
                   </div>
-                  <CardTitle className="text-xl line-clamp-1 font-bold">{project.name}</CardTitle>
+                  <CardTitle className="text-xl line-clamp-1 font-semibold">{project.name}</CardTitle>
                   <CardDescription className="font-medium">{project.clientName}</CardDescription>
                 </CardHeader>
-                <CardContent className="pt-4">
+                <CardContent className="pt-3">
                   <div className="space-y-2 text-sm text-gray-600">
                     <div className="flex justify-between">
-                      <span className="text-gray-400 uppercase text-[10px] tracking-widest pt-0.5">Type</span>
+                      <span className="text-gray-400 text-xs pt-0.5">Type</span>
                       <span className="font-medium">{project.projectType}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-400 uppercase text-[10px] tracking-widest pt-0.5">Location</span>
+                      <span className="text-gray-400 text-xs pt-0.5">Location</span>
                       <span className="font-medium truncate ml-2 text-right">{project.location}</span>
                     </div>
                   </div>
                 </CardContent>
                 <CardFooter>
                   <Button
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold"
+                    className="w-full"
                     onClick={() => router.push(`${window.location.pathname}?projectId=${project.id}`)}
                   >
                     Select Project
@@ -182,14 +182,14 @@ export default function StockCheckPage() {
 
   // View 2: Main Content
   return (
-    <div className="w-full py-2 space-y-4 px-3 font-sans">
-      <div className="flex items-center justify-between mb-3">
+    <div className="p-3 space-y-2 font-sans">
+      <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
           <Button variant="ghost" onClick={() => router.push(window.location.pathname)} className="p-0 hover:bg-transparent">
-            <ArrowLeft className="w-6 h-6 text-gray-600" />
+            <ArrowLeft className="w-4 h-4 text-gray-600" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Stock Availability Check</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Stock Availability Check</h1>
             <p className="text-sm text-gray-500 font-medium">
               {selectedProject?.name}{bom ? ` • ${bom.name} v${bom.version} (${bom.status})` : ''} • Step 4.2
             </p>
@@ -209,7 +209,7 @@ export default function StockCheckPage() {
             </Button>
           )}
           {shortfallCount > 0 && (
-            <Button onClick={handleGeneratePR} size="sm" className="bg-orange-600 hover:bg-orange-700">
+            <Button onClick={handleGeneratePR} size="sm" >
               Generate PR for Shortfall
               <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
@@ -218,35 +218,35 @@ export default function StockCheckPage() {
       </div>
 
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-20">
+        <div className="flex flex-col items-center justify-center py-6">
           <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
-          <p className="mt-4 text-gray-500 font-medium">Loading stock data...</p>
+          <p className="mt-3 text-gray-500 font-medium">Loading stock data...</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <Card className="lg:col-span-2 border-none shadow-sm ring-1 ring-gray-200 overflow-hidden">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
+          <Card className="lg:col-span-2 border-none ring-1 ring-gray-200 overflow-hidden">
             <CardHeader className="bg-gray-50/50 border-b py-4">
               <div className="flex items-center gap-3">
-                <div className="bg-blue-100 p-2 rounded-lg">
-                  <Package className="w-5 h-5 text-blue-600" />
+                <div className="flex-shrink-0 text-gray-400">
+                  <Package className="h-4 w-4" />
                 </div>
                 <div>
-                  <CardTitle className="text-lg font-bold tracking-tight">BOM vs Inventory Analysis</CardTitle>
+                  <CardTitle className="text-base font-semibold">BOM vs Inventory Analysis</CardTitle>
                   <CardDescription className="text-xs font-medium">Detailed breakdown of material availability</CardDescription>
                 </div>
               </div>
             </CardHeader>
             <CardContent className="p-0">
               <Table>
-                <TableHeader className="bg-gray-50/30">
+                <TableHeader>
                   <TableRow>
-                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">Item Name</TableHead>
-                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">Category</TableHead>
-                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">Required</TableHead>
-                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">Free Stock</TableHead>
-                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">Reserved</TableHead>
-                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">Short</TableHead>
-                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">Status</TableHead>
+                    <TableHead>Item Name</TableHead>
+                    <TableHead>Category</TableHead>
+                    <TableHead>Required</TableHead>
+                    <TableHead>Free Stock</TableHead>
+                    <TableHead>Reserved</TableHead>
+                    <TableHead>Short</TableHead>
+                    <TableHead>Status</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -258,26 +258,26 @@ export default function StockCheckPage() {
                     </TableRow>
                   ) : (
                     items.map((item) => (
-                      <TableRow key={item.bomDetailId} className="hover:bg-blue-50/20 transition-colors">
-                        <TableCell className="font-bold text-gray-900">{item.name}</TableCell>
-                        <TableCell className="text-sm text-gray-600 font-medium">{item.category}</TableCell>
-                        <TableCell className="text-sm font-medium">{item.requiredQty} {item.unit}</TableCell>
-                        <TableCell className="text-sm font-medium">{item.freeQty} {item.unit}</TableCell>
-                        <TableCell className="text-sm font-medium">{item.reservedQty ? `${item.reservedQty} ${item.unit}` : '—'}</TableCell>
-                        <TableCell className={item.shortfallQty > 0 ? "text-red-600 font-bold" : "text-gray-500"}>
+                      <TableRow key={item.bomDetailId}>
+                        <TableCell className="font-semibold text-gray-900">{item.name}</TableCell>
+                        <TableCell className="text-gray-600 font-medium">{item.category}</TableCell>
+                        <TableCell className="font-medium">{item.requiredQty} {item.unit}</TableCell>
+                        <TableCell className="font-medium">{item.freeQty} {item.unit}</TableCell>
+                        <TableCell className="font-medium">{item.reservedQty ? `${item.reservedQty} ${item.unit}` : '—'}</TableCell>
+                        <TableCell className={item.shortfallQty > 0 ? "text-red-600 font-semibold" : "text-gray-500"}>
                           {item.shortfallQty > 0 ? `${item.shortfallQty} ${item.unit}` : '—'}
                         </TableCell>
                         <TableCell>
                           {item.status === 'Reserved' ? (
-                            <span className="flex items-center text-blue-600 text-xs font-bold">
+                            <span className="flex items-center text-blue-600 text-xs font-semibold">
                               <CheckCircle className="w-4 h-4 mr-1" /> Reserved
                             </span>
                           ) : item.status === 'Available' ? (
-                            <span className="flex items-center text-green-600 text-xs font-bold">
+                            <span className="flex items-center text-green-600 text-xs font-semibold">
                               <CheckCircle className="w-4 h-4 mr-1" /> Available
                             </span>
                           ) : (
-                            <span className="flex items-center text-red-600 text-xs font-bold">
+                            <span className="flex items-center text-red-600 text-xs font-semibold">
                               <AlertTriangle className="w-4 h-4 mr-1" /> Shortfall
                             </span>
                           )}
@@ -290,37 +290,37 @@ export default function StockCheckPage() {
             </CardContent>
           </Card>
 
-          <div className="space-y-4">
-            <Card className="border-none shadow-sm ring-1 ring-gray-200">
+          <div className="space-y-2">
+            <Card className="border-none ring-1 ring-gray-200">
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-bold uppercase tracking-widest text-gray-500">Availability Summary</CardTitle>
+                <CardTitle className="text-sm font-semibold text-gray-500">Availability Summary</CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-2">
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
                     <span className="font-medium text-gray-600">Lines Reserved</span>
-                    <span className="font-bold text-gray-900">{progress.toFixed(0)}%</span>
+                    <span className="font-semibold text-gray-900">{progress.toFixed(0)}%</span>
                   </div>
                   <Progress value={progress} className="h-2" />
                 </div>
 
-                <div className="grid grid-cols-3 gap-3">
-                  <div className="p-4 bg-blue-50 rounded-xl border border-blue-100 text-center">
-                    <div className="text-2xl font-bold text-blue-700">{reservedCount}</div>
-                    <div className="text-[10px] text-blue-600 font-bold uppercase tracking-wide">Reserved</div>
+                <div className="grid grid-cols-3 gap-2">
+                  <div className="rounded-lg text-center px-3 py-2 bg-white border border-gray-200">
+                    <div className="text-xl font-semibold text-gray-900">{reservedCount}</div>
+                    <div className="text-xs text-gray-600 font-semibold">Reserved</div>
                   </div>
-                  <div className="p-4 bg-green-50 rounded-xl border border-green-100 text-center">
-                    <div className="text-2xl font-bold text-green-700">{availableCount}</div>
-                    <div className="text-[10px] text-green-600 font-bold uppercase tracking-wide">Items Available</div>
+                  <div className="rounded-lg text-center px-3 py-2 bg-white border border-gray-200">
+                    <div className="text-xl font-semibold text-gray-900">{availableCount}</div>
+                    <div className="text-xs text-gray-600 font-semibold">Items Available</div>
                   </div>
-                  <div className="p-4 bg-red-50 rounded-xl border border-red-100 text-center">
-                    <div className="text-2xl font-bold text-red-700">{shortfallCount}</div>
-                    <div className="text-[10px] text-red-600 font-bold uppercase tracking-wide">Items Short</div>
+                  <div className="rounded-lg text-center px-3 py-2 bg-white border border-gray-200">
+                    <div className="text-xl font-semibold text-gray-900">{shortfallCount}</div>
+                    <div className="text-xs text-gray-600 font-semibold">Items Short</div>
                   </div>
                 </div>
 
-                <div className="p-4 bg-blue-50 rounded-xl border border-blue-100">
-                  <h4 className="font-bold text-blue-900 mb-2 flex items-center text-xs uppercase tracking-widest">
+                <div className="p-3 bg-blue-50 rounded-lg border border-blue-100">
+                  <h4 className="font-semibold text-blue-900 mb-2 flex items-center text-sm capitalize">
                     <Info className="w-4 h-4 mr-2" />
                     Next Action
                   </h4>

@@ -8,16 +8,14 @@ import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
 import {
-    ArrowLeft,
-    ArrowRight,
-    Crosshair,
-    CheckCircle2,
-    AlertTriangle,
-    Maximize,
-    Search,
-    Loader2,
-    FolderKanban,
-    Building2
+  ArrowLeft,
+  ArrowRight,
+  AlertTriangle,
+  Maximize,
+  Search,
+  Loader2,
+  FolderKanban,
+  Building2,
 } from 'lucide-react';
 
 interface ProjectInfo {
@@ -187,14 +185,11 @@ function FinalAlignPageContent() {
     if (!selectedProject) {
         return (
             <div className="w-full h-screen overflow-y-auto bg-gray-50">
-                <div className="px-4 py-4 space-y-4">
-                    <div className="bg-white rounded-lg border p-4">
+                <div className="px-3 py-3 space-y-3">
+                    <div className="bg-white rounded-lg border p-3">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                                <Crosshair className="h-5 w-5 text-orange-600" />
-                            </div>
                             <div>
-                                <h1 className="text-2xl font-bold text-gray-900">Final Alignment</h1>
+                                <h1 className="text-xl font-semibold text-gray-900">Final Alignment</h1>
                                 <p className="text-sm text-gray-600">Select a project for final alignment</p>
                             </div>
                         </div>
@@ -207,23 +202,23 @@ function FinalAlignPageContent() {
                             placeholder="Search projects..."
                             value={projectSearch}
                             onChange={(e) => setProjectSearch(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                            className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
                         />
                     </div>
 
                     {isLoadingProjects ? (
-                        <div className="flex items-center justify-center py-12">
-                            <Loader2 className="h-8 w-8 animate-spin text-orange-600" />
+                        <div className="flex items-center justify-center py-6">
+                            <Loader2 className="h-5 w-5 animate-spin text-orange-600" />
                             <span className="ml-2 text-gray-600">Loading projects...</span>
                         </div>
                     ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                             {filteredProjects.map((project) => (
-                                <Card key={project.id} className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => handleProjectSelect(project)}>
+                                <Card key={project.id} className="cursor-pointer" onClick={() => handleProjectSelect(project)}>
                                     <CardHeader className="pb-2">
                                         <div className="flex items-start justify-between">
                                             <div className="flex items-center gap-2">
-                                                <FolderKanban className="h-5 w-5 text-orange-600" />
+                                                <FolderKanban className="h-4 w-4 text-orange-600" />
                                                 <CardTitle className="text-base">{project.name}</CardTitle>
                                             </div>
                                             <Badge variant="outline" className="capitalize">{project.status}</Badge>
@@ -237,7 +232,7 @@ function FinalAlignPageContent() {
                                     </CardContent>
                                     <CardFooter>
                                         <Button
-                                            className="w-full bg-orange-600 hover:bg-orange-700"
+                                            className="w-full"
                                             onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }}
                                         >
                                             Select Project
@@ -253,11 +248,10 @@ function FinalAlignPageContent() {
     }
 
     return (
-        <div className="w-full py-2 space-y-8">
+        <div className="w-full py-2 space-y-2">
             <div className="flex justify-between items-center">
                 <div className="space-y-1">
-                    <h1 className="text-3xl font-bold flex items-center gap-2">
-                        <Crosshair className="h-8 w-8 text-orange-600" />
+                    <h1 className="text-xl font-semibold flex items-center gap-2">
                         8.7 Final Alignment
                     </h1>
                     <p className="text-muted-foreground">
@@ -281,7 +275,7 @@ function FinalAlignPageContent() {
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 <Card>
                     <CardHeader>
                         <CardTitle>Alignment Checklist</CardTitle>
@@ -353,13 +347,13 @@ function FinalAlignPageContent() {
             </div>
 
             {showIssueModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-                    <div className="bg-white rounded-lg shadow-xl w-full max-w-md">
-                        <div className="px-4 py-3 border-b flex items-center gap-2">
-                            <AlertTriangle className="h-5 w-5 text-orange-600" />
-                            <h3 className="font-semibold text-lg">Report Alignment Issue</h3>
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+                    <div className="bg-white rounded-lg w-full max-w-md">
+                        <div className="px-3 py-2 border-b flex items-center gap-2">
+                            <AlertTriangle className="h-4 w-4 text-orange-600" />
+                            <h3 className="font-semibold text-sm">Report Alignment Issue</h3>
                         </div>
-                        <div className="p-4 space-y-3">
+                        <div className="p-3 space-y-3">
                             <div>
                                 <label className="text-sm font-medium">Title</label>
                                 <input
@@ -367,7 +361,7 @@ function FinalAlignPageContent() {
                                     value={issueTitle}
                                     onChange={(e) => setIssueTitle(e.target.value)}
                                     placeholder="e.g. Shutter gap exceeds tolerance"
-                                    className="w-full mt-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                                    className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm"
                                 />
                             </div>
                             <div>
@@ -375,7 +369,7 @@ function FinalAlignPageContent() {
                                 <select
                                     value={issueSeverity}
                                     onChange={(e) => setIssueSeverity(e.target.value)}
-                                    className="w-full mt-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                                    className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm"
                                 >
                                     <option value="Low">Low</option>
                                     <option value="Medium">Medium</option>
@@ -390,11 +384,11 @@ function FinalAlignPageContent() {
                                     onChange={(e) => setIssueDescription(e.target.value)}
                                     rows={3}
                                     placeholder="Describe the alignment deviation…"
-                                    className="w-full mt-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                                    className="py-1.5 w-full mt-1 rounded border border-gray-300 px-2 text-sm"
                                 />
                             </div>
                         </div>
-                        <div className="px-4 py-3 border-t flex justify-end gap-2">
+                        <div className="px-3 py-2 border-t flex justify-end gap-2">
                             <Button variant="outline" onClick={() => setShowIssueModal(false)} disabled={isReportingIssue}>
                                 Cancel
                             </Button>

@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { useCallback, useEffect, useState } from 'react'
 import { AlertTriangle, RefreshCw, CheckCircle, Plus, Pencil, Bell, ShieldAlert } from 'lucide-react'
@@ -151,26 +152,26 @@ export default function ErrorHandling() {
   const stat = (label: string, value: number, cls: string) => (
     <div className="bg-white border rounded-lg p-3">
       <p className="text-xs text-gray-500">{label}</p>
-      <p className={`text-2xl font-bold ${cls}`}>{value}</p>
+      <p className={`text-xl font-semibold ${cls}`}>{value}</p>
     </div>
   )
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2"><ShieldAlert className="h-5 w-5 text-red-600" />Error Handling</h2>
+          <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2"><ShieldAlert className="h-4 w-4 text-red-600" />Error Handling</h2>
           <p className="text-sm text-gray-500">Failed workflow steps and the recovery policies that match them</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={load} className="px-3 py-2 border rounded-lg text-sm flex items-center gap-1"><RefreshCw className="h-4 w-4" />Refresh</button>
-          <button onClick={() => openPolicy('new')} className="px-3 py-2 bg-blue-600 text-white rounded-lg text-sm flex items-center gap-1"><Plus className="h-4 w-4" />New Policy</button>
+          <Button variant="outline" onClick={load}><RefreshCw />Refresh</Button>
+          <Button onClick={() => openPolicy('new')}><Plus />New Policy</Button>
         </div>
       </div>
       {error && <div className="p-3 bg-red-50 border border-red-200 rounded text-sm text-red-700">{error}</div>}
       {notice && <div className="p-3 bg-green-50 border border-green-200 rounded text-sm text-green-700">{notice}</div>}
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
         {stat('Open failures', open.length, 'text-red-600')}
         {stat('Critical open', open.filter((f) => f.severity === 'critical').length, 'text-red-700')}
         {stat('Retryable', open.filter((f) => f.canRetry).length, 'text-blue-600')}
@@ -190,7 +191,7 @@ export default function ErrorHandling() {
           <label className="flex items-center gap-2 text-sm text-gray-600">
             <input type="checkbox" checked={showResolved} onChange={(e) => setShowResolved(e.target.checked)} />Show resolved
           </label>
-          {shown.length === 0 && <p className="text-sm text-gray-500 p-6 text-center bg-white border rounded-lg">No failed workflow steps.</p>}
+          {shown.length === 0 && <p className="text-sm text-gray-500 p-3 text-center bg-white border rounded-lg">No failed workflow steps.</p>}
           {shown.map((f) => (
             <div key={f.id} className={`bg-white border rounded-lg p-3 ${f.resolved ? 'opacity-70' : ''}`}>
               <div className="flex items-start justify-between gap-3">
@@ -210,20 +211,21 @@ export default function ErrorHandling() {
                 </div>
                 {!f.resolved && (
                   <div className="flex gap-2 shrink-0">
-                    <button
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={() => retry(f)}
                       disabled={!f.canRetry || busy === f.id}
                       title={f.canRetry ? 'Retry the step' : 'No enabled retry policy matches, or retries are used up'}
-                      className="px-3 py-1.5 text-sm border rounded flex items-center gap-1 disabled:opacity-40"
                     >
-                      <RefreshCw className="h-4 w-4" />Retry
-                    </button>
-                    <button
+                      <RefreshCw />Retry
+                    </Button>
+                    <Button
+                      size="sm"
                       onClick={() => { setFormError(null); setResolution(''); setResolving(f) }}
-                      className="px-3 py-1.5 text-sm bg-green-600 text-white rounded flex items-center gap-1"
                     >
-                      <CheckCircle className="h-4 w-4" />Resolve
-                    </button>
+                      <CheckCircle />Resolve
+                    </Button>
                   </div>
                 )}
               </div>
@@ -234,7 +236,7 @@ export default function ErrorHandling() {
 
       {tab === 'policies' && (
         <div className="space-y-2">
-          {policies.length === 0 && <p className="text-sm text-gray-500 p-6 text-center bg-white border rounded-lg">No recovery policies yet.</p>}
+          {policies.length === 0 && <p className="text-sm text-gray-500 p-3 text-center bg-white border rounded-lg">No recovery policies yet.</p>}
           {policies.map((p) => (
             <div key={p.id} className="bg-white border rounded-lg p-3 flex items-start justify-between gap-3">
               <div className="min-w-0">
@@ -254,10 +256,10 @@ export default function ErrorHandling() {
                 )}
               </div>
               <div className="flex gap-2 shrink-0">
-                <button onClick={() => toggle(p)} disabled={busy === p.id} className="px-3 py-1.5 text-sm border rounded disabled:opacity-50">
+                <Button variant="outline" size="sm" onClick={() => toggle(p)} disabled={busy === p.id}>
                   {p.enabled ? 'Disable' : 'Enable'}
-                </button>
-                <button onClick={() => openPolicy(p)} className="px-3 py-1.5 text-sm border rounded flex items-center gap-1"><Pencil className="h-4 w-4" />Edit</button>
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => openPolicy(p)}><Pencil />Edit</Button>
               </div>
             </div>
           ))}
@@ -275,19 +277,19 @@ export default function ErrorHandling() {
           wide
         >
           <div className="grid grid-cols-2 gap-3 text-sm">
-            <label className="col-span-2">Name<input className="mt-1 w-full border rounded px-2 py-1.5" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
-            <label className="col-span-2">Description<input className="mt-1 w-full border rounded px-2 py-1.5" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
+            <label className="col-span-2">Name<input className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
+            <label className="col-span-2">Description<input className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
             <label className="col-span-2">Error pattern (regular expression, case-insensitive)
-              <input className="mt-1 w-full border rounded px-2 py-1.5 font-mono" value={form.errorPattern} onChange={(e) => setForm({ ...form, errorPattern: e.target.value })} placeholder="timeout|ECONNRESET" />
+              <input className="h-8 mt-1 w-full font-mono rounded border border-gray-300 px-2 text-sm" value={form.errorPattern} onChange={(e) => setForm({ ...form, errorPattern: e.target.value })} placeholder="timeout|ECONNRESET" />
             </label>
             <label>Severity
-              <select className="mt-1 w-full border rounded px-2 py-1.5" value={form.severity} onChange={(e) => setForm({ ...form, severity: e.target.value as ErrorSeverity })}>
+              <select className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={form.severity} onChange={(e) => setForm({ ...form, severity: e.target.value as ErrorSeverity })}>
                 {SEVERITIES.map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
             </label>
-            <label>Fallback workflow<input className="mt-1 w-full border rounded px-2 py-1.5" value={form.fallbackWorkflow} onChange={(e) => setForm({ ...form, fallbackWorkflow: e.target.value })} /></label>
-            <label>Max retries<input type="number" min={0} max={20} className="mt-1 w-full border rounded px-2 py-1.5" value={form.maxRetries} onChange={(e) => setForm({ ...form, maxRetries: Number(e.target.value) })} /></label>
-            <label>Retry delay (ms)<input type="number" min={0} className="mt-1 w-full border rounded px-2 py-1.5" value={form.retryDelayMs} onChange={(e) => setForm({ ...form, retryDelayMs: Number(e.target.value) })} /></label>
+            <label>Fallback workflow<input className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={form.fallbackWorkflow} onChange={(e) => setForm({ ...form, fallbackWorkflow: e.target.value })} /></label>
+            <label>Max retries<input type="number" min={0} max={20} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={form.maxRetries} onChange={(e) => setForm({ ...form, maxRetries: Number(e.target.value) })} /></label>
+            <label>Retry delay (ms)<input type="number" min={0} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={form.retryDelayMs} onChange={(e) => setForm({ ...form, retryDelayMs: Number(e.target.value) })} /></label>
             <div className="col-span-2">
               Recovery actions
               <div className="flex gap-3 flex-wrap mt-1">
@@ -302,7 +304,7 @@ export default function ErrorHandling() {
                 ))}
               </div>
             </div>
-            <label className="col-span-2">Notification channels (comma separated)<input className="mt-1 w-full border rounded px-2 py-1.5" value={form.notificationChannels} onChange={(e) => setForm({ ...form, notificationChannels: e.target.value })} placeholder="email, slack" /></label>
+            <label className="col-span-2">Notification channels (comma separated)<input className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={form.notificationChannels} onChange={(e) => setForm({ ...form, notificationChannels: e.target.value })} placeholder="email, slack" /></label>
             <label className="flex items-center gap-2"><input type="checkbox" checked={form.enabled} onChange={(e) => setForm({ ...form, enabled: e.target.checked })} />Enabled</label>
           </div>
         </Shell>
@@ -319,7 +321,7 @@ export default function ErrorHandling() {
           error={formError}
         >
           <p className="text-sm text-gray-600 mb-2">The workflow instance is cancelled and the resolution is recorded in its history.</p>
-          <textarea className="w-full border rounded px-2 py-1.5 text-sm" rows={4} value={resolution} onChange={(e) => setResolution(e.target.value)} placeholder="What was done" />
+          <textarea className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" rows={4} value={resolution} onChange={(e) => setResolution(e.target.value)} placeholder="What was done" />
         </Shell>
       )}
     </div>

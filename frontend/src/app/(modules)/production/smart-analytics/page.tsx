@@ -1,5 +1,6 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
 import React, { useMemo, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -12,10 +13,8 @@ import {
   Settings,
   Download,
   RefreshCw,
-  TrendingUp,
   Target,
   Activity,
-  Zap,
 } from 'lucide-react';
 import { AIInsightsPanel, MLPrediction } from '@/components/industry4/AIInsightsPanel';
 import { AnomalyDetection, Anomaly } from '@/components/industry4/AnomalyDetection';
@@ -57,15 +56,15 @@ function QuickStats({ insights, anomalies, oee, recommendations }: { insights: M
         const Icon = stat.icon;
         return (
           <Card key={index}>
-            <CardContent className="pt-4">
+            <CardContent className="pt-3">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-gray-500 dark:text-gray-400">{stat.label}</p>
-                  <p className={`text-2xl font-bold ${stat.color}`}>{stat.value}</p>
+                  <p className={`text-xl font-semibold ${stat.color}`}>{stat.value}</p>
                   <p className="text-xs text-gray-400 mt-1">{stat.trend}</p>
                 </div>
-                <div className={`p-3 rounded-lg bg-gray-100 dark:bg-gray-700`}>
-                  <Icon className={`w-6 h-6 ${stat.color}`} />
+                <div className="flex-shrink-0 text-gray-400">
+                  <Icon className="h-4 w-4" />
                 </div>
               </div>
             </CardContent>
@@ -105,9 +104,7 @@ function ViewSelector({
           <button
             key={view.id}
             onClick={() => onViewChange(view.id)}
-            className={`
-              flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-sm transition-colors
-              ${isActive
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-sm transition-colors ${isActive
                 ? 'bg-indigo-600 text-white'
                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600'
               }
@@ -270,12 +267,12 @@ export default function SmartAnalyticsPage() {
       default:
         // Overview - show all components in a compact layout
         return (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {/* Live OEE Records — primary data list from the backend */}
             <Card>
-              <CardContent className="pt-4">
-                <div className="flex items-center justify-between mb-3">
-                  <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+              <CardContent className="pt-3">
+                <div className="flex items-center justify-between mb-2">
+                  <h2 className="text-base font-semibold text-gray-900 dark:text-white">
                     Live OEE Records
                   </h2>
                   {!oeeLoading && !oeeError && (
@@ -293,51 +290,51 @@ export default function SmartAnalyticsPage() {
                 )}
 
                 {oeeError && !oeeLoading && (
-                  <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
+                  <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
                     <AlertTriangle className="w-4 h-4" />
                     {oeeError}
                   </div>
                 )}
 
                 {!oeeLoading && !oeeError && oeeRecords.length === 0 && (
-                  <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+                  <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
                     No OEE records
                   </div>
                 )}
 
                 {!oeeLoading && !oeeError && oeeRecords.length > 0 && (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-sm">
+                    <DataGrid emptyText={null}>
                       <thead>
-                        <tr className="border-b border-gray-200 dark:border-gray-700 text-left text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                          <th className="px-3 py-2 font-medium">Work Center / Line</th>
-                          <th className="px-3 py-2 font-medium">OEE</th>
-                          <th className="px-3 py-2 font-medium">Availability</th>
-                          <th className="px-3 py-2 font-medium">Date</th>
+                        <tr className="dark:border-gray-700 text-gray-500 dark:text-gray-400">
+                          <th>Work Center / Line</th>
+                          <th>OEE</th>
+                          <th>Availability</th>
+                          <th>Date</th>
                         </tr>
                       </thead>
                       <tbody>
                         {oeeRecords.map((r: any, i: number) => (
                           <tr
                             key={r?.id ?? i}
-                            className="border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50"
+                            className="dark:border-gray-800 dark:hover:bg-gray-800/50"
                           >
-                            <td className="px-3 py-2 text-gray-900 dark:text-gray-100">
+                            <td className="text-gray-900 dark:text-gray-100">
                               {r?.workCenterName ?? r?.productionLineName ?? r?.id ?? '—'}
                             </td>
-                            <td className="px-3 py-2 text-gray-700 dark:text-gray-300">
+                            <td className="text-gray-700 dark:text-gray-300">
                               {r?.oee ?? '—'}
                             </td>
-                            <td className="px-3 py-2 text-gray-700 dark:text-gray-300">
+                            <td className="text-gray-700 dark:text-gray-300">
                               {r?.availability ?? '—'}
                             </td>
-                            <td className="px-3 py-2 text-gray-700 dark:text-gray-300">
+                            <td className="text-gray-700 dark:text-gray-300">
                               {r?.recordDate ?? '—'}
                             </td>
                           </tr>
                         ))}
                       </tbody>
-                    </table>
+                    </DataGrid>
                   </div>
                 )}
               </CardContent>
@@ -350,7 +347,7 @@ export default function SmartAnalyticsPage() {
             />
 
             {/* AI Insights and Anomalies */}
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
               <AIInsightsPanel
                 data={insights}
                 onRefresh={aiInsights.reload}
@@ -386,18 +383,18 @@ export default function SmartAnalyticsPage() {
   };
 
   return (
-    <div className="w-full py-2 space-y-3 max-w-full px-4">
+    <div className="p-3 space-y-2">
       {/* Page Header */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
-            <div className="w-10 h-10 bg-gradient-to-br from-violet-600 to-indigo-600 rounded-lg flex items-center justify-center">
-              <Sparkles className="w-6 h-6 text-white" />
+          <h1 className="text-xl font-semibold text-gray-900 dark:text-white flex items-center gap-3">
+            <div className="flex-shrink-0 text-gray-400">
+              <Sparkles className="h-4 w-4" />
             </div>
             Smart Analytics & AI
           </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 ml-13">
-            Machine learning predictions, anomaly detection, and intelligent recommendations
+            Machine learning predictions, anomaly detection, and recommendations
           </p>
         </div>
 
@@ -420,7 +417,7 @@ export default function SmartAnalyticsPage() {
 
       {detail && (
         <Card>
-          <CardContent className="pt-4 flex items-start justify-between gap-2">
+          <CardContent className="pt-3 flex items-start justify-between gap-2">
             <div>
               <p className="font-semibold text-gray-900 dark:text-white">{detail.title}</p>
               <p className="text-sm text-gray-600 dark:text-gray-300">{detail.text}</p>

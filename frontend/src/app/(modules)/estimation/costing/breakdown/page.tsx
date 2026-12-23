@@ -1,26 +1,14 @@
 'use client'
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import {
-  Layers,
-  TrendingUp,
-  DollarSign,
-  ArrowLeft,
-  Search,
-  Filter,
-  Download,
-  Package,
-  Users,
-  Building,
-  PieChart,
-  BarChart3
-} from 'lucide-react'
+import { TrendingUp, ArrowLeft, Search, Filter, Package, Users, Building } from 'lucide-react';
 import {
   estimationCostEstimateLiveService,
   CostEstimateRecord,
 } from '@/services/estimation-cost-estimate-live.service'
-import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface CostBreakdown {
   id: string
@@ -121,9 +109,9 @@ export default function CostBreakdownPage() {
   const totalOverheadCost = costBreakdowns.reduce((sum, c) => sum + (c.overheadCost * c.unitsProduced), 0)
   const grandTotalCost = totalMaterialCost + totalLaborCost + totalOverheadCost
 
-  const avgMaterialPercent = (totalMaterialCost / grandTotalCost) * 100
-  const avgLaborPercent = (totalLaborCost / grandTotalCost) * 100
-  const avgOverheadPercent = (totalOverheadCost / grandTotalCost) * 100
+  const avgMaterialPercent = (totalMaterialCost / (grandTotalCost || 1)) * 100
+  const avgLaborPercent = (totalLaborCost / (grandTotalCost || 1)) * 100
+  const avgOverheadPercent = (totalOverheadCost / (grandTotalCost || 1)) * 100
 
   const costComponents: CostComponent[] = [
     { component: 'Material Costs', amount: totalMaterialCost, percent: avgMaterialPercent, items: costBreakdowns.length },
@@ -143,138 +131,106 @@ export default function CostBreakdownPage() {
     )
   })
 
-  const handleExport = () => {
-    const headers = ['Product Code', 'Product Name', 'Category', 'Total Cost', 'Material Cost', 'Labor Cost', 'Overhead Cost', 'Units', 'Selling Price', 'Profit Margin', 'Profit %']
-    const rows = filteredBreakdowns.map((p) => [
-      p.productCode,
-      p.productName,
-      p.category,
-      p.totalCost,
-      p.materialCost,
-      p.laborCost,
-      p.overheadCost,
-      p.unitsProduced,
-      p.sellingPrice,
-      p.profitMargin,
-      Number(p.profitPercent ?? 0).toFixed(1),
-    ])
-    const csv = [headers, ...rows]
-      .map((r) => r.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
-      .join('\n')
-    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = 'cost-breakdown.csv'
-    link.click()
-    URL.revokeObjectURL(url)
-  }
 
   return (
-    <div className="w-full h-full px-4 py-2">
+    <div className="p-3">
       {/* Header */}
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-2 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <ArrowLeft className="h-5 w-5 text-gray-600" />
-          </button>
+            <ArrowLeft />
+          </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Cost Breakdown Analysis</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Cost Breakdown Analysis</h1>
             <p className="text-sm text-gray-600 mt-1">Detailed cost structure for kitchen products</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <button
+          <Button
+            variant="outline"
             onClick={() => document.getElementById('breakdown-search')?.focus()}
-            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
           >
-            <Filter className="h-4 w-4" />
+            <Filter />
             Filter
-          </button>
-          <button
-            onClick={handleExport}
-            className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2"
-          >
-            <Download className="h-4 w-4" />
-            Export
-          </button>
+          </Button>
         </div>
       </div>
 
       {loadError && (
-        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {loadError}
         </div>
       )}
       {isLoading && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm text-gray-600">
+        <div className="mb-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-600">
           Loading cost breakdowns...
         </div>
       )}
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600">Material Costs</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">₹{(totalMaterialCost / 10000000).toFixed(2)}Cr</p>
-              <p className="text-xs text-blue-700 mt-1">{avgMaterialPercent.toFixed(1)}% of total</p>
+              <p className="text-sm font-medium text-gray-600">Material Costs</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">₹{(totalMaterialCost / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xs text-gray-600 mt-1">{avgMaterialPercent.toFixed(1)}% of total</p>
             </div>
-            <Package className="h-10 w-10 text-blue-600" />
+            <Package className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-5 border border-green-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600">Labor Costs</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">₹{(totalLaborCost / 10000000).toFixed(2)}Cr</p>
-              <p className="text-xs text-green-700 mt-1">{avgLaborPercent.toFixed(1)}% of total</p>
+              <p className="text-sm font-medium text-gray-600">Labor Costs</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">₹{(totalLaborCost / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xs text-gray-600 mt-1">{avgLaborPercent.toFixed(1)}% of total</p>
             </div>
-            <Users className="h-10 w-10 text-green-600" />
+            <Users className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-5 border border-orange-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Overhead Costs</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">₹{(totalOverheadCost / 10000000).toFixed(2)}Cr</p>
-              <p className="text-xs text-orange-700 mt-1">{avgOverheadPercent.toFixed(1)}% of total</p>
+              <p className="text-sm font-medium text-gray-600">Overhead Costs</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">₹{(totalOverheadCost / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xs text-gray-600 mt-1">{avgOverheadPercent.toFixed(1)}% of total</p>
             </div>
-            <Building className="h-10 w-10 text-orange-600" />
+            <Building className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-5 border border-purple-200">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600">Avg Profit Margin</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{avgProfitMargin.toFixed(1)}%</p>
-              <p className="text-xs text-purple-700 mt-1">Across all products</p>
+              <p className="text-sm font-medium text-gray-600">Avg Profit Margin</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{avgProfitMargin.toFixed(1)}%</p>
+              <p className="text-xs text-gray-600 mt-1">Across all products</p>
             </div>
-            <TrendingUp className="h-10 w-10 text-purple-600" />
+            <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 mb-3">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2 mb-2">
         {/* Cost Component Distribution */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-          <div className="p-6 border-b border-gray-200">
-            <h2 className="text-lg font-semibold text-gray-900">Cost Distribution</h2>
+        <div className="bg-white rounded-lg border border-gray-200">
+          <div className="p-3 border-b border-gray-200">
+            <h2 className="text-base font-semibold text-gray-900">Cost Distribution</h2>
           </div>
-          <div className="p-6">
+          <div className="p-3">
             <div className="space-y-2">
               {costComponents.map((comp) => (
-                <div key={comp.component} className="p-4 rounded-lg border border-gray-200">
+                <div key={comp.component} className="p-3 rounded-lg border border-gray-200">
                   <div className="flex items-center justify-between mb-2">
                     <span className="font-semibold text-gray-900 text-sm">{comp.component}</span>
-                    <span className="text-sm font-bold text-gray-900">{Number(comp.percent ?? 0).toFixed(1)}%</span>
+                    <span className="text-sm font-semibold text-gray-900">{Number(comp.percent ?? 0).toFixed(1)}%</span>
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-2.5 mb-2">
                     <div
@@ -296,42 +252,42 @@ export default function CostBreakdownPage() {
         </div>
 
         {/* Selected Product Details */}
-        <div className="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-200">
-          <div className="p-6 border-b border-gray-200">
-            <h2 className="text-lg font-semibold text-gray-900">Product Cost Details</h2>
+        <div className="lg:col-span-2 bg-white rounded-lg border border-gray-200">
+          <div className="p-3 border-b border-gray-200">
+            <h2 className="text-base font-semibold text-gray-900">Product Cost Details</h2>
             <p className="text-sm text-gray-600 mt-1">Click any product from the table below to view details</p>
           </div>
-          <div className="p-6">
+          <div className="p-3">
             {!selectedProduct ? (
-              <div className="text-center py-10 text-sm text-gray-500">
+              <div className="text-center py-6 text-sm text-gray-500">
                 No product selected.
               </div>
             ) : (
             <>
             <div className="mb-2">
-              <h3 className="font-semibold text-gray-900 text-lg">{selectedProduct.productName}</h3>
+              <h3 className="font-semibold text-gray-900 text-sm">{selectedProduct.productName}</h3>
               <p className="text-sm text-gray-600 mt-1">{selectedProduct.productCode} - {selectedProduct.category}</p>
             </div>
 
             <div className="grid grid-cols-2 gap-2 mb-2">
-              <div className="p-4 rounded-lg bg-gray-50 border border-gray-200">
+              <div className="p-3 rounded-lg bg-gray-50 border border-gray-200">
                 <p className="text-xs text-gray-600 mb-1">Total Cost per Unit</p>
-                <p className="text-2xl font-bold text-gray-900">₹{(selectedProduct.costPerUnit ?? 0).toLocaleString()}</p>
+                <p className="text-xl font-semibold text-gray-900">₹{(selectedProduct.costPerUnit ?? 0).toLocaleString()}</p>
               </div>
-              <div className="p-4 rounded-lg bg-green-50 border border-green-200">
-                <p className="text-xs text-green-600 mb-1">Selling Price</p>
-                <p className="text-2xl font-bold text-green-900">₹{(selectedProduct.sellingPrice ?? 0).toLocaleString()}</p>
+              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                <p className="text-xs text-gray-600 mb-1">Selling Price</p>
+                <p className="text-xl font-semibold text-gray-900">₹{(selectedProduct.sellingPrice ?? 0).toLocaleString()}</p>
               </div>
             </div>
 
-            <div className="space-y-3">
-              <div className="p-4 rounded-lg border border-blue-200 bg-blue-50">
+            <div className="space-y-2">
+              <div className="p-3 rounded-lg border border-blue-200 bg-blue-50">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
                     <Package className="h-4 w-4 text-blue-600" />
                     <span className="font-semibold text-blue-900 text-sm">Material Cost</span>
                   </div>
-                  <span className="font-bold text-blue-900">₹{(selectedProduct.materialCost ?? 0).toLocaleString()}</span>
+                  <span className="font-semibold text-blue-900">₹{(selectedProduct.materialCost ?? 0).toLocaleString()}</span>
                 </div>
                 <div className="w-full bg-blue-200 rounded-full h-2">
                   <div className="bg-blue-600 h-2 rounded-full" style={{ width: `${selectedProduct.materialPercent}%` }} />
@@ -339,13 +295,13 @@ export default function CostBreakdownPage() {
                 <p className="text-xs text-blue-700 mt-1">{Number(selectedProduct.materialPercent ?? 0).toFixed(1)}% of total cost</p>
               </div>
 
-              <div className="p-4 rounded-lg border border-green-200 bg-green-50">
+              <div className="p-3 rounded-lg border border-green-200 bg-green-50">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
                     <Users className="h-4 w-4 text-green-600" />
                     <span className="font-semibold text-green-900 text-sm">Labor Cost</span>
                   </div>
-                  <span className="font-bold text-green-900">₹{(selectedProduct.laborCost ?? 0).toLocaleString()}</span>
+                  <span className="font-semibold text-green-900">₹{(selectedProduct.laborCost ?? 0).toLocaleString()}</span>
                 </div>
                 <div className="w-full bg-green-200 rounded-full h-2">
                   <div className="bg-green-600 h-2 rounded-full" style={{ width: `${selectedProduct.laborPercent}%` }} />
@@ -353,13 +309,13 @@ export default function CostBreakdownPage() {
                 <p className="text-xs text-green-700 mt-1">{Number(selectedProduct.laborPercent ?? 0).toFixed(1)}% of total cost</p>
               </div>
 
-              <div className="p-4 rounded-lg border border-orange-200 bg-orange-50">
+              <div className="p-3 rounded-lg border border-orange-200 bg-orange-50">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
                     <Building className="h-4 w-4 text-orange-600" />
                     <span className="font-semibold text-orange-900 text-sm">Overhead Cost</span>
                   </div>
-                  <span className="font-bold text-orange-900">₹{(selectedProduct.overheadCost ?? 0).toLocaleString()}</span>
+                  <span className="font-semibold text-orange-900">₹{(selectedProduct.overheadCost ?? 0).toLocaleString()}</span>
                 </div>
                 <div className="w-full bg-orange-200 rounded-full h-2">
                   <div className="bg-orange-600 h-2 rounded-full" style={{ width: `${selectedProduct.overheadPercent}%` }} />
@@ -368,15 +324,15 @@ export default function CostBreakdownPage() {
               </div>
             </div>
 
-            <div className="mt-4 p-3 rounded-lg border-2 border-purple-300 bg-purple-50">
+            <div className="mt-3 rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-purple-600">Profit Margin</p>
-                  <p className="text-xs text-purple-600 mt-1">{selectedProduct.unitsProduced} units produced</p>
+                  <p className="text-sm font-medium text-gray-600">Profit Margin</p>
+                  <p className="text-xs text-gray-600 mt-1">{selectedProduct.unitsProduced} units produced</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-2xl font-bold text-purple-900">₹{(selectedProduct.profitMargin ?? 0).toLocaleString()}</p>
-                  <p className="text-sm font-semibold text-purple-700">{Number(selectedProduct.profitPercent ?? 0).toFixed(1)}%</p>
+                  <p className="text-xl font-semibold text-gray-900">₹{(selectedProduct.profitMargin ?? 0).toLocaleString()}</p>
+                  <p className="text-sm font-semibold text-gray-600">{Number(selectedProduct.profitPercent ?? 0).toFixed(1)}%</p>
                 </div>
               </div>
             </div>
@@ -387,41 +343,41 @@ export default function CostBreakdownPage() {
       </div>
 
       {/* Products Table */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-        <div className="p-6 border-b border-gray-200">
+      <div className="bg-white rounded-lg border border-gray-200">
+        <div className="p-3 border-b border-gray-200">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-gray-900">All Products Cost Breakdown</h2>
+            <h2 className="text-base font-semibold text-gray-900">All Products Cost Breakdown</h2>
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
                 id="breakdown-search"
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search products..."
-                className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-8 pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
           </div>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          <DataGrid search={false}>
+            <thead>
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Product</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Total Cost</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Material</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Labor</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Overhead</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Units</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Selling Price</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Profit</th>
+                <th>Product</th>
+                <th>Total Cost</th>
+                <th>Material</th>
+                <th>Labor</th>
+                <th>Overhead</th>
+                <th>Units</th>
+                <th>Selling Price</th>
+                <th>Profit</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody>
               {filteredBreakdowns.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="px-3 py-8 text-center text-sm text-gray-500">
+                  <td colSpan={8} className="text-center text-gray-500">
                     {isLoading ? 'Loading...' : 'No cost breakdowns found.'}
                   </td>
                 </tr>
@@ -434,41 +390,41 @@ export default function CostBreakdownPage() {
                     selectedProduct?.id === product.id ? 'bg-blue-50' : ''
                   }`}
                 >
-                  <td className="px-3 py-2">
+                  <td>
                     <div>
-                      <p className="font-medium text-gray-900 text-sm">{product.productName}</p>
+                      <p className="font-medium text-gray-900">{product.productName}</p>
                       <p className="text-xs text-gray-600 mt-1">{product.productCode}</p>
                     </div>
                   </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm font-bold text-gray-900">₹{(product.totalCost ?? 0).toLocaleString()}</p>
+                  <td>
+                    <p className="font-semibold text-gray-900">₹{(product.totalCost ?? 0).toLocaleString()}</p>
                   </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm font-medium text-blue-600">₹{(product.materialCost ?? 0).toLocaleString()}</p>
+                  <td>
+                    <p className="font-medium text-blue-600">₹{(product.materialCost ?? 0).toLocaleString()}</p>
                     <p className="text-xs text-blue-600">{Number(product.materialPercent ?? 0).toFixed(1)}%</p>
                   </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm font-medium text-green-600">₹{(product.laborCost ?? 0).toLocaleString()}</p>
+                  <td>
+                    <p className="font-medium text-green-600">₹{(product.laborCost ?? 0).toLocaleString()}</p>
                     <p className="text-xs text-green-600">{Number(product.laborPercent ?? 0).toFixed(1)}%</p>
                   </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm font-medium text-orange-600">₹{(product.overheadCost ?? 0).toLocaleString()}</p>
+                  <td>
+                    <p className="font-medium text-orange-600">₹{(product.overheadCost ?? 0).toLocaleString()}</p>
                     <p className="text-xs text-orange-600">{Number(product.overheadPercent ?? 0).toFixed(1)}%</p>
                   </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm text-gray-900">{product.unitsProduced}</p>
+                  <td>
+                    <p className="text-gray-900">{product.unitsProduced}</p>
                   </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm font-semibold text-gray-900">₹{(product.sellingPrice ?? 0).toLocaleString()}</p>
+                  <td>
+                    <p className="font-semibold text-gray-900">₹{(product.sellingPrice ?? 0).toLocaleString()}</p>
                   </td>
-                  <td className="px-3 py-2">
-                    <p className="text-sm font-semibold text-purple-600">₹{(product.profitMargin ?? 0).toLocaleString()}</p>
+                  <td>
+                    <p className="font-semibold text-purple-600">₹{(product.profitMargin ?? 0).toLocaleString()}</p>
                     <p className="text-xs text-purple-600">{Number(product.profitPercent ?? 0).toFixed(1)}%</p>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
     </div>

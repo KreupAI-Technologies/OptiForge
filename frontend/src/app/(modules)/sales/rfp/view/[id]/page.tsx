@@ -1,20 +1,11 @@
 'use client';
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { use } from 'react';
 
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  ChevronLeft,
-  Edit2,
-  Loader2,
-  AlertCircle,
-  FileText,
-  Building,
-  Calendar,
-  IndianRupee,
-  User,
-} from 'lucide-react';
+import { ChevronLeft, Edit2, Loader2, AlertCircle } from 'lucide-react';
 import { RFPService } from '@/services/rfp.service';
 import { BidStatus, RFP, RFPStatus } from '@/types/rfp';
 import BidModal, { BidAction } from '@/components/sales/rfp/BidModals';
@@ -81,7 +72,7 @@ function RfpActions({ rfp, onChanged }: { rfp: RFP; onChanged: (r: RFP) => void 
       {rejecting && (
         <div className="flex gap-2 w-full max-w-md">
           <input value={comments} onChange={(e) => setComments(e.target.value)} placeholder="Why is the response rejected?"
-            className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+            className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm" />
           <button type="button" disabled={busy || !comments.trim()} onClick={() => act(() => RFPService.rejectRFP(rfp.id, undefined, comments.trim()))}
             className={`${btn} bg-red-600 hover:bg-red-700 text-white`}>
             Confirm
@@ -134,9 +125,9 @@ export default function RFPViewPage({ params: paramsPromise }: { params: Promise
 
   if (loading) {
     return (
-      <div className="w-full min-h-screen px-4 py-2 flex items-center justify-center">
+      <div className="w-full min-h-screen px-3 py-2 flex items-center justify-center">
         <div className="flex flex-col items-center gap-2">
-          <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+          <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
           <p className="text-gray-600">Loading RFP…</p>
         </div>
       </div>
@@ -145,16 +136,15 @@ export default function RFPViewPage({ params: paramsPromise }: { params: Promise
 
   if (error || !rfp) {
     return (
-      <div className="w-full min-h-screen px-4 py-2 flex items-center justify-center">
+      <div className="w-full min-h-screen px-3 py-2 flex items-center justify-center">
         <div className="flex flex-col items-center gap-2 text-center">
-          <AlertCircle className="h-12 w-12 text-red-500" />
+          <AlertCircle className="h-5 w-5 text-red-500" />
           <p className="text-red-600 font-medium">{error || 'RFP not found'}</p>
-          <button
+          <Button
             onClick={() => router.push('/sales/rfp')}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
             Back to RFPs
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -162,13 +152,13 @@ export default function RFPViewPage({ params: paramsPromise }: { params: Promise
 
   const field = (label: string, value?: string | number | null) => (
     <div>
-      <p className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">{label}</p>
+      <p className="text-xs font-medium text-gray-500 mb-1 capitalize">{label}</p>
       <p className="text-sm text-gray-900">{value !== undefined && value !== null && value !== '' ? value : '—'}</p>
     </div>
   );
 
   return (
-    <div className="w-full min-h-screen px-4 py-2">
+    <div className="p-3">
       <button
         onClick={() => router.push('/sales/rfp')}
         className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 mb-2"
@@ -176,45 +166,41 @@ export default function RFPViewPage({ params: paramsPromise }: { params: Promise
         <ChevronLeft className="w-4 h-4" /> Back to RFPs
       </button>
 
-      <div className="mb-3 flex items-start justify-between">
+      <div className="mb-2 flex items-start justify-between">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-blue-100 rounded-lg">
-            <FileText className="w-6 h-6 text-blue-600" />
-          </div>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">{rfp.title}</h1>
+            <h1 className="text-xl font-semibold text-gray-900">{rfp.title}</h1>
             <p className="text-sm text-gray-600">{rfp.rfpNumber}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border ${statusColors[rfp.status] || 'bg-gray-100 text-gray-700 border-gray-300'}`}>
+          <span className={`px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded border ${statusColors[rfp.status] || 'bg-gray-100 text-gray-700 border-gray-300'}`}>
             {String(rfp.status).replace('_', ' ').toUpperCase()}
           </span>
           {rfp.bidStatus && (
-            <span className="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border bg-white text-gray-700 border-gray-300">
+            <span className="px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded border bg-white text-gray-700 border-gray-300">
               Bid: {BID_LABEL[rfp.bidStatus]}
             </span>
           )}
-          <button
+          <Button
             onClick={() => router.push(`/sales/rfp/edit/${rfp.id}`)}
-            className="px-4 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 flex items-center gap-2 text-sm"
           >
-            <Edit2 className="w-4 h-4" /> Edit
-          </button>
+            <Edit2 /> Edit
+          </Button>
         </div>
       </div>
 
-      <div className="mb-3">
+      <div className="mb-2">
         <RfpActions rfp={rfp} onChanged={setRfp} />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <div className="lg:col-span-2 space-y-3">
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
-            <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
-              <Building className="h-5 w-5 text-green-600" /> Customer & Project
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
+        <div className="lg:col-span-2 space-y-2">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
+               Customer & Project
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               {field('Customer', rfp.customerName)}
               {field('Contact Person', rfp.contactPerson)}
               {field('Contact Email', rfp.contactEmail)}
@@ -224,9 +210,9 @@ export default function RFPViewPage({ params: paramsPromise }: { params: Promise
             </div>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
-            <h3 className="text-lg font-semibold text-gray-900 mb-3">Scope & Requirements</h3>
-            <div className="space-y-3">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Scope & Requirements</h3>
+            <div className="space-y-2">
               {field('Description', rfp.description)}
               {field('Project Scope', rfp.projectScope)}
               {field('Technical Specifications', rfp.technicalSpecifications)}
@@ -235,34 +221,34 @@ export default function RFPViewPage({ params: paramsPromise }: { params: Promise
           </div>
         </div>
 
-        <div className="space-y-3">
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
-            <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
-              <IndianRupee className="h-5 w-5 text-blue-600" /> Commercial
+        <div className="space-y-2">
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
+               Commercial
             </h3>
-            <div className="space-y-3">
+            <div className="space-y-2">
               {field('Estimated Budget', rfp.estimatedBudget !== undefined ? `${rfp.currency || ''} ${Number(rfp.estimatedBudget).toLocaleString('en-IN')}` : undefined)}
               {field('Proposal Value', rfp.proposalValue !== undefined ? `${rfp.currency || ''} ${Number(rfp.proposalValue).toLocaleString('en-IN')}` : undefined)}
               {field('Win Probability', rfp.winProbability !== undefined ? `${rfp.winProbability}%` : undefined)}
             </div>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
-            <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
-              <Calendar className="h-5 w-5 text-purple-600" /> Timeline
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
+               Timeline
             </h3>
-            <div className="space-y-3">
+            <div className="space-y-2">
               {field('Issue Date', rfp.issueDate ? dateText(rfp.issueDate, 'en-IN') : undefined)}
               {field('Submission Deadline', rfp.submissionDeadline ? dateText(rfp.submissionDeadline, 'en-IN') : undefined)}
               {field('Expected Start', rfp.expectedStartDate ? dateText(rfp.expectedStartDate, 'en-IN') : undefined)}
             </div>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
-            <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
-              <User className="h-5 w-5 text-orange-600" /> Assignment
+          <div className="bg-white rounded-lg border border-gray-200 p-3">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
+               Assignment
             </h3>
-            <div className="space-y-3">
+            <div className="space-y-2">
               {field('Sales Person', rfp.salesPerson)}
               {field('Assigned To', rfp.assignedTo)}
               {field('Technical Lead', rfp.technicalLead)}

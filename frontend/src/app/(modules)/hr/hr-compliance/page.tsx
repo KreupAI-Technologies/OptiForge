@@ -1,22 +1,35 @@
 'use client';
 
+import { DataGrid } from '@/components/data-grid';
+import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
-  Shield, Scale, FileText, Building2, AlertTriangle, Users, ClipboardCheck,
-  Plus, Search, Filter, Calendar, Award, Eye, BarChart3, Bell, Clock,
-  CheckCircle, XCircle, AlertCircle, FileCheck, Briefcase, ChevronRight,
-  TrendingUp, PieChart, Activity, Settings, RefreshCw
+  Shield,
+  Scale,
+  FileText,
+  AlertTriangle,
+  Users,
+  ClipboardCheck,
+  Plus,
+  Filter,
+  Calendar,
+  Award,
+  BarChart3,
+  Bell,
+  Clock,
+  CheckCircle,
+  XCircle,
+  AlertCircle,
+  FileCheck,
+  Briefcase,
+  TrendingUp,
+  PieChart,
+  Activity,
+  RefreshCw,
 } from 'lucide-react';
 import {
   HRComplianceService,
-  ComplianceStatus,
-  RiskLevel,
-  ReturnStatus,
-  LicenseStatus,
-  GrievanceStatus,
-  AuditStatus,
-  AlertSeverity,
   type ComplianceTracker,
   type LaborRegister,
   type ComplianceCalendarEvent,
@@ -56,111 +69,111 @@ type ReportsSubTab = 'dashboard' | 'statutory' | 'alerts';
 // ============================================================================
 
 function ComplianceDashboardView({ dashboard }: { dashboard: ComplianceDashboard | null }) {
-  if (!dashboard) return <div className="text-center py-8 text-gray-500">Loading dashboard...</div>;
+  if (!dashboard) return <div className="text-center py-3 text-gray-500">Loading dashboard...</div>;
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
+    <div className="space-y-2">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Shield className="h-5 w-5 text-blue-400" />
-            <span className="text-2xl font-bold text-white">{dashboard.summary.totalCompliances}</span>
+            <Shield className="h-4 w-4 text-blue-700" />
+            <span className="text-xl font-semibold text-gray-900">{dashboard.summary.totalCompliances}</span>
           </div>
-          <p className="text-sm text-gray-400">Total Compliances</p>
+          <p className="text-sm text-gray-600">Total Compliances</p>
         </div>
 
-        <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <CheckCircle className="h-5 w-5 text-green-400" />
-            <span className="text-2xl font-bold text-green-400">{dashboard.summary.compliantCount}</span>
+            <CheckCircle className="h-4 w-4 text-green-700" />
+            <span className="text-xl font-semibold text-green-700">{dashboard.summary.compliantCount}</span>
           </div>
-          <p className="text-sm text-gray-400">Compliant</p>
+          <p className="text-sm text-gray-600">Compliant</p>
         </div>
 
-        <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <XCircle className="h-5 w-5 text-red-400" />
-            <span className="text-2xl font-bold text-red-400">{dashboard.summary.nonCompliantCount}</span>
+            <XCircle className="h-4 w-4 text-red-700" />
+            <span className="text-xl font-semibold text-red-700">{dashboard.summary.nonCompliantCount}</span>
           </div>
-          <p className="text-sm text-gray-400">Non-Compliant</p>
+          <p className="text-sm text-gray-600">Non-Compliant</p>
         </div>
 
-        <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <Clock className="h-5 w-5 text-yellow-400" />
-            <span className="text-2xl font-bold text-yellow-400">{dashboard.summary.pendingCount}</span>
+            <Clock className="h-4 w-4 text-yellow-700" />
+            <span className="text-xl font-semibold text-yellow-700">{dashboard.summary.pendingCount}</span>
           </div>
-          <p className="text-sm text-gray-400">Pending</p>
+          <p className="text-sm text-gray-600">Pending</p>
         </div>
 
-        <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <TrendingUp className="h-5 w-5 text-purple-400" />
-            <span className="text-2xl font-bold text-white">{dashboard.summary.complianceRate}%</span>
+            <TrendingUp className="h-4 w-4 text-purple-700" />
+            <span className="text-xl font-semibold text-gray-900">{dashboard.summary.complianceRate}%</span>
           </div>
-          <p className="text-sm text-gray-400">Compliance Rate</p>
+          <p className="text-sm text-gray-600">Compliance Rate</p>
         </div>
       </div>
 
       {/* Alerts Summary */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <div className="bg-gray-800/50 rounded-lg p-3 border border-gray-700">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center gap-2">
-            <Bell className="h-4 w-4 text-red-400" />
-            <span className="text-lg font-semibold text-white">{dashboard.alerts.activeAlerts}</span>
+            <Bell className="h-4 w-4 text-red-700" />
+            <span className="text-base font-semibold text-gray-900">{dashboard.alerts.activeAlerts}</span>
           </div>
-          <p className="text-xs text-gray-400">Active Alerts</p>
+          <p className="text-xs text-gray-600">Active Alerts</p>
         </div>
-        <div className="bg-gray-800/50 rounded-lg p-3 border border-gray-700">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center gap-2">
-            <FileCheck className="h-4 w-4 text-yellow-400" />
-            <span className="text-lg font-semibold text-white">{dashboard.alerts.licensesExpiringSoon}</span>
+            <FileCheck className="h-4 w-4 text-yellow-700" />
+            <span className="text-base font-semibold text-gray-900">{dashboard.alerts.licensesExpiringSoon}</span>
           </div>
-          <p className="text-xs text-gray-400">Licenses Expiring</p>
+          <p className="text-xs text-gray-600">Licenses Expiring</p>
         </div>
-        <div className="bg-gray-800/50 rounded-lg p-3 border border-gray-700">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center gap-2">
-            <FileText className="h-4 w-4 text-orange-400" />
-            <span className="text-lg font-semibold text-white">{dashboard.alerts.pendingReturns}</span>
+            <FileText className="h-4 w-4 text-orange-700" />
+            <span className="text-base font-semibold text-gray-900">{dashboard.alerts.pendingReturns}</span>
           </div>
-          <p className="text-xs text-gray-400">Pending Returns</p>
+          <p className="text-xs text-gray-600">Pending Returns</p>
         </div>
-        <div className="bg-gray-800/50 rounded-lg p-3 border border-gray-700">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center gap-2">
-            <Users className="h-4 w-4 text-blue-400" />
-            <span className="text-lg font-semibold text-white">{dashboard.alerts.openGrievances}</span>
+            <Users className="h-4 w-4 text-blue-700" />
+            <span className="text-base font-semibold text-gray-900">{dashboard.alerts.openGrievances}</span>
           </div>
-          <p className="text-xs text-gray-400">Open Grievances</p>
+          <p className="text-xs text-gray-600">Open Grievances</p>
         </div>
-        <div className="bg-gray-800/50 rounded-lg p-3 border border-gray-700">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center gap-2">
-            <ClipboardCheck className="h-4 w-4 text-purple-400" />
-            <span className="text-lg font-semibold text-white">{dashboard.alerts.openAuditFindings}</span>
+            <ClipboardCheck className="h-4 w-4 text-purple-700" />
+            <span className="text-base font-semibold text-gray-900">{dashboard.alerts.openAuditFindings}</span>
           </div>
-          <p className="text-xs text-gray-400">Open Findings</p>
+          <p className="text-xs text-gray-600">Open Findings</p>
         </div>
       </div>
 
       {/* Upcoming Deadlines */}
       {(dashboard.upcomingDeadlines ?? []).length > 0 && (
-        <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-          <h3 className="text-lg font-semibold text-white mb-4">Upcoming Deadlines</h3>
-          <div className="space-y-3">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
+          <h3 className="text-sm font-semibold text-gray-900 mb-2">Upcoming Deadlines</h3>
+          <div className="space-y-2">
             {(dashboard.upcomingDeadlines ?? []).map((event) => (
-              <div key={event.id} className="flex items-center justify-between py-2 border-b border-gray-700 last:border-0">
+              <div key={event.id} className="flex items-center justify-between py-2 border-b border-gray-200 last:border-0">
                 <div className="flex items-center gap-3">
-                  <Calendar className="h-4 w-4 text-gray-400" />
+                  <Calendar className="h-4 w-4 text-gray-600" />
                   <div>
-                    <p className="text-white text-sm">{event.eventTitle}</p>
+                    <p className="text-gray-900 text-sm">{event.eventTitle}</p>
                     <p className="text-xs text-gray-500">{event.referenceName}</p>
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="text-sm text-white">{event.eventDate}</p>
+                  <p className="text-sm text-gray-900">{event.eventDate}</p>
                   <span className={`text-xs px-2 py-0.5 rounded ${
-                    event.priority === 'high' ? 'bg-red-900 text-red-300' :
-                    event.priority === 'medium' ? 'bg-yellow-900 text-yellow-300' :
-                    'bg-gray-700 text-gray-300'
+                    event.priority === 'high' ? 'bg-red-50 text-red-700' :
+                    event.priority === 'medium' ? 'bg-yellow-50 text-yellow-700' :
+                    'bg-gray-100 text-gray-700'
                   }`}>
                     {event.priority}
                   </span>
@@ -194,33 +207,32 @@ function CreateModal({
   children: React.ReactNode;
 }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-      <div className="w-full max-w-lg rounded-lg border border-gray-700 bg-gray-800 shadow-xl">
-        <div className="flex items-center justify-between border-b border-gray-700 px-5 py-4">
-          <h3 className="text-lg font-semibold text-white">{title}</h3>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-200">
-            <XCircle className="h-5 w-5" />
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
+      <div className="w-full max-w-lg rounded-lg border border-gray-200 bg-white">
+        <div className="flex items-center justify-between border-b border-gray-200 px-3 py-2">
+          <h3 className="text-sm font-semibold text-gray-900">{title}</h3>
+          <button onClick={onClose} className="text-gray-600 hover:text-gray-700">
+            <XCircle className="h-4 w-4" />
           </button>
         </div>
-        <div className="max-h-[65vh] space-y-4 overflow-y-auto px-5 py-4">
+        <div className="max-h-[65vh] space-y-2 overflow-y-auto px-3 py-2">
           {children}
-          {error && <p className="text-sm text-red-400">{error}</p>}
+          {error && <p className="text-sm text-red-700">{error}</p>}
         </div>
-        <div className="flex justify-end gap-2 border-t border-gray-700 px-5 py-4">
-          <button
+        <div className="flex justify-end gap-2 border-t border-gray-200 px-3 py-2">
+          <Button
+            variant="ghost"
             onClick={onClose}
             disabled={saving}
-            className="rounded-lg bg-gray-700 px-4 py-2 text-sm text-gray-300 hover:bg-gray-600 disabled:opacity-50"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={onSave}
             disabled={saving}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
           >
             {saving ? 'Saving...' : 'Save'}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -242,13 +254,13 @@ function ModalField({
 }) {
   return (
     <div>
-      <label className="mb-1 block text-xs font-medium text-gray-400">{label}</label>
+      <label className="mb-1 block text-xs font-medium text-gray-600">{label}</label>
       <input
         type={type}
         value={value}
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-lg border border-gray-600 bg-gray-900 px-3 py-2 text-sm text-white placeholder-gray-500 focus:border-blue-500 focus:outline-none"
+        className="h-8 w-full placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
       />
     </div>
   );
@@ -267,11 +279,11 @@ function ModalSelect({
 }) {
   return (
     <div>
-      <label className="mb-1 block text-xs font-medium text-gray-400">{label}</label>
+      <label className="mb-1 block text-xs font-medium text-gray-600">{label}</label>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-lg border border-gray-600 bg-gray-900 px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none"
+        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>
@@ -295,12 +307,12 @@ function FilterSelect({
   label?: string;
 }) {
   return (
-    <label className="flex items-center gap-2 rounded-lg bg-gray-700 px-3 py-2 text-sm text-gray-300">
+    <label className="flex items-center gap-2 rounded-lg bg-gray-100 px-3 py-2 text-sm text-gray-700">
       <Filter className="h-4 w-4" />
-      <select value={value} onChange={(e) => onChange(e.target.value)} className="bg-transparent text-gray-200 focus:outline-none">
-        <option value="" className="bg-gray-800">{label}</option>
+      <select value={value} onChange={(e) => onChange(e.target.value)} className="bg-transparent text-gray-700">
+        <option value="" className="bg-white">{label}</option>
         {options.map((o) => (
-          <option key={o} value={o} className="bg-gray-800">{o.replace(/_/g, ' ')}</option>
+          <option key={o} value={o} className="bg-white">{o.replace(/_/g, ' ')}</option>
         ))}
       </select>
     </label>
@@ -492,38 +504,37 @@ function LaborLawsSection({
 
   const getRiskColor = (risk: string) => {
     switch (risk) {
-      case 'critical': return 'bg-red-900 text-red-300';
-      case 'high': return 'bg-orange-900 text-orange-300';
-      case 'medium': return 'bg-yellow-900 text-yellow-300';
-      case 'low': return 'bg-green-900 text-green-300';
-      default: return 'bg-gray-700 text-gray-300';
+      case 'critical': return 'bg-red-50 text-red-700';
+      case 'high': return 'bg-orange-50 text-orange-700';
+      case 'medium': return 'bg-yellow-50 text-yellow-700';
+      case 'low': return 'bg-green-50 text-green-700';
+      default: return 'bg-gray-100 text-gray-700';
     }
   };
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'compliant': return 'bg-green-900 text-green-300';
-      case 'non_compliant': return 'bg-red-900 text-red-300';
-      case 'pending': return 'bg-yellow-900 text-yellow-300';
-      case 'partially_compliant': return 'bg-orange-900 text-orange-300';
-      default: return 'bg-gray-700 text-gray-300';
+      case 'compliant': return 'bg-green-50 text-green-700';
+      case 'non_compliant': return 'bg-red-50 text-red-700';
+      case 'pending': return 'bg-yellow-50 text-yellow-700';
+      case 'partially_compliant': return 'bg-orange-50 text-orange-700';
+      default: return 'bg-gray-100 text-gray-700';
     }
   };
 
   if (subTab === 'tracker') {
     return (
-      <div className="space-y-4">
+      <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-white">Compliance Tracker</h3>
+          <h3 className="text-sm font-semibold text-gray-900">Compliance Tracker</h3>
           <div className="flex gap-2">
             <FilterSelect value={statusFilter} onChange={setStatusFilter} options={['compliant', 'pending', 'non_compliant']} />
-            <button
+            <Button
               onClick={() => setShowTracker(true)}
-              className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               Add Compliance
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -543,14 +554,14 @@ function LaborLawsSection({
           </CreateModal>
         )}
 
-        <div className="space-y-3">
+        <div className="space-y-2">
           {actionModal}
           {shownTrackers.map((tracker) => (
-            <div key={tracker.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-              <div className="flex items-start justify-between mb-3">
+            <div key={tracker.id} className="bg-white rounded-lg p-3 border border-gray-200">
+              <div className="flex items-start justify-between mb-2">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-blue-400 font-mono text-sm">{tracker.trackerCode}</span>
+                    <span className="text-blue-700 font-mono text-sm">{tracker.trackerCode}</span>
                     <span className={`px-2 py-0.5 rounded text-xs ${getStatusColor(tracker.complianceStatus)}`}>
                       {(tracker.complianceStatus ?? '').replace('_', ' ')}
                     </span>
@@ -558,43 +569,43 @@ function LaborLawsSection({
                       {tracker.riskLevel} risk
                     </span>
                   </div>
-                  <h4 className="text-white font-medium">{tracker.complianceName}</h4>
-                  {tracker.description && <p className="text-sm text-gray-400">{tracker.description}</p>}
+                  <h4 className="text-gray-900 font-medium">{tracker.complianceName}</h4>
+                  {tracker.description && <p className="text-sm text-gray-600">{tracker.description}</p>}
                 </div>
                 <div className="text-right">
-                  <p className="text-xs text-gray-400">Due Date</p>
-                  <p className="text-white text-sm">{tracker.nextDueDate || 'N/A'}</p>
+                  <p className="text-xs text-gray-600">Due Date</p>
+                  <p className="text-gray-900 text-sm">{tracker.nextDueDate || 'N/A'}</p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-3">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2">
                 <div>
-                  <p className="text-xs text-gray-400">Type</p>
-                  <p className="text-sm text-gray-300">{(tracker.complianceType ?? '').replace('_', ' ')}</p>
+                  <p className="text-xs text-gray-600">Type</p>
+                  <p className="text-sm text-gray-700">{(tracker.complianceType ?? '').replace('_', ' ')}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-400">Act</p>
-                  <p className="text-sm text-gray-300">{tracker.actName || 'N/A'}</p>
+                  <p className="text-xs text-gray-600">Act</p>
+                  <p className="text-sm text-gray-700">{tracker.actName || 'N/A'}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-400">Frequency</p>
-                  <p className="text-sm text-gray-300 capitalize">{(tracker.frequency ?? '').replace('_', ' ')}</p>
+                  <p className="text-xs text-gray-600">Frequency</p>
+                  <p className="text-sm text-gray-700 capitalize">{(tracker.frequency ?? '').replace('_', ' ')}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-400">Responsible</p>
-                  <p className="text-sm text-gray-300">{tracker.responsiblePersonName || 'N/A'}</p>
+                  <p className="text-xs text-gray-600">Responsible</p>
+                  <p className="text-sm text-gray-700">{tracker.responsiblePersonName || 'N/A'}</p>
                 </div>
               </div>
 
-              <div className="flex gap-2 pt-3 border-t border-gray-700">
-                <button onClick={() => markDone(tracker.id, tracker.complianceName)} className="flex items-center gap-1 text-green-400 hover:text-green-300 text-sm">
+              <div className="flex gap-2 pt-3 border-t border-gray-200">
+                <button onClick={() => markDone(tracker.id, tracker.complianceName)} className="flex items-center gap-1 text-green-700 hover:text-green-700 text-sm">
                   <CheckCircle className="h-4 w-4" />
                   Mark done
                 </button>
               </div>
 
               {tracker.penaltyAmount && (
-                <div className="flex items-center gap-2 text-sm text-red-400">
+                <div className="flex items-center gap-2 text-sm text-red-700">
                   <AlertTriangle className="h-4 w-4" />
                   Penalty: ₹{(tracker.penaltyAmount ?? 0).toLocaleString()}
                 </div>
@@ -608,16 +619,15 @@ function LaborLawsSection({
 
   if (subTab === 'registers') {
     return (
-      <div className="space-y-4">
+      <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-white">Labor Registers</h3>
-          <button
+          <h3 className="text-sm font-semibold text-gray-900">Labor Registers</h3>
+          <Button
             onClick={() => setShowRegister(true)}
-            className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
           >
-            <Plus className="h-4 w-4" />
+            <Plus />
             Add Register
-          </button>
+          </Button>
         </div>
 
         {showRegister && (
@@ -636,42 +646,42 @@ function LaborLawsSection({
           </CreateModal>
         )}
 
-        <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
-          <table className="w-full">
-            <thead className="bg-gray-900">
+        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+          <DataGrid emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Code</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Register Name</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Type</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Act Reference</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Form No.</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Mode</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Entries</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Last Entry</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Status</th>
+                <th>Code</th>
+                <th>Register Name</th>
+                <th>Type</th>
+                <th>Act Reference</th>
+                <th>Form No.</th>
+                <th>Mode</th>
+                <th>Entries</th>
+                <th>Last Entry</th>
+                <th>Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-700">
+            <tbody>
               {shownRegisters.map((reg) => (
                 <tr key={reg.id} className="hover:bg-gray-750">
-                  <td className="px-4 py-3">
-                    <span className="text-blue-400 font-mono text-sm">{reg.registerCode}</span>
+                  <td>
+                    <span className="text-blue-700 font-mono">{reg.registerCode}</span>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <div>
-                      <p className="text-white">{reg.registerName}</p>
+                      <p className="text-gray-900">{reg.registerName}</p>
                       {reg.description && <p className="text-xs text-gray-500">{reg.description}</p>}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-gray-300 capitalize">{reg.registerType}</td>
-                  <td className="px-4 py-3 text-gray-300">{reg.actReference || '-'}</td>
-                  <td className="px-4 py-3 text-gray-300">{reg.formNumber || '-'}</td>
-                  <td className="px-4 py-3 text-gray-300 capitalize">{reg.maintenanceMode}</td>
-                  <td className="px-4 py-3 text-gray-300">{(reg.totalEntries ?? 0).toLocaleString()}</td>
-                  <td className="px-4 py-3 text-gray-300">{reg.lastEntryDate || '-'}</td>
-                  <td className="px-4 py-3">
+                  <td className="text-gray-700 capitalize">{reg.registerType}</td>
+                  <td className="text-gray-700">{reg.actReference || '-'}</td>
+                  <td className="text-gray-700">{reg.formNumber || '-'}</td>
+                  <td className="text-gray-700 capitalize">{reg.maintenanceMode}</td>
+                  <td className="text-gray-700">{(reg.totalEntries ?? 0).toLocaleString()}</td>
+                  <td className="text-gray-700">{reg.lastEntryDate || '-'}</td>
+                  <td>
                     <span className={`px-2 py-1 rounded text-xs ${
-                      reg.status === 'active' ? 'bg-green-900 text-green-300' : 'bg-gray-700 text-gray-300'
+                      reg.status === 'active' ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-700'
                     }`}>
                       {reg.status}
                     </span>
@@ -679,7 +689,7 @@ function LaborLawsSection({
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
     );
@@ -687,18 +697,17 @@ function LaborLawsSection({
 
   // Calendar view
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-white">Compliance Calendar</h3>
+        <h3 className="text-sm font-semibold text-gray-900">Compliance Calendar</h3>
         <div className="flex gap-2">
           <FilterSelect value={statusFilter} onChange={setStatusFilter} options={['critical', 'high', 'medium', 'low']} label="All priorities" />
-          <button
+          <Button
             onClick={() => setShowEvent(true)}
-            className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
           >
-            <Plus className="h-4 w-4" />
+            <Plus />
             Add Event
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -728,27 +737,27 @@ function LaborLawsSection({
         </CreateModal>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
         {shownEvents.map((event) => (
-          <div key={event.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
+          <div key={event.id} className="bg-white rounded-lg p-3 border border-gray-200">
             <div className="flex items-start justify-between mb-2">
               <div className="flex items-center gap-2">
-                <Calendar className="h-5 w-5 text-blue-400" />
+                <Calendar className="h-4 w-4 text-blue-700" />
                 <span className={`px-2 py-0.5 rounded text-xs ${
-                  event.priority === 'critical' || event.priority === 'high' ? 'bg-red-900 text-red-300' :
-                  event.priority === 'medium' ? 'bg-yellow-900 text-yellow-300' :
-                  'bg-gray-700 text-gray-300'
+                  event.priority === 'critical' || event.priority === 'high' ? 'bg-red-50 text-red-700' :
+                  event.priority === 'medium' ? 'bg-yellow-50 text-yellow-700' :
+                  'bg-gray-100 text-gray-700'
                 }`}>
                   {event.priority}
                 </span>
               </div>
-              <span className="text-white font-medium">{event.eventDate}</span>
+              <span className="text-gray-900 font-medium">{event.eventDate}</span>
             </div>
-            <h4 className="text-white font-medium mb-1">{event.eventTitle}</h4>
-            {event.eventDescription && <p className="text-sm text-gray-400 mb-2">{event.eventDescription}</p>}
+            <h4 className="text-gray-900 font-medium mb-1">{event.eventTitle}</h4>
+            {event.eventDescription && <p className="text-sm text-gray-600 mb-2">{event.eventDescription}</p>}
             <div className="flex items-center justify-between text-xs">
               <span className="text-gray-500">{event.referenceName}</span>
-              {event.assignedToName && <span className="text-gray-400">Assigned: {event.assignedToName}</span>}
+              {event.assignedToName && <span className="text-gray-600">Assigned: {event.assignedToName}</span>}
             </div>
           </div>
         ))}
@@ -801,15 +810,15 @@ function StatutoryReturnsSection({
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'submitted': return 'bg-green-900 text-green-300';
-      case 'acknowledged': return 'bg-green-900 text-green-300';
-      case 'verified': return 'bg-blue-900 text-blue-300';
-      case 'filed': return 'bg-green-900 text-green-300';
-      case 'filed_late': return 'bg-orange-900 text-orange-300';
-      case 'overdue': return 'bg-red-900 text-red-300';
-      case 'pending': return 'bg-yellow-900 text-yellow-300';
-      case 'draft': return 'bg-gray-700 text-gray-300';
-      default: return 'bg-gray-700 text-gray-300';
+      case 'submitted': return 'bg-green-50 text-green-700';
+      case 'acknowledged': return 'bg-green-50 text-green-700';
+      case 'verified': return 'bg-blue-50 text-blue-700';
+      case 'filed': return 'bg-green-50 text-green-700';
+      case 'filed_late': return 'bg-orange-50 text-orange-700';
+      case 'overdue': return 'bg-red-50 text-red-700';
+      case 'pending': return 'bg-yellow-50 text-yellow-700';
+      case 'draft': return 'bg-gray-100 text-gray-700';
+      default: return 'bg-gray-100 text-gray-700';
     }
   };
 
@@ -846,18 +855,17 @@ function StatutoryReturnsSection({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-white">{returnTypeLabels[subTab]}</h3>
+        <h3 className="text-sm font-semibold text-gray-900">{returnTypeLabels[subTab]}</h3>
         <div className="flex gap-2">
           <FilterSelect value={statusFilter} onChange={setStatusFilter} options={['pending', 'overdue', 'filed', 'filed_late']} />
-          <button
+          <Button
             onClick={() => { setReturnForm((f) => ({ ...f, returnType: subTab })); setShowReturn(true); }}
-            className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
           >
-            <Plus className="h-4 w-4" />
+            <Plus />
             New Return
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -888,81 +896,81 @@ function StatutoryReturnsSection({
         </CreateModal>
       )}
 
-      <div className="space-y-4">
+      <div className="space-y-2">
         {action && <ActionModal spec={action} onClose={() => setAction(null)} onDone={onReloadReturns} />}
         {filteredReturns.length === 0 ? (
-          <div className="bg-gray-800 rounded-lg p-8 border border-gray-700 text-center text-gray-500">
+          <div className="bg-white rounded-lg p-3 border border-gray-200 text-center text-gray-500">
             No {returnTypeLabels[subTab]} found
           </div>
         ) : (
           filteredReturns.map((ret) => (
-            <div key={ret.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-              <div className="flex items-start justify-between mb-3">
+            <div key={ret.id} className="bg-white rounded-lg p-3 border border-gray-200">
+              <div className="flex items-start justify-between mb-2">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-blue-400 font-mono text-sm">{ret.returnCode}</span>
+                    <span className="text-blue-700 font-mono text-sm">{ret.returnCode}</span>
                     <span className={`px-2 py-0.5 rounded text-xs ${getStatusColor(ret.status)}`}>
                       {ret.status}
                     </span>
                   </div>
-                  <h4 className="text-white font-medium">{ret.returnName}</h4>
-                  <p className="text-sm text-gray-400">{ret.formNumber ? `Form: ${ret.formNumber}` : ''} | Period: {ret.periodStart} to {ret.periodEnd}</p>
+                  <h4 className="text-gray-900 font-medium">{ret.returnName}</h4>
+                  <p className="text-sm text-gray-600">{ret.formNumber ? `Form: ${ret.formNumber}` : ''} | Period: {ret.periodStart} to {ret.periodEnd}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-xs text-gray-400">Filing Due</p>
-                  <p className="text-white font-medium">{ret.filingDueDate}</p>
+                  <p className="text-xs text-gray-600">Filing Due</p>
+                  <p className="text-gray-900 font-medium">{ret.filingDueDate}</p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-3">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2">
                 {ret.employeeContribution !== undefined && (
                   <div>
-                    <p className="text-xs text-gray-400">Employee Contribution</p>
-                    <p className="text-lg text-white font-semibold">₹{(ret.employeeContribution ?? 0).toLocaleString()}</p>
+                    <p className="text-xs text-gray-600">Employee Contribution</p>
+                    <p className="text-base text-gray-900 font-semibold">₹{(ret.employeeContribution ?? 0).toLocaleString()}</p>
                   </div>
                 )}
                 {ret.employerContribution !== undefined && (
                   <div>
-                    <p className="text-xs text-gray-400">Employer Contribution</p>
-                    <p className="text-lg text-white font-semibold">₹{(ret.employerContribution ?? 0).toLocaleString()}</p>
+                    <p className="text-xs text-gray-600">Employer Contribution</p>
+                    <p className="text-base text-gray-900 font-semibold">₹{(ret.employerContribution ?? 0).toLocaleString()}</p>
                   </div>
                 )}
                 <div>
-                  <p className="text-xs text-gray-400">Total Amount</p>
-                  <p className="text-lg text-white font-semibold">₹{(ret.totalAmount ?? 0).toLocaleString()}</p>
+                  <p className="text-xs text-gray-600">Total Amount</p>
+                  <p className="text-base text-gray-900 font-semibold">₹{(ret.totalAmount ?? 0).toLocaleString()}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-400">Covered Employees</p>
-                  <p className="text-lg text-white font-semibold">{ret.coveredEmployees || ret.totalEmployees || '-'}</p>
+                  <p className="text-xs text-gray-600">Covered Employees</p>
+                  <p className="text-base text-gray-900 font-semibold">{ret.coveredEmployees || ret.totalEmployees || '-'}</p>
                 </div>
               </div>
 
               {ret.acknowledgmentNumber && (
-                <div className="flex items-center gap-4 text-sm border-t border-gray-700 pt-3">
-                  <span className="text-gray-400">Ack No: <span className="text-green-400">{ret.acknowledgmentNumber}</span></span>
-                  {ret.challanNumber && <span className="text-gray-400">Challan: <span className="text-blue-400">{ret.challanNumber}</span></span>}
-                  {ret.actualFilingDate && <span className="text-gray-400">Filed: {ret.actualFilingDate}</span>}
+                <div className="flex items-center gap-3 text-sm border-t border-gray-200 pt-3">
+                  <span className="text-gray-600">Ack No: <span className="text-green-700">{ret.acknowledgmentNumber}</span></span>
+                  {ret.challanNumber && <span className="text-gray-600">Challan: <span className="text-blue-700">{ret.challanNumber}</span></span>}
+                  {ret.actualFilingDate && <span className="text-gray-600">Filed: {ret.actualFilingDate}</span>}
                 </div>
               )}
 
-              <div className="flex gap-2 mt-3 pt-3 border-t border-gray-700">
-                <button onClick={() => setOpenId(openId === ret.id ? null : ret.id)} className="text-blue-400 hover:text-blue-300 text-sm">
+              <div className="flex gap-2 mt-3 pt-3 border-t border-gray-200">
+                <button onClick={() => setOpenId(openId === ret.id ? null : ret.id)} className="text-blue-700 hover:text-blue-700 text-sm">
                   {openId === ret.id ? 'Hide Details' : 'View Details'}
                 </button>
                 {(ret.status === 'pending' || ret.status === 'overdue' || ret.status === 'draft') && (
-                  <button onClick={() => fileReturn(ret)} className="text-green-400 hover:text-green-300 text-sm">File Return</button>
+                  <button onClick={() => fileReturn(ret)} className="text-green-700 hover:text-green-700 text-sm">File Return</button>
                 )}
               </div>
               {openId === ret.id && (
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-3 text-sm">
-                  <div><p className="text-xs text-gray-400">Form</p><p className="text-gray-300">{ret.formNumber || '-'}</p></div>
-                  <div><p className="text-xs text-gray-400">Financial year</p><p className="text-gray-300">{ret.fiscalYear || '-'}</p></div>
-                  <div><p className="text-xs text-gray-400">Due</p><p className="text-gray-300">{ret.filingDueDate || '-'}</p></div>
-                  <div><p className="text-xs text-gray-400">Filed</p><p className="text-gray-300">{ret.actualFilingDate || '-'}</p></div>
-                  <div><p className="text-xs text-gray-400">Employee share</p><p className="text-gray-300">{ret.employeeContribution?.toLocaleString() ?? '-'}</p></div>
-                  <div><p className="text-xs text-gray-400">Employer share</p><p className="text-gray-300">{ret.employerContribution?.toLocaleString() ?? '-'}</p></div>
-                  <div><p className="text-xs text-gray-400">Paid</p><p className="text-gray-300">{ret.amountPaid?.toLocaleString() ?? '-'}</p></div>
-                  <div><p className="text-xs text-gray-400">Challan</p><p className="text-gray-300">{ret.challanNumber || '-'}</p></div>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mt-3 text-sm">
+                  <div><p className="text-xs text-gray-600">Form</p><p className="text-gray-700">{ret.formNumber || '-'}</p></div>
+                  <div><p className="text-xs text-gray-600">Financial year</p><p className="text-gray-700">{ret.fiscalYear || '-'}</p></div>
+                  <div><p className="text-xs text-gray-600">Due</p><p className="text-gray-700">{ret.filingDueDate || '-'}</p></div>
+                  <div><p className="text-xs text-gray-600">Filed</p><p className="text-gray-700">{ret.actualFilingDate || '-'}</p></div>
+                  <div><p className="text-xs text-gray-600">Employee share</p><p className="text-gray-700">{ret.employeeContribution?.toLocaleString() ?? '-'}</p></div>
+                  <div><p className="text-xs text-gray-600">Employer share</p><p className="text-gray-700">{ret.employerContribution?.toLocaleString() ?? '-'}</p></div>
+                  <div><p className="text-xs text-gray-600">Paid</p><p className="text-gray-700">{ret.amountPaid?.toLocaleString() ?? '-'}</p></div>
+                  <div><p className="text-xs text-gray-600">Challan</p><p className="text-gray-700">{ret.challanNumber || '-'}</p></div>
                 </div>
               )}
             </div>
@@ -1057,38 +1065,37 @@ function LicensesSection({
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'active': return 'bg-green-900 text-green-300';
-      case 'expired': return 'bg-red-900 text-red-300';
-      case 'under_renewal': return 'bg-yellow-900 text-yellow-300';
-      case 'suspended': return 'bg-orange-900 text-orange-300';
-      default: return 'bg-gray-700 text-gray-300';
+      case 'active': return 'bg-green-50 text-green-700';
+      case 'expired': return 'bg-red-50 text-red-700';
+      case 'under_renewal': return 'bg-yellow-50 text-yellow-700';
+      case 'suspended': return 'bg-orange-50 text-orange-700';
+      default: return 'bg-gray-100 text-gray-700';
     }
   };
 
   const getRenewalStatusColor = (status?: string) => {
     switch (status) {
-      case 'due_soon': return 'bg-yellow-900 text-yellow-300';
-      case 'in_progress': return 'bg-blue-900 text-blue-300';
-      case 'overdue': return 'bg-red-900 text-red-300';
-      case 'not_applicable': return 'bg-gray-700 text-gray-300';
-      default: return 'bg-green-900 text-green-300';
+      case 'due_soon': return 'bg-yellow-50 text-yellow-700';
+      case 'in_progress': return 'bg-blue-50 text-blue-700';
+      case 'overdue': return 'bg-red-50 text-red-700';
+      case 'not_applicable': return 'bg-gray-100 text-gray-700';
+      default: return 'bg-green-50 text-green-700';
     }
   };
 
   if (subTab === 'master') {
     return (
-      <div className="space-y-4">
+      <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-white">License Master</h3>
+          <h3 className="text-sm font-semibold text-gray-900">License Master</h3>
           <div className="flex gap-2">
             <FilterSelect value={statusFilter} onChange={setStatusFilter} options={distinct(licenses.map((l) => l.status))} />
-            <button
+            <Button
               onClick={() => setShowLicense(true)}
-              className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
             >
-              <Plus className="h-4 w-4" />
+              <Plus />
               Add License
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -1109,42 +1116,42 @@ function LicensesSection({
           </CreateModal>
         )}
 
-        <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
-          <table className="w-full">
-            <thead className="bg-gray-900">
+        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+          <DataGrid emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Code</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">License Name</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Type</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Authority</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">License No.</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Valid Till</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Status</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Renewal</th>
+                <th>Code</th>
+                <th>License Name</th>
+                <th>Type</th>
+                <th>Authority</th>
+                <th>License No.</th>
+                <th>Valid Till</th>
+                <th>Status</th>
+                <th>Renewal</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-700">
+            <tbody>
               {shownLicenses.map((lic) => (
                 <tr key={lic.id} className="hover:bg-gray-750">
-                  <td className="px-4 py-3">
-                    <span className="text-blue-400 font-mono text-sm">{lic.licenseCode}</span>
+                  <td>
+                    <span className="text-blue-700 font-mono">{lic.licenseCode}</span>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <div>
-                      <p className="text-white">{lic.licenseName}</p>
+                      <p className="text-gray-900">{lic.licenseName}</p>
                       {lic.description && <p className="text-xs text-gray-500">{lic.description}</p>}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-gray-300 capitalize">{(lic.licenseType ?? '').replace('_', ' ')}</td>
-                  <td className="px-4 py-3 text-gray-300">{lic.issuingAuthority}</td>
-                  <td className="px-4 py-3 text-gray-300">{lic.licenseNumber || lic.registrationNumber || '-'}</td>
-                  <td className="px-4 py-3 text-gray-300">{lic.validTo}</td>
-                  <td className="px-4 py-3">
+                  <td className="text-gray-700 capitalize">{(lic.licenseType ?? '').replace('_', ' ')}</td>
+                  <td className="text-gray-700">{lic.issuingAuthority}</td>
+                  <td className="text-gray-700">{lic.licenseNumber || lic.registrationNumber || '-'}</td>
+                  <td className="text-gray-700">{lic.validTo}</td>
+                  <td>
                     <span className={`px-2 py-1 rounded text-xs ${getStatusColor(lic.status)}`}>
                       {lic.status}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <span className={`px-2 py-1 rounded text-xs ${getRenewalStatusColor(lic.renewalStatus)}`}>
                       {lic.renewalStatus?.replace('_', ' ') || 'N/A'}
                     </span>
@@ -1152,7 +1159,7 @@ function LicensesSection({
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       </div>
     );
@@ -1161,55 +1168,55 @@ function LicensesSection({
   if (subTab === 'renewal') {
     const renewableLicenses = licenses.filter(l => l.renewalStatus !== 'not_applicable' && l.status !== 'cancelled');
     return (
-      <div className="space-y-4">
+      <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-white">Renewal Tracking</h3>
+          <h3 className="text-sm font-semibold text-gray-900">Renewal Tracking</h3>
         </div>
 
         {actionModal}
-        <div className="space-y-3">
-          {renewableLicenses.length === 0 && <p className="text-center py-8 text-gray-500">No licences to renew</p>}
+        <div className="space-y-2">
+          {renewableLicenses.length === 0 && <p className="text-center py-3 text-gray-500">No licences to renew</p>}
           {renewableLicenses.map((lic) => (
-            <div key={lic.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-              <div className="flex items-start justify-between mb-3">
+            <div key={lic.id} className="bg-white rounded-lg p-3 border border-gray-200">
+              <div className="flex items-start justify-between mb-2">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-blue-400 font-mono text-sm">{lic.licenseCode}</span>
+                    <span className="text-blue-700 font-mono text-sm">{lic.licenseCode}</span>
                     <span className={`px-2 py-0.5 rounded text-xs ${getRenewalStatusColor(lic.renewalStatus)}`}>
                       {lic.renewalStatus?.replace('_', ' ')}
                     </span>
                   </div>
-                  <h4 className="text-white font-medium">{lic.licenseName}</h4>
+                  <h4 className="text-gray-900 font-medium">{lic.licenseName}</h4>
                 </div>
                 <div className="text-right">
-                  <p className="text-xs text-gray-400">Expires On</p>
-                  <p className="text-white font-medium">{lic.validTo}</p>
+                  <p className="text-xs text-gray-600">Expires On</p>
+                  <p className="text-gray-900 font-medium">{lic.validTo}</p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-4 mb-3">
+              <div className="grid grid-cols-3 gap-2 mb-2">
                 <div>
-                  <p className="text-xs text-gray-400">License Number</p>
-                  <p className="text-sm text-gray-300">{lic.licenseNumber || '-'}</p>
+                  <p className="text-xs text-gray-600">License Number</p>
+                  <p className="text-sm text-gray-700">{lic.licenseNumber || '-'}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-400">Issuing Authority</p>
-                  <p className="text-sm text-gray-300">{lic.issuingAuthority}</p>
+                  <p className="text-xs text-gray-600">Issuing Authority</p>
+                  <p className="text-sm text-gray-700">{lic.issuingAuthority}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-400">Renewal Fee</p>
-                  <p className="text-sm text-gray-300">{lic.renewalFee ? `₹${(lic.renewalFee ?? 0).toLocaleString()}` : 'N/A'}</p>
+                  <p className="text-xs text-gray-600">Renewal Fee</p>
+                  <p className="text-sm text-gray-700">{lic.renewalFee ? `₹${(lic.renewalFee ?? 0).toLocaleString()}` : 'N/A'}</p>
                 </div>
               </div>
 
-              <div className="flex gap-2 pt-3 border-t border-gray-700">
+              <div className="flex gap-2 pt-3 border-t border-gray-200">
                 {lic.renewalStatus === 'in_progress' ? (
-                  <button onClick={() => completeRenewal(lic)} className="flex items-center gap-1 text-green-400 hover:text-green-300 text-sm">
+                  <button onClick={() => completeRenewal(lic)} className="flex items-center gap-1 text-green-700 hover:text-green-700 text-sm">
                     <CheckCircle className="h-4 w-4" />
                     Record Renewal
                   </button>
                 ) : (
-                  <button onClick={() => startRenewal(lic)} className="flex items-center gap-1 text-blue-400 hover:text-blue-300 text-sm">
+                  <button onClick={() => startRenewal(lic)} className="flex items-center gap-1 text-blue-700 hover:text-blue-700 text-sm">
                     <RefreshCw className="h-4 w-4" />
                     Initiate Renewal
                   </button>
@@ -1225,73 +1232,73 @@ function LicensesSection({
   // Certificates
   const getCertStatusColor = (status: string) => {
     switch (status) {
-      case 'active': return 'bg-green-900 text-green-300';
-      case 'expired': return 'bg-red-900 text-red-300';
-      case 'suspended': return 'bg-orange-900 text-orange-300';
-      case 'pending': return 'bg-yellow-900 text-yellow-300';
-      default: return 'bg-gray-700 text-gray-300';
+      case 'active': return 'bg-green-50 text-green-700';
+      case 'expired': return 'bg-red-50 text-red-700';
+      case 'suspended': return 'bg-orange-50 text-orange-700';
+      case 'pending': return 'bg-yellow-50 text-yellow-700';
+      default: return 'bg-gray-100 text-gray-700';
     }
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-white">Compliance Certificates</h3>
-        <button
+        <h3 className="text-sm font-semibold text-gray-900">Compliance Certificates</h3>
+        <Button
+          variant="ghost"
           onClick={onReloadCertificates}
-          className="flex items-center gap-2 px-3 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 text-sm"
         >
-          <RefreshCw className="h-4 w-4" />
+          <RefreshCw />
           Refresh
-        </button>
+        </Button>
       </div>
 
       {certLoading ? (
-        <div className="bg-gray-800 rounded-lg p-8 border border-gray-700 text-center text-gray-500">
+        <div className="bg-white rounded-lg p-3 border border-gray-200 text-center text-gray-500">
           Loading certificates...
         </div>
       ) : certError ? (
-        <div className="bg-gray-800 rounded-lg p-8 border border-red-800 text-center text-red-400">
+        <div className="bg-white rounded-lg p-3 border border-gray-200 text-center text-red-700">
           {certError}
           <div className="mt-3">
-            <button onClick={onReloadCertificates} className="text-blue-400 hover:text-blue-300 text-sm">Retry</button>
+            <button onClick={onReloadCertificates} className="text-blue-700 hover:text-blue-700 text-sm">Retry</button>
           </div>
         </div>
       ) : certificates.length === 0 ? (
-        <div className="bg-gray-800 rounded-lg p-8 border border-gray-700 text-center text-gray-500">
+        <div className="bg-white rounded-lg p-3 border border-gray-200 text-center text-gray-500">
           No compliance certificates recorded yet.
         </div>
       ) : (
-        <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
-          <table className="w-full">
-            <thead className="bg-gray-900">
+        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+          <DataGrid emptyText={null}>
+            <thead>
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Code</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Certificate</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Type</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Authority</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Number</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Valid Till</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Status</th>
+                <th>Code</th>
+                <th>Certificate</th>
+                <th>Type</th>
+                <th>Authority</th>
+                <th>Number</th>
+                <th>Valid Till</th>
+                <th>Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-700">
+            <tbody>
               {certificates.map((cert) => (
                 <tr key={cert.id} className="hover:bg-gray-750">
-                  <td className="px-4 py-3">
-                    <span className="text-blue-400 font-mono text-sm">{cert.certificateCode || '-'}</span>
+                  <td>
+                    <span className="text-blue-700 font-mono">{cert.certificateCode || '-'}</span>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <div>
-                      <p className="text-white">{cert.certificateName || '-'}</p>
+                      <p className="text-gray-900">{cert.certificateName || '-'}</p>
                       {cert.description && <p className="text-xs text-gray-500">{cert.description}</p>}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-gray-300 capitalize">{cert.certificateType || '-'}</td>
-                  <td className="px-4 py-3 text-gray-300">{cert.issuingAuthority || '-'}</td>
-                  <td className="px-4 py-3 text-gray-300">{cert.certificateNumber || '-'}</td>
-                  <td className="px-4 py-3 text-gray-300">{cert.validTo || '-'}</td>
-                  <td className="px-4 py-3">
+                  <td className="text-gray-700 capitalize">{cert.certificateType || '-'}</td>
+                  <td className="text-gray-700">{cert.issuingAuthority || '-'}</td>
+                  <td className="text-gray-700">{cert.certificateNumber || '-'}</td>
+                  <td className="text-gray-700">{cert.validTo || '-'}</td>
+                  <td>
                     <span className={`px-2 py-1 rounded text-xs ${getCertStatusColor(cert.status)}`}>
                       {cert.status}
                     </span>
@@ -1299,7 +1306,7 @@ function LicensesSection({
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataGrid>
         </div>
       )}
     </div>
@@ -1400,80 +1407,80 @@ function PolicyComplianceSection({
     });
   const getSeverityColor = (severity: string) => {
     switch (severity) {
-      case 'critical': return 'bg-red-900 text-red-300';
-      case 'high': return 'bg-orange-900 text-orange-300';
-      case 'medium': return 'bg-yellow-900 text-yellow-300';
-      case 'low': return 'bg-green-900 text-green-300';
-      default: return 'bg-gray-700 text-gray-300';
+      case 'critical': return 'bg-red-50 text-red-700';
+      case 'high': return 'bg-orange-50 text-orange-700';
+      case 'medium': return 'bg-yellow-50 text-yellow-700';
+      case 'low': return 'bg-green-50 text-green-700';
+      default: return 'bg-gray-100 text-gray-700';
     }
   };
 
   if (subTab === 'acknowledgment') {
     const ackStatusColor = (status: string) => {
       switch (status) {
-        case 'acknowledged': return 'bg-green-900 text-green-300';
-        case 'pending': return 'bg-yellow-900 text-yellow-300';
-        case 'overdue': return 'bg-red-900 text-red-300';
-        default: return 'bg-gray-700 text-gray-300';
+        case 'acknowledged': return 'bg-green-50 text-green-700';
+        case 'pending': return 'bg-yellow-50 text-yellow-700';
+        case 'overdue': return 'bg-red-50 text-red-700';
+        default: return 'bg-gray-100 text-gray-700';
       }
     };
     return (
-      <div className="space-y-4">
+      <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-white">Policy Acknowledgment</h3>
-          <button
+          <h3 className="text-sm font-semibold text-gray-900">Policy Acknowledgment</h3>
+          <Button
+            variant="ghost"
             onClick={onReloadAcknowledgments}
-            className="flex items-center gap-2 px-3 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 text-sm"
           >
-            <RefreshCw className="h-4 w-4" />
+            <RefreshCw />
             Refresh
-          </button>
+          </Button>
         </div>
 
         {ackLoading ? (
-          <div className="bg-gray-800 rounded-lg p-8 border border-gray-700 text-center text-gray-500">
+          <div className="bg-white rounded-lg p-3 border border-gray-200 text-center text-gray-500">
             Loading acknowledgments...
           </div>
         ) : ackError ? (
-          <div className="bg-gray-800 rounded-lg p-8 border border-red-800 text-center text-red-400">
+          <div className="bg-white rounded-lg p-3 border border-gray-200 text-center text-red-700">
             {ackError}
             <div className="mt-3">
-              <button onClick={onReloadAcknowledgments} className="text-blue-400 hover:text-blue-300 text-sm">Retry</button>
+              <button onClick={onReloadAcknowledgments} className="text-blue-700 hover:text-blue-700 text-sm">Retry</button>
             </div>
           </div>
         ) : acknowledgments.length === 0 ? (
-          <div className="bg-gray-800 rounded-lg p-8 border border-gray-700 text-center text-gray-500">
+          <div className="bg-white rounded-lg p-3 border border-gray-200 text-center text-gray-500">
             No policy acknowledgments recorded yet.
           </div>
         ) : (
-          <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
-            <table className="w-full">
-              <thead className="bg-gray-900">
+          <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+            <DataGrid emptyText={null}>
+              <thead>
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Employee</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Policy</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Version</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Assigned</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Due</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Acknowledged</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Status</th>
+                  <th>Employee</th>
+                  <th>Policy</th>
+                  <th>Version</th>
+                  <th>Assigned</th>
+                  <th>Due</th>
+                  <th>Acknowledged</th>
+                  <th>Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-700">
+              <tbody>
                 {acknowledgments.map((ack) => (
                   <tr key={ack.id} className="hover:bg-gray-750">
-                    <td className="px-4 py-3">
+                    <td>
                       <div>
-                        <p className="text-white">{ack.employeeName || '-'}</p>
+                        <p className="text-gray-900">{ack.employeeName || '-'}</p>
                         {ack.department && <p className="text-xs text-gray-500">{ack.department}</p>}
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-gray-300">{ack.policyName || '-'}</td>
-                    <td className="px-4 py-3 text-gray-300">{ack.policyVersion || '-'}</td>
-                    <td className="px-4 py-3 text-gray-300">{ack.assignedDate || '-'}</td>
-                    <td className="px-4 py-3 text-gray-300">{ack.dueDate || '-'}</td>
-                    <td className="px-4 py-3 text-gray-300">{ack.acknowledgmentDate || '-'}</td>
-                    <td className="px-4 py-3">
+                    <td className="text-gray-700">{ack.policyName || '-'}</td>
+                    <td className="text-gray-700">{ack.policyVersion || '-'}</td>
+                    <td className="text-gray-700">{ack.assignedDate || '-'}</td>
+                    <td className="text-gray-700">{ack.dueDate || '-'}</td>
+                    <td className="text-gray-700">{ack.acknowledgmentDate || '-'}</td>
+                    <td>
                       <span className={`px-2 py-1 rounded text-xs ${ackStatusColor(ack.status)}`}>
                         {ack.status}
                       </span>
@@ -1481,7 +1488,7 @@ function PolicyComplianceSection({
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
         )}
       </div>
@@ -1490,72 +1497,72 @@ function PolicyComplianceSection({
 
   if (subTab === 'violations') {
     return (
-      <div className="space-y-4">
+      <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-white">Policy Violations</h3>
+          <h3 className="text-sm font-semibold text-gray-900">Policy Violations</h3>
           <div className="flex gap-2">
             <FilterSelect value={statusFilter} onChange={setStatusFilter} options={distinct(violations.map((v) => v.status))} />
-            <button onClick={reportViolation} className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">
-              <Plus className="h-4 w-4" />
+            <Button onClick={reportViolation}>
+              <Plus />
               Report Violation
-            </button>
+            </Button>
           </div>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-2">
           {actionModal}
-          {shownViolations.length === 0 && <p className="text-center py-8 text-gray-500">No violations reported</p>}
+          {shownViolations.length === 0 && <p className="text-center py-3 text-gray-500">No violations reported</p>}
           {shownViolations.map((violation) => (
-            <div key={violation.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-              <div className="flex items-start justify-between mb-3">
+            <div key={violation.id} className="bg-white rounded-lg p-3 border border-gray-200">
+              <div className="flex items-start justify-between mb-2">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-blue-400 font-mono text-sm">{violation.violationCode}</span>
+                    <span className="text-blue-700 font-mono text-sm">{violation.violationCode}</span>
                     <span className={`px-2 py-0.5 rounded text-xs ${getSeverityColor(violation.severity)}`}>
                       {violation.severity}
                     </span>
                     <span className={`px-2 py-0.5 rounded text-xs ${
-                      violation.status === 'action_taken' ? 'bg-green-900 text-green-300' :
-                      violation.status === 'investigating' ? 'bg-yellow-900 text-yellow-300' :
-                      'bg-gray-700 text-gray-300'
+                      violation.status === 'action_taken' ? 'bg-green-50 text-green-700' :
+                      violation.status === 'investigating' ? 'bg-yellow-50 text-yellow-700' :
+                      'bg-gray-100 text-gray-700'
                     }`}>
                       {(violation.status ?? '').replace('_', ' ')}
                     </span>
                   </div>
-                  <h4 className="text-white font-medium">{violation.policyName}</h4>
-                  <p className="text-sm text-gray-400">{violation.description}</p>
+                  <h4 className="text-gray-900 font-medium">{violation.policyName}</h4>
+                  <p className="text-sm text-gray-600">{violation.description}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-xs text-gray-400">Violation Date</p>
-                  <p className="text-white text-sm">{violation.violationDate}</p>
+                  <p className="text-xs text-gray-600">Violation Date</p>
+                  <p className="text-gray-900 text-sm">{violation.violationDate}</p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-4 mb-3">
+              <div className="grid grid-cols-3 gap-2 mb-2">
                 <div>
-                  <p className="text-xs text-gray-400">Employee</p>
-                  <p className="text-sm text-gray-300">{violation.employeeName} ({violation.employeeCode})</p>
+                  <p className="text-xs text-gray-600">Employee</p>
+                  <p className="text-sm text-gray-700">{violation.employeeName} ({violation.employeeCode})</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-400">Department</p>
-                  <p className="text-sm text-gray-300">{violation.department || '-'}</p>
+                  <p className="text-xs text-gray-600">Department</p>
+                  <p className="text-sm text-gray-700">{violation.department || '-'}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-400">Reported By</p>
-                  <p className="text-sm text-gray-300">{violation.isAnonymous ? 'Anonymous' : violation.reportedByName}</p>
+                  <p className="text-xs text-gray-600">Reported By</p>
+                  <p className="text-sm text-gray-700">{violation.isAnonymous ? 'Anonymous' : violation.reportedByName}</p>
                 </div>
               </div>
 
               {violation.actionTaken && (
-                <div className="flex items-center gap-2 text-sm text-green-400 pt-3 border-t border-gray-700">
+                <div className="flex items-center gap-2 text-sm text-green-700 pt-3 border-t border-gray-200">
                   <CheckCircle className="h-4 w-4" />
                   Action: {(violation.actionTaken ?? '').replace(/_/g, ' ')}
                 </div>
               )}
               {['open', 'under_investigation', 'investigating'].includes(violation.status) && (
-                <div className="flex gap-3 pt-3 border-t border-gray-700">
-                  <button onClick={() => takeAction(violation)} className="text-orange-400 hover:text-orange-300 text-sm">Take Action</button>
-                  <button onClick={() => dismiss(violation)} className="text-gray-400 hover:text-gray-300 text-sm">Dismiss</button>
+                <div className="flex gap-3 pt-3 border-t border-gray-200">
+                  <button onClick={() => takeAction(violation)} className="text-orange-700 hover:text-orange-700 text-sm">Take Action</button>
+                  <button onClick={() => dismiss(violation)} className="text-gray-600 hover:text-gray-700 text-sm">Dismiss</button>
                 </div>
               )}
             </div>
@@ -1567,66 +1574,66 @@ function PolicyComplianceSection({
 
   // Disciplinary Actions
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-white">Disciplinary Actions</h3>
-        <button onClick={initiateAction} className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">
-          <Plus className="h-4 w-4" />
+        <h3 className="text-sm font-semibold text-gray-900">Disciplinary Actions</h3>
+        <Button onClick={initiateAction}>
+          <Plus />
           Initiate Action
-        </button>
+        </Button>
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-2">
         {actionModal}
-        {disciplinaryActions.length === 0 && <p className="text-center py-8 text-gray-500">No disciplinary actions</p>}
+        {disciplinaryActions.length === 0 && <p className="text-center py-3 text-gray-500">No disciplinary actions</p>}
         {disciplinaryActions.map((action) => (
-          <div key={action.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-            <div className="flex items-start justify-between mb-3">
+          <div key={action.id} className="bg-white rounded-lg p-3 border border-gray-200">
+            <div className="flex items-start justify-between mb-2">
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-blue-400 font-mono text-sm">{action.actionCode}</span>
+                  <span className="text-blue-700 font-mono text-sm">{action.actionCode}</span>
                   <span className={`px-2 py-0.5 rounded text-xs ${getSeverityColor(action.actionSeverity)}`}>
                     {action.actionSeverity}
                   </span>
                   <span className={`px-2 py-0.5 rounded text-xs ${
-                    action.status === 'completed' ? 'bg-green-900 text-green-300' :
-                    action.status === 'in_progress' ? 'bg-yellow-900 text-yellow-300' :
-                    'bg-gray-700 text-gray-300'
+                    action.status === 'completed' ? 'bg-green-50 text-green-700' :
+                    action.status === 'in_progress' ? 'bg-yellow-50 text-yellow-700' :
+                    'bg-gray-100 text-gray-700'
                   }`}>
                     {action.status}
                   </span>
                 </div>
-                <h4 className="text-white font-medium">{action.employeeName} ({action.employeeCode})</h4>
-                <p className="text-sm text-gray-400">{action.reason}</p>
+                <h4 className="text-gray-900 font-medium">{action.employeeName} ({action.employeeCode})</h4>
+                <p className="text-sm text-gray-600">{action.reason}</p>
               </div>
               <div className="text-right">
-                <p className="text-xs text-gray-400">Initiated</p>
-                <p className="text-white text-sm">{action.initiationDate}</p>
+                <p className="text-xs text-gray-600">Initiated</p>
+                <p className="text-gray-900 text-sm">{action.initiationDate}</p>
               </div>
             </div>
 
-            <div className="grid grid-cols-4 gap-4 mb-3">
+            <div className="grid grid-cols-4 gap-2 mb-2">
               <div>
-                <p className="text-xs text-gray-400">Action Type</p>
-                <p className="text-sm text-gray-300 capitalize">{(action.actionType ?? '').replace('_', ' ')}</p>
+                <p className="text-xs text-gray-600">Action Type</p>
+                <p className="text-sm text-gray-700 capitalize">{(action.actionType ?? '').replace('_', ' ')}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-400">Department</p>
-                <p className="text-sm text-gray-300">{action.department || '-'}</p>
+                <p className="text-xs text-gray-600">Department</p>
+                <p className="text-sm text-gray-700">{action.department || '-'}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-400">Showcause Issued</p>
-                <p className="text-sm text-gray-300">{action.showcauseIssued ? 'Yes' : 'No'}</p>
+                <p className="text-xs text-gray-600">Showcause Issued</p>
+                <p className="text-sm text-gray-700">{action.showcauseIssued ? 'Yes' : 'No'}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-400">Hearing Conducted</p>
-                <p className="text-sm text-gray-300">{action.hearingConducted ? 'Yes' : 'No'}</p>
+                <p className="text-xs text-gray-600">Hearing Conducted</p>
+                <p className="text-sm text-gray-700">{action.hearingConducted ? 'Yes' : 'No'}</p>
               </div>
             </div>
 
             {action.decision && (
-              <div className="text-sm text-gray-300 pt-3 border-t border-gray-700">
-                <span className="text-gray-400">Decision:</span> {action.decision}
+              <div className="text-sm text-gray-700 pt-3 border-t border-gray-200">
+                <span className="text-gray-600">Decision:</span> {action.decision}
               </div>
             )}
           </div>
@@ -1700,94 +1707,94 @@ function EqualOpportunitySection({
     const metrics = diversityMetrics[0];
     if (!metrics) {
       return (
-        <div className="bg-gray-800 rounded-lg p-8 border border-gray-700 text-center text-gray-500">
+        <div className="bg-white rounded-lg p-3 border border-gray-200 text-center text-gray-500">
           No diversity metrics available
         </div>
       );
     }
 
     return (
-      <div className="space-y-6">
+      <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-white">Diversity Metrics</h3>
-          <span className="text-sm text-gray-400">{metrics.periodStart} to {metrics.periodEnd}</span>
+          <h3 className="text-sm font-semibold text-gray-900">Diversity Metrics</h3>
+          <span className="text-sm text-gray-600">{metrics.periodStart} to {metrics.periodEnd}</span>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-            <p className="text-sm text-gray-400 mb-1">Total Employees</p>
-            <p className="text-2xl font-bold text-white">{metrics.totalEmployees}</p>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
+            <p className="text-sm text-gray-600 mb-1">Total Employees</p>
+            <p className="text-xl font-semibold text-gray-900">{metrics.totalEmployees}</p>
           </div>
-          <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-            <p className="text-sm text-gray-400 mb-1">Gender Diversity</p>
-            <p className="text-2xl font-bold text-purple-400">{metrics.genderDiversityPercent?.toFixed(1)}%</p>
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
+            <p className="text-sm text-gray-600 mb-1">Gender Diversity</p>
+            <p className="text-xl font-semibold text-gray-900">{metrics.genderDiversityPercent?.toFixed(1)}%</p>
           </div>
-          <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-            <p className="text-sm text-gray-400 mb-1">PWD Inclusion</p>
-            <p className="text-2xl font-bold text-blue-400">{metrics.pwdPercent != null ? `${Number(metrics.pwdPercent ?? 0).toFixed(1)}%` : "Not recorded"}</p>
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
+            <p className="text-sm text-gray-600 mb-1">PWD Inclusion</p>
+            <p className="text-xl font-semibold text-gray-900">{metrics.pwdPercent != null ? `${Number(metrics.pwdPercent ?? 0).toFixed(1)}%` : "Not recorded"}</p>
           </div>
-          <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-            <p className="text-sm text-gray-400 mb-1">Pay Gap</p>
-            <p className="text-2xl font-bold text-yellow-400">{metrics.payGapPercent != null ? `${Number(metrics.payGapPercent ?? 0).toFixed(1)}%` : "Not recorded"}</p>
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
+            <p className="text-sm text-gray-600 mb-1">Pay Gap</p>
+            <p className="text-xl font-semibold text-yellow-700">{metrics.payGapPercent != null ? `${Number(metrics.payGapPercent ?? 0).toFixed(1)}%` : "Not recorded"}</p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-            <h4 className="text-white font-medium mb-4">Gender Distribution</h4>
-            <div className="space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
+            <h4 className="text-gray-900 font-medium mb-2">Gender Distribution</h4>
+            <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-gray-400">Male</span>
+                <span className="text-gray-600">Male</span>
                 <div className="flex items-center gap-2">
-                  <div className="w-32 h-2 bg-gray-700 rounded-full">
-                    <div className="h-full bg-blue-500 rounded-full" style={{ width: `${(metrics.maleCount / metrics.totalEmployees) * 100}%` }} />
+                  <div className="w-32 h-2 bg-gray-100 rounded-full">
+                    <div className="h-full bg-blue-500 rounded-full" style={{ width: `${(metrics.maleCount / (metrics.totalEmployees || 1)) * 100}%` }} />
                   </div>
-                  <span className="text-white w-12 text-right">{metrics.maleCount}</span>
+                  <span className="text-gray-900 w-12 text-right">{metrics.maleCount}</span>
                 </div>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-gray-400">Female</span>
+                <span className="text-gray-600">Female</span>
                 <div className="flex items-center gap-2">
-                  <div className="w-32 h-2 bg-gray-700 rounded-full">
-                    <div className="h-full bg-pink-500 rounded-full" style={{ width: `${(metrics.femaleCount / metrics.totalEmployees) * 100}%` }} />
+                  <div className="w-32 h-2 bg-gray-100 rounded-full">
+                    <div className="h-full bg-pink-500 rounded-full" style={{ width: `${(metrics.femaleCount / (metrics.totalEmployees || 1)) * 100}%` }} />
                   </div>
-                  <span className="text-white w-12 text-right">{metrics.femaleCount}</span>
+                  <span className="text-gray-900 w-12 text-right">{metrics.femaleCount}</span>
                 </div>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-gray-400">Other</span>
+                <span className="text-gray-600">Other</span>
                 <div className="flex items-center gap-2">
-                  <div className="w-32 h-2 bg-gray-700 rounded-full">
-                    <div className="h-full bg-purple-500 rounded-full" style={{ width: `${(metrics.otherGenderCount / metrics.totalEmployees) * 100}%` }} />
+                  <div className="w-32 h-2 bg-gray-100 rounded-full">
+                    <div className="h-full bg-purple-500 rounded-full" style={{ width: `${(metrics.otherGenderCount / (metrics.totalEmployees || 1)) * 100}%` }} />
                   </div>
-                  <span className="text-white w-12 text-right">{metrics.otherGenderCount}</span>
+                  <span className="text-gray-900 w-12 text-right">{metrics.otherGenderCount}</span>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-            <h4 className="text-white font-medium mb-4">Age Distribution</h4>
-            <div className="space-y-3">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
+            <h4 className="text-gray-900 font-medium mb-2">Age Distribution</h4>
+            <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-gray-400">Under 25</span>
-                <span className="text-white">{metrics.ageUnder25}</span>
+                <span className="text-gray-600">Under 25</span>
+                <span className="text-gray-900">{metrics.ageUnder25}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-gray-400">25-34</span>
-                <span className="text-white">{metrics.age25to34}</span>
+                <span className="text-gray-600">25-34</span>
+                <span className="text-gray-900">{metrics.age25to34}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-gray-400">35-44</span>
-                <span className="text-white">{metrics.age35to44}</span>
+                <span className="text-gray-600">35-44</span>
+                <span className="text-gray-900">{metrics.age35to44}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-gray-400">45-54</span>
-                <span className="text-white">{metrics.age45to54}</span>
+                <span className="text-gray-600">45-54</span>
+                <span className="text-gray-900">{metrics.age45to54}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-gray-400">55+</span>
-                <span className="text-white">{metrics.age55plus}</span>
+                <span className="text-gray-600">55+</span>
+                <span className="text-gray-900">{metrics.age55plus}</span>
               </div>
             </div>
           </div>
@@ -1798,74 +1805,74 @@ function EqualOpportunitySection({
 
   if (subTab === 'grievance') {
     return (
-      <div className="space-y-4">
+      <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-white">Grievance Redressal</h3>
-          <button onClick={fileGrievance} className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">
-            <Plus className="h-4 w-4" />
+          <h3 className="text-sm font-semibold text-gray-900">Grievance Redressal</h3>
+          <Button onClick={fileGrievance}>
+            <Plus />
             File Grievance
-          </button>
+          </Button>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-2">
           {actionModal}
-          {grievances.length === 0 && <p className="text-center py-8 text-gray-500">No grievances filed</p>}
+          {grievances.length === 0 && <p className="text-center py-3 text-gray-500">No grievances filed</p>}
           {grievances.map((grievance) => (
-            <div key={grievance.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-              <div className="flex items-start justify-between mb-3">
+            <div key={grievance.id} className="bg-white rounded-lg p-3 border border-gray-200">
+              <div className="flex items-start justify-between mb-2">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-blue-400 font-mono text-sm">{grievance.grievanceCode}</span>
+                    <span className="text-blue-700 font-mono text-sm">{grievance.grievanceCode}</span>
                     <span className={`px-2 py-0.5 rounded text-xs ${
-                      grievance.priority === 'high' || grievance.priority === 'critical' ? 'bg-red-900 text-red-300' :
-                      grievance.priority === 'medium' ? 'bg-yellow-900 text-yellow-300' :
-                      'bg-gray-700 text-gray-300'
+                      grievance.priority === 'high' || grievance.priority === 'critical' ? 'bg-red-50 text-red-700' :
+                      grievance.priority === 'medium' ? 'bg-yellow-50 text-yellow-700' :
+                      'bg-gray-100 text-gray-700'
                     }`}>
                       {grievance.priority}
                     </span>
                     <span className={`px-2 py-0.5 rounded text-xs ${
-                      grievance.status === 'resolved' ? 'bg-green-900 text-green-300' :
-                      grievance.status === 'acknowledged' ? 'bg-yellow-900 text-yellow-300' :
-                      grievance.status === 'under_review' ? 'bg-blue-900 text-blue-300' :
-                      'bg-gray-700 text-gray-300'
+                      grievance.status === 'resolved' ? 'bg-green-50 text-green-700' :
+                      grievance.status === 'acknowledged' ? 'bg-yellow-50 text-yellow-700' :
+                      grievance.status === 'under_review' ? 'bg-blue-50 text-blue-700' :
+                      'bg-gray-100 text-gray-700'
                     }`}>
                       {(grievance.status ?? '').replace('_', ' ')}
                     </span>
                   </div>
-                  <h4 className="text-white font-medium">{grievance.subject}</h4>
-                  <p className="text-sm text-gray-400">{grievance.description}</p>
+                  <h4 className="text-gray-900 font-medium">{grievance.subject}</h4>
+                  <p className="text-sm text-gray-600">{grievance.description}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-xs text-gray-400">Filed On</p>
-                  <p className="text-white text-sm">{grievance.filingDate}</p>
+                  <p className="text-xs text-gray-600">Filed On</p>
+                  <p className="text-gray-900 text-sm">{grievance.filingDate}</p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-4 mb-3">
+              <div className="grid grid-cols-3 gap-2 mb-2">
                 <div>
-                  <p className="text-xs text-gray-400">Complainant</p>
-                  <p className="text-sm text-gray-300">{grievance.isAnonymous ? 'Anonymous' : grievance.complainantName}</p>
+                  <p className="text-xs text-gray-600">Complainant</p>
+                  <p className="text-sm text-gray-700">{grievance.isAnonymous ? 'Anonymous' : grievance.complainantName}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-400">Type</p>
-                  <p className="text-sm text-gray-300 capitalize">{grievance.grievanceType}</p>
+                  <p className="text-xs text-gray-600">Type</p>
+                  <p className="text-sm text-gray-700 capitalize">{grievance.grievanceType}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-400">Assigned To</p>
-                  <p className="text-sm text-gray-300">{grievance.assignedToName || 'Not assigned'}</p>
+                  <p className="text-xs text-gray-600">Assigned To</p>
+                  <p className="text-sm text-gray-700">{grievance.assignedToName || 'Not assigned'}</p>
                 </div>
               </div>
               {grievance.resolution && (
-                <p className="text-sm text-green-400 pt-3 border-t border-gray-700">Resolved {grievance.resolutionDate}: {grievance.resolution}</p>
+                <p className="text-sm text-green-700 pt-3 border-t border-gray-200">Resolved {grievance.resolutionDate}: {grievance.resolution}</p>
               )}
               {grievance.status === 'filed' && (
-                <div className="pt-3 border-t border-gray-700">
-                  <button onClick={() => acknowledge(grievance)} className="text-blue-400 hover:text-blue-300 text-sm">Acknowledge</button>
+                <div className="pt-3 border-t border-gray-200">
+                  <button onClick={() => acknowledge(grievance)} className="text-blue-700 hover:text-blue-700 text-sm">Acknowledge</button>
                 </div>
               )}
               {['acknowledged', 'in_progress'].includes(grievance.status) && (
-                <div className="pt-3 border-t border-gray-700">
-                  <button onClick={() => resolve(grievance)} className="text-green-400 hover:text-green-300 text-sm">Resolve</button>
+                <div className="pt-3 border-t border-gray-200">
+                  <button onClick={() => resolve(grievance)} className="text-green-700 hover:text-green-700 text-sm">Resolve</button>
                 </div>
               )}
             </div>
@@ -1878,57 +1885,57 @@ function EqualOpportunitySection({
   if (subTab === 'posh') {
     const poshStatusColor = (status: string) => {
       switch (status) {
-        case 'resolved': return 'bg-green-900 text-green-300';
-        case 'closed': return 'bg-green-900 text-green-300';
-        case 'under_inquiry': return 'bg-yellow-900 text-yellow-300';
-        case 'registered': return 'bg-blue-900 text-blue-300';
-        default: return 'bg-gray-700 text-gray-300';
+        case 'resolved': return 'bg-green-50 text-green-700';
+        case 'closed': return 'bg-green-50 text-green-700';
+        case 'under_inquiry': return 'bg-yellow-50 text-yellow-700';
+        case 'registered': return 'bg-blue-50 text-blue-700';
+        default: return 'bg-gray-100 text-gray-700';
       }
     };
     const poshSeverityColor = (severity?: string) => {
       switch (severity) {
-        case 'high': return 'bg-red-900 text-red-300';
-        case 'normal': return 'bg-yellow-900 text-yellow-300';
-        case 'low': return 'bg-green-900 text-green-300';
-        default: return 'bg-gray-700 text-gray-300';
+        case 'high': return 'bg-red-50 text-red-700';
+        case 'normal': return 'bg-yellow-50 text-yellow-700';
+        case 'low': return 'bg-green-50 text-green-700';
+        default: return 'bg-gray-100 text-gray-700';
       }
     };
     return (
-      <div className="space-y-4">
+      <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-white">POSH Compliance</h3>
-          <button
+          <h3 className="text-sm font-semibold text-gray-900">POSH Compliance</h3>
+          <Button
+            variant="ghost"
             onClick={onReloadPosh}
-            className="flex items-center gap-2 px-3 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 text-sm"
           >
-            <RefreshCw className="h-4 w-4" />
+            <RefreshCw />
             Refresh
-          </button>
+          </Button>
         </div>
 
         {poshLoading ? (
-          <div className="bg-gray-800 rounded-lg p-8 border border-gray-700 text-center text-gray-500">
+          <div className="bg-white rounded-lg p-3 border border-gray-200 text-center text-gray-500">
             Loading complaints...
           </div>
         ) : poshError ? (
-          <div className="bg-gray-800 rounded-lg p-8 border border-red-800 text-center text-red-400">
+          <div className="bg-white rounded-lg p-3 border border-gray-200 text-center text-red-700">
             {poshError}
             <div className="mt-3">
-              <button onClick={onReloadPosh} className="text-blue-400 hover:text-blue-300 text-sm">Retry</button>
+              <button onClick={onReloadPosh} className="text-blue-700 hover:text-blue-700 text-sm">Retry</button>
             </div>
           </div>
         ) : poshComplaints.length === 0 ? (
-          <div className="bg-gray-800 rounded-lg p-8 border border-gray-700 text-center text-gray-500">
+          <div className="bg-white rounded-lg p-3 border border-gray-200 text-center text-gray-500">
             No POSH complaints registered yet.
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {poshComplaints.map((c) => (
-              <div key={c.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-                <div className="flex items-start justify-between mb-3">
+              <div key={c.id} className="bg-white rounded-lg p-3 border border-gray-200">
+                <div className="flex items-start justify-between mb-2">
                   <div>
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-blue-400 font-mono text-sm">{c.complaintCode || c.id.slice(0, 8)}</span>
+                      <span className="text-blue-700 font-mono text-sm">{c.complaintCode || c.id.slice(0, 8)}</span>
                       <span className={`px-2 py-0.5 rounded text-xs ${poshSeverityColor(c.severity)}`}>
                         {c.severity || 'normal'}
                       </span>
@@ -1936,26 +1943,26 @@ function EqualOpportunitySection({
                         {(c.status ?? '').replace('_', ' ')}
                       </span>
                     </div>
-                    <h4 className="text-white font-medium">{c.subject || 'POSH Complaint'}</h4>
-                    {c.description && <p className="text-sm text-gray-400">{c.description}</p>}
+                    <h4 className="text-gray-900 font-medium">{c.subject || 'POSH Complaint'}</h4>
+                    {c.description && <p className="text-sm text-gray-600">{c.description}</p>}
                   </div>
                   <div className="text-right">
-                    <p className="text-xs text-gray-400">Filed On</p>
-                    <p className="text-white text-sm">{c.filingDate || '-'}</p>
+                    <p className="text-xs text-gray-600">Filed On</p>
+                    <p className="text-gray-900 text-sm">{c.filingDate || '-'}</p>
                   </div>
                 </div>
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-3 gap-2">
                   <div>
-                    <p className="text-xs text-gray-400">Complainant</p>
-                    <p className="text-sm text-gray-300">{c.isAnonymous ? 'Anonymous' : c.complainantName || '-'}</p>
+                    <p className="text-xs text-gray-600">Complainant</p>
+                    <p className="text-sm text-gray-700">{c.isAnonymous ? 'Anonymous' : c.complainantName || '-'}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-gray-400">Assigned To</p>
-                    <p className="text-sm text-gray-300">{c.assignedToName || 'Not assigned'}</p>
+                    <p className="text-xs text-gray-600">Assigned To</p>
+                    <p className="text-sm text-gray-700">{c.assignedToName || 'Not assigned'}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-gray-400">Incident Date</p>
-                    <p className="text-sm text-gray-300">{c.incidentDate || '-'}</p>
+                    <p className="text-xs text-gray-600">Incident Date</p>
+                    <p className="text-sm text-gray-700">{c.incidentDate || '-'}</p>
                   </div>
                 </div>
               </div>
@@ -1969,12 +1976,12 @@ function EqualOpportunitySection({
   // EEO Reports — no backend diversity/EEO data model exists yet, so we keep
   // this section honest rather than fabricating aggregates.
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-white">EEO Reports</h3>
+        <h3 className="text-sm font-semibold text-gray-900">EEO Reports</h3>
       </div>
 
-      <div className="bg-gray-800 rounded-lg p-8 border border-gray-700 text-center text-gray-500">
+      <div className="bg-white rounded-lg p-3 border border-gray-200 text-center text-gray-500">
         No EEO report data available. EEO reporting requires a diversity data
         source that is not yet configured for this workspace.
       </div>
@@ -2055,34 +2062,33 @@ function AuditSection({
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'completed': return 'bg-green-900 text-green-300';
-      case 'in_progress': return 'bg-blue-900 text-blue-300';
-      case 'planned': return 'bg-yellow-900 text-yellow-300';
-      default: return 'bg-gray-700 text-gray-300';
+      case 'completed': return 'bg-green-50 text-green-700';
+      case 'in_progress': return 'bg-blue-50 text-blue-700';
+      case 'planned': return 'bg-yellow-50 text-yellow-700';
+      default: return 'bg-gray-100 text-gray-700';
     }
   };
 
   const getSeverityColor = (severity: string) => {
     switch (severity) {
-      case 'critical': return 'bg-red-900 text-red-300';
-      case 'major': return 'bg-orange-900 text-orange-300';
-      case 'minor': return 'bg-yellow-900 text-yellow-300';
-      default: return 'bg-gray-700 text-gray-300';
+      case 'critical': return 'bg-red-50 text-red-700';
+      case 'major': return 'bg-orange-50 text-orange-700';
+      case 'minor': return 'bg-yellow-50 text-yellow-700';
+      default: return 'bg-gray-100 text-gray-700';
     }
   };
 
   if (subTab === 'audits') {
     return (
-      <div className="space-y-4">
+      <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-white">Compliance Audits</h3>
-          <button
+          <h3 className="text-sm font-semibold text-gray-900">Compliance Audits</h3>
+          <Button
             onClick={() => setShowAudit(true)}
-            className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
           >
-            <Plus className="h-4 w-4" />
+            <Plus />
             Schedule Audit
-          </button>
+          </Button>
         </div>
 
         {showAudit && (
@@ -2100,65 +2106,65 @@ function AuditSection({
           </CreateModal>
         )}
 
-        <div className="space-y-4">
+        <div className="space-y-2">
           {action && <ActionModal spec={action} onClose={() => setAction(null)} onDone={onReloadAudits} />}
-          {audits.length === 0 && <p className="text-center py-8 text-gray-500">No audits scheduled</p>}
+          {audits.length === 0 && <p className="text-center py-3 text-gray-500">No audits scheduled</p>}
           {audits.map((audit) => (
-            <div key={audit.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-              <div className="flex items-start justify-between mb-3">
+            <div key={audit.id} className="bg-white rounded-lg p-3 border border-gray-200">
+              <div className="flex items-start justify-between mb-2">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-blue-400 font-mono text-sm">{audit.auditCode}</span>
+                    <span className="text-blue-700 font-mono text-sm">{audit.auditCode}</span>
                     <span className={`px-2 py-0.5 rounded text-xs ${getStatusColor(audit.status)}`}>
                       {(audit.status ?? '').replace('_', ' ')}
                     </span>
                     {audit.auditRating && (
                       <span className={`px-2 py-0.5 rounded text-xs ${
-                        audit.auditRating === 'good' ? 'bg-green-900 text-green-300' :
-                        audit.auditRating === 'satisfactory' ? 'bg-yellow-900 text-yellow-300' :
-                        'bg-red-900 text-red-300'
+                        audit.auditRating === 'good' ? 'bg-green-50 text-green-700' :
+                        audit.auditRating === 'satisfactory' ? 'bg-yellow-50 text-yellow-700' :
+                        'bg-red-50 text-red-700'
                       }`}>
                         {audit.auditRating}
                       </span>
                     )}
                   </div>
-                  <h4 className="text-white font-medium">{audit.auditName}</h4>
-                  {audit.description && <p className="text-sm text-gray-400">{audit.description}</p>}
+                  <h4 className="text-gray-900 font-medium">{audit.auditName}</h4>
+                  {audit.description && <p className="text-sm text-gray-600">{audit.description}</p>}
                 </div>
                 <div className="text-right">
                   {audit.auditScore && (
-                    <p className="text-2xl font-bold text-white">{audit.auditScore}%</p>
+                    <p className="text-xl font-semibold text-gray-900">{audit.auditScore}%</p>
                   )}
-                  <p className="text-xs text-gray-400">Score</p>
+                  <p className="text-xs text-gray-600">Score</p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-3">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2">
                 <div>
-                  <p className="text-xs text-gray-400">Period</p>
-                  <p className="text-sm text-gray-300">{audit.periodStart} - {audit.periodEnd}</p>
+                  <p className="text-xs text-gray-600">Period</p>
+                  <p className="text-sm text-gray-700">{audit.periodStart} - {audit.periodEnd}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-400">Auditor</p>
-                  <p className="text-sm text-gray-300">{audit.auditorName}</p>
+                  <p className="text-xs text-gray-600">Auditor</p>
+                  <p className="text-sm text-gray-700">{audit.auditorName}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-400">Total Checkpoints</p>
-                  <p className="text-sm text-gray-300">{audit.totalCheckpoints}</p>
+                  <p className="text-xs text-gray-600">Total Checkpoints</p>
+                  <p className="text-sm text-gray-700">{audit.totalCheckpoints}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-400">Compliant</p>
-                  <p className="text-sm text-green-400">{audit.compliantCount} / {audit.totalCheckpoints}</p>
+                  <p className="text-xs text-gray-600">Compliant</p>
+                  <p className="text-sm text-green-700">{audit.compliantCount} / {audit.totalCheckpoints}</p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-4 text-sm pt-3 border-t border-gray-700">
-                <span className="text-red-400">{audit.criticalFindings} Critical</span>
-                <span className="text-orange-400">{audit.majorFindings} Major</span>
-                <span className="text-yellow-400">{audit.minorFindings} Minor</span>
-                {audit.auditScore !== undefined && <span className="text-gray-300">Score {audit.auditScore}%</span>}
+              <div className="flex items-center gap-3 text-sm pt-3 border-t border-gray-200">
+                <span className="text-red-700">{audit.criticalFindings} Critical</span>
+                <span className="text-orange-700">{audit.majorFindings} Major</span>
+                <span className="text-yellow-700">{audit.minorFindings} Minor</span>
+                {audit.auditScore !== undefined && <span className="text-gray-700">Score {audit.auditScore}%</span>}
                 {audit.status !== 'completed' && (
-                  <button onClick={() => completeAudit(audit)} className="ml-auto text-green-400 hover:text-green-300">Complete Audit</button>
+                  <button onClick={() => completeAudit(audit)} className="ml-auto text-green-700 hover:text-green-700">Complete Audit</button>
                 )}
               </div>
             </div>
@@ -2170,58 +2176,58 @@ function AuditSection({
 
   if (subTab === 'findings') {
     return (
-      <div className="space-y-4">
+      <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-white">Audit Findings</h3>
+          <h3 className="text-sm font-semibold text-gray-900">Audit Findings</h3>
           <div className="flex gap-2">
             <FilterSelect value={findingFilter} onChange={setFindingFilter} options={distinct(findings.map((f) => f.status))} />
           </div>
         </div>
 
-        <div className="space-y-3">
-          {shownFindings.length === 0 && <p className="text-center py-8 text-gray-500">No findings; findings are tracked as remediation plans</p>}
+        <div className="space-y-2">
+          {shownFindings.length === 0 && <p className="text-center py-3 text-gray-500">No findings; findings are tracked as remediation plans</p>}
           {shownFindings.map((finding) => (
-            <div key={finding.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-              <div className="flex items-start justify-between mb-3">
+            <div key={finding.id} className="bg-white rounded-lg p-3 border border-gray-200">
+              <div className="flex items-start justify-between mb-2">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-blue-400 font-mono text-sm">{finding.findingCode}</span>
+                    <span className="text-blue-700 font-mono text-sm">{finding.findingCode}</span>
                     <span className={`px-2 py-0.5 rounded text-xs ${getSeverityColor(finding.severity)}`}>
                       {finding.severity}
                     </span>
                     <span className={`px-2 py-0.5 rounded text-xs ${
-                      finding.status === 'closed' ? 'bg-green-900 text-green-300' :
-                      finding.status === 'in_progress' ? 'bg-blue-900 text-blue-300' :
-                      'bg-yellow-900 text-yellow-300'
+                      finding.status === 'closed' ? 'bg-green-50 text-green-700' :
+                      finding.status === 'in_progress' ? 'bg-blue-50 text-blue-700' :
+                      'bg-yellow-50 text-yellow-700'
                     }`}>
                       {(finding.status ?? '').replace('_', ' ')}
                     </span>
                   </div>
-                  <h4 className="text-white font-medium">{finding.findingTitle}</h4>
-                  <p className="text-sm text-gray-400">{finding.findingDescription}</p>
+                  <h4 className="text-gray-900 font-medium">{finding.findingTitle}</h4>
+                  <p className="text-sm text-gray-600">{finding.findingDescription}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-xs text-gray-400">Target Closure</p>
-                  <p className="text-white text-sm">{finding.targetClosureDate || 'Not set'}</p>
+                  <p className="text-xs text-gray-600">Target Closure</p>
+                  <p className="text-gray-900 text-sm">{finding.targetClosureDate || 'Not set'}</p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-4 gap-4">
+              <div className="grid grid-cols-4 gap-2">
                 <div>
-                  <p className="text-xs text-gray-400">Audit</p>
-                  <p className="text-sm text-gray-300">{finding.auditName}</p>
+                  <p className="text-xs text-gray-600">Audit</p>
+                  <p className="text-sm text-gray-700">{finding.auditName}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-400">Area Affected</p>
-                  <p className="text-sm text-gray-300">{finding.areaAffected || '-'}</p>
+                  <p className="text-xs text-gray-600">Area Affected</p>
+                  <p className="text-sm text-gray-700">{finding.areaAffected || '-'}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-400">Responsible</p>
-                  <p className="text-sm text-gray-300">{finding.responsiblePersonName || '-'}</p>
+                  <p className="text-xs text-gray-600">Responsible</p>
+                  <p className="text-sm text-gray-700">{finding.responsiblePersonName || '-'}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-400">Risk Level</p>
-                  <p className="text-sm text-gray-300 capitalize">{finding.riskLevel || '-'}</p>
+                  <p className="text-xs text-gray-600">Risk Level</p>
+                  <p className="text-sm text-gray-700 capitalize">{finding.riskLevel || '-'}</p>
                 </div>
               </div>
             </div>
@@ -2234,50 +2240,50 @@ function AuditSection({
   // Remediation Plans
   const remediationStatusColor = (status: string) => {
     switch (status) {
-      case 'completed': return 'bg-green-900 text-green-300';
-      case 'verified': return 'bg-green-900 text-green-300';
-      case 'in_progress': return 'bg-blue-900 text-blue-300';
-      case 'overdue': return 'bg-red-900 text-red-300';
-      case 'open': return 'bg-yellow-900 text-yellow-300';
-      default: return 'bg-gray-700 text-gray-300';
+      case 'completed': return 'bg-green-50 text-green-700';
+      case 'verified': return 'bg-green-50 text-green-700';
+      case 'in_progress': return 'bg-blue-50 text-blue-700';
+      case 'overdue': return 'bg-red-50 text-red-700';
+      case 'open': return 'bg-yellow-50 text-yellow-700';
+      default: return 'bg-gray-100 text-gray-700';
     }
   };
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-white">Remediation Plans</h3>
-        <button
+        <h3 className="text-sm font-semibold text-gray-900">Remediation Plans</h3>
+        <Button
+          variant="ghost"
           onClick={onReloadRemediation}
-          className="flex items-center gap-2 px-3 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 text-sm"
         >
-          <RefreshCw className="h-4 w-4" />
+          <RefreshCw />
           Refresh
-        </button>
+        </Button>
       </div>
 
       {remediationLoading ? (
-        <div className="bg-gray-800 rounded-lg p-8 border border-gray-700 text-center text-gray-500">
+        <div className="bg-white rounded-lg p-3 border border-gray-200 text-center text-gray-500">
           Loading remediation plans...
         </div>
       ) : remediationError ? (
-        <div className="bg-gray-800 rounded-lg p-8 border border-red-800 text-center text-red-400">
+        <div className="bg-white rounded-lg p-3 border border-gray-200 text-center text-red-700">
           {remediationError}
           <div className="mt-3">
-            <button onClick={onReloadRemediation} className="text-blue-400 hover:text-blue-300 text-sm">Retry</button>
+            <button onClick={onReloadRemediation} className="text-blue-700 hover:text-blue-700 text-sm">Retry</button>
           </div>
         </div>
       ) : remediationPlans.length === 0 ? (
-        <div className="bg-gray-800 rounded-lg p-8 border border-gray-700 text-center text-gray-500">
+        <div className="bg-white rounded-lg p-3 border border-gray-200 text-center text-gray-500">
           No remediation plans recorded yet.
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {remediationPlans.map((plan) => (
-            <div key={plan.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-              <div className="flex items-start justify-between mb-3">
+            <div key={plan.id} className="bg-white rounded-lg p-3 border border-gray-200">
+              <div className="flex items-start justify-between mb-2">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-blue-400 font-mono text-sm">{plan.planCode || plan.id.slice(0, 8)}</span>
+                    <span className="text-blue-700 font-mono text-sm">{plan.planCode || plan.id.slice(0, 8)}</span>
                     <span className={`px-2 py-0.5 rounded text-xs ${getSeverityColor(plan.priority || 'medium')}`}>
                       {plan.priority || 'medium'}
                     </span>
@@ -2285,37 +2291,37 @@ function AuditSection({
                       {(plan.status ?? '').replace('_', ' ')}
                     </span>
                   </div>
-                  <h4 className="text-white font-medium">{plan.planTitle || 'Remediation Plan'}</h4>
-                  {plan.description && <p className="text-sm text-gray-400">{plan.description}</p>}
+                  <h4 className="text-gray-900 font-medium">{plan.planTitle || 'Remediation Plan'}</h4>
+                  {plan.description && <p className="text-sm text-gray-600">{plan.description}</p>}
                 </div>
                 <div className="text-right">
-                  <p className="text-xs text-gray-400">Target Completion</p>
-                  <p className="text-white text-sm">{plan.targetCompletionDate || 'Not set'}</p>
+                  <p className="text-xs text-gray-600">Target Completion</p>
+                  <p className="text-gray-900 text-sm">{plan.targetCompletionDate || 'Not set'}</p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-4 gap-4 mb-3">
+              <div className="grid grid-cols-4 gap-2 mb-2">
                 <div>
-                  <p className="text-xs text-gray-400">Finding</p>
-                  <p className="text-sm text-gray-300">{plan.findingCode || '-'}</p>
+                  <p className="text-xs text-gray-600">Finding</p>
+                  <p className="text-sm text-gray-700">{plan.findingCode || '-'}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-400">Audit</p>
-                  <p className="text-sm text-gray-300">{plan.auditName || '-'}</p>
+                  <p className="text-xs text-gray-600">Audit</p>
+                  <p className="text-sm text-gray-700">{plan.auditName || '-'}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-400">Responsible</p>
-                  <p className="text-sm text-gray-300">{plan.responsiblePersonName || '-'}</p>
+                  <p className="text-xs text-gray-600">Responsible</p>
+                  <p className="text-sm text-gray-700">{plan.responsiblePersonName || '-'}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-400">Progress</p>
-                  <p className="text-sm text-gray-300">{plan.progressPercent ?? 0}%</p>
+                  <p className="text-xs text-gray-600">Progress</p>
+                  <p className="text-sm text-gray-700">{plan.progressPercent ?? 0}%</p>
                 </div>
               </div>
 
               {plan.correctiveAction && (
-                <div className="text-sm text-gray-300 pt-3 border-t border-gray-700">
-                  <span className="text-gray-400">Corrective Action:</span> {plan.correctiveAction}
+                <div className="text-sm text-gray-700 pt-3 border-t border-gray-200">
+                  <span className="text-gray-600">Corrective Action:</span> {plan.correctiveAction}
                 </div>
               )}
             </div>
@@ -2353,11 +2359,11 @@ function ReportsSection({
   const shownAlerts = alerts.filter((a) => !severityFilter || a.severity === severityFilter);
   const getSeverityColor = (severity: string) => {
     switch (severity) {
-      case 'critical': return 'bg-red-900 text-red-300';
-      case 'high': return 'bg-orange-900 text-orange-300';
-      case 'medium': return 'bg-yellow-900 text-yellow-300';
-      case 'low': return 'bg-green-900 text-green-300';
-      default: return 'bg-gray-700 text-gray-300';
+      case 'critical': return 'bg-red-50 text-red-700';
+      case 'high': return 'bg-orange-50 text-orange-700';
+      case 'medium': return 'bg-yellow-50 text-yellow-700';
+      case 'low': return 'bg-green-50 text-green-700';
+      default: return 'bg-gray-100 text-gray-700';
     }
   };
 
@@ -2367,71 +2373,71 @@ function ReportsSection({
 
   if (subTab === 'alerts') {
     return (
-      <div className="space-y-4">
+      <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-white">Compliance Alerts</h3>
+          <h3 className="text-sm font-semibold text-gray-900">Compliance Alerts</h3>
           <div className="flex gap-2">
             <FilterSelect value={severityFilter} onChange={setSeverityFilter} options={['critical', 'high', 'medium']} label="All severities" />
           </div>
         </div>
 
-        <div className="space-y-3">
-          {shownAlerts.length === 0 && <p className="text-center py-8 text-gray-500">Nothing needs attention</p>}
+        <div className="space-y-2">
+          {shownAlerts.length === 0 && <p className="text-center py-3 text-gray-500">Nothing needs attention</p>}
           {shownAlerts.map((alert) => (
-            <div key={alert.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-              <div className="flex items-start justify-between mb-3">
+            <div key={alert.id} className="bg-white rounded-lg p-3 border border-gray-200">
+              <div className="flex items-start justify-between mb-2">
                 <div className="flex items-start gap-3">
                   <div className={`p-2 rounded-lg ${
-                    alert.severity === 'critical' ? 'bg-red-900/50' :
-                    alert.severity === 'high' ? 'bg-orange-900/50' :
-                    alert.severity === 'medium' ? 'bg-yellow-900/50' :
-                    'bg-gray-700'
+                    alert.severity === 'critical' ? 'bg-red-50' :
+                    alert.severity === 'high' ? 'bg-orange-50' :
+                    alert.severity === 'medium' ? 'bg-yellow-50' :
+                    'bg-gray-100'
                   }`}>
                     <Bell className={`h-5 w-5 ${
-                      alert.severity === 'critical' ? 'text-red-400' :
-                      alert.severity === 'high' ? 'text-orange-400' :
-                      alert.severity === 'medium' ? 'text-yellow-400' :
-                      'text-gray-400'
+                      alert.severity === 'critical' ? 'text-red-700' :
+                      alert.severity === 'high' ? 'text-orange-700' :
+                      alert.severity === 'medium' ? 'text-yellow-700' :
+                      'text-gray-600'
                     }`} />
                   </div>
                   <div>
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-blue-400 font-mono text-sm">{alert.alertCode}</span>
+                      <span className="text-blue-700 font-mono text-sm">{alert.alertCode}</span>
                       <span className={`px-2 py-0.5 rounded text-xs ${getSeverityColor(alert.severity)}`}>
                         {alert.severity}
                       </span>
                       <span className={`px-2 py-0.5 rounded text-xs ${
-                        alert.status === 'acknowledged' ? 'bg-green-900 text-green-300' :
-                        alert.status === 'resolved' ? 'bg-blue-900 text-blue-300' :
-                        'bg-yellow-900 text-yellow-300'
+                        alert.status === 'acknowledged' ? 'bg-green-50 text-green-700' :
+                        alert.status === 'resolved' ? 'bg-blue-50 text-blue-700' :
+                        'bg-yellow-50 text-yellow-700'
                       }`}>
                         {alert.status}
                       </span>
                     </div>
-                    <h4 className="text-white font-medium">{alert.alertTitle}</h4>
-                    <p className="text-sm text-gray-400">{alert.alertMessage}</p>
+                    <h4 className="text-gray-900 font-medium">{alert.alertTitle}</h4>
+                    <p className="text-sm text-gray-600">{alert.alertMessage}</p>
                   </div>
                 </div>
                 <div className="text-right">
                   {alert.daysUntilDue && alert.daysUntilDue > 0 ? (
-                    <p className="text-yellow-400 font-medium">{alert.daysUntilDue} days</p>
+                    <p className="text-yellow-700 font-medium">{alert.daysUntilDue} days</p>
                   ) : alert.daysOverdue && alert.daysOverdue > 0 ? (
-                    <p className="text-red-400 font-medium">{alert.daysOverdue} days overdue</p>
+                    <p className="text-red-700 font-medium">{alert.daysOverdue} days overdue</p>
                   ) : null}
-                  <p className="text-xs text-gray-400">Due: {alert.dueDate}</p>
+                  <p className="text-xs text-gray-600">Due: {alert.dueDate}</p>
                 </div>
               </div>
 
               {alert.actionRequired && (
-                <div className="flex items-center gap-2 text-sm pt-3 border-t border-gray-700">
-                  <AlertCircle className="h-4 w-4 text-yellow-400" />
-                  <span className="text-gray-300">Action Required: {alert.actionRequired}</span>
+                <div className="flex items-center gap-2 text-sm pt-3 border-t border-gray-200">
+                  <AlertCircle className="h-4 w-4 text-yellow-700" />
+                  <span className="text-gray-700">Action Required: {alert.actionRequired}</span>
                 </div>
               )}
 
               {alert.status === 'active' && (
-                <div className="flex gap-2 mt-3 pt-3 border-t border-gray-700">
-                  <button onClick={() => onOpenAlert(alert)} className="text-blue-400 hover:text-blue-300 text-sm">Go to {alert.alertType}</button>
+                <div className="flex gap-2 mt-3 pt-3 border-t border-gray-200">
+                  <button onClick={() => onOpenAlert(alert)} className="text-blue-700 hover:text-blue-700 text-sm">Go to {alert.alertType}</button>
                 </div>
               )}
             </div>
@@ -2445,75 +2451,75 @@ function ReportsSection({
   const categoryLabel = (c: string) =>
     c.replace(/-/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase());
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-white">Statutory Reports</h3>
-        <button
+        <h3 className="text-sm font-semibold text-gray-900">Statutory Reports</h3>
+        <Button
+          variant="ghost"
           onClick={onReloadStatutory}
-          className="flex items-center gap-2 px-3 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 text-sm"
         >
-          <RefreshCw className="h-4 w-4" />
+          <RefreshCw />
           Refresh
-        </button>
+        </Button>
       </div>
 
       {statutoryLoading ? (
-        <div className="bg-gray-800 rounded-lg p-8 border border-gray-700 text-center text-gray-500">
+        <div className="bg-white rounded-lg p-3 border border-gray-200 text-center text-gray-500">
           Generating report...
         </div>
       ) : statutoryError ? (
-        <div className="bg-gray-800 rounded-lg p-8 border border-red-800 text-center text-red-400">
+        <div className="bg-white rounded-lg p-3 border border-gray-200 text-center text-red-700">
           {statutoryError}
           <div className="mt-3">
-            <button onClick={onReloadStatutory} className="text-blue-400 hover:text-blue-300 text-sm">Retry</button>
+            <button onClick={onReloadStatutory} className="text-blue-700 hover:text-blue-700 text-sm">Retry</button>
           </div>
         </div>
       ) : !statutorySummary || statutorySummary.totalFilings === 0 ? (
-        <div className="bg-gray-800 rounded-lg p-8 border border-gray-700 text-center text-gray-500">
+        <div className="bg-white rounded-lg p-3 border border-gray-200 text-center text-gray-500">
           No statutory filing data available to report.
         </div>
       ) : (
-        <div className="space-y-4">
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-            <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-              <p className="text-sm text-gray-400 mb-1">Total Filings</p>
-              <p className="text-2xl font-bold text-white">{statutorySummary.totalFilings}</p>
+        <div className="space-y-2">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
+              <p className="text-sm text-gray-600 mb-1">Total Filings</p>
+              <p className="text-xl font-semibold text-gray-900">{statutorySummary.totalFilings}</p>
             </div>
-            <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-              <p className="text-sm text-gray-400 mb-1">Total Amount</p>
-              <p className="text-2xl font-bold text-white">₹{(statutorySummary.totalAmount ?? 0).toLocaleString()}</p>
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
+              <p className="text-sm text-gray-600 mb-1">Total Amount</p>
+              <p className="text-xl font-semibold text-gray-900">₹{(statutorySummary.totalAmount ?? 0).toLocaleString()}</p>
             </div>
-            <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-              <p className="text-sm text-gray-400 mb-1">Categories</p>
-              <p className="text-2xl font-bold text-white">{(statutorySummary.byCategory ?? []).length}</p>
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
+              <p className="text-sm text-gray-600 mb-1">Categories</p>
+              <p className="text-xl font-semibold text-gray-900">{(statutorySummary.byCategory ?? []).length}</p>
             </div>
           </div>
 
-          <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
-            <table className="w-full">
-              <thead className="bg-gray-900">
+          <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+            <DataGrid emptyText={null}>
+              <thead>
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Category</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Filings</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Amount</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Pending</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Filed</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Paid</th>
+                  <th>Category</th>
+                  <th>Filings</th>
+                  <th>Amount</th>
+                  <th>Pending</th>
+                  <th>Filed</th>
+                  <th>Paid</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-700">
+              <tbody>
                 {(statutorySummary.byCategory ?? []).map((row) => (
                   <tr key={row.category} className="hover:bg-gray-750">
-                    <td className="px-4 py-3 text-white">{categoryLabel(row.category)}</td>
-                    <td className="px-4 py-3 text-gray-300">{row.count}</td>
-                    <td className="px-4 py-3 text-gray-300">₹{(row.totalAmount ?? 0).toLocaleString()}</td>
-                    <td className="px-4 py-3 text-yellow-400">{row.pending}</td>
-                    <td className="px-4 py-3 text-blue-400">{row.filed}</td>
-                    <td className="px-4 py-3 text-green-400">{row.paid}</td>
+                    <td className="text-gray-900">{categoryLabel(row.category)}</td>
+                    <td className="text-gray-700">{row.count}</td>
+                    <td className="text-gray-700">₹{(row.totalAmount ?? 0).toLocaleString()}</td>
+                    <td className="text-yellow-700">{row.pending}</td>
+                    <td className="text-blue-700">{row.filed}</td>
+                    <td className="text-green-700">{row.paid}</td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataGrid>
           </div>
           <p className="text-xs text-gray-500">
             Generated {dateTimeText(statutorySummary.generatedAt)}
@@ -3001,19 +3007,19 @@ export default function HRCompliancePage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-900 p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
+    <div className="p-3 bg-white">
+      <div className="max-w-7xl mx-auto space-y-2">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-white">HR Compliance</h1>
-            <p className="text-gray-400">Manage labor laws, statutory compliance, licenses, and audits</p>
+            <h1 className="text-xl font-semibold text-gray-900">HR Compliance</h1>
+            <p className="text-gray-600">Manage labor laws, statutory compliance, licenses, and audits</p>
           </div>
           <div className="flex gap-2">
-            <button onClick={reloadAll} className="flex items-center gap-2 px-4 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600">
-              <RefreshCw className="h-4 w-4" />
+            <Button variant="ghost" onClick={reloadAll}>
+              <RefreshCw />
               Refresh
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -3021,7 +3027,7 @@ export default function HRCompliancePage() {
         <ComplianceDashboardView dashboard={dashboard} />
 
         {/* Main Tabs */}
-        <div className="border-b border-gray-700">
+        <div className="border-b border-gray-200">
           <div className="flex gap-1 overflow-x-auto">
             {mainTabs.map((tab) => (
               <button
@@ -3029,8 +3035,8 @@ export default function HRCompliancePage() {
                 onClick={() => setMainTab(tab.id)}
                 className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                   mainTab === tab.id
-                    ? 'border-blue-500 text-blue-400'
-                    : 'border-transparent text-gray-400 hover:text-gray-300'
+                    ? 'border-blue-500 text-blue-700'
+                    : 'border-transparent text-gray-600 hover:text-gray-700'
                 }`}
               >
                 <tab.icon className="h-4 w-4" />
@@ -3049,7 +3055,7 @@ export default function HRCompliancePage() {
               className={`flex items-center gap-2 px-3 py-2 text-sm rounded-lg transition-colors ${
                 getCurrentSubTab() === tab.id
                   ? 'bg-blue-600 text-white'
-                  : 'bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-gray-300'
+                  : 'bg-white text-gray-600 hover:bg-gray-100 hover:text-gray-700'
               }`}
             >
               <tab.icon className="h-4 w-4" />
@@ -3059,7 +3065,7 @@ export default function HRCompliancePage() {
         </div>
 
         {/* Content */}
-        <div className="mt-6">
+        <div className="mt-3">
           {renderContent()}
         </div>
       </div>
